@@ -1,0 +1,80 @@
+"""The independent test harness must not guess a main-repository checkout."""
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from _support import paths, pytest_policy
+from _support.child_process import run_python_child
+
+
+def test_explicit_source_is_validated_without_distribution_fallback(tmp_path, monkeypatch):
+    monkeypatch.setenv("JITTOR_COMPAT_SOURCE", str(tmp_path))
+    monkeypatch.setattr(paths.metadata, "distribution", lambda name: pytest.fail("unexpected fallback"))
+    with pytest.raises(RuntimeError, match="missing module_patcher.py"):
+        paths.compat_source()
+    for name in ("module_patcher.py", "transaction.py"):
+        (tmp_path / name).write_text("")
+    assert paths.compat_source() == tmp_path
+
+
+def test_installed_distribution_path_is_used_without_importing_runtime(tmp_path, monkeypatch):
+    monkeypatch.delenv("JITTOR_COMPAT_SOURCE", raising=False)
+    calls = []
+    def distribution(name):
+        calls.append(name)
+        return SimpleNamespace(locate_file=lambda relative: tmp_path / relative)
+    monkeypatch.setattr(paths.metadata, "distribution", distribution)
+    package = tmp_path / "jittor/compat"
+    package.mkdir(parents=True)
+    for name in ("module_patcher.py", "transaction.py"):
+        (package / name).write_text("")
+    before = set(sys.modules)
+    assert paths.compat_source() == package
+    assert calls == ["jittor-torch"]
+    assert not set(sys.modules) - before
+
+
+def test_missing_distribution_is_an_error_not_a_skip(monkeypatch):
+    monkeypatch.delenv("JITTOR_COMPAT_SOURCE", raising=False)
+    def missing(name):
+        raise paths.metadata.PackageNotFoundError(name)
+    monkeypatch.setattr(paths.metadata, "distribution", missing)
+    with pytest.raises(RuntimeError, match="sibling source checkouts are not searched"):
+        paths.compat_source()
+
+
+def test_oracle_requires_explicit_existing_external_file(tmp_path, monkeypatch):
+    monkeypatch.delenv("JITTOR_VERL_ORACLE_BOOTSTRAP", raising=False)
+    with pytest.raises(RuntimeError, match="not extracted"):
+        paths.oracle_bootstrap()
+    monkeypatch.setenv("JITTOR_VERL_ORACLE_BOOTSTRAP", str(tmp_path / "missing.py"))
+    with pytest.raises(RuntimeError, match="not a file"):
+        paths.oracle_bootstrap()
+
+
+def test_unclassified_files_fail_the_suite_inventory(tmp_path, monkeypatch):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "jittor_adapters").mkdir()
+    (tmp_path / "tests/test_new.py").write_text("def test_new(): pass\n")
+    monkeypatch.setattr(pytest_policy, "ROOT", tmp_path)
+    monkeypatch.setattr(pytest_policy, "HOST_FILES", frozenset())
+    monkeypatch.setattr(pytest_policy, "RUNTIME_FILES", frozenset())
+    with pytest.raises(pytest.UsageError, match="unclassified=.*test_new.py"):
+        pytest_policy.inventory()
+
+
+def test_child_imports_this_checkout_without_native_runtime():
+    program = (
+        "import sys; from pathlib import Path; import jittor_adapters; "
+        "assert Path(jittor_adapters.__file__).resolve().parents[1] == Path(%r); "
+        "assert not {'jittor', 'jittor_core', 'torch'} & sys.modules.keys()"
+    ) % str(paths.ROOT)
+    result = run_python_child(["-c", program], timeout=10)
+    assert result.returncode == 0, result.stderr
+
+
+def test_child_timeout_reports_failure():
+    with pytest.raises(AssertionError, match="did not finish"):
+        run_python_child(["-c", "import time; time.sleep(10)"], timeout=0.05)

@@ -1,0 +1,12 @@
+include README.md README.en.md LICENSE.txt compatibility.json pyproject.toml setup.py AGENTS.md
+recursive-include jittor_adapters *.py *.md
+recursive-include tests *.py *.json
+recursive-include tools *.py
+recursive-include docs *.md
+recursive-include examples *.py *.sh *.json *.toml *.txt *.in *.md
+recursive-include provenance *.json *.md
+recursive-include requirements *.txt
+recursive-exclude * __pycache__ *.py[cod]
+prune build
+prune dist
+recursive-include .github *.yml

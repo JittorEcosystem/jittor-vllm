@@ -1,0 +1,521 @@
+{
+  "source_repository": "https://github.com/Jittor/jittor",
+  "source_commit": "2772b88f5a40cf0130e89d8256556ed2893d4d68",
+  "source_subdirectory": "adapters",
+  "date": "2026-10-30",
+  "status": "local extraction candidate; source tree not removed",
+  "files": [
+    {
+      "source_path": "adapters/MANIFEST.in",
+      "extracted_path": "MANIFEST.in",
+      "sha256": "1d4c688873e1ecff536b226c73fddebae5888f25388002fbe88bb18aa0bea59e"
+    },
+    {
+      "source_path": "adapters/README.md",
+      "extracted_path": "README.md",
+      "sha256": "42c47f70e6390345063bd5e82f5a114f8db6dff217cfe27fa7d2e0fd2a499432"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/__init__.py",
+      "extracted_path": "jittor_adapters/__init__.py",
+      "sha256": "d2a511541491a2b2c796ab080c9b3cdde58d1989e337a68ffd17cba90eed222a"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/_common.py",
+      "extracted_path": "jittor_adapters/_common.py",
+      "sha256": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/conftest.py",
+      "extracted_path": "jittor_adapters/conftest.py",
+      "sha256": "976bf5173563ac7fe226d439e2f5be80ea96a85f9027929f99781ce99d5ba796"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/deepspeed/__init__.py",
+      "extracted_path": "jittor_adapters/deepspeed/__init__.py",
+      "sha256": "77144628541a0af0a8be79ffb4d08fcb773c1949a7690f19bb07ab56a3d875ec"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/deepspeed/_finite.py",
+      "extracted_path": "jittor_adapters/deepspeed/_finite.py",
+      "sha256": "7fadec09fe528349e3f40e55e5356a02dfb7e45c90a762d2bbe22c84d058074d"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/deepspeed/_norm.py",
+      "extracted_path": "jittor_adapters/deepspeed/_norm.py",
+      "sha256": "fdf889be7de33d494df38ea9249496a43e3d1bffc9775e5cfb149ce7ec740049"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/deepspeed/bootstrap.py",
+      "extracted_path": "jittor_adapters/deepspeed/bootstrap.py",
+      "sha256": "b11f25934a07ce8bc41bc28db6e931bcac5365bacdd456a573e42aca8316a087"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/deepspeed/tests/test_contract.py",
+      "extracted_path": "jittor_adapters/deepspeed/tests/test_contract.py",
+      "sha256": "91c4e4b9eca1fd64d390d34ed0582b61deb7077753a0d61f35df39c1c28ebd57"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/__init__.py",
+      "extracted_path": "jittor_adapters/tensordict/__init__.py",
+      "sha256": "56f6b94880de89584c83cabde598c4f197dfc5d8c9b515d3707c7753ad4f5ecf"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/consolidated_transport.py",
+      "extracted_path": "jittor_adapters/tensordict/consolidated_transport.py",
+      "sha256": "0479c1e08a2d34e9cd2f59db3c7d8e2f919e57a1eb89a26a8147b57976dc2041"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/jagged_rebuild.py",
+      "extracted_path": "jittor_adapters/tensordict/jagged_rebuild.py",
+      "sha256": "b315212480c97d1d95b77214928cb74ddceddf663a5d01e6fdbd1b3c03fecdb8"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/_td_adapter_support.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/_td_adapter_support.py",
+      "sha256": "b821c80922a3b2c12f88805dacb63a0af08fce5b12d01a69660ac8ae5797819b"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/_td_v010_rebuild_fixture.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/_td_v010_rebuild_fixture.py",
+      "sha256": "616a03bb8e5e9099001d18a749919ae73eb8959cdc9a7bf488ff35fe7c5cce42"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/_td_v010_transport_fixture.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/_td_v010_transport_fixture.py",
+      "sha256": "5d97b1ed5a9b993ab1becb0b1aa812d9b81ef34dd5e0e3f6da64a189d064e537"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/test_consolidated_transport.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/test_consolidated_transport.py",
+      "sha256": "c92117528ac086364f8bad9151de177db345b45db852c121afc5a3000767b988"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/test_four_axis_transport.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/test_four_axis_transport.py",
+      "sha256": "e24355a0de586a5e1b474bbfb257004a34deacd35bf5610d9082d7670e41476f"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/test_jagged_rebuild.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/test_jagged_rebuild.py",
+      "sha256": "60d31f2ce3e1fa4a7c493f50f43553e86f6ec95fc00d4c9c7225cd7bf4dc4268"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/test_jagged_rebuild_cuda.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/test_jagged_rebuild_cuda.py",
+      "sha256": "7c178a8d9a932a5b9aae8a575a29c66b011997d3d5cfb7a7d3dc7d816d356655"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/tensordict/tests/test_tensordict_adapter.py",
+      "extracted_path": "jittor_adapters/tensordict/tests/test_tensordict_adapter.py",
+      "sha256": "ebfc3045e399b00fe8c8552b5239d005d0b8cc910ac25f7adc35cbfdaa9bf51a"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/torchmetrics.py",
+      "extracted_path": "jittor_adapters/torchmetrics.py",
+      "sha256": "a177d89923faeee83296dd8d6911cb81adaea0358de3001bb21d1a049c6bcd54"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/transformers.py",
+      "extracted_path": "jittor_adapters/transformers.py",
+      "sha256": "9ffce8ffb5400c8e0451e04e52b071672a6c24394eb3ecd1765716703bb054cc"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/transformers_loading/README.md",
+      "extracted_path": "jittor_adapters/transformers_loading/README.md",
+      "sha256": "a9c7f317e195e67573c233dd90bffe4bd44f73e104ec07d1f2c81ad4cb7d7b5a"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/transformers_loading/__init__.py",
+      "extracted_path": "jittor_adapters/transformers_loading/__init__.py",
+      "sha256": "03854efcd30dda07572ede693184adeca149ca89c14f09f263657aab7e4c38b7"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/transformers_loading/tests/_hf_v590_fixture.py",
+      "extracted_path": "jittor_adapters/transformers_loading/tests/_hf_v590_fixture.py",
+      "sha256": "110eb169a6ff122ab354cef05cb3f6c64064b416c5ab2f4ec851c80a1ed9547b"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/transformers_loading/tests/test_transformers_loading_adapter.py",
+      "extracted_path": "jittor_adapters/transformers_loading/tests/test_transformers_loading_adapter.py",
+      "sha256": "6cb3cb9d416074795204d63253b2162195f2a904657c9047a7091148ba0a613d"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/transformers_qwen35.py",
+      "extracted_path": "jittor_adapters/transformers_qwen35.py",
+      "sha256": "a9d5c1851418f87f94caecc38b280d2f6a2ec02447c741027dbd7b81a9c99f88"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/__init__.py",
+      "extracted_path": "jittor_adapters/verl/__init__.py",
+      "sha256": "fad2c0fdc2961cd9d41f9645d2b1e51d84f69afeede7f28a643eba26d2d68d5e"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/device_probe.py",
+      "extracted_path": "jittor_adapters/verl/device_probe.py",
+      "sha256": "afd87f881c4b671e382852e2a736d31ba28922fab3a986b1f965066af9cdefc7"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/fsdp2_resident_reference.py",
+      "extracted_path": "jittor_adapters/verl/fsdp2_resident_reference.py",
+      "sha256": "0a17346237ecf853707b8dfc41a1e100f6180c65320da5a42f1c5791b32afaf7"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/hf_async_rollout.py",
+      "extracted_path": "jittor_adapters/verl/hf_async_rollout.py",
+      "sha256": "29b0aa41078a09eb08a26cc53f37a985f3f27555b85a81b3786a60e78460d2e4"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/jagged_positions.py",
+      "extracted_path": "jittor_adapters/verl/jagged_positions.py",
+      "sha256": "08d7461d3190855f727ff5dde49e457f34d0eaf1ee3d1f7817a25b8d1291d9ef"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/native_npu.py",
+      "extracted_path": "jittor_adapters/verl/native_npu.py",
+      "sha256": "9002ae444c54c86758e4e44508f954e273012d3e4e53b8fdc0ff4562177267d5"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/optimizer_offload.py",
+      "extracted_path": "jittor_adapters/verl/optimizer_offload.py",
+      "sha256": "11a6e74e3cbfbc5b4d2f071da969bd7e37c67d43d50a1bd92e323cd706c8a534"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/_npu_initializer_fixture.py",
+      "extracted_path": "jittor_adapters/verl/tests/_npu_initializer_fixture.py",
+      "sha256": "eaaa73674bb6e17f3a881f4ec7e42e92fa4a53198479122ee8f853da573b3b2a"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/_qwen3_source_fixture.py",
+      "extracted_path": "jittor_adapters/verl/tests/_qwen3_source_fixture.py",
+      "sha256": "23b23083ea137c212b170457e256360ce2cf413dc4327067a17e02d3f229748a"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/_verl_adapter_support.py",
+      "extracted_path": "jittor_adapters/verl/tests/_verl_adapter_support.py",
+      "sha256": "0717f71b7a15f537a8d7adf56b8856c103be7ba72e2d054fe0cd7b4de34fcd0c"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/_verl_v091_fixture.py",
+      "extracted_path": "jittor_adapters/verl/tests/_verl_v091_fixture.py",
+      "sha256": "71d79b6dd390d18f8d8f858031891dab70a3ddc23220dd4e763eb7bd1129d79e"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/_verl_v091_jagged_fixture.py",
+      "extracted_path": "jittor_adapters/verl/tests/_verl_v091_jagged_fixture.py",
+      "sha256": "938c6641cfb122d484274f6898acce88e6cc0621f53261d8da40dfd6903e03ff"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_device_probe.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_device_probe.py",
+      "sha256": "9699ef51a2a495a2b49fc48f8234a02b0e9e44ca9dd50038e2edd95521f866ef"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_fsdp2_resident_reference.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_fsdp2_resident_reference.py",
+      "sha256": "e846fbeb18a846117caa77cbf131549e441d2d22b5a5d6ed45d948b06e634d4f"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_hf_async_completion.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_hf_async_completion.py",
+      "sha256": "e074658372d2eb528365854ca9b0458c5ad498eec180d60cbedea3603db6dff2"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_hf_async_rollout.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_hf_async_rollout.py",
+      "sha256": "921c99c5fb3ed9f7457915a71d08d5e5adfb410cca5d0a9c299d66ae818dd61a"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_jagged_positions.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_jagged_positions.py",
+      "sha256": "a8715a04f5d4c8e73d7fc5bed755007bf7fa8074c825661c084d31de4975132b"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_native_npu.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_native_npu.py",
+      "sha256": "ba6759e1b3d9591323ded07d381fe5d9adbe86306b3252c488b41be99a600174"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_valuehead_attention.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_valuehead_attention.py",
+      "sha256": "c5e787e0c3606d10b15ade81273a1f24d27b77e9d16521b4a4557c6a7881f235"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_verl_adapter.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_verl_adapter.py",
+      "sha256": "07bffa1379e3f1b98d65819cb33922870236b1c9baddb316af99028954a56517"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/tests/test_worker_npu_context.py",
+      "extracted_path": "jittor_adapters/verl/tests/test_worker_npu_context.py",
+      "sha256": "053fb16856933bb57b0e945e59600d05e4efc3c947b848d91b475600c8eba119"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/valuehead_attention.py",
+      "extracted_path": "jittor_adapters/verl/valuehead_attention.py",
+      "sha256": "62912e25bdac279eb315e1854cf4961d09fa0528825797f908e04a1cd416e0d2"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/verl/worker_npu_context.py",
+      "extracted_path": "jittor_adapters/verl/worker_npu_context.py",
+      "sha256": "57918c4afa8e2634a3206276c87c04dc5e384ba31ad07f8c6c8946f9f24f3cd7"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/__init__.py",
+      "extracted_path": "jittor_adapters/vllm/__init__.py",
+      "sha256": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/aten_ops.py",
+      "extracted_path": "jittor_adapters/vllm/aten_ops.py",
+      "sha256": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/backend.py",
+      "extracted_path": "jittor_adapters/vllm/backend.py",
+      "sha256": "24c1a0a94fd1d13928ee61212701e0c182c6cac9c18bd14dccc09e90317d4f97"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/bootstrap.py",
+      "extracted_path": "jittor_adapters/vllm/bootstrap.py",
+      "sha256": "0c6fefa839bb60c6c4d335a19918e528806ba9230689b4abb8cc988af93eff11"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/buffers.py",
+      "extracted_path": "jittor_adapters/vllm/buffers.py",
+      "sha256": "c03eee03a76b58b85aae63e50ff2e75ced8ce97a4ae27329de5f00d04a751e9b"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/custom_ops.py",
+      "extracted_path": "jittor_adapters/vllm/custom_ops.py",
+      "sha256": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/flash_attn.py",
+      "extracted_path": "jittor_adapters/vllm/flash_attn.py",
+      "sha256": "c2782a98b045697d35381caba8cfb5ec3a0b0752e7c9ac999abc6fde5d90a9e9"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/layers.py",
+      "extracted_path": "jittor_adapters/vllm/layers.py",
+      "sha256": "0d61123cd7b23c7f6d5477b4a25f78163dc308df6cfa932665d813810a01e179"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/model_loader.py",
+      "extracted_path": "jittor_adapters/vllm/model_loader.py",
+      "sha256": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/registration.py",
+      "extracted_path": "jittor_adapters/vllm/registration.py",
+      "sha256": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192"
+    },
+    {
+      "source_path": "adapters/jittor_adapters/vllm/runner_policy.py",
+      "extracted_path": "jittor_adapters/vllm/runner_policy.py",
+      "sha256": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964"
+    },
+    {
+      "source_path": "adapters/pyproject.toml",
+      "extracted_path": "pyproject.toml",
+      "sha256": "6a7a012102fd6f28f60e75736a0aafa8ca3e071461ea3f7fa8a599f494c9f19b"
+    },
+    {
+      "source_path": "adapters/tests/_adapter_boundary.py",
+      "extracted_path": "tests/_adapter_boundary.py",
+      "sha256": "5a12bb6823656cb2f75227092fa1ae95c181da3b349d7a43cc5b51f1fffd8ee3"
+    },
+    {
+      "source_path": "adapters/tests/conftest.py",
+      "extracted_path": "tests/conftest.py",
+      "sha256": "c45c60e7774e6c812966be6589b6e04d1264d4923690e0bd699f2be1697bc71f"
+    },
+    {
+      "source_path": "adapters/tests/relocatable_contract.py",
+      "extracted_path": "tests/relocatable_contract.py",
+      "sha256": "adcb30eb97e757e98e18b1e370124ab29790022c413eb2a9b995145fd00cbb53"
+    },
+    {
+      "source_path": "adapters/tests/test_adapters.py",
+      "extracted_path": "tests/test_adapters.py",
+      "sha256": "78eb9e571ee64fe54481518a7b469c4351862ead061630fe484072b78a434abd"
+    },
+    {
+      "source_path": "adapters/tests/test_shared_jagged_contract.py",
+      "extracted_path": "tests/test_shared_jagged_contract.py",
+      "sha256": "d591b464801748b30ef1f81e19a4b71a7c5d4037a0a77400a6956d37e54bd70d"
+    },
+    {
+      "source_path": "adapters/tests/test_verl_optimizer_offload.py",
+      "extracted_path": "tests/test_verl_optimizer_offload.py",
+      "sha256": "7448037ad2afc4484f9a1ec659fe8fc3a39df269272e8bf5ca68a4af7284e16b"
+    },
+    {
+      "source_path": "adapters/tests/vllm/conftest.py",
+      "extracted_path": "tests/vllm/conftest.py",
+      "sha256": "a9a9b6b88a335afcc0268f7c1c1d22c2b145a9bf1a7569dd3b8b715a9e060cfc"
+    },
+    {
+      "source_path": "adapters/tests/vllm/fixtures/top_p_boundary.json",
+      "extracted_path": "tests/vllm/fixtures/top_p_boundary.json",
+      "sha256": "bc430ac6efb2384419281833947a22a628f6e990d50a9c230ea965ffeaef72e8"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_accelerator_capability.py",
+      "extracted_path": "tests/vllm/test_accelerator_capability.py",
+      "sha256": "79b95c34a4a073128820d2f7428447d681b41930a442cd8af1dd75a9ce3db9ca"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_acl_metadata.py",
+      "extracted_path": "tests/vllm/test_acl_metadata.py",
+      "sha256": "6d23bd3127a6199b06454c68ba110a011eb352664a3abe0eab812c30f3346527"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_arming_ownership.py",
+      "extracted_path": "tests/vllm/test_arming_ownership.py",
+      "sha256": "8ab9ca170b8bc54629df8367bc99c170a0fc1fdebae86e4b33d5d2e3e9c4fe5f"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_async_fetch_output.py",
+      "extracted_path": "tests/vllm/test_async_fetch_output.py",
+      "sha256": "df4bca1a6d085315b832ef8e1005a898d322260f49ffe7ca850b636cceb352c8"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_aux_sampling_snapshots.py",
+      "extracted_path": "tests/vllm/test_aux_sampling_snapshots.py",
+      "sha256": "90eb560b28f87118a16bff6c62cd27063effe3d1491181f031de1f4f2283ba07"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_backend.py",
+      "extracted_path": "tests/vllm/test_backend.py",
+      "sha256": "3a828fb35a10e793515c7cee970097810ee617f7919ff73c87897fdfe0ba7a1a"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_flash_attn.py",
+      "extracted_path": "tests/vllm/test_flash_attn.py",
+      "sha256": "c18e8c19a1a5e76455e0ae6619069a1f6288ab7d1fd54833f332c1611d5cb343"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_fused_block_metadata.py",
+      "extracted_path": "tests/vllm/test_fused_block_metadata.py",
+      "sha256": "1391a62d9f775bfe17d05906633deeafa2d2ffdc953932443c54cc4079a19534"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_graph_teardown.py",
+      "extracted_path": "tests/vllm/test_graph_teardown.py",
+      "sha256": "a42a5ab5e8432a827d75fa4c9ebe84012eb095435497351d67ff9ddbc5ca22ea"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_greedy_sampling.py",
+      "extracted_path": "tests/vllm/test_greedy_sampling.py",
+      "sha256": "b14fa82b3584a8bf56ebd408dd855f672be487f2b8634712f3a34b8f8033fb05"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_gumbel_sampling.py",
+      "extracted_path": "tests/vllm/test_gumbel_sampling.py",
+      "sha256": "a772937dc7d39d1c54aa25d190ec461fdfeb983af16c84509cbf381a6108e125"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_layers.py",
+      "extracted_path": "tests/vllm/test_layers.py",
+      "sha256": "f059800f3616f4d7d7045c4a5aa47fb7570cf0a2c4bb96a75fb713fd2e41c69c"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_logprob_boundary.py",
+      "extracted_path": "tests/vllm/test_logprob_boundary.py",
+      "sha256": "79d54c2eb064018e81def4e1ddf558aae39a30e5221276b77e2ca084ce0479f2"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_model_loader.py",
+      "extracted_path": "tests/vllm/test_model_loader.py",
+      "sha256": "f58c95a783a0f316f646c778719abea8a6cf66c57a362f67bca1b78588082e82"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_multigpu_metadata.py",
+      "extracted_path": "tests/vllm/test_multigpu_metadata.py",
+      "sha256": "3efb1f08af247b7703b3bd1ba0206583f25d15a3adc6c536d723ad4915c36ff8"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_plugin_lifecycle.py",
+      "extracted_path": "tests/vllm/test_plugin_lifecycle.py",
+      "sha256": "bf937a837858f52b1053836b3e1dddca8b8ff9f57cf350c2e9471afe012e1128"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_qwen2_v2_policy.py",
+      "extracted_path": "tests/vllm/test_qwen2_v2_policy.py",
+      "sha256": "47076fb2f1efa29cbf07d5bd941855ee4f07b2189dd929f758a2263c036913ab"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_repetition_penalties.py",
+      "extracted_path": "tests/vllm/test_repetition_penalties.py",
+      "sha256": "5a24d83c78b5c0fe7ced39fbbfb7d9378ecf1d7ae943038f411339782bcdb921"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_rms_norm_precision.py",
+      "extracted_path": "tests/vllm/test_rms_norm_precision.py",
+      "sha256": "09a18719681563b5ae970cdc824527926e8fc20fad9a6f212d7c9477b69a185d"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_runner_host_metadata.py",
+      "extracted_path": "tests/vllm/test_runner_host_metadata.py",
+      "sha256": "537892f778ae90999012b37357887f473c504840a86db1f87ad079cfa4eb4b67"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_runtime_ownership.py",
+      "extracted_path": "tests/vllm/test_runtime_ownership.py",
+      "sha256": "f23c804d4f70cde4be6310fbd749c9dc98d4ccd9bf6992ee1f00bfde019f558e"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_sampling_snapshots.py",
+      "extracted_path": "tests/vllm/test_sampling_snapshots.py",
+      "sha256": "e5cdcd9b6edaa2d779f954fa6ce0fd701069988f967ea7f89226b93095cb0bd9"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_sampling_snapshots_cuda.py",
+      "extracted_path": "tests/vllm/test_sampling_snapshots_cuda.py",
+      "sha256": "1c853a33757dd057c82ad9a5e7d2657d7c621f315266d6bd06aeba8c59586602"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_stochastic_sampling.py",
+      "extracted_path": "tests/vllm/test_stochastic_sampling.py",
+      "sha256": "91a20bdc0f4d9f24f46c7a5f077092fc062c092ed69fa21a3fea67b8eef496db"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_structure.py",
+      "extracted_path": "tests/vllm/test_structure.py",
+      "sha256": "1304ebcdc8355018ee689cfcc18ce2b68b98cd70899abced8e5e38a678e9e0bc"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_targeted_output_sync.py",
+      "extracted_path": "tests/vllm/test_targeted_output_sync.py",
+      "sha256": "9758f2ece44b64dcbc3a4ae014929b26992408fe579cc5a933c0640a1437f829"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_top_p_boundary.py",
+      "extracted_path": "tests/vllm/test_top_p_boundary.py",
+      "sha256": "6bb37c86454ccc44704170ff70dae53bab90e882617a0ed0475fc318f8e371f8"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_uva_updates.py",
+      "extracted_path": "tests/vllm/test_uva_updates.py",
+      "sha256": "db4763c8447e862942654749b304a284ba12281a4272ea6aee1b2838778b09a1"
+    },
+    {
+      "source_path": "adapters/tests/vllm/test_weak_graph_alias.py",
+      "extracted_path": "tests/vllm/test_weak_graph_alias.py",
+      "sha256": "c1a4a4d1a707044fc004e68902ce1f74dac382baf0727fe4682b317d820d4e79"
+    }
+  ],
+  "related_examples": [
+    {
+      "source_path": "examples/flash-attention/README.md",
+      "extracted_path": "examples/flash-attention/source-guide.en.md",
+      "sha256": "2c1c7600e974a1fd6cfd7cb5f6b1b7e0f7cb5fb6177266251e27ed731ffdde6e"
+    },
+    {
+      "source_path": "examples/minimax-h3/README.md",
+      "extracted_path": "examples/minimax-h3/source-guide.en.md",
+      "sha256": "8ab91fb76dd204f4925006cfb3747096b58f4929b893205ed785159c5a526ca7"
+    }
+  ]
+}

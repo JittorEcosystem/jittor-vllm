@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jittor-torch-adapters"
+version = "2.0.0.dev1"
+description = "Version-pinned downstream integrations, independently maintained from Jittor"
+readme = "README.md"
+requires-python = ">=3.7"
+license = {file = "LICENSE.txt"}
+dependencies = ["jittor-torch==2.0.0"]
+
+[project.optional-dependencies]
+test = ["pytest==7.4.4; python_version >= '3.10'", "numpy==1.26.4; python_version >= '3.10' and python_version < '3.13'", "packaging==24.2; python_version >= '3.10'"]
+
+[project.entry-points."jittor.module_patches"]
+jittor_transformers = "jittor_adapters.transformers:register"
+jittor_torchmetrics = "jittor_adapters.torchmetrics:register"
+jittor_tensordict = "jittor_adapters.tensordict:register"
+jittor_verl = "jittor_adapters.verl:register"
+jittor_vllm = "jittor_adapters.vllm:register"
+jittor_deepspeed = "jittor_adapters.deepspeed:register"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jittor_adapters*"]
+exclude = ["*.tests", "*.tests.*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "jittor_adapters"]
+pythonpath = [".", "tests"]
+addopts = "--strict-markers --strict-config -p no:cacheprovider"
+xfail_strict = true
+markers = [
+  "structure: source or packaging contract",
+  "cuda: requires real CUDA execution",
+  "npu: requires real Ascend execution",
+  "mpi: requires distributed runtime",
+  "slow: long running integration",
+]

@@ -1,0 +1,4 @@
+# Host contract tooling, Python 3.11; downstream libraries are deliberately separate.
+pytest==7.4.4
+numpy==1.26.4
+packaging==24.2

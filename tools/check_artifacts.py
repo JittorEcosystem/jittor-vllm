@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Audit independent wheel/sdist boundaries without importing Jittor."""
+import argparse
+import configparser
+from email.parser import Parser
+from pathlib import Path
+import tarfile
+import tomllib
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+ENTRY_POINTS = {'jittor_transformers', 'jittor_torchmetrics', 'jittor_tensordict',
+                'jittor_verl', 'jittor_vllm', 'jittor_deepspeed'}
+SOURCE_ROOTS = ('jittor_adapters', 'tests', 'tools', 'docs', 'examples',
+                'provenance', 'requirements')
+SOURCE_SUFFIXES = {'.py', '.md', '.json', '.toml', '.txt', '.in', '.sh'}
+
+
+def runtime_paths():
+    return {p.relative_to(ROOT).as_posix()
+            for p in (ROOT / 'jittor_adapters').rglob('*.py')
+            if 'tests' not in p.relative_to(ROOT).parts
+            and p.name != 'conftest.py' and not p.name.startswith('test_')}
+
+
+def source_paths():
+    selected = {'README.md', 'README.en.md', 'LICENSE.txt', 'compatibility.json',
+                'pyproject.toml', 'setup.py', 'MANIFEST.in', 'AGENTS.md'}
+    for directory in SOURCE_ROOTS:
+        selected.update(p.relative_to(ROOT).as_posix()
+                        for p in (ROOT / directory).rglob('*')
+                        if p.is_file() and p.suffix in SOURCE_SUFFIXES
+                        and '__pycache__' not in p.parts)
+    return selected
+
+
+def audit_wheel(path):
+    with zipfile.ZipFile(path) as archive:
+        names = set(archive.namelist())
+        code = {n for n in names if n.endswith('.py')}
+        if code != runtime_paths():
+            raise ValueError('wheel Python inventory differs: missing=%s unexpected=%s' %
+                             (sorted(runtime_paths() - code), sorted(code - runtime_paths())))
+        forbidden = [n for n in names if '/tests/' in n or n.endswith('/conftest.py')
+                     or '__pycache__' in n or n.startswith(('tests/', 'examples/', 'tools/'))]
+        if forbidden:
+            raise ValueError('development content in wheel: %r' % forbidden)
+        metadata_names = [n for n in names if n.endswith('.dist-info/METADATA')]
+        if len(metadata_names) != 1:
+            raise ValueError('expected one wheel METADATA')
+        metadata = Parser().parsestr(archive.read(metadata_names[0]).decode())
+        if metadata['Name'] != 'jittor-torch-adapters' or metadata['Version'] != tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version']:
+            raise ValueError('unexpected package name/version')
+        if 'jittor-torch==2.0.0' not in metadata.get_all('Requires-Dist', []):
+            raise ValueError('missing explicit frontend dependency')
+        entry_name = metadata_names[0].rsplit('/', 1)[0] + '/entry_points.txt'
+        config = configparser.ConfigParser()
+        config.read_string(archive.read(entry_name).decode())
+        if set(config['jittor.module_patches']) != ENTRY_POINTS:
+            raise ValueError('adapter entry-point inventory changed')
+    return len(code)
+
+
+def audit_sdist(path):
+    with tarfile.open(path, 'r:gz') as archive:
+        names = set()
+        for entry in archive.getmembers():
+            if entry.issym() or entry.islnk():
+                raise ValueError('unexpected source archive link: ' + entry.name)
+            if not entry.isfile():
+                continue
+            parts = entry.name.split('/', 1)
+            if len(parts) != 2 or '..' in Path(parts[1]).parts:
+                raise ValueError('invalid source member: ' + entry.name)
+            names.add(parts[1])
+    missing = source_paths() - names
+    if missing:
+        raise ValueError('sdist omits maintained source: %r' % sorted(missing))
+    polluted = [n for n in names if '__pycache__' in n or n.endswith(('.pyc', '.log', '.whl'))]
+    if polluted:
+        raise ValueError('generated state in sdist: %r' % polluted)
+    return len(names)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('artifact_directory', type=Path)
+    args = parser.parse_args(argv)
+    wheels = list(args.artifact_directory.glob('jittor_torch_adapters-*.whl'))
+    sources = list(args.artifact_directory.glob('jittor_torch_adapters-*.tar.gz'))
+    if not sources:
+        sources = list(args.artifact_directory.glob('jittor-torch-adapters-*.tar.gz'))
+    if len(wheels) != 1 or len(sources) != 1:
+        parser.error('use a clean directory with exactly one adapter wheel and one sdist')
+    print('wheel: %d runtime Python files, no tests or conftest' % audit_wheel(wheels[0]))
+    print('sdist: %d members; tests, fixtures, docs, examples and provenance present' % audit_sdist(sources[0]))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

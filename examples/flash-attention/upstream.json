@@ -1,0 +1,11 @@
+{
+  "status": "historical_source_preserved_not_revalidated",
+  "source_repository": "https://github.com/Jittor/jittor",
+  "source_commit": "2772b88f5a40cf0130e89d8256556ed2893d4d68",
+  "source_path": "examples/flash-attention/README.md",
+  "source_sha256": "2c1c7600e974a1fd6cfd7cb5f6b1b7e0f7cb5fb6177266251e27ed731ffdde6e",
+  "downstream_version_lock": null,
+  "model_revision_lock": null,
+  "standalone_accepted_run": null,
+  "scope": "官方CUDA扩展桥接"
+}

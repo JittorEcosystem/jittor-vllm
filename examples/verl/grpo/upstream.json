@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/verl-project/verl.git",
+  "ref": "1876b06d0a3e4e71e06230be10af14492ca8a75b",
+  "ref_kind": "commit",
+  "module_version": "0.9.1",
+  "verified_on": "2026-10-30",
+  "source_status": "official_git_tree_and_raw_files_verified",
+  "source_verification": "GitHub git-tree API returned the same commit; all listed raw files were fetched and hashed. No upstream script was executed.",
+  "license": {
+    "spdx": "Apache-2.0",
+    "path": "LICENSE",
+    "copied_upstream_code": false
+  },
+  "entrypoint": "examples/grpo_trainer/run_qwen3_4b_fsdp.sh",
+  "preprocess": "examples/data_preprocess/gsm8k.py",
+  "trainer": "verl.trainer.main_ppo",
+  "model": {
+    "id": "Qwen/Qwen3-4B",
+    "revision": null,
+    "status": "upstream_default_only_not_downloaded_or_validated"
+  },
+  "dataset": {
+    "id": "openai/gsm8k",
+    "config": "main",
+    "revision": null,
+    "status": "upstream_default_only_not_downloaded_or_validated"
+  },
+  "reference_environment": {
+    "python_metadata": ">=3.10,<3.13",
+    "upstream_uv_target_python": "3.12",
+    "extras": [
+      "vllm",
+      "fsdp"
+    ],
+    "declared_pins": {
+      "torch": "2.11.0",
+      "vllm": "0.24.0",
+      "transformers": "5.9.0"
+    },
+    "lock": "uv.lock",
+    "status": "source_verified_not_provisioned"
+  },
+  "jittor_training": {
+    "status": "not_validated",
+    "accepted_run": null,
+    "tested_device": null,
+    "dependency_lock": null,
+    "missing": [
+      "candidate_and_independent_oracle_environments",
+      "fixed_model_and_dataset_revisions_and_hashes",
+      "Ray_driver_and_worker_runtime_identity",
+      "real_rollout_engine_and_weight_transfer",
+      "real_GRPO_updates_and_all_parameter_gradients",
+      "checkpoint_resume_and_reward_evaluation",
+      "real_device_and_zero_fallback_evidence",
+      "latency_and_peak_memory_measurement"
+    ]
+  },
+  "distinct_historical_component_evidence": {
+    "upstream_ref": "e5a627cf55c94d85406556854c2c1a22db4ff5e7",
+    "module_version": "0.10.0.dev",
+    "distribution_version": "0.10.0.dev0",
+    "adapter_used": false,
+    "scope": [
+      "tiny_GAE_plus_vanilla_PPO",
+      "tiny_packed_k3_distillation"
+    ],
+    "full_grpo": false,
+    "report": "https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-installed-source-training.en.md"
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "verl/version/version",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/version/version",
+      "sha256": "179a5390966e85c2071a87c1b31de13df67460665196f6529f8c4986842f81e5",
+      "bytes": 6
+    },
+    {
+      "path": "pyproject.toml",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/pyproject.toml",
+      "sha256": "3c107d544c23314389bdcb7a1bf5cde8787ec4dc2fc35f54113faa8f62484ecf",
+      "bytes": 20969
+    },
+    {
+      "path": "uv.lock",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/uv.lock",
+      "sha256": "d30f7e35c9f077c3c27aae1012711a753939db81a9a2cf4bcdbdf03fab59d0a9",
+      "bytes": 583705
+    },
+    {
+      "path": "requirements.txt",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/requirements.txt",
+      "sha256": "bad61ea952353b83778d7545262494aa880c9b4aff832443eecd56b653a1bf90",
+      "bytes": 617
+    },
+    {
+      "path": "requirements-npu.txt",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/requirements-npu.txt",
+      "sha256": "6bb1b935b3ea17606e50d7adae9221382298023f28db924402d3ffc33b30c2dd",
+      "bytes": 402
+    },
+    {
+      "path": "docs/start/install.rst",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/start/install.rst",
+      "sha256": "8ca5ce30c91222bc9b894b8cba25d69b44c64234ab7e185b20750127e29a33b3",
+      "bytes": 22234
+    },
+    {
+      "path": "docs/algo/grpo.md",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/grpo.md",
+      "sha256": "d43fb13fba50523c0a39fec81e56bb300dd4468ddfd331b193a9a6bedf646b9c",
+      "bytes": 5768
+    },
+    {
+      "path": "examples/grpo_trainer/README.md",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/README.md",
+      "sha256": "0025ae91c2de89317f912f7268ab031d958e4283d6d01b84cb506c0aab39d4f2",
+      "bytes": 6624
+    },
+    {
+      "path": "examples/grpo_trainer/run_qwen3_4b_fsdp.sh",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_4b_fsdp.sh",
+      "sha256": "560d575e7e7fffc39fe7aee2725e6d2642d8e8ef689e1ffb297c9f58b308336d",
+      "bytes": 5368
+    },
+    {
+      "path": "examples/data_preprocess/gsm8k.py",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k.py",
+      "sha256": "b67a4b58eb97a1a8c5f4157072296798668af13d2db0958b921cfff1f4938975",
+      "bytes": 3641
+    },
+    {
+      "path": "verl/trainer/main_ppo.py",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/main_ppo.py",
+      "sha256": "270ffe0d0f5ddbc4e9af8d0f6eece5d11b1a6d6d76166603b5ebac81345dd5cc",
+      "bytes": 7961
+    },
+    {
+      "path": "verl/utils/reward_score/gsm8k.py",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/reward_score/gsm8k.py",
+      "sha256": "497c6e32b708d0bc8803b5a048ca5983de7756eb9c146abdc56e6f5d28767189",
+      "bytes": 2751
+    },
+    {
+      "path": "verl/utils/tensordict_utils.py",
+      "url": "https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/tensordict_utils.py",
+      "sha256": "4dc4c321a51e256232751ddb5cb2a2be129076e7f02f36a685fcad6d0d98f5f1",
+      "bytes": 36485
+    }
+  ]
+}
