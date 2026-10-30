@@ -17,3 +17,5 @@ adapter 单元测试通过不等于完整模型或训练流水线通过。
 | --- | --- |
 | [FlashAttention](flash-attention/README.md) | 原指南与来源已保留，完整版本锁和独立验收待补 |
 | [MiniMax-H3 / vLLM-Omni](minimax-h3/README.md) | 原指南与来源已保留，完整版本锁和独立验收待补 |
+
+- [vLLM 版本配置与示例入口](vllm/README.md)：host契约可运行；完整引擎/服务尚未验收。

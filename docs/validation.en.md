@@ -46,8 +46,12 @@ explicitly refuses a full-training acceptance claim.
 CUDA, Ascend, multirank and real downstream numerical/performance revalidation; complete VERL
 GRPO worker identity, rollout, updated-weight transfer, reward and checkpoint continuation;
 remaining library-specific ecosystem harness/collector/nightly migration and cross-repository
-CI cutover (see [migration](migration.en.md)); remote creation, push, release and removal of
-monorepo copies. Historical reports retain their original source/device identities and are not
+CI cutover (see [migration](migration.en.md)); package release and removal of monorepo copies. The private GitHub repository has been
+created; pushed refs and default branch are checked against the remote. Historical reports retain their original source/device identities and are not
 relabeled as standalone results.
 
 Additional check: host contracts from a separately extracted sdist, with source overrides unset, again produced 439 passed and 53 deselected. Isolated import of the installed adapter wheel confirmed six entry points and no tests/conftest. All 33 runtime Python sources match the extraction baseline byte-for-byte; negative package-version and source-guard changes were rejected by the matrix checker.
+
+## vLLM repository design checks
+
+The same-day profile/design update passes 442 host cases, with 53 deselected. Three added cases cover the historical profile, source-SHA drift and an unearned engine claim. Matrix/profile consistency passes; no new device or full-engine acceptance is granted. The GitHub API confirms private visibility.

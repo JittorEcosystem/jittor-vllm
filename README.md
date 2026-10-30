@@ -2,11 +2,12 @@
 
 [English](README.en.md) | 中文
 
+[仓库设计（以 vLLM 为例）](docs/repository-design.md) · [私有 GitHub 仓库](https://github.com/uyzhang/jittor-torch-adapters)
 独立维护下游库专有的 Jittor Torch 适配、配套测试与使用示例。通过
 `jittor.module_patches` entry point 接入已安装的 `jittor-torch`，不把适配实现放回
 Jittor 核心，也不要求在 Jittor 源码目录旁边检出本仓库。
 
-**当前状态：本地独立仓库候选 `2.0.0.dev1`，尚未发布。** 初始实现从 Jittor
+**当前状态：独立仓库候选 `2.0.0.dev1`，尚未发布发行版。** 初始实现从 Jittor
 `2772b88f5a40cf0130e89d8256556ed2893d4d68` 提取，来源与逐文件哈希见
 [提取清单](provenance/extraction.json)。原主仓库尚未删除对应文件；最终切换清单见
 [迁移边界](docs/migration.md)。

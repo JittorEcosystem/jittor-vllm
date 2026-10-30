@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Keep the published compatibility matrix aligned with source guards; no JIT."""
 import ast
+import argparse
 import json
 from pathlib import Path
 import re
@@ -62,6 +63,52 @@ def validate(root=ROOT):
     return len(matrix['adapters']), count
 
 
+def validate_profiles(root=ROOT, matrix=None):
+    if matrix is None:
+        matrix = json.loads((root / 'compatibility.json').read_text())
+    evidence = {item['id']: item for item in matrix['historical_evidence']}
+    adapters = {item['id']: item for item in matrix['adapters']}
+    profiles = {}
+    ids = set()
+    for path in sorted((root / 'profiles').rglob('*.json')):
+        profile = json.loads(path.read_text())
+        if profile.get('schema_version') != 1 or profile.get('id') in ids:
+            raise ValueError('invalid or duplicate profile: ' + str(path))
+        ids.add(profile['id'])
+        record = evidence.get(profile.get('evidence_id'))
+        adapter = adapters.get(profile.get('adapter_id'))
+        if record is None or adapter is None:
+            raise ValueError('unknown evidence or adapter in profile: ' + str(path))
+        if profile['evidence_id'] not in adapter['evidence_ids'] or not (
+                profile.get('library') == adapter['library'] == record['library']):
+            raise ValueError('profile refers to another integration')
+        upstream = profile.get('upstream', {})
+        if (upstream.get('version'), upstream.get('commit')) != (
+                record['upstream_version'], record['upstream_commit']):
+            raise ValueError('profile version/commit drift')
+        if profile.get('purpose') != 'historical_component_evidence_reference':
+            raise ValueError('only historical component references are implemented')
+        if any(profile.get(key) is not False for key in (
+                'ready_to_run', 'engine_accepted', 'serving_accepted')):
+            raise ValueError('historical components cannot grant engine/serving acceptance')
+        if profile.get('dependency_lock') is not None:
+            raise ValueError('historical reference has no verified installation lock')
+        if set(profile.get('devices_in_historical_evidence', [])) != set(record['devices']):
+            raise ValueError('profile device scope differs from its evidence')
+        profiles[path.resolve()] = profile
+    return profiles
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', type=Path, help='Inspect an indexed scenario profile')
+    options = parser.parse_args()
     adapters, contracts = validate()
+    profiles = validate_profiles()
     print('compatibility: %d scopes and %d source contracts match package metadata and code' % (adapters, contracts))
+    print('profiles: %d source/evidence references checked' % len(profiles))
+    if options.profile is not None:
+        profile = profiles.get(options.profile.resolve())
+        if profile is None:
+            parser.error('profile must be an indexed file under profiles/')
+        print(json.dumps(profile, ensure_ascii=False, indent=2))

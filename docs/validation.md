@@ -41,8 +41,12 @@
 - CUDA、Ascend、多卡、真实下游端到端数值与性能复验。
 - 完整VERL GRPO的Ray worker身份、rollout、更新权重同步、reward和checkpoint恢复。
 - 原主仓库中库专属生态harness/collector/nightly的全部迁出与双仓CI切换，详见[迁移清单](migration.md)。
-- 远端仓库创建、推送、发行以及主仓旧副本删除。
+- Python发行物发布以及主仓旧副本删除。GitHub私有仓库已创建，代码推送与默认分支由远端核验。
 
 历史报告的版本、提交和设备身份保留，不将它们改写成新仓库已经执行的结果。
 
 补充：从sdist解包到另一目录、取消源码覆盖环境后，host套件再次得到439 passed、53 deselected。已安装adapter wheel的隔离导入确认6个entrypoint且无tests/conftest。33个运行时Python实现与提取前逐字节一致；错误包版本和错误源码guard两个反例均被矩阵检查拒绝。
+
+## vLLM仓库设计检查
+
+同日新增版本profile与维护文档；host套件442 passed、53 deselected。新增三个profile用例覆盖合法历史范围、错误源码SHA和未取得证据的引擎声明。版本/源码矩阵与profile一致性检查通过，仍无新设备或完整vLLM引擎验收。GitHub仓库可见性已通过API核对为private。

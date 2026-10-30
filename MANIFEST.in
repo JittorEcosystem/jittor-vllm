@@ -10,3 +10,4 @@ recursive-exclude * __pycache__ *.py[cod]
 prune build
 prune dist
 recursive-include .github *.yml
+recursive-include profiles *.json

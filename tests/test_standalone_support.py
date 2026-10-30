@@ -78,3 +78,45 @@ def test_child_imports_this_checkout_without_native_runtime():
 def test_child_timeout_reports_failure():
     with pytest.raises(AssertionError, match="did not finish"):
         run_python_child(["-c", "import time; time.sleep(10)"], timeout=0.05)
+def _profile_checker():
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('profile_checker', root / 'tools/check_compatibility.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return root, module
+
+
+def test_vllm_profile_preserves_historical_scope():
+    root, checker = _profile_checker()
+    profiles = checker.validate_profiles(root)
+    profile = profiles[(root / "profiles/vllm/decoder-primitives-0.29.0.json").resolve()]
+    assert profile['upstream']['version'] == '0.29.0'
+    assert profile['ready_to_run'] is False
+
+
+def test_vllm_profile_rejects_changed_source(tmp_path):
+    import json
+    import pytest
+    root, checker = _profile_checker()
+    matrix = json.loads((root / 'compatibility.json').read_text())
+    profile = json.loads((root / 'profiles/vllm/decoder-primitives-0.29.0.json').read_text())
+    profile['upstream']['commit'] = '0' * 40
+    (tmp_path / 'profiles').mkdir()
+    (tmp_path / 'profiles/bad.json').write_text(json.dumps(profile))
+    with pytest.raises(ValueError, match='version/commit drift'):
+        checker.validate_profiles(tmp_path, matrix)
+
+
+def test_vllm_profile_rejects_unearned_engine_claim(tmp_path):
+    import json
+    import pytest
+    root, checker = _profile_checker()
+    matrix = json.loads((root / 'compatibility.json').read_text())
+    profile = json.loads((root / 'profiles/vllm/decoder-primitives-0.29.0.json').read_text())
+    profile['engine_accepted'] = True
+    (tmp_path / 'profiles').mkdir()
+    (tmp_path / 'profiles/bad.json').write_text(json.dumps(profile))
+    with pytest.raises(ValueError, match='cannot grant engine'):
+        checker.validate_profiles(tmp_path, matrix)

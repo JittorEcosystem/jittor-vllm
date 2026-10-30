@@ -2,11 +2,12 @@
 
 English | [中文](README.md)
 
+[Repository design (vLLM example)](docs/repository-design.en.md) · [Private GitHub repository](https://github.com/uyzhang/jittor-torch-adapters)
 Independently maintained, version-specific downstream adapters, companion tests and examples.
 The package connects to installed `jittor-torch` through `jittor.module_patches` entry points;
 it does not require an adjacent Jittor checkout.
 
-**Status: local extraction candidate `2.0.0.dev1`, unpublished.** The implementation was extracted
+**Status: independent extraction candidate `2.0.0.dev1`, unpublished.** The implementation was extracted
 from Jittor commit `2772b88f5a40cf0130e89d8256556ed2893d4d68`. The
 [extraction manifest](provenance/extraction.json) records every original path and digest.
 The source monorepo has not yet removed its copies; see the [migration boundary](docs/migration.en.md).

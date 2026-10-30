@@ -18,3 +18,5 @@ changing a status field alone cannot grant acceptance.
 | --- | --- |
 | [FlashAttention](flash-attention/README.en.md) | Source guide preserved; complete locks and revalidation pending |
 | [MiniMax-H3 / vLLM-Omni](minimax-h3/README.en.md) | Source guide preserved; complete locks and revalidation pending |
+
+- [vLLM profiles and examples](vllm/README.en.md): runnable host contracts; engine/serving unverified.

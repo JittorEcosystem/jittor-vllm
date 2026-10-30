@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "vllm-decoder-primitives-0.29.0",
+  "library": "vllm",
+  "adapter_id": "vllm-integration",
+  "evidence_id": "vllm-029-primitives",
+  "purpose": "historical_component_evidence_reference",
+  "upstream": {
+    "repository": "https://github.com/vllm-project/vllm",
+    "version": "0.29.0",
+    "commit": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+  },
+  "scope": ["SiluAndMul", "RMSNorm", "RotaryEmbedding"],
+  "devices_in_historical_evidence": ["cpu", "cuda"],
+  "standalone_numerical_validation": "not_performed",
+  "runtime_version_guard": "not_implemented_uniformly",
+  "dependency_lock": null,
+  "engine_accepted": false,
+  "serving_accepted": false,
+  "ready_to_run": false,
+  "model_revision": null,
+  "dataset_revision": null,
+  "notes": [
+    "This is a source/evidence reference, not a runnable installation lock or version allowlist.",
+    "Historical CustomOps coverage is 3/40; model family coverage is 0/376.",
+    "Real component harness migration, dependency closure and standalone revalidation remain pending.",
+    "Full engine and HTTP serving must acquire their own model/environment/device evidence."
+  ]
+}

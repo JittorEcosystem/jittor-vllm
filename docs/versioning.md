@@ -33,7 +33,7 @@
 
 ## 不能合并的版本与证据
 
-**VERL有两个不同对象。** adapter针对0.9.1及`1876b06…`私有实现。原[组件训练报告](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-installed-source-training.md)使用`e5a627cf55c94d85406556854c2c1a22db4ff5e7`，模块版本0.10.0.dev、实际wheel0.10.0.dev0，并明确**没有使用adapter**。其CPU/CUDA L3只包含GAE+vanilla PPO loss与packed k3蒸馏的三步SGD。后续[CPU nightly](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-16-verl-maintained-cpu-nightly.md)也不覆盖完整trainer或0.9.1 adapter。
+**VERL有两个不同对象。** adapter针对0.9.1及`1876b06…`私有实现。原[组件训练报告](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-registered-component-oracles.md)使用`e5a627cf55c94d85406556854c2c1a22db4ff5e7`，模块版本0.10.0.dev、实际wheel0.10.0.dev0，并明确**没有使用adapter**。其CPU/CUDA L3只包含GAE+vanilla PPO loss与packed k3蒸馏的三步SGD。后续[CPU nightly](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-16-verl-maintained-cpu-nightly.md)也不覆盖完整trainer或0.9.1 adapter。
 
 **vLLM没有“支持所有0.x”。** 原[新来源重放](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-vllm-component-scorecards.md)在0.29.0、上游`98dff2a81d747d1dba01a47f939f48c3526d4206`、框架`c9978992512024a4951a139e4c3d221aaa2584b1`上验证了SiluAndMul/RMSNorm/RotaryEmbedding的原生路径和四个输入梯度：CustomOps **3/40**，模型族 **0/376**。未验证`_C` kernel、engine或serving，完整引擎依赖的pip-check闭包也未满足。更旧的`51a99565…` checkout中0.11.0是非权威本地元数据；0.20.2的Ascend记录依赖本树没有的外部platform/worker包。不能把三个身份写成同一版本范围。本仓没有`vllm.platform_plugins`入口。
 

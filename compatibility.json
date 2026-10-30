@@ -4,7 +4,7 @@
   "package": {
     "name": "jittor-torch-adapters",
     "version": "2.0.0.dev1",
-    "release_status": "local_extraction_candidate_not_published",
+    "release_status": "unreleased_extraction_candidate",
     "requires": {
       "jittor-torch": "==2.0.0"
     },
@@ -643,7 +643,7 @@
       "status": "historical_bounded_pass",
       "scope": "GAE + vanilla PPO loss and packed k3 distillation components with full requested gradients and three SGD steps",
       "adapter_relation": "Report explicitly states no adapter was used",
-      "report_url": "https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-installed-source-training.md",
+      "report_url": "https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-registered-component-oracles.md",
       "standalone_revalidated": false,
       "full_library_support": false,
       "limitations": [

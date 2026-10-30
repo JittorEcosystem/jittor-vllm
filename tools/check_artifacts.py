@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINTS = {'jittor_transformers', 'jittor_torchmetrics', 'jittor_tensordict',
                 'jittor_verl', 'jittor_vllm', 'jittor_deepspeed'}
 SOURCE_ROOTS = ('jittor_adapters', 'tests', 'tools', 'docs', 'examples',
-                'provenance', 'requirements')
+                'provenance', 'requirements', 'profiles')
 SOURCE_SUFFIXES = {'.py', '.md', '.json', '.toml', '.txt', '.in', '.sh'}
 
 
