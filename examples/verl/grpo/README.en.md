@@ -25,7 +25,7 @@ The 4B script uses GSM8K alone and accepts local `TRAIN_FILE`, `TEST_FILE`, and 
 | Historical component comparisons | `0.10.0.dev` (wheel `0.10.0.dev0`) / `e5a627cf…` | Gradients and three SGD steps for tiny GAE+vanilla PPO and packed k3 distillation; no adapter used |
 | Full GRPO in this tutorial | `0.9.1` / `1876b06d…` | **Not accepted**: Ray, rollout, actor/reference, weight transfer, checkpointing, and rewards |
 
-The [historical component report](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-installed-source-training.en.md) cannot establish this tutorial's training result. Installing `0.10.0.dev0` into the source-pinned `0.9.1` adapter environment does not transfer its passing result.
+The [historical component report](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-registered-component-oracles.en.md) cannot establish this tutorial's training result. Installing `0.10.0.dev0` into the source-pinned `0.9.1` adapter environment does not transfer its passing result.
 
 ## 1. Verify provenance without training
 

@@ -25,7 +25,7 @@
 | 历史组件对拍 | `0.10.0.dev`（wheel `0.10.0.dev0`）/ `e5a627cf…` | tiny GAE+vanilla PPO、packed k3 蒸馏的梯度与三步 SGD；未使用 adapter |
 | 本教程的完整 GRPO | `0.9.1` / `1876b06d…` | **未验收**：Ray、rollout、actor/ref、权重同步、checkpoint、reward 全链 |
 
-[历史组件报告](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-installed-source-training.md)不能替代本教程的训练证据。不能把 `0.10.0.dev0` 装进固定 `0.9.1` adapter 环境来复用其“通过”结论。
+[历史组件报告](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-verl-registered-component-oracles.md)不能替代本教程的训练证据。不能把 `0.10.0.dev0` 装进固定 `0.9.1` adapter 环境来复用其“通过”结论。
 
 ## 1. 只检查来源，不运行训练
 
