@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-30",
+  "adapter_release": "2.0.0.dev2",
+  "runs": [
+    {
+      "id": "qwen3-0.6b-cuda-fp32",
+      "status": "verified",
+      "model": {
+        "id": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_file": "model.safetensors",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+      },
+      "execution": {
+        "device": "cuda",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 128,
+        "kv_cache_memory_bytes": 134217728,
+        "temperature": 0,
+        "seed": 7
+      },
+      "framework": {
+        "source_commit": "40d4414f45b89b7cb7f5efdc06ca622b674d772a",
+        "core_version": "2.0.0",
+        "frontend_version": "2.0.0",
+        "upstream_merged": false
+      },
+      "upstream": {
+        "version": "0.29.0",
+        "commit": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+      },
+      "observations": {
+        "generation_text": " Paris. The capital of Italy is Rome. The capital of",
+        "generation_tokens": [
+          12095,
+          13,
+          576,
+          6722,
+          315,
+          15344,
+          374,
+          21718,
+          13,
+          576,
+          6722,
+          315
+        ],
+        "parameter_count": 596049920,
+        "parameters_are_jittor_vars": true,
+        "startup_backend_fallback_delta": 0,
+        "offline_backend_fallback_delta": 0,
+        "http_chat_text": "法国首都是巴黎。",
+        "stream_chunks": 8,
+        "batch_choices": 2,
+        "model_loads_in_service": 1
+      },
+      "evidence": [
+        {
+          "artifact": "candidate-engine-v17.json",
+          "sha256": "62e10bac0bf7f3ae9fce46f8c07e3e9fda04d248092eb2da8e166c1254ae057f"
+        },
+        {
+          "artifact": "oracle-engine-v5.json",
+          "sha256": "c1eae82a848e4f5630bcd059f64d38427d98fe52a9867a08b18eaaccb27a7b55"
+        },
+        {
+          "artifact": "qwen3-text.json",
+          "sha256": "d1d7b02854ba2d4387058416e423ad44e181b389631f756a65fd9a50d0755553"
+        },
+        {
+          "artifact": "serve-worker.json",
+          "sha256": "0f8752bf7fff85fbb4a109f930f4dac365ab0dfbb2a32e762a0db2a527cb8902"
+        },
+        {
+          "artifact": "http-completion-0.json",
+          "sha256": "f9ec4cc16ba3b5ef660449751abf5cd1bef039cf0a073cab32fc4fd9a6ac27db"
+        },
+        {
+          "artifact": "http-completion-1.json",
+          "sha256": "9614fa477fd284f52b76b7d282d392ad3f5c4114130c670530f743c4b8cddc73"
+        },
+        {
+          "artifact": "http-chat.json",
+          "sha256": "fde9db9b6d1db966a2fc7f9698c04c29659732089b302f3805784c31e1c02237"
+        },
+        {
+          "artifact": "http-stream.json",
+          "sha256": "81834672cebc06483dc15792723455fb3c88e7f073597f7faa8147be4a9e56e2"
+        },
+        {
+          "artifact": "http-batch.json",
+          "sha256": "fd154de028db20afc74e2ffe660cf4b1d97efdb711e72018a9d12d316d86a2ba"
+        },
+        {
+          "artifact": "http-logprobs.json",
+          "sha256": "e57bb8636ee298f73f73f0ef2365cee21536b115f2e508d204154d0da858da45"
+        },
+        {
+          "artifact": "http-invalid-model.json",
+          "sha256": "871b223f6689be0d1076f144e1f07e6dda2d7526a553bde308942b5f5ebeff09"
+        },
+        {
+          "artifact": "http-benchmark.json",
+          "sha256": "e02e20b30d4924ba885b7d608f56e3f1029cbca68d84f3576d4d8e80852b7e04"
+        },
+        {
+          "artifact": "serve-worker-installed.json",
+          "sha256": "6a35d4e98d802e46086be5caf3d8bc0fb57e6adae2cb3f4af160162e279d31e9"
+        },
+        {
+          "artifact": "logs/installed-generation-test.log",
+          "sha256": "0badc09f95167126143ccc09bf797e11c139fd8f74b433773ac21f9601393250"
+        },
+        {
+          "artifact": "logs/http-installed-integration-tests.log",
+          "sha256": "87b1f82a747bf0380dc857b0d227ed979b04e45f1adb28c2f26946be30b9d998"
+        },
+        {
+          "artifact": "logs/openai-installed-client.log",
+          "sha256": "aab6630f7c99e22be7a62d7768a08bfe41307e3a84cc1585fd558c4e20668427"
+        }
+      ],
+      "raw_artifacts": "Unversioned under JITTOR_LAB_ROOT/_state/vllm-product/20261030; hashes above identify the recorded runs."
+    }
+  ],
+  "tiny_inference_parity": {
+    "model": "synthetic one-layer Qwen3",
+    "weight_sha256": "d2f41ad89248c9b7b4d17b77b57e912be06a352604a5501e357d42c945ce9050",
+    "prompt_token_ids": [
+      1,
+      7,
+      13,
+      5
+    ],
+    "tokens": [
+      96,
+      63,
+      84
+    ],
+    "logprob_steps": 3,
+    "vocabulary": 128,
+    "max_absolute_logprob_error": 4.76837158203125e-07,
+    "reference_torch": "2.13.0+cu130",
+    "gradients": "not applicable to this inference-only protocol"
+  },
+  "http_benchmark": {
+    "summary": {
+      "requests": 4,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "measurement_wall_seconds": 16.918096481997054,
+      "metrics_valid": true,
+      "total_output_tokens": 64,
+      "output_tokens_per_second": 3.782931493983612,
+      "ttft_seconds": {
+        "p50": 1.2006980270089116,
+        "p95": 1.6431747382113824,
+        "observed_requests": 4,
+        "undefined_requests": 0
+      },
+      "total_latency_seconds": {
+        "p50": 2.541696864514961,
+        "p95": 12.890226799396618,
+        "observed_requests": 4,
+        "undefined_requests": 0
+      }
+    }
+  },
+  "limits": [
+    "Single allocated CUDA device; no multidevice, NPU, quantization or LoRA acceptance",
+    "HTTP startup verifies worker fallback state; offline generation also checks it after decoding",
+    "General Storage facade/as_strided/split limitations remain in core; only the needed path is validated",
+    "Four-request client benchmark is not a production performance claim"
+  ],
+  "framework_wheels": [
+    {
+      "filename": "jittor-2.0.0-py3-none-any.whl",
+      "sha256": "54777a03e9c55377bc45b939d2ebf35419583e47eb50bdddd8538ed5b61b8c84",
+      "source_commit": "40d4414f45b89b7cb7f5efdc06ca622b674d772a",
+      "payload_files_compared": 1166
+    },
+    {
+      "filename": "jittor_torch-2.0.0-py3-none-any.whl",
+      "sha256": "32abcd2c6e5de90a5ba9ff9f4812819167d5b562d2de5616f984edcdedfa7e5f",
+      "source_commit": "40d4414f45b89b7cb7f5efdc06ca622b674d772a",
+      "payload_files_compared": 182
+    }
+  ],
+  "final_checked_on": "2026-10-31",
+  "installed_package_validation": {
+    "wheel": "jittor_vllm_adapters-2.0.0.dev2-py3-none-any.whl",
+    "sha256": "54edbd50a0027b9748a65aa57f82c389fba8b62b275c34a65bc43e1a3e09c873",
+    "runtime_sources_match": 16,
+    "isolation": "candidate -I outside checkout; spawned workers inherit installed package paths",
+    "generation_integration": "1 passed",
+    "http_integration": "7 passed",
+    "official_sdk_text": "法国首都是巴黎。"
+  }
+}

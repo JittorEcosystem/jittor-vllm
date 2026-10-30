@@ -15,6 +15,10 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_benchmark_http.py',
+    'tests/test_serve.py',
+    'tests/test_optional_imports.py',
+    'tests/test_cli.py',
     'tests/test_standalone_support.py',
     'tests/test_accelerator_capability.py',
     'tests/test_acl_metadata.py',
@@ -35,6 +39,8 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_generation_integration.py',
+    'tests/test_server_integration.py',
     'tests/test_flash_attn.py',
     'tests/test_greedy_sampling.py',
     'tests/test_gumbel_sampling.py',

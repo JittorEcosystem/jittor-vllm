@@ -111,7 +111,8 @@ class AsyncFetchOutputTests(unittest.TestCase):
         fake_jittor.fetch = lambda *args: self.fail('fetch must stay disabled')
 
         class AsyncOutput:
-            def __init__(self, *args):
+            def __init__(self, model_runner_output, sampler_output,
+                         num_sampled_tokens, main_stream, copy_stream):
                 raise AssertionError('static-count decode should use its fast path')
 
         class Tensor:
@@ -140,7 +141,8 @@ class AsyncFetchOutputTests(unittest.TestCase):
         fake_jittor.fetch = lambda *args: self.fail('fetch must not run')
 
         class AsyncOutput:
-            def __init__(self, *args):
+            def __init__(self, model_runner_output, sampler_output,
+                         num_sampled_tokens, main_stream, copy_stream):
                 raise AssertionError('static-count decode should use its fast path')
 
         class Tensor:
@@ -170,7 +172,8 @@ class AsyncFetchOutputTests(unittest.TestCase):
         fake_jittor.sync_all = lambda device_sync=False: submitted.append(device_sync)
 
         class AsyncOutput:
-            def __init__(self, *args):
+            def __init__(self, model_runner_output, sampler_output,
+                         num_sampled_tokens, main_stream, copy_stream):
                 raise AssertionError('the ordinary readback should not run')
 
         original_init = AsyncOutput.__init__
@@ -212,6 +215,125 @@ class AsyncFetchOutputTests(unittest.TestCase):
             hook.rollback()
 
         self.assertIs(module.AsyncOutput.__init__, original_init)
+
+    def test_modern_constructor_retains_ep_routed_experts_and_sampling_masks(self):
+        copies = []
+
+        class Payload:
+            def __init__(self, name):
+                self.name = name
+
+            def to_cpu_nonblocking(self):
+                copies.append(self.name)
+                return ('cpu', self.name)
+
+        fault = object()
+
+        class AsyncOutput:
+            def __init__(self, model_runner_output, sampler_output,
+                         num_sampled_tokens, main_stream, copy_stream,
+                         check_ep_fault=False, routed_experts=None):
+                self.received = (model_runner_output, sampler_output, num_sampled_tokens,
+                                 main_stream, copy_stream, check_ep_fault, routed_experts)
+                self.sampled_token_ids = module.async_copy_to_np(x=sampler_output.sampled_token_ids)
+                self.sampling_mask_tensors = (
+                    sampler_output.sampling_mask_tensors.to_cpu_nonblocking()
+                    if sampler_output.sampling_mask_tensors is not None else None)
+                self.routed_experts_cpu = (
+                    routed_experts.to_cpu_nonblocking() if routed_experts is not None else None)
+                self._has_fault = fault if check_ep_fault else None
+
+        original_init = AsyncOutput.__init__
+
+        def async_copy_to_np(x):
+            return x.numpy()
+
+        original_copy = async_copy_to_np
+        module = SimpleNamespace(AsyncOutput=AsyncOutput, async_copy_to_np=async_copy_to_np)
+        sampler = SimpleNamespace(sampled_token_ids=SimpleNamespace(numpy=lambda: np.array([[7]])),
+                                  logprobs_tensors=None, num_nans=None,
+                                  sampling_mask_tensors=Payload('mask'))
+        # Even static counts must not opt a modern constructor into a legacy
+        # path that omits its additional fields and stream/fault protocol.
+        counts = SimpleNamespace(_jittor_static_numpy=np.ones(1, dtype=np.int32))
+        model, main_stream, copy_stream = object(), object(), object()
+        routed = Payload('experts')
+        with patch.dict(os.environ, {'JITTOR_VLLM_DIRECT_D2H': '1',
+                                     'JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH': '0'}):
+            with tx.runtime_hook('modern-async-' + uuid.uuid4().hex) as hook:
+                self.assertTrue(patch_async_copy_to_np(module))
+                self.assertIs(AsyncOutput.__init__, original_init)
+                output = AsyncOutput(model, sampler, counts, main_stream, copy_stream,
+                                     check_ep_fault=True, routed_experts=routed)
+                self.assertEqual(output.received, (model, sampler, counts, main_stream,
+                                                  copy_stream, True, routed))
+                self.assertEqual(output.sampling_mask_tensors, ('cpu', 'mask'))
+                self.assertEqual(output.routed_experts_cpu, ('cpu', 'experts'))
+                self.assertIs(output._has_fault, fault)
+                self.assertEqual(output.sampled_token_ids.tolist(), [[7]])
+                self.assertEqual(copies, ['mask', 'experts'])
+                sampler.sampling_mask_tensors = None
+                default = AsyncOutput(model, sampler, counts, main_stream, copy_stream)
+                self.assertIsNone(default.sampling_mask_tensors)
+                self.assertIsNone(default.routed_experts_cpu)
+                self.assertIsNone(default._has_fault)
+            hook.rollback()
+        self.assertIs(AsyncOutput.__init__, original_init)
+        self.assertIs(module.async_copy_to_np, original_copy)
+
+    def test_unknown_constructor_preserves_arguments_and_original_failure(self):
+        failure = RuntimeError('upstream constructor failure')
+        received = []
+
+        class AsyncOutput:
+            def __init__(self, *args, **kwargs):
+                received.append((args, kwargs))
+                raise failure
+
+        original_init = AsyncOutput.__init__
+        module = SimpleNamespace(AsyncOutput=AsyncOutput, async_copy_to_np=lambda x: x.numpy())
+        with tx.runtime_hook('unknown-async-' + uuid.uuid4().hex) as hook:
+            self.assertTrue(patch_async_copy_to_np(module))
+            self.assertIs(AsyncOutput.__init__, original_init)
+            with self.assertRaises(RuntimeError) as raised:
+                AsyncOutput('model', future_option='kept', check_ep_fault=True)
+            self.assertIs(raised.exception, failure)
+            self.assertEqual(received, [(('model',), {'future_option': 'kept', 'check_ep_fault': True})])
+        hook.rollback()
+
+    def test_unrecognized_copy_signature_does_not_patch_anything(self):
+        class AsyncOutput:
+            pass
+
+        def async_copy_to_np(x, *, blocking=False):
+            return x, blocking
+
+        module = SimpleNamespace(AsyncOutput=AsyncOutput, async_copy_to_np=async_copy_to_np)
+        original_init = AsyncOutput.__init__
+        with tx.runtime_hook('unknown-copy-' + uuid.uuid4().hex) as hook:
+            self.assertFalse(patch_async_copy_to_np(module))
+            self.assertIs(module.async_copy_to_np, async_copy_to_np)
+            self.assertIs(AsyncOutput.__init__, original_init)
+            self.assertFalse(getattr(module, '_jittor_static_numpy_copy', False))
+        hook.rollback()
+
+    def test_legacy_constructor_fallback_preserves_all_arguments(self):
+        received = []
+
+        class AsyncOutput:
+            def __init__(self, model_runner_output, sampler_output,
+                         num_sampled_tokens, main_stream, copy_stream):
+                received.append((model_runner_output, sampler_output, num_sampled_tokens,
+                                 main_stream, copy_stream))
+
+        module = SimpleNamespace(AsyncOutput=AsyncOutput, async_copy_to_np=lambda x: x.numpy())
+        model, counts, main, copy = object(), object(), object(), object()
+        sampler = SimpleNamespace(logprobs_tensors=None, num_nans=None)
+        with tx.runtime_hook('legacy-async-fallback-' + uuid.uuid4().hex) as hook:
+            self.assertTrue(patch_async_copy_to_np(module))
+            AsyncOutput(model, sampler, counts, main_stream=main, copy_stream=copy)
+            self.assertEqual(received, [(model, sampler, counts, main, copy)])
+        hook.rollback()
 
 
 if __name__ == '__main__':

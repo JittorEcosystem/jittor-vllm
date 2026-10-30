@@ -1,21 +1,24 @@
-# vLLM versions and acceptance
+# Versions and capability boundaries
 
 [中文](versioning.md) · [Matrix](../compatibility.json)
 
-Candidate distribution: `jittor-vllm-adapters==2.0.0.dev1`, depending on `jittor-torch==2.0.0`.
-Import namespace: `jittor_vllm_adapters`; the discovery name `jittor_vllm` remains unchanged.
+Candidate release: `jittor-vllm-adapters==2.0.0.dev2`. Commands require vLLM0.29.0, tested at
+`98dff2a81d747d1dba01a47f939f48c3526d4206`. Two private import adaptations also check exact
+source digests. Unknown versions/source changes are rejected.
 
-There is no uniform runtime version allowlist. Profile version `0.29.0` at commit
-`98dff2a81d747d1dba01a47f939f48c3526d4206` identifies historical component parity, not complete
-adapter/LLM.generate/HTTP support. Profile checking is not a runtime version guard.
-Historical CPU/CUDA L2 covers SiluAndMul, RMSNorm, RotaryEmbedding and four input gradients:
-CustomOps 3/40, model families 0/376. Measured framework commit:
-`c9978992512024a4951a139e4c3d221aaa2584b1`.
-[Original report](https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-vllm-component-scorecards.md).
-Extraction/namespace changes are not new numerical evidence.
+`jittor-torch==2.0.0` must include the [framework fixes](framework-prerequisites.en.md).
+Record framework release/commit, adapter release, upstream library, model snapshot and device
+separately. Python3.11 is validated; the package lower bound is Python3.10.
 
-No _C kernel, full engine, serving or performance acceptance is granted; engine dependency
-closure remains incomplete. Unlisted versions/devices are unverified. Upgrade by pinning sources,
-reviewing private interfaces, testing host negatives and independent CPU parity, then real target
-devices and full scenarios. Record releases, source hashes, environment locks, model/data revisions
-and actual fallback/output/performance. Editing JSON alone cannot add support.
+Use the [validation record](validation.en.md), [Qwen3 recipe](../profiles/qwen3-0.6b-cuda-eager.json),
+[historical primitive profile](../profiles/decoder-primitives-0.29.0.json) and observed Linux/Python3.11
+constraints. The checker validates consistency, not fresh hardware execution.
+The generic plugin entry point does not provide a universal allowlist for all historical vLLM
+versions. CLI guards do not grant that guarantee to arbitrary imports. Sampler/AsyncOutput ABIs
+are handled separately; unknown signatures are not forced into optimizations. The legacy
+FlashAttention5-D cache assumption is incompatible with0.29's4-D layout and is refused by commands.
+
+Upstream dependencies and the independent oracle use PyTorch2.13; this does not claim a complete
+PyTorch2.13 implementation in Jittor. Keep downstream versions equal and use a genuine binary
+oracle. Framework/library/model upgrades require host negatives, runtime contracts, generation,
+independent parity and real HTTP revalidation. Editing metadata cannot grant new acceptance.

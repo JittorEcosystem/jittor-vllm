@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jittor-vllm-adapters"
-version = "2.0.0.dev1"
+version = "2.0.0.dev2"
 description = "Version-pinned vLLM integration, independently maintained from Jittor"
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.10"
 license = {file = "LICENSE.txt"}
 dependencies = ["jittor-torch==2.0.0"]
 
@@ -16,10 +16,16 @@ Repository = "https://github.com/uyzhang/jittor-vllm-adapters"
 Issues = "https://github.com/uyzhang/jittor-vllm-adapters/issues"
 
 [project.optional-dependencies]
-test = ["pytest==7.4.4; python_version >= '3.10'", "numpy==1.26.4; python_version >= '3.10' and python_version < '3.13'", "packaging==24.2; python_version >= '3.10'"]
+test = ["pytest==7.4.4; python_version >= '3.10'", "numpy>=1.26,<3; python_version >= '3.10'", "packaging==24.2; python_version >= '3.10'"]
+
+[project.scripts]
+jittor-vllm = "jittor_vllm_adapters.cli:main"
 
 [project.entry-points."jittor.module_patches"]
 jittor_vllm = "jittor_vllm_adapters:register"
+
+[project.entry-points."vllm.general_plugins"]
+jittor_vllm_runtime_guard = "jittor_vllm_adapters.worker:bootstrap"
 
 [tool.setuptools]
 include-package-data = false
@@ -36,6 +42,7 @@ pythonpath = [".", "tests"]
 addopts = "--strict-markers --strict-config -p no:cacheprovider"
 xfail_strict = true
 markers = [
+  "integration: explicitly configured real engine or HTTP scenario; never a host fake",
   "structure: source or packaging contract",
   "cuda: requires real CUDA execution",
   "npu: requires real Ascend execution",

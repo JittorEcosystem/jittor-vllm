@@ -57,6 +57,12 @@ def audit_wheel(path):
         config.read_string(archive.read(entry_name).decode())
         if set(config['jittor.module_patches']) != ENTRY_POINTS:
             raise ValueError('adapter entry-point inventory changed')
+        declared = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']
+        for group, expected in declared.get('entry-points', {}).items():
+            if group not in config or dict(config[group]) != expected:
+                raise ValueError('wheel entry-point values differ: ' + group)
+        if dict(config['console_scripts']) != declared.get('scripts', {}):
+            raise ValueError('wheel command entry points differ from pyproject')
     return len(code)
 
 

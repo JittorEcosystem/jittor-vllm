@@ -15,7 +15,7 @@ _PACKAGE = Path(vllm_compat.__file__).resolve().parent
 
 # What an out-of-tree plugin could import just as well as this package can.
 _ALLOWED_JITTOR_IMPORTS = {
-    "jittor",
+    "jittor", "jittor.compat.shim", "jittor.compat.torch",
     "jittor.compat.module_patcher",
     "jittor.compat.permissive",
     # register(transaction=...) already takes this layer's install ledger, and

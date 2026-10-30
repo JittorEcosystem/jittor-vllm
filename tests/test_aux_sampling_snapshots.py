@@ -103,7 +103,12 @@ def fake_sampling(monkeypatch):
                     getattr(state, name).copy_to_uva()
             self.mutable.copy_to_uva()
 
-        def sample(self, *args, **kwargs):
+        def sample(self, logits, expanded_idx_mapping, idx_mapping_np, pos,
+                   input_ids, expanded_local_pos, return_logprobs=False):
+            raise AssertionError("sampling is not part of this host contract")
+
+        def apply_sampling_params(self, logits, expanded_idx_mapping, idx_mapping_np,
+                                  pos, input_ids, expanded_local_pos, skip_top_k_top_p=False):
             raise AssertionError("sampling is not part of this host contract")
 
     def original_async_copy(x, out=None, device=None):
@@ -210,3 +215,118 @@ def test_failed_transfer_retries_and_opt_out_restores_old_behavior(fake_sampling
     fresh.apply_staged_writes()
     fresh.apply_staged_writes()
     assert runtime.copies - before == 20
+
+
+def _sampler_protocol_module(modern=True, temperature=0.0):
+    """Opaque host controls for the two explicit upstream method protocols."""
+    class Sampler:
+        def __init__(self):
+            self.calls = []
+            self.sampling_states = types.SimpleNamespace(
+                temperature=types.SimpleNamespace(np=np.array([temperature], dtype=np.float32)),
+                top_k=types.SimpleNamespace(np=np.array([8], dtype=np.int32)),
+                top_p=types.SimpleNamespace(np=np.array([1.0], dtype=np.float32)), vocab_size=8)
+            self.trace_replay_state = object()
+            self.return_sampling_mask = True
+
+        def __call__(self, logits, input_batch):
+            self.calls.append(("call", self.trace_replay_state, self.return_sampling_mask))
+            return "upstream-call"
+
+    if modern:
+        def sample(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+                   pos, input_ids, expanded_local_pos, return_logprobs=False):
+            self.calls.append(("original", logits, expanded_idx_mapping, idx_mapping,
+                               idx_mapping_np, pos, input_ids, expanded_local_pos, return_logprobs))
+            return "upstream-sample", "upstream-processed"
+
+        def apply(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+                  pos, input_ids, expanded_local_pos, skip_top_k_top_p=False):
+            self.calls.append(("apply", logits, expanded_idx_mapping, idx_mapping,
+                               idx_mapping_np, pos, input_ids, expanded_local_pos, skip_top_k_top_p))
+            return "processed-marker"
+    else:
+        def sample(self, logits, expanded_idx_mapping, idx_mapping_np,
+                   pos, input_ids, expanded_local_pos, return_logprobs=False):
+            self.calls.append(("original", logits, expanded_idx_mapping,
+                               idx_mapping_np, pos, input_ids, expanded_local_pos, return_logprobs))
+            return "upstream-sample", "upstream-processed"
+
+        def apply(self, logits, expanded_idx_mapping, idx_mapping_np,
+                  pos, input_ids, expanded_local_pos, skip_top_k_top_p=False):
+            self.calls.append(("apply", logits, expanded_idx_mapping,
+                               idx_mapping_np, pos, input_ids, expanded_local_pos, skip_top_k_top_p))
+            return "processed-marker"
+    Sampler.sample = sample
+    Sampler.apply_sampling_params = apply
+    return types.SimpleNamespace(Sampler=Sampler, SamplerOutput=object, NO_LOGPROBS=-1)
+
+
+@pytest.mark.parametrize("modern", [False, True])
+@pytest.mark.parametrize("temperature", [0.0, 0.7])
+def test_sampler_signature_routes_all_metadata_without_loss(monkeypatch, modern, temperature):
+    module = _sampler_protocol_module(modern, temperature)
+    original_call = module.Sampler.__call__
+    original_sample = module.Sampler.sample
+    original_init = module.Sampler.__init__
+    torch = types.ModuleType("torch")
+    reductions = []
+    result = object()
+    def argmax(logits, dim):
+        reductions.append((logits, dim))
+        return types.SimpleNamespace(int64=lambda: result)
+    torch.argmax = argmax
+    monkeypatch.setitem(__import__("sys").modules, "torch", torch)
+    marker = [object() for _ in range(6)]
+    logits, expanded, gpu_mapping, pos, ids, local = marker
+    host_mapping = np.array([0], dtype=np.int32)
+    metadata = (expanded, gpu_mapping, host_mapping, pos, ids, local) if modern else (
+        expanded, host_mapping, pos, ids, local)
+    with tx.runtime_hook("sampler-protocol-" + uuid.uuid4().hex) as hook:
+        assert patch_sampler(module)
+        assert not patch_sampler(module)
+        sampler = module.Sampler()
+        actual = sampler.sample(logits, *metadata, return_logprobs=True)
+        if temperature == 0:
+            assert actual == (result, "processed-marker")
+            assert reductions == [("processed-marker", -1)]
+            assert sampler.calls == [("apply", logits, *metadata, True)]
+        else:
+            assert actual == ("upstream-sample", "upstream-processed")
+            assert not reductions
+            assert sampler.calls == [("original", logits, *metadata, True)]
+        if modern:
+            assert module.Sampler.__call__ is original_call
+            assert sampler(logits, object()) == "upstream-call"
+            assert sampler.calls[-1] == ("call", sampler.trace_replay_state, True)
+    hook.rollback()
+    assert module.Sampler.__call__ is original_call
+    assert module.Sampler.sample is original_sample
+    assert module.Sampler.__init__ is original_init
+
+
+@pytest.mark.parametrize("change", ["extra_sample", "processor_disagrees", "variadic", "keyword_only", "nonfalse_default"])
+def test_unknown_sampler_abi_preserves_every_original_method(change):
+    module = _sampler_protocol_module(True)
+    if change == "extra_sample":
+        def changed(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+                    pos, input_ids, expanded_local_pos, return_logprobs=False, future_policy=None):
+            return "future"
+        module.Sampler.sample = changed
+    elif change == "processor_disagrees":
+        module.Sampler.apply_sampling_params = _sampler_protocol_module(False).Sampler.apply_sampling_params
+    elif change == "variadic":
+        module.Sampler.sample = lambda self, *args, **kwargs: "unknown"
+    elif change == "keyword_only":
+        def changed(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+                    pos, input_ids, expanded_local_pos, *, return_logprobs=False):
+            return "keyword-only"
+        module.Sampler.sample = changed
+    else:
+        def changed(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+                    pos, input_ids, expanded_local_pos, return_logprobs=True):
+            return "changed-default"
+        module.Sampler.sample = changed
+    before = dict(vars(module.Sampler))
+    assert patch_sampler(module) is False
+    assert dict(vars(module.Sampler)) == before

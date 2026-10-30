@@ -3,7 +3,7 @@
   "recorded_date": "2026-10-30",
   "package": {
     "name": "jittor-vllm-adapters",
-    "version": "2.0.0.dev1",
+    "version": "2.0.0.dev2",
     "release_status": "unreleased_extraction_candidate",
     "requires": {
       "jittor-torch": "==2.0.0"
@@ -27,7 +27,7 @@
       "L5": "Real-device residency and zero fallback evidence"
     },
     "default_for_unlisted_devices": "unverified",
-    "standalone_numerical_validation": "not performed",
+    "standalone_numerical_validation": "bounded CUDA inference and HTTP records in docs/validation.json",
     "full_library_support": false
   },
   "adapters": [
@@ -49,8 +49,8 @@
         "cpu",
         "cuda"
       ],
-      "level": "historical L2 components only",
-      "status": "extracted_not_revalidated",
+      "level": "bounded inference/service acceptance; no training or performance grade",
+      "status": "experimental_cuda_text_engine_and_http_verified",
       "evidence_ids": [
         "vllm-029-primitives"
       ],
@@ -67,10 +67,32 @@
         "jittor-torch public module_patcher, transaction or owned_runtime_hook contracts change",
         "Framework/autograd/storage/device/dtype semantics or backend provider changes",
         "Case, comparison tolerance, oracle, fixture or evidence collector changes"
-      ]
+      ],
+      "experimental_commands": {
+        "doctor": "metadata_only_or_explicit_runtime_checks",
+        "generate": "upstream_LLM_single_CUDA_eager",
+        "serve": "official_async_engine_and_HTTP_with_spawned_worker_guard",
+        "version_guard": "exact_0.29.0_for_commands; private import transformations also pin source hashes"
+      }
     }
   ],
-  "source_contracts": [],
+  "source_contracts": [
+    {
+      "module": "jittor_vllm_adapters/optional_imports.py",
+      "constants": {
+        "UPSTREAM_VERSION": "0.29.0",
+        "UPSTREAM_COMMIT": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "SOURCE_SHA256": "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7",
+        "LOGITS_SOURCE_SHA256": "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
+      }
+    },
+    {
+      "module": "jittor_vllm_adapters/runtime.py",
+      "constants": {
+        "ENGINE_API_VERSION": "0.29.0"
+      }
+    }
+  ],
   "historical_evidence": [
     {
       "id": "vllm-029-primitives",
@@ -95,5 +117,16 @@
         "Old 72e measurement lacks current installed-source admission"
       ]
     }
-  ]
+  ],
+  "framework_prerequisites": {
+    "source_commit": "40d4414f45b89b7cb7f5efdc06ca622b674d772a",
+    "core_version": "2.0.0",
+    "frontend_version": "2.0.0",
+    "upstream_merged": false
+  },
+  "standalone_validation": {
+    "record": "docs/validation.json",
+    "scope": "single-CUDA FP32 Qwen3-0.6B generation and official HTTP endpoints; separate tiny forward/logprob parity",
+    "full_library_support": false
+  }
 }

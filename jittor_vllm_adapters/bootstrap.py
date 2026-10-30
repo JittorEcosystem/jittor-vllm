@@ -108,6 +108,10 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
         install()
         if fullname in sys.modules:
             return importlib.machinery.ModuleSpec(fullname, _AlreadyPublished())
+        from .optional_imports import find_spec as optional_import_spec
+        spec = optional_import_spec(fullname, path, target)
+        if spec is not None:
+            return spec
         return None
 
 

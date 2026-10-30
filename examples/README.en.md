@@ -1,15 +1,12 @@
-# vLLM examples
+# Runnable examples
 
-[中文](README.md) · [Version scope](../docs/versioning.en.md)
+[中文](README.md) · [Setup](../docs/quickstart.en.md)
 
-From the repository root:
+- Offline: `jittor-vllm generate --experimental --model "$MODEL_DIR" --prompt "The capital of France is" --max-tokens 12 --max-model-len 128 --kv-cache-memory-bytes 134217728`.
+- Server: `jittor-vllm serve --experimental --model "$MODEL_DIR" --served-model-name qwen3-jittor --host 127.0.0.1 --port 8000 --max-model-len 128 --kv-cache-memory-bytes 134217728`.
+- [chat_client.py](chat_client.py): official SDK, regular/streaming chat, thinking disabled for the Qwen3 example.
+- [HTTP benchmark](../tools/benchmark_http.py): actual SSE/usage/failure records.
 
-```bash
-python tools/check_compatibility.py --profile profiles/decoder-primitives-0.29.0.json
-python tools/run_host_tests.py
-```
-
-The profile explicitly reports `ready_to_run=false`. No complete generation/HTTP-serving demo is
-accepted here; host contracts do not execute models. Future scenario units should include pinned
-official entries, candidate/oracle locks, model revisions, commands and actual acceptance.
-VERL GRPO, general FlashAttention and MiniMax-H3/Omni guides belong to their respective projects.
+These entries were validated for the single-CUDA/float32/Qwen3-0.6B recipe with companion core
+fixes. Other models, multidevice and quantization are not advertised as accepted demos. Synthetic
+checkpoint token inputs serve engine regression, not pretrained-language capability claims.

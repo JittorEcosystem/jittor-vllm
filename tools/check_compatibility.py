@@ -75,6 +75,26 @@ def validate_profiles(root=ROOT, matrix=None):
         if profile.get('schema_version') != 1 or profile.get('id') in ids:
             raise ValueError('invalid or duplicate profile: ' + str(path))
         ids.add(profile['id'])
+        if profile.get('purpose') == 'runtime_recipe':
+            adapter = adapters.get(profile.get('adapter_id'))
+            if adapter is None or profile.get('library') != adapter['library']:
+                raise ValueError('runtime recipe references an unknown integration')
+            record_path = (root / profile['validation_record']).resolve()
+            if root.resolve() not in record_path.parents:
+                raise ValueError('validation record must stay inside the repository')
+            recorded = json.loads(record_path.read_text())
+            matches = [run for run in recorded['runs'] if run['id'] == profile['validation_id']]
+            if len(matches) != 1 or matches[0]['status'] != 'verified':
+                raise ValueError('runtime recipe has no matching recorded validation')
+            for field in ('upstream', 'model', 'execution', 'framework'):
+                if profile[field] != matches[0][field]:
+                    raise ValueError('runtime recipe expands or changes recorded ' + field)
+            if not matches[0]['evidence'] or any(
+                    not re.fullmatch(r'[0-9a-f]{64}', item['sha256'])
+                    for item in matches[0]['evidence']):
+                raise ValueError('runtime validation lacks artifact identities')
+            profiles[path.resolve()] = profile
+            continue
         record = evidence.get(profile.get('evidence_id'))
         adapter = adapters.get(profile.get('adapter_id'))
         if record is None or adapter is None:

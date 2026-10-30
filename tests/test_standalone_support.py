@@ -113,3 +113,16 @@ def test_vllm_profile_rejects_unearned_engine_claim(tmp_path):
     (tmp_path / 'profiles/bad.json').write_text(json.dumps(profile))
     with pytest.raises(ValueError, match='cannot grant engine'):
         checker.validate_profiles(tmp_path, matrix)
+def test_runtime_recipe_cannot_expand_recorded_device_scope(tmp_path):
+    import json
+    import pytest
+    root, checker = _profile_checker()
+    matrix = json.loads((root / "compatibility.json").read_text())
+    profile = json.loads((root / "profiles/qwen3-0.6b-cuda-eager.json").read_text())
+    (tmp_path / "profiles").mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/validation.json").write_text((root / "docs/validation.json").read_text())
+    profile["execution"]["tensor_parallel_size"] = 2
+    (tmp_path / "profiles/expanded.json").write_text(json.dumps(profile))
+    with pytest.raises(ValueError, match="recorded execution"):
+        checker.validate_profiles(tmp_path, matrix)

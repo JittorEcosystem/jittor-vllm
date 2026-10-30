@@ -1,6 +1,7 @@
 """Explicit placement and transfers for vLLM host metadata."""
 
 from functools import wraps
+import inspect
 import os
 from threading import local
 from weakref import WeakKeyDictionary
@@ -455,6 +456,29 @@ def patch_async_copy_to_np(module):
         return False
     original = module.async_copy_to_np
     original_async_init = module.AsyncOutput.__init__
+    try:
+        copy_signature = inspect.signature(original, follow_wrapped=False)
+    except (TypeError, ValueError):
+        # An opaque helper has no reviewed call contract to optimize.
+        return False
+    copy_parameters = tuple(copy_signature.parameters.values())
+    if (len(copy_parameters) != 1
+            or copy_parameters[0].kind not in (
+                inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            or copy_parameters[0].default is not inspect.Parameter.empty):
+        return False
+    try:
+        constructor_parameters = tuple(inspect.signature(
+            original_async_init, follow_wrapped=False).parameters.values())
+    except (TypeError, ValueError):
+        constructor_parameters = ()
+    legacy_names = ('self', 'model_runner_output', 'sampler_output',
+                    'num_sampled_tokens', 'main_stream', 'copy_stream')
+    legacy_constructor = (
+        tuple(parameter.name for parameter in constructor_parameters) == legacy_names
+        and all(parameter.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+                and parameter.default is inspect.Parameter.empty
+                for parameter in constructor_parameters))
     direct_readback = os.environ.get('JITTOR_VLLM_DIRECT_D2H', '1') != '0'
     async_fetch = (direct_readback and
         os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') == '1')
@@ -476,14 +500,18 @@ def patch_async_copy_to_np(module):
                              timeout=20.0, sync=True)
 
     @wraps(original)
-    def async_copy_to_np(value):
+    def async_copy_to_np(*args, **kwargs):
+        # Keep the original single-argument keyword spelling (upstream uses
+        # `x`, older consumers also expose `value`) and its binding errors.
+        bound = copy_signature.bind(*args, **kwargs)
+        value = bound.arguments[copy_parameters[0].name]
         snapshot = getattr(value, _STATIC_NUMPY, None)
         if snapshot is not None:
             return snapshot
         # Through the Torch facade, ``to('cpu').numpy()`` builds an extra lazy
         # transfer Var and then immediately waits for it. Native ``numpy()``
         # performs the same required synchronous readback in one operation.
-        return value.numpy() if direct_readback else original(value)
+        return value.numpy() if direct_readback else original(*args, **kwargs)
 
     CompletedCopyEvent = _CompletedCopyEvent
 
@@ -519,7 +547,11 @@ def patch_async_copy_to_np(module):
         self.copy_event = CompletedCopyEvent()
 
     set_attr(module, 'async_copy_to_np', async_copy_to_np)
-    set_attr(module.AsyncOutput, '__init__', async_output_init)
+    # 0.29 adds EP fault handling, routed experts and sampling-mask state.
+    # Preserve modern/unknown constructors themselves, including any future
+    # fields, arguments and failures; this legacy shortcut does not own them.
+    if legacy_constructor:
+        set_attr(module.AsyncOutput, '__init__', async_output_init)
     set_attr(module, '_jittor_static_numpy_copy', True)
     return True
 
@@ -1180,6 +1212,24 @@ def patch_block_table_metadata(module):
     return True
 
 
+def _sampler_method_shape(method, names, optional_last=False):
+    """Recognize an explicit upstream positional protocol once at installation."""
+    if not callable(method):
+        return False
+    try:
+        parameters = tuple(inspect.signature(method).parameters.values())
+    except (TypeError, ValueError):
+        return False
+    if tuple(parameter.name for parameter in parameters) != names:
+        return False
+    if any(parameter.kind != inspect.Parameter.POSITIONAL_OR_KEYWORD for parameter in parameters):
+        return False
+    required = parameters[:-1] if optional_last else parameters
+    if any(parameter.default is not inspect.Parameter.empty for parameter in required):
+        return False
+    return not optional_last or parameters[-1].default is False
+
+
 def patch_sampler(module):
     """Specialize vLLM's common non-speculative decode sampling path.
 
@@ -1193,13 +1243,28 @@ def patch_sampler(module):
     rejects none.  Native vLLM nevertheless launches a Triton kernel every step
     to rediscover those two constants.  Reuse materialized per-batch tensors for
     that steady-state case.  Prefill, speculative decoding, NaN accounting and
-    logprob requests retain upstream's general implementation.
+    logprob requests retain upstream's general implementation. Modern vLLM
+    keeps its entire __call__ protocol; only its explicitly recognized sample
+    signature can use the greedy reduction.
     """
     cls = module.Sampler
     if getattr(cls, _GREEDY_ARGMAX, False):
         return False
+    original = getattr(cls, 'sample', None)
+    processor = getattr(cls, 'apply_sampling_params', None)
+    legacy = ('self', 'logits', 'expanded_idx_mapping', 'idx_mapping_np',
+              'pos', 'input_ids', 'expanded_local_pos')
+    modern = ('self', 'logits', 'expanded_idx_mapping', 'idx_mapping',
+              'idx_mapping_np', 'pos', 'input_ids', 'expanded_local_pos')
+    protocol = next((shape for shape in (legacy, modern)
+                     if _sampler_method_shape(original, shape + ('return_logprobs',), True)
+                     and _sampler_method_shape(processor, shape + ('skip_top_k_top_p',), True)), None)
+    if protocol is None:
+        # No partial mutation: an unknown private ABI keeps upstream sampling
+        # and initialization, instead of accepting shifted or dropped inputs.
+        return False
+    is_modern = protocol == modern
     original_init = cls.__init__
-    original = cls.sample
     original_call = vars(cls).get('__call__')
     count_caches = WeakKeyDictionary()
 
@@ -1227,15 +1292,12 @@ def patch_sampler(module):
                 if buffer is not None and hasattr(buffer, 'copy_to_uva'):
                     setattr(buffer, _READONLY_SAMPLE_META, True)
 
-    @wraps(original)
-    def sample(self, logits, expanded_idx_mapping, idx_mapping_np, pos,
-               input_ids, expanded_local_pos, return_logprobs=False):
+    def sample_impl(self, logits, metadata, request_indices, return_logprobs):
         import jittor as jt
         import numpy as np
         import torch
 
         states = self.sampling_states
-        request_indices = idx_mapping_np
         all_greedy = np.all(states.temperature.np[request_indices] == 0.0)
         no_top_k = np.all(
             states.top_k.np[request_indices] == states.vocab_size)
@@ -1253,25 +1315,33 @@ def patch_sampler(module):
                     'Jittor ACL vLLM currently supports plain greedy sampling '
                     'without penalties, logprobs, bias or speculative decoding')
         if not (all_greedy and no_top_k and no_top_p):
-            return original(
-                self, logits, expanded_idx_mapping, idx_mapping_np, pos,
-                input_ids, expanded_local_pos,
-                return_logprobs=return_logprobs)
+            return original(self, logits, *metadata, return_logprobs=return_logprobs)
 
         processed_logits = self.apply_sampling_params(
-            logits,
-            expanded_idx_mapping,
-            idx_mapping_np,
-            pos,
-            input_ids,
-            expanded_local_pos,
-            skip_top_k_top_p=True,
-        )
+            logits, *metadata, skip_top_k_top_p=True)
         sampled = torch.argmax(processed_logits, dim=-1).int64()
         return sampled, processed_logits
 
-    if (original_call is not None and hasattr(module, 'SamplerOutput')
-            and hasattr(module, 'NO_LOGPROBS')):
+    if is_modern:
+        @wraps(original)
+        def sample(self, logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
+                   pos, input_ids, expanded_local_pos, return_logprobs=False):
+            return sample_impl(self, logits,
+                (expanded_idx_mapping, idx_mapping, idx_mapping_np, pos, input_ids, expanded_local_pos),
+                idx_mapping_np, return_logprobs)
+    else:
+        @wraps(original)
+        def sample(self, logits, expanded_idx_mapping, idx_mapping_np, pos,
+                   input_ids, expanded_local_pos, return_logprobs=False):
+            return sample_impl(self, logits,
+                (expanded_idx_mapping, idx_mapping_np, pos, input_ids, expanded_local_pos),
+                idx_mapping_np, return_logprobs)
+
+    # Modern __call__ owns trace replay, thinking-budget updates, sampling masks
+    # and evolving logprob output. Do not replace that protocol with a legacy
+    # cached-count implementation, even when today's batch looks like decode.
+    if (not is_modern and _sampler_method_shape(original_call, ('self', 'logits', 'input_batch'))
+            and hasattr(module, 'SamplerOutput') and hasattr(module, 'NO_LOGPROBS')):
         @wraps(original_call)
         def call(self, logits, input_batch):
             import jittor as jt
@@ -1288,6 +1358,8 @@ def patch_sampler(module):
             # on the general path avoids deriving completion from host counters.
             # Steady decode is unambiguous before this call and is the hot path.
             if (os.environ.get('JITTOR_VLLM_DECODE_COUNT_CACHE', '1') == '0'
+                    or getattr(self, 'trace_replay_state', None) is not None
+                    or getattr(self, 'return_sampling_mask', False)
                     or self.compute_nans
                     or input_batch.num_draft_tokens != 0
                     or np.any(input_batch.is_prefilling_np)):
