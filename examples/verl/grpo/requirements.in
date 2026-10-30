@@ -1,6 +1,0 @@
-# Source input only: not a complete or validated GRPO environment lock.
-# Install this input only with --no-deps into a deliberately prepared environment.
-# Official PyTorch reference dependencies are the pinned upstream uv.lock,
-# extras vllm + fsdp. They must NOT resolve/install into a Jittor candidate.
-# No candidate rollout-engine dependency lock is accepted yet.
-verl @ git+https://github.com/verl-project/verl.git@1876b06d0a3e4e71e06230be10af14492ca8a75b

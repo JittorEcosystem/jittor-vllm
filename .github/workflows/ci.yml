@@ -1,4 +1,4 @@
-name: Independent adapter contracts
+name: vLLM adapter contracts
 on:
   pull_request:
   push:
@@ -32,8 +32,6 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: python tools/run_host_tests.py
-      - name: Check example provenance metadata
-        run: python examples/verl/grpo/check.py --metadata-only
       - name: Build independent distribution
         run: python -m build --no-isolation --outdir "$RUNNER_TEMP/adapter-artifacts"
       - name: Verify wheel and source archive boundaries

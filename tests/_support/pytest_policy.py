@@ -1,4 +1,4 @@
-"""Explicit standalone host/runtime/oracle test selection.
+"""Explicit standalone host/runtime test selection.
 
 The host suite exercises real compat transactions with opaque test doubles.
 It is not numerical or device support evidence. Every test file is classified;
@@ -12,67 +12,48 @@ import types
 
 import pytest
 
-from .paths import ROOT, compat_source, oracle_bootstrap
+from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
-    'jittor_adapters/deepspeed/tests/test_contract.py',
-    'jittor_adapters/tensordict/tests/test_consolidated_transport.py',
-    'jittor_adapters/tensordict/tests/test_four_axis_transport.py',
-    'jittor_adapters/tensordict/tests/test_jagged_rebuild.py',
-    'jittor_adapters/tensordict/tests/test_tensordict_adapter.py',
-    'jittor_adapters/transformers_loading/tests/test_transformers_loading_adapter.py',
-    'jittor_adapters/verl/tests/test_device_probe.py',
-    'jittor_adapters/verl/tests/test_fsdp2_resident_reference.py',
-    'jittor_adapters/verl/tests/test_hf_async_completion.py',
-    'jittor_adapters/verl/tests/test_hf_async_rollout.py',
-    'jittor_adapters/verl/tests/test_jagged_positions.py',
-    'jittor_adapters/verl/tests/test_native_npu.py',
-    'jittor_adapters/verl/tests/test_valuehead_attention.py',
-    'jittor_adapters/verl/tests/test_verl_adapter.py',
-    'jittor_adapters/verl/tests/test_worker_npu_context.py',
-    'tests/test_adapters.py',
-    'tests/test_shared_jagged_contract.py',
     'tests/test_standalone_support.py',
-    'tests/test_verl_optimizer_offload.py',
-    'tests/vllm/test_accelerator_capability.py',
-    'tests/vllm/test_acl_metadata.py',
-    'tests/vllm/test_arming_ownership.py',
-    'tests/vllm/test_async_fetch_output.py',
-    'tests/vllm/test_aux_sampling_snapshots.py',
-    'tests/vllm/test_backend.py',
-    'tests/vllm/test_fused_block_metadata.py',
-    'tests/vllm/test_graph_teardown.py',
-    'tests/vllm/test_model_loader.py',
-    'tests/vllm/test_plugin_lifecycle.py',
-    'tests/vllm/test_qwen2_v2_policy.py',
-    'tests/vllm/test_runtime_ownership.py',
-    'tests/vllm/test_sampling_snapshots.py',
-    'tests/vllm/test_structure.py',
-    'tests/vllm/test_targeted_output_sync.py',
-    'tests/vllm/test_weak_graph_alias.py',
+    'tests/test_accelerator_capability.py',
+    'tests/test_acl_metadata.py',
+    'tests/test_arming_ownership.py',
+    'tests/test_async_fetch_output.py',
+    'tests/test_aux_sampling_snapshots.py',
+    'tests/test_backend.py',
+    'tests/test_fused_block_metadata.py',
+    'tests/test_graph_teardown.py',
+    'tests/test_model_loader.py',
+    'tests/test_plugin_lifecycle.py',
+    'tests/test_qwen2_v2_policy.py',
+    'tests/test_runtime_ownership.py',
+    'tests/test_sampling_snapshots.py',
+    'tests/test_structure.py',
+    'tests/test_targeted_output_sync.py',
+    'tests/test_weak_graph_alias.py',
 ))
 
 RUNTIME_FILES = frozenset((
-    'jittor_adapters/tensordict/tests/test_jagged_rebuild_cuda.py',
-    'tests/vllm/test_flash_attn.py',
-    'tests/vllm/test_greedy_sampling.py',
-    'tests/vllm/test_gumbel_sampling.py',
-    'tests/vllm/test_layers.py',
-    'tests/vllm/test_logprob_boundary.py',
-    'tests/vllm/test_multigpu_metadata.py',
-    'tests/vllm/test_repetition_penalties.py',
-    'tests/vllm/test_rms_norm_precision.py',
-    'tests/vllm/test_runner_host_metadata.py',
-    'tests/vllm/test_sampling_snapshots_cuda.py',
-    'tests/vllm/test_stochastic_sampling.py',
-    'tests/vllm/test_top_p_boundary.py',
-    'tests/vllm/test_uva_updates.py',
+    'tests/test_flash_attn.py',
+    'tests/test_greedy_sampling.py',
+    'tests/test_gumbel_sampling.py',
+    'tests/test_layers.py',
+    'tests/test_logprob_boundary.py',
+    'tests/test_multigpu_metadata.py',
+    'tests/test_repetition_penalties.py',
+    'tests/test_rms_norm_precision.py',
+    'tests/test_runner_host_metadata.py',
+    'tests/test_sampling_snapshots_cuda.py',
+    'tests/test_stochastic_sampling.py',
+    'tests/test_top_p_boundary.py',
+    'tests/test_uva_updates.py',
 ))
 
 
 def inventory():
     files = {path.relative_to(ROOT).as_posix()
-             for base in (ROOT / "tests", ROOT / "jittor_adapters")
+             for base in (ROOT / "tests", ROOT / "jittor_vllm_adapters")
              for path in base.rglob("test_*.py")}
     known = HOST_FILES | RUNTIME_FILES
     if files != known:
@@ -82,17 +63,17 @@ def inventory():
 
 
 def pytest_addoption(parser):
-    parser.addoption("--adapter-suite", choices=("host", "runtime", "oracle", "all"),
+    parser.addoption("--adapter-suite", choices=("host", "runtime", "all"),
                      default="all", help="Select offline contracts or real dependency/device tests")
 
 
 def pytest_configure(config):
     for name, description in (("runtime", "requires actual tensor runtime/dependencies"),
-                              ("oracle", "requires the external maintained VERL oracle bootstrap")):
+):
         config.addinivalue_line("markers", name + ": " + description)
     inventory()
     suite = config.getoption("--adapter-suite")
-    if suite in ("host", "oracle"):
+    if suite == "host":
         try:
             source = compat_source()
         except RuntimeError as error:
@@ -129,11 +110,6 @@ def pytest_configure(config):
         importlib.import_module("jittor.compat.torch.tensor_state")
         config._adapter_host_native = native
         os.environ["JITTOR_VLLM_HOST_ONLY"] = "1"
-    if suite == "oracle":
-        try:
-            oracle_bootstrap()
-        except RuntimeError as error:
-            raise pytest.UsageError(str(error)) from error
 
 
 def pytest_ignore_collect(collection_path, config):
@@ -143,7 +119,7 @@ def pytest_ignore_collect(collection_path, config):
         relative = path.relative_to(ROOT).as_posix()
     except ValueError:
         return None
-    if suite in ("host", "oracle") and relative in RUNTIME_FILES:
+    if suite in ("host",) and relative in RUNTIME_FILES:
         return True
     return None
 
@@ -153,11 +129,10 @@ def pytest_collection_modifyitems(config, items):
     if suite == "all":
         return
     selected, excluded = [], []
-    excluded_counts = {"host": 0, "runtime": 0, "oracle": 0}
+    excluded_counts = {"host": 0, "runtime": 0}
     for item in items:
         relative = Path(str(item.path)).relative_to(ROOT).as_posix()
-        kind = ("oracle" if item.get_closest_marker("oracle") is not None else
-                "runtime" if relative in RUNTIME_FILES or
+        kind = ("runtime" if relative in RUNTIME_FILES or
                 item.get_closest_marker("runtime") is not None else "host")
         (selected if kind == suite else excluded).append(item)
         if kind != suite:
@@ -175,18 +150,15 @@ def pytest_report_header(config):
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
     suite = config.getoption("--adapter-suite")
-    if suite in ("host", "oracle"):
+    if suite == "host":
         terminalreporter.write_line(
             "Scope: %s; %d runtime files excluded before import; %d collected cases deselected."
             % (suite, len(RUNTIME_FILES), getattr(config, "_adapter_excluded_nodes", 0)))
         terminalreporter.write_line("Excluded collected cases by scope: %s" %
                                   getattr(config, "_adapter_excluded_counts", {}))
-        terminalreporter.write_line(
-            "VERL oracle integration was not extracted; select --adapter-suite oracle "
-            "with JITTOR_VERL_ORACLE_BOOTSTRAP to verify it.")
 
 
 def pytest_sessionfinish(session, exitstatus):
-    if session.config.getoption("--adapter-suite") in ("host", "oracle"):
+    if session.config.getoption("--adapter-suite") == "host":
         if "jittor_core" in sys.modules or getattr(sys.modules.get("jittor"), "__file__", None):
             pytest.exit("Host contracts imported a native Jittor runtime", returncode=1)

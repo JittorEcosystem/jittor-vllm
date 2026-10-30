@@ -2,7 +2,7 @@
 """Run explicitly classified offline contracts without native Jittor bootstrap.
 
 Uses installed jittor-torch files, or an explicit JITTOR_COMPAT_SOURCE override.
-Real tensor/device tests and the unported external VERL oracle are reported as
+Real tensor/device tests are reported as
 outside this suite, not passed or silently skipped. Additional arguments are
 passed to pytest (for example --collect-only or a particular test path).
 """
@@ -19,7 +19,7 @@ def main():
     if args[:1] == ["--"]:
         args = args[1:]
     if any(value.startswith("--adapter-suite") for value in args):
-        parser.error("this entry point runs host contracts only; use pytest for runtime/oracle suites")
+        parser.error("this entry point runs host contracts only; use pytest for runtime suite")
     root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",

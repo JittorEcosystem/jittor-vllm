@@ -1,11 +1,10 @@
-# Adapter repository rules
+# vLLM adapter repository rules
 
-- Keep downstream private integrations here; general tensor/device/math belongs in Jittor and general Torch semantics in jittor-torch.
-- Read compatibility.json and the relevant version policy/example before editing. Package version, accepted library version, source fingerprint and device evidence are distinct.
-- Reproduce before fixing. Preserve negative version/source tests and transaction ownership. Do not mutate framework namespaces or import private framework implementations.
-- Host contracts use installed frontend mechanism files without initializing the native runtime. Tensor/device and full-training acceptance are separate suites; excluded or missing prerequisites are never reported as passed.
-- Keep tests with their maintained integration unit or tests/; exclude all tests/conftest from wheels. Source archives retain tests and examples.
-- Each example records upstream commit, dependency profile, model/data identity, hardware, commands and actual acceptance. Cite pinned official recipes; do not claim a prepared guide has run.
-- Chinese and English user docs are paired. Preserve original source licenses/provenance. Store raw logs, caches, models and build artifacts outside this checkout.
-- Run the host suite and artifact audit for relevant changes. First JIT compilation is serial; numerical runs use isolated caches and an independent oracle on the claimed device.
-- Stage only task files. Use concise English commits. Do not publish or push unless requested.
+- This repository owns vLLM-specific integration only. Other downstream libraries have separate repositories and disjoint Python namespaces.
+- General tensor/device/math fixes belong in Jittor; general Torch semantics and public plugin mechanisms belong in jittor-torch.
+- Read compatibility.json and docs/versioning.md before editing. Version guard acceptance, historical evidence and current device validation are distinct.
+- Preserve negative source/version and transaction/ownership tests. Use public framework interfaces and avoid mutations of framework namespaces.
+- Run host contracts and metadata/artifact checks for relevant edits. Numerical/device validation is separate and requires real execution on the claimed device.
+- Wheels contain only jittor_vllm_adapters implementation; sdist retains tests/profiles/examples/docs. Raw logs, caches and models stay outside the checkout.
+- Keep Chinese and English user docs paired. Preserve provenance and original licenses. Stage only task files and use concise English commits.
+- Do not publish or push unless requested. Never store credentials in source, logs or remote URLs.

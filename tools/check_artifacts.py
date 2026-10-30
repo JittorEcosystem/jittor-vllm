@@ -9,16 +9,15 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ENTRY_POINTS = {'jittor_transformers', 'jittor_torchmetrics', 'jittor_tensordict',
-                'jittor_verl', 'jittor_vllm', 'jittor_deepspeed'}
-SOURCE_ROOTS = ('jittor_adapters', 'tests', 'tools', 'docs', 'examples',
+ENTRY_POINTS = {'jittor_vllm'}
+SOURCE_ROOTS = ('jittor_vllm_adapters', 'tests', 'tools', 'docs', 'examples',
                 'provenance', 'requirements', 'profiles')
 SOURCE_SUFFIXES = {'.py', '.md', '.json', '.toml', '.txt', '.in', '.sh'}
 
 
 def runtime_paths():
     return {p.relative_to(ROOT).as_posix()
-            for p in (ROOT / 'jittor_adapters').rglob('*.py')
+            for p in (ROOT / 'jittor_vllm_adapters').rglob('*.py')
             if 'tests' not in p.relative_to(ROOT).parts
             and p.name != 'conftest.py' and not p.name.startswith('test_')}
 
@@ -49,7 +48,7 @@ def audit_wheel(path):
         if len(metadata_names) != 1:
             raise ValueError('expected one wheel METADATA')
         metadata = Parser().parsestr(archive.read(metadata_names[0]).decode())
-        if metadata['Name'] != 'jittor-torch-adapters' or metadata['Version'] != tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version']:
+        if metadata['Name'] != 'jittor-vllm-adapters' or metadata['Version'] != tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version']:
             raise ValueError('unexpected package name/version')
         if 'jittor-torch==2.0.0' not in metadata.get_all('Requires-Dist', []):
             raise ValueError('missing explicit frontend dependency')
@@ -86,10 +85,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('artifact_directory', type=Path)
     args = parser.parse_args(argv)
-    wheels = list(args.artifact_directory.glob('jittor_torch_adapters-*.whl'))
-    sources = list(args.artifact_directory.glob('jittor_torch_adapters-*.tar.gz'))
+    wheels = list(args.artifact_directory.glob('jittor_vllm_adapters-*.whl'))
+    sources = list(args.artifact_directory.glob('jittor_vllm_adapters-*.tar.gz'))
     if not sources:
-        sources = list(args.artifact_directory.glob('jittor-torch-adapters-*.tar.gz'))
+        sources = list(args.artifact_directory.glob('jittor-vllm-adapters-*.tar.gz'))
     if len(wheels) != 1 or len(sources) != 1:
         parser.error('use a clean directory with exactly one adapter wheel and one sdist')
     print('wheel: %d runtime Python files, no tests or conftest' % audit_wheel(wheels[0]))

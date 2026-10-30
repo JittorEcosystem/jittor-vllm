@@ -24,18 +24,3 @@ def compat_source():
         if not (source / relative).is_file():
             raise RuntimeError("Selected compat source is missing %s: %s" % (relative, source))
     return source
-
-
-def oracle_bootstrap():
-    """External VERL oracle integration is explicit and fail-closed."""
-    selected = os.environ.get("JITTOR_VERL_ORACLE_BOOTSTRAP")
-    if not selected:
-        raise RuntimeError(
-            "VERL oracle bootstrap was not extracted with the adapter package. "
-            "Set JITTOR_VERL_ORACLE_BOOTSTRAP to the maintained oracle's "
-            "sitecustomize.py to run the oracle suite."
-        )
-    path = Path(selected).expanduser().resolve()
-    if not path.is_file():
-        raise RuntimeError("JITTOR_VERL_ORACLE_BOOTSTRAP is not a file: %s" % path)
-    return path

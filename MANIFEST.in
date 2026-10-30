@@ -1,5 +1,5 @@
 include README.md README.en.md LICENSE.txt compatibility.json pyproject.toml setup.py AGENTS.md
-recursive-include jittor_adapters *.py *.md
+recursive-include jittor_vllm_adapters *.py *.md
 recursive-include tests *.py *.json
 recursive-include tools *.py
 recursive-include docs *.md

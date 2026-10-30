@@ -45,18 +45,11 @@ def test_missing_distribution_is_an_error_not_a_skip(monkeypatch):
         paths.compat_source()
 
 
-def test_oracle_requires_explicit_existing_external_file(tmp_path, monkeypatch):
-    monkeypatch.delenv("JITTOR_VERL_ORACLE_BOOTSTRAP", raising=False)
-    with pytest.raises(RuntimeError, match="not extracted"):
-        paths.oracle_bootstrap()
-    monkeypatch.setenv("JITTOR_VERL_ORACLE_BOOTSTRAP", str(tmp_path / "missing.py"))
-    with pytest.raises(RuntimeError, match="not a file"):
-        paths.oracle_bootstrap()
 
 
 def test_unclassified_files_fail_the_suite_inventory(tmp_path, monkeypatch):
     (tmp_path / "tests").mkdir()
-    (tmp_path / "jittor_adapters").mkdir()
+    (tmp_path / "jittor_vllm_adapters").mkdir()
     (tmp_path / "tests/test_new.py").write_text("def test_new(): pass\n")
     monkeypatch.setattr(pytest_policy, "ROOT", tmp_path)
     monkeypatch.setattr(pytest_policy, "HOST_FILES", frozenset())
@@ -67,8 +60,8 @@ def test_unclassified_files_fail_the_suite_inventory(tmp_path, monkeypatch):
 
 def test_child_imports_this_checkout_without_native_runtime():
     program = (
-        "import sys; from pathlib import Path; import jittor_adapters; "
-        "assert Path(jittor_adapters.__file__).resolve().parents[1] == Path(%r); "
+        "import sys; from pathlib import Path; import jittor_vllm_adapters; "
+        "assert Path(jittor_vllm_adapters.__file__).resolve().parents[1] == Path(%r); "
         "assert not {'jittor', 'jittor_core', 'torch'} & sys.modules.keys()"
     ) % str(paths.ROOT)
     result = run_python_child(["-c", program], timeout=10)
@@ -91,7 +84,7 @@ def _profile_checker():
 def test_vllm_profile_preserves_historical_scope():
     root, checker = _profile_checker()
     profiles = checker.validate_profiles(root)
-    profile = profiles[(root / "profiles/vllm/decoder-primitives-0.29.0.json").resolve()]
+    profile = profiles[(root / "profiles/decoder-primitives-0.29.0.json").resolve()]
     assert profile['upstream']['version'] == '0.29.0'
     assert profile['ready_to_run'] is False
 
@@ -101,7 +94,7 @@ def test_vllm_profile_rejects_changed_source(tmp_path):
     import pytest
     root, checker = _profile_checker()
     matrix = json.loads((root / 'compatibility.json').read_text())
-    profile = json.loads((root / 'profiles/vllm/decoder-primitives-0.29.0.json').read_text())
+    profile = json.loads((root / 'profiles/decoder-primitives-0.29.0.json').read_text())
     profile['upstream']['commit'] = '0' * 40
     (tmp_path / 'profiles').mkdir()
     (tmp_path / 'profiles/bad.json').write_text(json.dumps(profile))
@@ -114,7 +107,7 @@ def test_vllm_profile_rejects_unearned_engine_claim(tmp_path):
     import pytest
     root, checker = _profile_checker()
     matrix = json.loads((root / 'compatibility.json').read_text())
-    profile = json.loads((root / 'profiles/vllm/decoder-primitives-0.29.0.json').read_text())
+    profile = json.loads((root / 'profiles/decoder-primitives-0.29.0.json').read_text())
     profile['engine_accepted'] = True
     (tmp_path / 'profiles').mkdir()
     (tmp_path / 'profiles/bad.json').write_text(json.dumps(profile))

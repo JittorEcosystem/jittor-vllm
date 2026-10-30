@@ -1,75 +1,28 @@
-# Independent adapter repository design: vLLM
+# One adapter repository per project
 
-[中文](repository-design.md) · [vLLM maintainer entry](integrations/vllm.en.md)
+[中文](repository-design.md) · [Home](../README.en.md)
 
-Use one `jittor-torch-adapters` repository, with one maintenance unit per downstream library.
-Share public patch/version mechanisms, host tooling and CI; keep per-library profiles, tests
-and examples. Initially use one distribution rather than duplicating common infrastructure
-across many adapter packages.
+Name repositories `jittor-<downstream>-adapters`: this one is `jittor-vllm-adapters`.
+Future VERL/Transformers integrations will have separate repositories; this operation does not
+create those additional remotes.
 
-```text
-jittor-torch-adapters/
-├── README.md / README.en.md
-├── pyproject.toml                 release/dependency/entrypoint metadata
-├── compatibility.json            compatibility and historical evidence index
-├── jittor_adapters/
-│   ├── _common.py
-│   └── vllm/                      installed implementation
-├── tests/
-│   ├── _support/                  standalone helpers
-│   └── vllm/                      host and runtime contracts
-├── profiles/vllm/                 pinned scenario metadata
-├── examples/
-│   ├── vllm/
-│   ├── verl/grpo/
-│   ├── flash-attention/
-│   └── minimax-h3/
-├── docs/
-│   ├── integrations/vllm.en.md
-│   ├── versioning.en.md
-│   ├── validation.en.md
-│   └── migration.en.md
-├── tools/
-├── requirements/
-├── provenance/
-└── .github/workflows/ci.yml
-```
+Each repository owns code, tests, pins, examples, CI, issues and release cadence. Distinct Python
+import namespaces allow simultaneous installation without overwriting shared package files.
+Public plugin protocols stay in jittor-torch; general operators/autograd/devices stay in Jittor.
 
-Library guides connect standard code/test/document paths. Keeping a maintenance unit in one
-repository does not require putting tutorials or fixtures into the installed Python package.
-Other adapters retain their inherited nested tests for now, excluded from wheels; later moves
-must preserve collection, fixtures, process modes and deterministic inputs.
+| Content | Location | Responsibility |
+|---|---|---|
+| Implementation | `jittor_vllm_adapters/` | Private vLLM integration, no copied framework mathematics |
+| Tests | `tests/` | Preserve original vLLM cases; separate host/runtime scope |
+| Versions/scenarios | `compatibility.json`, `profiles/` | Distinct release, upstream SHA, device and evidence identities |
+| Examples | `examples/` | Pinned entry, model/data identity, command and acceptance |
+| Documentation | `docs/` | Design, upgrades, cutover and validation |
+| Tooling/CI | `tools/`, `.github/workflows/` | Independently executable checks |
 
-## vLLM implementation owners
+`registration` owns entry points; `bootstrap` owns import/rollback; `backend` and `runner_policy`
+own policy; `custom_ops`/`aten_ops` map interfaces; `layers`/`flash_attn` adapt layers;
+`buffers` manages transfers/lifetimes; `model_loader` connects weights.
 
-`registration.py` owns plugin registration; `bootstrap.py` owns before-import discovery and
-rollback; `backend.py` and `runner_policy.py` select execution policy; `custom_ops.py` and
-`aten_ops.py` map private interfaces to public framework capabilities; `layers.py` and
-`flash_attn.py` adapt layers/attention; `buffers.py` owns buffer, transfer and sampling lifetimes;
-`model_loader.py` connects weights; `__init__.py` is a thin, non-activating export.
-General tensor, attention mathematics, device/stream and autograd defects belong in Jittor.
-General Torch semantics belong in jittor-torch. Do not duplicate those fixes per library.
-
-## Five independent version coordinates
-
-Record adapter release (`2.0.0.dev1` here), core/frontend release and source baseline,
-downstream version/full commit, per-scenario candidate/oracle dependencies and hardware stack,
-and model/data/tokenizer revisions and digests. Do not install all libraries into one environment.
-Empty locks are missing preparation, not permission to select latest versions.
-
-The compatibility matrix indexes facts; executable guards stay in source. Profiles reference
-evidence IDs and state their purpose. Validation rejects profile version/SHA drift from the
-matrix. Each integration needs a usage entry, pins, host ownership/error tests, real numerical
-and device tests, pinned upstream examples and source-bound results.
-
-vLLM 0.29.0 currently has historical L2 evidence for three primitives only. Full `LLM.generate`,
-HTTP serving and performance have not been accepted in this independent repository.
-
-## CI and release
-
-PR CI checks host contracts, version/profile consistency and wheel/sdist boundaries. Actual
-CPU/CUDA/NPU integration and end-to-end examples require separate environments and hardware
-jobs; hardware runners are not configured by this candidate. Public framework API changes
-trigger cross-repository revalidation; downstream version updates belong here.
-Wheels carry implementation only; source archives include tests, profiles, examples and docs.
-Creating a private GitHub repository does not publish to PyPI or grant stable support status.
+Keep one distribution per library rather than copying the whole implementation per upstream
+version. New profiles/guards require their own evidence. Complete generation/HTTP examples need
+source, environment, model, device and end-to-end acceptance before being marked runnable.
