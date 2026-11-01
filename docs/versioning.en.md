@@ -2,7 +2,7 @@
 
 [中文](versioning.md) · [Matrix](../compatibility.json)
 
-Candidate release: `jittor-vllm-adapters==2.0.0.dev2`. Adapter activation requires vLLM0.29.0, tested at
+Candidate release: `jittor-vllm-adapters==2.0.0.dev3`. Adapter activation requires vLLM0.29.0, tested at
 `98dff2a81d747d1dba01a47f939f48c3526d4206`. Two private import adaptations also check exact
 source digests. Unknown versions/source changes are rejected.
 
@@ -10,7 +10,12 @@ Distribution dependencies also require exactly `vllm==0.29.0`, rather than merel
 a pin in examples or constraints. Normal installation enforces the dependency; the runtime gate
 still checks installations using `--no-deps` and later environment changes.
 
-`jittor-torch==2.0.0` must include the [framework fixes](framework-prerequisites.en.md).
+Core and frontend releases are both `2.0.1`. Both direct dependencies pin codeload source archives
+at official repository commit `ee116312ed3448a51c77ab1c9e2abeb45677f7f7`, with `#subdirectory=compat` for the frontend.
+Normal pip installation builds and installs them automatically; doctor rejects old `2.0.0` metadata.
+[Core integration PR #18059](https://github.com/Jittor/jittor/pull/18059) is merged into `2.0-refactor`.
+`framework_source` in `compatibility.json` owns the active source/version identity; historical
+extraction provenance must not select current dependencies. See [prerequisites](framework-prerequisites.en.md).
 Record framework release/commit, adapter release, upstream library, model snapshot and device
 separately. Python3.11 is validated; the package lower bound is Python3.10.
 

@@ -18,7 +18,7 @@ jobs:
       - name: Build pinned frontend dependency without native compilation
         shell: bash
         run: |
-          source_sha=$(python -c 'import json; print(json.load(open("provenance/extraction.json"))["source_commit"])')
+          source_sha=$(python -c 'import json; print(json.load(open("compatibility.json"))["framework_source"]["commit"])')
           source_dir="$RUNNER_TEMP/jittor-frontend-source"
           git clone --filter=blob:none --no-checkout https://github.com/Jittor/jittor.git "$source_dir"
           git -C "$source_dir" checkout --detach "$source_sha"

@@ -4,7 +4,7 @@
 
 A `jittor.compat` adapter for pinned **vLLM 0.29.0**. Applications retain upstream
 `vllm serve` and Python `LLM.generate()`. This repository does not replace the `vllm` command
-or define a separate inference product. The adapter release is **2.0.0.dev2**;
+or define a separate inference product. The adapter release is **2.0.0.dev3**;
 each downstream project has its own adapter repository.
 
 | Maintained here | Interface or validation |
@@ -17,9 +17,11 @@ each downstream project has its own adapter repository.
 | Diagnostics and measurement | `jittor-vllm doctor`, [HTTP benchmark](tools/benchmark_http.py) |
 | Maintenance | Host/runtime/integration layers, version matrix and packaging checks |
 
-**Companion Jittor core fixes are required.** The validated core revision is
-`40d4414f45b89b7cb7f5efdc06ca622b674d772a`, on a local branch and not merged/pushed upstream.
-An older wheel carrying version 2.0.0 is insufficient; see [prerequisites](docs/framework-prerequisites.en.md).
+**Normal installation automatically installs Jittor core and frontend 2.0.1; no manual patches are needed.**
+Dependencies pin source archives at official repository commit `ee116312ed3448a51c77ab1c9e2abeb45677f7f7`.
+[Core integration PR #18059](https://github.com/Jittor/jittor/pull/18059) is merged into `2.0-refactor`.
+Normal upgrades, the official API and serving entry point have been rechecked; historical device evidence retains its original baseline.
+See [prerequisites](docs/framework-prerequisites.en.md).
 
 ## Upstream interfaces
 

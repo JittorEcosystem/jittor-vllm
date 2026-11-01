@@ -8,15 +8,16 @@ Linux x86_64、Python3.11、Transformers5.13.0、单卡 CUDA、float32/eager/TP1
 
 ## 1. 安装与前端配置
 
-先取得[配套核心和前端 wheel](framework-prerequisites.md)。`ENV` 为独立候选环境，
+在本仓 checkout 内执行；正常 pip 安装会按元数据自动取得固定提交的 Jittor 核心与前端
+2.0.1，以及 vLLM 0.29.0，无需手动打补丁或指定 wheel。
+[核心集成](framework-prerequisites.md) 已通过 PR #18059 合入主仓；以下安装流程自动取得配套核心版本。
+`ENV` 为独立候选环境，
 `STATE` 为仓外状态目录，`CUDA_HOME` 指向完整 SDK。真实 PyTorch 参考使用另一个环境，
 不继承候选的 PYTHONPATH。
 
 ```bash
 python3.11 -m venv "$ENV"
-"$ENV/bin/python" -m pip install -c requirements/engine-0.29.0.constraints.txt vllm==0.29.0
-"$ENV/bin/python" -m pip install --no-deps "$CORE_WHEEL" "$COMPAT_WHEEL"
-"$ENV/bin/python" -m pip install --no-deps .
+"$ENV/bin/python" -m pip install -c requirements/engine-0.29.0.constraints.txt .
 export PATH="$ENV/bin:$CUDA_HOME/bin:$PATH"
 export JT_BUILD_NVCC_PATH="$CUDA_HOME/bin/nvcc"
 export JITTOR_CUDA_WHEEL_DISABLE=1

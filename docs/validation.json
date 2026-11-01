@@ -125,6 +125,262 @@
         }
       ],
       "raw_artifacts": "Unversioned under JITTOR_LAB_ROOT/_state/vllm-product/20261030; hashes above identify the recorded runs."
+    },
+    {
+      "id": "qwen3-0.6b-installed-2.0.1-cuda-fp32",
+      "date": "2026-11-01",
+      "status": "verified",
+      "adapter_release": "2.0.0.dev3",
+      "upstream": {
+        "version": "0.29.0",
+        "commit": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+      },
+      "model": {
+        "id": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_file": "model.safetensors",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+      },
+      "execution": {
+        "device": "cuda",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 128,
+        "kv_cache_memory_bytes": 134217728,
+        "temperature": 0,
+        "seed": 7
+      },
+      "framework": {
+        "source_commit": "ee116312ed3448a51c77ab1c9e2abeb45677f7f7",
+        "core_version": "2.0.1",
+        "frontend_version": "2.0.1",
+        "upstream_merged": true
+      },
+      "installation": {
+        "method": "normal pip install adapter dev3 wheel, with dependency resolution; no --no-deps or --force-reinstall",
+        "previous_versions": {
+          "jittor": "2.0.0",
+          "jittor-torch": "2.0.0",
+          "adapter": "2.0.0.dev2"
+        },
+        "result_versions": {
+          "jittor": "2.0.1",
+          "jittor-torch": "2.0.1",
+          "jittor-vllm-adapters": "2.0.0.dev3",
+          "vllm": "0.29.0",
+          "transformers": "5.13.0"
+        },
+        "source_archive": "https://codeload.github.com/Jittor/jittor/tar.gz/ee116312ed3448a51c77ab1c9e2abeb45677f7f7",
+        "archive_sha256": "df617ceb1d38f9cd9a5a2708ff888a1322c5083a3ae432d74f457cdbac1d72b7",
+        "frontend_subdirectory": "compat",
+        "runtime_payload_files_verified": {
+          "jittor": 1166,
+          "jittor-torch": 182
+        },
+        "manual_framework_patches": false,
+        "adapter_wheel_sha256": "acdaaa4ec32f72fe2fd3a3ffd66da6a8c42b1036cf024edc5f1ee6adb23ed141"
+      },
+      "api": {
+        "passed": 1,
+        "deselected": 1,
+        "seconds": 447.43,
+        "entry_point": "vllm.LLM.generate",
+        "prompt_tokens": [
+          1,
+          7,
+          13,
+          5
+        ],
+        "generated_tokens": [
+          96,
+          63,
+          84
+        ],
+        "parameter_count": 656256,
+        "fallback_count": 0,
+        "oracle_scope": "fixed-input/weight token equality against historical independent real-Torch oracle only; no new full-logprob comparison"
+      },
+      "serve": {
+        "passed": 7,
+        "seconds": 1.64,
+        "entry_point": "vllm.entrypoints.cli.main:main",
+        "official_console_generated_from_dist_metadata": true,
+        "worker_pid": 472188,
+        "api_pid": 471514,
+        "start_method": "spawn",
+        "parameter_count": 596049920,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameters_are_jittor_vars": true,
+        "fallback_before": 0,
+        "fallback_after": 0,
+        "completion": " Paris. The capital of Italy is Rome. The capital of",
+        "completion_tokens": 12,
+        "chinese_chat": "法国首都是巴黎。"
+      },
+      "shutdown": {
+        "exit_code": 0,
+        "api_and_all_three_children_absent": true,
+        "warning": "Python resource_tracker reported one semaphore cleanup warning; processes exited."
+      },
+      "environment_adjustments": [
+        "Initial official server failed Unix IPC path length >107; relaunched using upstream VLLM_RPC_BASE_PATH in short lab-state directory.",
+        "Official read-only vLLM payload had no console script; generated upstream metadata entrypoint with pip distlib, no adapter wrapper."
+      ],
+      "scope": "single CUDA device, FP32, eager, TRITON_ATTN, Qwen3 tiny/API and Qwen3-0.6B HTTP only",
+      "oracle": {
+        "scope": "Current fixed-input token comparison against historical independent real-Torch oracle only. Full-logprob error and benchmark records elsewhere remain historical, not rerun for 2.0.1.",
+        "prompt_token_ids": [
+          1,
+          7,
+          13,
+          5
+        ],
+        "output_token_ids": [
+          96,
+          63,
+          84
+        ],
+        "weight_sha256": "d2f41ad89248c9b7b4d17b77b57e912be06a352604a5501e357d42c945ce9050",
+        "reference_artifact": "oracle-engine-v5.json",
+        "reference_sha256": "c1eae82a848e4f5630bcd059f64d38427d98fe52a9867a08b18eaaccb27a7b55"
+      },
+      "evidence": [
+        {
+          "artifact": "merged-acceptance-summary.json",
+          "sha256": "9680452537157603e5947aadf4b6df68d14adb47643c3b4a93d7c441b1e2ed74"
+        },
+        {
+          "artifact": "logs/install-automatic-upgrade.log",
+          "sha256": "cea6d33eb497e666612b9a9842ba766b8bdd657533a3f383c63e8e3ebf9c3ad9"
+        },
+        {
+          "artifact": "merged-chat.json",
+          "sha256": "94ad119318f5ecce6dd1e763bdc87fb3286ecee30e58026192e084824d61a6ab"
+        },
+        {
+          "artifact": "merged-worker-before.json",
+          "sha256": "584dee70b9767f98430442a792893b0d8e08542f903d3101249e8552fe6f4b5d"
+        },
+        {
+          "artifact": "merged-completion.json",
+          "sha256": "b38fb89820436223bbe1f17c9b45320b419fd020e2adc1fb99798daf6c798c40"
+        },
+        {
+          "artifact": "merged-token-comparison.json",
+          "sha256": "8aba8ee4494b58cd90e986d844284225192aef3fa5d9b9c02d1e7e37df8ecc1a"
+        },
+        {
+          "artifact": "merged-provenance.json",
+          "sha256": "4014194f3cd6ffdcc682c03b580b184c99bdde278ebd32b56b29c30fa1aee7d0"
+        },
+        {
+          "artifact": "merged-worker-after.json",
+          "sha256": "584dee70b9767f98430442a792893b0d8e08542f903d3101249e8552fe6f4b5d"
+        },
+        {
+          "artifact": "merged-runtime-provenance.json",
+          "sha256": "a3d85bbaa0ad97d0e8b83d745b8e80de06718abfed7b64c76618db9dab63665c"
+        },
+        {
+          "artifact": "logs/merged-runtime-provenance.log",
+          "sha256": "0bd8303df97958b458c487b4a8e601b17aa8d835d5d025b9c7f9b4e103697156"
+        },
+        {
+          "artifact": "logs/merged-api-test.log",
+          "sha256": "cada2905df623def6808f5c901068269cde9ab7d19b9ecd2a4228242fbd4e6df"
+        },
+        {
+          "artifact": "logs/merged-http-test.log",
+          "sha256": "b27529fddd743243454607d1ea8dcede7144263c7dd6fbbb7409b690ed51f920"
+        },
+        {
+          "artifact": "logs/merged-serve-ipc-path.log",
+          "sha256": "00a6c5fe75af0970d071cd34ef2d6928a1507119f808c7c34a290a09b319f07a"
+        },
+        {
+          "artifact": "logs/merged-worker-after.log",
+          "sha256": "78e91a7ace8cd02ab693438dc397c854623b560c40d10c940366261f818cc865"
+        },
+        {
+          "artifact": "logs/merged-worker-before.log",
+          "sha256": "78e91a7ace8cd02ab693438dc397c854623b560c40d10c940366261f818cc865"
+        },
+        {
+          "artifact": "logs/merged-shim-deploy.log",
+          "sha256": "582913b5d5a5a200e8e09bfcf990597cd74b210f5f53eb5b0d7dcbcf9ae75077"
+        },
+        {
+          "artifact": "logs/merged-http-examples.log",
+          "sha256": "7e95e9ebc0bd1fd97c42038f986636540c6564c2ef3987fde144c30dc67a83fd"
+        },
+        {
+          "artifact": "logs/merged-serve.log",
+          "sha256": "2d673978863e13f317aacba00f69dbdca1ce1e7024f757bf98e6f73451259ec9"
+        },
+        {
+          "artifact": "merged-api-test/test_upstream_llm_api_uses_ins0/upstream-stdout.txt",
+          "sha256": "f9a890eb790eb4d6a10a462d94cc072c032491d219670a344f30627e0c5cacde"
+        },
+        {
+          "artifact": "merged-api-test/test_upstream_llm_api_uses_ins0/upstream-stderr.txt",
+          "sha256": "219f75192d18a78ba1ece4a637c8365ffe70ef529e510de38f0a68dd96f3258d"
+        },
+        {
+          "artifact": "merged-api-test/test_upstream_llm_api_uses_ins0/upstream-generation.json",
+          "sha256": "85a712436270a37c435452e8fee1def4a31d354d2672b26cabcb9b13807cb62b"
+        },
+        {
+          "artifact": "guard-acceptance-summary.json",
+          "sha256": "d910f9e5f0f14544bd9fa888572c0c4e6090b3530736f8cc91a7d09e29d03050"
+        }
+      ],
+      "raw_artifacts": "Unversioned under JITTOR_LAB_ROOT/_state/vllm-core-merge/20261101; historical oracle remains under _state/vllm-product/20261030.",
+      "post_guard_recheck": {
+        "date": "2026-11-02",
+        "status": "passed",
+        "core_frontend_runtime_files_verified": 1348,
+        "adapter_runtime_files_verified": 16,
+        "api": {
+          "passed": 1,
+          "deselected": 1,
+          "seconds": 32.04,
+          "tokens": [
+            96,
+            63,
+            84
+          ],
+          "fallback_before": 0,
+          "fallback_after": 0
+        },
+        "http": {
+          "passed": 7,
+          "seconds": 1.45,
+          "worker_pid": 1159573,
+          "api_pid": 1158824,
+          "parameters": 596049920,
+          "parameters_are_jittor_vars": true,
+          "devices": [
+            "cuda:0"
+          ],
+          "fallback_before": 0,
+          "fallback_after": 0
+        },
+        "extra_requests": {
+          "completion_tokens": 12,
+          "completion": " Paris. The capital of Italy is Rome. The capital of",
+          "chat": "法国首都是巴黎。"
+        },
+        "shutdown": {
+          "exit_code": 0,
+          "api_and_worker_absent": true
+        },
+        "scope": "same bounded single CUDA FP32 eager TRITON_ATTN recipe; no new independent full-logprob oracle",
+        "tested_wheel_sha256": "cb45598ccb9490e3b16223bf6d7c672283c7402bb0a0afdaa3460a18dddca8a3"
+      }
     }
   ],
   "tiny_inference_parity": {
@@ -252,5 +508,6 @@
       "upstream-final-host.log": "eb82681c4ab4ef8f86fceacb6c1f02dd3ab6caa6843aa12037b06b4acc10068f"
     },
     "installed_runtime_payloads_match_source": 16
-  }
+  },
+  "latest_installed_validation_id": "qwen3-0.6b-installed-2.0.1-cuda-fp32"
 }

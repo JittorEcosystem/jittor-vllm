@@ -4,9 +4,13 @@ import argparse
 import configparser
 from email.parser import Parser
 from pathlib import Path
+from io import StringIO
 import tarfile
 import tomllib
+import tokenize
 import zipfile
+
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINTS = {'jittor_vllm'}
@@ -33,6 +37,26 @@ def source_paths():
     return selected
 
 
+def validate_runtime_dependencies(declared, metadata_requirements):
+    """Compare PEP 508 dependencies, not wheel writer whitespace or old pins."""
+    expected = {Requirement(value) for value in declared}
+    actual = set()
+    for value in metadata_requirements:
+        requirement = Requirement(value)
+        # Extras are separately declared in pyproject's optional-dependencies.
+        # Preserve all base markers, including ones false on this host: this
+        # audits metadata for every installation, not just today's Python.
+        if requirement.marker is not None and any(
+                token.type == tokenize.NAME and token.string == "extra"
+                for token in tokenize.generate_tokens(StringIO(str(requirement.marker)).readline)):
+            continue
+        actual.add(requirement)
+    if actual != expected:
+        raise ValueError('wheel runtime dependencies differ from pyproject: missing=%s unexpected=%s' %
+                         (sorted(str(item) for item in expected - actual),
+                          sorted(str(item) for item in actual - expected)))
+
+
 def audit_wheel(path):
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
@@ -50,14 +74,14 @@ def audit_wheel(path):
         metadata = Parser().parsestr(archive.read(metadata_names[0]).decode())
         if metadata['Name'] != 'jittor-vllm-adapters' or metadata['Version'] != tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version']:
             raise ValueError('unexpected package name/version')
-        if 'jittor-torch==2.0.0' not in metadata.get_all('Requires-Dist', []):
-            raise ValueError('missing explicit frontend dependency')
+        declared = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']
+        validate_runtime_dependencies(declared.get('dependencies', []),
+                                      metadata.get_all('Requires-Dist', []))
         entry_name = metadata_names[0].rsplit('/', 1)[0] + '/entry_points.txt'
         config = configparser.ConfigParser()
         config.read_string(archive.read(entry_name).decode())
         if set(config['jittor.module_patches']) != ENTRY_POINTS:
             raise ValueError('adapter entry-point inventory changed')
-        declared = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']
         for group, expected in declared.get('entry-points', {}).items():
             if group not in config or dict(config[group]) != expected:
                 raise ValueError('wheel entry-point values differ: ' + group)

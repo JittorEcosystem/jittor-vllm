@@ -87,3 +87,53 @@ GPU memory; validation completed on an idle device of the same model. Broken tem
 links were restored to the complete 13.0.88 toolchain. Raw artifact digests are recorded under
 `upstream_entrypoints_recheck` in [validation.json](validation.json); October evidence retains
 its original entry points.
+
+## Automatic dependency upgrade and installed 2.0.1 recheck (2026-11-01)
+
+Status: bounded acceptance passed; core integration landed in `2.0-refactor` through PR #18059. Maintainer and
+review triggers remain as above. This run uses adapter `2.0.0.dev3`, core/frontend `2.0.1`, and
+source commit `ee116312ed3448a51c77ab1c9e2abeb45677f7f7`. The pinned vLLM version/commit,
+Qwen3-0.6B snapshot, and FP32/CUDA/eager/TRITON_ATTN recipe retain the identities above.
+
+Starting with core/frontend `2.0.0` and adapter `dev2`, a normal installation of the `dev3` wheel,
+without `--no-deps` or forced reinstall, automatically downloaded the public codeload archive,
+built both framework dependencies, and upgraded them to `2.0.1`. No manual framework patch was
+needed. PEP 610 provenance, the frontend `compat` subdirectory, and archive SHA256
+`df617ceb1d38f9cd9a5a2708ff888a1322c5083a3ae432d74f457cdbac1d72b7` were verified.
+The installed core/frontend's 1166/182 runtime files matched that source byte for byte. Actual
+imports resolved to site-packages with no `JITTOR_SOURCE_ROOT`. The environment must still
+provide a working CUDA SDK/toolchain and the model.
+
+- The installed official `LLM.generate()` test passed (1 passed, 1 deselected; 447.43 seconds
+  including cold compilation). Tiny weights have SHA256
+  `d2f41ad89248c9b7b4d17b77b57e912be06a352604a5501e357d42c945ce9050`; fixed input
+  `[1,7,13,5]` produced `[96,63,84]`. All 656,256 parameters were Jittor CUDA Vars, with zero
+  fallback before and after generation. This only compares tokens with the historical independent
+  real-Torch oracle using identical inputs and weights. Full-vocabulary logprob parity was not
+  rerun; historical error and performance measurements do not apply to this new commit.
+- Official `vllm serve` passed all 7 HTTP tests (1.64 seconds). The 12-token completion was
+  ` Paris. The capital of Italy is Rome. The capital of`; Chinese chat returned “法国首都是巴黎。”.
+  Before and after all requests, the separate spawned worker held all 596,049,920 parameters as
+  Jittor CUDA Vars with zero fallback. The separate OpenAI SDK client acceptance was not rerun.
+- The environment's read-only vLLM payload lacked a console file. pip distlib generated the
+  official `vllm.entrypoints.cli.main:main` entry from distribution metadata, without an adapter
+  wrapper. The first service launch failed because its Unix socket path was too long; upstream
+  `VLLM_RPC_BASE_PATH` pointing to a shorter experiment-state directory resolved this. After
+  test-only loopback RPC evidence collection, the server exited with code 0 and its parent and
+  all children were gone. Python's resource tracker emitted one semaphore cleanup warning.
+
+The [machine record](validation.json) appends `qwen3-0.6b-installed-2.0.1-cuda-fp32` while
+preserving historical runs; the [current profile](../profiles/qwen3-0.6b-cuda-eager.json) references
+this run. Raw evidence lives under `$JITTOR_LAB_ROOT/_state/vllm-core-merge/20261101/`, including
+the automatic-upgrade log, provenance and payload checks, API/HTTP tests, worker evidence before
+and after requests, and each artifact's SHA256.
+
+### Recheck after empty-batch boundary repair (2026-11-02)
+
+After preserving the upstream empty-request ValueError, the adapter was rebuilt and normally
+installed. All 16 installed runtime files match source; the 1348 core/frontend files still match
+`ee116312`. Official API: 1 passed (32.04s); official serving HTTP: 7 passed (1.45s), with expected
+English completion and Chinese chat. All 596049920 parameters remained Jittor CUDA with zero
+fallback before/after requests, and the service exited successfully. The 22 host/device metadata
+cases passed on actual CUDA; CPU records device skips. See `post_guard_recheck` and artifact hashes
+in the current machine record; no new full independent-oracle or performance claim is made.

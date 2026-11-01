@@ -85,3 +85,46 @@ HTTP启动记录证明worker初始化时无fallback；离线生成另在解码�
 第一次服务启动因其他任务占用显存而被上游内存检查拒绝；换到空闲同型设备后完成以上验收。
 环境中失效的临时 CUDA 链接已恢复到完整 13.0.88 工具链。原始产物与 SHA256 记录在
 [机器记录](validation.json) 的 `upstream_entrypoints_recheck`，不改变 10 月记录的原始入口。
+
+## 自动依赖升级与已安装 2.0.1 复验（2026-11-01）
+
+状态：以下有限范围验收通过，核心已通过 PR #18059 合入 `2.0-refactor`；维护者及复查条件同上。
+本次 adapter 为 `2.0.0.dev3`，core/frontend 均为 `2.0.1`，源码固定为
+`ee116312ed3448a51c77ab1c9e2abeb45677f7f7`；vLLM 版本与提交、Qwen3-0.6B
+模型快照及 FP32/CUDA/eager/TRITON_ATTN 配方保持上述固定身份。
+
+从 core/frontend `2.0.0`、adapter `dev2` 环境正常安装 `dev3` wheel，未使用
+`--no-deps` 或强制重装；pip 自动下载公开 codeload 归档、构建并将两项框架依赖升级为
+`2.0.1`，无需手动打补丁。PEP 610 来源、前端 `compat` 子目录与归档 SHA256
+`df617ceb1d38f9cd9a5a2708ff888a1322c5083a3ae432d74f457cdbac1d72b7` 均核验通过。
+已安装 core/frontend 的 1166/182 个运行时文件与该源码逐字节相同；实际导入指向
+site-packages，未设置 `JITTOR_SOURCE_ROOT`。CUDA SDK/编译工具链与模型仍须由环境提供。
+
+- 官方 `LLM.generate()` 安装包用例 1 项通过（另 1 项未选中；冷编译共 447.43 秒）。
+  Tiny 权重 SHA256 为 `d2f41ad89248c9b7b4d17b77b57e912be06a352604a5501e357d42c945ce9050`，
+  固定输入 `[1,7,13,5]` 输出 `[96,63,84]`；656,256 个参数均为 Jittor CUDA Var，
+  生成前后 fallback 为 0。这里只与历史独立真实 Torch oracle 的同输入、同权重 token
+  结果比较；没有重跑全词表 logprob 对拍，本文历史误差和性能数字不能归到本次提交。
+- 官方 `vllm serve` 的 7 项 HTTP 用例通过（1.64 秒）；12-token completion 为
+  ` Paris. The capital of Italy is Rome. The capital of`，中文回答为“法国首都是巴黎。”。
+  全部请求前后，独立 spawn worker 的 596,049,920 个参数均为 Jittor CUDA Var，
+  fallback 均为 0。此次没有重跑独立 OpenAI SDK 客户端验收。
+- 环境中的只读 vLLM 载荷缺少 console 文件，使用 pip distlib 按其发行元数据生成
+  官方 `vllm.entrypoints.cli.main:main` 入口，无 adapter 包装器。首次服务启动因 Unix
+  socket 路径过长失败，设置上游 `VLLM_RPC_BASE_PATH` 为较短的实验状态目录后通过。
+  测试专用 loopback RPC 取证完成后服务退出码为 0，父进程及全部子进程均已退出；
+  Python resource tracker 报告一次 semaphore 清理警告。
+
+[机器记录](validation.json) 新增 `qwen3-0.6b-installed-2.0.1-cuda-fp32`，历史 run
+完整保留；[当前 profile](../profiles/qwen3-0.6b-cuda-eager.json) 指向本次记录。
+原始证据在 `$JITTOR_LAB_ROOT/_state/vllm-core-merge/20261101/`，记录包含自动升级日志、
+来源与文件核验、API/HTTP 测试、worker 前后证据及各自产物 SHA256。
+
+### 空批次边界修正后的复验（2026-11-02）
+
+保留上游空请求 ValueError 后，重新构建并正常安装 adapter；16 个安装后的运行时文件与
+当前源码一致，核心/前端 1348 个文件仍对应 `ee116312`。官方 API 1 项通过（32.04 秒），
+官方服务 HTTP 7 项通过（1.45 秒），英文补全与中文聊天符合预期；596049920 个参数
+仍全部归属 Jittor CUDA，请求前后 fallback 均为 0，服务退出成功。
+22 项 host/device 元数据测试在真实 CUDA 上通过，CPU 模式记录设备跳过。
+证据及哈希见当前机器记录的 `post_guard_recheck`；未新增完整独立 oracle 或性能声明。

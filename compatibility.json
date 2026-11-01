@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-10-30",
+  "recorded_date": "2026-11-02",
   "package": {
     "name": "jittor-vllm-adapters",
-    "version": "2.0.0.dev2",
+    "version": "2.0.0.dev3",
     "release_status": "unreleased_extraction_candidate",
     "requires": {
-      "jittor-torch": "==2.0.0",
+      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/ee116312ed3448a51c77ab1c9e2abeb45677f7f7",
+      "jittor-torch": " @ https://codeload.github.com/Jittor/jittor/tar.gz/ee116312ed3448a51c77ab1c9e2abeb45677f7f7#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -90,7 +91,8 @@
     {
       "module": "jittor_vllm_adapters/runtime.py",
       "constants": {
-        "ENGINE_API_VERSION": "0.29.0"
+        "ENGINE_API_VERSION": "0.29.0",
+        "FRAMEWORK_VERSION": "2.0.1"
       }
     }
   ],
@@ -120,14 +122,22 @@
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "40d4414f45b89b7cb7f5efdc06ca622b674d772a",
-    "core_version": "2.0.0",
-    "frontend_version": "2.0.0",
-    "upstream_merged": false
+    "source_commit": "ee116312ed3448a51c77ab1c9e2abeb45677f7f7",
+    "core_version": "2.0.1",
+    "frontend_version": "2.0.1",
+    "upstream_merged": true
   },
   "standalone_validation": {
     "record": "docs/validation.json",
     "scope": "single-CUDA FP32 Qwen3-0.6B generation and official HTTP endpoints; separate tiny forward/logprob parity",
     "full_library_support": false
+  },
+  "framework_source": {
+    "repository": "https://github.com/Jittor/jittor",
+    "commit": "ee116312ed3448a51c77ab1c9e2abeb45677f7f7",
+    "version": "2.0.1",
+    "integration_branch": "2.0-refactor",
+    "merge_commit": "7a778fc9812406247781e247df146cc37b6faad0",
+    "pull_request": "https://github.com/Jittor/jittor/pull/18059"
   }
 }

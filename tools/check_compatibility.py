@@ -7,6 +7,10 @@ from pathlib import Path
 import re
 import tomllib
 
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+from packaging.version import InvalidVersion, Version
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -19,6 +23,56 @@ def constant(node):
     return json.loads(json.dumps(value))
 
 
+def validate_framework_source(matrix, project):
+    """Require one public immutable archive for the core and its frontend.
+
+    This validates declared installation provenance, not the contents of a
+    remote archive or device support. Those still require installation/runtime
+    acceptance from the selected commit.
+    """
+    source = matrix['framework_source']
+    if source.get('repository') != 'https://github.com/Jittor/jittor':
+        raise ValueError('framework source must use the official Jittor repository')
+    commit = source.get('commit')
+    if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
+        raise ValueError('framework source commit must be a full immutable SHA')
+    version = source.get('version')
+    try:
+        parsed_version = Version(version) if isinstance(version, str) else None
+    except InvalidVersion:
+        parsed_version = None
+    if (parsed_version is None or str(parsed_version) != version
+            or len(parsed_version.release) != 3 or parsed_version.is_prerelease
+            or parsed_version.is_devrelease or parsed_version.is_postrelease
+            or parsed_version.epoch != 0 or parsed_version.local is not None
+            or parsed_version < Version('2.0.1')):
+        raise ValueError('framework source version must be a stable release >= 2.0.1')
+    prerequisites = matrix.get('framework_prerequisites')
+    if prerequisites is not None and (
+            prerequisites.get('source_commit') != commit
+            or prerequisites.get('core_version') != version
+            or prerequisites.get('frontend_version') != version):
+        raise ValueError('framework prerequisite commit/version differs from source pin')
+    archive = 'https://codeload.github.com/Jittor/jittor/tar.gz/' + commit
+    expected = {'jittor': archive, 'jittor-torch': archive + '#subdirectory=compat'}
+    dependencies = {}
+    for value in project.get('dependencies', []):
+        requirement = Requirement(value)
+        name = canonicalize_name(requirement.name)
+        if name not in expected:
+            continue
+        if name in dependencies:
+            raise ValueError('duplicate framework dependency: ' + name)
+        dependencies[name] = requirement
+    for name, url in expected.items():
+        requirement = dependencies.get(name)
+        if requirement is None:
+            raise ValueError('missing explicit framework dependency: ' + name)
+        if (requirement.url != url or requirement.marker is not None
+                or requirement.extras or requirement.specifier):
+            raise ValueError('framework dependency must pin the canonical archive and subdirectory: ' + name)
+
+
 def validate(root=ROOT):
     matrix = json.loads((root / 'compatibility.json').read_text())
     config = tomllib.loads((root / 'pyproject.toml').read_text())['project']
@@ -28,6 +82,8 @@ def validate(root=ROOT):
     for name, specifier in matrix['package']['requires'].items():
         if name + specifier not in config['dependencies']:
             raise ValueError('dependency drift: ' + name)
+    if 'framework_source' in matrix:
+        validate_framework_source(matrix, config)
     evidence = {item['id'] for item in matrix['historical_evidence']}
     if len(evidence) != len(matrix['historical_evidence']):
         raise ValueError('duplicate evidence IDs')

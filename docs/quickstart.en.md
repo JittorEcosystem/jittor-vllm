@@ -9,15 +9,16 @@ separately from earlier wrapper results.
 
 ## 1. Installation and frontend configuration
 
-Obtain the [companion core/frontend wheels](framework-prerequisites.en.md). `ENV` is an isolated
+Run from this repository checkout. Normal pip installation resolves the pinned source archives
+for Jittor core/frontend 2.0.1 and vLLM 0.29.0 automatically, without manual patches or wheel paths.
+[Core integration](framework-prerequisites.en.md) has landed through PR #18059; this setup automatically installs the matching core version.
+`ENV` is an isolated
 candidate environment, `STATE` an external state directory, and `CUDA_HOME` the complete SDK.
 Use a separate real-PyTorch reference environment without the candidate PYTHONPATH.
 
 ```bash
 python3.11 -m venv "$ENV"
-"$ENV/bin/python" -m pip install -c requirements/engine-0.29.0.constraints.txt vllm==0.29.0
-"$ENV/bin/python" -m pip install --no-deps "$CORE_WHEEL" "$COMPAT_WHEEL"
-"$ENV/bin/python" -m pip install --no-deps .
+"$ENV/bin/python" -m pip install -c requirements/engine-0.29.0.constraints.txt .
 export PATH="$ENV/bin:$CUDA_HOME/bin:$PATH"
 export JT_BUILD_NVCC_PATH="$CUDA_HOME/bin/nvcc"
 export JITTOR_CUDA_WHEEL_DISABLE=1

@@ -4,7 +4,7 @@
 
 为固定版本 **vLLM 0.29.0** 提供 `jittor.compat` 适配。用户继续使用官方
 `vllm serve` 和 Python `LLM.generate()`；本仓不提供另一套推理产品或替换 `vllm` 命令。
-当前 adapter 版本为 **2.0.0.dev2**，每个下游项目独立维护自己的 adapter 仓库。
+当前 adapter 版本为 **2.0.0.dev3**，每个下游项目独立维护自己的 adapter 仓库。
 
 | 本仓维护的内容 | 用户入口或验证方式 |
 |---|---|
@@ -16,9 +16,10 @@
 | 诊断与性能测量 | `jittor-vllm doctor`、[HTTP 基准](tools/benchmark_http.py) |
 | 维护与回归 | host/runtime/integration 分层、版本矩阵和打包检查 |
 
-**依赖前提：需要配套的 Jittor 核心修复。** 已验证核心代码为
-`40d4414f45b89b7cb7f5efdc06ca622b674d772a`，位于独立本地分支，尚未合入/推送主仓。
-版本号为 2.0.0 的旧 wheel 不足以满足前置条件，见[核心前置](docs/framework-prerequisites.md)。
+**正常安装会自动安装配套 Jittor 核心与前端 2.0.1，无需手动打补丁。**
+依赖锁定官方仓库提交 `ee116312ed3448a51c77ab1c9e2abeb45677f7f7` 的源码归档。
+[核心集成 PR #18059](https://github.com/Jittor/jittor/pull/18059) 已合并到 `2.0-refactor`；
+安装升级、官方 API 与服务入口均已复验，历史验证保留原基线，见[核心前置](docs/framework-prerequisites.md)。
 
 ## 使用上游入口
 

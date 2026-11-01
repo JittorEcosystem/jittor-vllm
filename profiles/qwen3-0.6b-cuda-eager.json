@@ -26,12 +26,12 @@
     "seed": 7
   },
   "framework": {
-    "source_commit": "40d4414f45b89b7cb7f5efdc06ca622b674d772a",
-    "core_version": "2.0.0",
-    "frontend_version": "2.0.0",
-    "upstream_merged": false
+    "source_commit": "ee116312ed3448a51c77ab1c9e2abeb45677f7f7",
+    "core_version": "2.0.1",
+    "frontend_version": "2.0.1",
+    "upstream_merged": true
   },
   "validation_record": "docs/validation.json",
-  "validation_id": "qwen3-0.6b-cuda-fp32",
-  "readiness": "Requires the companion framework fixes and the pinned local model; not an automatic installer."
+  "validation_id": "qwen3-0.6b-installed-2.0.1-cuda-fp32",
+  "readiness": "Normal pip installation resolves the pinned vLLM and Jittor 2.0.1 dependencies automatically. A working CUDA SDK/toolchain and the pinned local model remain required; framework source is public but upstream merge is pending."
 }
