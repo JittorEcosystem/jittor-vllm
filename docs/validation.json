@@ -199,5 +199,58 @@
     "generation_integration": "1 passed",
     "http_integration": "7 passed",
     "official_sdk_text": "法国首都是巴黎。"
+  },
+  "upstream_entrypoints_recheck": {
+    "date": "2026-11-01",
+    "adapter_commit": "4369cfcc75821180c11c5764eadc6b605396a1b9",
+    "upstream_version": "0.29.0",
+    "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+    "framework_code_commit": "40d4414f45b89b7cb7f5efdc06ca622b674d772a",
+    "status": "verified_bounded_cuda",
+    "host_passed": 285,
+    "api": {
+      "entry_point": "vllm.LLM.generate",
+      "runtime_tests_passed": 1,
+      "model": "tiny Qwen3",
+      "execution": "in_process",
+      "parameter_count": 656256,
+      "prompt_token_ids": [
+        1,
+        7,
+        13,
+        5
+      ],
+      "output_token_ids": [
+        96,
+        63,
+        84
+      ],
+      "fallback_before": 0,
+      "fallback_after": 0
+    },
+    "serve": {
+      "console_entry_point": "vllm.entrypoints.cli.main:main",
+      "installed_wheel_outside_checkout": true,
+      "model": "Qwen/Qwen3-0.6B",
+      "http_tests_passed": 7,
+      "execution": "spawn",
+      "parameter_count": 596049920,
+      "all_parameters_jittor_cuda": true,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "evidence_method": "official worker extension collective_rpc; loopback development endpoint only during validation",
+      "stopped_after_validation": true
+    },
+    "artifacts": {
+      "upstream-api-test/test_upstream_llm_api_uses_ins0/upstream-generation.json": "e284a3508944d6643239144c7666118f861edd28700a0ce0191ee2856a698314",
+      "upstream-api-test.log": "184ccfc3f43851d0e85f4a66bde15a5c88fc9eb064930337adec1a81b9ec8539",
+      "upstream-http-test.log": "7f2ca02dfd3549ff88d07d57bec33b6b2b3214dc4852d75c1b7c2b0f2477c54b",
+      "upstream-worker-before.json": "8bc054c10b4ef75b147fa2e616526607e98efc886528c8ec6b7f71786b2a5ea9",
+      "upstream-worker-after.json": "8bc054c10b4ef75b147fa2e616526607e98efc886528c8ec6b7f71786b2a5ea9",
+      "upstream-completion.json": "3a3faf271cf2139acb4bcece5d655c5a4c5d715e353ddb93119c1fde54609187",
+      "upstream-chat.json": "bb202ad5e68a69e28524dec645abd49565b2021312f10164cccfae460ab99bed",
+      "upstream-final-host.log": "eb82681c4ab4ef8f86fceacb6c1f02dd3ab6caa6843aa12037b06b4acc10068f"
+    },
+    "installed_runtime_payloads_match_source": 16
   }
 }

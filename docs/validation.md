@@ -36,7 +36,7 @@ HTTP样本吞吐3.78输出token/s，TTFT p50/p95为1.20/1.64秒，总延迟p50/p
 python tools/run_host_tests.py
 python tools/check_compatibility.py
 
-# 显式选中后，缺少前置条件是失败而非skip。
+# 先按 quickstart 配置 shim 和实验环境；显式选中后，缺少前置条件是失败而非skip。
 JITTOR_VLLM_TEST_MODEL="$TINY_MODEL_DIR" \
   python -m pytest -q --adapter-suite runtime tests/test_generation_integration.py
 JITTOR_VLLM_TEST_BASE_URL=http://127.0.0.1:8000 SERVED_MODEL=qwen3-jittor \
@@ -44,7 +44,7 @@ JITTOR_VLLM_TEST_BASE_URL=http://127.0.0.1:8000 SERVED_MODEL=qwen3-jittor \
 ```
 
 生成回归使用小checkpoint、token IDs及16MiB KV配置；不要直接把这组内存参数套到大模型。
-设置`JITTOR_VLLM_TEST_USE_INSTALLED=1`可让子解释器使用`-I`验证安装包，忽略源码PYTHONPATH。
+设置`JITTOR_VLLM_TEST_USE_INSTALLED=1`：旧包装器用`-I`；官方API用例保留shim路径、去除checkout路径，在临时目录验证安装包。
 HTTP文件的7个真实场景已通过。主机契约、这些功能测试和独立数值参考分别报告，不能互相替代。
 
 ## 核心与证据边界
@@ -63,3 +63,25 @@ HTTP启动记录证明worker初始化时无fallback；离线生成另在解码�
 ## 安装包复验（2026-10-31）
 
 安装wheel后，使用`-I`从源码树外运行：真实生成integration 1项通过，安装包服务的HTTP integration 7项通过，官方SDK再次返回“法国首都是巴黎。”。16个运行时Python载荷逐文件与当前源码一致。host全量首轮278通过，README插件边界说明补全后失败的1项定向通过；合计279项host契约通过，18项真实runtime用例明确未选中，另15个runtime/integration文件在host收集前排除。
+
+
+## 官方入口复验（2026-11-01）
+
+状态：已通过上述有限 CUDA 配方；adapter 代码提交 `4369cfcc75821180c11c5764eadc6b605396a1b9`。
+核心与上游提交沿用本文固定基线，维护者及复查条件同上。
+
+- 官方 `LLM.generate()`：新回归直接导入 vLLM，无生成包装器；1 项通过。Tiny 模型
+  656,256 参数均为 Jittor CUDA Var，三个 token 为 `[96,63,84]`，与原独立参考一致。
+  生成前后 worker RPC 的回退计数均为 0；执行模式明确记录为同进程。
+- 官方 `vllm serve`：从源码树外启动已安装包，console target 为
+  `vllm.entrypoints.cli.main:main`；7 项 HTTP 回归通过。独立 spawn worker 的
+  596,049,920 参数全部为 Jittor CUDA Var，全部请求及额外生成后回退计数仍为 0。
+  12-token completion 与此前相同；中文回答为“法国首都是巴黎。”。
+- Worker 证据通过官方 `--worker-extension-cls` 和 collective RPC 获取；仅测试时在
+  loopback 开启开发端点。它不是用户服务的必开配置，也不意味着官方 launcher 增加了
+  旧包装器的启动前握手。测试服务及其 worker 已关闭。
+- Host 285 项通过；元数据与 wheel/sdist 边界检查通过，16 个已安装运行时文件与源码一致。
+
+第一次服务启动因其他任务占用显存而被上游内存检查拒绝；换到空闲同型设备后完成以上验收。
+环境中失效的临时 CUDA 链接已恢复到完整 13.0.88 工具链。原始产物与 SHA256 记录在
+[机器记录](validation.json) 的 `upstream_entrypoints_recheck`，不改变 10 月记录的原始入口。

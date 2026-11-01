@@ -52,7 +52,7 @@ eager、TP1、TRITON_ATTN、Qwen3-0.6B。生成结果为 `Paris. The capital of 
 中文 chat 返回 `法国首都是巴黎。`；tiny Qwen3 与独立 PyTorch 的完整 128 词表 logprobs
 最大绝对误差为 `4.77e-7`。详见[验证页](docs/validation.md)。
 
-上述证据保留原入口和基线；改用官方命令后的验收需单独记录，不能仅凭命令更名宣称通过。
+2026-11-01 已另行通过官方入口复验：直接 API 1 项、HTTP 7 项，生成前后均为 Jittor CUDA 执行、零回退。
 多卡、NPU、量化、LoRA、全模型支持和生产吞吐尚未验收。0.29 的 KV 布局不适用旧
 FlashAttention 适配；当前配方使用 TRITON_ATTN。
 

@@ -55,8 +55,8 @@ single CUDA, float32, eager, TP1, TRITON_ATTN and Qwen3-0.6B. Observed completio
 Tiny Qwen3 full-vocabulary logprobs differed from independent PyTorch by at most `4.77e-7`.
 See [validation](docs/validation.en.md).
 
-That evidence retains its original entry points and baseline. Direct upstream command validation
-must be recorded separately; renaming a command does not establish it. Multidevice, NPU,
+A separate 2026-11-01 recheck passed one direct API and seven HTTP regressions, with Jittor CUDA
+ownership and zero fallback verified before and after generation. Multidevice, NPU,
 quantization, LoRA, all-model coverage and production throughput remain unvalidated. The legacy
 FlashAttention adaptation does not match the 0.29 KV layout; this recipe uses TRITON_ATTN.
 

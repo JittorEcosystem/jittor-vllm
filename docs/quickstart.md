@@ -115,3 +115,5 @@ TTFT 按首个非空文本计，token 数来自服务端 usage；预热不入统
 [既有验证](validation.md) 通过维护者包装器运行真实引擎和 HTTP：completion/chat、SSE、
 批量 prompt、logprobs 等已经验收。该结果保留其原入口，不能自动授予上述直接官方入口
 相同结论。旧 `jittor-vllm generate/serve` 仅保留为历史验证工具。
+
+2026-11-01 官方入口复验已通过：直接 API 回归 1 项、HTTP 回归 7 项，生成前后均确认 Jittor CUDA 参数归属和零回退。见[验证记录](validation.md)。

@@ -122,3 +122,5 @@ of speed advantage.
 implementation, including completion/chat, SSE, batched prompts and logprobs. It retains those
 entry points and does not automatically grant the same conclusion to direct upstream commands.
 Old `jittor-vllm generate/serve` remain historical validation tools only.
+
+Official entry-point revalidation on 2026-11-01 passed: one direct API regression and seven HTTP regressions; Jittor CUDA ownership and zero fallback were checked before and after generation. See [validation](validation.en.md).

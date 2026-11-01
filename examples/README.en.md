@@ -15,6 +15,8 @@ does not define a separate inference CLI. Old `jittor-vllm generate/serve` comma
 for reproducing historical evidence rather than recommended application use.
 
 Existing single-CUDA/float32/Qwen3-0.6B evidence came from maintainer tools calling the real upstream
-engine and HTTP implementation. Direct upstream entry points need separate validation records.
+engine and HTTP implementation. Direct upstream entry points passed a separate recheck on 2026-11-01, recorded below.
 Companion core fixes remain required. Multidevice, quantization and untested models are outside
 acceptance. Synthetic checkpoints test numerical regression, not pretrained-language capability.
+
+Official entry-point revalidation on 2026-11-01 passed: one direct API regression and seven HTTP regressions; Jittor CUDA ownership and zero fallback were checked before and after generation. See [validation](../docs/validation.en.md).

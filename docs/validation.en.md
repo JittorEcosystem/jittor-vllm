@@ -32,6 +32,7 @@ this is not evidence of a speed advantage.
 ```bash
 python tools/run_host_tests.py
 python tools/check_compatibility.py
+# Configure the shim/environment from quickstart first.
 JITTOR_VLLM_TEST_MODEL="$TINY_MODEL_DIR" \
   python -m pytest -q --adapter-suite runtime tests/test_generation_integration.py
 JITTOR_VLLM_TEST_BASE_URL=http://127.0.0.1:8000 SERVED_MODEL=qwen3-jittor \
@@ -40,7 +41,7 @@ JITTOR_VLLM_TEST_BASE_URL=http://127.0.0.1:8000 SERVED_MODEL=qwen3-jittor \
 
 Selected integration tests fail when prerequisites are missing. The generation fixture uses
 small-model token inputs and16MiB KV cache; do not apply that capacity to large models.
-`JITTOR_VLLM_TEST_USE_INSTALLED=1` isolates the child interpreter with `-I`. Seven real HTTP
+`JITTOR_VLLM_TEST_USE_INSTALLED=1` uses `-I` for the legacy wrapper; the upstream API test retains the shim, removes checkout paths and runs in a temporary directory. Seven real HTTP
 integration cases passed. Host contracts, functional integration and numerical references are distinct.
 
 Core validation:327 CPU core passes,45 skips, one expected failure; relevant structure checks
@@ -58,3 +59,31 @@ offline generation additionally checks counters after decoding. These scopes are
 ## Installed-package recheck (2026-10-31)
 
 The installed wheel was run with `-I` outside the checkout: one real generation integration and seven HTTP integration cases passed. The official SDK again returned “法国首都是巴黎。” All16 runtime Python payloads match the current source. The host run had278 passes; after restoring the README plugin-boundary description, the one failed check passed on targeted rerun:279 host contracts in total,18 runtime cases deselected and15 runtime/integration files excluded before host collection.
+
+
+## Official entry-point recheck (2026-11-01)
+
+Status: passed within the bounded CUDA recipe above. Adapter code commit:
+`4369cfcc75821180c11c5764eadc6b605396a1b9`. Framework/upstream baselines, ownership and review triggers remain as recorded above.
+
+- Official `LLM.generate()`: one real regression passed, importing vLLM directly without a
+  generation wrapper. All 656,256 tiny-model parameters were Jittor CUDA Vars; tokens
+  `[96,63,84]` matched the existing independent reference. Worker RPC reported fallback 0
+  before and after generation and correctly identified in-process execution.
+- Official `vllm serve`: the installed distribution ran outside the checkout through
+  `vllm.entrypoints.cli.main:main`; seven HTTP regressions passed. The separate spawn worker
+  held 596,049,920 Jittor CUDA parameters. Fallback remained 0 after all requests and extra
+  generation. The 12-token completion matched the previous result; Chinese chat answered
+  “法国首都是巴黎。”.
+- Evidence used the official worker extension and collective RPC, with a loopback development
+  endpoint enabled only for validation. This is not a required user setting and does not add
+  the legacy wrapper's pre-readiness handshake to the upstream launcher. The server and its
+  worker were stopped after validation.
+- All 285 host contracts and metadata/artifact checks passed. All 16 installed runtime files
+  matched source; wheel/sdist boundaries passed.
+
+The first server attempt was rejected by upstream memory admission while another workload used
+GPU memory; validation completed on an idle device of the same model. Broken temporary CUDA
+links were restored to the complete 13.0.88 toolchain. Raw artifact digests are recorded under
+`upstream_entrypoints_recheck` in [validation.json](validation.json); October evidence retains
+its original entry points.
