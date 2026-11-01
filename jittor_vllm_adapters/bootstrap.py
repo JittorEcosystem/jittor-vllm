@@ -26,11 +26,13 @@ registers post-import layer callbacks without importing vLLM.
 
 import importlib.abc
 import importlib.machinery
+from importlib import metadata
 import sys
 import types
 
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
+from .optional_imports import UPSTREAM_VERSION
 
 
 # The compiled bundles vLLM tries to import. Being importable-but-empty is what
@@ -48,11 +50,26 @@ _EXTENSION_MODULES = (
 _installed = False
 
 
+def _require_supported_version():
+    """Reject unknown upstreams before publishing any replacement extensions."""
+    try:
+        version = metadata.version("vllm")
+    except metadata.PackageNotFoundError as error:
+        raise RuntimeError(
+            "The Jittor adapter requires installed vllm==%s metadata" % UPSTREAM_VERSION
+        ) from error
+    if version != UPSTREAM_VERSION:
+        raise RuntimeError(
+            "The Jittor adapter requires vllm==%s; found %s" % (UPSTREAM_VERSION, version)
+        )
+
+
 @owned_runtime_hook("vllm.activation")
 def install():
     """Answer vLLM's compiled-extension surface. Idempotent; safe to re-call."""
 
     global _installed
+    _require_supported_version()
     if _installed:
         return False
     import torch

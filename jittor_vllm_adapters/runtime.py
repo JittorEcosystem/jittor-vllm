@@ -134,7 +134,8 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
 @contextmanager
 def _environment(device):
     values = {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
-              "VLLM_ENABLE_V1_MULTIPROCESSING": "0", "JITTOR_TORCH_SHIM": "1",
+              "VLLM_ENABLE_V1_MULTIPROCESSING": "0", "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+              "JITTOR_TORCH_SHIM": "1",
               "JITTOR_VLLM_EXPERIMENTAL_ENGINE": "1", "JITTOR_TORCH_KEEP_HOME": "1",
               "VLLM_USE_FLASHINFER_SAMPLER": "0", "VLLM_NO_USAGE_STATS": "1",
               "DO_NOT_TRACK": "1", "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"}

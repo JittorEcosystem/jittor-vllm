@@ -545,6 +545,7 @@ def test_experimental_environment_disables_telemetry_and_torch_abi_bridge(monkey
         monkeypatch.setenv(name, "previous")
     monkeypatch.setenv("VLLM_USE_FLASHINFER_SAMPLER", "1")
     with runtime._environment("cpu"):
+        assert os.environ["VLLM_WORKER_MULTIPROC_METHOD"] == "spawn"
         assert all(os.environ[name] == "1" for name in names)
         assert os.environ["VLLM_USE_FLASHINFER_SAMPLER"] == "0"
         assert os.environ["HF_HUB_OFFLINE"] == "1"

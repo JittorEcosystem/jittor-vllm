@@ -342,3 +342,24 @@ def test_unsafe_flash_attention_layout_is_rejected_before_bootstrap(monkeypatch)
     monkeypatch.setattr(runtime, "doctor", lambda **kwargs: pytest.fail("must reject before runtime setup"))
     with pytest.raises(runtime.PrerequisiteError, match="4-D KV cache"):
         serve.serve("/local/model", experimental=True, attention_backend="FLASH_ATTN")
+
+
+def test_upstream_plugin_needs_no_wrapper_session(child, monkeypatch):
+    for key in ("JITTOR_VLLM_SERVE", "JITTOR_VLLM_SERVE_SESSION", "JITTOR_VLLM_SERVE_PARENT_PID"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("JITTOR_VLLM_EXPERIMENTAL_ENGINE", "1")
+    worker.bootstrap()
+    worker.bootstrap()
+    report = child.instance.jittor_runtime_evidence()
+    assert report["frontend"] == "jittor"
+    assert report["session"] is None
+    assert sum(event[0] == "scope" for event in child.events) == 1
+
+
+def test_upstream_plugin_rejects_native_torch(child, monkeypatch):
+    monkeypatch.delenv("JITTOR_VLLM_SERVE")
+    monkeypatch.setenv("JITTOR_VLLM_EXPERIMENTAL_ENGINE", "1")
+    monkeypatch.setattr(child.domain, "namespace_owner", lambda module: None)
+    with pytest.raises(runtime.PrerequisiteError, match="not the active Jittor frontend"):
+        worker.bootstrap()
+    assert worker._STATE is None

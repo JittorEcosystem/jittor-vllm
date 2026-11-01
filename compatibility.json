@@ -6,9 +6,10 @@
     "version": "2.0.0.dev2",
     "release_status": "unreleased_extraction_candidate",
     "requires": {
-      "jittor-torch": "==2.0.0"
+      "jittor-torch": "==2.0.0",
+      "vllm": "==0.29.0"
     },
-    "upstream_library_installation": "optional and per-profile; not installed automatically"
+    "upstream_library_installation": "required exact dependency: vllm==0.29.0"
   },
   "extraction": {
     "repository": "https://github.com/Jittor/jittor",
@@ -39,10 +40,12 @@
         "jittor_vllm_adapters/"
       ],
       "version_guard": {
-        "mode": "no_uniform_version_guard",
-        "accepted_base_versions": null,
-        "normalization": null,
-        "upstream_commit": null
+        "mode": "exact_distribution_version",
+        "accepted_base_versions": [
+          "0.29.0"
+        ],
+        "normalization": "none",
+        "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206"
       },
       "scope": "Compiled-extension surface and after-import layer integration",
       "devices": [
@@ -56,8 +59,6 @@
       ],
       "full_training_claim": false,
       "limitations": [
-        "No universal fail-closed version matrix exists for this adapter",
-        "0.29.0 is a bounded evidence pin, not an accepted-version whitelist",
         "Historical 51a99565c398c8320de8131e07731c75c52eb87c metadata 0.11.0 was not authoritative",
         "Ascend 0.20.2 notes require external unavailable platform/worker sources",
         "No vllm.platform_plugins entry point in this extraction"
@@ -72,7 +73,7 @@
         "doctor": "metadata_only_or_explicit_runtime_checks",
         "generate": "upstream_LLM_single_CUDA_eager",
         "serve": "official_async_engine_and_HTTP_with_spawned_worker_guard",
-        "version_guard": "exact_0.29.0_for_commands; private import transformations also pin source hashes"
+        "version_guard": "exact 0.29.0 in adapter activation and commands; private import transformations also pin source hashes"
       }
     }
   ],

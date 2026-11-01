@@ -2,66 +2,63 @@
 
 [English](README.en.md) · [安装与运行](docs/quickstart.md) · [实测结果](docs/validation.md)
 
-在 Jittor Torch 前端上运行真实 vLLM。当前开发版 **2.0.0.dev2** 已在单卡 CUDA 上验证
-Qwen3-0.6B 的文本生成，以及官方 OpenAI 兼容服务。这个仓库只维护 vLLM 集成。
+为固定版本 **vLLM 0.29.0** 提供 `jittor.compat` 适配。用户继续使用官方
+`vllm serve` 和 Python `LLM.generate()`；本仓不提供另一套推理产品或替换 `vllm` 命令。
+当前 adapter 版本为 **2.0.0.dev2**，每个下游项目独立维护自己的 adapter 仓库。
 
-| 功能 | 当前交付 |
+| 本仓维护的内容 | 用户入口或验证方式 |
 |---|---|
-| 环境诊断 | `jittor-vllm doctor` 检查依赖、插件和模型；`--runtime` 实际检查设备、内存、cumsum、KV视图和零回退 |
-| 离线生成 | `generate` 支持本地模型、文本/token输入、长度、seed、logprobs和JSON结果 |
-| OpenAI API | `serve` 复用官方异步引擎和HTTP服务；启动前校验真实子进程worker |
-| 已实测接口 | health、模型列表、completion、chat、SSE流式输出、批量prompt、logprobs、未知模型拒绝 |
-| 客户端示例 | [官方OpenAI SDK示例](examples/chat_client.py) |
-| 性能测量 | [HTTP基准](tools/benchmark_http.py)：TTFT、延迟分位数、真实token吞吐，保留失败记录 |
-| 回归与版本管理 | host/runtime/integration分层；源码指纹、版本矩阵和独立打包检查 |
+| vLLM 专属适配 | 安装插件，由 Jittor Torch 前端发现并加载 |
+| 固定版本准入 | 激活前要求 `vllm==0.29.0`；私有导入另有源码指纹检查 |
+| 离线生成示例 | [offline_inference.py](examples/offline_inference.py)，直接调用官方 `LLM.generate()` |
+| OpenAI 服务 | 官方 `vllm serve`，使用已限定的运行参数 |
+| 客户端示例 | [官方 OpenAI SDK 示例](examples/chat_client.py) |
+| 诊断与性能测量 | `jittor-vllm doctor`、[HTTP 基准](tools/benchmark_http.py) |
+| 维护与回归 | host/runtime/integration 分层、版本矩阵和打包检查 |
 
-**依赖前提：需要配套的 Jittor 核心修复。** 已验证的核心代码为
-`40d4414f45b89b7cb7f5efdc06ca622b674d772a`，当前位于独立本地分支，尚未合入/推送主仓。
-不能仅凭安装了版本号为2.0.0的旧wheel就认为具备这些能力。构建和安装步骤见
-[核心前置](docs/framework-prerequisites.md)。
+**依赖前提：需要配套的 Jittor 核心修复。** 已验证核心代码为
+`40d4414f45b89b7cb7f5efdc06ca622b674d772a`，位于独立本地分支，尚未合入/推送主仓。
+版本号为 2.0.0 的旧 wheel 不足以满足前置条件，见[核心前置](docs/framework-prerequisites.md)。
 
-## 快速使用
+## 使用上游入口
 
-先按[安装指南](docs/quickstart.md)准备候选环境、完整CUDA工具链和本地模型。
-`MODEL_DIR`指向固定revision的Qwen3-0.6B快照；缓存和输出放在仓外。
+先按[安装指南](docs/quickstart.md)准备固定版本依赖、Jittor Torch shim、完整 CUDA 工具链
+和本地模型。安装 adapter 不会自动把任意已有 PyTorch 环境切换成 Jittor。
 
 ```bash
-jittor-vllm doctor --runtime --device cuda
-
-jittor-vllm generate --experimental --model "$MODEL_DIR" \
-  --prompt "The capital of France is" --max-tokens 12 \
+VLLM_ENABLE_V1_MULTIPROCESSING=0 python examples/offline_inference.py \
+  --model "$MODEL_DIR" --prompt "The capital of France is" --max-tokens 12 \
   --max-model-len 128 --kv-cache-memory-bytes 134217728
 
-jittor-vllm serve --experimental --model "$MODEL_DIR" \
+VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
   --served-model-name qwen3-jittor --host 127.0.0.1 --port 8000 \
-  --max-model-len 128 --kv-cache-memory-bytes 134217728 \
-  --evidence-output "$STATE/worker.json"
+  --dtype float32 --enforce-eager --compilation-config '{"mode":0}' \
+  --attention-config '{"backend":"TRITON_ATTN"}' \
+  --tensor-parallel-size 1 --pipeline-parallel-size 1 --data-parallel-size 1 \
+  --api-server-count 1 --max-num-seqs 1 --max-num-batched-tokens 128 \
+  --no-enable-chunked-prefill --no-enable-prefix-caching --no-async-scheduling \
+  --disable-custom-all-reduce --max-model-len 128 \
+  --kv-cache-memory-bytes 134217728 --seed 7
 ```
 
-实测生成：`Paris. The capital of Italy is Rome...`；中文chat返回`法国首都是巴黎。`。
-服务在同一已验证worker上处理多次请求，模型只加载一次。
+0.29.0 没有 `vllm generate` 子命令；离线接口是 `LLM.generate()`。
+该版还提供 `vllm run-batch`，本仓尚未验收。历史 `jittor-vllm generate/serve` 仅保留作
+既有验证工具，不作为用户接入方式，也不替代官方入口。
 
-```bash
-python examples/chat_client.py --model qwen3-jittor \
-  --message "请用一句话回答：法国首都是哪里？" --stream
+## 实测范围
 
-python tools/benchmark_http.py --model qwen3-jittor \
-  --prompt "The capital of France is" --warmup 1 --requests 4 \
-  --concurrency 2 --max-tokens 16 --output "$STATE/benchmark.json"
-```
+既有验证通过维护者工具运行了真实 vLLM 引擎和官方 HTTP 实现：单卡 CUDA、float32、
+eager、TP1、TRITON_ATTN、Qwen3-0.6B。生成结果为 `Paris. The capital of Italy is Rome...`，
+中文 chat 返回 `法国首都是巴黎。`；tiny Qwen3 与独立 PyTorch 的完整 128 词表 logprobs
+最大绝对误差为 `4.77e-7`。详见[验证页](docs/validation.md)。
 
-## 支持范围
+上述证据保留原入口和基线；改用官方命令后的验收需单独记录，不能仅凭命令更名宣称通过。
+多卡、NPU、量化、LoRA、全模型支持和生产吞吐尚未验收。0.29 的 KV 布局不适用旧
+FlashAttention 适配；当前配方使用 TRITON_ATTN。
 
-本轮配置为 Linux/Python3.11、vLLM0.29.0固定源码、CUDA单设备、float32、eager、TP1、
-TRITON_ATTN，使用配套核心补丁。tiny Qwen3的三个token与独立PyTorch一致，完整128词表
-logprobs最大绝对误差`4.77e-7`；预训练模型与服务验证记录见[验证页](docs/validation.md)。
-
-这不是全模型/全设备支持声明。多卡、NPU、量化、LoRA和生产吞吐尚未验收；FlashAttention
-旧适配不适用于此0.29 KV布局。性能工具报告实测值，不承诺速度优势。
-
-Python包`jittor_vllm_adapters`通过`jittor.module_patches`的`jittor_vllm`入口接入前端：
-before-import准备扩展入口，after-import绑定库级适配，使用公开事务管理所有权和回滚。
-服务另通过`vllm.general_plugins`验证worker，通用框架实现不复制到本仓。
+Python 包通过 `jittor.module_patches` 的 `jittor_vllm` 入口接入：before-import 准备扩展，
+after-import 绑定库级适配，使用公开事务管理所有权和回滚。`vllm.general_plugins` 提供
+运行时 guard。通用张量和 Torch 语义修复仍由 Jittor / jittor.compat 维护。
 
 ## 开发
 
@@ -72,7 +69,6 @@ python -m build --outdir "$ARTIFACT_DIR"
 python tools/check_artifacts.py "$ARTIFACT_DIR"
 ```
 
-真实模型与HTTP回归需要显式前置条件，见[测试与验证](docs/validation.md)。wheel只含
-`jittor_vllm_adapters`实现，sdist保留测试、示例和文档。通用张量/Torch能力修复留在核心，
-本仓负责库专属协议与用户流程。[版本矩阵](compatibility.json) · [设计](docs/repository-design.md)
-· [迁移边界](docs/migration.md) · [许可证](LICENSE.txt)
+wheel 只包含 adapter 实现；sdist 保留测试、示例与文档。原始日志、模型和缓存放仓外。
+[版本矩阵](compatibility.json) · [设计](docs/repository-design.md) · [迁移](docs/migration.md)
+· [许可证](LICENSE.txt)

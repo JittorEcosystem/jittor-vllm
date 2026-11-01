@@ -26,7 +26,10 @@ class EntryPoint:
 
 
 @pytest.fixture(autouse=True)
-def isolated_hooks():
+def isolated_hooks(monkeypatch):
+    # This module uses controlled vLLM source doubles, not an installed engine.
+    # Individual rejection cases override the metadata seam below.
+    monkeypatch.setattr(bootstrap.metadata, "version", lambda name: "0.29.0")
     original_meta = list(sys.meta_path)
     registry = {key: list(value) for key, value in patcher._REGISTRY.items()}
     loaded = set(patcher._ENTRY_POINTS_LOADED)
@@ -147,6 +150,35 @@ def test_failed_preimport_install_restores_extensions(monkeypatch):
         bootstrap.install()
     assert not bootstrap._installed
     assert not set(bootstrap._EXTENSION_MODULES) & sys.modules.keys()
+
+
+@pytest.mark.parametrize("version", ["0.28.0", "0.29.1", "0.29.0+unverified"])
+def test_wrong_upstream_version_rejected_before_any_publication(monkeypatch, version):
+    monkeypatch.setattr(bootstrap.metadata, "version", lambda name: version)
+    torch = types.ModuleType("torch")
+    calls = []
+    torch.compat_report_torch_api_version = lambda value: calls.append(value)
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    modules, finders = dict(sys.modules), list(sys.meta_path)
+    with pytest.raises(RuntimeError, match=r"requires vllm==0\.29\.0; found"):
+        bootstrap.install()
+    assert calls == []
+    assert not bootstrap._installed
+    assert dict(sys.modules) == modules
+    assert sys.meta_path == finders
+
+
+def test_missing_upstream_metadata_rejected_before_any_publication(monkeypatch):
+    def missing(name):
+        assert name == "vllm"
+        raise bootstrap.metadata.PackageNotFoundError(name)
+    monkeypatch.setattr(bootstrap.metadata, "version", missing)
+    modules, finders = dict(sys.modules), list(sys.meta_path)
+    with pytest.raises(RuntimeError, match=r"requires installed vllm==0\.29\.0 metadata"):
+        bootstrap.install()
+    assert not bootstrap._installed
+    assert dict(sys.modules) == modules
+    assert sys.meta_path == finders
 
 
 def test_entrypoint_callback_contract_returns_none(monkeypatch):

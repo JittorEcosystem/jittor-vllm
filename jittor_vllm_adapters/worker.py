@@ -1,7 +1,7 @@
-"""Opt-in serving worker guard and official collective-RPC evidence extension.
+"""Runtime guard shared by official vLLM entry points and legacy validation.
 
-Import is inert: the general plugin runs only for the explicit serve session.
-No framework namespace is rewritten, and a native PyTorch worker is rejected.
+The Torch shim activates first; this plugin verifies ownership and runtime
+contracts. Import is inert. Native Torch is never replaced by this plugin.
 """
 import atexit
 from contextlib import ExitStack
@@ -30,6 +30,8 @@ def bootstrap():
     global _STATE, _SCOPE
     flag = os.environ.get("JITTOR_VLLM_SERVE")
     if flag in (None, "", "0"):
+        if os.environ.get("JITTOR_VLLM_EXPERIMENTAL_ENGINE") == "1":
+            return _bootstrap_upstream()
         return
     if flag != "1":
         raise runtime.PrerequisiteError("JITTOR_VLLM_SERVE must be 0 or 1")
@@ -73,6 +75,41 @@ def bootstrap():
     atexit.register(_close_scope)
 
 
+def _bootstrap_upstream():
+    """Verify the official launcher/API; the Torch shim must activate first."""
+    global _STATE, _SCOPE
+    jt, torch = sys.modules.get("jittor"), sys.modules.get("torch")
+    if jt is None or torch is None:
+        raise runtime.PrerequisiteError("Install the Jittor Torch shim before launching vLLM")
+    runtime._assert_frontend(jt, torch)
+    if _STATE is not None:
+        if _STATE["pid"] != os.getpid():
+            raise runtime.PrerequisiteError("Inherited Jittor runtime state; use spawn workers")
+        return
+    if os.environ.get("VLLM_WORKER_MULTIPROC_METHOD") != "spawn":
+        raise runtime.PrerequisiteError("Set VLLM_WORKER_MULTIPROC_METHOD=spawn")
+    checks = runtime.doctor(device="cuda")
+    if not checks["preflight_ok"]:
+        raise runtime.PrerequisiteError("; ".join(checks["issues"]))
+    runtime._install_adapter_patches()
+    scope = ExitStack()
+    try:
+        scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=0, backend_fallback="error"))
+        baseline = int(jt.core.backend_fallback_count())
+        contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
+        if not contracts["ok"]:
+            raise runtime.PrerequisiteError("Runtime contracts failed: %r" % contracts["checks"])
+    except BaseException:
+        scope.close()
+        raise
+    _SCOPE = scope
+    _STATE = {"pid": os.getpid(), "session": None, "parent_pid": os.getppid(),
+              "fallback_baseline": baseline, "runtime_checks": contracts["checks"],
+              "versions": checks["versions"], "target": contracts["device"],
+              "start_method": "in_process" if os.environ.get("VLLM_ENABLE_V1_MULTIPROCESSING") == "0" else "spawn"}
+    atexit.register(_close_scope)
+
+
 class RuntimeEvidenceExtension:
     """Added by vLLM's --worker-extension-cls; does not replace the worker."""
 
@@ -91,5 +128,5 @@ class RuntimeEvidenceExtension:
         evidence.update(session=state["session"], guard_pid=state["pid"],
                         parent_pid=state["parent_pid"], fallback_baseline=state["fallback_baseline"],
                         runtime_checks=state["runtime_checks"], versions=state["versions"],
-                        start_method="spawn")
+                        start_method=state.get("start_method", "spawn"))
         return evidence

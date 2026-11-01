@@ -9,7 +9,7 @@ description = "Version-pinned vLLM integration, independently maintained from Ji
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE.txt"}
-dependencies = ["jittor-torch==2.0.0"]
+dependencies = ["jittor-torch==2.0.0", "vllm==0.29.0"]
 
 [project.urls]
 Repository = "https://github.com/uyzhang/jittor-vllm-adapters"

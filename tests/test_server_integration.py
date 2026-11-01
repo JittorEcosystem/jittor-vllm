@@ -2,7 +2,7 @@
 
 The selected model must include a tokenizer and chat template. These checks do
 not start/reload a model, establish a numerical oracle, or independently attest
-the server's backend; the serving CLI's worker handshake supplies that evidence.
+the server's backend; record worker RPC evidence separately from these checks.
 Select this file with --adapter-suite runtime. Missing URL/model is a failure.
 """
 import json
