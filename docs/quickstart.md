@@ -1,16 +1,13 @@
-# 安装并使用官方 vLLM 入口
+# 安装与运行
 
-[English](quickstart.en.md) · [核心前置](framework-prerequisites.md)
+[English](quickstart.en.md) · [文档首页](index.md)
 
-固定 vLLM 0.29.0，与 adapter 和 Jittor Torch 前端配套使用。已有引擎/HTTP 实测配置为
-Linux x86_64、Python3.11、Transformers5.13.0、单卡 CUDA、float32/eager/TP1/TRITON_ATTN，
-使用 RTX4090 和完整 CUDA13.0.88 工具链。官方命令入口的验收与既有包装器结果分开记录。
+下面是 Linux/Python 3.11、完整 CUDA 13.0 工具链下的单卡试用配方。当前[支持表](support.md)验收的是部分契约，不是完整模型服务；其他芯片需要各自验证过的运行配方。先将 ENV、STATE 设置为仓外目录，CUDA_HOME 指向 SDK，JITTOR_GPU 指向分配给你的设备。
 
 ## 1. 安装与前端配置
 
 在本仓 checkout 内执行；正常 pip 安装会按元数据自动取得固定提交的 Jittor 核心与前端
 2.0.2，以及 vLLM 0.29.0，无需手动打补丁或指定 wheel。
-[核心集成](framework-prerequisites.md) 已通过 PR #18059 合入主仓；以下安装流程自动取得配套核心版本。
 `ENV` 为独立候选环境，
 `STATE` 为仓外状态目录，`CUDA_HOME` 指向完整 SDK。真实 PyTorch 参考使用另一个环境，
 不继承候选的 PYTHONPATH。
@@ -22,7 +19,7 @@ export PATH="$ENV/bin:$CUDA_HOME/bin:$PATH"
 export JT_BUILD_NVCC_PATH="$CUDA_HOME/bin/nvcc"
 export JITTOR_CUDA_WHEEL_DISABLE=1
 export JT_BUILD_USE_MKL=0 JT_BUILD_USE_MPI=0 JT_BUILD_USE_NCCL=0
-export CUDA_VISIBLE_DEVICES=<allocated-gpu>
+export CUDA_VISIBLE_DEVICES="${JITTOR_GPU:?set JITTOR_GPU to an allocated GPU}"
 export JITTOR_HOME="$STATE/jittor-home"
 export TMPDIR="$STATE/tmp"
 mkdir -p "$TMPDIR"
@@ -101,22 +98,4 @@ python examples/chat_client.py --model qwen3-jittor --message "法国首都是�
 首次 JIT 可能较慢。客户端示例关闭 Qwen3 thinking 模板，以便简短输出。
 Ctrl-C 结束服务；维护者验收应确认子进程也已退出。
 
-## 4. 测量和证据边界
-
-```bash
-python tools/benchmark_http.py --base-url http://127.0.0.1:8000 \
-  --model qwen3-jittor --prompt "The capital of France is" \
-  --warmup 1 --requests 4 --concurrency 2 --max-tokens 16 \
-  --output "$STATE/benchmark.json"
-```
-
-TTFT 按首个非空文本计，token 数来自服务端 usage；预热不入统计，失败请求不会被丢弃。
-结果包含排队和网络开销，不是 kernel 时间或速度优势声明。
-
-[既有验证](validation.md) 通过维护者包装器运行真实引擎和 HTTP：completion/chat、SSE、
-批量 prompt、logprobs 等已经验收。该结果保留其原入口，不能自动授予上述直接官方入口
-相同结论。旧 `jittor-vllm generate/serve` 仅保留为历史验证工具。
-
-2026-11-01 官方入口复验已通过：直接 API 回归 1 项、HTTP 回归 7 项，生成前后均确认 Jittor CUDA 参数归属和零回退。见[验证记录](validation.md)。
-
-当前 2.0.2 前置已完成限定范围的[官方测试验收](official-tests-2026-11-02.md)；模型/服务示例保留历史 2.0.1 证据，不重标为本轮完整模型验收。
+更多用法见[官方教程](upstream-guide.md)，常用负载见[测速指南](benchmarks.md)，设备身份和验收方法见[测试说明](testing.md)。

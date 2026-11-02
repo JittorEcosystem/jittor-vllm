@@ -2,7 +2,7 @@
 
 [中文](upstream-guide.md) · [English](upstream-guide.en.md)
 
-固定 vLLM 0.29.0 源码。链接不代表已支持，验收规则见[支持范围](support-scope.md)。下列路径均来自已导入快照。
+固定 vLLM 0.29.0 源码。链接不代表已支持，验收规则见[支持范围](support.md)。下列路径均来自已导入快照。
 
 先按本仓[安装说明](quickstart.md)安装，再使用官方教程。官方 Quickstart 的安装段描述的是原生栈，不能替代 adapter 的安装说明。
 

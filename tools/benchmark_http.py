@@ -201,6 +201,7 @@ def run_benchmark(args, request_fn=None, clock=time.perf_counter):
                               "warmup": "recorded separately and excluded from all measured metrics",
                               "failure_policy": "any measured failure invalidates all headline metrics"},
               "configuration": {"endpoint": endpoint, "model": args.model,
+                                "scenario": getattr(args, "scenario", None),
                                 "prompt_characters": len(args.prompt),
                                 "prompt_sha256": hashlib.sha256(args.prompt.encode("utf-8")).hexdigest(),
                                 "warmup": args.warmup, "requests": args.requests,
@@ -225,18 +226,43 @@ def run_benchmark(args, request_fn=None, clock=time.perf_counter):
     return report
 
 
+SCENARIOS = {
+    'short-answer': dict(prompt='Explain what a CPU does in three sentences.',
+                         requests=10, concurrency=1, max_tokens=64),
+    'summarization': dict(prompt='Summarize the following notes in five bullet points:\n' +
+                         ('The service receives requests, batches inputs, computes model outputs, '
+                          'streams responses, and releases request resources. Metrics track latency, '
+                          'throughput and failures. Cache reuse can reduce repeated work.\n' * 32),
+                         requests=10, concurrency=1, max_tokens=256),
+    'concurrent': dict(prompt='Explain what a CPU does in three sentences.',
+                       requests=32, concurrency=8, max_tokens=128),
+}
+
+
+def apply_scenario(args):
+    defaults = SCENARIOS[args.scenario] if args.scenario else dict(
+        prompt=None, requests=10, concurrency=1, max_tokens=64)
+    for key, value in defaults.items():
+        if getattr(args, key) is None:
+            setattr(args, key, value)
+    return args
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     parser.add_argument("--model", required=True)
-    parser.add_argument("--prompt", required=True)
+    parser.add_argument("--scenario", choices=sorted(SCENARIOS))
+    parser.add_argument("--prompt")
     parser.add_argument("--warmup", type=int, default=1)
-    parser.add_argument("--requests", type=int, default=10)
-    parser.add_argument("--concurrency", type=int, default=1)
-    parser.add_argument("--max-tokens", type=int, default=64)
+    parser.add_argument("--requests", type=int)
+    parser.add_argument("--concurrency", type=int)
+    parser.add_argument("--max-tokens", type=int)
     parser.add_argument("--timeout", type=float, default=120.0)
     parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args(argv)
+    args = apply_scenario(parser.parse_args(argv))
+    if args.prompt is None:
+        parser.error("provide --scenario or --prompt")
     if (args.warmup < 0 or min(args.requests, args.concurrency, args.max_tokens) <= 0
             or not math.isfinite(args.timeout) or args.timeout <= 0):
         parser.error("warmup must be nonnegative; requests/concurrency/max-tokens/timeout must be positive")

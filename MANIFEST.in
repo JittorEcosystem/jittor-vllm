@@ -2,15 +2,13 @@ include README.md README.en.md LICENSE.txt compatibility.json pyproject.toml set
 recursive-include jittor_vllm_adapters *.py *.md
 recursive-include tests *.py *.json
 recursive-include tools *.py
-recursive-include docs *.md *.json
+recursive-include docs *.md
 recursive-include examples *.py *.sh *.json *.toml *.txt *.in *.md
-recursive-include provenance *.json *.md
 recursive-include requirements *.txt
 recursive-exclude * __pycache__ *.py[cod]
 prune build
 prune dist
 recursive-include .github *.yml
-recursive-include profiles *.json
 
 graft upstream
-recursive-include support *.json
+recursive-include support *.json *.md

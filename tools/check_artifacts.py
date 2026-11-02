@@ -15,7 +15,7 @@ from packaging.requirements import Requirement
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINTS = {'jittor_vllm'}
 SOURCE_ROOTS = ('jittor_vllm_adapters', 'tests', 'tools', 'docs', 'examples',
-                'provenance', 'requirements', 'profiles', 'support')
+                'requirements', 'support')
 SOURCE_SUFFIXES = {'.py', '.md', '.json', '.toml', '.txt', '.in', '.sh'}
 
 
@@ -124,7 +124,7 @@ def main(argv=None):
     if len(wheels) != 1 or len(sources) != 1:
         parser.error('use a clean directory with exactly one adapter wheel and one sdist')
     print('wheel: %d runtime Python files, no tests or conftest' % audit_wheel(wheels[0]))
-    print('sdist: %d members; tests, fixtures, docs, examples and provenance present' % audit_sdist(sources[0]))
+    print('sdist: %d members; tests, fixtures, docs, examples and support records present' % audit_sdist(sources[0]))
     return 0
 
 

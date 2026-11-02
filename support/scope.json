@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "default_status": "unverified",
-  "interpretation": "Only explicitly scoped cases may claim support. Unlisted catalog entries remain unverified. Existing runtime evidence is in docs/validation.json and is not automatically promoted to whole-feature support.",
+  "interpretation": "Only explicitly scoped cases may claim support. Unlisted catalog entries remain unverified. Current test evidence is in support/results.json and is not automatically promoted to whole-feature support.",
   "cases": [
     {
       "id": "prefix-cache",
@@ -28,7 +28,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "lora",
@@ -55,7 +72,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "multimodal",
@@ -82,7 +116,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "structured-output",
@@ -109,7 +160,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "tool-calling",
@@ -136,7 +204,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "reasoning",
@@ -163,7 +248,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "long-context",
@@ -190,7 +292,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "kv-offload",
@@ -217,7 +336,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "sleep",
@@ -244,7 +380,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "offline-generation",
@@ -271,7 +424,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "offline-chat",
@@ -298,7 +468,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "http-chat",
@@ -325,7 +512,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "http-completions",
@@ -352,7 +556,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "data-parallel",
@@ -379,7 +600,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/README.md",
@@ -406,7 +644,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/batch_invariance.md",
@@ -433,7 +688,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/custom_arguments.md",
@@ -460,7 +732,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/custom_logitsprocs.md",
@@ -487,7 +776,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/disagg_encoder.md",
@@ -514,7 +820,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/disagg_prefill.md",
@@ -541,7 +864,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/index_cache.md",
@@ -568,7 +908,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/interleaved_thinking.md",
@@ -595,7 +952,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/mooncake_connector_usage.md",
@@ -622,7 +996,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/mooncake_store_connector_usage.md",
@@ -649,7 +1040,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/moriio_connector_usage.md",
@@ -676,7 +1084,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/nixl_connector_compatibility.md",
@@ -703,7 +1128,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/nixl_connector_usage.md",
@@ -730,7 +1172,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/per_request_metrics.md",
@@ -757,7 +1216,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/prompt_embeds.md",
@@ -784,7 +1260,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/README.md",
@@ -811,7 +1304,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/auto_awq.md",
@@ -838,7 +1348,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/b12x.md",
@@ -865,7 +1392,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/bnb.md",
@@ -892,7 +1436,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/fp8_vit_attn.md",
@@ -919,7 +1480,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/gguf.md",
@@ -946,7 +1524,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/gptqmodel.md",
@@ -973,7 +1568,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/inc.md",
@@ -1000,7 +1612,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/llm_compressor/README.md",
@@ -1027,7 +1656,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/llm_compressor/fp8.md",
@@ -1054,7 +1700,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/llm_compressor/int4.md",
@@ -1081,7 +1744,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/llm_compressor/int8_w4a8.md",
@@ -1108,7 +1788,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/llm_compressor/int8_w8a8.md",
@@ -1135,7 +1832,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/modelopt.md",
@@ -1162,7 +1876,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/online.md",
@@ -1189,7 +1920,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/quantized_kvcache.md",
@@ -1216,7 +1964,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/quark.md",
@@ -1243,7 +2008,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/quantization/torchao.md",
@@ -1270,7 +2052,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/README.md",
@@ -1297,7 +2096,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/acceptance_metrics.md",
@@ -1324,7 +2140,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/adaptive_verification.md",
@@ -1351,7 +2184,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/draft_model.md",
@@ -1378,7 +2228,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/dynamic_speculative_decoding.md",
@@ -1405,7 +2272,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/eagle.md",
@@ -1432,7 +2316,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/extract_hidden_states.md",
@@ -1459,7 +2360,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/mlp.md",
@@ -1486,7 +2404,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/mtp.md",
@@ -1513,7 +2448,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/n_gram.md",
@@ -1540,7 +2492,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/parallel_draft_model.md",
@@ -1567,7 +2536,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/speculators.md",
@@ -1594,7 +2580,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "feature_document:docs/features/speculative_decoding/suffix.md",
@@ -1621,7 +2624,24 @@
       "reviewed_at": null,
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/test_sampling_params.py",
@@ -1669,8 +2689,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_host",
-        "docs/official-tests-2026-11-02.json: runs.torch_host"
+        "support/results.json: runs.jittor_host",
+        "support/results.json: runs.torch_host"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -1679,7 +2699,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "jittor_host",
+          "scope": "Host-side API contracts; no model execution"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/test_outputs.py",
@@ -1717,8 +2759,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_host",
-        "docs/official-tests-2026-11-02.json: runs.torch_host"
+        "support/results.json: runs.jittor_host",
+        "support/results.json: runs.torch_host"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -1727,7 +2769,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "jittor_host",
+          "scope": "Host-side API contracts; no model execution"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/test_logprobs.py",
@@ -1771,8 +2835,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_host",
-        "docs/official-tests-2026-11-02.json: runs.torch_host"
+        "support/results.json: runs.jittor_host",
+        "support/results.json: runs.torch_host"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -1781,7 +2845,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "jittor_host",
+          "scope": "Host-side API contracts; no model execution"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/v1/sample/test_trace_replay_params.py",
@@ -1830,8 +2916,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_host",
-        "docs/official-tests-2026-11-02.json: runs.torch_host"
+        "support/results.json: runs.jittor_host",
+        "support/results.json: runs.torch_host"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -1840,7 +2926,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "jittor_host",
+          "scope": "Host-side API contracts; no model execution"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/test_request_input_bounds.py",
@@ -1901,8 +3009,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_host",
-        "docs/official-tests-2026-11-02.json: runs.torch_host"
+        "support/results.json: runs.jittor_host",
+        "support/results.json: runs.torch_host"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -1911,7 +3019,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "jittor_host",
+          "scope": "Host-side API contracts; no model execution"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/test_scalartype.py",
@@ -1960,8 +3090,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_host",
-        "docs/official-tests-2026-11-02.json: runs.torch_host"
+        "support/results.json: runs.jittor_host",
+        "support/results.json: runs.torch_host"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -1970,7 +3100,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "jittor_host",
+          "scope": "Host-side API contracts; no model execution"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/test_attention_backend_registry.py",
@@ -2011,8 +3163,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_host",
-        "docs/official-tests-2026-11-02.json: runs.torch_host"
+        "support/results.json: runs.jittor_host",
+        "support/results.json: runs.torch_host"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -2021,7 +3173,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "jittor_host",
+          "scope": "Host-side API contracts; no model execution"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/v1/sample/test_batched_count_greater_than.py",
@@ -2059,8 +3233,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_outputs",
-        "docs/official-tests-2026-11-02.json: runs.torch_outputs"
+        "support/results.json: runs.jittor_outputs",
+        "support/results.json: runs.torch_outputs"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -2069,7 +3243,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "jittor_outputs",
+          "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     },
     {
       "id": "official:tests/v1/test_outputs.py",
@@ -2119,8 +3315,8 @@
       },
       "performance": {},
       "evidence": [
-        "docs/official-tests-2026-11-02.json: runs.jittor_outputs",
-        "docs/official-tests-2026-11-02.json: runs.torch_outputs"
+        "support/results.json: runs.jittor_outputs",
+        "support/results.json: runs.torch_outputs"
       ],
       "limitations": [
         "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
@@ -2129,7 +3325,29 @@
       "reviewed_at": "2026-11-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
-      ]
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "jittor_outputs",
+          "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        },
+        "corex": {
+          "status": "unverified"
+        }
+      }
     }
   ]
 }

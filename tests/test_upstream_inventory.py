@@ -137,3 +137,20 @@ def test_runner_retains_failed_identity_evidence(monkeypatch, tmp_path):
     assert record['error_type'] == 'RuntimeError'
     assert record['collected'] == []
     assert record['probe_device'] is None
+
+
+@pytest.mark.parametrize('fault', ['backend', 'hardware', 'nodes', 'version'])
+def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    case = next(c for c in scope['cases'] if c['backends']['cuda']['status'] == 'supported')
+    if fault == 'backend':
+        case['backends']['ascend'] = dict(case['backends']['cuda'])
+    elif fault == 'hardware':
+        case['backends']['cuda']['hardware'] = ['unmeasured accelerator']
+    elif fault == 'nodes':
+        case['test_nodes'].append('tests/unexecuted.py::test_case')
+    else:
+        case['framework_commit'] = '0' * 40
+    with pytest.raises(ValueError):
+        inventory.validate_device_claims(scope, results)

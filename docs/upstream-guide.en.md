@@ -2,7 +2,7 @@
 
 [中文](upstream-guide.md) · [English](upstream-guide.en.md)
 
-Pinned vLLM 0.29.0 source. Links do not claim compatibility; see [support policy](support-scope.en.md). All paths below exist in the imported snapshot.
+Pinned vLLM 0.29.0 source. Links do not claim compatibility; see [support policy](support.en.md). All paths below exist in the imported snapshot.
 
 Use our [installation guide](quickstart.en.md), then the official tutorials. The installation section of upstream Quickstart describes the native stack, not our adapter installation.
 

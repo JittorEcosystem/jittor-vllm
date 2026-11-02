@@ -1,0 +1,54 @@
+# 测试与验证
+
+[English](testing.en.md) · [文档首页](index.md) · [支持范围](support.md)
+
+## 当前验收
+
+vLLM 0.29.0、adapter dev4、Jittor/compat 2.0.2；Jittor 与独立 PyTorch 环境各通过 85 个选定官方节点，零失败、零跳过。
+
+| 场景 | 用例数 | 覆盖范围 |
+|---|---:|---|
+| 采样参数 | 11 | 参数有效性，不是完整生成 |
+| 请求输出对象 | 1 | 新增字段兼容 |
+| logprob 数据结构 | 7 | 创建、追加、访问 |
+| trace replay 参数 | 12 | 参数、克隆和非法输入 |
+| 请求输入边界 | 24 | 输入数量与去重等边界 |
+| 标量类型 | 12 | min/max 元数据 |
+| 注意力后端注册 | 4 | 注册契约，不是注意力运算 |
+| 输出转换与采样掩码 | 13 | 混合 CPU 数据结构与 CUDA 运算 |
+| 比较计数 | 1 | CUDA 输入与字面预期结果 |
+
+对应八个完整测试文件和第九个文件的一个节点，不能推导全部 1,468 个测试文件通过。实际设备为 Linux x86_64 / RTX 4090；两边独立执行相同断言，不代表完整中间张量数值对拍。当前节点与版本证据维护在 [support/results.json](../support/results.json)，字段说明见 [support 目录说明](../support/README.md)。历史结果使用 Git 查看，不建立按日期堆积的报告。
+
+## 三类测试
+
+- adapter 自测：注册、版本、生命周期和安装边界。
+- 官方测试：直接运行固定快照中的原件，保留 conftest 和断言。
+- 真实运行：模型、服务、设备和性能分别验收，不能用导入成功代替。
+
+## 运行
+
+先完成[环境配置](quickstart.md)。测试记录、模型和缓存放在仓外 `$STATE` 中。候选与原生 PyTorch 使用独立环境，不共享可变 site-packages，不让参考环境继承 shim 路径。
+
+```bash
+python -m pip install -r requirements/upstream-smoke.txt
+python tools/run_upstream_tests.py --backend jittor --device cpu \
+  --suite host-contracts --evidence "$STATE/host.json" -- -q
+python tools/run_upstream_tests.py --backend jittor --device cuda \
+  --suite output-contracts --evidence "$STATE/outputs.json" -- -q
+```
+
+在参考环境将 backend 改为 `torch`。选择其他官方文件时，不传 `--suite`，而在 `--` 后传真实 `tests/...` 路径。当前执行器仅接入 CPU/CUDA；ROCm、Ascend、Corex 需要补充相应环境、设备探针和真实验收，不能仅改支持表。
+
+执行器核对父进程 Tensor 归属、设备探针及 Jittor 回退计数，并保留收集错误与各测试阶段结果。探针不是每个测试、子进程或模型的设备证明。证据文件不可覆盖。Inductor 缓存隔离明确未实现，导入可用不代表调用可用。
+
+自测和维护检查：
+
+```bash
+python tools/run_host_tests.py
+python tools/check_compatibility.py
+python tools/upstream_inventory.py
+python tools/support_matrix.py
+```
+
+CI 执行 host 与打包检查；当前未配置远端 GPU nightly。硬件支持以实际记录为准。

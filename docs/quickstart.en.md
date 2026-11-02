@@ -1,17 +1,13 @@
-# Install and use upstream vLLM interfaces
+# Installation and usage
 
-[中文](quickstart.md) · [Framework prerequisites](framework-prerequisites.en.md)
+[中文](quickstart.md) · [Documentation](index.en.md)
 
-Use pinned vLLM 0.29.0 with the adapter and Jittor Torch frontend. Existing engine/HTTP evidence
-covers Linux x86_64, Python3.11, Transformers5.13.0, single CUDA, float32/eager/TP1/TRITON_ATTN,
-using RTX4090 and a complete CUDA13.0.88 toolkit. Direct upstream command acceptance is recorded
-separately from earlier wrapper results.
+This is a single-CUDA experimental recipe for Linux/Python 3.11 and a complete CUDA 13.0 toolkit. The current [support table](support.en.md) accepts selected contracts, not complete model serving. Other chips need their own validated recipes. Set ENV and STATE to external directories, CUDA_HOME to the SDK, and JITTOR_GPU to your allocated device.
 
 ## 1. Installation and frontend configuration
 
 Run from this repository checkout. Normal pip installation resolves the pinned source archives
 for Jittor core/frontend 2.0.2 and vLLM 0.29.0 automatically, without manual patches or wheel paths.
-[Core integration](framework-prerequisites.en.md) has landed through PR #18059; this setup automatically installs the matching core version.
 `ENV` is an isolated
 candidate environment, `STATE` an external state directory, and `CUDA_HOME` the complete SDK.
 Use a separate real-PyTorch reference environment without the candidate PYTHONPATH.
@@ -23,7 +19,7 @@ export PATH="$ENV/bin:$CUDA_HOME/bin:$PATH"
 export JT_BUILD_NVCC_PATH="$CUDA_HOME/bin/nvcc"
 export JITTOR_CUDA_WHEEL_DISABLE=1
 export JT_BUILD_USE_MKL=0 JT_BUILD_USE_MPI=0 JT_BUILD_USE_NCCL=0
-export CUDA_VISIBLE_DEVICES=<allocated-gpu>
+export CUDA_VISIBLE_DEVICES="${JITTOR_GPU:?set JITTOR_GPU to an allocated GPU}"
 export JITTOR_HOME="$STATE/jittor-home"
 export TMPDIR="$STATE/tmp"
 mkdir -p "$TMPDIR"
@@ -106,24 +102,4 @@ python examples/chat_client.py --model qwen3-jittor --message "What is the capit
 Cold JIT may take time. The client disables Qwen3 thinking for short answers. Stop serving with
 Ctrl-C; maintainer acceptance should also verify child-process exit.
 
-## 4. Measurement and evidence boundaries
-
-```bash
-python tools/benchmark_http.py --base-url http://127.0.0.1:8000 \
-  --model qwen3-jittor --prompt "The capital of France is" \
-  --warmup 1 --requests 4 --concurrency 2 --max-tokens 16 \
-  --output "$STATE/benchmark.json"
-```
-
-TTFT uses the first nonempty text and token counts come from usage. Warmup is excluded; failed
-requests are not discarded. Measurements include queue/network time, not kernel time or a claim
-of speed advantage.
-
-[Existing evidence](validation.en.md) used maintainer wrappers to exercise the real engine and HTTP
-implementation, including completion/chat, SSE, batched prompts and logprobs. It retains those
-entry points and does not automatically grant the same conclusion to direct upstream commands.
-Old `jittor-vllm generate/serve` remain historical validation tools only.
-
-Official entry-point revalidation on 2026-11-01 passed: one direct API regression and seven HTTP regressions; Jittor CUDA ownership and zero fallback were checked before and after generation. See [validation](validation.en.md).
-
-The current 2.0.2 prerequisite has bounded [official-test acceptance](official-tests-2026-11-02.en.md); the model/service examples retain historical 2.0.1 evidence and are not relabeled as a new full-model acceptance.
+More usage examples: [official tutorials](upstream-guide.en.md). Benchmark workloads: [benchmarks](benchmarks.en.md). Device identity and acceptance: [testing](testing.en.md).

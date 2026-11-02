@@ -5,4 +5,4 @@
 Files in `vllm/` are byte-preserved originals from the commit in `lock.json`, under the original [Apache-2.0 license](vllm/LICENSE) and file copyright notices. All tests and fixtures are retained; this is not a complete installable checkout. Do not weaken assertions here.
 
 使用、来源、更新及局限 / Usage, provenance, updates and limits:
-[中文](../docs/support-scope.md) · [English](../docs/support-scope.en.md).
+[中文](../docs/support.md) · [English](../docs/support.en.md).

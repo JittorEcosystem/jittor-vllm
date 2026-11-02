@@ -1,86 +1,47 @@
 # Jittor vLLM Adapters
 
-[中文](README.md) · [Setup](docs/quickstart.en.md) · [Validation](docs/validation.en.md)
+[中文](README.md) · [Documentation](docs/index.en.md)
 
-A `jittor.compat` adapter for pinned **vLLM 0.29.0**. Applications retain upstream
-`vllm serve` and Python `LLM.generate()`. This repository does not replace the `vllm` command
-or define a separate inference product. The adapter release is **2.0.0.dev4**;
-each downstream project has its own adapter repository.
+Run a pinned **vLLM** release through **Jittor + jittor.compat**. After installing and activating the Jittor frontend, continue using official Python APIs, `vllm serve` and client code.
 
-| Maintained here | Interface or validation |
+## Versions and status
+
+| Component | Compatible version |
 |---|---|
-| vLLM-specific integration | Installed plugin discovered by the Jittor Torch frontend |
-| Version admission | Require `vllm==0.29.0` before activation; source digests guard private import changes |
-| Offline example | [offline_inference.py](examples/offline_inference.py), using upstream `LLM.generate()` |
-| OpenAI serving | Official `vllm serve` with the limited runtime recipe |
-| Client example | [Official OpenAI SDK client](examples/chat_client.py) |
-| Diagnostics and measurement | `jittor-vllm doctor`, [HTTP benchmark](tools/benchmark_http.py) |
-| Maintenance | Host/runtime/integration layers, version matrix and packaging checks |
+| vLLM | 0.29.0 |
+| Jittor / jittor-torch | 2.0.2 |
+| Adapter | 2.0.0.dev4 (development release) |
 
-**Normal installation automatically installs Jittor core and frontend 2.0.2; no manual patches are needed.**
-Dependencies pin source archives at official repository commit `10eee84f7f7ab6af26f0e96415297dc40ed3ab9e`.
-[Core integration PR #18059](https://github.com/Jittor/jittor/pull/18059) is merged into `2.0-refactor`.
-Normal upgrades and 85 official tests were rechecked on 2.0.2; historical API/service evidence retains its 2.0.1 baseline.
-See [prerequisites](docs/framework-prerequisites.en.md).
+Current acceptance covers **85 official tests**: host parameter/data-structure contracts and selected CUDA operations. Tested platforms are Linux x86_64 and NVIDIA RTX 4090. Other chips, complete model inference and production performance require separate acceptance. See [feature and hardware support](docs/support.en.md).
 
-## Upstream interfaces
+## Getting started
 
-Complete [setup](docs/quickstart.en.md) first: pinned dependencies, Jittor Torch shim, complete
-CUDA toolkit and local model. Installing this adapter alone does not switch an arbitrary existing
-PyTorch environment to Jittor.
+1. Follow [installation and usage](docs/quickstart.en.md) to install dependencies and activate the frontend. Core fixes arrive through dependencies without manual patches.
+2. Follow the [pinned official tutorials](docs/upstream-guide.en.md), retaining upstream APIs and commands.
+3. Measure common workloads with the [benchmark guide](docs/benchmarks.en.md).
 
-```bash
-VLLM_ENABLE_V1_MULTIPROCESSING=0 python examples/offline_inference.py \
-  --model "$MODEL_DIR" --prompt "The capital of France is" --max-tokens 12 \
-  --max-model-len 128 --kv-cache-memory-bytes 134217728
+## Documentation
 
-VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
-  --served-model-name qwen3-jittor --host 127.0.0.1 --port 8000 \
-  --dtype float32 --enforce-eager --compilation-config '{"mode":0}' \
-  --attention-config '{"backend":"TRITON_ATTN"}' \
-  --tensor-parallel-size 1 --pipeline-parallel-size 1 --data-parallel-size 1 \
-  --api-server-count 1 --max-num-seqs 1 --max-num-batched-tokens 128 \
-  --no-enable-chunked-prefill --no-enable-prefix-caching --no-async-scheduling \
-  --disable-custom-all-reduce --max-model-len 128 \
-  --kv-cache-memory-bytes 134217728 --seed 7
+| Task | Guide |
+|---|---|
+| Install and try the adapter | [Installation and usage](docs/quickstart.en.md) |
+| Check a feature or chip | [Feature and hardware support](docs/support.en.md) |
+| Run tests and inspect current acceptance | [Testing](docs/testing.en.md) |
+| Compare latency and throughput | [Benchmarks](docs/benchmarks.en.md) |
+| Maintain this adapter or start another | [Development](docs/development.en.md) |
+
+## Repository layout
+
+```text
+jittor_vllm_adapters/  vLLM-specific integration
+upstream/            Pinned official tests, examples and source checks
+tests/               Adapter-owned tests
+examples/            Minimal integration examples
+support/             Support claims, current evidence and scenario template
+tools/               Test, benchmark and maintenance tools
+docs/                User and maintainer documentation
 ```
 
-Version 0.29.0 has no `vllm generate` subcommand: use `LLM.generate()` offline.
-Its `vllm run-batch` command is not validated here. Historical `jittor-vllm generate/serve`
-commands remain validation tools, not application entry points or replacements for upstream.
+Maintain one repository per downstream project. General computation belongs in Jittor; public Torch semantics belong in compat. Other adapters can reuse this layout and maintenance approach, but must earn their own support claims through testing.
 
-## Existing evidence
-
-Maintainer tools previously exercised the real vLLM engine and official HTTP implementation with
-single CUDA, float32, eager, TP1, TRITON_ATTN and Qwen3-0.6B. Observed completion:
-`Paris. The capital of Italy is Rome...`; Chinese chat returned `法国首都是巴黎。`.
-Tiny Qwen3 full-vocabulary logprobs differed from independent PyTorch by at most `4.77e-7`.
-See [validation](docs/validation.en.md).
-
-A separate 2026-11-01 recheck passed one direct API and seven HTTP regressions, with Jittor CUDA
-ownership and zero fallback verified before and after generation. Multidevice, NPU,
-quantization, LoRA, all-model coverage and production throughput remain unvalidated. The legacy
-FlashAttention adaptation does not match the 0.29 KV layout; this recipe uses TRITON_ATTN.
-
-The package uses `jittor_vllm` in `jittor.module_patches`: before-import extension preparation and
-after-import adaptation use public transaction ownership/rollback. `vllm.general_plugins` supplies
-the runtime guard. General tensor and Torch semantics remain in Jittor / jittor.compat.
-
-## Development
-
-```bash
-python tools/run_host_tests.py
-python tools/check_compatibility.py
-python -m build --outdir "$ARTIFACT_DIR"
-python tools/check_artifacts.py "$ARTIFACT_DIR"
-```
-
-Wheels contain adapter implementation; source archives retain tests/examples/docs. Keep raw logs,
-models and caches outside the checkout. [Matrix](compatibility.json) · [Design](docs/repository-design.en.md)
-· [Migration](docs/migration.en.md) · [License](LICENSE.txt)
-
-Official tutorials and feature index: [pinned upstream guide](docs/upstream-guide.en.md). Support scope and evidence template: [support policy](docs/support-scope.en.md).
-
-[Feature support matrix](docs/support-matrix.en.md)
-
-Current round: [85 official test results](docs/official-tests-2026-11-02.en.md).
+[License](LICENSE.txt) · [Official vLLM](https://github.com/vllm-project/vllm)

@@ -67,7 +67,7 @@ def _imported_names(tree):
 
 class TestVllmCompatIsRelocatable(unittest.TestCase):
     def test_architecture_records_the_independent_plugin_boundary(self):
-        source = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parents[1] / "docs/development.md").read_text(encoding="utf-8")
         self.assertIn("jittor.module_patches", source)
         self.assertIn("before", source)
         self.assertIn("after", source)

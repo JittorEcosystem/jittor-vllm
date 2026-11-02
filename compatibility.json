@@ -4,7 +4,7 @@
   "package": {
     "name": "jittor-vllm-adapters",
     "version": "2.0.0.dev4",
-    "release_status": "unreleased_extraction_candidate",
+    "release_status": "development",
     "requires": {
       "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
       "jittor-torch": " @ https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e#subdirectory=compat",
@@ -12,24 +12,11 @@
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
   },
-  "extraction": {
-    "repository": "https://github.com/Jittor/jittor",
-    "commit": "2772b88f5a40cf0130e89d8256556ed2893d4d68",
-    "subdirectory": "adapters/jittor_adapters/vllm",
-    "main_repository_removed": false
-  },
   "interpretation": {
-    "guard_acceptance": "A required private API/source shape is admitted; not proof of successful tensor execution",
-    "historical_evidence": "Bound to the original measured framework commit and upstream package; never relabel as a standalone run",
-    "levels": {
-      "L1": "Import/forward smoke",
-      "L2": "Independent oracle forward and all requested gradients",
-      "L3": "Bounded multistep parameter/loss trajectory, not whole-library training",
-      "L4": "Real-size measured performance under declared budget",
-      "L5": "Real-device residency and zero fallback evidence"
-    },
-    "default_for_unlisted_devices": "unverified",
-    "standalone_numerical_validation": "bounded CUDA inference and HTTP records in docs/validation.json",
+    "version_guard": "Admission is not feature/device acceptance",
+    "support_record": "support/scope.json",
+    "current_results": "support/results.json",
+    "unlisted_devices": "unverified",
     "full_library_support": false
   },
   "adapters": [
@@ -49,33 +36,14 @@
         "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206"
       },
       "scope": "Compiled-extension surface and after-import layer integration",
-      "devices": [
-        "cpu",
-        "cuda"
-      ],
-      "level": "bounded inference/service acceptance; no training or performance grade",
-      "status": "experimental_cuda_text_engine_and_http_verified",
-      "evidence_ids": [
-        "vllm-029-primitives"
-      ],
       "full_training_claim": false,
-      "limitations": [
-        "Historical 51a99565c398c8320de8131e07731c75c52eb87c metadata 0.11.0 was not authoritative",
-        "Ascend 0.20.2 notes require external unavailable platform/worker sources",
-        "No vllm.platform_plugins entry point in this extraction"
-      ],
       "review_triggers": [
         "Upstream version, private helper signature/source or package payload changes",
         "jittor-torch public module_patcher, transaction or owned_runtime_hook contracts change",
         "Framework/autograd/storage/device/dtype semantics or backend provider changes",
         "Case, comparison tolerance, oracle, fixture or evidence collector changes"
       ],
-      "experimental_commands": {
-        "doctor": "metadata_only_or_explicit_runtime_checks",
-        "generate": "upstream_LLM_single_CUDA_eager",
-        "serve": "official_async_engine_and_HTTP_with_spawned_worker_guard",
-        "version_guard": "exact 0.29.0 in adapter activation and commands; private import transformations also pin source hashes"
-      }
+      "support_record": "support/scope.json"
     }
   ],
   "source_contracts": [
@@ -96,41 +64,11 @@
       }
     }
   ],
-  "historical_evidence": [
-    {
-      "id": "vllm-029-primitives",
-      "library": "vllm",
-      "upstream_version": "0.29.0",
-      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "measured_framework_commit": "c9978992512024a4951a139e4c3d221aaa2584b1",
-      "devices": [
-        "cpu",
-        "cuda"
-      ],
-      "level": "L2",
-      "status": "historical_bounded_pass",
-      "scope": "SiluAndMul, RMSNorm and RotaryEmbedding native component paths, four input gradients; CustomOps 3/40, model families 0/376",
-      "adapter_relation": "Original adapter carrier 2.0.0 was installed and source-bound; extraction is not a new numerical execution",
-      "report_url": "https://github.com/Jittor/jittor/blob/2772b88f5a40cf0130e89d8256556ed2893d4d68/docs/results/2026-10-15-vllm-component-scorecards.md",
-      "standalone_revalidated": false,
-      "full_library_support": false,
-      "limitations": [
-        "No _C kernel, engine, serving, model training or performance acceptance",
-        "Full engine dependency pip-check closure was not satisfied",
-        "Old 72e measurement lacks current installed-source admission"
-      ]
-    }
-  ],
   "framework_prerequisites": {
     "source_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": true
-  },
-  "standalone_validation": {
-    "record": "docs/validation.json",
-    "scope": "single-CUDA FP32 Qwen3-0.6B generation and official HTTP endpoints; separate tiny forward/logprob parity",
-    "full_library_support": false
   },
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",

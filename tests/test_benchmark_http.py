@@ -206,3 +206,12 @@ def test_endpoint_accepts_root_and_v1_and_rejects_url_credentials():
     assert benchmark.completion_endpoint("http://localhost:8000/v1/") == "http://localhost:8000/v1/completions"
     with pytest.raises(ValueError):
         benchmark.completion_endpoint("http://user:secret@localhost:8000")
+
+
+@pytest.mark.parametrize('name', ['short-answer', 'summarization', 'concurrent'])
+def test_named_scenario_has_bounded_workload_and_keeps_overrides(name):
+    args = SimpleNamespace(scenario=name, prompt=None, requests=None,
+                           concurrency=2, max_tokens=None)
+    benchmark.apply_scenario(args)
+    assert args.prompt and args.requests > 0 and args.max_tokens > 0
+    assert args.concurrency == 2

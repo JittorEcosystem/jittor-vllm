@@ -19,5 +19,24 @@
   "limitations": [],
   "owner": null,
   "reviewed_at": null,
-  "review_when": ["upstream, framework, adapter, model, device or test conditions change"]
+  "review_when": [
+    "upstream, framework, adapter, model, device or test conditions change"
+  ],
+  "backends": {
+    "cpu": {
+      "status": "unverified"
+    },
+    "cuda": {
+      "status": "unverified"
+    },
+    "rocm": {
+      "status": "unverified"
+    },
+    "ascend": {
+      "status": "unverified"
+    },
+    "corex": {
+      "status": "unverified"
+    }
+  }
 }

@@ -62,15 +62,7 @@
     },
     "adapter_code_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
     "framework_source_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
-    "wheel_sha256": "9f645adc18b073603dbd271c8046f9dd57deb4dbcb5b5cd1727105c4351a0975",
-    "before-normal-upgrade.log": {
-      "sha256": "2b718cd7331fc08c53b1395d2faaac1ff1261b9458dca451e8f46bbb2951b7dc",
-      "artifact": "before-normal-upgrade.log"
-    },
-    "normal-upgrade-202.log": {
-      "sha256": "7bc9c13de84704b3b0a47d83d00d09e0f70246485e7148bbedc8942e3aeb88f9",
-      "artifact": "normal-upgrade-202.log"
-    }
+    "wheel_sha256": "9f645adc18b073603dbd271c8046f9dd57deb4dbcb5b5cd1727105c4351a0975"
   },
   "environment": {
     "python": "3.11.16",
@@ -167,7 +159,11 @@
       "raw_artifact": "installed-202-host.json",
       "raw_sha256": "fd7c2c004dc1c2726971b046f50614f7aa06a8df9885c1406c5b2f1e7f2dd6f7",
       "fallback_before": 0,
-      "fallback_after": 0
+      "fallback_after": 0,
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ]
     },
     "jittor_outputs": {
       "backend": "jittor",
@@ -199,7 +195,11 @@
       "raw_artifact": "installed-202-cuda.json",
       "raw_sha256": "9d02e7d5cd66a7f0c99ea4d03ca0328e37d402e6a112954c2f64138705d20015",
       "fallback_before": 0,
-      "fallback_after": 0
+      "fallback_after": 0,
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ]
     },
     "torch_host": {
       "backend": "torch",
@@ -286,7 +286,11 @@
       "skipped": 0,
       "failed": 0,
       "raw_artifact": "oracle-host-isolated.json",
-      "raw_sha256": "4b8c58e3d3ab6d4a89666b333621db925cf31b9ac0772bcf7936b21b64edacda"
+      "raw_sha256": "4b8c58e3d3ab6d4a89666b333621db925cf31b9ac0772bcf7936b21b64edacda",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ]
     },
     "torch_outputs": {
       "backend": "torch",
@@ -316,7 +320,11 @@
       "skipped": 0,
       "failed": 0,
       "raw_artifact": "oracle-cuda-isolated.json",
-      "raw_sha256": "e8cec581f57a1162ce86ff61d3ecdc2c310ea1e3356e69b4ee581d0319e5c47e"
+      "raw_sha256": "e8cec581f57a1162ce86ff61d3ecdc2c310ea1e3356e69b4ee581d0319e5c47e",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -324,31 +332,5 @@
   "oracle_limit": "Independent environments execute the same original assertions. No comprehensive cross-process tensor-output comparison or numerical grade is claimed.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
-  ],
-  "failed_attempts": [
-    {
-      "artifact": "initial.log",
-      "sha256": "051f8025f97ff6d3f3907f268feab35bcb3fc8aa3c5586a91b7a45ff39c1217e",
-      "resolution": "missing tblib test dependency; fixed in isolated environments",
-      "counted_as_pass": false
-    },
-    {
-      "artifact": "collect-2.log",
-      "sha256": "7f8f20396ef8c295c3cdb4bcda9107b15642cd80925808bfd0f0cc3ab4f96b43",
-      "resolution": "missing Inductor utils import; fixed in main PR 18060",
-      "counted_as_pass": false
-    },
-    {
-      "artifact": "install-dev4.log",
-      "sha256": "b5bc74a50e1f524659ac8340ecbd32097e69a1862ddbe425263931ab6b937c3e",
-      "resolution": "same-version source URL did not upgrade framework; corrected with version 2.0.2 in PR 18061",
-      "counted_as_pass": false
-    },
-    {
-      "artifact": "oracle-cuda-final.json",
-      "sha256": "ebf2e2eb43a626ac9ba11dd37e0c60bba621edfa049667c2fe5a0fd58b89d493",
-      "resolution": "reference environment read a candidate dependency; rejected during import, isolated and rerun",
-      "counted_as_pass": false
-    }
   ]
 }

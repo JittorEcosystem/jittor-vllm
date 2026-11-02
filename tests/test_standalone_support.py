@@ -71,7 +71,7 @@ def test_child_imports_this_checkout_without_native_runtime():
 def test_child_timeout_reports_failure():
     with pytest.raises(AssertionError, match="did not finish"):
         run_python_child(["-c", "import time; time.sleep(10)"], timeout=0.05)
-def _profile_checker():
+def _compatibility_checker():
     import importlib.util
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
@@ -79,53 +79,6 @@ def _profile_checker():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return root, module
-
-
-def test_vllm_profile_preserves_historical_scope():
-    root, checker = _profile_checker()
-    profiles = checker.validate_profiles(root)
-    profile = profiles[(root / "profiles/decoder-primitives-0.29.0.json").resolve()]
-    assert profile['upstream']['version'] == '0.29.0'
-    assert profile['ready_to_run'] is False
-
-
-def test_vllm_profile_rejects_changed_source(tmp_path):
-    import json
-    import pytest
-    root, checker = _profile_checker()
-    matrix = json.loads((root / 'compatibility.json').read_text())
-    profile = json.loads((root / 'profiles/decoder-primitives-0.29.0.json').read_text())
-    profile['upstream']['commit'] = '0' * 40
-    (tmp_path / 'profiles').mkdir()
-    (tmp_path / 'profiles/bad.json').write_text(json.dumps(profile))
-    with pytest.raises(ValueError, match='version/commit drift'):
-        checker.validate_profiles(tmp_path, matrix)
-
-
-def test_vllm_profile_rejects_unearned_engine_claim(tmp_path):
-    import json
-    import pytest
-    root, checker = _profile_checker()
-    matrix = json.loads((root / 'compatibility.json').read_text())
-    profile = json.loads((root / 'profiles/decoder-primitives-0.29.0.json').read_text())
-    profile['engine_accepted'] = True
-    (tmp_path / 'profiles').mkdir()
-    (tmp_path / 'profiles/bad.json').write_text(json.dumps(profile))
-    with pytest.raises(ValueError, match='cannot grant engine'):
-        checker.validate_profiles(tmp_path, matrix)
-def test_runtime_recipe_cannot_expand_recorded_device_scope(tmp_path):
-    import json
-    import pytest
-    root, checker = _profile_checker()
-    matrix = json.loads((root / "compatibility.json").read_text())
-    profile = json.loads((root / "profiles/qwen3-0.6b-cuda-eager.json").read_text())
-    (tmp_path / "profiles").mkdir()
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/validation.json").write_text((root / "docs/validation.json").read_text())
-    profile["execution"]["tensor_parallel_size"] = 2
-    (tmp_path / "profiles/expanded.json").write_text(json.dumps(profile))
-    with pytest.raises(ValueError, match="recorded execution"):
-        checker.validate_profiles(tmp_path, matrix)
 
 
 @pytest.fixture
@@ -151,7 +104,7 @@ def framework_pin():
 
 
 def test_framework_source_accepts_one_public_immutable_archive(framework_pin):
-    _, checker = _profile_checker()
+    _, checker = _compatibility_checker()
     matrix, project = framework_pin
     checker.validate_framework_source(matrix, project)
 
@@ -164,7 +117,7 @@ def test_framework_source_accepts_one_public_immutable_archive(framework_pin):
     "wrong_subdirectory", "core_subdirectory", "conditional_core", "duplicate_core",
 ])
 def test_framework_source_rejects_installation_drift(framework_pin, fault):
-    _, checker = _profile_checker()
+    _, checker = _compatibility_checker()
     matrix, project = framework_pin
     source = matrix["framework_source"]
     prerequisites = matrix["framework_prerequisites"]

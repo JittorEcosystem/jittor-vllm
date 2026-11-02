@@ -66,6 +66,32 @@ def derive(files, commit):
                 entries=entries)
 
 
+BACKENDS = ('cpu', 'cuda', 'rocm', 'ascend', 'corex')
+
+
+def validate_device_claims(scope, results):
+    for case in scope['cases']:
+        devices = case.get('backends', {})
+        if set(devices) != set(BACKENDS):
+            raise ValueError('every scenario must declare all hardware backends')
+        for backend, claim in devices.items():
+            if claim.get('status') not in {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}:
+                raise ValueError('invalid backend status')
+            if claim['status'] not in ('supported', 'partial'):
+                continue
+            run = results['runs'].get(claim.get('run_id'))
+            if not run or run.get('backend') != 'jittor' or run.get('hardware_backend') != backend:
+                raise ValueError('backend claim does not match execution evidence')
+            if run['exit_code'] or not claim.get('hardware') or not set(claim['hardware']).issubset(run.get('hardware', [])):
+                raise ValueError('hardware claim exceeds passing evidence')
+            if not case['test_nodes'] or not set(case['test_nodes']).issubset(run['collected']):
+                raise ValueError('test nodes exceed recorded execution')
+            if (case['framework_commit'] != results['framework_source_commit']
+                    or case['upstream_commit'] != results['upstream_commit']
+                    or case['adapter_commit'] != results['adapter_code_commit']):
+                raise ValueError('support source identity differs from evidence')
+
+
 def check():
     lock = json.loads((UPSTREAM / 'lock.json').read_text())
     compatibility = json.loads((ROOT / 'compatibility.json').read_text())
@@ -92,6 +118,7 @@ def check():
             if not filename.startswith('tests/') or filename not in lock['files']:
                 raise ValueError('test suite references a missing upstream file')
     scope = json.loads((ROOT / 'support/scope.json').read_text())
+    validate_device_claims(scope, json.loads((ROOT / 'support/results.json').read_text()))
     allowed = {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}
     seen = set()
     for case in scope['cases']:
