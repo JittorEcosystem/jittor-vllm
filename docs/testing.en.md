@@ -38,7 +38,7 @@ python tools/run_upstream_tests.py --backend jittor --device cuda \
   --suite output-contracts --evidence "$STATE/outputs.json" -- -q
 ```
 
-Use backend `torch` in the reference environment. To select other files, omit `--suite` and provide actual `tests/...` paths after `--`. The current runner implements CPU/CUDA only. ROCm, Ascend and Corex require environment integration, device probes and real acceptance, not merely new table labels.
+Use backend `torch` in the reference environment. To select other files, omit `--suite` and provide actual `tests/...` paths after `--`. The current runner implements CPU/CUDA only. ROCm and Ascend require environment integration, device probes and real acceptance, not merely new table labels.
 
 The runner checks parent Tensor ownership, a device probe and Jittor fallback counters, retaining collection errors and phase outcomes. The probe does not attest every test, worker or model. Evidence files cannot be overwritten. Inductor cache isolation is explicitly unsupported; importability is not runtime support.
 

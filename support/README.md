@@ -11,7 +11,7 @@
 | `case.template.json` | 新增一个场景要填什么？ | 复制为 scope 的一个场景，再补充条件与证据 |
 | `upstream-suites.json` | 常用测试命令选哪些官方节点？ | 更新选择清单，不因此自动获得支持 |
 
-场景的 `catalog_refs` 连接官方文档/测试目录，`test_nodes` 是确切 pytest 节点。`backends` 分别列 CPU、CUDA、ROCm、Ascend、Corex；通过记录必须带具体 `hardware` 与结果中的 `run_id`。版本、测试节点和硬件必须与结果一致，跨平台复制证据会被 CI 拒绝。
+场景的 `catalog_refs` 连接官方文档/测试目录，`test_nodes` 是确切 pytest 节点。`backends` 分别列 CPU、CUDA、ROCm、Ascend；通过记录必须带具体 `hardware` 与结果中的 `run_id`。版本、测试节点和硬件必须与结果一致，跨平台复制证据会被 CI 拒绝。
 
 `results.json` 的 `runs` 保存各组实际节点和结果，`installation` 保存安装版本、源码提交及文件摘要；`raw_artifact`/`raw_sha256` 标识仓外原始证据。它不是测速配置，也不会自动重跑测试。
 

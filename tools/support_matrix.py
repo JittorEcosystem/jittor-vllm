@@ -30,8 +30,8 @@ def render(scope, catalog, english):
     suffix = '.en' if english else ''
     lines = ['# ' + ('Feature and hardware support' if english else '功能与芯片支持'), '',
              '[中文](support.md) · [English](support.en.md)', '',
-             ('Support is scoped by feature, chip, model, precision and version. A CUDA pass never grants ROCm, Ascend or Corex support.' if english else
-              '支持范围按功能、芯片、模型、精度与版本共同限定。CUDA 通过不代表 ROCm、Ascend 或 Corex 通过。'), '',
+             ('Support is scoped by feature, chip, model, precision and version. A CUDA pass never grants ROCm or Ascend support.' if english else
+              '支持范围按功能、芯片、模型、精度与版本共同限定。CUDA 通过不代表 ROCm 或 Ascend 通过。'), '',
              ('Accepted cells apply only to the hardware named in that cell, never an entire vendor family. Host contracts do not establish CPU model inference.' if english else
               '通过单元格只适用于其中列出的具体硬件，不代表整个厂商的芯片系列。host 契约通过不代表 CPU 模型推理已支持。'), '',
              ('Passed = only listed assertions on recorded hardware; partial = stated subset; unverified = no acceptance evidence; unsupported = confirmed missing capability. No whole-library percentage is inferred.' if english else
@@ -41,7 +41,7 @@ def render(scope, catalog, english):
              '## ' + ('Accepted scenarios' if english else '已验收场景'), '']
     labels = {'supported':'通过', 'partial':'部分', 'unverified':'未验证', 'unsupported':'未支持', 'blocked':'阻塞', 'not_applicable':'不适用'}
     def table(cases):
-        lines.extend(['| '+('Scenario' if english else '场景')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend | Corex |', '|---|---|---|---|---|---|'])
+        lines.extend(['| '+('Scenario' if english else '场景')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|'])
         for case in cases:
             refs = case['catalog_refs']
             for ref in refs:
@@ -55,7 +55,7 @@ def render(scope, catalog, english):
             if refs:
                 title = '[' + title + '](' + entries[refs[0]]['url'] + ')'
             cells = []
-            for backend in ('cpu', 'cuda', 'rocm', 'ascend', 'corex'):
+            for backend in ('cpu', 'cuda', 'rocm', 'ascend'):
                 status = case.get('backends', {}).get(backend, {}).get('status', 'unverified')
                 label = status if english else labels[status]
                 hardware = case.get('backends', {}).get(backend, {}).get('hardware', [])

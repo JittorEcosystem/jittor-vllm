@@ -11,7 +11,7 @@ Users need not edit JSON. This directory stores current state; Git retains previ
 | `case.template.json` | Which fields does a new scenario require? | Copy into scope and add conditions/evidence |
 | `upstream-suites.json` | Which official nodes do common commands select? | Update selections without automatically granting support |
 
-`catalog_refs` links upstream discovery entries; `test_nodes` lists exact pytest nodes. `backends` separates CPU, CUDA, ROCm, Ascend and Corex. Accepted claims require concrete hardware and a matching result run_id. Versions, nodes and hardware must agree; CI rejects copying evidence across platforms.
+`catalog_refs` links upstream discovery entries; `test_nodes` lists exact pytest nodes. `backends` separates CPU, CUDA, ROCm and Ascend. Accepted claims require concrete hardware and a matching result run_id. Versions, nodes and hardware must agree; CI rejects copying evidence across platforms.
 
 `results.json` stores executed groups in `runs`, and installation versions/source commits/hashes in `installation`. `raw_artifact`/`raw_sha256` identify external raw evidence. It is not a benchmark configuration and does not execute tests.
 

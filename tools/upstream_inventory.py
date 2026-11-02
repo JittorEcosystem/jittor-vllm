@@ -66,7 +66,7 @@ def derive(files, commit):
                 entries=entries)
 
 
-BACKENDS = ('cpu', 'cuda', 'rocm', 'ascend', 'corex')
+BACKENDS = ('cpu', 'cuda', 'rocm', 'ascend')
 
 
 def validate_device_claims(scope, results):

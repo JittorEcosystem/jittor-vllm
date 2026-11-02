@@ -38,7 +38,7 @@ python tools/run_upstream_tests.py --backend jittor --device cuda \
   --suite output-contracts --evidence "$STATE/outputs.json" -- -q
 ```
 
-在参考环境将 backend 改为 `torch`。选择其他官方文件时，不传 `--suite`，而在 `--` 后传真实 `tests/...` 路径。当前执行器仅接入 CPU/CUDA；ROCm、Ascend、Corex 需要补充相应环境、设备探针和真实验收，不能仅改支持表。
+在参考环境将 backend 改为 `torch`。选择其他官方文件时，不传 `--suite`，而在 `--` 后传真实 `tests/...` 路径。当前执行器仅接入 CPU/CUDA；ROCm、Ascend 需要补充相应环境、设备探针和真实验收，不能仅改支持表。
 
 执行器核对父进程 Tensor 归属、设备探针及 Jittor 回退计数，并保留收集错误与各测试阶段结果。探针不是每个测试、子进程或模型的设备证明。证据文件不可覆盖。Inductor 缓存隔离明确未实现，导入可用不代表调用可用。
 
