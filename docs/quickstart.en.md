@@ -6,24 +6,30 @@ This guide uses Linux, Python 3.11 and a single CUDA device. Check [feature and 
 
 ## 1. Prepare directories
 
-Run the commands from this repository checkout, in the same shell. Set these three values for your machine:
+Run these commands from the repository checkout in the same shell. Defaults apply when variables are unset; export your own values first to override them.
 
-| Variable | Value |
-|---|---|
-| `CUDA_HOME` | Complete CUDA 13.0.88 SDK directory, including cuDNN |
-| `JITTOR_GPU` | Allocated GPU identifier, used by `CUDA_VISIBLE_DEVICES` |
-| `MODEL_DIR` | Local model directory containing config, tokenizer and weights |
+| Variable | Default | Meaning |
+|---|---|---|
+| `CUDA_HOME` | `/usr/local/cuda` | Complete CUDA 13.0.88 SDK, including cuDNN |
+| `JITTOR_GPU` | Existing `CUDA_VISIBLE_DEVICES`, otherwise `0` | Devices exposed to this process |
+| `MODEL_DIR` | `$STATE/models/Qwen3-0.6B` | Local model directory |
 
 ```bash
-: "${CUDA_HOME:?Set CUDA_HOME to the complete CUDA SDK directory}"
-: "${JITTOR_GPU:?Set JITTOR_GPU to an allocated GPU}"
-: "${MODEL_DIR:?Set MODEL_DIR to a local model directory}"
-
-export STATE="${XDG_STATE_HOME:-$HOME/.local/state}/jittor-vllm"
+export STATE="${STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/jittor-vllm}"
+export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda}"
+export JITTOR_GPU="${JITTOR_GPU-${CUDA_VISIBLE_DEVICES-0}}"
+export MODEL_DIR="${MODEL_DIR:-$STATE/models/Qwen3-0.6B}"
 VENV_DIR="$STATE/venv"
 export JITTOR_HOME="$STATE/jittor"
 export TMPDIR="$STATE/tmp"
 mkdir -p "$JITTOR_HOME" "$TMPDIR"
+```
+
+Defaults select paths; they do not install CUDA or download model weights. Place the model described in section 4 at `MODEL_DIR`, or point it to an existing copy. On a shared machine, use the assigned device. Before proceeding, confirm these paths resolve:
+
+```bash
+"$CUDA_HOME/bin/nvcc" --version
+ls "$MODEL_DIR/config.json"
 ```
 
 `STATE` keeps local files outside the checkout. Change it if you want a different location:
@@ -33,6 +39,7 @@ $STATE/
 ├── venv/       Python environment
 ├── jittor/     Jittor runtime files and compilation cache
 ├── tmp/        Temporary files
+├── models/     Default location for local models
 └── shim/       Torch compatibility entry
 ```
 

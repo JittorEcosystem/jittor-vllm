@@ -6,24 +6,30 @@
 
 ## 1. 准备目录
 
-以下命令在本仓库目录、同一个终端中执行。先按实际环境设置三个变量：
+以下命令在本仓库目录、同一个终端中执行。变量未设置时使用默认值；需要修改时，提前 `export` 自己的值即可。
 
-| 变量 | 填写内容 |
-|---|---|
-| `CUDA_HOME` | 完整 CUDA 13.0.88 SDK 的目录，包含 cuDNN |
-| `JITTOR_GPU` | 分配给你的 GPU 标识，用于 `CUDA_VISIBLE_DEVICES` |
-| `MODEL_DIR` | 本地模型目录，包含配置、tokenizer 和权重 |
+| 变量 | 默认值 | 用途 |
+|---|---|---|
+| `CUDA_HOME` | `/usr/local/cuda` | 完整 CUDA 13.0.88 SDK，包含 cuDNN |
+| `JITTOR_GPU` | 沿用 `CUDA_VISIBLE_DEVICES`，否则为 `0` | 本进程可见的设备 |
+| `MODEL_DIR` | `$STATE/models/Qwen3-0.6B` | 本地模型目录 |
 
 ```bash
-: "${CUDA_HOME:?Set CUDA_HOME to the complete CUDA SDK directory}"
-: "${JITTOR_GPU:?Set JITTOR_GPU to an allocated GPU}"
-: "${MODEL_DIR:?Set MODEL_DIR to a local model directory}"
-
-export STATE="${XDG_STATE_HOME:-$HOME/.local/state}/jittor-vllm"
+export STATE="${STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/jittor-vllm}"
+export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda}"
+export JITTOR_GPU="${JITTOR_GPU-${CUDA_VISIBLE_DEVICES-0}}"
+export MODEL_DIR="${MODEL_DIR:-$STATE/models/Qwen3-0.6B}"
 VENV_DIR="$STATE/venv"
 export JITTOR_HOME="$STATE/jittor"
 export TMPDIR="$STATE/tmp"
 mkdir -p "$JITTOR_HOME" "$TMPDIR"
+```
+
+默认值只指定位置，不会安装 CUDA 或下载模型。请将第 4 节指定的模型放到 `MODEL_DIR`，或将它指向已有模型目录。共享机器上请使用分配给你的设备。继续前确认以下路径可用：
+
+```bash
+"$CUDA_HOME/bin/nvcc" --version
+ls "$MODEL_DIR/config.json"
 ```
 
 `STATE` 将本地产物集中放在仓库外；需要换位置时，修改它即可：
@@ -33,6 +39,7 @@ $STATE/
 ├── venv/       Python 环境
 ├── jittor/     Jittor 运行文件与编译缓存
 ├── tmp/        临时文件
+├── models/     本地模型的默认位置
 └── shim/       Torch 兼容入口
 ```
 
