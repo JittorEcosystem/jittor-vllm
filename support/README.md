@@ -44,3 +44,5 @@
 登记代表配置计划时，在 `backends.<device>.selection` 中仅填写 `reason`、`target_level`（Host 或 L1–L4）、`command`、`reference_command`，执行前状态仍为未验证。脚本/测试选择放在 `official_examples` / `test_nodes`，模型/checkpoint 放在 `models`，精度/输入放在 `parameters.dtype` / `parameters.input`。计划与阻塞记录会显示，但不授予通过。新增示例通过记录必须具备这些字段及匹配的执行证据。实际失败或未覆盖变体写进 `limitations`，不适用也必须有理由；部分负面结果不能把整个任务判为不支持。
 
 面向读者的证据链接必须指向 `docs/validation.md` 中生成的执行摘要，不直接指向 JSON。机器记录与原始产物引用保留在本维护说明中；摘要的数量、版本和源码身份必须来自同一份执行记录。
+
+支持页只保留一段简短状态说明、验证/测试文档链接和矩阵。执行统计归验证文档，验收标准和复现方法归测试文档，不再将这些章节复制到支持表前。

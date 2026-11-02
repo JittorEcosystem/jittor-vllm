@@ -208,19 +208,19 @@ def test_task_discovery_requires_review_on_source_change():
 
 
 @pytest.mark.parametrize('english', [False, True])
-def test_support_starts_with_tests_and_defines_acceptance(english):
+def test_support_is_a_concise_index_with_linked_acceptance(english):
     module = matrix_module()
     rendered = module.render({'cases': []}, {'entries': []}, english)
-    first_section = next(line for line in rendered.splitlines() if line.startswith('## '))
-    assert first_section == ('## Unit tests and current acceptance' if english else '## 单测与当前验收')
-    assert rendered.index('L2') < rendered.index('## Support matrix' if english else '## 支持表')
-    assert 'atol' in rendered and 'rtol' in rendered and 'NaN/Inf' in rendered
-    assert ('input and parameter gradients' if english else '输入梯度与参数梯度') in rendered
-    assert ('not automatically L2' if english else '不自动升级为 L2') in rendered
-    evidence = {'runs': {backend+'_'+group: dict(passed=3, failed=1, skipped=2)
-                        for backend in ('jittor','torch') for group in ('host','outputs')}}
-    summary = '\n'.join(module.acceptance_sections(evidence, english))
-    assert '| 3 / 1 / 2 | 3 / 1 / 2 |' in summary
+    assert '## ' not in rendered
+    assert 'L2' not in rendered and 'atol' not in rendered
+    suffix = '.en' if english else ''
+    assert 'testing'+suffix+'.md#acceptance-criteria' in rendered
+    assert 'validation'+suffix+'.md' in rendered
+    assert len(rendered.splitlines()) < 15
+    criteria = (ROOT / ('docs/testing'+suffix+'.md')).read_text()
+    assert 'id="acceptance-criteria"' in criteria
+    for required in ('L1', 'L2', 'L3', 'L4', 'atol', 'rtol', 'NaN/Inf'):
+        assert required in criteria
 
 
 def test_checked_in_scope_contains_only_concrete_targets():
