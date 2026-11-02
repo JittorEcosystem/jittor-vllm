@@ -9,6 +9,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def tool_import_path(monkeypatch):
+    # Match Python's import path when invoking tools/support_matrix.py directly.
+    monkeypatch.syspath_prepend(str(ROOT / 'tools'))
+
+
 @pytest.fixture
 def inventory(tmp_path):
     spec = importlib.util.spec_from_file_location('snapshot_check', ROOT / 'tools/upstream_inventory.py')
@@ -239,7 +245,9 @@ def test_tests_are_one_peer_of_examples(english):
     assert rendered.count('| ' + label + ' |') == 1
     assert '/tests/test_sampling_params.py)' not in rendered
     assert rendered.index(label) < rendered.index('/examples/basic/offline_inference)')
-    assert '| ' + label + (' | partial | partial | unverified | unverified |' if english else ' | 部分 | 部分 | 未验证 | 未验证 |') in rendered
+    assert ('[Partially verified]' if english else '[部分验证]') in rendered
+    assert 'validation'+('.en' if english else '')+'.md#unit-tests' in rendered
+    assert ('71 selected nodes' if english else '71 个选定节点') in rendered
 
 
 def test_selected_passes_do_not_certify_whole_test_suite():
@@ -265,6 +273,102 @@ def test_example_task_groups_preserve_all_variants():
     assert 'examples/features' not in groups
     assert 'examples/features/tensorize_vllm_model.py' in groups
     rendered = module.render(scope, catalog, False)
-    assert rendered.count('| [examples/features/lora](') == 1
+    assert rendered.count('| [LoRA 适配器推理](') == 1
     assert '/tree/' in rendered
     assert 'lora_with_quantization_offline.py)' not in rendered
+
+
+def validation_inputs():
+    module = matrix_module()
+    import validation_report
+    scope = json.loads((ROOT / 'support/scope.json').read_text())
+    catalog = json.loads((ROOT / 'upstream/catalog.json').read_text())
+    names = json.loads((ROOT / 'support/tasks.json').read_text())
+    tasks = validation_report.make_tasks(scope, catalog, names, module.example_groups)
+    return module, validation_report, scope, catalog, names, tasks
+
+
+@pytest.mark.parametrize('english', [False, True])
+def test_every_chip_status_links_to_a_real_stable_validation_heading(english):
+    import re
+    module, report, scope, catalog, _, tasks = validation_inputs()
+    results = json.loads((ROOT / 'support/results.json').read_text())
+    matrix = module.render(scope, catalog, english)
+    ledger = report.render(tasks, results, english)
+    anchors = re.findall(r'<a id="([^"]+)"></a>', ledger)
+    targets = re.findall(r'validation(?:\.en)?\.md#([^)]+)', matrix)
+    assert len(anchors) == len(set(anchors)) == len(tasks)
+    assert len(targets) == 4 * len(tasks)
+    assert set(targets) == set(anchors)
+    assert 'Partial' not in report.cell(tasks[1], 'cuda', True)
+    assert 'Unverified' in report.cell(tasks[1], 'cuda', True)
+    assert '[API 服务示例]' in matrix if not english else '[API server]' in matrix
+
+
+@pytest.mark.parametrize('fault', ['missing', 'extra', 'status', 'long'])
+def test_task_metadata_cannot_add_rows_states_or_long_prose(fault):
+    module, report, scope, catalog, names, _ = validation_inputs()
+    key = next(iter(names))
+    if fault == 'missing':names.pop(key)
+    elif fault == 'extra':names['invented-task'] = dict(zh='伪造', en='Invented')
+    elif fault == 'status':names[key]['status'] = 'supported'
+    else:names[key]['zh'] = 'x' * 81
+    with pytest.raises(ValueError):report.make_tasks(scope, catalog, names, module.example_groups)
+
+
+def test_hand_edited_validation_document_fails_existing_ci_check(tmp_path, monkeypatch):
+    import sys
+    monkeypatch.syspath_prepend(str(ROOT / 'tools'))
+    import upstream_inventory
+    module = matrix_module()
+    for name in ('support', 'docs'):
+        shutil.copytree(ROOT / name, tmp_path / name)
+    (tmp_path / 'upstream').mkdir()
+    shutil.copy(ROOT / 'upstream/catalog.json', tmp_path / 'upstream/catalog.json')
+    module.ROOT = tmp_path
+    monkeypatch.setattr(upstream_inventory, 'check', lambda: None)
+    monkeypatch.setattr(sys, 'argv', ['support_matrix.py'])
+    module.main()
+    path = tmp_path / 'docs/validation.md'
+    path.write_text(path.read_text() + '\nUnreviewed manually added narrative.\n')
+    with pytest.raises(ValueError, match='validation document is stale'):
+        module.main()
+
+
+def test_negative_variants_do_not_reject_a_whole_task():
+    import validation_report as report
+    cases = [{'backends': {'cuda': {'status': value}}} for value in ('unsupported', 'unverified')]
+    assert report.status(cases, 'cuda') == 'unverified'
+    assert report.status(cases[:1], 'cuda') == 'unsupported'
+    cases[0]['backends']['cuda']['status'] = 'not_applicable'
+    assert report.status(cases[:1], 'cuda') == 'not_applicable'
+
+
+def test_registered_selection_and_failed_execution_are_not_hidden():
+    import copy
+    _, report, _, _, _, tasks = validation_inputs()
+    task = copy.deepcopy(tasks[1])
+    case = task['cases'][0]
+    case['backends']['cuda']['selection'] = dict(reason='Small model fits available memory',
+        target_level='L2', command='run-candidate', reference_command='run-reference')
+    task['cases'] = [case]
+    results = {'runs': {}}
+    text = report.render([task], results, True)
+    assert 'Small model fits available memory' in text
+    assert 'Unverified' in report.cell(task, 'cuda', True)
+    case['backends']['cuda']['run_id'] = 'failed'
+    case['limitations'] = ['Model exceeds measured memory budget']
+    results['runs']['failed'] = dict(backend='jittor', hardware_backend='cuda', exit_code=1)
+    text = report.render([task], results, True)
+    assert 'Failed run' in text and 'Model exceeds measured memory budget' in text
+    assert 'failed' in text
+    assert 'Partially verified' not in text
+
+
+def test_new_example_pass_cannot_omit_selection_or_evidence():
+    import copy
+    _, report, _, _, _, tasks = validation_inputs()
+    task = copy.deepcopy(tasks[1])
+    task['cases'][0]['backends']['cuda']['status'] = 'supported'
+    with pytest.raises(ValueError, match='representative selection'):
+        report.render([task], {'runs': {}}, True)

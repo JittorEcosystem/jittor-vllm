@@ -8,3 +8,5 @@
 - [常用任务测速](benchmarks.md)
 - [官方教程](upstream-guide.md)
 - [开发与维护](development.md)
+
+- [按任务查看验证记录](validation.md)

@@ -8,3 +8,5 @@
 - Wheels contain only jittor_vllm implementation; sdist retains tests/support/examples/docs. Raw logs, caches and models stay outside the checkout.
 - Keep Chinese and English user docs paired. Preserve source identities and original licenses. Stage only task files and use concise English commits.
 - Do not publish or push unless requested. Never store credentials in source, logs or remote URLs.
+
+- Support/validation template: read `support/README.md#validation-template`. `docs/support*.md` and `docs/validation*.md` are generated together by `tools/support_matrix.py`; do not hand-edit or append narratives. Task names belong only in `support/tasks.json`, evidence in existing scope/results. Preserve stable task anchors; no dated reports or invented coverage. Run the generator check and its host regression tests after changes.

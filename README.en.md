@@ -27,6 +27,7 @@ Recorded validation covers **85 official tests**: host parameter/data-structure 
 | Install and try the adapter | [Installation and usage](docs/quickstart.en.md) |
 | Check a feature or chip | [Feature and hardware support](docs/support.en.md) |
 | Run tests and inspect current acceptance | [Testing](docs/testing.en.md) |
+| Inspect selected configurations and evidence | [Validation records](docs/validation.en.md) |
 | Compare latency and throughput | [Benchmarks](docs/benchmarks.en.md) |
 | Maintain this adapter or start another | [Development](docs/development.en.md) |
 

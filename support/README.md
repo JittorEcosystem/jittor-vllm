@@ -20,3 +20,25 @@
 `installation.component_versions` 按核心（`core`）、兼容层（`compat`）、集成包（`integration`）记录实测版本；这些键是组件角色，不是 pip 包名。`component_sources` 保存对应源码来源，`versions` 保存第三方依赖版本。支持声明以实测提交为准，不随当前安装版本自动更新。
 
 支持表将官方单测汇总为一项，与各个示例任务目录并列；模块与节点明细保留在测试记录中。文档、配置文件和模型注册声明保留作参考，不列为支持项。静态入口识别不等于执行通过；host 工具测试保留在验收摘要。维护目录可保留来源元数据，不再将其发布为功能。
+
+<a id="validation-template"></a>
+
+## 验证模板约定
+
+`tasks.json` 只保存简短的中英文任务名（最多 80 字符），键必须与实际发现的任务分组完全一致，不得在这里填写状态。
+
+现有 `scope.json` 与 `results.json` 是支持表和验证文档的唯一状态来源。每个任务固定一个稳定锚点、一张设备摘要表；有实际证据时才显示配置明细。未验证任务不虚填选型或结果。
+
+| 记录 | 必填内容 |
+|---|---|
+| 选定范围 | `official_examples` / `test_nodes`：只列实际选择的代表配置 |
+| 配置 | `models`、`parameters`：checkpoint 身份、dtype、输入规模和相关参数 |
+| 对照 | `oracle`、`tolerances`、`device_execution`：独立参考、目标验收等级、误差阈值和实际设备放置 |
+| 证据 | 匹配 backend 的 `run_id`、芯片和源码提交；原始结果与仓外产物摘要 |
+| 未覆盖范围 | `limitations`：只写具体未覆盖配置或实际限制，不重复通用免责声明 |
+
+计划选型不等于通过。芯片状态只能在实际证据通过既有源码、设备和节点校验后更新。“部分验证”表示所选配置已有实测覆盖，不表示目录内所有脚本或更高验收等级均通过；不能由一个模型推导整个任务全部支持。
+
+运行 `python tools/support_matrix.py --update` 同时生成两份中英文文档，再不带 `--update` 检查一致性。CI 同时检查任务名覆盖、稳定链接和证据边界。禁止手改生成页、临时加列、日期报告、流水账或额外结果文档。其他仓库复用时只替换任务发现、名称和真实证据，不复制 vLLM 的通过声明。
+
+登记代表配置计划时，在 `backends.<device>.selection` 中仅填写 `reason`、`target_level`（Host 或 L1–L4）、`command`、`reference_command`，执行前状态仍为未验证。脚本/测试选择放在 `official_examples` / `test_nodes`，模型/checkpoint 放在 `models`，精度/输入放在 `parameters.dtype` / `parameters.input`。计划与阻塞记录会显示，但不授予通过。新增示例通过记录必须具备这些字段及匹配的执行证据。实际失败或未覆盖变体写进 `limitations`，不适用也必须有理由；部分负面结果不能把整个任务判为不支持。

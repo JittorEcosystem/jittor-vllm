@@ -24,16 +24,20 @@
   ],
   "backends": {
     "cpu": {
-      "status": "unverified"
+      "status": "unverified",
+      "selection": null
     },
     "cuda": {
-      "status": "unverified"
+      "status": "unverified",
+      "selection": null
     },
     "rocm": {
-      "status": "unverified"
+      "status": "unverified",
+      "selection": null
     },
     "ascend": {
-      "status": "unverified"
+      "status": "unverified",
+      "selection": null
     }
   }
 }

@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 from pathlib import Path
+import validation_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -109,16 +110,7 @@ def acceptance_sections(results, english):
 
 
 def summarize_tests(cases, backend):
-    """Existing claims cover selected nodes, never certify a complete suite."""
-    statuses = {c.get('backends', {}).get(backend, {}).get('status', 'unverified')
-                for c in cases}
-    if statuses & {'supported', 'partial'}:
-        return 'partial'
-    if 'blocked' in statuses:
-        return 'blocked'
-    if 'unsupported' in statuses:
-        return 'unsupported'
-    return 'unverified'
+    return validation_report.status(cases, backend)
 
 
 def example_groups(cases, entries):
@@ -160,23 +152,14 @@ def render(scope, catalog, english):
         ('Example tasks are accepted against representative configurations selected before execution, not every script in the directory. Record the script, model, precision and chip. Unselected or hardware-unavailable configurations remain unverified and do not block acceptance of the selected configuration. Partial describes coverage, not failure of the representative configuration; results do not extend to other models or chips.' if english else '示例任务按事先选定的代表配置验收，不要求目录下所有脚本都运行。记录实际脚本、模型、精度和芯片；未选配置或硬件不足的配置保留未验证，不阻塞已选配置验收。表中的“部分”描述覆盖范围，不等于代表配置验收失败，已测结果也不外推到其他模型或芯片。'), '',
         '| '+('Item' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |',
         '|---|---|---|---|---|'])
-    states = [summarize_tests(test_cases, backend) for backend in ('cpu','cuda','rocm','ascend')]
-    cells = states if english else [labels[state] for state in states]
-    link = '[Unit tests](testing.en.md)' if english else '[单测](testing.md)'
-    lines.append('| ' + link + ' | ' + ' | '.join(cells) + ' |')
-    for target, cases in example_groups(examples, entries):
-        first = entries[cases[0]['catalog_refs'][0]]
-        prefix = first['url'].split('/blob/', 1)
-        # Flat files without a task directory remain standalone tasks.
-        kind = 'blob' if target == first['source'] else 'tree'
-        commit = prefix[1].split('/', 1)[0]
-        url = prefix[0] + '/' + kind + '/' + commit + '/' + target
-        title = '[' + target + '](' + url + ')'
-        limits = sorted({value for case in cases for value in case.get('limitations', [])})
-        if limits:
-            title += '<br>' + '; '.join(limits).replace('|', '/').replace('\n', ' ')
-        states = [summarize_tests(cases, backend) for backend in ('cpu','cuda','rocm','ascend')]
-        cells = states if english else [labels[state] for state in states]
+    names = json.loads((ROOT / 'support/tasks.json').read_text()) if examples else {}
+    tasks = validation_report.make_tasks(scope, catalog, names, example_groups)
+    for task in tasks:
+        if task['id'] == 'unit-tests':
+            title = '[Unit tests](testing.en.md)' if english else '[单测](testing.md)'
+        else:
+            title = '[' + task['title']['en' if english else 'zh'] + '](' + task['url'] + ')'
+        cells = [validation_report.cell(task, device, english) for device in validation_report.DEVICES]
         lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
     return '\n'.join(lines).rstrip() + '\n'
 
@@ -203,6 +186,16 @@ def main():
             path.write_text(content)
         elif not path.exists() or path.read_text() != content:
             raise ValueError('support matrix is stale; run --update')
+    tasks = validation_report.make_tasks(updated, catalog,
+        json.loads((ROOT / 'support/tasks.json').read_text()), example_groups)
+    results = json.loads((ROOT / 'support/results.json').read_text())
+    for english in (False, True):
+        path = ROOT / ('docs/validation' + ('.en' if english else '') + '.md')
+        content = validation_report.render(tasks, results, english)
+        if args.update:
+            path.write_text(content)
+        elif not path.exists() or path.read_text() != content:
+            raise ValueError('validation document is stale; run --update')
     print('support matrix: %d review scenarios; no new execution evidence' % len(updated['cases']))
 
 

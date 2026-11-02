@@ -27,6 +27,7 @@
 | 安装并尝试运行 | [安装与运行](docs/quickstart.md) |
 | 查询某功能、某芯片是否支持 | [功能与芯片支持](docs/support.md) |
 | 运行测试、查看当前验收 | [测试与验证](docs/testing.md) |
+| 查看已选配置与验证证据 | [验证记录](docs/validation.md) |
 | 比较延迟与吞吐 | [测速](docs/benchmarks.md) |
 | 升级适配或创建其他库的 adapter | [开发与维护](docs/development.md) |
 
