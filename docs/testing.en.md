@@ -23,7 +23,7 @@ Jittor and independent PyTorch environments each passed 85 selected vLLM 0.29.0 
 | Output conversion and masks | 13 | Mixed CPU structures and CUDA operations |
 | Comparison count | 1 | CUDA input and literal expected values |
 
-These are eight complete files plus one node from a ninth, not all 1,468 test files. Platforms are Linux x86_64 / RTX 4090. Independent execution of the same assertions does not establish full intermediate-tensor parity. Current nodes and versions are in [support/results.json](../support/results.json); see the [support directory guide](../support/README.en.md). Git retains history instead of accumulating dated reports.
+These are eight complete files plus one node from a ninth, not all 1,468 test files. Platforms are Linux x86_64 / RTX 4090. Independent execution of the same assertions does not establish full intermediate-tensor parity. Current nodes and versions are in [execution summary](validation.en.md#execution-results); see the [support directory guide](../support/README.en.md). Git retains history instead of accumulating dated reports.
 
 ## Test layers
 
@@ -58,7 +58,7 @@ python tools/support_matrix.py
 
 CI runs host and packaging checks. No remote GPU nightly is configured; hardware claims require recorded execution.
 
-The support table groups official unit tests into one item. Browse the [original tests](../upstream/vllm/tests) and [per-target records](../support/scope.json) for details; [execution results](../support/results.json) retain the recorded coverage.
+The support table groups official unit tests into one item. Browse the [original tests](../upstream/vllm/tests) and [validation details](validation.en.md#unit-tests) for details; [execution results](validation.en.md#execution-results) retain the recorded coverage.
 
 ## Representative example configurations
 

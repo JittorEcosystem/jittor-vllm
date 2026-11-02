@@ -11,7 +11,7 @@ Start with executed tests and their scope. Adapter host tests check registration
 | Parameters and data structures | 71 / 0 / 0 | 71 / 0 / 0 | Host contracts, not model forward |
 | Output contracts and comparison count | 14 / 0 / 0 | 14 / 0 / 0 | Mixed CPU structures and RTX 4090 CUDA operations; not every node is a CUDA numerical test |
 
-These are the same selected nodes in two runtimes, not twice as many capabilities. Matching official assertions is not a complete intermediate-tensor comparison. Collected files, skips, xfails and discovery entries are not passes. [Original evidence](../support/results.json) is preserved; no new device execution is claimed here.
+These are the same selected nodes in two runtimes, not twice as many capabilities. Matching official assertions is not a complete intermediate-tensor comparison. Collected files, skips, xfails and discovery entries are not passes. [Execution results](validation.en.md#execution-results) is preserved; no new device execution is claimed here.
 
 ## What counts as verified?
 

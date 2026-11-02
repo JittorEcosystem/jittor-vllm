@@ -296,10 +296,12 @@ def test_every_chip_status_links_to_a_real_stable_validation_heading(english):
     matrix = module.render(scope, catalog, english)
     ledger = report.render(tasks, results, english)
     anchors = re.findall(r'<a id="([^"]+)"></a>', ledger)
-    targets = re.findall(r'validation(?:\.en)?\.md#([^)]+)', matrix)
-    assert len(anchors) == len(set(anchors)) == len(tasks)
+    targets = re.findall(r'validation(?:\.en)?\.md#([^)]+)', '\n'.join(line for line in matrix.splitlines() if line.startswith('|')))
+    assert len(anchors) == len(set(anchors))
+    assert len(anchors) == len(tasks) + len(results['runs']) + 1
     assert len(targets) == 4 * len(tasks)
-    assert set(targets) == set(anchors)
+    assert set(targets) == {report.anchor(task['id']) for task in tasks}
+    assert set(targets) <= set(anchors)
     assert 'Partial' not in report.cell(tasks[1], 'cuda', True)
     assert 'Unverified' in report.cell(tasks[1], 'cuda', True)
     assert '[API 服务示例]' in matrix if not english else '[API server]' in matrix
@@ -372,3 +374,28 @@ def test_new_example_pass_cannot_omit_selection_or_evidence():
     task['cases'][0]['backends']['cuda']['status'] = 'supported'
     with pytest.raises(ValueError, match='representative selection'):
         report.render([task], {'runs': {}}, True)
+
+
+@pytest.mark.parametrize('english', [False, True])
+def test_readable_evidence_replaces_json_links_and_preserves_counts(english):
+    import copy
+    import re
+    module, report, scope, catalog, _, tasks = validation_inputs()
+    results = json.loads((ROOT / 'support/results.json').read_text())
+    results = copy.deepcopy(results)
+    results['runs']['torch_host'].update(passed=70, failed=1, skipped=0, exit_code=1)
+    text = report.render(tasks, results, english)
+    assert '| 70 | 1 | 0 | 1 |' in text
+    assert '| 71 | 0 | 0 | 0 |' in text
+    assert '| 14 | 0 | 0 | 0 |' in text
+    assert '#execution-jittor-host)' in text
+    assert 'id="execution-jittor-host"' in text
+    assert 'id="execution-torch-host"' in text
+    assert '3.11.16' in text and 'RTX 4090' in text
+    assert '10eee84' in text and 'ee603d7' in text
+    assert 'tests/test_sampling_params.py' in text
+    assert not re.search(r'\]\([^)]*\.json(?:#[^)]*)?\)', text)
+    matrix = module.render(scope, catalog, english)
+    assert 'support/results.json)' not in matrix
+    page = ROOT / ('docs/testing.en.md' if english else 'docs/testing.md')
+    assert not re.search(r'\]\([^)]*\.json(?:#[^)]*)?\)', page.read_text())

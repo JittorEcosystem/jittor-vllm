@@ -23,7 +23,7 @@ vLLM 0.29.0 的 85 个选定官方节点在 Jittor 与独立 PyTorch 环境中�
 | 输出转换与采样掩码 | 13 | 混合 CPU 数据结构与 CUDA 运算 |
 | 比较计数 | 1 | CUDA 输入与字面预期结果 |
 
-对应八个完整测试文件和第九个文件的一个节点，不能推导全部 1,468 个测试文件通过。实际设备为 Linux x86_64 / RTX 4090；两边独立执行相同断言，不代表完整中间张量数值对拍。当前节点与版本证据维护在 [support/results.json](../support/results.json)，字段说明见 [support 目录说明](../support/README.md)。历史结果使用 Git 查看，不建立按日期堆积的报告。
+对应八个完整测试文件和第九个文件的一个节点，不能推导全部 1,468 个测试文件通过。实际设备为 Linux x86_64 / RTX 4090；两边独立执行相同断言，不代表完整中间张量数值对拍。当前节点与版本证据维护在 [执行摘要](validation.md#execution-results)，字段说明见 [support 目录说明](../support/README.md)。历史结果使用 Git 查看，不建立按日期堆积的报告。
 
 ## 三类测试
 
@@ -58,7 +58,7 @@ python tools/support_matrix.py
 
 CI 执行 host 与打包检查；当前未配置远端 GPU nightly。硬件支持以实际记录为准。
 
-支持表将官方单测合并为一项。详细范围见[原始测试](../upstream/vllm/tests)和[逐目标记录](../support/scope.json)，实际执行范围保留在[结果记录](../support/results.json)中。
+支持表将官方单测合并为一项。详细范围见[原始测试](../upstream/vllm/tests)和[验证明细](validation.md#unit-tests)，实际执行范围保留在[执行结果](validation.md#execution-results)中。
 
 ## 示例的代表配置
 

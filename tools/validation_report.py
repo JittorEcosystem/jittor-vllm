@@ -1,5 +1,6 @@
 """Fixed-format validation ledger; all statuses come from existing evidence."""
 import json
+from collections import Counter
 import re
 
 DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
@@ -116,6 +117,58 @@ def inline(value, empty):
     return value.replace('|', '/').replace('\n', ' ').replace('<', '&lt;')
 
 
+def run_title(run_id, run, english):
+    runtime = 'Jittor' if run.get('backend') == 'jittor' else 'PyTorch'
+    group = {
+        'host': ('参数与数据结构', 'Parameters and data structures'),
+        'outputs': ('输出契约与比较计数', 'Output contracts and comparison count'),
+    }.get(run_id.rsplit('_', 1)[-1])
+    name = group[int(english)] if group else run_id.replace('_', ' ')
+    return runtime + (' — ' if english else '：') + name
+
+
+def execution_sections(results, english):
+    lines = ['<a id="execution-results"></a>', '', '## ' + ('Execution results' if english else '执行结果'), '',
+             ('These summaries are generated from recorded executions, not new runs. Candidate and native-reference results are separate executions of the same selected assertions; their counts must not be added as coverage.' if english else '以下摘要来自已有执行记录，不是新跑的测试。候选端与原生参考分别运行同一组选定断言，两侧数量不能相加作为覆盖数。'), '']
+    missing = 'Not recorded' if english else '未记录'
+    env = results.get('environment', {})
+    labels = [('python','Python','Python'), ('os','操作系统','OS'), ('gpu','显卡','GPU'),
+              ('driver','驱动','Driver'), ('cuda_toolkit','CUDA 工具链','CUDA toolkit')]
+    if env:
+        lines += ['| '+('Environment' if english else '环境')+' | '+('Recorded value' if english else '实测记录')+' |', '|---|---|']
+        for key, zh, en in labels:
+            if key in env:lines.append('| '+(en if english else zh)+' | '+inline(env[key], missing)+' |')
+        lines.append('')
+    for key, zh, en, repo in (
+        ('upstream_commit','vLLM','vLLM','vllm-project/vllm'),
+        ('framework_source_commit','Jittor 核心与兼容层','Jittor core and compat','Jittor/jittor'),
+        ('adapter_code_commit','vLLM 集成','vLLM integration','JittorEcosystem/jittor-vllm')):
+        commit = results.get(key)
+        if commit:lines.append('- '+(en if english else zh)+': [`'+commit[:7]+'`](https://github.com/'+repo+'/commit/'+commit+')')
+    ids = ['execution-'+anchor(run_id) for run_id in results['runs']]
+    if len(ids) != len(set(ids)):raise ValueError('execution anchors collide')
+    for run_id, run in results['runs'].items():
+        lines += ['<a id="execution-'+anchor(run_id)+'"></a>', '', '### '+run_title(run_id, run, english), '',
+                  '| '+('Passed | Failed | Skipped | Exit code' if english else '通过 | 失败 | 跳过 | 退出码')+' |', '|---|---|---|---|',
+                  '| '+' | '.join(str(run.get(key, missing)) for key in ('passed','failed','skipped','exit_code'))+' |', '']
+        hardware = ', '.join(run.get('hardware', [])) or missing
+        backend = run.get('hardware_backend', missing)
+        lines += [('Device record: ' if english else '设备记录：')+hardware+'; '+backend+'.', '',
+                  ('Recorded versions: vLLM ' if english else '实测版本：vLLM ')+str(run.get('vllm_version',missing))+', '+('torch API ' if run.get('backend')=='jittor' else 'PyTorch ')+str(run.get('torch_version',missing))+'.', '']
+        if run.get('placement_scope') and run['placement_scope'] != 'Probe and parent-process fallback counters only; inspect each test and workers separately.':
+            lines += [inline(run['placement_scope'], missing), '']
+        files = Counter(node.split('::',1)[0] for node in set(run.get('collected', [])))
+        if files:
+            lines += ['| '+('Original test file | Selected nodes' if english else '官方测试文件 | 选定节点数')+' |', '|---|---|']
+            for source, count in sorted(files.items()):
+                commit = results.get('upstream_commit')
+                label = '['+source+'](https://github.com/vllm-project/vllm/blob/'+commit+'/'+source+')' if commit else source
+                lines.append('| '+label+' | '+str(count)+' |')
+        lines.append('')
+    lines += [('Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).' if english else '复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。'), '']
+    return lines
+
+
 def render(tasks, results, english):
     validate_records(tasks, results)
     suffix = '.en' if english else ''
@@ -143,7 +196,7 @@ def render(tasks, results, english):
             if any(run_id not in results['runs'] for run_id in ids):
                 raise ValueError('validation claim has no execution evidence')
             count = (f'{len(nodes)} nodes' if english else f'{len(nodes)} 个节点') if task['id'] == 'unit-tests' else (f'{len(chosen)} configurations' if english else f'{len(chosen)} 个配置')
-            evidence = '[`' + '`, `'.join(ids) + '`](../support/results.json)' if ids else '—'
+            evidence = '<br>'.join('['+run_title(run_id, results['runs'][run_id], english)+'](#execution-'+anchor(run_id)+')' for run_id in ids) if ids else '—'
             lines.append('| ' + label + ' | ' + count + '; ' + ', '.join(hardware) + ' | ' + status_label(status(task['cases'], device), english) + ' | ' + evidence + ' | ' + ('Other nodes, models and devices' if english else '其他节点、模型及芯片') + ' |')
         chosen_ids = {c['id'] for d in DEVICES for c in registered(task['cases'], d)}
         chosen_cases = [c for c in task['cases'] if c['id'] in chosen_ids]
@@ -178,6 +231,7 @@ def render(tasks, results, english):
                         state = 'Failed run' if english else '运行失败'
                     reason = inline(case.get('limitations') or claim.get('scope'), '—')
                     lines.append('| `' + case['id'] + '` / ' + device + ' | ' + plan_text + ' | ' + state + '; ' + reason + ' |')
-            lines += ['', ('Exact nodes, original source baselines and reproduction: [testing](testing.en.md), [per-configuration records](../support/scope.json). Source baseline columns, where present: upstream / framework / integration.' if english else '具体节点、原始源码基线与复现方式：[测试说明](testing.md)、[逐配置记录](../support/scope.json)。配置表中的源码基线顺序为上游 / 框架 / 集成包。')]
+            lines += ['', ('Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).' if english else '测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。')]
         lines.append('')
+    lines.extend(execution_sections(results, english))
     return '\n'.join(lines).rstrip() + '\n'

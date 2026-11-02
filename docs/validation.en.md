@@ -14,8 +14,8 @@ Existing passes are bounded official assertions, not automatically L2 numerical 
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 71 nodes; Linux x86_64 | Partially verified | [`jittor_host`](../support/results.json) | Other nodes, models and devices |
-| NVIDIA / CUDA | 14 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [`jittor_outputs`](../support/results.json) | Other nodes, models and devices |
+| CPU | 71 nodes; Linux x86_64 | Partially verified | [Jittor — Parameters and data structures](#execution-jittor-host) | Other nodes, models and devices |
+| NVIDIA / CUDA | 14 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — Output contracts and comparison count](#execution-jittor-outputs) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -31,7 +31,7 @@ Existing passes are bounded official assertions, not automatically L2 numerical 
 | CUDA comparison count | 1 | NVIDIA / CUDA |
 | Output conversion and sampling masks | 13 | NVIDIA / CUDA |
 
-Exact nodes, original source baselines and reproduction: [testing](testing.en.md), [per-configuration records](../support/scope.json). Source baseline columns, where present: upstream / framework / integration.
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-applications-api-server"></a>
 
@@ -669,3 +669,100 @@ Exact nodes, original source baselines and reproduction: [testing](testing.en.md
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+<a id="execution-results"></a>
+
+## Execution results
+
+These summaries are generated from recorded executions, not new runs. Candidate and native-reference results are separate executions of the same selected assertions; their counts must not be added as coverage.
+
+| Environment | Recorded value |
+|---|---|
+| Python | 3.11.16 |
+| OS | Linux x86_64 |
+| GPU | NVIDIA GeForce RTX 4090 |
+| Driver | 580.178.04 |
+| CUDA toolkit | 13.0.88 |
+
+- vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
+- Jittor core and compat: [`10eee84`](https://github.com/Jittor/jittor/commit/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e)
+- vLLM integration: [`ee603d7`](https://github.com/JittorEcosystem/jittor-vllm/commit/ee603d7a49a892d9abac2beb2e057236f387d694)
+<a id="execution-jittor-host"></a>
+
+### Jittor — Parameters and data structures
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 71 | 0 | 0 | 0 |
+
+Device record: Linux x86_64; cpu.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/test_attention_backend_registry.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_attention_backend_registry.py) | 4 |
+| [tests/test_logprobs.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_logprobs.py) | 7 |
+| [tests/test_outputs.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_outputs.py) | 1 |
+| [tests/test_request_input_bounds.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_request_input_bounds.py) | 24 |
+| [tests/test_sampling_params.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sampling_params.py) | 11 |
+| [tests/test_scalartype.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_scalartype.py) | 12 |
+| [tests/v1/sample/test_trace_replay_params.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_trace_replay_params.py) | 12 |
+
+<a id="execution-jittor-outputs"></a>
+
+### Jittor — Output contracts and comparison count
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 14 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/sample/test_batched_count_greater_than.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_batched_count_greater_than.py) | 1 |
+| [tests/v1/test_outputs.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_outputs.py) | 13 |
+
+<a id="execution-torch-host"></a>
+
+### PyTorch — Parameters and data structures
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 71 | 0 | 0 | 0 |
+
+Device record: Linux x86_64; cpu.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/test_attention_backend_registry.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_attention_backend_registry.py) | 4 |
+| [tests/test_logprobs.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_logprobs.py) | 7 |
+| [tests/test_outputs.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_outputs.py) | 1 |
+| [tests/test_request_input_bounds.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_request_input_bounds.py) | 24 |
+| [tests/test_sampling_params.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sampling_params.py) | 11 |
+| [tests/test_scalartype.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_scalartype.py) | 12 |
+| [tests/v1/sample/test_trace_replay_params.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_trace_replay_params.py) | 12 |
+
+<a id="execution-torch-outputs"></a>
+
+### PyTorch — Output contracts and comparison count
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 14 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/sample/test_batched_count_greater_than.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_batched_count_greater_than.py) | 1 |
+| [tests/v1/test_outputs.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_outputs.py) | 13 |
+
+Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

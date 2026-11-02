@@ -64,7 +64,7 @@ def acceptance_sections(results, english):
         lines.append('| '+(en if english else zh)+' | '+' | '.join(cells)+' | '+(boundary_en if english else boundary_zh)+' |')
     if english:
         lines.extend(['',
-            'These are the same selected nodes in two runtimes, not twice as many capabilities. Matching official assertions is not a complete intermediate-tensor comparison. Collected files, skips, xfails and discovery entries are not passes. [Original evidence](../support/results.json) is preserved; no new device execution is claimed here.', '',
+            'These are the same selected nodes in two runtimes, not twice as many capabilities. Matching official assertions is not a complete intermediate-tensor comparison. Collected files, skips, xfails and discovery entries are not passes. [Execution results](validation.en.md#execution-results) is preserved; no new device execution is claimed here.', '',
             '## What counts as verified?', '',
             'Unverified means no matching evidence for the requested feature, version, model/input, dtype, chip and acceptance depth. It can mean never run, only host-tested, insufficient numerical coverage, or evidence that needs revalidation. It does not mean unsupported. A run without errors establishes only L1.', '',
             '| Depth | Required evidence |', '|---|---|',
@@ -86,7 +86,7 @@ def acceptance_sections(results, english):
         ])
     else:
         lines.extend(['',
-            '两侧执行的是同一组选定节点，不能相加为两倍能力数。相同官方断言通过，不等于完整中间张量对拍；收集文件数、skip、xfail 和发现条目都不是通过数。[原始证据](../support/results.json)保留，本页调整不新增设备执行结论。', '',
+            '两侧执行的是同一组选定节点，不能相加为两倍能力数。相同官方断言通过，不等于完整中间张量对拍；收集文件数、skip、xfail 和发现条目都不是通过数。[执行结果](validation.md#execution-results)保留，本页调整不新增设备执行结论。', '',
             '## 什么才算验证通过？', '',
             '“未验证”表示缺少与功能、版本、模型/输入、dtype、芯片及所需验收深度匹配的证据：可能未运行、仅有 host 测试、数值覆盖不足，或旧证据需要重验。它不等于“未支持”。运行不报错最多证明 L1。', '',
             '| 深度 | 通过标准 |', '|---|---|',
