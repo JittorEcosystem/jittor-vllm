@@ -154,3 +154,34 @@ def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
         case['framework_commit'] = '0' * 40
     with pytest.raises(ValueError):
         inventory.validate_device_claims(scope, results)
+
+
+def test_model_discovery_excludes_retired():
+    module = matrix_module()
+    catalog = {'upstream_commit': 'fixed', 'entries': [
+        {'id': 'model:new', 'kind': 'model_declaration', 'name': 'NewModel',
+         'source': 'registry.py', 'group': '_TEXT_GENERATION_MODELS', 'url': 'https://example.org/source'},
+        {'id': 'model:retired', 'kind': 'model_declaration', 'name': 'OldModel',
+         'source': 'registry.py', 'group': '_PREVIOUSLY_SUPPORTED_MODELS'}]}
+    template = {'backends': {'cuda': {'status': 'unverified'}}, 'limitations': ['Needs real device']}
+    result = module.refresh({'cases': []}, catalog, template)
+    assert [c['id'] for c in result['cases']] == ['model:new']
+    assert result['cases'][0]['backends']['cuda']['status'] == 'unverified'
+    for english in (True, False):
+        rendered = module.render(result, catalog, english)
+        assert 'NewModel' in rendered and 'Needs real device' in rendered
+        assert '<details>' in rendered
+    result['cases'][0]['evidence'] = ['retained']
+    assert module.refresh(result, catalog, template) == result
+
+
+def test_task_discovery_requires_review_on_source_change():
+    module = matrix_module()
+    catalog = {'upstream_commit': 'fixed', 'entries': [
+        {'id': 'example:new', 'kind': 'example', 'source': 'examples/basic/generate.py'}]}
+    result = module.refresh({'cases': []}, catalog, {})
+    assert len(result['cases']) == 1
+    assert module.refresh(result, catalog, {}) == result
+    result['cases'][0]['catalog_refs'] = []
+    with pytest.raises(ValueError, match='collides'):
+        module.refresh(result, catalog, {})
