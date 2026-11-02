@@ -50,3 +50,45 @@ def test_catalog_drift_rejected(inventory):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match='catalog differs'):
         inventory.check()
+
+
+def matrix_module():
+    spec = importlib.util.spec_from_file_location('support_matrix', ROOT / 'tools/support_matrix.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_refresh_preserves_manual_evidence():
+    module = matrix_module()
+    scope = {'cases': [{'id': 'manual', 'catalog_refs': ['doc:old'],
+                        'status': 'partial', 'evidence': ['historical-result']}]}
+    catalog = {'upstream_commit': 'new', 'entries': [
+        {'id': 'doc:old', 'kind': 'feature_document', 'source': 'old.md'},
+        {'id': 'doc:new', 'kind': 'feature_document', 'source': 'new.md'}]}
+    template = {'status': 'unverified', 'evidence': []}
+    result = module.refresh(scope, catalog, template)
+    assert result['cases'][0] == scope['cases'][0]
+    assert len(scope['cases']) == 1  # Caller-owned evidence is not mutated.
+    assert result['cases'][1]['status'] == 'unverified'
+    assert result['cases'][1]['evidence'] == []
+    assert module.refresh(result, catalog, template) == result
+
+
+def test_refresh_does_not_erase_removed_upstream_case():
+    module = matrix_module()
+    scope = {'cases': [{'id': 'historical', 'catalog_refs': ['doc:removed'],
+                        'status': 'partial', 'evidence': ['old-run']}]}
+    catalog = {'upstream_commit': 'new', 'entries': []}
+    assert module.refresh(scope, catalog, {}) == scope
+    with pytest.raises(ValueError, match='stale catalog reference'):
+        module.render(scope, catalog, True)
+
+
+def test_refresh_rejects_id_collision():
+    module = matrix_module()
+    scope = {'cases': [{'id': 'doc:new', 'catalog_refs': []}]}
+    catalog = {'upstream_commit': 'new', 'entries': [
+        {'id': 'doc:new', 'kind': 'feature_document', 'source': 'new.md'}]}
+    with pytest.raises(ValueError, match='collides'):
+        module.refresh(scope, catalog, {})

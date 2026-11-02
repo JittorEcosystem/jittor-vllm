@@ -80,3 +80,5 @@ models and caches outside the checkout. [Matrix](compatibility.json) · [Design]
 · [Migration](docs/migration.en.md) · [License](LICENSE.txt)
 
 Official tutorials and feature index: [pinned upstream guide](docs/upstream-guide.en.md). Support scope and evidence template: [support policy](docs/support-scope.en.md).
+
+[Feature support matrix](docs/support-matrix.en.md)

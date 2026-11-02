@@ -30,6 +30,8 @@ jobs:
         run: python tools/check_compatibility.py
       - name: Check original upstream snapshot and support inventory
         run: python tools/upstream_inventory.py
+      - name: Check maintained support matrix
+        run: python tools/support_matrix.py
       - name: Run isolated host contracts
         env:
           PYTHONDONTWRITEBYTECODE: '1'

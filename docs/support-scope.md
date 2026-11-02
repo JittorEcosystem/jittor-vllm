@@ -9,7 +9,7 @@
 - `upstream/vllm/`：固定提交的完整 `tests/`（包含 fixtures）、requirements、examples、功能/入门文档、原版 pytest 配置、许可证和模型注册源码。测试不改断言；保留 Apache-2.0 许可证与原有版权声明。该快照不是可安装的完整 vLLM，运行时需要正常安装匹配版本。
 - `upstream/lock.json`：提交、版本、下载归档摘要与逐文件 SHA256。源码来自官方 codeload；归档摘要用于后续复核，并非独立签名认证。
 - `upstream/catalog.json`：从快照生成的功能文档、示例、测试文件和静态模型声明清单。测试文件数不是参数化 node 数；模型字典之间有重复，静态目录也不覆盖动态插件。
-- `support/scope.json`：人工维护的验收场景。目前预置九项待评审功能，均为未验证；未列出的目录项同样为未验证。
+- `support/scope.json`：人工维护的验收场景。所有官方功能文档均有待评审条目，并补入基础使用场景，均为未验证；未列出的目录项同样为未验证。
 - `support/case.template.json`：新增场景时复制的模板。一个功能可以有多个设备、模型或精度场景，不能用一个布尔值代替。
 
 ## 如何发现功能
@@ -42,3 +42,7 @@ python tools/run_upstream_tests.py -- tests/<path>/test_<name>.py -q
 升级时先同步远端并保留本地修改；在独立分支审查版本守卫与差异，显式替换旧快照后，从新提交的官方归档重新运行 `tools/upstream_inventory.py --archive <archive.tar.gz>`。工具拒绝覆盖现有快照；重建目录但保留人工 scope，逐项复核失效引用和过期证据，再执行受影响测试。上游快照、模板和所有 fixtures 随 sdist 保留，wheel 不携带它们。CI 校验字节完整性、目录一致性和支持记录，不代表 GPU 验收。
 
 官方教程按固定提交链接，优先沿用其业务代码。安装步骤使用本仓说明；需要更换模型、限制精度、关闭功能或改变默认参数时，记录为场景差异。只有真正执行过的原版示例才能标记通过。
+
+## 更新可读表格
+
+修改支持记录或更新能力目录后，运行 `python tools/support_matrix.py --update`。工具补充新增功能文档条目，保留既有证据和旧条目，失效引用需显式复核。不带 `--update` 时检查一致性，供 CI 使用。查看[功能支持范围表](support-matrix.md)。

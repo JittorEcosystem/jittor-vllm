@@ -23,3 +23,5 @@ acceptance. Synthetic checkpoints test numerical regression, not pretrained-lang
 Official entry-point revalidation on 2026-11-01 passed: one direct API regression and seven HTTP regressions; Jittor CUDA ownership and zero fallback were checked before and after generation. See [validation](../docs/validation.en.md).
 
 Official tutorials and feature index: [pinned upstream guide](../docs/upstream-guide.en.md). Support scope and evidence template: [support policy](../docs/support-scope.en.md).
+
+[Feature support matrix](../docs/support-matrix.en.md)

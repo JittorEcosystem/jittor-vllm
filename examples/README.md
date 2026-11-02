@@ -21,3 +21,5 @@ Jittor / jittor-torch 2.0.1，再配置 Torch shim；无需手动打补丁。
 2026-11-01 官方入口复验已通过：直接 API 回归 1 项、HTTP 回归 7 项，生成前后均确认 Jittor CUDA 参数归属和零回退。见[验证记录](../docs/validation.md)。
 
 官方教程与功能索引：[固定版本官方指南](../docs/upstream-guide.md)。功能支持范围与证据模板：[维护规则](../docs/support-scope.md)。
+
+[功能支持范围表](../docs/support-matrix.md)

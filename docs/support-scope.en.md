@@ -9,7 +9,7 @@ This change imports original upstream tests and a discovery inventory. It does n
 - `upstream/vllm/`: complete pinned tests including fixtures, requirements, examples, feature/getting-started docs, original pytest configuration, license and model registry source. Assertions, Apache-2.0 license and original copyright notices are preserved. This is not a complete installable vLLM checkout; install the matching runtime separately.
 - `upstream/lock.json`: version, commit, downloaded archive hash and per-file SHA256. The archive comes from official codeload; its recorded hash supports later verification, not independent signature authentication.
 - `upstream/catalog.json`: generated feature documents, examples, test files and static model declarations. Files are not parametrized pytest nodes. Model dictionaries overlap and do not enumerate dynamic plugins.
-- `support/scope.json`: manually maintained acceptance scenarios. Nine initial review candidates are unverified, as are all unlisted catalog entries.
+- `support/scope.json`: manually maintained acceptance scenarios. All official feature documents and selected basic usage scenarios have unverified review entries, as are all unlisted catalog entries.
 - `support/case.template.json`: copy to add a scenario. One feature can have multiple device/model/precision scenarios; a single boolean is insufficient.
 
 ## Discovering capabilities
@@ -42,3 +42,7 @@ Do not blindly install all upstream requirements into the candidate environment:
 Before upgrades, synchronize the remote while preserving local work. On a separate branch, review version guards and changes, explicitly replace the old snapshot, and run `tools/upstream_inventory.py --archive <archive.tar.gz>` on the new official commit archive. The importer refuses to overwrite a snapshot. Regenerate discovery while retaining manual scope, review stale references/evidence, and rerun affected tests. The snapshot, templates and all fixtures ship in the sdist, never the wheel. CI checks original bytes, inventory consistency and scope records, not GPU acceptance.
 
 Link official tutorials at the pinned commit and retain their business code. Use our installation instructions. Record model substitutions, precision restrictions, disabled functionality and default parameter changes as scenario differences. Only actually executed original examples may be marked passed.
+
+## Refresh the visible matrix
+
+Run `python tools/support_matrix.py --update` after editing support records or changing the catalog. It adds missing feature-document candidates without overwriting existing evidence or removing old cases. Review stale references explicitly. Run without `--update` to check consistency in CI. See the [matrix](support-matrix.en.md).

@@ -75,3 +75,5 @@ wheel 只包含 adapter 实现；sdist 保留测试、示例与文档。原始�
 · [许可证](LICENSE.txt)
 
 官方教程与功能索引：[固定版本官方指南](docs/upstream-guide.md)。功能支持范围与证据模板：[维护规则](docs/support-scope.md)。
+
+[功能支持范围表](docs/support-matrix.md)

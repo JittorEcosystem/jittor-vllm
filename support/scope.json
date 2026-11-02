@@ -245,6 +245,1383 @@
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ]
+    },
+    {
+      "id": "offline-generation",
+      "title": "Offline generation / 离线生成",
+      "catalog_refs": [
+        "example:examples/basic/offline_inference/generate.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "offline-chat",
+      "title": "Offline chat / 离线聊天",
+      "catalog_refs": [
+        "example:examples/basic/offline_inference/chat.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "http-chat",
+      "title": "HTTP chat / 聊天服务",
+      "catalog_refs": [
+        "example:examples/basic/online_serving/openai_chat_completion_client.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "http-completions",
+      "title": "HTTP completions / 补全服务",
+      "catalog_refs": [
+        "example:examples/basic/online_serving/openai_completion_client.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "data-parallel",
+      "title": "Data parallel / 数据并行",
+      "catalog_refs": [
+        "example:examples/features/data_parallel/data_parallel_offline.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/README.md",
+      "title": "docs/features/README.md",
+      "catalog_refs": [
+        "feature_document:docs/features/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/batch_invariance.md",
+      "title": "docs/features/batch_invariance.md",
+      "catalog_refs": [
+        "feature_document:docs/features/batch_invariance.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/custom_arguments.md",
+      "title": "docs/features/custom_arguments.md",
+      "catalog_refs": [
+        "feature_document:docs/features/custom_arguments.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/custom_logitsprocs.md",
+      "title": "docs/features/custom_logitsprocs.md",
+      "catalog_refs": [
+        "feature_document:docs/features/custom_logitsprocs.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/disagg_encoder.md",
+      "title": "docs/features/disagg_encoder.md",
+      "catalog_refs": [
+        "feature_document:docs/features/disagg_encoder.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/disagg_prefill.md",
+      "title": "docs/features/disagg_prefill.md",
+      "catalog_refs": [
+        "feature_document:docs/features/disagg_prefill.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/index_cache.md",
+      "title": "docs/features/index_cache.md",
+      "catalog_refs": [
+        "feature_document:docs/features/index_cache.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/interleaved_thinking.md",
+      "title": "docs/features/interleaved_thinking.md",
+      "catalog_refs": [
+        "feature_document:docs/features/interleaved_thinking.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/mooncake_connector_usage.md",
+      "title": "docs/features/mooncake_connector_usage.md",
+      "catalog_refs": [
+        "feature_document:docs/features/mooncake_connector_usage.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/mooncake_store_connector_usage.md",
+      "title": "docs/features/mooncake_store_connector_usage.md",
+      "catalog_refs": [
+        "feature_document:docs/features/mooncake_store_connector_usage.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/moriio_connector_usage.md",
+      "title": "docs/features/moriio_connector_usage.md",
+      "catalog_refs": [
+        "feature_document:docs/features/moriio_connector_usage.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/nixl_connector_compatibility.md",
+      "title": "docs/features/nixl_connector_compatibility.md",
+      "catalog_refs": [
+        "feature_document:docs/features/nixl_connector_compatibility.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/nixl_connector_usage.md",
+      "title": "docs/features/nixl_connector_usage.md",
+      "catalog_refs": [
+        "feature_document:docs/features/nixl_connector_usage.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/per_request_metrics.md",
+      "title": "docs/features/per_request_metrics.md",
+      "catalog_refs": [
+        "feature_document:docs/features/per_request_metrics.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/prompt_embeds.md",
+      "title": "docs/features/prompt_embeds.md",
+      "catalog_refs": [
+        "feature_document:docs/features/prompt_embeds.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/README.md",
+      "title": "docs/features/quantization/README.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/auto_awq.md",
+      "title": "docs/features/quantization/auto_awq.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/auto_awq.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/b12x.md",
+      "title": "docs/features/quantization/b12x.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/b12x.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/bnb.md",
+      "title": "docs/features/quantization/bnb.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/bnb.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/fp8_vit_attn.md",
+      "title": "docs/features/quantization/fp8_vit_attn.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/fp8_vit_attn.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/gguf.md",
+      "title": "docs/features/quantization/gguf.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/gguf.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/gptqmodel.md",
+      "title": "docs/features/quantization/gptqmodel.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/gptqmodel.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/inc.md",
+      "title": "docs/features/quantization/inc.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/inc.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/llm_compressor/README.md",
+      "title": "docs/features/quantization/llm_compressor/README.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/llm_compressor/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/llm_compressor/fp8.md",
+      "title": "docs/features/quantization/llm_compressor/fp8.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/llm_compressor/fp8.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/llm_compressor/int4.md",
+      "title": "docs/features/quantization/llm_compressor/int4.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/llm_compressor/int4.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/llm_compressor/int8_w4a8.md",
+      "title": "docs/features/quantization/llm_compressor/int8_w4a8.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/llm_compressor/int8_w4a8.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/llm_compressor/int8_w8a8.md",
+      "title": "docs/features/quantization/llm_compressor/int8_w8a8.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/llm_compressor/int8_w8a8.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/modelopt.md",
+      "title": "docs/features/quantization/modelopt.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/modelopt.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/online.md",
+      "title": "docs/features/quantization/online.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/online.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/quantized_kvcache.md",
+      "title": "docs/features/quantization/quantized_kvcache.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/quantized_kvcache.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/quark.md",
+      "title": "docs/features/quantization/quark.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/quark.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/quantization/torchao.md",
+      "title": "docs/features/quantization/torchao.md",
+      "catalog_refs": [
+        "feature_document:docs/features/quantization/torchao.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/README.md",
+      "title": "docs/features/speculative_decoding/README.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/acceptance_metrics.md",
+      "title": "docs/features/speculative_decoding/acceptance_metrics.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/acceptance_metrics.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/adaptive_verification.md",
+      "title": "docs/features/speculative_decoding/adaptive_verification.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/adaptive_verification.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/draft_model.md",
+      "title": "docs/features/speculative_decoding/draft_model.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/draft_model.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/dynamic_speculative_decoding.md",
+      "title": "docs/features/speculative_decoding/dynamic_speculative_decoding.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/dynamic_speculative_decoding.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/eagle.md",
+      "title": "docs/features/speculative_decoding/eagle.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/eagle.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/extract_hidden_states.md",
+      "title": "docs/features/speculative_decoding/extract_hidden_states.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/extract_hidden_states.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/mlp.md",
+      "title": "docs/features/speculative_decoding/mlp.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/mlp.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/mtp.md",
+      "title": "docs/features/speculative_decoding/mtp.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/mtp.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/n_gram.md",
+      "title": "docs/features/speculative_decoding/n_gram.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/n_gram.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/parallel_draft_model.md",
+      "title": "docs/features/speculative_decoding/parallel_draft_model.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/parallel_draft_model.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/speculators.md",
+      "title": "docs/features/speculative_decoding/speculators.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/speculators.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "feature_document:docs/features/speculative_decoding/suffix.md",
+      "title": "docs/features/speculative_decoding/suffix.md",
+      "catalog_refs": [
+        "feature_document:docs/features/speculative_decoding/suffix.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
     }
   ]
 }
