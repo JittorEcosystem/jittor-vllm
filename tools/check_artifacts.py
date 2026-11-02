@@ -15,7 +15,7 @@ from packaging.requirements import Requirement
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY_POINTS = {'jittor_vllm'}
 SOURCE_ROOTS = ('jittor_vllm_adapters', 'tests', 'tools', 'docs', 'examples',
-                'provenance', 'requirements', 'profiles')
+                'provenance', 'requirements', 'profiles', 'support')
 SOURCE_SUFFIXES = {'.py', '.md', '.json', '.toml', '.txt', '.in', '.sh'}
 
 
@@ -34,6 +34,8 @@ def source_paths():
                         for p in (ROOT / directory).rglob('*')
                         if p.is_file() and p.suffix in SOURCE_SUFFIXES
                         and '__pycache__' not in p.parts)
+    selected.update(p.relative_to(ROOT).as_posix() for p in (ROOT / 'upstream').rglob('*')
+                    if p.is_file() and '__pycache__' not in p.parts and '.pytest_cache' not in p.parts)
     return selected
 
 

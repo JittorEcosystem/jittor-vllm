@@ -78,3 +78,5 @@ python tools/check_artifacts.py "$ARTIFACT_DIR"
 Wheels contain adapter implementation; source archives retain tests/examples/docs. Keep raw logs,
 models and caches outside the checkout. [Matrix](compatibility.json) · [Design](docs/repository-design.en.md)
 · [Migration](docs/migration.en.md) · [License](LICENSE.txt)
+
+Official tutorials and feature index: [pinned upstream guide](docs/upstream-guide.en.md). Support scope and evidence template: [support policy](docs/support-scope.en.md).

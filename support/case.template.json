@@ -1,0 +1,23 @@
+{
+  "id": "replace-with-stable-scenario-id",
+  "title": "Human-readable user scenario",
+  "catalog_refs": [],
+  "status": "unverified",
+  "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+  "adapter_commit": null,
+  "framework_commit": null,
+  "environment": {},
+  "models": [],
+  "parameters": {},
+  "test_nodes": [],
+  "official_examples": [],
+  "oracle": null,
+  "tolerances": {},
+  "device_execution": null,
+  "performance": {},
+  "evidence": [],
+  "limitations": [],
+  "owner": null,
+  "reviewed_at": null,
+  "review_when": ["upstream, framework, adapter, model, device or test conditions change"]
+}

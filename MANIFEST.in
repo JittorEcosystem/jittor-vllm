@@ -11,3 +11,6 @@ prune build
 prune dist
 recursive-include .github *.yml
 recursive-include profiles *.json
+
+graft upstream
+recursive-include support *.json

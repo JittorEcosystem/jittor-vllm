@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Import/check a byte-preserved pinned vLLM snapshot and derive discovery indexes.
+
+No imports from vLLM and no tensor execution. Catalog entries are not support claims.
+"""
+import argparse
+import ast
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import tarfile
+
+ROOT = Path(__file__).resolve().parents[1]
+UPSTREAM = ROOT / 'upstream'
+SNAPSHOT = UPSTREAM / 'vllm'
+REGISTRY = 'vllm/model_executor/models/registry.py'
+
+
+def dump(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n')
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def selected(name):
+    return name.startswith(('tests/', 'requirements/', 'examples/', 'docs/features/',
+                            'docs/getting_started/')) or name in (
+        'LICENSE', 'NOTICE', 'pyproject.toml', REGISTRY)
+
+
+def derive(files, commit):
+    base = 'https://github.com/vllm-project/vllm/blob/' + commit + '/'
+    entries = []
+    for name in sorted(files):
+        kind = None
+        if name.startswith('docs/features/') and name.endswith('.md'):
+            kind = 'feature_document'
+        elif name.startswith('examples/') and name.endswith(('.py', '.sh', '.md')):
+            kind = 'example'
+        elif name.startswith('tests/') and Path(name).name.startswith('test_') and name.endswith('.py'):
+            kind = 'test_file'
+        if kind:
+            entries.append(dict(id=kind + ':' + name, kind=kind, source=name,
+                                url=base + name, default_status='unverified'))
+    tree = ast.parse((SNAPSHOT / REGISTRY).read_text())
+    # Static literal declarations only: do not execute the registry or pretend
+    # this enumerates runtime plugins or conditionally registered architectures.
+    for node in tree.body:
+        if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Dict):
+            continue
+        for target in node.targets:
+            if not isinstance(target, ast.Name) or not target.id.endswith('_MODELS'):
+                continue
+            for key in node.value.keys:
+                if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                    entries.append(dict(id='model:' + target.id + ':' + key.value,
+                                        kind='model_declaration', group=target.id,
+                                        name=key.value, source=REGISTRY,
+                                        url=base + REGISTRY + '#L' + str(key.lineno),
+                                        default_status='unverified'))
+    return dict(schema_version=1, upstream_commit=commit,
+                interpretation='Discovery inventory, not exhaustive user features, collected pytest nodes, or verified support. Model entries are static literal declarations, not runtime registry enumeration.',
+                entries=entries)
+
+
+def check():
+    lock = json.loads((UPSTREAM / 'lock.json').read_text())
+    compatibility = json.loads((ROOT / 'compatibility.json').read_text())
+    guard = compatibility['adapters'][0]['version_guard']
+    if lock['commit'] != guard['upstream_commit'] or lock['version'] not in guard['accepted_base_versions']:
+        raise ValueError('snapshot differs from admitted upstream version')
+    actual = {p.relative_to(SNAPSHOT).as_posix(): digest(p.read_bytes())
+              for p in SNAPSHOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts
+              and '.pytest_cache' not in p.parts}
+    if actual != lock['files']:
+        raise ValueError('upstream snapshot missing/added/modified files; restore original bytes')
+    expected = derive(actual, lock['commit'])
+    if json.loads((UPSTREAM / 'catalog.json').read_text()) != expected:
+        raise ValueError('catalog differs from snapshot')
+    ids = {e['id'] for e in expected['entries']}
+    scope = json.loads((ROOT / 'support/scope.json').read_text())
+    allowed = {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}
+    seen = set()
+    for case in scope['cases']:
+        if case['id'] in seen or case['status'] not in allowed:
+            raise ValueError('duplicate case or invalid status')
+        seen.add(case['id'])
+        if any(ref not in ids for ref in case['catalog_refs']):
+            raise ValueError('unknown catalog reference')
+        if case['status'] in {'supported', 'partial'}:
+            if not case['evidence'] or not case['test_nodes'] or not case['environment']:
+                raise ValueError('support claim missing evidence, tests or environment')
+            if case['upstream_commit'] != lock['commit']:
+                raise ValueError('stale support claim after upstream upgrade')
+        if case['status'] == 'not_applicable' and not case['limitations']:
+            raise ValueError('not-applicable requires explanation')
+    counts = {}
+    for entry in expected['entries']:
+        counts[entry['kind']] = counts.get(entry['kind'], 0) + 1
+    print(json.dumps(dict(snapshot_files=len(actual), catalog=counts,
+                          support_cases=len(scope['cases']), tensor_execution=False)))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--archive', type=Path, help='First import only; never overwrite an existing snapshot')
+    args = parser.parse_args()
+    if args.archive:
+        if SNAPSHOT.exists():
+            parser.error('snapshot already exists; upgrades require an explicit reviewed replacement')
+        compatibility = json.loads((ROOT / 'compatibility.json').read_text())
+        guard = compatibility['adapters'][0]['version_guard']
+        commit = guard['upstream_commit']
+        files = {}
+        # Validate every selected member before writing any files.
+        with tarfile.open(args.archive) as archive:
+            pending = []
+            for member in archive:
+                parts = PurePosixPath(member.name).parts
+                if not parts or parts[0] != 'vllm-' + commit:
+                    raise ValueError('archive root does not match pinned commit')
+                name = '/'.join(parts[1:])
+                if not selected(name) or member.isdir():
+                    continue
+                if not member.isfile() or '..' in parts or name in files:
+                    raise ValueError('unsafe or duplicate archive member')
+                data = archive.extractfile(member).read()
+                files[name] = digest(data)
+                pending.append((name, data, member.mode))
+        for name, data, mode in pending:
+            path = SNAPSHOT / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            path.chmod(0o755 if mode & 0o111 else 0o644)
+        dump(UPSTREAM / 'lock.json', dict(schema_version=1,
+             repository='https://github.com/vllm-project/vllm',
+             version=guard['accepted_base_versions'][0], commit=commit,
+             archive_sha256=digest(args.archive.read_bytes()),
+             selection='All tests, requirements, examples, feature/getting-started docs, root license/config and model registry; no runtime implementation distribution.',
+             files=files))
+        dump(UPSTREAM / 'catalog.json', derive(files, commit))
+    check()
+
+
+if __name__ == '__main__':
+    main()

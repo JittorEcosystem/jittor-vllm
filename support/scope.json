@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "default_status": "unverified",
+  "interpretation": "Only explicitly scoped cases may claim support. Unlisted catalog entries remain unverified. Existing runtime evidence is in docs/validation.json and is not automatically promoted to whole-feature support.",
+  "cases": [
+    {
+      "id": "prefix-cache",
+      "title": "Prefix caching",
+      "catalog_refs": [
+        "feature_document:docs/features/automatic_prefix_caching.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "lora",
+      "title": "LoRA",
+      "catalog_refs": [
+        "feature_document:docs/features/lora.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "multimodal",
+      "title": "Multimodal input",
+      "catalog_refs": [
+        "feature_document:docs/features/multimodal_inputs.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "structured-output",
+      "title": "Structured output",
+      "catalog_refs": [
+        "feature_document:docs/features/structured_outputs.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "tool-calling",
+      "title": "Tool calling",
+      "catalog_refs": [
+        "feature_document:docs/features/tool_calling.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "reasoning",
+      "title": "Reasoning output",
+      "catalog_refs": [
+        "feature_document:docs/features/reasoning_outputs.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "long-context",
+      "title": "Context extension",
+      "catalog_refs": [
+        "feature_document:docs/features/context_extension.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "kv-offload",
+      "title": "KV cache offloading",
+      "catalog_refs": [
+        "feature_document:docs/features/kv_offloading_usage.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "sleep",
+      "title": "Sleep/wake resource lifecycle",
+      "catalog_refs": [
+        "feature_document:docs/features/sleep_mode.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    }
+  ]
+}

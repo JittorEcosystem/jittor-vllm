@@ -28,6 +28,8 @@ jobs:
           # Native core and downstream libraries are intentionally not initialized.
       - name: Check version and source guard matrix
         run: python tools/check_compatibility.py
+      - name: Check original upstream snapshot and support inventory
+        run: python tools/upstream_inventory.py
       - name: Run isolated host contracts
         env:
           PYTHONDONTWRITEBYTECODE: '1'
