@@ -399,3 +399,16 @@ def test_readable_evidence_replaces_json_links_and_preserves_counts(english):
     assert 'support/results.json)' not in matrix
     page = ROOT / ('docs/testing.en.md' if english else 'docs/testing.md')
     assert not re.search(r'\]\([^)]*\.json(?:#[^)]*)?\)', page.read_text())
+
+
+def test_device_specific_reason_is_not_hidden_by_task_limits():
+    import copy
+    _, report, _, _, _, tasks = validation_inputs()
+    task = copy.deepcopy(tasks[1])
+    task['cases'] = task['cases'][:1]
+    case = task['cases'][0]
+    case['limitations'] = ['Only a small checkpoint has been considered']
+    case['backends']['cuda'] = {'status': 'not_applicable', 'scope': 'This configuration uses a CPU-only client'}
+    text = report.render([task], {'runs': {}}, True)
+    assert 'Only a small checkpoint has been considered' in text
+    assert 'This configuration uses a CPU-only client' in text
