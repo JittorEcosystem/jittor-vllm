@@ -1622,6 +1622,514 @@
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ]
+    },
+    {
+      "id": "official:tests/test_sampling_params.py",
+      "title": "Sampling parameter validation / 采样参数校验",
+      "catalog_refs": [
+        "test_file:tests/test_sampling_params.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "host",
+        "execution_scope": "host contracts"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs0]",
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs1]",
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs2]",
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs3]",
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs4]",
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs5]",
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs6]",
+        "tests/test_sampling_params.py::test_diffusion_rejects_unsupported_params[kwargs7]",
+        "tests/test_sampling_params.py::test_diffusion_accepts_default_params",
+        "tests/test_sampling_params.py::test_diffusion_accepts_top_k_top_p",
+        "tests/test_sampling_params.py::test_non_diffusion_models_unaffected"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_host",
+        "docs/official-tests-2026-11-02.json: runs.torch_host"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/test_outputs.py",
+      "title": "RequestOutput forward compatibility / 输出对象前向兼容",
+      "catalog_refs": [
+        "test_file:tests/test_outputs.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "host",
+        "execution_scope": "host contracts"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/test_outputs.py::test_request_output_forward_compatible"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_host",
+        "docs/official-tests-2026-11-02.json: runs.torch_host"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/test_logprobs.py",
+      "title": "Logprob data structures / logprob 数据结构",
+      "catalog_refs": [
+        "test_file:tests/test_logprobs.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "host",
+        "execution_scope": "host contracts"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/test_logprobs.py::test_create_logprobs_non_flat",
+        "tests/test_logprobs.py::test_create_logprobs_flat",
+        "tests/test_logprobs.py::test_append_logprobs_for_next_position_none_flat",
+        "tests/test_logprobs.py::test_append_logprobs_for_next_position_flat",
+        "tests/test_logprobs.py::test_flat_logprobs_append",
+        "tests/test_logprobs.py::test_flat_logprobs_extend",
+        "tests/test_logprobs.py::test_flat_logprobs_access"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_host",
+        "docs/official-tests-2026-11-02.json: runs.torch_host"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/v1/sample/test_trace_replay_params.py",
+      "title": "Trace replay parameter validation / trace 参数校验",
+      "catalog_refs": [
+        "test_file:tests/v1/sample/test_trace_replay_params.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "host",
+        "execution_scope": "host contracts"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/v1/sample/test_trace_replay_params.py::test_sampling_params_trace_field_defaults_to_none",
+        "tests/v1/sample/test_trace_replay_params.py::test_sampling_params_trace_field_accepts_list",
+        "tests/v1/sample/test_trace_replay_params.py::test_sampling_params_trace_field_preserved_by_clone",
+        "tests/v1/sample/test_trace_replay_params.py::test_sampling_params_trace_field_rejects_empty_list",
+        "tests/v1/sample/test_trace_replay_params.py::test_sampling_params_trace_field_requires_single_output",
+        "tests/v1/sample/test_trace_replay_params.py::test_sampling_params_trace_field_rejects_invalid_token_ids[invalid_ids0]",
+        "tests/v1/sample/test_trace_replay_params.py::test_sampling_params_trace_field_rejects_invalid_token_ids[invalid_ids1]",
+        "tests/v1/sample/test_trace_replay_params.py::test_validate_trace_replay_accepts_in_vocab",
+        "tests/v1/sample/test_trace_replay_params.py::test_validate_trace_replay_rejects_out_of_vocab",
+        "tests/v1/sample/test_trace_replay_params.py::test_validate_trace_replay_noop_when_unset",
+        "tests/v1/sample/test_trace_replay_params.py::test_trace_decode_token_ids_rejects_speculative_decoding",
+        "tests/v1/sample/test_trace_replay_params.py::test_trace_decode_token_ids_rejects_structured_outputs"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_host",
+        "docs/official-tests-2026-11-02.json: runs.torch_host"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/test_request_input_bounds.py",
+      "title": "Request input bounds / 请求输入边界",
+      "catalog_refs": [
+        "test_file:tests/test_request_input_bounds.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "host",
+        "execution_scope": "host contracts"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/test_request_input_bounds.py::test_public_requests_accept_four_stop_strings[_completion_request]",
+        "tests/test_request_input_bounds.py::test_public_requests_accept_four_stop_strings[_chat_request]",
+        "tests/test_request_input_bounds.py::test_public_requests_accept_four_stop_strings[_batch_chat_request]",
+        "tests/test_request_input_bounds.py::test_public_requests_accept_four_stop_strings[_responses_request]",
+        "tests/test_request_input_bounds.py::test_public_requests_reject_more_than_four_stop_strings[_completion_request]",
+        "tests/test_request_input_bounds.py::test_public_requests_reject_more_than_four_stop_strings[_chat_request]",
+        "tests/test_request_input_bounds.py::test_public_requests_reject_more_than_four_stop_strings[_batch_chat_request]",
+        "tests/test_request_input_bounds.py::test_public_requests_reject_more_than_four_stop_strings[_responses_request]",
+        "tests/test_request_input_bounds.py::test_stop_string_limit_can_be_overridden",
+        "tests/test_request_input_bounds.py::test_duplicate_stop_token_ids_are_deduplicated_in_order",
+        "tests/test_request_input_bounds.py::test_duplicate_bad_words_are_deduplicated_in_order",
+        "tests/test_request_input_bounds.py::test_bad_word_tokenization_stops_at_worker_limit",
+        "tests/test_request_input_bounds.py::test_bad_word_tokenization_limit_can_be_overridden",
+        "tests/test_request_input_bounds.py::test_bad_word_rejects_empty_base_tokenization",
+        "tests/test_request_input_bounds.py::test_bad_word_skips_empty_optional_prefixed_tokenization",
+        "tests/test_request_input_bounds.py::test_direct_beam_width_rejects_values_over_sequence_cap",
+        "tests/test_request_input_bounds.py::test_chat_beam_conversion_rejects_n_before_stream_state_allocation",
+        "tests/test_request_input_bounds.py::test_chat_beam_conversion_accepts_n_at_sequence_cap",
+        "tests/test_request_input_bounds.py::test_encode_messages_scans_last_user_once_per_conversation[deepseek_v32]",
+        "tests/test_request_input_bounds.py::test_encode_messages_scans_last_user_once_per_conversation[deepseek_v4]",
+        "tests/test_request_input_bounds.py::test_encode_messages_preserves_small_chat_prompt[deepseek_v32]",
+        "tests/test_request_input_bounds.py::test_encode_messages_preserves_small_chat_prompt[deepseek_v4]",
+        "tests/test_request_input_bounds.py::test_encode_messages_unknown_role_raises_value_error[deepseek_v32]",
+        "tests/test_request_input_bounds.py::test_encode_messages_unknown_role_raises_value_error[deepseek_v4]"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_host",
+        "docs/official-tests-2026-11-02.json: runs.torch_host"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/test_scalartype.py",
+      "title": "Scalar type bounds / 标量类型数值范围",
+      "catalog_refs": [
+        "test_file:tests/test_scalartype.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "host",
+        "execution_scope": "host contracts"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/test_scalartype.py::test_scalar_type_min_max[(-8, 7, ScalarType.int4)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(0, 15, ScalarType.uint4)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(-8, 7, ScalarType.uint4b8)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(-128, 127, ScalarType.uint8b128)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(-6.0, 6.0, ScalarType.float4_e2m1f)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(-28.0, 28.0, ScalarType.float6_e3m2f)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(torch.int8, ScalarType.int8)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(torch.uint8, ScalarType.uint8)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(torch.float8_e5m2, ScalarType.float8_e5m2n)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(torch.float8_e4m3fn, ScalarType.float8_e4m3fn)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(torch.bfloat16, ScalarType.float16_e8m7n)]",
+        "tests/test_scalartype.py::test_scalar_type_min_max[(torch.float16, ScalarType.float16_e5m10n)]"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_host",
+        "docs/official-tests-2026-11-02.json: runs.torch_host"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/test_attention_backend_registry.py",
+      "title": "Attention backend registry / 注意力后端注册",
+      "catalog_refs": [
+        "test_file:tests/test_attention_backend_registry.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "host",
+        "execution_scope": "host contracts"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/test_attention_backend_registry.py::test_custom_is_not_alias_of_any_backend",
+        "tests/test_attention_backend_registry.py::test_register_custom_backend_with_class_path",
+        "tests/test_attention_backend_registry.py::test_mamba_custom_is_not_alias_of_any_backend",
+        "tests/test_attention_backend_registry.py::test_register_custom_mamba_backend_with_class_path"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_host",
+        "docs/official-tests-2026-11-02.json: runs.torch_host"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/v1/sample/test_batched_count_greater_than.py",
+      "title": "CUDA comparison count / CUDA 比较计数",
+      "catalog_refs": [
+        "test_file:tests/v1/sample/test_batched_count_greater_than.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "outputs",
+        "execution_scope": "mixed CPU data structures and explicit CUDA operations"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/v1/sample/test_batched_count_greater_than.py::test_batched_count_greater_than_correctness"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_outputs",
+        "docs/official-tests-2026-11-02.json: runs.torch_outputs"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
+    },
+    {
+      "id": "official:tests/v1/test_outputs.py",
+      "title": "Output conversion and sampling masks / 输出转换与采样掩码",
+      "catalog_refs": [
+        "test_file:tests/v1/test_outputs.py"
+      ],
+      "status": "supported",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+      "framework_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+      "environment": {
+        "python": "3.11.16",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88",
+        "framework": "2.0.2",
+        "adapter": "2.0.0.dev4",
+        "suite": "outputs",
+        "execution_scope": "mixed CPU data structures and explicit CUDA operations"
+      },
+      "models": [],
+      "parameters": {},
+      "test_nodes": [
+        "tests/v1/test_outputs.py::test_logprobs_tensors_cat",
+        "tests/v1/test_outputs.py::test_logprobs_tensors_tolists_with_tensor_boundaries",
+        "tests/v1/test_outputs.py::test_sampling_mask_tensors_tolist",
+        "tests/v1/test_outputs.py::test_sampling_mask_lists_to_nested_list",
+        "tests/v1/test_outputs.py::test_sampling_mask_tensors_from_logits",
+        "tests/v1/test_outputs.py::test_sampling_mask_matches_processed_top_k_top_p_support",
+        "tests/v1/test_outputs.py::TestLogprobsLists::test_slice_all_requests",
+        "tests/v1/test_outputs.py::TestLogprobsLists::test_slice_from_middle",
+        "tests/v1/test_outputs.py::TestLogprobsLists::test_slice_from_start",
+        "tests/v1/test_outputs.py::TestLogprobsLists::test_slice_last_request",
+        "tests/v1/test_outputs.py::TestLogprobsLists::test_slice_single_request",
+        "tests/v1/test_outputs.py::TestLogprobsLists::test_slice_without_cu_num_generated_tokens",
+        "tests/v1/test_outputs.py::test_with_ec_conn_output_copies_shared_empty_output"
+      ],
+      "official_examples": [],
+      "oracle": "Independent native PyTorch 2.13.0+cu130 environment, same original assertions; no full numerical parity grade",
+      "tolerances": {},
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent process; individual cases determine tensor placement, no worker inference claim"
+      },
+      "performance": {},
+      "evidence": [
+        "docs/official-tests-2026-11-02.json: runs.jittor_outputs",
+        "docs/official-tests-2026-11-02.json: runs.torch_outputs"
+      ],
+      "limitations": [
+        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-02",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ]
     }
   ]
 }

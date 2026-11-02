@@ -2,14 +2,14 @@
 
 [English](support-scope.en.md) · [官方索引](upstream-guide.md)
 
-本次引入的是上游测试原件和能力发现目录，未执行整套官方测试，也不新增设备、模型或功能支持声明。已有有限 CUDA 推理与服务证据仍以 [验证记录](validation.md) 为准。
+官方快照和能力目录不自动授予支持。当前已完成 [85 项官方测试验收](official-tests-2026-11-02.md)，尚未执行整套官方测试。已有有限 CUDA 推理与服务证据仍以 [验证记录](validation.md) 的原基线为准。
 
 ## 文件职责
 
 - `upstream/vllm/`：固定提交的完整 `tests/`（包含 fixtures）、requirements、examples、功能/入门文档、原版 pytest 配置、许可证和模型注册源码。测试不改断言；保留 Apache-2.0 许可证与原有版权声明。该快照不是可安装的完整 vLLM，运行时需要正常安装匹配版本。
 - `upstream/lock.json`：提交、版本、下载归档摘要与逐文件 SHA256。源码来自官方 codeload；归档摘要用于后续复核，并非独立签名认证。
 - `upstream/catalog.json`：从快照生成的功能文档、示例、测试文件和静态模型声明清单。测试文件数不是参数化 node 数；模型字典之间有重复，静态目录也不覆盖动态插件。
-- `support/scope.json`：人工维护的验收场景。所有官方功能文档均有待评审条目，并补入基础使用场景，均为未验证；未列出的目录项同样为未验证。
+- `support/scope.json`：人工维护的验收场景。所有官方功能文档均有待评审条目，并补入基础使用场景；这些发现条目仍为未验证，已通过的限定测试场景单独登记；未列出的目录项同样为未验证。
 - `support/case.template.json`：新增场景时复制的模板。一个功能可以有多个设备、模型或精度场景，不能用一个布尔值代替。
 
 ## 如何发现功能
@@ -31,8 +31,8 @@
 ```bash
 python tools/upstream_inventory.py
 # 在已经安装匹配 vLLM 和测试依赖的隔离环境中，显式选择文件：
-python tools/run_upstream_tests.py -- tests/<path>/test_<name>.py --collect-only -q
-python tools/run_upstream_tests.py -- tests/<path>/test_<name>.py -q
+python tools/run_upstream_tests.py --backend jittor --device cuda -- tests/<path>/test_<name>.py --collect-only -q
+python tools/run_upstream_tests.py --backend jittor --device cuda -- tests/<path>/test_<name>.py -q
 ```
 
 尖括号路径须替换成目录里的真实测试文件。执行器使用上游自己的配置与 conftest，返回原始 pytest 退出状态；不会安装依赖、自动启用后端或自动认可支持。收集测试也会导入真实依赖，失败不应吞掉。它不是完整的双环境对拍或设备认证系统。分别准备原生 PyTorch 与 Jittor 环境，按本仓安装说明启用 shim；官方测试含参考模型时，审查参考端是否被 shim 一起替换，必要时拆成独立进程对拍。
@@ -46,3 +46,5 @@ python tools/run_upstream_tests.py -- tests/<path>/test_<name>.py -q
 ## 更新可读表格
 
 修改支持记录或更新能力目录后，运行 `python tools/support_matrix.py --update`。工具补充新增功能文档条目，保留既有证据和旧条目，失效引用需显式复核。不带 `--update` 时检查一致性，供 CI 使用。查看[功能支持范围表](support-matrix.md)。
+
+执行器要求显式指定 `--backend jittor|torch` 与 `--device cpu|cuda`，在运行 pytest 的同一进程中核对 Tensor 归属并执行设备探针。Jittor 模式禁止后端回退，并核对前后计数。`--evidence <仓外新文件.json>` 保存实际收集节点、各阶段结果和收集错误；文件不得已存在。该记录不把同进程参考自动视为独立 PyTorch 对拍。

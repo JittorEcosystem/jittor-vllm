@@ -4,7 +4,7 @@
 
 A `jittor.compat` adapter for pinned **vLLM 0.29.0**. Applications retain upstream
 `vllm serve` and Python `LLM.generate()`. This repository does not replace the `vllm` command
-or define a separate inference product. The adapter release is **2.0.0.dev3**;
+or define a separate inference product. The adapter release is **2.0.0.dev4**;
 each downstream project has its own adapter repository.
 
 | Maintained here | Interface or validation |
@@ -17,10 +17,10 @@ each downstream project has its own adapter repository.
 | Diagnostics and measurement | `jittor-vllm doctor`, [HTTP benchmark](tools/benchmark_http.py) |
 | Maintenance | Host/runtime/integration layers, version matrix and packaging checks |
 
-**Normal installation automatically installs Jittor core and frontend 2.0.1; no manual patches are needed.**
-Dependencies pin source archives at official repository commit `ee116312ed3448a51c77ab1c9e2abeb45677f7f7`.
+**Normal installation automatically installs Jittor core and frontend 2.0.2; no manual patches are needed.**
+Dependencies pin source archives at official repository commit `10eee84f7f7ab6af26f0e96415297dc40ed3ab9e`.
 [Core integration PR #18059](https://github.com/Jittor/jittor/pull/18059) is merged into `2.0-refactor`.
-Normal upgrades, the official API and serving entry point have been rechecked; historical device evidence retains its original baseline.
+Normal upgrades and 85 official tests were rechecked on 2.0.2; historical API/service evidence retains its 2.0.1 baseline.
 See [prerequisites](docs/framework-prerequisites.en.md).
 
 ## Upstream interfaces
@@ -82,3 +82,5 @@ models and caches outside the checkout. [Matrix](compatibility.json) · [Design]
 Official tutorials and feature index: [pinned upstream guide](docs/upstream-guide.en.md). Support scope and evidence template: [support policy](docs/support-scope.en.md).
 
 [Feature support matrix](docs/support-matrix.en.md)
+
+Current round: [85 official test results](docs/official-tests-2026-11-02.en.md).

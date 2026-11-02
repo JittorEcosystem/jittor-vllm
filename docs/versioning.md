@@ -2,15 +2,15 @@
 
 [English](versioning.en.md) · [机器矩阵](../compatibility.json)
 
-本发行候选为`jittor-vllm-adapters==2.0.0.dev3`。adapter激活要求vLLM0.29.0；已测试上游提交为
+本发行候选为`jittor-vllm-adapters==2.0.0.dev4`。adapter激活要求vLLM0.29.0；已测试上游提交为
 `98dff2a81d747d1dba01a47f939f48c3526d4206`。实验路径还对两处私有导入适配做精确源码SHA校验。
 未知版本或源文件变化会明确拒绝，而不是自动扩大支持范围。
 
 发行依赖也精确声明 `vllm==0.29.0`，不是仅在示例或 constraints 中建议固定版本。
 正常安装由依赖解析器约束版本；`--no-deps` 安装和后续环境改动仍由运行时门禁检查。
 
-核心与前端发行版本均为 `2.0.1`；两个依赖直接锁定官方仓库提交
-`ee116312ed3448a51c77ab1c9e2abeb45677f7f7` 的 codeload 源码归档，前端使用 `#subdirectory=compat`。
+核心与前端发行版本均为 `2.0.2`；两个依赖直接锁定官方仓库提交
+`10eee84f7f7ab6af26f0e96415297dc40ed3ab9e` 的 codeload 源码归档，前端使用 `#subdirectory=compat`。
 正常 pip 安装会自动构建安装；旧 `2.0.0` 不满足 doctor 元数据门禁。
 [核心集成 PR #18059](https://github.com/Jittor/jittor/pull/18059) 已合并到 `2.0-refactor`。
 源码来源与版本在 `compatibility.json` 的 `framework_source` 中维护；

@@ -9,7 +9,7 @@ Linux x86_64、Python3.11、Transformers5.13.0、单卡 CUDA、float32/eager/TP1
 ## 1. 安装与前端配置
 
 在本仓 checkout 内执行；正常 pip 安装会按元数据自动取得固定提交的 Jittor 核心与前端
-2.0.1，以及 vLLM 0.29.0，无需手动打补丁或指定 wheel。
+2.0.2，以及 vLLM 0.29.0，无需手动打补丁或指定 wheel。
 [核心集成](framework-prerequisites.md) 已通过 PR #18059 合入主仓；以下安装流程自动取得配套核心版本。
 `ENV` 为独立候选环境，
 `STATE` 为仓外状态目录，`CUDA_HOME` 指向完整 SDK。真实 PyTorch 参考使用另一个环境，
@@ -118,3 +118,5 @@ TTFT 按首个非空文本计，token 数来自服务端 usage；预热不入统
 相同结论。旧 `jittor-vllm generate/serve` 仅保留为历史验证工具。
 
 2026-11-01 官方入口复验已通过：直接 API 回归 1 项、HTTP 回归 7 项，生成前后均确认 Jittor CUDA 参数归属和零回退。见[验证记录](validation.md)。
+
+当前 2.0.2 前置已完成限定范围的[官方测试验收](official-tests-2026-11-02.md)；模型/服务示例保留历史 2.0.1 证据，不重标为本轮完整模型验收。

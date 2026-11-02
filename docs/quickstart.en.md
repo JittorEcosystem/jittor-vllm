@@ -10,7 +10,7 @@ separately from earlier wrapper results.
 ## 1. Installation and frontend configuration
 
 Run from this repository checkout. Normal pip installation resolves the pinned source archives
-for Jittor core/frontend 2.0.1 and vLLM 0.29.0 automatically, without manual patches or wheel paths.
+for Jittor core/frontend 2.0.2 and vLLM 0.29.0 automatically, without manual patches or wheel paths.
 [Core integration](framework-prerequisites.en.md) has landed through PR #18059; this setup automatically installs the matching core version.
 `ENV` is an isolated
 candidate environment, `STATE` an external state directory, and `CUDA_HOME` the complete SDK.
@@ -125,3 +125,5 @@ entry points and does not automatically grant the same conclusion to direct upst
 Old `jittor-vllm generate/serve` remain historical validation tools only.
 
 Official entry-point revalidation on 2026-11-01 passed: one direct API regression and seven HTTP regressions; Jittor CUDA ownership and zero fallback were checked before and after generation. See [validation](validation.en.md).
+
+The current 2.0.2 prerequisite has bounded [official-test acceptance](official-tests-2026-11-02.en.md); the model/service examples retain historical 2.0.1 evidence and are not relabeled as a new full-model acceptance.

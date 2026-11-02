@@ -2,8 +2,8 @@
 
 [中文](README.md) · [Setup](../docs/quickstart.en.md)
 
-Install adapter 2.0.0.dev3 normally as described in setup. Pip automatically resolves vLLM 0.29.0
-and the pinned Jittor / jittor-torch 2.0.1 source archives; then configure the Torch shim.
+Install adapter 2.0.0.dev4 normally as described in setup. Pip automatically resolves vLLM 0.29.0
+and the pinned Jittor / jittor-torch 2.0.2 source archives; then configure the Torch shim.
 No manual patches are needed. Core integration PR #18059 is merged; installation needs no manual patches.
 
 - Offline: [offline_inference.py](offline_inference.py) directly uses upstream `LLM`, `SamplingParams` and `LLM.generate()`; see setup for the command.
@@ -25,3 +25,5 @@ Official entry-point revalidation on 2026-11-01 passed: one direct API regressio
 Official tutorials and feature index: [pinned upstream guide](../docs/upstream-guide.en.md). Support scope and evidence template: [support policy](../docs/support-scope.en.md).
 
 [Feature support matrix](../docs/support-matrix.en.md)
+
+The current 2.0.2 prerequisite has bounded [official-test acceptance](../docs/official-tests-2026-11-02.en.md); the model/service examples retain historical 2.0.1 evidence and are not relabeled as a new full-model acceptance.

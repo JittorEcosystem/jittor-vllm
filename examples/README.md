@@ -2,8 +2,8 @@
 
 [English](README.en.md) · [完整安装步骤](../docs/quickstart.md)
 
-按安装指南正常安装 adapter 2.0.0.dev3，pip 自动取得 vLLM 0.29.0 和固定提交的
-Jittor / jittor-torch 2.0.1，再配置 Torch shim；无需手动打补丁。
+按安装指南正常安装 adapter 2.0.0.dev4，pip 自动取得 vLLM 0.29.0 和固定提交的
+Jittor / jittor-torch 2.0.2，再配置 Torch shim；无需手动打补丁。
 核心集成 PR #18059 已合入主仓，安装后无需手动补丁。
 
 - 离线：[offline_inference.py](offline_inference.py) 直接使用官方 `LLM` / `SamplingParams` / `LLM.generate()`；运行方式见安装指南。
@@ -23,3 +23,5 @@ Jittor / jittor-torch 2.0.1，再配置 Torch shim；无需手动打补丁。
 官方教程与功能索引：[固定版本官方指南](../docs/upstream-guide.md)。功能支持范围与证据模板：[维护规则](../docs/support-scope.md)。
 
 [功能支持范围表](../docs/support-matrix.md)
+
+当前 2.0.2 前置已完成限定范围的[官方测试验收](../docs/official-tests-2026-11-02.md)；模型/服务示例保留历史 2.0.1 证据，不重标为本轮完整模型验收。

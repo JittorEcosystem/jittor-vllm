@@ -2,14 +2,14 @@
 
 [中文](support-scope.md) · [Official index](upstream-guide.en.md)
 
-This change imports original upstream tests and a discovery inventory. It does not execute the full upstream suite or add device/model/feature support claims. Existing bounded CUDA inference and service evidence remains in the [validation record](validation.en.md).
+The upstream snapshot and discovery inventory do not automatically grant support. [85 official cases have now been accepted](official-tests-2026-11-02.en.md); the full upstream suite has not run. Existing bounded CUDA inference/service evidence retains the original baseline in the [validation record](validation.en.md).
 
 ## Ownership
 
 - `upstream/vllm/`: complete pinned tests including fixtures, requirements, examples, feature/getting-started docs, original pytest configuration, license and model registry source. Assertions, Apache-2.0 license and original copyright notices are preserved. This is not a complete installable vLLM checkout; install the matching runtime separately.
 - `upstream/lock.json`: version, commit, downloaded archive hash and per-file SHA256. The archive comes from official codeload; its recorded hash supports later verification, not independent signature authentication.
 - `upstream/catalog.json`: generated feature documents, examples, test files and static model declarations. Files are not parametrized pytest nodes. Model dictionaries overlap and do not enumerate dynamic plugins.
-- `support/scope.json`: manually maintained acceptance scenarios. All official feature documents and selected basic usage scenarios have unverified review entries, as are all unlisted catalog entries.
+- `support/scope.json`: manually maintained acceptance scenarios. All official feature documents and selected basic usage scenarios remain unverified discovery entries. Accepted bounded test scenarios are recorded separately; unlisted catalog entries remain unverified.
 - `support/case.template.json`: copy to add a scenario. One feature can have multiple device/model/precision scenarios; a single boolean is insufficient.
 
 ## Discovering capabilities
@@ -31,8 +31,8 @@ Unverified is not unsupported, and skip is not pass. Reports should distinguish 
 ```bash
 python tools/upstream_inventory.py
 # In an isolated environment with matching vLLM and test dependencies:
-python tools/run_upstream_tests.py -- tests/<path>/test_<name>.py --collect-only -q
-python tools/run_upstream_tests.py -- tests/<path>/test_<name>.py -q
+python tools/run_upstream_tests.py --backend jittor --device cuda -- tests/<path>/test_<name>.py --collect-only -q
+python tools/run_upstream_tests.py --backend jittor --device cuda -- tests/<path>/test_<name>.py -q
 ```
 
 Replace placeholders with actual test paths. The runner uses upstream configuration/conftest and returns the original pytest status. It does not install dependencies, activate a backend or award support. Collection imports real dependencies; failures must remain visible. This is not a complete dual-environment oracle or device certification system. Prepare native PyTorch and Jittor environments separately and activate the shim per our installation guide. Audit reference models in upstream tests so the shim cannot replace both sides; split reference execution into another process when necessary.
@@ -46,3 +46,5 @@ Link official tutorials at the pinned commit and retain their business code. Use
 ## Refresh the visible matrix
 
 Run `python tools/support_matrix.py --update` after editing support records or changing the catalog. It adds missing feature-document candidates without overwriting existing evidence or removing old cases. Review stale references explicitly. Run without `--update` to check consistency in CI. See the [matrix](support-matrix.en.md).
+
+The runner requires `--backend jittor|torch` and `--device cpu|cuda`, verifies Tensor ownership and executes a device probe in the pytest process. Jittor mode forbids backend fallback and checks counter changes. `--evidence <new-external-file.json>` records collected nodes, phase outcomes and collection errors; existing files are rejected. Same-process references are not automatically independent PyTorch oracles.
