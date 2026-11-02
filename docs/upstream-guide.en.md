@@ -15,7 +15,7 @@ Use our [installation guide](quickstart.en.md), then the official tutorials. The
 
 ## Feature documentation
 
-Document pages are discovery candidates, not a complete feature denominator. Nested pages may overlap.
+Documentation links below are learning references, not support cases.
 
 - [Features](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/README.md)
 - [Automatic Prefix Caching](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/automatic_prefix_caching.md)
@@ -72,3 +72,5 @@ Document pages are discovery candidates, not a complete feature denominator. Nes
 - [Suffix Decoding](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/speculative_decoding/suffix.md)
 - [Structured Outputs](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/structured_outputs.md)
 - [Tool Calling](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/tool_calling.md)
+
+The support table lists only official test modules (or explicitly bounded node subsets) and runnable example scripts. Documentation, configuration files and model registry declarations remain reference material, not support rows. Static entry detection is not execution evidence; host tooling tests stay in the acceptance summary. The catalog can retain maintenance metadata without publishing it as capabilities.

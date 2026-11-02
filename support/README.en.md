@@ -18,3 +18,5 @@ Users need not edit JSON. This directory stores current state; Git retains previ
 After edits, run `python tools/support_matrix.py --update` and `python tools/upstream_inventory.py`. Split scenarios by chip/model/precision as needed; unlisted combinations remain unverified.
 
 `installation.component_versions` records tested versions by component role: `core`, `compat`, and `integration`. These keys are roles, not pip distribution names. `component_sources` records source provenance; `versions` records third-party dependency versions. Claims remain tied to measured commits rather than automatically following current installation versions.
+
+The support table lists only official test modules (or explicitly bounded node subsets) and runnable example scripts. Documentation, configuration files and model registry declarations remain reference material, not support rows. Static entry detection is not execution evidence; host tooling tests stay in the acceptance summary. The catalog can retain maintenance metadata without publishing it as capabilities.

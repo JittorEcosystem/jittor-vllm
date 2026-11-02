@@ -43,3 +43,5 @@ python tools/check_artifacts.py "$ARTIFACT_DIR"
 ```
 
 Wheels contain runtime implementation only; sdists retain tests, documentation and support configuration. Adding a backend requires evidence schemas, tables, execution probes and negative tests, not just a support label.
+
+The support table lists only official test modules (or explicitly bounded node subsets) and runnable example scripts. Documentation, configuration files and model registry declarations remain reference material, not support rows. Static entry detection is not execution evidence; host tooling tests stay in the acceptance summary. The catalog can retain maintenance metadata without publishing it as capabilities.

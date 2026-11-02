@@ -7,6 +7,7 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 from pathlib import Path, PurePosixPath
 import tarfile
 
@@ -31,6 +32,45 @@ def selected(name):
         'LICENSE', 'NOTICE', 'pyproject.toml', REGISTRY)
 
 
+def runnable_example(source):
+    """Static entry-point discovery, never a claim that the workload passed."""
+    path = SNAPSHOT / source
+    if path.suffix == '.sh':
+        lines = [line.strip() for line in path.read_text().splitlines()
+                 if line.strip() and not line.lstrip().startswith('#')]
+        return any(re.search(r'(?:^|\s)(?:python3?|vllm|curl|torchrun|docker|ray)\s', line)
+                   for line in lines)
+    if path.suffix != '.py':
+        return False
+    tree = ast.parse(path.read_text())
+    def executable_nodes(nodes):
+        for node in nodes:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            yield node
+            yield from executable_nodes(ast.iter_child_nodes(node))
+
+    for node in executable_nodes(tree.body):
+        if isinstance(node, ast.If) and isinstance(node.test, ast.Compare):
+            values = [node.test.left, *node.test.comparators]
+            if (len(node.test.ops) == 1 and isinstance(node.test.ops[0], ast.Eq)
+                    and any(isinstance(v, ast.Name) and v.id == '__name__' for v in values)
+                    and any(isinstance(v, ast.Constant) and v.value == '__main__' for v in values)):
+                return True
+        # Top-level API examples need no __main__ guard. Ignore declarations,
+        # imports and configuration-only assignments.
+        if isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Attribute) and func.attr in {
+                    'generate', 'chat', 'encode', 'embed', 'classify', 'score',
+                    'create', 'transcribe', 'translate', 'run', 'serve',
+                    'post', 'take', 'remote', 'chat_input'}:
+                return True
+            if isinstance(func, ast.Name) and func.id == 'main':
+                return True
+    return False
+
+
 def derive(files, commit):
     base = 'https://github.com/vllm-project/vllm/blob/' + commit + '/'
     entries = []
@@ -45,6 +85,8 @@ def derive(files, commit):
         if kind:
             entries.append(dict(id=kind + ':' + name, kind=kind, source=name,
                                 url=base + name, default_status='unverified'))
+            if kind == 'example':
+                entries[-1]['runnable'] = runnable_example(name)
     tree = ast.parse((SNAPSHOT / REGISTRY).read_text())
     # Static literal declarations only: do not execute the registry or pretend
     # this enumerates runtime plugins or conditionally registered architectures.

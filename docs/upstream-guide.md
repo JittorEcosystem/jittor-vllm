@@ -15,7 +15,7 @@
 
 ## 功能文档
 
-文档页是发现功能的线索，不是完整功能分母；子文档之间可能重叠。
+下面的文档链接供学习参考，不是支持项。
 
 - [Features](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/README.md)
 - [Automatic Prefix Caching](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/automatic_prefix_caching.md)
@@ -72,3 +72,5 @@
 - [Suffix Decoding](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/speculative_decoding/suffix.md)
 - [Structured Outputs](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/structured_outputs.md)
 - [Tool Calling](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/tool_calling.md)
+
+支持表只列官方测试模块（或明确限定的节点子集）和可运行示例脚本。文档、配置文件和模型注册声明保留作参考，不列为支持项。静态入口识别不等于执行通过；host 工具测试保留在验收摘要。维护目录可保留来源元数据，不再将其发布为功能。

@@ -16,7 +16,7 @@
 |---|---|
 | 安装版本与源码约束 | `pyproject.toml`、`compatibility.json`（CI 核对一致） |
 | 上游原件与来源 | `upstream/vllm/`、`upstream/lock.json` |
-| 自动发现的能力 | `upstream/catalog.json` |
+| 上游来源目录 | `upstream/catalog.json` |
 | 功能 × 芯片声明 | `support/scope.json` |
 | 当前验收节点与版本 | `support/results.json` |
 | 人可读支持表 | 自动生成的 `docs/support.md` / `support.en.md` |
@@ -43,3 +43,5 @@ python tools/check_artifacts.py "$ARTIFACT_DIR"
 ```
 
 wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新增 backend 时同时更新证据格式、表格、设备执行器和负向测试，不能只加一个“支持”标签。
+
+支持表只列官方测试模块（或明确限定的节点子集）和可运行示例脚本。文档、配置文件和模型注册声明保留作参考，不列为支持项。静态入口识别不等于执行通过；host 工具测试保留在验收摘要。维护目录可保留来源元数据，不再将其发布为功能。

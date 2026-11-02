@@ -37,7 +37,7 @@ def test_modified_assertion_rejected(inventory):
 def test_unsupported_promotion_rejected(inventory):
     path = inventory.ROOT / 'support/scope.json'
     data = json.loads(path.read_text())
-    data['cases'][0]['status'] = 'supported'
+    next(c for c in data['cases'] if not c['evidence'])['status'] = 'supported'
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match='missing evidence'):
         inventory.check()
@@ -61,11 +61,11 @@ def matrix_module():
 
 def test_refresh_preserves_manual_evidence():
     module = matrix_module()
-    scope = {'cases': [{'id': 'manual', 'catalog_refs': ['doc:old'],
+    scope = {'cases': [{'id': 'manual', 'catalog_refs': ['test:old'],
                         'status': 'partial', 'evidence': ['historical-result']}]}
     catalog = {'upstream_commit': 'new', 'entries': [
-        {'id': 'doc:old', 'kind': 'feature_document', 'source': 'old.md'},
-        {'id': 'doc:new', 'kind': 'feature_document', 'source': 'new.md'}]}
+        {'id': 'test:old', 'kind': 'test_file', 'source': 'tests/test_old.py'},
+        {'id': 'test:new', 'kind': 'test_file', 'source': 'tests/test_new.py'}]}
     template = {'status': 'unverified', 'evidence': []}
     result = module.refresh(scope, catalog, template)
     assert result['cases'][0] == scope['cases'][0]
@@ -87,9 +87,9 @@ def test_refresh_does_not_erase_removed_upstream_case():
 
 def test_refresh_rejects_id_collision():
     module = matrix_module()
-    scope = {'cases': [{'id': 'doc:new', 'catalog_refs': []}]}
+    scope = {'cases': [{'id': 'test:new', 'catalog_refs': []}]}
     catalog = {'upstream_commit': 'new', 'entries': [
-        {'id': 'doc:new', 'kind': 'feature_document', 'source': 'new.md'}]}
+        {'id': 'test:new', 'kind': 'test_file', 'source': 'tests/test_new.py'}]}
     with pytest.raises(ValueError, match='collides'):
         module.refresh(scope, catalog, {})
 
@@ -156,29 +156,43 @@ def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
         inventory.validate_device_claims(scope, results)
 
 
-def test_model_discovery_excludes_retired():
+def test_support_discovery_excludes_docs_models_and_nonrunnable_examples():
     module = matrix_module()
     catalog = {'upstream_commit': 'fixed', 'entries': [
-        {'id': 'model:new', 'kind': 'model_declaration', 'name': 'NewModel',
-         'source': 'registry.py', 'group': '_TEXT_GENERATION_MODELS', 'url': 'https://example.org/source'},
-        {'id': 'model:retired', 'kind': 'model_declaration', 'name': 'OldModel',
-         'source': 'registry.py', 'group': '_PREVIOUSLY_SUPPORTED_MODELS'}]}
-    template = {'backends': {'cuda': {'status': 'unverified'}}, 'limitations': ['Needs real device']}
-    result = module.refresh({'cases': []}, catalog, template)
-    assert [c['id'] for c in result['cases']] == ['model:new']
-    assert result['cases'][0]['backends']['cuda']['status'] == 'unverified'
-    for english in (True, False):
-        rendered = module.render(result, catalog, english)
-        assert 'NewModel' in rendered and 'Needs real device' in rendered
-        assert '<details>' in rendered
-    result['cases'][0]['evidence'] = ['retained']
-    assert module.refresh(result, catalog, template) == result
+        {'id': 'model:new', 'kind': 'model_declaration'},
+        {'id': 'doc:new', 'kind': 'feature_document'},
+        {'id': 'example:helper', 'kind': 'example', 'runnable': False},
+        {'id': 'example:run', 'kind': 'example', 'runnable': True,
+         'source': 'examples/run.py'},
+        {'id': 'test:one', 'kind': 'test_file', 'source': 'tests/test_one.py'}]}
+    result = module.refresh({'cases': []}, catalog, {})
+    assert [c['id'] for c in result['cases']] == ['example:run', 'test:one']
+    assert module.refresh(result, catalog, {}) == result
+
+
+def test_example_entry_detection(tmp_path):
+    spec = importlib.util.spec_from_file_location('entry_check', ROOT / 'tools/upstream_inventory.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.SNAPSHOT = tmp_path
+    samples = {
+        'helper.py': ('def helper():\n    return 1\n', False),
+        'placeholder.py': ('# See another script\n', False),
+        'config.py': ('CONFIG = dict(model="test")\n', False),
+        'top.py': ('outputs = llm.generate(prompts)\n', True),
+        'guard.py': ('if __name__ == "__main__":\n    main()\n', True),
+        'run.sh': ('#!/bin/sh\npython run.py\n', True),
+        'README.md': ('python run.py', False),
+    }
+    for name, (source, expected) in samples.items():
+        (tmp_path / name).write_text(source)
+        assert module.runnable_example(name) is expected
 
 
 def test_task_discovery_requires_review_on_source_change():
     module = matrix_module()
     catalog = {'upstream_commit': 'fixed', 'entries': [
-        {'id': 'example:new', 'kind': 'example', 'source': 'examples/basic/generate.py'}]}
+        {'id': 'example:new', 'kind': 'example', 'runnable': True, 'source': 'examples/basic/generate.py'}]}
     result = module.refresh({'cases': []}, catalog, {})
     assert len(result['cases']) == 1
     assert module.refresh(result, catalog, {}) == result
@@ -193,7 +207,7 @@ def test_support_starts_with_tests_and_defines_acceptance(english):
     rendered = module.render({'cases': []}, {'entries': []}, english)
     first_section = next(line for line in rendered.splitlines() if line.startswith('## '))
     assert first_section == ('## Unit tests and current acceptance' if english else '## 单测与当前验收')
-    assert rendered.index('L2') < rendered.index('Model architecture declarations' if english else '模型架构声明')
+    assert rendered.index('L2') < rendered.index('## Official tests' if english else '## 官方测试')
     assert 'atol' in rendered and 'rtol' in rendered and 'NaN/Inf' in rendered
     assert ('input and parameter gradients' if english else '输入梯度与参数梯度') in rendered
     assert ('not automatically L2' if english else '不自动升级为 L2') in rendered
@@ -201,3 +215,15 @@ def test_support_starts_with_tests_and_defines_acceptance(english):
                         for backend in ('jittor','torch') for group in ('host','outputs')}}
     summary = '\n'.join(module.acceptance_sections(evidence, english))
     assert '| 3 / 1 / 2 | 3 / 1 / 2 |' in summary
+
+
+def test_checked_in_scope_contains_only_concrete_targets():
+    module = matrix_module()
+    catalog = json.loads((ROOT / 'upstream/catalog.json').read_text())
+    entries = {e['id']: e for e in catalog['entries']}
+    scope = json.loads((ROOT / 'support/scope.json').read_text())
+    for case in scope['cases']:
+        assert case['catalog_refs']
+        assert all(module.support_target(entries[r]) for r in case['catalog_refs'])
+    covered = {r for c in scope['cases'] for r in c['catalog_refs']}
+    assert covered == {e['id'] for e in entries.values() if module.support_target(e)}
