@@ -44,6 +44,8 @@ Before a new claim, specify the target level, exact nodes, input/model dimension
 
 Unit tests are one aggregate item; detailed nodes and execution scope are in the linked testing guide. Partial means selected assertions passed, not the full suite. Examples are grouped by task directory; scripts and model/backend variants remain in the linked upstream directory and per-target records.
 
+Example tasks are accepted against representative configurations selected before execution, not every script in the directory. Record the script, model, precision and chip. Unselected or hardware-unavailable configurations remain unverified and do not block acceptance of the selected configuration. Partial describes coverage, not failure of the representative configuration; results do not extend to other models or chips.
+
 | Item | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
 | [Unit tests](testing.en.md) | partial | partial | unverified | unverified |
@@ -78,6 +80,7 @@ Unit tests are one aggregate item; detailed nodes and execution scope are in the
 | [examples/features/tensorize_vllm_model.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | unverified | unverified | unverified | unverified |
 | [examples/features/torchrun](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | unverified | unverified | unverified | unverified |
 | [examples/generate](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate) | unverified | unverified | unverified | unverified |
+| [examples/generate/multimodal](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | unverified | unverified | unverified | unverified |
 | [examples/observability/metrics](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | unverified | unverified | unverified | unverified |
 | [examples/observability/opentelemetry](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry) | unverified | unverified | unverified | unverified |
 | [examples/pooling/classify](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify) | unverified | unverified | unverified | unverified |
@@ -88,6 +91,7 @@ Unit tests are one aggregate item; detailed nodes and execution scope are in the
 | [examples/pooling/token_classify](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | unverified | unverified | unverified | unverified |
 | [examples/pooling/token_embed](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | unverified | unverified | unverified | unverified |
 | [examples/ray_serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | unverified | unverified | unverified | unverified |
+| [examples/ray_serving/elastic_ep](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep) | unverified | unverified | unverified | unverified |
 | [examples/reasoning](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | unverified | unverified | unverified | unverified |
 | [examples/rl](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | unverified | unverified | unverified | unverified |
 | [examples/scale_out](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | unverified | unverified | unverified | unverified |

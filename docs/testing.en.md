@@ -59,3 +59,9 @@ python tools/support_matrix.py
 CI runs host and packaging checks. No remote GPU nightly is configured; hardware claims require recorded execution.
 
 The support table groups official unit tests into one item. Browse the [original tests](../upstream/vllm/tests) and [per-target records](../support/scope.json) for details; [execution results](../support/results.json) retain the recorded coverage.
+
+## Representative example configurations
+
+Select the scripts and configurations before running a task: exact model/checkpoint, input size, dtype, chip, target acceptance level and tolerances. Compare against the native reference under the same configuration. A smaller runnable model is a valid representative; a larger model that does not fit is not a failed run of the chosen configuration.
+
+Record passed, failed, blocked and unverified configurations separately, with the actual commands and evidence. Completing the selected configuration at its required acceptance level is sufficient for that scoped acceptance; running every script is not required. Keep other model, precision and hardware combinations unverified. The support table's partial coverage label does not invalidate a passing representative configuration. Runtime identity or node-only evidence still cannot replace the numerical or training checks required by the selected level.

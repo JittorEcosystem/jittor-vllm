@@ -260,6 +260,8 @@ def test_example_task_groups_preserve_all_variants():
     assert len(groups['examples/basic/offline_inference']) == 6
     assert len(groups['examples/features/lora']) == 2
     assert sum(map(len, groups.values())) == len(examples)
+    assert 'examples/generate/multimodal' in groups
+    assert 'examples/ray_serving/elastic_ep' in groups
     assert 'examples/features' not in groups
     assert 'examples/features/tensorize_vllm_model.py' in groups
     rendered = module.render(scope, catalog, False)

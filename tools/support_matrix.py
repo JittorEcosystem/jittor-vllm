@@ -124,12 +124,12 @@ def summarize_tests(cases, backend):
 def example_groups(cases, entries):
     """Group by task directory, below broad upstream navigation categories."""
     categories = {'applications', 'basic', 'disaggregated', 'features',
-                  'observability', 'pooling', 'speech_to_text'}
+                  'observability', 'pooling', 'speech_to_text', 'generate', 'ray_serving'}
     groups = {}
     for case in cases:
         source = entries[case['catalog_refs'][0]]['source']
         parts = source.split('/')
-        if parts[1] in categories:
+        if parts[1] in categories and (len(parts) > 3 or parts[1] == 'features'):
             target = '/'.join(parts[:3])
         else:
             target = '/'.join(parts[:2])
@@ -157,6 +157,7 @@ def render(scope, catalog, english):
     lines.extend(['## ' + ('Support matrix' if english else '支持表'), '',
         ('Unit tests are one aggregate item; detailed nodes and execution scope are in the linked testing guide. Partial means selected assertions passed, not the full suite. Examples are grouped by task directory; scripts and model/backend variants remain in the linked upstream directory and per-target records.' if english else
          '单测合并为一项，具体节点和执行范围见链接中的测试说明。“部分”表示已有选定断言通过，尚不代表全套单测通过；example 按任务目录汇总；具体脚本和模型/后端变体保留在链接目录与逐目标记录中。'), '',
+        ('Example tasks are accepted against representative configurations selected before execution, not every script in the directory. Record the script, model, precision and chip. Unselected or hardware-unavailable configurations remain unverified and do not block acceptance of the selected configuration. Partial describes coverage, not failure of the representative configuration; results do not extend to other models or chips.' if english else '示例任务按事先选定的代表配置验收，不要求目录下所有脚本都运行。记录实际脚本、模型、精度和芯片；未选配置或硬件不足的配置保留未验证，不阻塞已选配置验收。表中的“部分”描述覆盖范围，不等于代表配置验收失败，已测结果也不外推到其他模型或芯片。'), '',
         '| '+('Item' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |',
         '|---|---|---|---|---|'])
     states = [summarize_tests(test_cases, backend) for backend in ('cpu','cuda','rocm','ascend')]

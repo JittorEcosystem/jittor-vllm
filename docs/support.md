@@ -44,6 +44,8 @@
 
 单测合并为一项，具体节点和执行范围见链接中的测试说明。“部分”表示已有选定断言通过，尚不代表全套单测通过；example 按任务目录汇总；具体脚本和模型/后端变体保留在链接目录与逐目标记录中。
 
+示例任务按事先选定的代表配置验收，不要求目录下所有脚本都运行。记录实际脚本、模型、精度和芯片；未选配置或硬件不足的配置保留未验证，不阻塞已选配置验收。表中的“部分”描述覆盖范围，不等于代表配置验收失败，已测结果也不外推到其他模型或芯片。
+
 | 项目 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
 | [单测](testing.md) | 部分 | 部分 | 未验证 | 未验证 |
@@ -78,6 +80,7 @@
 | [examples/features/tensorize_vllm_model.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/features/torchrun](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/generate](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/generate/multimodal](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/observability/metrics](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/observability/opentelemetry](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/pooling/classify](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify) | 未验证 | 未验证 | 未验证 | 未验证 |
@@ -88,6 +91,7 @@
 | [examples/pooling/token_classify](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/pooling/token_embed](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/ray_serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ray_serving/elastic_ep](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/reasoning](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/rl](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [examples/scale_out](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | 未验证 | 未验证 | 未验证 | 未验证 |
