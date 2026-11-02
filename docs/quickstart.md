@@ -25,7 +25,7 @@ export TMPDIR="$STATE/tmp"
 mkdir -p "$JITTOR_HOME" "$TMPDIR"
 ```
 
-默认值只指定位置，不会安装 CUDA 或下载模型。请将第 4 节指定的模型放到 `MODEL_DIR`，或将它指向已有模型目录。共享机器上请使用分配给你的设备。继续前确认以下路径可用：
+请准备表中指定的 CUDA SDK，并将第 4 节指定的模型放到 `MODEL_DIR`，或将它指向已有模型目录。共享机器上请使用分配给你的设备。继续前确认以下路径可用：
 
 ```bash
 "$CUDA_HOME/bin/nvcc" --version
@@ -43,7 +43,7 @@ $STATE/
 └── shim/       Torch 兼容入口
 ```
 
-`JITTOR_HOME` 指定 Jittor 的运行根目录，Jittor 会在其中创建自己的缓存子目录。目录名没有特殊要求，也不会改变用户的 HOME。独立测试和测速任务应使用各自的 `STATE`，避免共享编译缓存。
+`JITTOR_HOME` 指定 Jittor 的运行根目录，Jittor 会在其中创建自己的缓存子目录。独立测试和测速任务应使用各自的 `STATE`，避免共享编译缓存。
 
 ## 2. 安装依赖
 
@@ -82,7 +82,7 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
 ```
 
-shim 让父进程和 spawn 子进程中的 `import torch` 都使用 Jittor 前端，不覆盖原生 Torch 文件。adapter 通过 `jittor.module_patches` 自动发现。
+shim 让父进程和 spawn 子进程中的 `import torch` 都使用 Jittor 前端。adapter 通过 `jittor.module_patches` 自动发现。
 
 上述参数选择当前单卡试验路径。JIT 需要完整 SDK，包含 runtime、CRT、NVVM/libdevice、CCCL、数学库与 cuDNN。与 PyTorch 对比时，请使用另一套环境，不继承这里的 shim 配置。
 
@@ -91,7 +91,7 @@ shim 让父进程和 spawn 子进程中的 `import torch` 都使用 Jittor 前�
 模型为 `Qwen/Qwen3-0.6B`，revision `c1899de289a04d12100db370d81485cdf75e47ca`。
 `MODEL_DIR` 包含 config、tokenizer 和完整权重；权重 SHA256 为
 `f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b`。
-本仓不保存或自动下载权重。
+请提前将该版本的模型下载到 `MODEL_DIR`。
 
 ```bash
 VLLM_ENABLE_V1_MULTIPROCESSING=0 python examples/offline_inference.py \
@@ -122,7 +122,7 @@ VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
 ```
 
 这是 vLLM 自己安装的 `vllm` 命令，模型位置参数、HTTP 生命周期及请求处理均由上游拥有。
-`--worker-extension-cls` 是官方扩展接口，用于维护者读取 worker 证据，不替换 worker。
+`--worker-extension-cls` 是官方扩展接口，用于维护者读取 worker 证据。
 设备身份与验收方法见[测试说明](testing.md)。
 
 服务启动后，在另一个已完成前述环境配置的终端中发送请求：

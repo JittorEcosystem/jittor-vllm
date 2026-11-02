@@ -25,7 +25,7 @@ export TMPDIR="$STATE/tmp"
 mkdir -p "$JITTOR_HOME" "$TMPDIR"
 ```
 
-Defaults select paths; they do not install CUDA or download model weights. Place the model described in section 4 at `MODEL_DIR`, or point it to an existing copy. On a shared machine, use the assigned device. Before proceeding, confirm these paths resolve:
+Prepare the CUDA SDK listed above and place the model described in section 4 at `MODEL_DIR`, or point it to an existing copy. On a shared machine, use the assigned device. Before proceeding, confirm these paths resolve:
 
 ```bash
 "$CUDA_HOME/bin/nvcc" --version
@@ -43,7 +43,7 @@ $STATE/
 └── shim/       Torch compatibility entry
 ```
 
-`JITTOR_HOME` selects Jittor's runtime root, where Jittor creates its own cache subdirectories. The directory name is arbitrary and does not change your user HOME. Use separate `STATE` directories for independent test or benchmark runs.
+`JITTOR_HOME` selects Jittor's runtime root, where Jittor creates its own cache subdirectories. Use separate `STATE` directories for independent test or benchmark runs.
 
 ## 2. Install dependencies
 
@@ -82,7 +82,7 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
 ```
 
-The shim gives `import torch` the Jittor frontend in both parent and spawned child processes, without overwriting native Torch files. The adapter is discovered automatically through `jittor.module_patches`.
+The shim gives `import torch` the Jittor frontend in both parent and spawned child processes. The adapter is discovered automatically through `jittor.module_patches`.
 
 These settings select the current single-device experimental path. JIT needs the complete SDK, including runtime, CRT, NVVM/libdevice, CCCL, math libraries and cuDNN. Use a separate environment for PyTorch comparisons without these shim settings.
 
@@ -91,7 +91,7 @@ These settings select the current single-device experimental path. JIT needs the
 Use `Qwen/Qwen3-0.6B` revision `c1899de289a04d12100db370d81485cdf75e47ca`.
 `MODEL_DIR` must contain config, tokenizer and complete weights. Weight SHA256:
 `f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b`.
-The repository does not store or automatically download weights.
+Download this model revision to `MODEL_DIR` before running the example.
 
 ```bash
 VLLM_ENABLE_V1_MULTIPROCESSING=0 python examples/offline_inference.py \
@@ -123,7 +123,7 @@ VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
 
 This is the `vllm` executable installed by upstream; upstream owns its model positional argument,
 HTTP lifecycle and request processing. `--worker-extension-cls` is the official extension interface
-for maintainer worker evidence, not a replacement worker. Device verification is described in the [testing guide](testing.en.md).
+for maintainer worker evidence. Device verification is described in the [testing guide](testing.en.md).
 
 Once the server is running, send requests from another terminal with the environment above configured:
 

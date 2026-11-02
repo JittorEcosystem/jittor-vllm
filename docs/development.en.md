@@ -10,7 +10,7 @@ Each downstream library has an independently released adapter. General operators
 
 ## Using this repository as a template
 
-Reuse directory responsibilities, test layers, support schemas and checks, not this repository's support claims, model results or source hashes. Replace package names, entry points and pinned upstream versions, then earn support through independent tests. One-off extraction records, historical profiles and dated report trees are unnecessary; use Git, issues and PRs for history.
+Reuse directory responsibilities, test layers, record schemas and checks. Replace package names, entry points and pinned upstream versions, and generate the support table from the new project’s test results.
 
 | Content | Maintained location |
 |---|---|
@@ -30,7 +30,7 @@ Record fields: [support guide](../support/README.en.md).
 2. Pin the upstream version/commit. Preserve original assertions, fixtures and licenses when refreshing the snapshot; verify per-file hashes.
 3. Reproduce minimally and fix the responsible repository. Separate caches across backends and serialize initial JIT compilation.
 4. Run real tests on the target chip with an independent native reference. Record the hardware and actual device placement.
-5. Update current results and matching backend claims with hardware, versions and nodes. Never extend old evidence to other devices.
+5. Update current results and matching backend claims with hardware, versions and nodes.
 6. Run the checks below and commit; Git retains historical results.
 
 ```bash

@@ -4,7 +4,7 @@
 
 Pinned vLLM 0.29.0 source. Task status: [support](support.en.md).
 
-Use our [installation guide](quickstart.en.md), then the official tutorials. The installation section of upstream Quickstart describes the native stack, not our adapter installation.
+Use our [installation guide](quickstart.en.md), then the official tutorials.
 
 - [Quickstart](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/getting_started/quickstart.md)
 - [Offline inference](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference)
@@ -14,8 +14,6 @@ Use our [installation guide](quickstart.en.md), then the official tutorials. The
 - [Machine-readable inventory](../upstream/catalog.json)
 
 ## Feature documentation
-
-
 
 - [Features](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/README.md)
 - [Automatic Prefix Caching](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/automatic_prefix_caching.md)

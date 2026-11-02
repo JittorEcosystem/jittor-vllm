@@ -4,7 +4,7 @@
 
 固定 vLLM 0.29.0 源码。任务状态见[支持范围](support.md)。
 
-先按本仓[安装说明](quickstart.md)安装，再使用官方教程。官方 Quickstart 的安装段描述的是原生栈，不能替代 adapter 的安装说明。
+先按本仓[安装说明](quickstart.md)安装，再使用官方教程。
 
 - [Quickstart](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/getting_started/quickstart.md)
 - [Offline inference](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference)
@@ -14,8 +14,6 @@
 - [Machine-readable inventory](../upstream/catalog.json)
 
 ## 功能文档
-
-
 
 - [Features](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/README.md)
 - [Automatic Prefix Caching](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/automatic_prefix_caching.md)

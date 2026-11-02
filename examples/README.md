@@ -6,4 +6,4 @@
 - [chat_client.py](chat_client.py)：OpenAI 兼容聊天与流式客户端。
 - 服务：使用官方 `vllm serve`，完整配方见安装说明。
 
-功能用法优先参考[固定版本官方教程](../docs/upstream-guide.md)。这些文件用于说明接入方式，不授予完整模型支持，实际范围见[支持表](../docs/support.md)。测速使用[命名任务](../docs/benchmarks.md)。
+功能用法优先参考[固定版本官方教程](../docs/upstream-guide.md)。接入示例的支持范围见[支持表](../docs/support.md)。测速使用[命名任务](../docs/benchmarks.md)。
