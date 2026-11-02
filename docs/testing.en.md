@@ -9,7 +9,7 @@ Jittor and independent PyTorch environments each passed 85 selected vLLM 0.29.0 
 | Component | Validated commit |
 |---|---|
 | Jittor core and compatibility layer | [`10eee84`](https://github.com/Jittor/jittor/commit/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e) |
-| vLLM integration | [`ee603d7`](https://github.com/uyzhang/jittor-vllm/commit/ee603d7a49a892d9abac2beb2e057236f387d694) |
+| vLLM integration | [`ee603d7`](https://github.com/JittorEcosystem/jittor-vllm/commit/ee603d7a49a892d9abac2beb2e057236f387d694) |
 
 | Scenario | Cases | Scope |
 |---|---:|---|

@@ -16,8 +16,8 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/uyzhang/jittor-vllm"
-Issues = "https://github.com/uyzhang/jittor-vllm/issues"
+Repository = "https://github.com/JittorEcosystem/jittor-vllm"
+Issues = "https://github.com/JittorEcosystem/jittor-vllm/issues"
 
 [project.optional-dependencies]
 test = ["pytest==7.4.4; python_version >= '3.10'", "numpy>=1.26,<3; python_version >= '3.10'", "packaging==24.2; python_version >= '3.10'"]

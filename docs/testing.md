@@ -9,7 +9,7 @@ vLLM 0.29.0 的 85 个选定官方节点在 Jittor 与独立 PyTorch 环境中�
 | 组件 | 验证提交 |
 |---|---|
 | Jittor 核心与兼容层 | [`10eee84`](https://github.com/Jittor/jittor/commit/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e) |
-| vLLM 集成 | [`ee603d7`](https://github.com/uyzhang/jittor-vllm/commit/ee603d7a49a892d9abac2beb2e057236f387d694) |
+| vLLM 集成 | [`ee603d7`](https://github.com/JittorEcosystem/jittor-vllm/commit/ee603d7a49a892d9abac2beb2e057236f387d694) |
 
 | 场景 | 用例数 | 覆盖范围 |
 |---|---:|---|
