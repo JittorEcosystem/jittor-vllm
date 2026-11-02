@@ -23,7 +23,7 @@ except ImportError:  # Python 3.7 uses the frontend's backport dependency.
     import importlib_metadata as metadata
 
 ENGINE_API_VERSION = "0.29.0"
-FRAMEWORK_VERSION = "2.0.1"
+FRAMEWORK_VERSION = "2.0.2"
 ENTRY_POINT = "jittor_vllm_adapters:register"
 DISTRIBUTIONS = ("jittor", "jittor-torch", "jittor-vllm-adapters", "vllm", "transformers")
 

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "purpose": "upstream_test_selection",
+  "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+  "interpretation": "Bounded original test selections, not full-library coverage. Host cases do not establish model execution. CUDA group also contains CPU structures.",
+  "suites": {
+    "host-contracts": {
+      "device": "cpu",
+      "nodes": [
+        "tests/test_sampling_params.py",
+        "tests/test_outputs.py",
+        "tests/test_logprobs.py",
+        "tests/v1/sample/test_trace_replay_params.py",
+        "tests/test_request_input_bounds.py",
+        "tests/test_scalartype.py",
+        "tests/test_attention_backend_registry.py"
+      ]
+    },
+    "output-contracts": {
+      "device": "cuda",
+      "nodes": [
+        "tests/v1/sample/test_batched_count_greater_than.py::test_batched_count_greater_than_correctness",
+        "tests/v1/test_outputs.py"
+      ]
+    }
+  }
+}

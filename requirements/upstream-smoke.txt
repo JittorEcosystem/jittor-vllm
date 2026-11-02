@@ -1,0 +1,4 @@
+# Additional tooling for the bounded suites in support/upstream-suites.json.
+# Install the adapter/runtime separately; this is not the full upstream test lock.
+pytest==7.4.4
+tblib==3.2.2

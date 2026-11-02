@@ -92,3 +92,48 @@ def test_refresh_rejects_id_collision():
         {'id': 'doc:new', 'kind': 'feature_document', 'source': 'new.md'}]}
     with pytest.raises(ValueError, match='collides'):
         module.refresh(scope, catalog, {})
+
+
+def test_runner_rejects_wrong_framework(monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.syspath_prepend(str(ROOT / 'tools'))
+    spec = importlib.util.spec_from_file_location('upstream_runner', ROOT / 'tools/run_upstream_tests.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    class Var:
+        pass
+    class Tensor(Var):
+        pass
+    jt = SimpleNamespace(Var=Var)
+    candidate = SimpleNamespace(Tensor=Tensor)
+    native = SimpleNamespace(Tensor=type('NativeTensor', (), {}))
+    module.verify_backend(candidate, 'jittor', jt)
+    module.verify_backend(native, 'torch', jt)
+    with pytest.raises(RuntimeError, match='different owner'):
+        module.verify_backend(native, 'jittor', jt)
+    with pytest.raises(RuntimeError, match='different owner'):
+        module.verify_backend(candidate, 'torch', jt)
+
+
+def test_runner_retains_failed_identity_evidence(monkeypatch, tmp_path):
+    import sys
+    from types import SimpleNamespace
+    monkeypatch.syspath_prepend(str(ROOT / 'tools'))
+    spec = importlib.util.spec_from_file_location('upstream_runner_failure', ROOT / 'tools/run_upstream_tests.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    class Var:
+        pass
+    class Tensor(Var):
+        pass
+    monkeypatch.setitem(sys.modules, 'torch', SimpleNamespace(Tensor=Tensor))
+    monkeypatch.setitem(sys.modules, 'jittor', SimpleNamespace(Var=Var))
+    evidence = tmp_path / 'failure.json'
+    with pytest.raises(RuntimeError, match='different owner'):
+        module.execute('torch', 'cpu', evidence, [])
+    record = json.loads(evidence.read_text())
+    assert record['exit_code'] == 1
+    assert record['phase'] == 'import'
+    assert record['error_type'] == 'RuntimeError'
+    assert record['collected'] == []
+    assert record['probe_device'] is None

@@ -25,7 +25,7 @@ def model(tmp_path):
 @pytest.fixture
 def installed(monkeypatch):
     versions = {name: "2.0.0" for name in runtime.DISTRIBUTIONS}
-    versions.update({"jittor": "2.0.1", "jittor-torch": "2.0.1", "vllm": "0.29.0"})
+    versions.update({"jittor": "2.0.2", "jittor-torch": "2.0.2", "vllm": "0.29.0"})
     monkeypatch.setattr(runtime.metadata, "version", versions.__getitem__)
     entries = [SimpleNamespace(name="jittor_vllm", value=runtime.ENTRY_POINT)]
     monkeypatch.setattr(runtime, "_entry_points", lambda: entries)
@@ -79,7 +79,7 @@ def test_uninspected_engine_version_and_missing_weights_are_rejected(model, inst
 
 
 @pytest.mark.parametrize("distribution", ["jittor", "jittor-torch"])
-@pytest.mark.parametrize("version", ["2.0.0", "2.0.2"])
+@pytest.mark.parametrize("version", ["2.0.0", "2.0.1", "2.0.3"])
 def test_framework_version_mismatch_blocks_runtime_before_initialization(
         model, installed, monkeypatch, distribution, version):
     versions, _ = installed
@@ -89,7 +89,7 @@ def test_framework_version_mismatch_blocks_runtime_before_initialization(
     report = runtime.doctor(model, "cuda", runtime=True)
     assert report["preflight_ok"] is False
     assert report["runtime_executed"] is False
-    assert any("requires %s==2.0.1; found %s" % (distribution, version) in issue
+    assert any("requires %s==2.0.2; found %s" % (distribution, version) in issue
                for issue in report["issues"])
     assert "runtime_blocked_reason" in report
 

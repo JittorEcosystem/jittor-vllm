@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jittor-vllm-adapters"
-version = "2.0.0.dev3"
+version = "2.0.0.dev4"
 description = "Version-pinned vLLM integration, independently maintained from Jittor"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE.txt"}
 dependencies = [
-    "jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/ee116312ed3448a51c77ab1c9e2abeb45677f7f7",
-    "jittor-torch @ https://codeload.github.com/Jittor/jittor/tar.gz/ee116312ed3448a51c77ab1c9e2abeb45677f7f7#subdirectory=compat",
+    "jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+    "jittor-torch @ https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e#subdirectory=compat",
     "vllm==0.29.0",
 ]
 

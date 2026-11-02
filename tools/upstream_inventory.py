@@ -81,6 +81,16 @@ def check():
     if json.loads((UPSTREAM / 'catalog.json').read_text()) != expected:
         raise ValueError('catalog differs from snapshot')
     ids = {e['id'] for e in expected['entries']}
+    suites = json.loads((ROOT / 'support/upstream-suites.json').read_text())
+    if suites['upstream_commit'] != lock['commit']:
+        raise ValueError('test suites use a stale upstream commit')
+    for suite in suites['suites'].values():
+        if suite['device'] not in ('cpu', 'cuda') or not suite['nodes']:
+            raise ValueError('invalid upstream test suite')
+        for node in suite['nodes']:
+            filename = node.split('::', 1)[0]
+            if not filename.startswith('tests/') or filename not in lock['files']:
+                raise ValueError('test suite references a missing upstream file')
     scope = json.loads((ROOT / 'support/scope.json').read_text())
     allowed = {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}
     seen = set()
