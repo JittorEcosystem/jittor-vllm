@@ -121,6 +121,23 @@ def summarize_tests(cases, backend):
     return 'unverified'
 
 
+def example_groups(cases, entries):
+    """Group by task directory, below broad upstream navigation categories."""
+    categories = {'applications', 'basic', 'disaggregated', 'features',
+                  'observability', 'pooling', 'speech_to_text'}
+    groups = {}
+    for case in cases:
+        source = entries[case['catalog_refs'][0]]['source']
+        parts = source.split('/')
+        if parts[1] in categories:
+            target = '/'.join(parts[:3])
+        else:
+            target = '/'.join(parts[:2])
+        group = groups.setdefault(target, [])
+        group.append(case)
+    return sorted(groups.items())
+
+
 def render(scope, catalog, english):
     entries = {e['id']: e for e in catalog['entries']}
     for case in scope['cases']:
@@ -132,45 +149,34 @@ def render(scope, catalog, english):
     lines.extend(acceptance_sections(json.loads((ROOT / 'support/results.json').read_text()), english))
 
     labels = {'supported':'通过', 'partial':'部分', 'unverified':'未验证', 'unsupported':'未支持', 'blocked':'阻塞', 'not_applicable':'不适用'}
-    def table(cases):
-        for case in cases:
-            refs = case['catalog_refs']
-            for ref in refs:
-                if ref not in entries:
-                    raise ValueError('stale catalog reference: ' + ref)
-            title = case['title']
-            if title.startswith('docs/features/'):
-                source = ROOT / 'upstream/vllm' / title
-                title = next((line[2:].strip() for line in source.read_text().splitlines() if line.startswith('# ')), Path(title).stem)
-            title = title.replace('|', '/').replace('\n', ' ')
-            if refs:
-                title = '[' + title + '](' + entries[refs[0]]['url'] + ')'
-            if case.get('limitations'):
-                title += '<br>'+('Limits: ' if english else '限制：')+'; '.join(case['limitations']).replace('|','/').replace('\n',' ')
-            cells = []
-            for backend in ('cpu', 'cuda', 'rocm', 'ascend'):
-                status = case.get('backends', {}).get(backend, {}).get('status', 'unverified')
-                label = status if english else labels[status]
-                hardware = case.get('backends', {}).get(backend, {}).get('hardware', [])
-                if status in ('supported', 'partial'):
-                    label += '<br>' + ', '.join(hardware).replace('|', '/')
-                cells.append(label)
-            lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
     test_cases = [c for c in scope['cases'] if c['catalog_refs']
                   and all(entries[r]['kind'] == 'test_file' for r in c['catalog_refs'])]
     examples = [c for c in scope['cases'] if c['catalog_refs']
                 and all(entries[r]['kind'] == 'example' and support_target(entries[r])
                         for r in c['catalog_refs'])]
     lines.extend(['## ' + ('Support matrix' if english else '支持表'), '',
-        ('Unit tests are one aggregate item; detailed nodes and execution scope are in the linked testing guide. Partial means selected assertions passed, not the full suite. Examples are listed individually.' if english else
-         '单测合并为一项，具体节点和执行范围见链接中的测试说明。“部分”表示已有选定断言通过，尚不代表全套单测通过；example 按脚本逐项列出。'), '',
+        ('Unit tests are one aggregate item; detailed nodes and execution scope are in the linked testing guide. Partial means selected assertions passed, not the full suite. Examples are grouped by task directory; scripts and model/backend variants remain in the linked upstream directory and per-target records.' if english else
+         '单测合并为一项，具体节点和执行范围见链接中的测试说明。“部分”表示已有选定断言通过，尚不代表全套单测通过；example 按任务目录汇总；具体脚本和模型/后端变体保留在链接目录与逐目标记录中。'), '',
         '| '+('Item' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |',
         '|---|---|---|---|---|'])
     states = [summarize_tests(test_cases, backend) for backend in ('cpu','cuda','rocm','ascend')]
     cells = states if english else [labels[state] for state in states]
     link = '[Unit tests](testing.en.md)' if english else '[单测](testing.md)'
     lines.append('| ' + link + ' | ' + ' | '.join(cells) + ' |')
-    table(examples)
+    for target, cases in example_groups(examples, entries):
+        first = entries[cases[0]['catalog_refs'][0]]
+        prefix = first['url'].split('/blob/', 1)
+        # Flat files without a task directory remain standalone tasks.
+        kind = 'blob' if target == first['source'] else 'tree'
+        commit = prefix[1].split('/', 1)[0]
+        url = prefix[0] + '/' + kind + '/' + commit + '/' + target
+        title = '[' + target + '](' + url + ')'
+        limits = sorted({value for case in cases for value in case.get('limitations', [])})
+        if limits:
+            title += '<br>' + '; '.join(limits).replace('|', '/').replace('\n', ' ')
+        states = [summarize_tests(cases, backend) for backend in ('cpu','cuda','rocm','ascend')]
+        cells = states if english else [labels[state] for state in states]
+        lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
     return '\n'.join(lines).rstrip() + '\n'
 
 

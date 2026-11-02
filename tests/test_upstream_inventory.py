@@ -238,7 +238,7 @@ def test_tests_are_one_peer_of_examples(english):
     label = '[Unit tests](testing.en.md)' if english else '[单测](testing.md)'
     assert rendered.count('| ' + label + ' |') == 1
     assert '/tests/test_sampling_params.py)' not in rendered
-    assert rendered.index(label) < rendered.index('/examples/basic/offline_inference/generate.py)')
+    assert rendered.index(label) < rendered.index('/examples/basic/offline_inference)')
     assert '| ' + label + (' | partial | partial | unverified | unverified |' if english else ' | 部分 | 部分 | 未验证 | 未验证 |') in rendered
 
 
@@ -248,3 +248,21 @@ def test_selected_passes_do_not_certify_whole_test_suite():
     assert module.summarize_tests(cases, 'cpu') == 'partial'
     assert module.summarize_tests(cases, 'cuda') == 'unverified'
     assert module.summarize_tests([], 'cpu') == 'unverified'
+
+
+def test_example_task_groups_preserve_all_variants():
+    module = matrix_module()
+    catalog = json.loads((ROOT / 'upstream/catalog.json').read_text())
+    entries = {e['id']: e for e in catalog['entries']}
+    scope = json.loads((ROOT / 'support/scope.json').read_text())
+    examples = [c for c in scope['cases'] if entries[c['catalog_refs'][0]]['kind'] == 'example']
+    groups = dict(module.example_groups(examples, entries))
+    assert len(groups['examples/basic/offline_inference']) == 6
+    assert len(groups['examples/features/lora']) == 2
+    assert sum(map(len, groups.values())) == len(examples)
+    assert 'examples/features' not in groups
+    assert 'examples/features/tensorize_vllm_model.py' in groups
+    rendered = module.render(scope, catalog, False)
+    assert rendered.count('| [examples/features/lora](') == 1
+    assert '/tree/' in rendered
+    assert 'lora_with_quantization_offline.py)' not in rendered
