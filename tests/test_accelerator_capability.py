@@ -3,7 +3,7 @@
 import types
 import unittest
 
-from jittor_vllm_adapters.buffers import _acl_active, _native_cuda_active
+from jittor_vllm.buffers import _acl_active, _native_cuda_active
 
 
 class _Accelerator:

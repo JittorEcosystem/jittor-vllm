@@ -6,7 +6,7 @@ import numpy as np
 import jittor as jt
 import torch
 
-from jittor_vllm_adapters.custom_ops import _rms_norm
+from jittor_vllm.custom_ops import _rms_norm
 
 
 class TestPrivateRMSNormPrecision(unittest.TestCase):

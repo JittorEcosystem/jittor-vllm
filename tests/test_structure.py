@@ -7,7 +7,7 @@ import pytest
 from relocatable_contract import audit_adapter
 
 import jittor
-from jittor_vllm_adapters import bootstrap as vllm_compat
+from jittor_vllm import bootstrap as vllm_compat
 
 pytestmark = pytest.mark.structure
 
@@ -206,13 +206,13 @@ class TestVllmCompatArmsItselfWithoutRunning(unittest.TestCase):
                 self.assertIsNone(finder.find_spec(name))
 
     def test_the_operator_table_names_what_it_registers(self):
-        from jittor_vllm_adapters import custom_ops
+        from jittor_vllm import custom_ops
 
         declared = {name for name, _ in custom_ops._OPERATORS}
         self.assertEqual(declared, set(custom_ops._IMPLEMENTATIONS))
 
     def test_every_layer_patch_is_registered_against_a_vllm_module(self):
-        from jittor_vllm_adapters import flash_attn, layers
+        from jittor_vllm import flash_attn, layers
 
         for source in (layers.PATCHES, flash_attn.PATCHES):
             self.assertTrue(source)
@@ -223,7 +223,7 @@ class TestVllmCompatArmsItselfWithoutRunning(unittest.TestCase):
 
     def test_arming_registers_every_layer_patch(self):
         from jittor.compat.module_patcher import registered_module_patches
-        from jittor_vllm_adapters import flash_attn, layers
+        from jittor_vllm import flash_attn, layers
 
         vllm_compat.arm()
         registry = registered_module_patches()

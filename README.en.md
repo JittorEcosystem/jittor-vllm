@@ -1,4 +1,4 @@
-# Jittor vLLM Adapters
+# Jittor vLLM
 
 [中文](README.md) · [Documentation](docs/index.en.md)
 
@@ -10,7 +10,7 @@ Run a pinned **vLLM** release through **Jittor + jittor.compat**. After installi
 |---|---|
 | vLLM | 0.29.0 |
 | Jittor / jittor-compat | 2.0.2 |
-| Adapter | 2.0.0.dev5 (development release) |
+| Adapter | 2.0.0.dev6 (development release) |
 
 Current acceptance covers **85 official tests**: host parameter/data-structure contracts and selected CUDA operations. Tested platforms are Linux x86_64 and NVIDIA RTX 4090. Other chips, complete model inference and production performance require separate acceptance. See [feature and hardware support](docs/support.en.md).
 
@@ -35,7 +35,7 @@ These 85 results retain the pre-rename package/source identity documented in the
 ## Repository layout
 
 ```text
-jittor_vllm_adapters/  vLLM-specific integration
+jittor_vllm/  vLLM-specific integration
 upstream/            Pinned official tests, examples and source checks
 tests/               Adapter-owned tests
 examples/            Minimal integration examples

@@ -9,7 +9,7 @@ import numpy as np
 import jittor as jt
 from jittor.compat import transaction as tx
 
-from jittor_vllm_adapters.buffers import patch_sampler
+from jittor_vllm.buffers import patch_sampler
 
 
 def _module(temperature=(0.0, 0.0), top_k=(7, 7), top_p=(1.0, 1.0)):

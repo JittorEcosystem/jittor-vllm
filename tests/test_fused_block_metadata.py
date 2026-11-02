@@ -7,7 +7,7 @@ import uuid
 from unittest.mock import patch
 
 from jittor.compat import transaction as tx
-from jittor_vllm_adapters.buffers import (
+from jittor_vllm.buffers import (
     _native_cuda_active, _native_metadata_batch_eligible,
     patch_block_table_metadata)
 

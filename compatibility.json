@@ -2,8 +2,8 @@
   "schema_version": 1,
   "recorded_date": "2026-11-02",
   "package": {
-    "name": "jittor-vllm-adapters",
-    "version": "2.0.0.dev5",
+    "name": "jittor-vllm",
+    "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
       "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf",
@@ -25,7 +25,7 @@
       "library": "vllm",
       "entry_point": "jittor_vllm",
       "modules": [
-        "jittor_vllm_adapters/"
+        "jittor_vllm/"
       ],
       "version_guard": {
         "mode": "exact_distribution_version",
@@ -48,7 +48,7 @@
   ],
   "source_contracts": [
     {
-      "module": "jittor_vllm_adapters/optional_imports.py",
+      "module": "jittor_vllm/optional_imports.py",
       "constants": {
         "UPSTREAM_VERSION": "0.29.0",
         "UPSTREAM_COMMIT": "98dff2a81d747d1dba01a47f939f48c3526d4206",
@@ -57,7 +57,7 @@
       }
     },
     {
-      "module": "jittor_vllm_adapters/runtime.py",
+      "module": "jittor_vllm/runtime.py",
       "constants": {
         "ENGINE_API_VERSION": "0.29.0",
         "FRAMEWORK_VERSION": "2.0.2"

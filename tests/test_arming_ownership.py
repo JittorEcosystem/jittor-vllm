@@ -10,7 +10,7 @@ def test_vllm_arming_finder_rollback_rejects_an_external_replacement():
     success and left their finder installed -- silently, which is the shape of
     every defect in this layer that took a week to find.
     """
-    from jittor_vllm_adapters import bootstrap as vllm
+    from jittor_vllm import bootstrap as vllm
 
     original_meta_path = list(sys.meta_path)
     original_installed = vllm._installed
@@ -34,7 +34,7 @@ def test_vllm_arming_finder_rollback_rejects_an_external_replacement():
         sys.meta_path[:] = original_meta_path
         vllm._installed = original_installed
 def test_vllm_arming_finder_rollback_removes_the_entry_it_owns():
-    from jittor_vllm_adapters import bootstrap as vllm
+    from jittor_vllm import bootstrap as vllm
 
     original_meta_path = list(sys.meta_path)
     original_installed = vllm._installed

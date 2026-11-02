@@ -7,7 +7,7 @@ from unittest.mock import patch
 import uuid
 
 from jittor.compat import transaction as tx
-from jittor_vllm_adapters.buffers import patch_v2_model_runner_graph_teardown
+from jittor_vllm.buffers import patch_v2_model_runner_graph_teardown
 
 
 class GraphTeardownTests(unittest.TestCase):

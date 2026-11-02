@@ -7,7 +7,7 @@ import numpy as np
 
 import jittor as jt
 
-from jittor_vllm_adapters import layers
+from jittor_vllm import layers
 
 
 def _rotary_module(returns_cache):

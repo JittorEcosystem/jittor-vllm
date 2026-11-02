@@ -49,7 +49,7 @@ def test_missing_distribution_is_an_error_not_a_skip(monkeypatch):
 
 def test_unclassified_files_fail_the_suite_inventory(tmp_path, monkeypatch):
     (tmp_path / "tests").mkdir()
-    (tmp_path / "jittor_vllm_adapters").mkdir()
+    (tmp_path / "jittor_vllm").mkdir()
     (tmp_path / "tests/test_new.py").write_text("def test_new(): pass\n")
     monkeypatch.setattr(pytest_policy, "ROOT", tmp_path)
     monkeypatch.setattr(pytest_policy, "HOST_FILES", frozenset())
@@ -60,8 +60,8 @@ def test_unclassified_files_fail_the_suite_inventory(tmp_path, monkeypatch):
 
 def test_child_imports_this_checkout_without_native_runtime():
     program = (
-        "import sys; from pathlib import Path; import jittor_vllm_adapters; "
-        "assert Path(jittor_vllm_adapters.__file__).resolve().parents[1] == Path(%r); "
+        "import sys; from pathlib import Path; import jittor_vllm; "
+        "assert Path(jittor_vllm.__file__).resolve().parents[1] == Path(%r); "
         "assert not {'jittor', 'jittor_core', 'torch'} & sys.modules.keys()"
     ) % str(paths.ROOT)
     result = run_python_child(["-c", program], timeout=10)

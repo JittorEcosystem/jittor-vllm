@@ -7,7 +7,7 @@ from unittest.mock import patch
 import uuid
 
 from jittor.compat import transaction as tx
-from jittor_vllm_adapters.runner_policy import allow_experimental_qwen2_v2_runner
+from jittor_vllm.runner_policy import allow_experimental_qwen2_v2_runner
 
 
 class Qwen2V2PolicyTests(unittest.TestCase):

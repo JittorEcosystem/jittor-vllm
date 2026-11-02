@@ -60,7 +60,7 @@ RUNTIME_FILES = frozenset((
 
 def inventory():
     files = {path.relative_to(ROOT).as_posix()
-             for base in (ROOT / "tests", ROOT / "jittor_vllm_adapters")
+             for base in (ROOT / "tests", ROOT / "jittor_vllm")
              for path in base.rglob("test_*.py")}
     known = HOST_FILES | RUNTIME_FILES
     if files != known:

@@ -10,13 +10,13 @@ import pytest
 from _support.child_process import run_python_child
 from jittor.compat import module_patcher as patcher
 from jittor.compat import transaction
-from jittor_vllm_adapters import bootstrap, register
-from jittor_vllm_adapters import backend, custom_ops, flash_attn, layers
+from jittor_vllm import bootstrap, register
+from jittor_vllm import backend, custom_ops, flash_attn, layers
 
 
 class EntryPoint:
     group = "jittor.module_patches"
-    value = "jittor_vllm_adapters:register"
+    value = "jittor_vllm:register"
 
     def __init__(self, name, loader):
         self.name, self.loader = name, loader
@@ -80,11 +80,11 @@ def isolated_hooks(monkeypatch):
 
 def test_importing_distribution_does_not_activate_backend():
     # `env=os.environ.copy()` used to leave the child importing whichever
-    # jittor_vllm_adapters the environment resolved -- in a development checkout, an
+    # jittor_vllm the environment resolved -- in a development checkout, an
     # editable install pointing at another tree. The child would still import
     # cleanly and the test would pass having proved nothing about this one.
     result = run_python_child(
-        ["-c", "import sys; import jittor_vllm_adapters as jittor_vllm; "
+        ["-c", "import sys; import jittor_vllm as jittor_vllm; "
                "assert not {'jittor', 'torch', 'vllm'} & sys.modules.keys()"],
         text=True)
     assert result.returncode == 0, result.stderr

@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from jittor.compat import transaction as tx
-from jittor_vllm_adapters.buffers import PATCHES
+from jittor_vllm.buffers import PATCHES
 
 
 FIELDS = ('temperature', 'top_p', 'top_k', 'min_p', 'seeds')

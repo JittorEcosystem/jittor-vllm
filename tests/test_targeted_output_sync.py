@@ -10,7 +10,7 @@ import uuid
 import numpy as np
 
 from jittor.compat import transaction as tx
-from jittor_vllm_adapters.buffers import (
+from jittor_vllm.buffers import (
     patch_model_runner_async_output_fetch,
     patch_model_runner_targeted_output_sync,
     patch_v2_runner_async_output_fetch,
@@ -118,7 +118,7 @@ class LegacyAsyncFetchTests(unittest.TestCase):
             with patch.dict(os.environ, {
                 'JITTOR_VLLM_EXPERIMENTAL_LEGACY_ASYNC_FETCH': '1',
             }), patch.dict(sys.modules, {'jittor': fake_jittor}), patch(
-                'jittor_vllm_adapters.buffers._native_cuda_active',
+                'jittor_vllm.buffers._native_cuda_active',
                 return_value=True,
             ):
                 module = SimpleNamespace(AsyncGPUModelRunnerOutput=Output)
@@ -149,7 +149,7 @@ class LegacyAsyncFetchTests(unittest.TestCase):
             with patch.dict(os.environ, {
                 'JITTOR_VLLM_EXPERIMENTAL_LEGACY_ASYNC_FETCH': '1',
             }), patch.dict(sys.modules, {'jittor': ModuleType('jittor')}), patch(
-                'jittor_vllm_adapters.buffers._native_cuda_active',
+                'jittor_vllm.buffers._native_cuda_active',
                 return_value=True,
             ):
                 self.assertTrue(patch_model_runner_async_output_fetch(
@@ -190,7 +190,7 @@ class V2AsyncFetchTests(unittest.TestCase):
             with patch.dict(os.environ, {
                 'JITTOR_VLLM_EXPERIMENTAL_V2_ASYNC_FETCH': '1',
             }), patch.dict(sys.modules, {'jittor': fake_jittor}), patch(
-                'jittor_vllm_adapters.buffers._native_cuda_active',
+                'jittor_vllm.buffers._native_cuda_active',
                 return_value=True,
             ):
                 self.assertTrue(patch_v2_runner_async_output_fetch(
@@ -219,7 +219,7 @@ class V2AsyncFetchTests(unittest.TestCase):
             with patch.dict(os.environ, {
                 'JITTOR_VLLM_EXPERIMENTAL_V2_ASYNC_FETCH': '1',
             }), patch.dict(sys.modules, {'jittor': ModuleType('jittor')}), patch(
-                'jittor_vllm_adapters.buffers._native_cuda_active',
+                'jittor_vllm.buffers._native_cuda_active',
                 return_value=True,
             ):
                 self.assertTrue(patch_v2_runner_async_output_fetch(

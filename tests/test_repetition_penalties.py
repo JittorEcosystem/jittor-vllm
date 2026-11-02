@@ -19,7 +19,7 @@ def runtime():
         "VLLM_PENALTY_TEST_DEVICE",
         "cuda" if torch.cuda.is_available() else "cpu")
     if hasattr(torch, "_torch_compat_install_context"):
-        from jittor_vllm_adapters import custom_ops
+        from jittor_vllm import custom_ops
         custom_ops.register(torch)
     else:
         from vllm.platforms import current_platform

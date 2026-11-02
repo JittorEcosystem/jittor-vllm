@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from jittor_vllm_adapters.custom_ops import _weak_ref_tensor
+from jittor_vllm.custom_ops import _weak_ref_tensor
 
 
 class WeakGraphAliasTests(unittest.TestCase):

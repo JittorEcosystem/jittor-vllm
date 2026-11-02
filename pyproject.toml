@@ -3,8 +3,8 @@ requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jittor-vllm-adapters"
-version = "2.0.0.dev5"
+name = "jittor-vllm"
+version = "2.0.0.dev6"
 description = "Version-pinned vLLM integration, independently maintained from Jittor"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,27 +16,27 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/uyzhang/jittor-vllm-adapters"
-Issues = "https://github.com/uyzhang/jittor-vllm-adapters/issues"
+Repository = "https://github.com/uyzhang/jittor-vllm"
+Issues = "https://github.com/uyzhang/jittor-vllm/issues"
 
 [project.optional-dependencies]
 test = ["pytest==7.4.4; python_version >= '3.10'", "numpy>=1.26,<3; python_version >= '3.10'", "packaging==24.2; python_version >= '3.10'"]
 
 [project.scripts]
-jittor-vllm = "jittor_vllm_adapters.cli:main"
+jittor-vllm = "jittor_vllm.cli:main"
 
 [project.entry-points."jittor.module_patches"]
-jittor_vllm = "jittor_vllm_adapters:register"
+jittor_vllm = "jittor_vllm:register"
 
 [project.entry-points."vllm.general_plugins"]
-jittor_vllm_runtime_guard = "jittor_vllm_adapters.worker:bootstrap"
+jittor_vllm_runtime_guard = "jittor_vllm.worker:bootstrap"
 
 [tool.setuptools]
 include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["jittor_vllm_adapters*"]
+include = ["jittor_vllm*"]
 exclude = ["*.tests", "*.tests.*"]
 namespaces = false
 

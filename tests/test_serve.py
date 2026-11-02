@@ -10,7 +10,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from jittor_vllm_adapters import cli, runtime, serve, worker
+from jittor_vllm import cli, runtime, serve, worker
 
 
 CHECKS = ("device_execution", "accelerator_memory_info", "int32_cumsum",
@@ -29,7 +29,7 @@ def evidence(session="session", parent_pid=100, pid=200):
 def test_importing_worker_and_serve_is_inert():
     root = Path(__file__).resolve().parents[1]
     result = subprocess.run([sys.executable, "-B", "-c",
-        "import sys; import jittor_vllm_adapters.serve; import jittor_vllm_adapters.worker; "
+        "import sys; import jittor_vllm.serve; import jittor_vllm.worker; "
         "assert not {'jittor','torch','jittor_core','vllm'} & sys.modules.keys()"],
         cwd=root, env=dict(os.environ, PYTHONPATH=str(root)), capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
@@ -323,19 +323,19 @@ def test_worker_rejects_a_foreign_model_parameter(child):
 def test_child_resolves_parent_adapter_checkout_before_an_older_wheel(tmp_path, monkeypatch):
     from importlib.machinery import PathFinder
     shim_root, checkout, site = tmp_path / "shim", tmp_path / "checkout", tmp_path / "site-packages"
-    for root, package in ((shim_root, "torch"), (checkout, "jittor_vllm_adapters"),
-                          (site, "jittor_vllm_adapters"), (site, "jittor")):
+    for root, package in ((shim_root, "torch"), (checkout, "jittor_vllm"),
+                          (site, "jittor_vllm"), (site, "jittor")):
         directory = root / package
         directory.mkdir(parents=True)
         (directory / "__init__.py").write_text("# import-location fixture; no execution\n")
     shim = ModuleType("jittor.compat.shim")
     shim.activation_status = lambda jt: SimpleNamespace(result={"shim_site": str(shim_root)})
     monkeypatch.setitem(sys.modules, shim.__name__, shim)
-    monkeypatch.setattr(serve, "__file__", str(checkout / "jittor_vllm_adapters/serve.py"))
+    monkeypatch.setattr(serve, "__file__", str(checkout / "jittor_vllm/serve.py"))
     monkeypatch.setattr(serve.inspect, "getfile", lambda jt: str(site / "jittor/__init__.py"))
     paths = serve._child_pythonpath(object()).split(os.pathsep)
     assert paths[:3] == [str(shim_root), str(checkout), str(site)]
-    assert PathFinder.find_spec("jittor_vllm_adapters", paths).origin == str(checkout / "jittor_vllm_adapters/__init__.py")
+    assert PathFinder.find_spec("jittor_vllm", paths).origin == str(checkout / "jittor_vllm/__init__.py")
     assert PathFinder.find_spec("jittor", paths).origin == str(site / "jittor/__init__.py")
     assert PathFinder.find_spec("torch", paths).origin == str(shim_root / "torch/__init__.py")
 def test_unsafe_flash_attention_layout_is_rejected_before_bootstrap(monkeypatch):

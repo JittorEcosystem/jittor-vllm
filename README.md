@@ -1,4 +1,4 @@
-# Jittor vLLM Adapters
+# Jittor vLLM
 
 [English](README.en.md) · [使用文档](docs/index.md)
 
@@ -10,7 +10,7 @@
 |---|---|
 | vLLM | 0.29.0 |
 | Jittor / jittor-compat | 2.0.2 |
-| 本 adapter | 2.0.0.dev5（开发版） |
+| 本 adapter | 2.0.0.dev6（开发版） |
 
 当前验收为 **85 项官方测试**，涵盖 host 参数与数据结构契约、部分 CUDA 运算。实测平台为 Linux x86_64 与 NVIDIA RTX 4090；其他芯片、完整模型推理及生产性能需分别验收。详见[功能与芯片支持](docs/support.md)。
 
@@ -35,7 +35,7 @@
 ## 仓库结构
 
 ```text
-jittor_vllm_adapters/  vLLM 专属适配代码
+jittor_vllm/  vLLM 专属适配代码
 upstream/            固定版本的官方测试、示例与来源校验
 tests/               adapter 自身测试
 examples/            最小接入示例

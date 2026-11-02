@@ -10,7 +10,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from jittor_vllm_adapters import cli, runtime
+from jittor_vllm import cli, runtime
 
 
 @pytest.fixture
@@ -48,7 +48,7 @@ def test_doctor_only_reads_metadata_without_runtime_import(model, installed):
 def test_importing_cli_in_fresh_process_does_not_import_frameworks():
     root = Path(__file__).resolve().parents[1]
     result = subprocess.run([sys.executable, "-B", "-c",
-        "import sys; import jittor_vllm_adapters.cli; "
+        "import sys; import jittor_vllm.cli; "
         "assert not {'torch','jittor','jittor_core','vllm'} & sys.modules.keys()"],
         cwd=root, env=dict(os.environ, PYTHONPATH=str(root)), capture_output=True, text=True)
     assert result.returncode == 0, result.stderr

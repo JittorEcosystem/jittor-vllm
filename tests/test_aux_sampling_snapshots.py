@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from jittor.compat import transaction as tx
-from jittor_vllm_adapters.buffers import patch_buffer_pool, patch_sampler
+from jittor_vllm.buffers import patch_buffer_pool, patch_sampler
 
 
 _FIELDS = (

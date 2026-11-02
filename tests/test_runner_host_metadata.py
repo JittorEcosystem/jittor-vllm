@@ -35,7 +35,7 @@ def _vllm_engine_available():
 @pytest.mark.parametrize('default_device', ['cpu', 'cuda'])
 def test_optimistic_lengths_use_cpu_under_either_default(default_device):
     import torch
-    from jittor_vllm_adapters.buffers import PATCHES
+    from jittor_vllm.buffers import PATCHES
 
     previous = torch.get_default_device()
     torch.set_default_device(default_device)

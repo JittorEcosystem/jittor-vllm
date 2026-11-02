@@ -5,7 +5,7 @@ import pytest
 
 import numpy as np
 
-from jittor_vllm_adapters.buffers import (
+from jittor_vllm.buffers import (
     _acl_compute_slot_mappings,
     _acl_compute_v1_slot_mapping,
     _acl_gather_block_tables,

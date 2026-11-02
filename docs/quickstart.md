@@ -1,6 +1,8 @@
 # 安装与运行
 
 [English](quickstart.en.md) · [文档首页](index.md)
+旧版用户请先运行 `python -m pip uninstall jittor-vllm-adapters`，再安装本仓。安装包名现为 `jittor-vllm`，Python 模块为 `jittor_vllm`；移除旧包可避免两个插件同时注册。
+
 现有环境先运行 `python -m pip uninstall jittor-torch`，再安装本仓依赖。新发行包名为 `jittor-compat`；它与旧包共用文件路径，不应同时保留。Python 导入方式不变。
 
 
@@ -83,7 +85,7 @@ VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
   --no-enable-chunked-prefill --no-enable-prefix-caching --no-async-scheduling \
   --disable-custom-all-reduce --gpu-memory-utilization 0.5 \
   --kv-cache-memory-bytes 134217728 --seed 7 \
-  --worker-extension-cls jittor_vllm_adapters.worker.RuntimeEvidenceExtension
+  --worker-extension-cls jittor_vllm.worker.RuntimeEvidenceExtension
 ```
 
 这是 vLLM 自己安装的 `vllm` 命令，模型位置参数、HTTP 生命周期及请求处理均由上游拥有。

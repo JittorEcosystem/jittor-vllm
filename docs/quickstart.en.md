@@ -1,6 +1,8 @@
 # Installation and usage
 
 [中文](quickstart.md) · [Documentation](index.en.md)
+Before installing this repository, existing users should run `python -m pip uninstall jittor-vllm-adapters`. The distribution is now `jittor-vllm` and its Python module is `jittor_vllm`; removing the old distribution prevents duplicate plugin registration.
+
 In an existing environment, run `python -m pip uninstall jittor-torch` before installing this repository’s dependencies. The distribution is now `jittor-compat`; do not retain both packages because they own the same files. Python imports are unchanged.
 
 
@@ -86,7 +88,7 @@ VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
   --no-enable-chunked-prefill --no-enable-prefix-caching --no-async-scheduling \
   --disable-custom-all-reduce --gpu-memory-utilization 0.5 \
   --kv-cache-memory-bytes 134217728 --seed 7 \
-  --worker-extension-cls jittor_vllm_adapters.worker.RuntimeEvidenceExtension
+  --worker-extension-cls jittor_vllm.worker.RuntimeEvidenceExtension
 ```
 
 This is the `vllm` executable installed by upstream; upstream owns its model positional argument,

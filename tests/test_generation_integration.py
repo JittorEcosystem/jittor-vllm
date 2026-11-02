@@ -29,7 +29,7 @@ def test_single_cuda_greedy_token_ids_from_local_checkpoint(tmp_path):
     output = tmp_path / "generation.json"
     isolation = ["-I"] if os.environ.get("JITTOR_VLLM_TEST_USE_INSTALLED") == "1" else []
     result = run_python_child(isolation + [
-        "-B", "-m", "jittor_vllm_adapters.cli", "generate", "--experimental",
+        "-B", "-m", "jittor_vllm.cli", "generate", "--experimental",
         "--model", str(model), "--prompt-token-ids", json.dumps(tokens),
         "--device", "cuda", "--dtype", "float32", "--attention-backend", "TRITON_ATTN",
         "--max-tokens", "3", "--max-model-len", "32", "--ignore-eos",
@@ -104,7 +104,7 @@ llm = LLM(
     async_scheduling=False, gpu_memory_utilization=0.5,
     attention_config={"backend": "TRITON_ATTN"},
     kv_cache_memory_bytes=16777216,
-    worker_extension_cls="jittor_vllm_adapters.worker.RuntimeEvidenceExtension",
+    worker_extension_cls="jittor_vllm.worker.RuntimeEvidenceExtension",
 )
 before = llm.collective_rpc("jittor_runtime_evidence")
 outputs = llm.generate(

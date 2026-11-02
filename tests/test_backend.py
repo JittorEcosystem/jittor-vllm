@@ -11,7 +11,7 @@ import pytest
 @pytest.fixture(scope="module")
 def registered_ops():
     import torch
-    from jittor_vllm_adapters import custom_ops
+    from jittor_vllm import custom_ops
 
     custom_ops.register(torch)
     return torch.ops._C
@@ -63,7 +63,7 @@ def test_real_capability_probes_report_unavailable(registered_ops):
         assert getattr(registered_ops, name)(89) is False
 
 
-from jittor_vllm_adapters import backend
+from jittor_vllm import backend
 
 
 def _module(shape_fn, stride_fn=None, head_sizes=None):

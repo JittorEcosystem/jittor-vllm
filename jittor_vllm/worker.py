@@ -11,8 +11,8 @@ import sys
 from . import runtime
 
 GUARD_NAME = "jittor_vllm_runtime_guard"
-GUARD_ENTRY_POINT = "jittor_vllm_adapters.worker:bootstrap"
-EXTENSION = "jittor_vllm_adapters.worker.RuntimeEvidenceExtension"
+GUARD_ENTRY_POINT = "jittor_vllm.worker:bootstrap"
+EXTENSION = "jittor_vllm.worker.RuntimeEvidenceExtension"
 _STATE = None
 _SCOPE = None
 

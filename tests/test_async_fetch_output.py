@@ -10,8 +10,8 @@ import uuid
 import numpy as np
 
 from jittor.compat import transaction as tx
-from jittor_vllm_adapters import buffers
-from jittor_vllm_adapters.buffers import patch_async_copy_to_np
+from jittor_vllm import buffers
+from jittor_vllm.buffers import patch_async_copy_to_np
 
 
 class AsyncFetchOutputTests(unittest.TestCase):

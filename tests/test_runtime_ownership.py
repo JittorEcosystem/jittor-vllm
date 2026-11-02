@@ -6,7 +6,7 @@ import types
 import unittest
 import uuid
 from unittest import mock
-import jittor_vllm_adapters as jittor_vllm
+import jittor_vllm as jittor_vllm
 from jittor.compat import transaction as tx
 
 
@@ -72,8 +72,8 @@ class RuntimeHookOwnership(unittest.TestCase):
                 self.namespace._ops[name].impls["default"] = function
                 if name == "second":
                     raise ValueError("registration failed")
-        namespace = dict(__name__="jittor_vllm_adapters.custom_ops",
-                         __package__="jittor_vllm_adapters",
+        namespace = dict(__name__="jittor_vllm.custom_ops",
+                         __package__="jittor_vllm",
                          _OPERATORS=(("first", "first()"), ("second", "second()")),
                          _IMPLEMENTATIONS={"first": lambda: 1, "second": lambda: 2},
                          _CAPABILITY_PROBES=(), _UNSUPPORTED_COMPUTE_OPS=())

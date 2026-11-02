@@ -9,7 +9,7 @@ import types
 
 import pytest
 
-from jittor_vllm_adapters import bootstrap, optional_imports as optional
+from jittor_vllm import bootstrap, optional_imports as optional
 
 
 # Original minimal test source, not a copied upstream module. The production

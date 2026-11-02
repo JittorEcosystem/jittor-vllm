@@ -1,6 +1,6 @@
 import types
 
-from jittor_vllm_adapters import model_loader
+from jittor_vllm import model_loader
 
 
 def test_eager_model_loader_does_not_request_meta_storage():

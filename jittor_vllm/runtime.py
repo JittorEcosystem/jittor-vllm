@@ -24,8 +24,8 @@ except ImportError:  # Python 3.7 uses the frontend's backport dependency.
 
 ENGINE_API_VERSION = "0.29.0"
 FRAMEWORK_VERSION = "2.0.2"
-ENTRY_POINT = "jittor_vllm_adapters:register"
-DISTRIBUTIONS = ("jittor", "jittor-compat", "jittor-vllm-adapters", "vllm", "transformers")
+ENTRY_POINT = "jittor_vllm:register"
+DISTRIBUTIONS = ("jittor", "jittor-compat", "jittor-vllm", "vllm", "transformers")
 
 
 class PrerequisiteError(RuntimeError):
