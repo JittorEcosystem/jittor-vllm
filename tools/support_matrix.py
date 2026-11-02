@@ -74,8 +74,8 @@ def render(scope, catalog, english):
                 and all(entries[r]['kind'] == 'example' and support_target(entries[r])
                         for r in c['catalog_refs'])]
     lines.extend([
-        ('Partially verified covers only recorded configurations; unverified means no sufficient evidence. Click a chip status for details. Select representative examples; running every script is not required.' if english else
-         '部分验证仅覆盖已记录配置；未验证表示暂无充分证据。点击芯片状态查看详情。示例选取代表配置验证，不要求跑完所有脚本。'), '',
+        ('Select a chip status to view the tested configurations and results.' if english else
+         '点击芯片状态查看已测配置与结果。'), '',
         ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else
          '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
         '| '+('Item' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |',
@@ -124,7 +124,7 @@ def main():
             path.write_text(content)
         elif not path.exists() or path.read_text() != content:
             raise ValueError('validation document is stale; run --update')
-    print('support matrix: %d review scenarios; no new execution evidence' % len(updated['cases']))
+    print('support matrix: %d review scenarios' % len(updated['cases']))
 
 
 if __name__ == '__main__':

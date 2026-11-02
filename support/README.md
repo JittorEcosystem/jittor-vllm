@@ -13,13 +13,13 @@
 
 场景的 `catalog_refs` 连接官方测试/可运行示例，`test_nodes` 是确切 pytest 节点。`backends` 分别列 CPU、CUDA、ROCm、Ascend；通过记录必须带具体 `hardware` 与结果中的 `run_id`。版本、测试节点和硬件必须与结果一致，跨平台复制证据会被 CI 拒绝。
 
-`results.json` 的 `runs` 保存各组实际节点和结果，`installation` 保存安装版本、源码提交及文件摘要；`raw_artifact`/`raw_sha256` 标识仓外原始证据。它不是测速配置，也不会自动重跑测试。
+`results.json` 的 `runs` 保存各组实际节点和结果，`installation` 保存安装版本、源码提交及文件摘要；`raw_artifact`/`raw_sha256` 标识仓外原始证据。
 
 修改后运行 `python tools/support_matrix.py --update` 和 `python tools/upstream_inventory.py`。一项功能可能要按芯片、模型、精度分别建多个场景；未列出的组合始终为未验证。
 
-`installation.component_versions` 按核心（`core`）、兼容层（`compat`）、集成包（`integration`）记录实测版本；这些键是组件角色，不是 pip 包名。`component_sources` 保存对应源码来源，`versions` 保存第三方依赖版本。支持声明以实测提交为准，不随当前安装版本自动更新。
+`installation.component_versions` 按核心（`core`）、兼容层（`compat`）、集成包（`integration`）记录实测版本；`component_sources` 保存对应源码来源，`versions` 保存第三方依赖版本。支持声明以实测提交为准，
 
-支持表将官方单测汇总为一项，与各个示例任务目录并列；模块与节点明细保留在测试记录中。文档、配置文件和模型注册声明保留作参考，不列为支持项。静态入口识别不等于执行通过；host 工具测试保留在验收摘要。维护目录可保留来源元数据，不再将其发布为功能。
+支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
 
 <a id="validation-template"></a>
 

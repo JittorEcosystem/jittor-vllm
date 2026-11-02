@@ -128,8 +128,7 @@ def run_title(run_id, run, english):
 
 
 def execution_sections(results, english):
-    lines = ['<a id="execution-results"></a>', '', '## ' + ('Execution results' if english else '执行结果'), '',
-             ('These summaries are generated from recorded executions, not new runs. Candidate and native-reference results are separate executions of the same selected assertions; their counts must not be added as coverage.' if english else '以下摘要来自已有执行记录，不是新跑的测试。候选端与原生参考分别运行同一组选定断言，两侧数量不能相加作为覆盖数。'), '']
+    lines = ['<a id="execution-results"></a>', '', '## ' + ('Execution results' if english else '执行结果'), '']
     missing = 'Not recorded' if english else '未记录'
     env = results.get('environment', {})
     labels = [('python','Python','Python'), ('os','操作系统','OS'), ('gpu','显卡','GPU'),
@@ -157,6 +156,8 @@ def execution_sections(results, english):
                   ('Recorded versions: vLLM ' if english else '实测版本：vLLM ')+str(run.get('vllm_version',missing))+', '+('torch API ' if run.get('backend')=='jittor' else 'PyTorch ')+str(run.get('torch_version',missing))+'.', '']
         if run.get('placement_scope') and run['placement_scope'] != 'Probe and parent-process fallback counters only; inspect each test and workers separately.':
             lines += [inline(run['placement_scope'], missing), '']
+        if run_id in ('jittor_outputs', 'torch_outputs'):
+            lines += [('Scope: CPU data structures and CUDA operations.' if english else '范围：CPU 数据结构与 CUDA 运算。'), '']
         files = Counter(node.split('::',1)[0] for node in set(run.get('collected', [])))
         if files:
             lines += ['| '+('Original test file | Selected nodes' if english else '官方测试文件 | 选定节点数')+' |', '|---|---|']
@@ -174,12 +175,8 @@ def render(tasks, results, english):
     suffix = '.en' if english else ''
     lines = ['# ' + ('Validation records' if english else '验证记录'), '',
              '[中文](validation.md) · [English](validation.en.md)', '',
-             ('Generated with the support matrix from the same records. Each task has one stable heading. Select runnable representative configurations; there is no requirement to run every script. Unselected configurations remain unverified.' if english else
-              '与支持表从同一份记录生成，每个任务固定一个标题。选择可运行的代表配置验证，不要求跑完所有脚本；未选配置保持未验证。'), '',
-             ('Selection, execution and acceptance rules: [testing](testing.en.md). Update instructions and required fields: [maintenance contract](../support/README.en.md#validation-template). Never edit generated statuses or add dated reports.' if english else
-              '选择、执行和验收规则见[测试说明](testing.md)；字段与更新规则见[维护约定](../support/README.md#validation-template)。不手改生成状态，不另建日期报告。'), '',
-             ('Existing passes are bounded official assertions, not automatically L2 numerical or full-model acceptance. CPU/CUDA records below retain their original scope; the CUDA run mixes CPU structures and CUDA operations and does not prove every node runs on CUDA.' if english else
-              '已有通过记录仅覆盖官方断言，不自动等于 L2 数值对拍或完整模型验收。下列 CPU/CUDA 记录保留原范围；CUDA 运行混合 CPU 结构检查与 CUDA 运算，不证明每个节点均在 CUDA 上执行。'), '']
+             ('Representative configurations and results by task and device.' if english else '按任务和芯片查看代表配置与验证结果。'), '',
+             ('[Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template)' if english else '[测试说明](testing.md) · [维护约定](../support/README.md#validation-template)'), '']
     for task in tasks:
         lines += ['<a id="' + anchor(task['id']) + '"></a>', '', '## ' + task['title']['en' if english else 'zh'], '']
         if task['url']:

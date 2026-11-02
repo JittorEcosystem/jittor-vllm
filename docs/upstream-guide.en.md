@@ -2,7 +2,7 @@
 
 [中文](upstream-guide.md) · [English](upstream-guide.en.md)
 
-Pinned vLLM 0.29.0 source. Links do not claim compatibility; see [support policy](support.en.md). All paths below exist in the imported snapshot.
+Pinned vLLM 0.29.0 source. Task status: [support](support.en.md).
 
 Use our [installation guide](quickstart.en.md), then the official tutorials. The installation section of upstream Quickstart describes the native stack, not our adapter installation.
 
@@ -15,7 +15,7 @@ Use our [installation guide](quickstart.en.md), then the official tutorials. The
 
 ## Feature documentation
 
-Documentation links below are learning references, not support cases.
+
 
 - [Features](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/README.md)
 - [Automatic Prefix Caching](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/automatic_prefix_caching.md)
@@ -72,5 +72,3 @@ Documentation links below are learning references, not support cases.
 - [Suffix Decoding](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/speculative_decoding/suffix.md)
 - [Structured Outputs](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/structured_outputs.md)
 - [Tool Calling](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/tool_calling.md)
-
-The support table summarizes official unit tests as one item alongside example task directories; module and node details remain in test records. Documentation, configuration files and model registry declarations remain reference material, not support rows. Static entry detection is not execution evidence; host tooling tests stay in the acceptance summary. The catalog can retain maintenance metadata without publishing it as capabilities.

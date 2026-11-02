@@ -22,14 +22,14 @@ Reuse directory responsibilities, test layers, support schemas and checks, not t
 | Readable support table | Generated `docs/support.md` / `support.en.md` |
 | Logs, caches, models and benchmark output | External run directories |
 
-JSON is tool input, not a user tutorial. See the [support guide](../support/README.en.md). docs contains documentation only.
+Record fields: [support guide](../support/README.en.md).
 
 ## Updating
 
 1. Synchronize the remote while preserving local work and record the baseline.
 2. Pin the upstream version/commit. Preserve original assertions, fixtures and licenses when refreshing the snapshot; verify per-file hashes.
 3. Reproduce minimally and fix the responsible repository. Separate caches across backends and serialize initial JIT compilation.
-4. Run real tests on the target chip with an independent native reference. Missing hardware means unverified; CPU fallback cannot grant accelerator support.
+4. Run real tests on the target chip with an independent native reference. Record the hardware and actual device placement.
 5. Update current results and matching backend claims with hardware, versions and nodes. Never extend old evidence to other devices.
 6. Run the checks below and commit; Git retains historical results.
 
@@ -42,6 +42,6 @@ python -m build --outdir "$ARTIFACT_DIR"
 python tools/check_artifacts.py "$ARTIFACT_DIR"
 ```
 
-Wheels contain runtime implementation only; sdists retain tests, documentation and support configuration. Adding a backend requires evidence schemas, tables, execution probes and negative tests, not just a support label.
+Wheels contain runtime implementation only; sdists retain tests, documentation and support configuration. Adding a backend requires evidence schemas, tables, execution probes and negative tests.
 
-The support table summarizes official unit tests as one item alongside example task directories; module and node details remain in test records. Documentation, configuration files and model registry declarations remain reference material, not support rows. Static entry detection is not execution evidence; host tooling tests stay in the acceptance summary. The catalog can retain maintenance metadata without publishing it as capabilities.
+The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.

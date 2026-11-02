@@ -2,11 +2,9 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-与支持表从同一份记录生成，每个任务固定一个标题。选择可运行的代表配置验证，不要求跑完所有脚本；未选配置保持未验证。
+按任务和芯片查看代表配置与验证结果。
 
-选择、执行和验收规则见[测试说明](testing.md)；字段与更新规则见[维护约定](../support/README.md#validation-template)。不手改生成状态，不另建日期报告。
-
-已有通过记录仅覆盖官方断言，不自动等于 L2 数值对拍或完整模型验收。下列 CPU/CUDA 记录保留原范围；CUDA 运行混合 CPU 结构检查与 CUDA 运算，不证明每个节点均在 CUDA 上执行。
+[测试说明](testing.md) · [维护约定](../support/README.md#validation-template)
 
 <a id="unit-tests"></a>
 
@@ -674,8 +672,6 @@
 
 ## 执行结果
 
-以下摘要来自已有执行记录，不是新跑的测试。候选端与原生参考分别运行同一组选定断言，两侧数量不能相加作为覆盖数。
-
 | 环境 | 实测记录 |
 |---|---|
 | Python | 3.11.16 |
@@ -721,6 +717,8 @@
 
 实测版本：vLLM 0.29.0, torch API 2.0.2.
 
+范围：CPU 数据结构与 CUDA 运算。
+
 | 官方测试文件 | 选定节点数 |
 |---|---|
 | [tests/v1/sample/test_batched_count_greater_than.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_batched_count_greater_than.py) | 1 |
@@ -759,6 +757,8 @@
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+范围：CPU 数据结构与 CUDA 运算。
 
 | 官方测试文件 | 选定节点数 |
 |---|---|

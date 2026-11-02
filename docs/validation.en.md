@@ -2,11 +2,9 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-Generated with the support matrix from the same records. Each task has one stable heading. Select runnable representative configurations; there is no requirement to run every script. Unselected configurations remain unverified.
+Representative configurations and results by task and device.
 
-Selection, execution and acceptance rules: [testing](testing.en.md). Update instructions and required fields: [maintenance contract](../support/README.en.md#validation-template). Never edit generated statuses or add dated reports.
-
-Existing passes are bounded official assertions, not automatically L2 numerical or full-model acceptance. CPU/CUDA records below retain their original scope; the CUDA run mixes CPU structures and CUDA operations and does not prove every node runs on CUDA.
+[Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template)
 
 <a id="unit-tests"></a>
 
@@ -674,8 +672,6 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 ## Execution results
 
-These summaries are generated from recorded executions, not new runs. Candidate and native-reference results are separate executions of the same selected assertions; their counts must not be added as coverage.
-
 | Environment | Recorded value |
 |---|---|
 | Python | 3.11.16 |
@@ -721,6 +717,8 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, torch API 2.0.2.
 
+Scope: CPU data structures and CUDA operations.
+
 | Original test file | Selected nodes |
 |---|---|
 | [tests/v1/sample/test_batched_count_greater_than.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_batched_count_greater_than.py) | 1 |
@@ -759,6 +757,8 @@ Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Scope: CPU data structures and CUDA operations.
 
 | Original test file | Selected nodes |
 |---|---|
