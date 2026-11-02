@@ -13,10 +13,10 @@ def compat_source():
         source = Path(selected).expanduser().resolve()
     else:
         try:
-            dependency = metadata.distribution("jittor-torch")
+            dependency = metadata.distribution("jittor-compat")
         except metadata.PackageNotFoundError as error:
             raise RuntimeError(
-                "Install jittor-torch or set JITTOR_COMPAT_SOURCE to its compat "
+                "Install jittor-compat or set JITTOR_COMPAT_SOURCE to its compat "
                 "package directory; sibling source checkouts are not searched."
             ) from error
         source = Path(dependency.locate_file("jittor/compat")).resolve()

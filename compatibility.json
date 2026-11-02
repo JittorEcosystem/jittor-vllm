@@ -3,11 +3,11 @@
   "recorded_date": "2026-11-02",
   "package": {
     "name": "jittor-vllm-adapters",
-    "version": "2.0.0.dev4",
+    "version": "2.0.0.dev5",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
-      "jittor-torch": " @ https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e#subdirectory=compat",
+      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -39,7 +39,7 @@
       "full_training_claim": false,
       "review_triggers": [
         "Upstream version, private helper signature/source or package payload changes",
-        "jittor-torch public module_patcher, transaction or owned_runtime_hook contracts change",
+        "jittor-compat public module_patcher, transaction or owned_runtime_hook contracts change",
         "Framework/autograd/storage/device/dtype semantics or backend provider changes",
         "Case, comparison tolerance, oracle, fixture or evidence collector changes"
       ],
@@ -65,14 +65,14 @@
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+    "source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": true
   },
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
+    "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
     "version": "2.0.2",
     "integration_branch": "2.0-refactor",
     "merge_commit": "335427181da6db34b95709de6540e6a01688d8b5",

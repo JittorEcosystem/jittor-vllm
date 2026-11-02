@@ -1,6 +1,8 @@
 # 安装与运行
 
 [English](quickstart.en.md) · [文档首页](index.md)
+现有环境先运行 `python -m pip uninstall jittor-torch`，再安装本仓依赖。新发行包名为 `jittor-compat`；它与旧包共用文件路径，不应同时保留。Python 导入方式不变。
+
 
 下面是 Linux/Python 3.11、完整 CUDA 13.0 工具链下的单卡试用配方。当前[支持表](support.md)验收的是部分契约，不是完整模型服务；其他芯片需要各自验证过的运行配方。先将 ENV、STATE 设置为仓外目录，CUDA_HOME 指向 SDK，JITTOR_GPU 指向分配给你的设备。
 

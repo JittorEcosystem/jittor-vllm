@@ -32,7 +32,7 @@ def test_installed_distribution_path_is_used_without_importing_runtime(tmp_path,
         (package / name).write_text("")
     before = set(sys.modules)
     assert paths.compat_source() == package
-    assert calls == ["jittor-torch"]
+    assert calls == ["jittor-compat"]
     assert not set(sys.modules) - before
 
 
@@ -97,7 +97,7 @@ def framework_pin():
     }
     project = {"dependencies": [
         "jittor @ " + archive,
-        "jittor-torch @ " + archive + "#subdirectory=compat",
+        "jittor-compat @ " + archive + "#subdirectory=compat",
         "vllm==0.29.0",
     ]}
     return matrix, project
@@ -189,7 +189,7 @@ def test_artifact_dependencies_reject_missing_or_changed_runtime_requirements(fr
     if fault == "missing":
         metadata.pop(0)
     elif fault == "old_frontend":
-        metadata[1] = "jittor-torch==2.0.0"
+        metadata[1] = "jittor-compat==2.0.0"
     elif fault == "different_archive":
         metadata[0] = metadata[0].replace("a" * 40, "b" * 40)
     elif fault == "conditional":

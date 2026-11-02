@@ -4,6 +4,8 @@
 
 ## Current acceptance
 
+The 85 official results below were executed with the previous `jittor-torch` distribution and pinned commit. Their original package/source identities are preserved; they are not a new hardware acceptance run for the renamed package.
+
 With vLLM 0.29.0, adapter dev4 and Jittor/frontend 2.0.2, Jittor and independent PyTorch environments each passed 85 selected upstream nodes with no failures or skips.
 
 | Scenario | Cases | Scope |

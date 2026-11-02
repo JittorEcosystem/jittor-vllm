@@ -1,7 +1,7 @@
 # vLLM adapter repository rules
 
 - This repository owns vLLM-specific integration only. Other downstream libraries have separate repositories and disjoint Python namespaces.
-- General tensor/device/math fixes belong in Jittor; general Torch semantics and public plugin mechanisms belong in jittor-torch.
+- General tensor/device/math fixes belong in Jittor; general Torch semantics and public plugin mechanisms belong in jittor-compat.
 - Read compatibility.json and docs/development.md before editing. Version guard acceptance, test collection and current device validation are distinct.
 - Preserve negative source/version and transaction/ownership tests. Use public framework interfaces and avoid mutations of framework namespaces.
 - Run host contracts and metadata/artifact checks for relevant edits. Numerical/device validation is separate and requires real execution on the claimed device.

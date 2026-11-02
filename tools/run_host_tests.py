@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run explicitly classified offline contracts without native Jittor bootstrap.
 
-Uses installed jittor-torch files, or an explicit JITTOR_COMPAT_SOURCE override.
+Uses installed jittor-compat files, or an explicit JITTOR_COMPAT_SOURCE override.
 Real tensor/device tests are reported as
 outside this suite, not passed or silently skipped. Additional arguments are
 passed to pytest (for example --collect-only or a particular test path).

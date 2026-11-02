@@ -25,7 +25,7 @@ except ImportError:  # Python 3.7 uses the frontend's backport dependency.
 ENGINE_API_VERSION = "0.29.0"
 FRAMEWORK_VERSION = "2.0.2"
 ENTRY_POINT = "jittor_vllm_adapters:register"
-DISTRIBUTIONS = ("jittor", "jittor-torch", "jittor-vllm-adapters", "vllm", "transformers")
+DISTRIBUTIONS = ("jittor", "jittor-compat", "jittor-vllm-adapters", "vllm", "transformers")
 
 
 class PrerequisiteError(RuntimeError):
@@ -91,7 +91,7 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         except metadata.PackageNotFoundError:
             versions[name] = None
             issues.append("Missing distribution: %s" % name)
-    for name in ("jittor", "jittor-torch"):
+    for name in ("jittor", "jittor-compat"):
         if versions[name] is not None and versions[name] != FRAMEWORK_VERSION:
             issues.append("Adapter requires %s==%s; found %s. Install the adapter with its pinned framework dependencies." %
                           (name, FRAMEWORK_VERSION, versions[name]))

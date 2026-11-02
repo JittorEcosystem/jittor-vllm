@@ -54,7 +54,7 @@ def validate_framework_source(matrix, project):
             or prerequisites.get('frontend_version') != version):
         raise ValueError('framework prerequisite commit/version differs from source pin')
     archive = 'https://codeload.github.com/Jittor/jittor/tar.gz/' + commit
-    expected = {'jittor': archive, 'jittor-torch': archive + '#subdirectory=compat'}
+    expected = {'jittor': archive, 'jittor-compat': archive + '#subdirectory=compat'}
     dependencies = {}
     for value in project.get('dependencies', []):
         requirement = Requirement(value)
