@@ -185,3 +185,19 @@ def test_task_discovery_requires_review_on_source_change():
     result['cases'][0]['catalog_refs'] = []
     with pytest.raises(ValueError, match='collides'):
         module.refresh(result, catalog, {})
+
+
+@pytest.mark.parametrize('english', [False, True])
+def test_support_starts_with_tests_and_defines_acceptance(english):
+    module = matrix_module()
+    rendered = module.render({'cases': []}, {'entries': []}, english)
+    first_section = next(line for line in rendered.splitlines() if line.startswith('## '))
+    assert first_section == ('## Unit tests and current acceptance' if english else '## 单测与当前验收')
+    assert rendered.index('L2') < rendered.index('Model architecture declarations' if english else '模型架构声明')
+    assert 'atol' in rendered and 'rtol' in rendered and 'NaN/Inf' in rendered
+    assert ('input and parameter gradients' if english else '输入梯度与参数梯度') in rendered
+    assert ('not automatically L2' if english else '不自动升级为 L2') in rendered
+    evidence = {'runs': {backend+'_'+group: dict(passed=3, failed=1, skipped=2)
+                        for backend in ('jittor','torch') for group in ('host','outputs')}}
+    summary = '\n'.join(module.acceptance_sections(evidence, english))
+    assert '| 3 / 1 / 2 | 3 / 1 / 2 |' in summary
