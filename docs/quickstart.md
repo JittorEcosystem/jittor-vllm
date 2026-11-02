@@ -2,31 +2,69 @@
 
 [English](quickstart.en.md) · [文档首页](index.md)
 
-下面是 Linux/Python 3.11、完整 CUDA 13.0 工具链下的单卡试用配方。当前[支持表](support.md)验收的是部分契约，不是完整模型服务；其他芯片需要各自验证过的运行配方。先将 ENV、STATE 设置为仓外目录，CUDA_HOME 指向 SDK，JITTOR_GPU 指向分配给你的设备。
+本文使用 Linux、Python 3.11 和单张 CUDA 设备。运行前请查看[功能与芯片支持](support.md)：当前已验收部分契约，完整模型服务仍处于试验阶段。
 
-## 1. 安装与前端配置
+## 1. 准备目录
 
-在本仓 checkout 内执行；正常 pip 安装会按元数据自动取得固定提交的 Jittor 核心与前端
-2.0.2，以及 vLLM 0.29.0，无需手动打补丁或指定 wheel。
-`ENV` 为独立候选环境，
-`STATE` 为仓外状态目录，`CUDA_HOME` 指向完整 SDK。真实 PyTorch 参考使用另一个环境，
-不继承候选的 PYTHONPATH。
+以下命令在本仓库目录、同一个终端中执行。先按实际环境设置三个变量：
+
+| 变量 | 填写内容 |
+|---|---|
+| `CUDA_HOME` | 完整 CUDA 13.0.88 SDK 的目录，包含 cuDNN |
+| `JITTOR_GPU` | 分配给你的 GPU 标识，用于 `CUDA_VISIBLE_DEVICES` |
+| `MODEL_DIR` | 本地模型目录，包含配置、tokenizer 和权重 |
 
 ```bash
-python3.11 -m venv "$ENV"
-"$ENV/bin/python" -m pip install -c requirements/engine-0.29.0.constraints.txt .
-export PATH="$ENV/bin:$CUDA_HOME/bin:$PATH"
+: "${CUDA_HOME:?Set CUDA_HOME to the complete CUDA SDK directory}"
+: "${JITTOR_GPU:?Set JITTOR_GPU to an allocated GPU}"
+: "${MODEL_DIR:?Set MODEL_DIR to a local model directory}"
+
+export STATE="${XDG_STATE_HOME:-$HOME/.local/state}/jittor-vllm"
+VENV_DIR="$STATE/venv"
+export JITTOR_HOME="$STATE/jittor"
+export TMPDIR="$STATE/tmp"
+mkdir -p "$JITTOR_HOME" "$TMPDIR"
+```
+
+`STATE` 将本地产物集中放在仓库外；需要换位置时，修改它即可：
+
+```text
+$STATE/
+├── venv/       Python 环境
+├── jittor/     Jittor 运行文件与编译缓存
+├── tmp/        临时文件
+└── shim/       Torch 兼容入口
+```
+
+`JITTOR_HOME` 指定 Jittor 的运行根目录，Jittor 会在其中创建自己的缓存子目录。目录名没有特殊要求，也不会改变用户的 HOME。独立测试和测速任务应使用各自的 `STATE`，避免共享编译缓存。
+
+## 2. 安装依赖
+
+```bash
+python3.11 -m venv "$VENV_DIR"
+"$VENV_DIR/bin/python" -m pip install -c requirements/engine-0.29.0.constraints.txt .
+export PATH="$VENV_DIR/bin:$CUDA_HOME/bin:$PATH"
+python -m pip check
+```
+
+安装会自动取得固定提交的 Jittor、jittor-compat 2.0.2 和 vLLM 0.29.0，无需手动给核心打补丁。constraints 文件用于这里的 Linux/Python 3.11 配方。
+
+## 3. 启用 Jittor 前端
+
+先配置 CUDA 编译和设备：
+
+```bash
 export JT_BUILD_NVCC_PATH="$CUDA_HOME/bin/nvcc"
 export JITTOR_CUDA_WHEEL_DISABLE=1
 export JT_BUILD_USE_MKL=0 JT_BUILD_USE_MPI=0 JT_BUILD_USE_NCCL=0
 export CUDA_VISIBLE_DEVICES="${JITTOR_GPU:?set JITTOR_GPU to an allocated GPU}"
-export JITTOR_HOME="$STATE/jittor-home"
-export TMPDIR="$STATE/tmp"
-mkdir -p "$TMPDIR"
-python -m pip check
+```
 
-python -m jittor.compat.shim.deploy --target "$STATE/shim-site"
-export PYTHONPATH="$STATE/shim-site${PYTHONPATH:+:$PYTHONPATH}"
+再部署 Torch 兼容入口，配置运行参数：
+
+```bash
+python -m jittor.compat.shim.deploy --target "$STATE/shim"
+export PYTHONPATH="$STATE/shim${PYTHONPATH:+:$PYTHONPATH}"
 export JITTOR_TORCH_SHIM=1 JITTOR_TORCH_KEEP_HOME=1 JITTOR_TORCH_SKIP_EXT_BUILD=1
 export JT_BACKEND=cuda JT_USE_CUDA=1
 export JITTOR_VLLM_EXPERIMENTAL_ENGINE=1
@@ -37,19 +75,11 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
 ```
 
-shim 部署在独立目录，通过 PYTHONPATH 优先解析 `import torch`，同时提供配套可选库
-stubs；不会覆盖已安装的原生 Torch 文件。父进程和 spawn 子进程使用相同的前端。
-`jittor.module_patches` 自动发现 adapter；只安装 adapter、不配置 Jittor 前端是不够的。
-实验环境变量承认当前有限的准入范围，不是另一套 CLI。
+shim 让父进程和 spawn 子进程中的 `import torch` 都使用 Jittor 前端，不覆盖原生 Torch 文件。adapter 通过 `jittor.module_patches` 自动发现。
 
-constraints 保存已实测 Linux/Python3.11 依赖闭包，不是跨平台安装锁。Jittor JIT 另需完整
-NVCC13.0.88 SDK，包含 runtime、CRT、NVVM/libdevice、CCCL、数学库与 cuDNN；
-`nvcc --version` 成功不足以证明齐全。示例禁用自动 CUDA 组件发现与扩展扫描构建。
+上述参数选择当前单卡试验路径。JIT 需要完整 SDK，包含 runtime、CRT、NVVM/libdevice、CCCL、数学库与 cuDNN。与 PyTorch 对比时，请使用另一套环境，不继承这里的 shim 配置。
 
-维护者可使用 `jittor-vllm doctor --device cuda` 查看元数据，使用
-`jittor-vllm doctor --runtime --device cuda` 执行 CUDA 契约。诊断工具不是推理入口。
-
-## 2. 官方 Python API 离线生成
+## 4. 官方 Python API 离线生成
 
 模型为 `Qwen/Qwen3-0.6B`，revision `c1899de289a04d12100db370d81485cdf75e47ca`。
 `MODEL_DIR` 包含 config、tokenizer 和完整权重；权重 SHA256 为
@@ -68,7 +98,7 @@ VLLM_ENABLE_V1_MULTIPROCESSING=0 python examples/offline_inference.py \
 `vllm run-batch` 虽然存在，本仓尚未验收。离线样例显式关闭 EngineCore 多进程，
 服务则开启，避免两种启动方式混用。
 
-## 3. 官方 OpenAI 服务
+## 5. 官方 OpenAI 服务
 
 ```bash
 VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
@@ -86,8 +116,9 @@ VLLM_ENABLE_V1_MULTIPROCESSING=1 vllm serve "$MODEL_DIR" \
 
 这是 vLLM 自己安装的 `vllm` 命令，模型位置参数、HTTP 生命周期及请求处理均由上游拥有。
 `--worker-extension-cls` 是官方扩展接口，用于维护者读取 worker 证据，不替换 worker。
-官方入口不具备旧包装器自动写出 `--evidence-output` 文件的约定；健康检查也不能单独证明
-参数由 Jittor 在 CUDA 上执行，仍需验收中的 worker 身份与回退证据。
+设备身份与验收方法见[测试说明](testing.md)。
+
+服务启动后，在另一个已完成前述环境配置的终端中发送请求：
 
 ```bash
 curl http://127.0.0.1:8000/health
@@ -99,3 +130,12 @@ python examples/chat_client.py --model qwen3-jittor --message "法国首都是�
 Ctrl-C 结束服务；维护者验收应确认子进程也已退出。
 
 更多用法见[官方教程](upstream-guide.md)，常用负载见[测速指南](benchmarks.md)，设备身份和验收方法见[测试说明](testing.md)。
+
+## 6. 环境诊断
+
+```bash
+jittor-vllm doctor --device cuda
+jittor-vllm doctor --runtime --device cuda
+```
+
+第一条检查安装元数据；第二条在所选设备上执行 CUDA 契约。两者均使用前面配置的环境。
