@@ -57,3 +57,5 @@ python tools/support_matrix.py
 ```
 
 CI runs host and packaging checks. No remote GPU nightly is configured; hardware claims require recorded execution.
+
+The support table groups official unit tests into one item. Browse the [original tests](../upstream/vllm/tests) and [per-target records](../support/scope.json) for details; [execution results](../support/results.json) retain the recorded coverage.

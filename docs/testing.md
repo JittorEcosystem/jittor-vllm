@@ -57,3 +57,5 @@ python tools/support_matrix.py
 ```
 
 CI 执行 host 与打包检查；当前未配置远端 GPU nightly。硬件支持以实际记录为准。
+
+支持表将官方单测合并为一项。详细范围见[原始测试](../upstream/vllm/tests)和[逐目标记录](../support/scope.json)，实际执行范围保留在[结果记录](../support/results.json)中。

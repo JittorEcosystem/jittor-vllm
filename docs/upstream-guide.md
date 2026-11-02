@@ -73,4 +73,4 @@
 - [Structured Outputs](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/structured_outputs.md)
 - [Tool Calling](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/docs/features/tool_calling.md)
 
-支持表只列官方测试模块（或明确限定的节点子集）和可运行示例脚本。文档、配置文件和模型注册声明保留作参考，不列为支持项。静态入口识别不等于执行通过；host 工具测试保留在验收摘要。维护目录可保留来源元数据，不再将其发布为功能。
+支持表将官方单测汇总为一项，与各个可运行示例脚本并列；模块与节点明细保留在测试记录中。文档、配置文件和模型注册声明保留作参考，不列为支持项。静态入口识别不等于执行通过；host 工具测试保留在验收摘要。维护目录可保留来源元数据，不再将其发布为功能。

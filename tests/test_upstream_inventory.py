@@ -207,7 +207,7 @@ def test_support_starts_with_tests_and_defines_acceptance(english):
     rendered = module.render({'cases': []}, {'entries': []}, english)
     first_section = next(line for line in rendered.splitlines() if line.startswith('## '))
     assert first_section == ('## Unit tests and current acceptance' if english else '## 单测与当前验收')
-    assert rendered.index('L2') < rendered.index('## Official tests' if english else '## 官方测试')
+    assert rendered.index('L2') < rendered.index('## Support matrix' if english else '## 支持表')
     assert 'atol' in rendered and 'rtol' in rendered and 'NaN/Inf' in rendered
     assert ('input and parameter gradients' if english else '输入梯度与参数梯度') in rendered
     assert ('not automatically L2' if english else '不自动升级为 L2') in rendered
@@ -227,3 +227,24 @@ def test_checked_in_scope_contains_only_concrete_targets():
         assert all(module.support_target(entries[r]) for r in case['catalog_refs'])
     covered = {r for c in scope['cases'] for r in c['catalog_refs']}
     assert covered == {e['id'] for e in entries.values() if module.support_target(e)}
+
+
+@pytest.mark.parametrize('english', [False, True])
+def test_tests_are_one_peer_of_examples(english):
+    module = matrix_module()
+    scope = json.loads((ROOT / 'support/scope.json').read_text())
+    catalog = json.loads((ROOT / 'upstream/catalog.json').read_text())
+    rendered = module.render(scope, catalog, english)
+    label = '[Unit tests](testing.en.md)' if english else '[单测](testing.md)'
+    assert rendered.count('| ' + label + ' |') == 1
+    assert '/tests/test_sampling_params.py)' not in rendered
+    assert rendered.index(label) < rendered.index('/examples/basic/offline_inference/generate.py)')
+    assert '| ' + label + (' | partial | partial | unverified | unverified |' if english else ' | 部分 | 部分 | 未验证 | 未验证 |') in rendered
+
+
+def test_selected_passes_do_not_certify_whole_test_suite():
+    module = matrix_module()
+    cases = [{'backends': {'cpu': {'status': 'supported'}}}]
+    assert module.summarize_tests(cases, 'cpu') == 'partial'
+    assert module.summarize_tests(cases, 'cuda') == 'unverified'
+    assert module.summarize_tests([], 'cpu') == 'unverified'

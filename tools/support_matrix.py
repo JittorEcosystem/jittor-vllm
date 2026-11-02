@@ -108,6 +108,19 @@ def acceptance_sections(results, english):
     return lines
 
 
+def summarize_tests(cases, backend):
+    """Existing claims cover selected nodes, never certify a complete suite."""
+    statuses = {c.get('backends', {}).get(backend, {}).get('status', 'unverified')
+                for c in cases}
+    if statuses & {'supported', 'partial'}:
+        return 'partial'
+    if 'blocked' in statuses:
+        return 'blocked'
+    if 'unsupported' in statuses:
+        return 'unsupported'
+    return 'unverified'
+
+
 def render(scope, catalog, english):
     entries = {e['id']: e for e in catalog['entries']}
     for case in scope['cases']:
@@ -120,7 +133,6 @@ def render(scope, catalog, english):
 
     labels = {'supported':'通过', 'partial':'部分', 'unverified':'未验证', 'unsupported':'未支持', 'blocked':'阻塞', 'not_applicable':'不适用'}
     def table(cases):
-        lines.extend(['| '+('Scenario' if english else '场景')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|'])
         for case in cases:
             refs = case['catalog_refs']
             for ref in refs:
@@ -144,30 +156,21 @@ def render(scope, catalog, english):
                     label += '<br>' + ', '.join(hardware).replace('|', '/')
                 cells.append(label)
             lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
-    for kind, zh, en in (('test_file', '官方测试', 'Official tests'),
-                         ('example', '官方示例', 'Official examples')):
-        lines.extend(['## ' + (en if english else zh), '',
-            ('Rows identify pinned files or explicitly bounded test subsets, not whole-library support. A module row does not mean all its nodes or devices passed. Expand a directory to inspect each target.' if english else
-             '每行对应固定版本文件或明确限定的测试子集，不代表整个库支持；模块行不表示全部节点或芯片通过。展开目录查看具体条目。'), ''])
-        cases = [c for c in scope['cases'] if c['catalog_refs']
-                 and all(entries[r]['kind'] == kind and support_target(entries[r])
-                         for r in c['catalog_refs'])]
-        accepted = [c for c in cases if any(v['status'] in ('supported', 'partial')
-                    for v in c.get('backends', {}).values())]
-        if accepted:
-            table(accepted)
-            lines.append('')
-        pending = [c for c in cases if c not in accepted]
-        groups = {}
-        for case in pending:
-            source = entries[case['catalog_refs'][0]]['source']
-            parts = source.split('/')
-            directory = '/'.join(parts[:2]) if len(parts) > 2 else parts[0]
-            groups.setdefault(directory, []).append(case)
-        for directory, rows in sorted(groups.items()):
-            lines.extend(['<details>', '<summary>' + directory + '</summary>', ''])
-            table(rows)
-            lines.extend(['', '</details>', ''])
+    test_cases = [c for c in scope['cases'] if c['catalog_refs']
+                  and all(entries[r]['kind'] == 'test_file' for r in c['catalog_refs'])]
+    examples = [c for c in scope['cases'] if c['catalog_refs']
+                and all(entries[r]['kind'] == 'example' and support_target(entries[r])
+                        for r in c['catalog_refs'])]
+    lines.extend(['## ' + ('Support matrix' if english else '支持表'), '',
+        ('Unit tests are one aggregate item; detailed nodes and execution scope are in the linked testing guide. Partial means selected assertions passed, not the full suite. Examples are listed individually.' if english else
+         '单测合并为一项，具体节点和执行范围见链接中的测试说明。“部分”表示已有选定断言通过，尚不代表全套单测通过；example 按脚本逐项列出。'), '',
+        '| '+('Item' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |',
+        '|---|---|---|---|---|'])
+    states = [summarize_tests(test_cases, backend) for backend in ('cpu','cuda','rocm','ascend')]
+    cells = states if english else [labels[state] for state in states]
+    link = '[Unit tests](testing.en.md)' if english else '[单测](testing.md)'
+    lines.append('| ' + link + ' | ' + ' | '.join(cells) + ' |')
+    table(examples)
     return '\n'.join(lines).rstrip() + '\n'
 
 
