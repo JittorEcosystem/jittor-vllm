@@ -257,9 +257,7 @@
         "support/results.json: runs.jittor_host",
         "support/results.json: runs.torch_host"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -324,9 +322,7 @@
         "support/results.json: runs.jittor_host",
         "support/results.json: runs.torch_host"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -397,9 +393,7 @@
         "support/results.json: runs.jittor_host",
         "support/results.json: runs.torch_host"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -475,9 +469,7 @@
         "support/results.json: runs.jittor_host",
         "support/results.json: runs.torch_host"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -565,9 +557,7 @@
         "support/results.json: runs.jittor_host",
         "support/results.json: runs.torch_host"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -643,9 +633,7 @@
         "support/results.json: runs.jittor_host",
         "support/results.json: runs.torch_host"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -713,9 +701,7 @@
         "support/results.json: runs.jittor_host",
         "support/results.json: runs.torch_host"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -780,9 +766,7 @@
         "support/results.json: runs.jittor_outputs",
         "support/results.json: runs.torch_outputs"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [
@@ -859,9 +843,7 @@
         "support/results.json: runs.jittor_outputs",
         "support/results.json: runs.torch_outputs"
       ],
-      "limitations": [
-        "Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support."
-      ],
+      "limitations": [],
       "owner": "Jittor maintainers",
       "reviewed_at": "2026-11-02",
       "review_when": [

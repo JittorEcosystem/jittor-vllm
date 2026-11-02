@@ -46,15 +46,15 @@
 
 | 场景 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
-| [Sampling parameter validation / 采样参数校验](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sampling_params.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
-| [RequestOutput forward compatibility / 输出对象前向兼容](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_outputs.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
-| [Logprob data structures / logprob 数据结构](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_logprobs.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
-| [Trace replay parameter validation / trace 参数校验](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_trace_replay_params.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
-| [Request input bounds / 请求输入边界](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_request_input_bounds.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
-| [Scalar type bounds / 标量类型数值范围](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_scalartype.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
-| [Attention backend registry / 注意力后端注册](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_attention_backend_registry.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
-| [CUDA comparison count / CUDA 比较计数](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_batched_count_greater_than.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 未验证 | 通过<br>NVIDIA GeForce RTX 4090 | 未验证 | 未验证 |
-| [Output conversion and sampling masks / 输出转换与采样掩码](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_outputs.py)<br>限制：Only the listed upstream nodes and assertions; not complete model generation, compiler, sampling or attention support. | 未验证 | 通过<br>NVIDIA GeForce RTX 4090 | 未验证 | 未验证 |
+| [Sampling parameter validation / 采样参数校验](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sampling_params.py) | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
+| [RequestOutput forward compatibility / 输出对象前向兼容](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_outputs.py) | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
+| [Logprob data structures / logprob 数据结构](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_logprobs.py) | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
+| [Trace replay parameter validation / trace 参数校验](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_trace_replay_params.py) | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
+| [Request input bounds / 请求输入边界](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_request_input_bounds.py) | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
+| [Scalar type bounds / 标量类型数值范围](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_scalartype.py) | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
+| [Attention backend registry / 注意力后端注册](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_attention_backend_registry.py) | 通过<br>Linux x86_64 | 未验证 | 未验证 | 未验证 |
+| [CUDA comparison count / CUDA 比较计数](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_batched_count_greater_than.py) | 未验证 | 通过<br>NVIDIA GeForce RTX 4090 | 未验证 | 未验证 |
+| [Output conversion and sampling masks / 输出转换与采样掩码](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_outputs.py) | 未验证 | 通过<br>NVIDIA GeForce RTX 4090 | 未验证 | 未验证 |
 
 <details>
 <summary>tests</summary>
