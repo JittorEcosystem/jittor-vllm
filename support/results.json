@@ -8,35 +8,11 @@
   "adapter_code_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
   "installation": {
     "versions": {
-      "jittor": "2.0.2",
-      "jittor-torch": "2.0.2",
-      "jittor-vllm-adapters": "2.0.0.dev4",
       "vllm": "0.29.0",
       "pytest": "7.4.4",
       "tblib": "3.2.2",
       "numpy": "2.3.5",
       "triton": "3.7.1"
-    },
-    "direct_urls": {
-      "jittor": {
-        "archive_info": {
-          "hash": "sha256=ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55",
-          "hashes": {
-            "sha256": "ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55"
-          }
-        },
-        "url": "https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e"
-      },
-      "jittor-torch": {
-        "archive_info": {
-          "hash": "sha256=ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55",
-          "hashes": {
-            "sha256": "ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55"
-          }
-        },
-        "subdirectory": "compat",
-        "url": "https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e"
-      }
     },
     "source_checks": {
       "__init__.py": "0036e75e403c71c5ba08d5257fe1918f46ea4ddb87bd00c7b57c0f6ecc7b7d85",
@@ -62,7 +38,33 @@
     },
     "adapter_code_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
     "framework_source_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
-    "wheel_sha256": "9f645adc18b073603dbd271c8046f9dd57deb4dbcb5b5cd1727105c4351a0975"
+    "wheel_sha256": "9f645adc18b073603dbd271c8046f9dd57deb4dbcb5b5cd1727105c4351a0975",
+    "component_versions": {
+      "core": "2.0.2",
+      "compat": "2.0.2",
+      "integration": "2.0.0.dev4"
+    },
+    "component_sources": {
+      "core": {
+        "archive_info": {
+          "hash": "sha256=ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55",
+          "hashes": {
+            "sha256": "ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55"
+          }
+        },
+        "url": "https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e"
+      },
+      "compat": {
+        "archive_info": {
+          "hash": "sha256=ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55",
+          "hashes": {
+            "sha256": "ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55"
+          }
+        },
+        "subdirectory": "compat",
+        "url": "https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e"
+      }
+    }
   },
   "environment": {
     "python": "3.11.16",

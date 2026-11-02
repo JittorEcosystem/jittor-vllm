@@ -1,10 +1,6 @@
 # Installation and usage
 
 [中文](quickstart.md) · [Documentation](index.en.md)
-Before installing this repository, existing users should run `python -m pip uninstall jittor-vllm-adapters`. The distribution is now `jittor-vllm` and its Python module is `jittor_vllm`; removing the old distribution prevents duplicate plugin registration.
-
-In an existing environment, run `python -m pip uninstall jittor-torch` before installing this repository’s dependencies. The distribution is now `jittor-compat`; do not retain both packages because they own the same files. Python imports are unchanged.
-
 
 This is a single-CUDA experimental recipe for Linux/Python 3.11 and a complete CUDA 13.0 toolkit. The current [support table](support.en.md) accepts selected contracts, not complete model serving. Other chips need their own validated recipes. Set ENV and STATE to external directories, CUDA_HOME to the SDK, and JITTOR_GPU to your allocated device.
 

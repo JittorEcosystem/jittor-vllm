@@ -16,3 +16,5 @@
 `results.json` 的 `runs` 保存各组实际节点和结果，`installation` 保存安装版本、源码提交及文件摘要；`raw_artifact`/`raw_sha256` 标识仓外原始证据。它不是测速配置，也不会自动重跑测试。
 
 修改后运行 `python tools/support_matrix.py --update` 和 `python tools/upstream_inventory.py`。一项功能可能要按芯片、模型、精度分别建多个场景；未列出的组合始终为未验证。
+
+`installation.component_versions` 按核心（`core`）、兼容层（`compat`）、集成包（`integration`）记录实测版本；这些键是组件角色，不是 pip 包名。`component_sources` 保存对应源码来源，`versions` 保存第三方依赖版本。支持声明以实测提交为准，不随当前安装版本自动更新。

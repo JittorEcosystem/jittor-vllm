@@ -74,6 +74,7 @@ def test_upstream_llm_api_uses_installed_adapter_and_jittor_worker(tmp_path):
         "Use the upstream recipe without a legacy serving session")
     assert not os.environ.get("JITTOR_VLLM_SERVE_SESSION"), (
         "Clear the legacy JITTOR_VLLM_SERVE_SESSION variable")
+    # This marker is defined by the pinned compat shim, not a distribution name.
     shim_candidates = [Path(part) / "torch" / "__init__.py"
                        for part in os.environ.get("PYTHONPATH", "").split(os.pathsep) if part]
     assert any(path.is_file() and "_jittor_torch_shim_placeholder" in path.read_text(encoding="utf8")

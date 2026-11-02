@@ -74,8 +74,6 @@
     "repository": "https://github.com/Jittor/jittor",
     "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
     "version": "2.0.2",
-    "integration_branch": "2.0-refactor",
-    "merge_commit": "335427181da6db34b95709de6540e6a01688d8b5",
-    "pull_request": "https://github.com/Jittor/jittor/pull/18061"
+    "integration_branch": "2.0-refactor"
   }
 }

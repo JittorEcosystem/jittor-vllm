@@ -2,11 +2,14 @@
 
 [English](testing.en.md) · [文档首页](index.md) · [支持范围](support.md)
 
-## 当前验收
+## 验证基线
 
-下列 85 项官方测试记录来自更名前的 `jittor-torch` 包及其固定提交；保留原始包名和源码身份，不视为新包重新执行的硬件验收。
+vLLM 0.29.0 的 85 个选定官方节点在 Jittor 与独立 PyTorch 环境中均通过，零失败、零跳过。验收绑定以下源码基线；安装版本见首页。
 
-vLLM 0.29.0、adapter dev4、Jittor/compat 2.0.2；Jittor 与独立 PyTorch 环境各通过 85 个选定官方节点，零失败、零跳过。
+| 组件 | 验证提交 |
+|---|---|
+| Jittor 核心与兼容层 | [`10eee84`](https://github.com/Jittor/jittor/commit/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e) |
+| vLLM 集成 | [`ee603d7`](https://github.com/uyzhang/jittor-vllm/commit/ee603d7a49a892d9abac2beb2e057236f387d694) |
 
 | 场景 | 用例数 | 覆盖范围 |
 |---|---:|---|

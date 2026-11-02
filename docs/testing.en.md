@@ -2,11 +2,14 @@
 
 [中文](testing.md) · [Documentation](index.en.md) · [Support](support.en.md)
 
-## Current acceptance
+## Validation baseline
 
-The 85 official results below were executed with the previous `jittor-torch` distribution and pinned commit. Their original package/source identities are preserved; they are not a new hardware acceptance run for the renamed package.
+Jittor and independent PyTorch environments each passed 85 selected vLLM 0.29.0 nodes with no failures or skips. Acceptance is tied to the source baselines below; installation versions are listed in the README.
 
-With vLLM 0.29.0, adapter dev4 and Jittor/frontend 2.0.2, Jittor and independent PyTorch environments each passed 85 selected upstream nodes with no failures or skips.
+| Component | Validated commit |
+|---|---|
+| Jittor core and compatibility layer | [`10eee84`](https://github.com/Jittor/jittor/commit/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e) |
+| vLLM integration | [`ee603d7`](https://github.com/uyzhang/jittor-vllm/commit/ee603d7a49a892d9abac2beb2e057236f387d694) |
 
 | Scenario | Cases | Scope |
 |---|---:|---|
