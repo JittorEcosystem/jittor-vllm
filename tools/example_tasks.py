@@ -295,6 +295,17 @@ TASK_SOURCES = {
     ),
 }
 
+# Official workflows supplied as instructions/configuration rather than scripts.
+DOCUMENTED_TASKS = {'examples/features/openai_batch': ('examples/features/openai_batch/README.md',),
+ 'examples/deployment/chart-helm': ('examples/deployment/chart-helm/README.md',),
+ 'examples/features/logging_configuration.md': ('examples/features/logging_configuration.md',),
+ 'examples/observability/dashboards': ('examples/observability/dashboards/README.md',
+                                       'examples/observability/dashboards/grafana/README.md',
+                                       'examples/observability/dashboards/perses/README.md'),
+ 'examples/observability/prometheus_grafana': ('examples/observability/prometheus_grafana/README.md',)}
+TASK_SOURCES.update(DOCUMENTED_TASKS)
+DOCUMENTED_SOURCES = {source for sources in DOCUMENTED_TASKS.values() for source in sources}
+
 
 def source_tasks():
     owners = {}

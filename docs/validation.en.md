@@ -67,6 +67,18 @@ Test selection, original source baselines and results: [execution summary](#exec
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
+<a id="examples-features-openai-batch"></a>
+
+## OpenAI Batch file inference
+
+[Official examples](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch)
+
+| Device | Selected scope | Result | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
+| Ascend | No configuration recorded | Unverified | — | Unverified |
+
 <a id="examples-features-structured-outputs"></a>
 
 ## Structured outputs
@@ -427,6 +439,42 @@ Test selection, original source baselines and results: [execution summary](#exec
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
+<a id="examples-features-logging-configuration-md"></a>
+
+## Inference logging configuration
+
+[Official examples](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md)
+
+| Device | Selected scope | Result | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
+| Ascend | No configuration recorded | Unverified | — | Unverified |
+
+<a id="examples-observability-prometheus-grafana"></a>
+
+## Prometheus and Grafana monitoring deployment
+
+[Official examples](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana)
+
+| Device | Selected scope | Result | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
+| Ascend | No configuration recorded | Unverified | — | Unverified |
+
+<a id="examples-observability-dashboards"></a>
+
+## Inference monitoring dashboards
+
+[Official examples](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards)
+
+| Device | Selected scope | Result | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
+| Ascend | No configuration recorded | Unverified | — | Unverified |
+
 <a id="examples-features-data-parallel"></a>
 
 ## Data-parallel inference
@@ -480,6 +528,18 @@ Test selection, original source baselines and results: [execution summary](#exec
 ## Serving scale-out
 
 [Official examples](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out)
+
+| Device | Selected scope | Result | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
+| Ascend | No configuration recorded | Unverified | — | Unverified |
+
+<a id="examples-deployment-chart-helm"></a>
+
+## Kubernetes Helm deployment
+
+[Official examples](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm)
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|

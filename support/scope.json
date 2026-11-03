@@ -70313,6 +70313,335 @@
           "status": "unverified"
         }
       }
+    },
+    {
+      "id": "example:examples/deployment/chart-helm/README.md",
+      "title": "examples/deployment/chart-helm/README.md",
+      "catalog_refs": [
+        "example:examples/deployment/chart-helm/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [
+        "examples/deployment/chart-helm/README.md"
+      ],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "unverified",
+          "selection": null
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      }
+    },
+    {
+      "id": "example:examples/features/logging_configuration.md",
+      "title": "examples/features/logging_configuration.md",
+      "catalog_refs": [
+        "example:examples/features/logging_configuration.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [
+        "examples/features/logging_configuration.md"
+      ],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "unverified",
+          "selection": null
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      }
+    },
+    {
+      "id": "example:examples/features/openai_batch/README.md",
+      "title": "examples/features/openai_batch/README.md",
+      "catalog_refs": [
+        "example:examples/features/openai_batch/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "unverified",
+          "selection": null
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      }
+    },
+    {
+      "id": "example:examples/observability/dashboards/README.md",
+      "title": "examples/observability/dashboards/README.md",
+      "catalog_refs": [
+        "example:examples/observability/dashboards/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [
+        "examples/observability/dashboards/README.md"
+      ],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "unverified",
+          "selection": null
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      }
+    },
+    {
+      "id": "example:examples/observability/dashboards/grafana/README.md",
+      "title": "examples/observability/dashboards/grafana/README.md",
+      "catalog_refs": [
+        "example:examples/observability/dashboards/grafana/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [
+        "examples/observability/dashboards/grafana/README.md"
+      ],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "unverified",
+          "selection": null
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      }
+    },
+    {
+      "id": "example:examples/observability/dashboards/perses/README.md",
+      "title": "examples/observability/dashboards/perses/README.md",
+      "catalog_refs": [
+        "example:examples/observability/dashboards/perses/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [
+        "examples/observability/dashboards/perses/README.md"
+      ],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "unverified",
+          "selection": null
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      }
+    },
+    {
+      "id": "example:examples/observability/prometheus_grafana/README.md",
+      "title": "examples/observability/prometheus_grafana/README.md",
+      "catalog_refs": [
+        "example:examples/observability/prometheus_grafana/README.md"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": null,
+      "framework_commit": null,
+      "environment": {},
+      "models": [],
+      "parameters": {},
+      "test_nodes": [],
+      "official_examples": [
+        "examples/observability/prometheus_grafana/README.md"
+      ],
+      "oracle": null,
+      "tolerances": {},
+      "device_execution": null,
+      "performance": {},
+      "evidence": [],
+      "limitations": [],
+      "owner": null,
+      "reviewed_at": null,
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "unverified",
+          "selection": null
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      }
     }
   ]
 }

@@ -87,6 +87,9 @@ def derive(files, commit):
                                 url=base + name, default_status='unverified'))
             if kind == 'example':
                 entries[-1]['runnable'] = runnable_example(name)
+                from example_tasks import DOCUMENTED_SOURCES
+                if name in DOCUMENTED_SOURCES:
+                    entries[-1]['documented_workflow'] = True
     tree = ast.parse((SNAPSHOT / REGISTRY).read_text())
     # Static literal declarations only: do not execute the registry or pretend
     # this enumerates runtime plugins or conditionally registered architectures.

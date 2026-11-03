@@ -11,6 +11,10 @@
     "zh": "批量对话接口",
     "en": "Batched chat API"
   },
+  "examples/features/openai_batch": {
+    "zh": "OpenAI Batch 文件推理",
+    "en": "OpenAI Batch file inference"
+  },
   "examples/features/structured_outputs": {
     "zh": "结构化输出",
     "en": "Structured outputs"
@@ -131,6 +135,18 @@
     "zh": "推理指标监控",
     "en": "Inference metrics"
   },
+  "examples/features/logging_configuration.md": {
+    "zh": "推理日志配置",
+    "en": "Inference logging configuration"
+  },
+  "examples/observability/prometheus_grafana": {
+    "zh": "Prometheus 与 Grafana 监控部署",
+    "en": "Prometheus and Grafana monitoring deployment"
+  },
+  "examples/observability/dashboards": {
+    "zh": "推理监控面板",
+    "en": "Inference monitoring dashboards"
+  },
   "examples/features/data_parallel": {
     "zh": "数据并行推理",
     "en": "Data-parallel inference"
@@ -150,6 +166,10 @@
   "examples/scale_out": {
     "zh": "推理服务横向扩展",
     "en": "Serving scale-out"
+  },
+  "examples/deployment/chart-helm": {
+    "zh": "Kubernetes Helm 部署",
+    "en": "Kubernetes Helm deployment"
   },
   "examples/rl": {
     "zh": "训练与推理之间的权重同步",

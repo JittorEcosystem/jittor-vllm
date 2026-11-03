@@ -538,7 +538,8 @@
       "source": "examples/deployment/chart-helm/README.md",
       "url": "https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm/README.md",
       "default_status": "unverified",
-      "runnable": false
+      "runnable": false,
+      "documented_workflow": true
     },
     {
       "id": "example:examples/deployment/llm_engine_example.py",
@@ -858,7 +859,8 @@
       "source": "examples/features/logging_configuration.md",
       "url": "https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md",
       "default_status": "unverified",
-      "runnable": false
+      "runnable": false,
+      "documented_workflow": true
     },
     {
       "id": "example:examples/features/logits_processor/README.md",
@@ -914,7 +916,8 @@
       "source": "examples/features/openai_batch/README.md",
       "url": "https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch/README.md",
       "default_status": "unverified",
-      "runnable": false
+      "runnable": false,
+      "documented_workflow": true
     },
     {
       "id": "example:examples/features/pause_resume/data_parallel_pause_resume.py",
@@ -1162,7 +1165,8 @@
       "source": "examples/observability/dashboards/README.md",
       "url": "https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards/README.md",
       "default_status": "unverified",
-      "runnable": false
+      "runnable": false,
+      "documented_workflow": true
     },
     {
       "id": "example:examples/observability/dashboards/grafana/README.md",
@@ -1170,7 +1174,8 @@
       "source": "examples/observability/dashboards/grafana/README.md",
       "url": "https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards/grafana/README.md",
       "default_status": "unverified",
-      "runnable": false
+      "runnable": false,
+      "documented_workflow": true
     },
     {
       "id": "example:examples/observability/dashboards/perses/README.md",
@@ -1178,7 +1183,8 @@
       "source": "examples/observability/dashboards/perses/README.md",
       "url": "https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards/perses/README.md",
       "default_status": "unverified",
-      "runnable": false
+      "runnable": false,
+      "documented_workflow": true
     },
     {
       "id": "example:examples/observability/metrics/offline.py",
@@ -1210,7 +1216,8 @@
       "source": "examples/observability/prometheus_grafana/README.md",
       "url": "https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana/README.md",
       "default_status": "unverified",
-      "runnable": false
+      "runnable": false,
+      "documented_workflow": true
     },
     {
       "id": "example:examples/pooling/classify/classification_online.py",

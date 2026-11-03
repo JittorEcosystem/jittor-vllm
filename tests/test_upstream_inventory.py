@@ -467,7 +467,7 @@ def test_every_runnable_example_has_one_reviewed_semantic_task():
     from example_tasks import TASK_SOURCES, source_tasks
     module, report, scope, catalog, names, tasks = validation_inputs()
     sources = {row['source'] for row in catalog['entries']
-               if row['kind'] == 'example' and row.get('runnable')}
+               if row['kind'] == 'example' and (row.get('runnable') or row.get('documented_workflow'))}
     owners = source_tasks()
     assert set(owners) == sources
     assert set(TASK_SOURCES) == set(names)
@@ -482,7 +482,7 @@ def test_every_runnable_example_has_one_reviewed_semantic_task():
     assert owners['examples/basic/offline_inference/embed.py'] == 'examples/pooling/embed'
     assert owners['examples/generate/qwen_1m_offline.py'] == 'examples/features/context_extension'
     assert owners['examples/generate/trace_replay_offline.py'] != owners['examples/generate/batched_chat_completions_online.py']
-    assert len({owners[source] for source in sources if source.startswith('examples/deployment/')}) == 3
+    assert len({owners[source] for source in sources if source.startswith('examples/deployment/')}) == 4
     assert len({owners[source] for source in sources if source.startswith('examples/disaggregated/lmcache/')}) == 3
     assert owners['examples/pooling/token_classify/forced_alignment_online.py'] != owners['examples/pooling/token_classify/ner_online.py']
     assert owners['examples/ray_serving/batch_llm_inference.py'] != owners['examples/ray_serving/ray_serve_deepseek.py']
@@ -511,3 +511,15 @@ def test_priority_puts_core_before_specialist_tasks():
     assert order[:2] == ['examples/basic/offline_inference', 'examples/basic/online_serving']
     assert order.index('examples/features/speculative_decoding') < order.index('examples/features/profiling')
     assert order.index('examples/features/data_parallel') < order.index('examples/ray_serving/elastic_ep')
+
+
+def test_documented_configuration_workflows_are_not_lost_without_scripts():
+    from example_tasks import DOCUMENTED_TASKS, DOCUMENTED_SOURCES
+    module, report, scope, catalog, names, tasks = validation_inputs()
+    sources = {entry['source']: entry for entry in catalog['entries']}
+    for source in DOCUMENTED_SOURCES:
+        assert not sources[source]['runnable']
+        assert sources[source]['documented_workflow']
+        assert module.support_target(sources[source])
+    assert set(DOCUMENTED_TASKS) <= set(names)
+    assert all(task['id'] in names for task in tasks[1:])

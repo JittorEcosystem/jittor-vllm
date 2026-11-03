@@ -52,3 +52,5 @@ Task order follows the key order in `tasks.json`: unit tests always come first, 
 The public matrix uses three accelerator columns (CUDA, ROCm, Ascend). Keep CPU in the evidence schema, validation ledger and internal regression tools. `SUPPORT_DEVICES` controls presentation independently of the full evidence device set. Accelerator example acceptance does not require prior CPU acceptance of every example.
 
 Task boundaries follow actual workflows: separate independent algorithms, purposes and sub-scenarios; group model, device and online/offline variants of one task. Link the real scenario directory when available, or a real representative file for flat upstream layouts. `tools/example_tasks.py` assigns each runnable example to one task; new scripts require classification rather than inheriting a parent directory. Internal checks and helpers do not become standalone user tasks.
+
+Discovery covers both scripts and workflows supplied only as instructions/configuration, such as Batch files, Helm and monitoring deployment. Documented workflows are explicitly marked without inventing a Python entry point; their statuses still follow actual acceptance evidence.

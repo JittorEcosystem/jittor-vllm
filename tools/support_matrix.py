@@ -14,7 +14,7 @@ SUPPORT_DEVICES = ('cuda', 'rocm', 'ascend')
 
 def support_target(entry):
     return entry['kind'] == 'test_file' or (
-        entry['kind'] == 'example' and entry.get('runnable') is True)
+        entry['kind'] == 'example' and (entry.get('runnable') is True or entry.get('documented_workflow') is True))
 
 
 def refresh(scope, catalog, template):
