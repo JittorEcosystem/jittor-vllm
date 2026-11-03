@@ -186,6 +186,8 @@ def render(tasks, results, english):
         lines += ['| ' + ('Device | Selected scope | Result | Evidence | Not covered' if english else '设备 | 选定范围 | 结果 | 证据 | 未覆盖范围') + ' |', '|---|---|---|---|---|']
         for device, label in zip(DEVICES, DEVICE_LABELS):
             chosen = registered(task['cases'], device)
+            if device == 'cpu' and not chosen:
+                continue
             if not chosen:
                 lines.append('| ' + label + ' | ' + ('No configuration recorded' if english else '尚未登记配置') + ' | ' + status_label(status(task['cases'], device), english) + ' | — | ' + ('Unverified' if english else '未验证') + ' |')
                 continue

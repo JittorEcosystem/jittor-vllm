@@ -1,4 +1,5 @@
 """Ensure original tests and evidence cannot silently drift."""
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -247,7 +248,7 @@ def test_tests_are_one_peer_of_examples(english):
     assert rendered.index(label) < rendered.index('/examples/basic/offline_inference)')
     assert ('[Partially verified]' if english else '[部分验证]') in rendered
     assert 'validation'+('.en' if english else '')+'.md#unit-tests' in rendered
-    assert ('71 selected nodes' if english else '71 个选定节点') in rendered
+    assert ('14 selected nodes' if english else '14 个选定节点') in rendered
 
 
 def test_selected_passes_do_not_certify_whole_test_suite():
@@ -299,7 +300,7 @@ def test_every_chip_status_links_to_a_real_stable_validation_heading(english):
     targets = re.findall(r'validation(?:\.en)?\.md#([^)]+)', '\n'.join(line for line in matrix.splitlines() if line.startswith('|')))
     assert len(anchors) == len(set(anchors))
     assert len(anchors) == len(tasks) + len(results['runs']) + 1
-    assert len(targets) == 4 * len(tasks)
+    assert len(targets) == len(module.SUPPORT_DEVICES) * len(tasks)
     assert set(targets) == {report.anchor(task['id']) for task in tasks}
     assert set(targets) <= set(anchors)
     assert 'Partial' not in report.cell(tasks[1], 'cuda', True)
@@ -431,3 +432,32 @@ def test_reviewed_priority_order_drives_both_pages_and_languages(monkeypatch):
         assert positions==sorted(positions)
         positions=[ledger.index('<a id="'+report.anchor(t['id'])+'"></a>') for t in tasks]
         assert positions==sorted(positions)
+
+
+@pytest.mark.parametrize('english', [False, True])
+def test_public_matrix_omits_cpu_but_keeps_cpu_validation(english):
+    module, report, scope, catalog, _, tasks = validation_inputs()
+    results=json.loads((ROOT/'support/results.json').read_text())
+    matrix=module.render(scope,catalog,english)
+    ledger=report.render(tasks,results,english)
+    assert module.SUPPORT_DEVICES==('cuda','rocm','ascend')
+    assert report.DEVICES==('cpu','cuda','rocm','ascend')
+    assert '| CPU |' not in matrix
+    assert '| CPU |' in ledger
+    assert report.cell(tasks[0],'cpu',english).split('<br>')[0].startswith('[Partially verified' if english else '[部分验证')
+    broken=copy.deepcopy(tasks)
+    broken[0]['cases'][0]['backends']['cpu']={'status':'supported','run_id':'missing-cpu-evidence'}
+    with pytest.raises(ValueError):report.validate_records(broken,results)
+
+
+def test_cpu_ledger_rows_require_a_record_not_a_placeholder():
+    _, report, _, _, _, tasks = validation_inputs()
+    task=copy.deepcopy(tasks[1])
+    assert not report.registered(task['cases'],'cpu')
+    ledger=report.render([task],{'runs':{}},False)
+    assert '| CPU |' not in ledger
+    task['cases'][0]['backends']['cpu']['selection']={
+        'reason':'internal CPU regression', 'target_level':'L1',
+        'command':'candidate command', 'reference_command':'reference command'}
+    ledger=report.render([task],{'runs':{}},False)
+    assert '| CPU |' in ledger and 'internal CPU regression' in ledger

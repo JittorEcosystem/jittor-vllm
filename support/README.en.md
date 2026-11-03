@@ -48,3 +48,5 @@ Reader-facing evidence links must target the generated execution summaries in `d
 Keep the support page as a concise index: one short status explanation, links to validation/testing, and the matrix. Execution statistics belong in validation; acceptance criteria and reproduction belong in testing.
 
 Task order follows the key order in `tasks.json`: unit tests always come first, then core offline generation and serving, common capabilities, scaling and specialized integrations. Both languages and both generated pages use this order. New tasks require an explicit priority position; do not alphabetize the mapping or sort by validation status. Priority is a maintenance recommendation and can be reviewed as user needs change.
+
+The public matrix uses three accelerator columns (CUDA, ROCm, Ascend). Keep CPU in the evidence schema, validation ledger and internal regression tools. `SUPPORT_DEVICES` controls presentation independently of the full evidence device set. Accelerator example acceptance does not require prior CPU acceptance of every example.

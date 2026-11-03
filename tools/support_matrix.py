@@ -8,6 +8,9 @@ import validation_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Public deployment matrix; validation_report.DEVICES retains all evidence backends.
+SUPPORT_DEVICES = ('cuda', 'rocm', 'ascend')
+
 
 def support_target(entry):
     return entry['kind'] == 'test_file' or (
@@ -78,8 +81,8 @@ def render(scope, catalog, english):
          '按建议实施优先级排序，优先完成上方任务；点击芯片状态查看配置与结果。'), '',
         ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else
          '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
-        '| '+('Item' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |',
-        '|---|---|---|---|---|'])
+        '| '+('Item' if english else '项目')+' | NVIDIA / CUDA | AMD / ROCm | Ascend |',
+        '|---|---|---|---|'])
     names = json.loads((ROOT / 'support/tasks.json').read_text()) if examples else {}
     tasks = validation_report.make_tasks(scope, catalog, names, example_groups)
     for task in tasks:
@@ -87,7 +90,7 @@ def render(scope, catalog, english):
             title = '[Unit tests](testing.en.md)' if english else '[单测](testing.md)'
         else:
             title = '[' + task['title']['en' if english else 'zh'] + '](' + task['url'] + ')'
-        cells = [validation_report.cell(task, device, english) for device in validation_report.DEVICES]
+        cells = [validation_report.cell(task, device, english) for device in SUPPORT_DEVICES]
         lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
     return '\n'.join(lines).rstrip() + '\n'
 
