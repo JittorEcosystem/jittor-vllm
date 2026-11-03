@@ -3,33 +3,25 @@
     "zh": "离线推理",
     "en": "Offline inference"
   },
-  "examples/generate": {
-    "zh": "文本生成",
-    "en": "Text generation"
-  },
   "examples/basic/online_serving": {
     "zh": "在线推理服务",
     "en": "Online serving"
   },
-  "examples/applications/api_server": {
-    "zh": "API 服务示例",
-    "en": "API server"
+  "examples/generate/batched_chat_completions_online.py": {
+    "zh": "批量对话接口",
+    "en": "Batched chat API"
   },
-  "examples/deployment": {
-    "zh": "推理引擎部署",
-    "en": "Inference deployment"
-  },
-  "examples/reasoning": {
-    "zh": "推理模型输出",
-    "en": "Reasoning outputs"
+  "examples/features/structured_outputs": {
+    "zh": "结构化输出",
+    "en": "Structured outputs"
   },
   "examples/tool_calling": {
     "zh": "工具调用",
     "en": "Tool calling"
   },
-  "examples/features/structured_outputs": {
-    "zh": "结构化输出",
-    "en": "Structured outputs"
+  "examples/reasoning": {
+    "zh": "推理模型输出",
+    "en": "Reasoning outputs"
   },
   "examples/features/lora": {
     "zh": "LoRA 适配器推理",
@@ -40,8 +32,8 @@
     "en": "Multimodal generation"
   },
   "examples/pooling/embed": {
-    "zh": "文本与图像向量提取",
-    "en": "Text and image embeddings"
+    "zh": "文本向量提取",
+    "en": "Text embeddings"
   },
   "examples/pooling/score": {
     "zh": "匹配评分与重排",
@@ -51,9 +43,13 @@
     "zh": "自动前缀缓存",
     "en": "Automatic prefix caching"
   },
-  "examples/observability/metrics": {
-    "zh": "推理指标监控",
-    "en": "Inference metrics"
+  "examples/features/speculative_decoding": {
+    "zh": "推测解码",
+    "en": "Speculative decoding"
+  },
+  "examples/features/context_extension": {
+    "zh": "长上下文扩展",
+    "en": "Context extension"
   },
   "examples/applications/chatbot": {
     "zh": "聊天机器人",
@@ -63,9 +59,41 @@
     "zh": "检索增强生成",
     "en": "Retrieval-augmented generation"
   },
-  "examples/features/context_extension": {
-    "zh": "长上下文扩展",
-    "en": "Context extension"
+  "examples/applications/api_server": {
+    "zh": "API 服务示例",
+    "en": "API server"
+  },
+  "examples/pooling/embed/vision_embedding_offline.py": {
+    "zh": "图像与多模态向量提取",
+    "en": "Image and multimodal embeddings"
+  },
+  "examples/pooling/embed/openai_embedding_long_text": {
+    "zh": "长文本分块向量提取",
+    "en": "Chunked long-text embeddings"
+  },
+  "examples/pooling/classify": {
+    "zh": "序列分类",
+    "en": "Sequence classification"
+  },
+  "examples/pooling/classify/vision_classification_online.py": {
+    "zh": "图像分类",
+    "en": "Image classification"
+  },
+  "examples/pooling/reward": {
+    "zh": "序列奖励评分",
+    "en": "Sequence reward scoring"
+  },
+  "examples/pooling/reward/token_reward_offline.py": {
+    "zh": "逐 Token 奖励评分",
+    "en": "Token-level reward scoring"
+  },
+  "examples/speech_to_text/openai": {
+    "zh": "语音转写与翻译",
+    "en": "Speech transcription and translation"
+  },
+  "examples/speech_to_text/realtime": {
+    "zh": "实时语音识别",
+    "en": "Realtime speech recognition"
   },
   "examples/features/prompt_embed": {
     "zh": "提示词向量输入",
@@ -87,13 +115,21 @@
     "zh": "分片权重保存与加载",
     "en": "Sharded state loading and saving"
   },
-  "examples/rl": {
-    "zh": "强化学习推理与权重更新",
-    "en": "RL inference and weight updates"
+  "examples/tool_calling/openai_responses_client_with_mcp_tools.py": {
+    "zh": "MCP 工具调用",
+    "en": "MCP tool calling"
   },
-  "examples/pooling/reward": {
-    "zh": "奖励模型评分",
-    "en": "Reward scoring"
+  "examples/deployment/async_llm_streaming.py": {
+    "zh": "异步流式推理引擎",
+    "en": "Asynchronous streaming engine"
+  },
+  "examples/deployment/llm_engine_example.py": {
+    "zh": "同步推理引擎接入",
+    "en": "Synchronous engine integration"
+  },
+  "examples/observability/metrics": {
+    "zh": "推理指标监控",
+    "en": "Inference metrics"
   },
   "examples/features/data_parallel": {
     "zh": "数据并行推理",
@@ -103,69 +139,41 @@
     "zh": "多进程推理启动",
     "en": "Torchrun inference"
   },
-  "examples/scale_out": {
-    "zh": "推理服务横向扩展",
-    "en": "Serving scale-out"
+  "examples/ray_serving/batch_llm_inference.py": {
+    "zh": "Ray 批量离线推理",
+    "en": "Ray offline batch inference"
   },
   "examples/ray_serving": {
     "zh": "Ray 推理服务",
     "en": "Ray serving"
   },
-  "examples/features/profiling": {
-    "zh": "推理性能分析",
-    "en": "Inference profiling"
+  "examples/scale_out": {
+    "zh": "推理服务横向扩展",
+    "en": "Serving scale-out"
   },
-  "examples/features/speculative_decoding": {
-    "zh": "推测解码",
-    "en": "Speculative decoding"
-  },
-  "examples/features/batch_invariance": {
-    "zh": "批次变化下的结果一致性",
-    "en": "Batch invariance"
-  },
-  "examples/pooling/classify": {
-    "zh": "序列与图像分类",
-    "en": "Sequence and image classification"
-  },
-  "examples/pooling/token_classify": {
-    "zh": "Token 分类与对齐",
-    "en": "Token classification and alignment"
-  },
-  "examples/pooling/token_embed": {
-    "zh": "Token 与多向量提取",
-    "en": "Token and multi-vector embeddings"
-  },
-  "examples/speech_to_text/openai": {
-    "zh": "语音转写与翻译",
-    "en": "Speech transcription and translation"
-  },
-  "examples/speech_to_text/realtime": {
-    "zh": "实时语音识别",
-    "en": "Realtime speech recognition"
+  "examples/rl": {
+    "zh": "训练与推理之间的权重同步",
+    "en": "Training-to-inference weight synchronization"
   },
   "examples/disaggregated/disaggregated_serving": {
     "zh": "预填充与解码分离服务",
     "en": "Disaggregated serving"
   },
-  "examples/disaggregated/example_connector": {
-    "zh": "缓存连接器示例",
-    "en": "KV connector example"
-  },
-  "examples/disaggregated/kv_load_failure_recovery_offline": {
-    "zh": "缓存加载失败恢复",
-    "en": "KV load failure recovery"
-  },
   "examples/disaggregated/disaggregated_encoder": {
     "zh": "编码器分离部署",
     "en": "Disaggregated encoder"
   },
-  "examples/disaggregated/ec_both_encoder": {
-    "zh": "编码缓存读写复用",
-    "en": "Encoder cache reuse"
+  "examples/disaggregated/lmcache/cpu_offload_lmcache.py": {
+    "zh": "LMCache KV 缓存卸载",
+    "en": "LMCache KV cache offload"
   },
-  "examples/disaggregated/lmcache": {
-    "zh": "LMCache 缓存接入",
-    "en": "LMCache integration"
+  "examples/disaggregated/lmcache/kv_cache_sharing_lmcache_v1.py": {
+    "zh": "LMCache KV 缓存共享",
+    "en": "LMCache KV cache sharing"
+  },
+  "examples/disaggregated/lmcache/disagg_prefill_lmcache_v1": {
+    "zh": "LMCache 预填充与解码分离",
+    "en": "LMCache prefill/decode disaggregation"
   },
   "examples/disaggregated/mooncake_connector": {
     "zh": "Mooncake 缓存接入",
@@ -179,6 +187,34 @@
     "zh": "弹性专家并行服务",
     "en": "Elastic expert-parallel serving"
   },
+  "examples/deployment/sagemaker-entrypoint.sh": {
+    "zh": "SageMaker 服务部署",
+    "en": "SageMaker deployment"
+  },
+  "examples/pooling/token_embed": {
+    "zh": "Token 与多向量提取",
+    "en": "Token and multi-vector embeddings"
+  },
+  "examples/pooling/token_classify": {
+    "zh": "命名实体识别",
+    "en": "Named entity recognition"
+  },
+  "examples/pooling/token_classify/forced_alignment_offline.py": {
+    "zh": "语音文本强制对齐",
+    "en": "Forced speech-text alignment"
+  },
+  "examples/generate/trace_replay_offline.py": {
+    "zh": "解码轨迹回放",
+    "en": "Decode trace replay"
+  },
+  "examples/features/profiling": {
+    "zh": "推理性能分析",
+    "en": "Inference profiling"
+  },
+  "examples/features/batch_invariance": {
+    "zh": "批次变化下的结果一致性",
+    "en": "Batch invariance"
+  },
   "examples/features/kv_events": {
     "zh": "缓存事件订阅",
     "en": "KV cache events"
@@ -186,6 +222,26 @@
   "examples/observability/opentelemetry": {
     "zh": "分布式链路追踪",
     "en": "Distributed tracing"
+  },
+  "examples/rl/routed_experts_e2e.py": {
+    "zh": "MoE 专家路由采集",
+    "en": "MoE expert routing capture"
+  },
+  "examples/rl/skip_loading_weights_in_engine_init.py": {
+    "zh": "延迟加载推理权重",
+    "en": "Deferred inference weight loading"
+  },
+  "examples/disaggregated/kv_load_failure_recovery_offline": {
+    "zh": "缓存加载失败恢复",
+    "en": "KV load failure recovery"
+  },
+  "examples/disaggregated/ec_both_encoder": {
+    "zh": "编码缓存读写复用",
+    "en": "Encoder cache reuse"
+  },
+  "examples/disaggregated/example_connector": {
+    "zh": "缓存连接器示例",
+    "en": "KV connector example"
   },
   "examples/features/tensorize_vllm_model.py": {
     "zh": "模型权重序列化",

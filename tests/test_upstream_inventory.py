@@ -266,7 +266,7 @@ def test_example_task_groups_preserve_all_variants():
     scope = json.loads((ROOT / 'support/scope.json').read_text())
     examples = [c for c in scope['cases'] if entries[c['catalog_refs'][0]]['kind'] == 'example']
     groups = dict(module.example_groups(examples, entries))
-    assert len(groups['examples/basic/offline_inference']) == 6
+    assert len(groups['examples/basic/offline_inference']) == 3
     assert len(groups['examples/features/lora']) == 2
     assert sum(map(len, groups.values())) == len(examples)
     assert 'examples/generate/multimodal' in groups
@@ -418,7 +418,7 @@ def test_device_specific_reason_is_not_hidden_by_task_limits():
 def test_reviewed_priority_order_drives_both_pages_and_languages(monkeypatch):
     module, report, scope, catalog, names, tasks = validation_inputs()
     assert [task['id'] for task in tasks] == ['unit-tests', *names]
-    assert list(names)[:3] == ['examples/basic/offline_inference', 'examples/generate', 'examples/basic/online_serving']
+    assert list(names)[:3] == ['examples/basic/offline_inference', 'examples/basic/online_serving', 'examples/generate/batched_chat_completions_online.py']
     reversed_names = dict(reversed(list(names.items())))
     reordered = report.make_tasks(scope, catalog, reversed_names, module.example_groups)
     assert [task['id'] for task in reordered] == ['unit-tests', *reversed_names]
@@ -461,3 +461,53 @@ def test_cpu_ledger_rows_require_a_record_not_a_placeholder():
         'command':'candidate command', 'reference_command':'reference command'}
     ledger=report.render([task],{'runs':{}},False)
     assert '| CPU |' in ledger and 'internal CPU regression' in ledger
+
+
+def test_every_runnable_example_has_one_reviewed_semantic_task():
+    from example_tasks import TASK_SOURCES, source_tasks
+    module, report, scope, catalog, names, tasks = validation_inputs()
+    sources = {row['source'] for row in catalog['entries']
+               if row['kind'] == 'example' and row.get('runnable')}
+    owners = source_tasks()
+    assert set(owners) == sources
+    assert set(TASK_SOURCES) == set(names)
+    for task in tasks[1:]:
+        target = task['id']
+        if target in sources:
+            assert '/blob/' in task['url']
+        else:
+            assert '/tree/' in task['url']
+            assert any(source.startswith(target + '/') for source in sources)
+    # Introductory pooling examples belong to their actual task, not generation.
+    assert owners['examples/basic/offline_inference/embed.py'] == 'examples/pooling/embed'
+    assert owners['examples/generate/qwen_1m_offline.py'] == 'examples/features/context_extension'
+    assert owners['examples/generate/trace_replay_offline.py'] != owners['examples/generate/batched_chat_completions_online.py']
+    assert len({owners[source] for source in sources if source.startswith('examples/deployment/')}) == 3
+    assert len({owners[source] for source in sources if source.startswith('examples/disaggregated/lmcache/')}) == 3
+    assert owners['examples/pooling/token_classify/forced_alignment_online.py'] != owners['examples/pooling/token_classify/ner_online.py']
+    assert owners['examples/ray_serving/batch_llm_inference.py'] != owners['examples/ray_serving/ray_serve_deepseek.py']
+    for directory in ('examples/generate/multimodal/', 'examples/features/lora/'):
+        assert len({owners[source] for source in sources if source.startswith(directory)}) == 1
+
+
+def test_new_nested_example_requires_review_instead_of_parent_inheritance():
+    module, *_ = validation_inputs()
+    entry = {'new': {'source': 'examples/generate/multimodal/new_algorithm/run.py'}}
+    with pytest.raises(ValueError, match='Unclassified official example'):
+        module.example_groups([{'catalog_refs': ['new']}], entry)
+
+
+def test_mixed_task_case_cannot_spread_evidence():
+    module, *_ = validation_inputs()
+    entries = {'a': {'source': 'examples/basic/offline_inference/generate.py'},
+               'b': {'source': 'examples/basic/offline_inference/embed.py'}}
+    with pytest.raises(ValueError, match='independent tasks'):
+        module.example_groups([{'catalog_refs': ['a', 'b']}], entries)
+
+
+def test_priority_puts_core_before_specialist_tasks():
+    _, _, _, _, names, _ = validation_inputs()
+    order = list(names)
+    assert order[:2] == ['examples/basic/offline_inference', 'examples/basic/online_serving']
+    assert order.index('examples/features/speculative_decoding') < order.index('examples/features/profiling')
+    assert order.index('examples/features/data_parallel') < order.index('examples/ray_serving/elastic_ep')

@@ -15,3 +15,5 @@
 
 - This accelerator-first integration exposes CUDA, ROCm and Ascend in the support matrix. Retain CPU tests, runner support, evidence validation and existing CPU records. Public display devices are separate from evidence devices. Target-accelerator acceptance does not require CPU acceptance of every example; same-device independent comparison and zero-fallback requirements remain.
 - Omit empty CPU placeholders in task validation tables; render CPU configurations and results whenever recorded, and validate all CPU evidence even though the public matrix omits CPU.
+
+- Audit every runnable pinned example by semantic workflow, including nested directories and root scripts. `tools/example_tasks.py` owns exact source membership; new sources require classification. Group model/device/launcher variants of one task; split independent algorithms or workflows. Use real directory links, or a real representative file when upstream is flat. Preserve per-source evidence; reject cases spanning different tasks.

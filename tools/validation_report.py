@@ -34,7 +34,7 @@ def make_tasks(scope, catalog, names, group_examples):
             raise ValueError('task titles require concise plain Chinese and English names')
         first = entries[cases[0]['catalog_refs'][0]]
         prefix, revision_path = first['url'].split('/blob/', 1)
-        kind = 'blob' if target == first['source'] else 'tree'
+        kind = 'blob' if any(entry['source'] == target for entry in entries.values()) else 'tree'
         url = prefix + '/' + kind + '/' + revision_path.split('/', 1)[0] + '/' + target
         tasks.append(dict(id=target, title=title, url=url, cases=cases))
     anchors = [anchor(t['id']) for t in tasks]

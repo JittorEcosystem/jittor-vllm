@@ -45,19 +45,20 @@ def summarize_tests(cases, backend):
 
 
 def example_groups(cases, entries):
-    """Group by task directory, below broad upstream navigation categories."""
-    categories = {'applications', 'basic', 'disaggregated', 'features',
-                  'observability', 'pooling', 'speech_to_text', 'generate', 'ray_serving'}
+    """Use reviewed semantic ownership, never an unchecked parent prefix."""
+    from example_tasks import source_tasks
+    owners = source_tasks()
     groups = {}
     for case in cases:
-        source = entries[case['catalog_refs'][0]]['source']
-        parts = source.split('/')
-        if parts[1] in categories and (len(parts) > 3 or parts[1] == 'features'):
-            target = '/'.join(parts[:3])
-        else:
-            target = '/'.join(parts[:2])
-        group = groups.setdefault(target, [])
-        group.append(case)
+        sources = [entries[ref]['source'] for ref in case['catalog_refs']]
+        unknown = set(sources) - set(owners)
+        if unknown:
+            raise ValueError('Unclassified official example: ' + ', '.join(sorted(unknown)))
+        targets = {owners[source] for source in sources}
+        if len(targets) != 1:
+            raise ValueError('Example evidence spans independent tasks; review its scope')
+        target = targets.pop()
+        groups.setdefault(target, []).append(case)
     return sorted(groups.items())
 
 
