@@ -352,6 +352,8 @@ def test_registered_selection_and_failed_execution_are_not_hidden():
     _, report, _, _, _, tasks = validation_inputs()
     task = copy.deepcopy(tasks[1])
     case = task['cases'][0]
+    # Exercise an unexecuted selection independently of the live support status.
+    case['backends']['cuda']['status'] = 'unverified'
     case['backends']['cuda']['selection'] = dict(reason='Small model fits available memory',
         target_level='L2', command='run-candidate', reference_command='run-reference')
     task['cases'] = [case]

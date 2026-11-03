@@ -39,9 +39,22 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置;  | 未验证 | — | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 1 个配置;  | 未验证 | — | 其他节点、模型及芯片 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `offline-generation` | {"models": ["Qwen/Qwen3-0.6B"], "parameters": {"current_repository_vllm_version": "0.29.0", "dtype": "CUDA FP16 / Ascend BF16", "historical_vllm_version": "0.24.0", "input": "Historical CUDA InputNorm 96x1024; historical Ascend TP2 4096 prompt tokens -> 1 output token"}} | Independent same-platform Native reference from each frozen vLLM 0.24.0 experiment; not a vLLM 0.29.0 oracle; {"current_repository_acceptance": "NOT_RUN", "historical_comparison": "bit-exact; no added epsilon"} | 98dff2a / 未记录 / 未记录 | ["Historical vLLM 0.24.0 frozen overlays are not the pinned 0.29.0 revision. Source mapping and current-revision device validation remain pending.", "Preserve historical PASS/FAIL. Complete Stock B8, 8B/4B, DP/PP/EP/MoE/Offloading and performance acceptance are not covered."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `offline-generation` / cuda | — | 阻塞; ["Historical vLLM 0.24.0 frozen overlays are not the pinned 0.29.0 revision. Source mapping and current-revision device validation remain pending.", "Preserve historical PASS/FAIL. Complete Stock B8, 8B/4B, DP/PP/EP/MoE/Offloading and performance acceptance are not covered."]; Historical 0.24.0: isolated Packed/Rounded InputNorm matched all 98,304 Native outputs; Stock Attention/B8 remains open. Initialization-only capture had K=8,183,138,304B, model wait0 and cached Worker exit0; outer wait1 (missing phase1) retained. Earlier -11.07GiB was not reproduced. Zero inference; no current-revision passing run_id. |
+| `offline-generation` / ascend | — | 阻塞; ["Historical vLLM 0.24.0 frozen overlays are not the pinned 0.29.0 revision. Source mapping and current-revision device validation remain pending.", "Preserve historical PASS/FAIL. Complete Stock B8, 8B/4B, DP/PP/EP/MoE/Offloading and performance acceptance are not covered."]; Historical 0.24.0: Qwen3-0.6B BF16 TP2 4096->1 matched Native at 67 endpoints and six full Raw/Processed/LP vectors; r6 outer wait1 retained. Control did not export full internal LP. No-watchdog r10 still had typed-install Timeout120, replies0/2, zero inference and Worker natural exit unproved. No current-revision passing run_id. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-basic-online-serving"></a>
 

@@ -9,21 +9,60 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/generate.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
       "environment": {},
-      "models": [],
-      "parameters": {},
+      "models": [
+        "Qwen/Qwen3-0.6B"
+      ],
+      "parameters": {
+        "historical_vllm_version": "0.24.0",
+        "current_repository_vllm_version": "0.29.0",
+        "dtype": "CUDA FP16 / Ascend BF16",
+        "input": "Historical CUDA InputNorm 96x1024; historical Ascend TP2 4096 prompt tokens -> 1 output token"
+      },
       "test_nodes": [],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
+      "oracle": "Independent same-platform Native reference from each frozen vLLM 0.24.0 experiment; not a vLLM 0.29.0 oracle",
+      "tolerances": {
+        "historical_comparison": "bit-exact; no added epsilon",
+        "current_repository_acceptance": "NOT_RUN"
+      },
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        {
+          "kind": "historical_external_evidence_not_current_support",
+          "vllm_version": "0.24.0",
+          "scope": "CUDA isolated fixed InputNorm; all 98304 outputs bit-exact",
+          "raw_sha256": "aa71a3cb8425840670d48a049391b3f969bc87606012df4b3519fc79252d07c0"
+        },
+        {
+          "kind": "historical_external_evidence_not_current_support",
+          "vllm_version": "0.24.0",
+          "scope": "Ascend r6 67 endpoints and six full vectors bit-exact; outer wait1 retained",
+          "product_source_manifest_sha256": "126cd1dc43ad3fff562fa0163e5ee909b82726ac4354656fd59ba4d952826651",
+          "raw_sha256": "fbff5d43372f358f9a499143ef695d0feac3395f99c7db356c24c55ea91f51ff"
+        },
+        {
+          "kind": "historical_external_evidence_not_current_support",
+          "vllm_version": "0.24.0",
+          "scope": "CUDA original-boundary scalar capture; initialization only; outer phase1 KeyError retained",
+          "raw_sha256": "b96ecdf982197f9ff619b6b90428fcc60f9e88a04b2cdcc7f75388b198b6bb8d"
+        },
+        {
+          "kind": "historical_external_failure",
+          "vllm_version": "0.24.0",
+          "scope": "Ascend r10 typed-install Timeout120, 0/2 replies, zero inference",
+          "raw_sha256": "c3943e4c62a9b78e52e3feb9063c4c2427a3027880754ede72fae081c2934b58"
+        }
+      ],
+      "limitations": [
+        "Historical vLLM 0.24.0 frozen overlays are not the pinned 0.29.0 revision. Source mapping and current-revision device validation remain pending.",
+        "Preserve historical PASS/FAIL. Complete Stock B8, 8B/4B, DP/PP/EP/MoE/Offloading and performance acceptance are not covered."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -34,13 +73,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": "Historical 0.24.0: isolated Packed/Rounded InputNorm matched all 98,304 Native outputs; Stock Attention/B8 remains open. Initialization-only capture had K=8,183,138,304B, model wait0 and cached Worker exit0; outer wait1 (missing phase1) retained. Earlier -11.07GiB was not reproduced. Zero inference; no current-revision passing run_id."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": "Historical 0.24.0: Qwen3-0.6B BF16 TP2 4096->1 matched Native at 67 endpoints and six full Raw/Processed/LP vectors; r6 outer wait1 retained. Control did not export full internal LP. No-watchdog r10 still had typed-install Timeout120, replies0/2, zero inference and Worker natural exit unproved. No current-revision passing run_id."
         }
       }
     },
