@@ -412,3 +412,22 @@ def test_device_specific_reason_is_not_hidden_by_task_limits():
     text = report.render([task], {'runs': {}}, True)
     assert 'Only a small checkpoint has been considered' in text
     assert 'This configuration uses a CPU-only client' in text
+
+
+def test_reviewed_priority_order_drives_both_pages_and_languages(monkeypatch):
+    module, report, scope, catalog, names, tasks = validation_inputs()
+    assert [task['id'] for task in tasks] == ['unit-tests', *names]
+    assert list(names)[:3] == ['examples/basic/offline_inference', 'examples/generate', 'examples/basic/online_serving']
+    reversed_names = dict(reversed(list(names.items())))
+    reordered = report.make_tasks(scope, catalog, reversed_names, module.example_groups)
+    assert [task['id'] for task in reordered] == ['unit-tests', *reversed_names]
+    assert {t['id']:t for t in reordered} == {t['id']:t for t in tasks}
+    results=json.loads((ROOT/'support/results.json').read_text())
+    for english in (False, True):
+        language='en' if english else 'zh'
+        matrix=module.render(scope, catalog, english)
+        ledger=report.render(tasks, results, english)
+        positions=[matrix.index('| ['+t['title'][language]+']') for t in tasks]
+        assert positions==sorted(positions)
+        positions=[ledger.index('<a id="'+report.anchor(t['id'])+'"></a>') for t in tasks]
+        assert positions==sorted(positions)

@@ -2,7 +2,7 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-按任务和芯片查看代表配置与验证结果。
+按建议实施优先级排列，与支持表顺序一致。
 
 [测试说明](testing.md) · [维护约定](../support/README.md#validation-template)
 
@@ -31,11 +31,180 @@
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
+<a id="examples-basic-offline-inference"></a>
+
+## 离线推理
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-generate"></a>
+
+## 文本生成
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-basic-online-serving"></a>
+
+## 在线推理服务
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
 <a id="examples-applications-api-server"></a>
 
 ## API 服务示例
 
 [官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/api_server)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-deployment"></a>
+
+## 推理引擎部署
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-reasoning"></a>
+
+## 推理模型输出
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-tool-calling"></a>
+
+## 工具调用
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-structured-outputs"></a>
+
+## 结构化输出
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-lora"></a>
+
+## LoRA 适配器推理
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-generate-multimodal"></a>
+
+## 多模态生成
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-pooling-embed"></a>
+
+## 文本与图像向量提取
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-pooling-score"></a>
+
+## 匹配评分与重排
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-automatic-prefix-caching"></a>
+
+## 自动前缀缓存
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-observability-metrics"></a>
+
+## 推理指标监控
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -70,175 +239,6 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-basic-offline-inference"></a>
-
-## 离线推理
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-basic-online-serving"></a>
-
-## 在线推理服务
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-deployment"></a>
-
-## 推理引擎部署
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-disaggregated-encoder"></a>
-
-## 编码器分离部署
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_encoder)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-disaggregated-serving"></a>
-
-## 预填充与解码分离服务
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-ec-both-encoder"></a>
-
-## 编码缓存读写复用
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/ec_both_encoder)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-example-connector"></a>
-
-## 缓存连接器示例
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/example_connector)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-flexkv-connector"></a>
-
-## FlexKV 缓存接入
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/flexkv_connector)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-kv-load-failure-recovery-offline"></a>
-
-## 缓存加载失败恢复
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/kv_load_failure_recovery_offline)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-lmcache"></a>
-
-## LMCache 缓存接入
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-disaggregated-mooncake-connector"></a>
-
-## Mooncake 缓存接入
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/mooncake_connector)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-automatic-prefix-caching"></a>
-
-## 自动前缀缓存
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-batch-invariance"></a>
-
-## 批次变化下的结果一致性
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
 <a id="examples-features-context-extension"></a>
 
 ## 长上下文扩展
@@ -252,24 +252,11 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-features-data-parallel"></a>
+<a id="examples-features-prompt-embed"></a>
 
-## 数据并行推理
+## 提示词向量输入
 
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-kv-events"></a>
-
-## 缓存事件订阅
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events)
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -291,50 +278,11 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-features-lora"></a>
-
-## LoRA 适配器推理
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
 <a id="examples-features-pause-resume"></a>
 
 ## 暂停与恢复生成
 
 [官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/pause_resume)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-profiling"></a>
-
-## 推理性能分析
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-prompt-embed"></a>
-
-## 提示词向量输入
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -369,141 +317,11 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-features-speculative-decoding"></a>
+<a id="examples-rl"></a>
 
-## 推测解码
+## 强化学习推理与权重更新
 
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-structured-outputs"></a>
-
-## 结构化输出
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-tensorize-vllm-model-py"></a>
-
-## 模型权重序列化
-
-[官方示例](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-features-torchrun"></a>
-
-## 多进程推理启动
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-generate"></a>
-
-## 文本生成
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-generate-multimodal"></a>
-
-## 多模态生成
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-observability-metrics"></a>
-
-## 推理指标监控
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-observability-opentelemetry"></a>
-
-## 分布式链路追踪
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-pooling-classify"></a>
-
-## 序列与图像分类
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-pooling-embed"></a>
-
-## 文本与图像向量提取
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-pooling-plugin"></a>
-
-## 池化处理插件
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin)
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -525,11 +343,102 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-pooling-score"></a>
+<a id="examples-features-data-parallel"></a>
 
-## 匹配评分与重排
+## 数据并行推理
 
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score)
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-torchrun"></a>
+
+## 多进程推理启动
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-scale-out"></a>
+
+## 推理服务横向扩展
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-ray-serving"></a>
+
+## Ray 推理服务
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-profiling"></a>
+
+## 推理性能分析
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-speculative-decoding"></a>
+
+## 推测解码
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-batch-invariance"></a>
+
+## 批次变化下的结果一致性
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-pooling-classify"></a>
+
+## 序列与图像分类
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -564,71 +473,6 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-ray-serving"></a>
-
-## Ray 推理服务
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-ray-serving-elastic-ep"></a>
-
-## 弹性专家并行服务
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-reasoning"></a>
-
-## 推理模型输出
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-rl"></a>
-
-## 强化学习推理与权重更新
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-scale-out"></a>
-
-## 推理服务横向扩展
-
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
 <a id="examples-speech-to-text-openai"></a>
 
 ## 语音转写与翻译
@@ -655,11 +499,167 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-tool-calling"></a>
+<a id="examples-disaggregated-disaggregated-serving"></a>
 
-## 工具调用
+## 预填充与解码分离服务
 
-[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling)
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-disaggregated-example-connector"></a>
+
+## 缓存连接器示例
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/example_connector)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-disaggregated-kv-load-failure-recovery-offline"></a>
+
+## 缓存加载失败恢复
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/kv_load_failure_recovery_offline)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-disaggregated-disaggregated-encoder"></a>
+
+## 编码器分离部署
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_encoder)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-disaggregated-ec-both-encoder"></a>
+
+## 编码缓存读写复用
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/ec_both_encoder)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-disaggregated-lmcache"></a>
+
+## LMCache 缓存接入
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-disaggregated-mooncake-connector"></a>
+
+## Mooncake 缓存接入
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/mooncake_connector)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-disaggregated-flexkv-connector"></a>
+
+## FlexKV 缓存接入
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/flexkv_connector)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-ray-serving-elastic-ep"></a>
+
+## 弹性专家并行服务
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-kv-events"></a>
+
+## 缓存事件订阅
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-observability-opentelemetry"></a>
+
+## 分布式链路追踪
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-features-tensorize-vllm-model-py"></a>
+
+## 模型权重序列化
+
+[官方示例](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-pooling-plugin"></a>
+
+## 池化处理插件
+
+[官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|

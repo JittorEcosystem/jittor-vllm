@@ -10,3 +10,5 @@
 - Do not publish or push unless requested. Never store credentials in source, logs or remote URLs.
 
 - Support/validation template: read `support/README.md#validation-template`. `docs/support*.md` and `docs/validation*.md` are generated together by `tools/support_matrix.py`; do not hand-edit or append narratives. Task names belong only in `support/tasks.json`, evidence in existing scope/results. Preserve stable task anchors; no dated reports or invented coverage. Run the generator check and its host regression tests after changes.
+
+- `support/tasks.json` key order is the reviewed implementation priority. Keep unit tests first; generate both support and validation pages in that order. Place new tasks explicitly, never alphabetize names or sort by current support status. Preserve task identities, source coverage and evidence when reordering.

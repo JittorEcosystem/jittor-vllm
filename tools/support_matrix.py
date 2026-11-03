@@ -74,8 +74,8 @@ def render(scope, catalog, english):
                 and all(entries[r]['kind'] == 'example' and support_target(entries[r])
                         for r in c['catalog_refs'])]
     lines.extend([
-        ('Select a chip status to view the tested configurations and results.' if english else
-         '点击芯片状态查看已测配置与结果。'), '',
+        ('Work from the top in recommended implementation priority; select a device status for configurations and results.' if english else
+         '按建议实施优先级排序，优先完成上方任务；点击芯片状态查看配置与结果。'), '',
         ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else
          '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
         '| '+('Item' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |',

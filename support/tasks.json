@@ -1,7 +1,59 @@
 {
+  "examples/basic/offline_inference": {
+    "zh": "离线推理",
+    "en": "Offline inference"
+  },
+  "examples/generate": {
+    "zh": "文本生成",
+    "en": "Text generation"
+  },
+  "examples/basic/online_serving": {
+    "zh": "在线推理服务",
+    "en": "Online serving"
+  },
   "examples/applications/api_server": {
     "zh": "API 服务示例",
     "en": "API server"
+  },
+  "examples/deployment": {
+    "zh": "推理引擎部署",
+    "en": "Inference deployment"
+  },
+  "examples/reasoning": {
+    "zh": "推理模型输出",
+    "en": "Reasoning outputs"
+  },
+  "examples/tool_calling": {
+    "zh": "工具调用",
+    "en": "Tool calling"
+  },
+  "examples/features/structured_outputs": {
+    "zh": "结构化输出",
+    "en": "Structured outputs"
+  },
+  "examples/features/lora": {
+    "zh": "LoRA 适配器推理",
+    "en": "LoRA inference"
+  },
+  "examples/generate/multimodal": {
+    "zh": "多模态生成",
+    "en": "Multimodal generation"
+  },
+  "examples/pooling/embed": {
+    "zh": "文本与图像向量提取",
+    "en": "Text and image embeddings"
+  },
+  "examples/pooling/score": {
+    "zh": "匹配评分与重排",
+    "en": "Scoring and reranking"
+  },
+  "examples/features/automatic_prefix_caching": {
+    "zh": "自动前缀缓存",
+    "en": "Automatic prefix caching"
+  },
+  "examples/observability/metrics": {
+    "zh": "推理指标监控",
+    "en": "Inference metrics"
   },
   "examples/applications/chatbot": {
     "zh": "聊天机器人",
@@ -11,89 +63,21 @@
     "zh": "检索增强生成",
     "en": "Retrieval-augmented generation"
   },
-  "examples/basic/offline_inference": {
-    "zh": "离线推理",
-    "en": "Offline inference"
-  },
-  "examples/basic/online_serving": {
-    "zh": "在线推理服务",
-    "en": "Online serving"
-  },
-  "examples/deployment": {
-    "zh": "推理引擎部署",
-    "en": "Inference deployment"
-  },
-  "examples/disaggregated/disaggregated_encoder": {
-    "zh": "编码器分离部署",
-    "en": "Disaggregated encoder"
-  },
-  "examples/disaggregated/disaggregated_serving": {
-    "zh": "预填充与解码分离服务",
-    "en": "Disaggregated serving"
-  },
-  "examples/disaggregated/ec_both_encoder": {
-    "zh": "编码缓存读写复用",
-    "en": "Encoder cache reuse"
-  },
-  "examples/disaggregated/example_connector": {
-    "zh": "缓存连接器示例",
-    "en": "KV connector example"
-  },
-  "examples/disaggregated/flexkv_connector": {
-    "zh": "FlexKV 缓存接入",
-    "en": "FlexKV integration"
-  },
-  "examples/disaggregated/kv_load_failure_recovery_offline": {
-    "zh": "缓存加载失败恢复",
-    "en": "KV load failure recovery"
-  },
-  "examples/disaggregated/lmcache": {
-    "zh": "LMCache 缓存接入",
-    "en": "LMCache integration"
-  },
-  "examples/disaggregated/mooncake_connector": {
-    "zh": "Mooncake 缓存接入",
-    "en": "Mooncake integration"
-  },
-  "examples/features/automatic_prefix_caching": {
-    "zh": "自动前缀缓存",
-    "en": "Automatic prefix caching"
-  },
-  "examples/features/batch_invariance": {
-    "zh": "批次变化下的结果一致性",
-    "en": "Batch invariance"
-  },
   "examples/features/context_extension": {
     "zh": "长上下文扩展",
     "en": "Context extension"
   },
-  "examples/features/data_parallel": {
-    "zh": "数据并行推理",
-    "en": "Data-parallel inference"
-  },
-  "examples/features/kv_events": {
-    "zh": "缓存事件订阅",
-    "en": "KV cache events"
+  "examples/features/prompt_embed": {
+    "zh": "提示词向量输入",
+    "en": "Prompt embedding inputs"
   },
   "examples/features/logits_processor": {
     "zh": "自定义 logits 处理",
     "en": "Custom logits processing"
   },
-  "examples/features/lora": {
-    "zh": "LoRA 适配器推理",
-    "en": "LoRA inference"
-  },
   "examples/features/pause_resume": {
     "zh": "暂停与恢复生成",
     "en": "Pause and resume"
-  },
-  "examples/features/profiling": {
-    "zh": "推理性能分析",
-    "en": "Inference profiling"
-  },
-  "examples/features/prompt_embed": {
-    "zh": "提示词向量输入",
-    "en": "Prompt embedding inputs"
   },
   "examples/features/reset_kv": {
     "zh": "重置 KV 缓存",
@@ -103,57 +87,45 @@
     "zh": "分片权重保存与加载",
     "en": "Sharded state loading and saving"
   },
-  "examples/features/speculative_decoding": {
-    "zh": "推测解码",
-    "en": "Speculative decoding"
-  },
-  "examples/features/structured_outputs": {
-    "zh": "结构化输出",
-    "en": "Structured outputs"
-  },
-  "examples/features/tensorize_vllm_model.py": {
-    "zh": "模型权重序列化",
-    "en": "Model weight tensorization"
-  },
-  "examples/features/torchrun": {
-    "zh": "多进程推理启动",
-    "en": "Torchrun inference"
-  },
-  "examples/generate": {
-    "zh": "文本生成",
-    "en": "Text generation"
-  },
-  "examples/generate/multimodal": {
-    "zh": "多模态生成",
-    "en": "Multimodal generation"
-  },
-  "examples/observability/metrics": {
-    "zh": "推理指标监控",
-    "en": "Inference metrics"
-  },
-  "examples/observability/opentelemetry": {
-    "zh": "分布式链路追踪",
-    "en": "Distributed tracing"
-  },
-  "examples/pooling/classify": {
-    "zh": "序列与图像分类",
-    "en": "Sequence and image classification"
-  },
-  "examples/pooling/embed": {
-    "zh": "文本与图像向量提取",
-    "en": "Text and image embeddings"
-  },
-  "examples/pooling/plugin": {
-    "zh": "池化处理插件",
-    "en": "Pooling plugins"
+  "examples/rl": {
+    "zh": "强化学习推理与权重更新",
+    "en": "RL inference and weight updates"
   },
   "examples/pooling/reward": {
     "zh": "奖励模型评分",
     "en": "Reward scoring"
   },
-  "examples/pooling/score": {
-    "zh": "匹配评分与重排",
-    "en": "Scoring and reranking"
+  "examples/features/data_parallel": {
+    "zh": "数据并行推理",
+    "en": "Data-parallel inference"
+  },
+  "examples/features/torchrun": {
+    "zh": "多进程推理启动",
+    "en": "Torchrun inference"
+  },
+  "examples/scale_out": {
+    "zh": "推理服务横向扩展",
+    "en": "Serving scale-out"
+  },
+  "examples/ray_serving": {
+    "zh": "Ray 推理服务",
+    "en": "Ray serving"
+  },
+  "examples/features/profiling": {
+    "zh": "推理性能分析",
+    "en": "Inference profiling"
+  },
+  "examples/features/speculative_decoding": {
+    "zh": "推测解码",
+    "en": "Speculative decoding"
+  },
+  "examples/features/batch_invariance": {
+    "zh": "批次变化下的结果一致性",
+    "en": "Batch invariance"
+  },
+  "examples/pooling/classify": {
+    "zh": "序列与图像分类",
+    "en": "Sequence and image classification"
   },
   "examples/pooling/token_classify": {
     "zh": "Token 分类与对齐",
@@ -163,26 +135,6 @@
     "zh": "Token 与多向量提取",
     "en": "Token and multi-vector embeddings"
   },
-  "examples/ray_serving": {
-    "zh": "Ray 推理服务",
-    "en": "Ray serving"
-  },
-  "examples/ray_serving/elastic_ep": {
-    "zh": "弹性专家并行服务",
-    "en": "Elastic expert-parallel serving"
-  },
-  "examples/reasoning": {
-    "zh": "推理模型输出",
-    "en": "Reasoning outputs"
-  },
-  "examples/rl": {
-    "zh": "强化学习推理与权重更新",
-    "en": "RL inference and weight updates"
-  },
-  "examples/scale_out": {
-    "zh": "推理服务横向扩展",
-    "en": "Serving scale-out"
-  },
   "examples/speech_to_text/openai": {
     "zh": "语音转写与翻译",
     "en": "Speech transcription and translation"
@@ -191,8 +143,56 @@
     "zh": "实时语音识别",
     "en": "Realtime speech recognition"
   },
-  "examples/tool_calling": {
-    "zh": "工具调用",
-    "en": "Tool calling"
+  "examples/disaggregated/disaggregated_serving": {
+    "zh": "预填充与解码分离服务",
+    "en": "Disaggregated serving"
+  },
+  "examples/disaggregated/example_connector": {
+    "zh": "缓存连接器示例",
+    "en": "KV connector example"
+  },
+  "examples/disaggregated/kv_load_failure_recovery_offline": {
+    "zh": "缓存加载失败恢复",
+    "en": "KV load failure recovery"
+  },
+  "examples/disaggregated/disaggregated_encoder": {
+    "zh": "编码器分离部署",
+    "en": "Disaggregated encoder"
+  },
+  "examples/disaggregated/ec_both_encoder": {
+    "zh": "编码缓存读写复用",
+    "en": "Encoder cache reuse"
+  },
+  "examples/disaggregated/lmcache": {
+    "zh": "LMCache 缓存接入",
+    "en": "LMCache integration"
+  },
+  "examples/disaggregated/mooncake_connector": {
+    "zh": "Mooncake 缓存接入",
+    "en": "Mooncake integration"
+  },
+  "examples/disaggregated/flexkv_connector": {
+    "zh": "FlexKV 缓存接入",
+    "en": "FlexKV integration"
+  },
+  "examples/ray_serving/elastic_ep": {
+    "zh": "弹性专家并行服务",
+    "en": "Elastic expert-parallel serving"
+  },
+  "examples/features/kv_events": {
+    "zh": "缓存事件订阅",
+    "en": "KV cache events"
+  },
+  "examples/observability/opentelemetry": {
+    "zh": "分布式链路追踪",
+    "en": "Distributed tracing"
+  },
+  "examples/features/tensorize_vllm_model.py": {
+    "zh": "模型权重序列化",
+    "en": "Model weight tensorization"
+  },
+  "examples/pooling/plugin": {
+    "zh": "池化处理插件",
+    "en": "Pooling plugins"
   }
 }

@@ -46,3 +46,5 @@ To register a planned representative configuration, fill `backends.<device>.sele
 Reader-facing evidence links must target the generated execution summaries in `docs/validation.en.md`. Keep machine-record and raw-artifact references in this maintenance guide. Summaries must read counts, versions and source identities from the same recorded execution data.
 
 Keep the support page as a concise index: one short status explanation, links to validation/testing, and the matrix. Execution statistics belong in validation; acceptance criteria and reproduction belong in testing.
+
+Task order follows the key order in `tasks.json`: unit tests always come first, then core offline generation and serving, common capabilities, scaling and specialized integrations. Both languages and both generated pages use this order. New tasks require an explicit priority position; do not alphabetize the mapping or sort by validation status. Priority is a maintenance recommendation and can be reviewed as user needs change.

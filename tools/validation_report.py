@@ -25,7 +25,9 @@ def make_tasks(scope, catalog, names, group_examples):
         raise ValueError('task names must exactly match example task directories')
     tasks = [dict(id='unit-tests', title={'zh': '单测', 'en': 'Unit tests'},
                   url=None, cases=tests)]
-    for target, cases in grouped:
+    by_target = dict(grouped)
+    for target in names:
+        cases = by_target[target]
         title = names[target]
         if set(title) != {'zh', 'en'} or any(not isinstance(v, str) or not v.strip() or len(v) > 80
                 or any(c in v for c in '\n|[]<>') for v in title.values()):
@@ -175,7 +177,7 @@ def render(tasks, results, english):
     suffix = '.en' if english else ''
     lines = ['# ' + ('Validation records' if english else '验证记录'), '',
              '[中文](validation.md) · [English](validation.en.md)', '',
-             ('Representative configurations and results by task and device.' if english else '按任务和芯片查看代表配置与验证结果。'), '',
+             ('Ordered by recommended implementation priority, matching the support matrix.' if english else '按建议实施优先级排列，与支持表顺序一致。'), '',
              ('[Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template)' if english else '[测试说明](testing.md) · [维护约定](../support/README.md#validation-template)'), '']
     for task in tasks:
         lines += ['<a id="' + anchor(task['id']) + '"></a>', '', '## ' + task['title']['en' if english else 'zh'], '']
