@@ -21,11 +21,11 @@
         "historical_vllm_version": "0.24.0",
         "current_repository_vllm_version": "0.29.0",
         "dtype": "CUDA FP16 / Ascend BF16",
-        "input": "Historical CUDA InputNorm 96x1024; historical Ascend TP2 4096 prompt tokens -> 1 output token"
+        "input": "Historical CUDA FP16 InputNorm 96x1024 from Qwen3-0.6B; CUDA init/model TP1 eager, utilization=0.4, max_model_len=256, max_num_seqs=8, max_num_batched_tokens=256; Ascend BF16 TP2 4096 prompt tokens -> 1 output token. These are 0.24.0 configurations, not a current 0.29.0 run."
       },
       "test_nodes": [],
       "official_examples": [],
-      "oracle": "Independent same-platform Native reference from each frozen vLLM 0.24.0 experiment; not a vLLM 0.29.0 oracle",
+      "oracle": "Independent same-platform frozen Native references for historical vLLM 0.24.0 only. CUDA fixed InputNorm is not a model oracle; Ascend r6 has 67 observed endpoints and six full vectors. No current-source model oracle or performance acceptance.",
       "tolerances": {
         "historical_comparison": "bit-exact; no added epsilon",
         "current_repository_acceptance": "NOT_RUN"
@@ -57,11 +57,51 @@
           "vllm_version": "0.24.0",
           "scope": "Ascend r10 typed-install Timeout120, 0/2 replies, zero inference",
           "raw_sha256": "c3943e4c62a9b78e52e3feb9063c4c2427a3027880754ede72fae081c2934b58"
+        },
+        {
+          "kind": "historical_external_failure",
+          "vllm_version": "0.24.0",
+          "scope": "CUDA_M2_ACTUAL_NUMERIC_AND_LIFECYCLE_REVIEW.json: Qwen3-0.6B FP16 TP1, 31 requests/1984 outputs, 124 literal-token differences; dirty historical source, product integration=false. This hash identifies the saved numerical/lifecycle audit, not a new device execution.",
+          "raw_sha256": "fd57fe215a9d234cbd2046a8261972b74cc6d9e06a08a534da34fddcb878335e"
+        },
+        {
+          "kind": "historical_external_evidence_not_current_support",
+          "vllm_version": "0.24.0",
+          "scope": "CUDA init-only r2: Qwen3-0.6B FP16 TP1 eager utilization0.4 / len256 / seqs8 / batched256; K8183138304B, core/model/flow wait0; zero inference. Source-set ece5b84324927c233c3625f3a390c04503616f8c29f228aafb556df56491b1a2. Replaces no historical failure.",
+          "raw_sha256": "1f1a028849d02148fa4bb51d7bab186e21d564a2c3a77b63bbc9f1956b05f4dd"
+        },
+        {
+          "kind": "historical_external_failure",
+          "vllm_version": "0.24.0",
+          "scope": "CUDA singlecase-model r1: same declared Qwen3-0.6B FP16 TP1 model limits, install rejected PRIVATE_PACK_KERNEL_SOURCE_PIN before generate/candidate construction. 8/8 is budget, cases empty; actual model/flow wait1. Freeze 6786ab7458378801ef51c2f66f7093dc4f10bc6c7ed3dc19ad35717f68e32bac.",
+          "raw_sha256": "8bd34ed34f57cc2559e877a4d9c50f29a527d34d8cc1fdeb94509b9bf07bbc79"
+        },
+        {
+          "kind": "historical_external_failure",
+          "vllm_version": "0.24.0",
+          "scope": "Ascend r11: Qwen3-0.6B BF16 TP2, source manifest126cd1dc43ad3fff562fa0163e5ee909b82726ac4354656fd59ba4d952826651, initialization/one install RPC/zero inference; Timeout120.121520s, replies0/2, natural worker exit unproved.",
+          "raw_sha256": "7b3036ca003c41cd8261a008beab037b77b860e388df9c7360e051854abd0ccb"
+        },
+        {
+          "kind": "historical_external_evidence_not_current_support",
+          "vllm_version": "0.24.0",
+          "scope": "Ascend formal product-route source freeze: 11 CPU fixture groups PASS, Qwen3-0.6B TP2 intended scope only; explicit framework/ACL substitutes, no SDK/new-Core/device run. Device NOT_RUN; source freeze c52b777b71938475d79150fd072d223420e2e30e9667aefef5413033fe9779df.",
+          "raw_sha256": "d1cd680a8ab33ff7adb2171b6053e124dd8ce7f69afbca39d418d3ffbdf0097c"
+        },
+        {
+          "kind": "historical_external_evidence_not_current_support",
+          "vllm_version": "0.24.0",
+          "scope": "Subsequent isolated model-candidate r2 PASS: Qwen3-0.6B FP16 TP1 eager utilization0.4/len256/seqs8/batched256; actual1model/1generate/8requests/8outputs; case3/layer1/T96x1024 InputNorm candidate called once. H/R/W input bytes match frozen Native; H/R outputs98304 each have different16=0, old9->0/new0; ABI restored, core/model/flow wait0. TU9055B SHAde9cf2a305b03e641a2b2346b24218f745169bcd53562cc0725711fc6d03b6f8; DSO66200B SHAa3fe3c442412e84ade4138b529b18d8ed3d9b174e69a97f19a8fd1094a1f92c7. Numeric audit 82af4e92bb32338db1a06bbef0c3106b0c8c31b736b3f981551a326ca9d26ca1; independent audit 21999330565bc290a8594afc346d64efe2e65cc104b725ae6f3983df28e0ccef; freeze 6af5863f4c27adfa7f72ce76d7d3090296a5b7db948fdfdc0e64260430d2bab3. No full model or current0.29 acceptance.",
+          "raw_sha256": "917b6ba87f2e48e3d2cab391f7b6d0f8634171c2769b4da7e9a646afdbbd4170"
         }
       ],
       "limitations": [
-        "Historical vLLM 0.24.0 frozen overlays are not the pinned 0.29.0 revision. Source mapping and current-revision device validation remain pending.",
-        "Preserve historical PASS/FAIL. Complete Stock B8, 8B/4B, DP/PP/EP/MoE/Offloading and performance acceptance are not covered."
+        "Recorded 0.29.0 unit PASS belongs to framework10eee84 / adapteree603d7 and the installation in results.json. Current dependency pin0a23c24 is a different source identity; no new current-product device PASS or model acceptance is added here.",
+        "Historical PASS and isolated candidate PASS are separate from current product PASS. Historical 0.24.0 overlays have no verified migration to pinned upstream 98dff2a / framework 0a23c24. Historical product commit is UNKNOWN where only a dirty snapshot or source manifest exists.",
+        "Historical CUDA model FAIL remains: M2 ran31 requests/1984 outputs with124 literal-token differences; r1 install failed before generate. Subsequent r2 selected model InputNorm PASS is limited to case3/layer1/T96 on the historical Packed/Rounded route. Formal Qwen3-32B TP4 has saved metadata/header and NCCL preparation only; the scoped evidence has no TP4 model execution or acceptance. Default Stock Attention/B8, complete model numerical regression, 8B/4B, Graph and performance remain open or NOT_RUN under their original contracts.",
+        "Historical Ascend selected-counterexample PASS: Qwen3-0.6B BF16 TP2, 4096->1, 67 endpoints and six complete 151936-element F32 Raw/Processed/LP vectors match Native bit-for-bit. r6 outer wait1 and missing control internal LP remain; no whole-product or general TP2 acceptance.",
+        "Current 0.29.0 model acceptance is NOT_RUN on CUDA and Ascend. DP, PP>1, EP, vLLM MoE and weight/KV Offloading device acceptance are NOT_RUN; CPU/source checks and core/HCCL preparation do not count as those results.",
+        "Raw logs, checkpoint metadata, server identities, caches and lifecycle records remain outside this checkout. Public summaries use only evidence basenames and SHA256; no raw server evidence is published."
       ],
       "owner": null,
       "reviewed_at": null,
@@ -74,14 +114,14 @@
         },
         "cuda": {
           "status": "blocked",
-          "scope": "Historical 0.24.0: isolated Packed/Rounded InputNorm matched all 98,304 Native outputs; Stock Attention/B8 remains open. Initialization-only capture had K=8,183,138,304B, model wait0 and cached Worker exit0; outer wait1 (missing phase1) retained. Earlier -11.07GiB was not reproduced. Zero inference; no current-revision passing run_id."
+          "scope": "ISOLATED CANDIDATE PASS / historical 0.24.0: RTX4090 FP16 T96x1024, one actual InputNorm kernel, zero models; Hidden and Residual each 98304 elements match frozen Native bits (max_abs=0, max_ulp=0); generated TU SHA256 de9cf2a305b03e641a2b2346b24218f745169bcd53562cc0725711fc6d03b6f8. Evidence aa71a3cb8425840670d48a049391b3f969bc87606012df4b3519fc79252d07c0; audit 3f673ddbaf7f8f1199fefb03581d0858e126aced60b8ac9c352511f8bc197baa. INIT-ONLY PASS, not numerical acceptance: same Qwen3-0.6B TP1 eager limits above, utilization0.4, K=8183138304B; core/model/flow actual wait0, zero requests/candidate calls. Source-set SHA256 ece5b84324927c233c3625f3a390c04503616f8c29f228aafb556df56491b1a2; r2 collector 1f1a028849d02148fa4bb51d7bab186e21d564a2c3a77b63bbc9f1956b05f4dd. Earlier missing-phase1 wait1 and unexplained -11.07GiB remain historical failures. HISTORICAL MODEL r1 FAIL: initialization succeeded, then PRIVATE_PACK_KERNEL_SOURCE_PIN rejected installation; zero completed cases, generate not reached, NO_SESSION_INSTALLED; core/model/flow wait0/1/1. The reported 8 requests / 8 outputs were budget, not executed; producer_begin postguard error is secondary. Model freeze 6786ab7458378801ef51c2f66f7093dc4f10bc6c7ed3dc19ad35717f68e32bac; collector 8bd34ed34f57cc2559e877a4d9c50f29a527d34d8cc1fdeb94509b9bf07bbc79. SUBSEQUENT ISOLATED MODEL-CANDIDATE r2 PASS / historical 0.24.0 Qwen3-0.6B FP16 TP1 eager, same len256/seqs8/batched256/utilization0.4: case3, layer1, T96x1024 InputNorm only; one model/generate, 8 actual requests and 8 outputs, candidate install/attempt/completion and jt.code call/return each1, original ABI restored. Actual H/R/W inputs match frozen Native bytes; Hidden/Residual each98304 elements have zero different16 bits, max_abs0, previous nine Hidden differences eliminated with no new differences. Actual TU9055B/DSO66200B and same-process mappings verified; core/model/flow wait0, nine resource gates and both postguards passed. Collector 917b6ba87f2e48e3d2cab391f7b6d0f8634171c2769b4da7e9a646afdbbd4170; numeric audit 82af4e92bb32338db1a06bbef0c3106b0c8c31b736b3f981551a326ca9d26ca1; independent audit 21999330565bc290a8594afc346d64efe2e65cc104b725ae6f3983df28e0ccef; candidate freeze 6af5863f4c27adfa7f72ce76d7d3090296a5b7db948fdfdc0e64260430d2bab3. This closes only the selected Packed/Rounded InputNorm model call, not full model logits/logprobs, default Stock Attention/B8, TP4, Graph, performance or current0.29 support. CURRENT PRODUCT MODEL PASS: none; current-source migration and model numerical regression NOT_RUN."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
           "status": "blocked",
-          "scope": "Historical 0.24.0: Qwen3-0.6B BF16 TP2 4096->1 matched Native at 67 endpoints and six full Raw/Processed/LP vectors; r6 outer wait1 retained. Control did not export full internal LP. No-watchdog r10 still had typed-install Timeout120, replies0/2, zero inference and Worker natural exit unproved. No current-revision passing run_id."
+          "scope": "HISTORICAL SELECTED NUMERICAL PASS / 0.24.0 Qwen3-0.6B BF16 TP2/PP1 mp/eager, FLASH_ATTN, KV536870912B, len4608/batched4608/seqs4, chunk/prefix/async disabled, 4096->1 only: 67 observed endpoints and six complete Raw/Processed/LP vectors match Native bits; checkpoint metadata/header identity SHA256 9180c8bc4d3e9bf9c05c4c384505a47c61ee6efd554818473ac040b473e5335a (not a full weight-content checksum); source manifest SHA256 126cd1dc43ad3fff562fa0163e5ee909b82726ac4354656fd59ba4d952826651; collector fbff5d43372f358f9a499143ef695d0feac3395f99c7db356c24c55ea91f51ff; numeric audit a5c67f5c3b14a3d5071dc082b83df65cf19dba72ec14ae54f7611bbc22d1e9ed. r6 outer wait1 and incomplete control LP capture prohibit product PASS. LATEST INSTALL FAIL: r11 same historical model/source, one initialization and typed-install RPC, zero inference; Timeout120.121520s with 0/2 replies, both ranks last bound_device_plan_enter, no observed install_return. The concrete blocked callee is UNKNOWN; cached worker None does not prove natural exit. Collector 7b3036ca003c41cd8261a008beab037b77b860e388df9c7360e051854abd0ccb. FORMAL-ROUTE CANDIDATE CPU PASS ONLY: 11 source/fixture groups, source freeze c52b777b71938475d79150fd072d223420e2e30e9667aefef5413033fe9779df, CPU log d1cd680a8ab33ff7adb2171b6053e124dd8ce7f69afbca39d418d3ffbdf0097c. Fresh Core/SDK preparation remains pending; current-product model numerical validation NOT_RUN; no new Ascend device PASS."
         }
       }
     },
@@ -227,8 +267,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "DP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -239,13 +283,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "DP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "DP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
@@ -2049,8 +2095,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "KV CPU Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -2061,13 +2111,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "KV CPU Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "KV CPU Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
@@ -3468,8 +3520,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "DP launcher device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -3480,13 +3536,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "DP launcher device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "DP launcher device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
@@ -3511,8 +3569,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "TP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab). Historical Qwen3-0.6B BF16 Ascend TP2 evidence belongs to offline-generation only; this upstream torchrun example was not executed. CUDA TP4 and full Ascend TP2 target matrix remain unverified."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -3523,13 +3585,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "TP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab). Historical Qwen3-0.6B BF16 Ascend TP2 evidence belongs to offline-generation only; this upstream torchrun example was not executed. CUDA TP4 and full Ascend TP2 target matrix remain unverified."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "TP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab). Historical Qwen3-0.6B BF16 Ascend TP2 evidence belongs to offline-generation only; this upstream torchrun example was not executed. CUDA TP4 and full Ascend TP2 target matrix remain unverified."
         }
       }
     },
@@ -7252,8 +7316,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "weight CPU Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -7264,13 +7332,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "weight CPU Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "weight CPU Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
@@ -7338,8 +7408,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "weight prefetch Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -7350,13 +7424,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "weight prefetch Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "weight prefetch Offloading device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
@@ -11767,8 +11843,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "EP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11779,13 +11859,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "EP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "EP device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
@@ -12326,8 +12408,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "PP>1 device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -12338,13 +12424,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "PP>1 device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "PP>1 device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
@@ -28150,8 +28238,12 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
+      "evidence": [
+        "Offline source audit only, no device execution: SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab"
+      ],
+      "limitations": [
+        "vLLM MoE device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -28162,13 +28254,15 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "vLLM MoE device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
-          "status": "unverified"
+          "status": "unverified",
+          "scope": "vLLM MoE device acceptance NOT_RUN for pinned vLLM0.29.0/framework0a23c24; no accepted model/dtype/topology/checkpoint configuration or current-revision device result. Offline source/CPU audit is not device evidence (SUPPORT_MATRIX.json SHA256 6535736ee1511c2d017c2a0faff5eb1c482191e46166b03c8d6b7671c0dfeeab)."
         }
       }
     },
