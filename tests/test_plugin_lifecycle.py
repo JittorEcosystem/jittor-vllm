@@ -25,6 +25,21 @@ class EntryPoint:
         return self.loader()
 
 
+def test_cumem_is_not_published_as_an_empty_extension():
+    assert "vllm.cumem_allocator" not in bootstrap._EXTENSION_MODULES
+
+
+def test_cumem_rejects_native_extension_fallback_with_named_missing_module(monkeypatch):
+    # This is a capability rejection, not a replacement allocator or init.
+    monkeypatch.setattr(bootstrap, "install", lambda: False)
+    finder = bootstrap._ArmOnFirstImport()
+    with pytest.raises(ModuleNotFoundError) as caught:
+        finder.find_spec("vllm.cumem_allocator", [])
+    assert caught.value.name == "vllm.cumem_allocator"
+    assert "Jittor backend" in str(caught.value)
+    assert "vllm.cumem_allocator" not in sys.modules
+
+
 @pytest.fixture(autouse=True)
 def isolated_hooks(monkeypatch):
     # This module uses controlled vLLM source doubles, not an installed engine.

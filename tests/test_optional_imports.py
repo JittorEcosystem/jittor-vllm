@@ -256,6 +256,38 @@ def test_logits_changed_source_rejected(logits_digest):
         optional._compile_logits_source(LOGITS_FIXTURE + b"\n# changed\n", "logits.py", "0.29.0")
 
 
+CUMEM_ANNOTATION_FIXTURE = b'''from collections.abc import Iterator
+import torch
+
+def use_memory_pool_with_allocator() -> Iterator[tuple[torch.cuda.memory.MemPool, torch.cuda.memory.CUDAPluggableAllocator]]:
+    return torch.cuda.memory.MemPool()
+'''
+
+
+def test_cumem_defers_one_annotation_without_providing_allocator_types(monkeypatch):
+    source = CUMEM_ANNOTATION_FIXTURE
+    monkeypatch.setattr(optional, "CUMEM_SOURCE_SHA256", hashlib.sha256(source).hexdigest())
+    frontend = types.ModuleType("torch")
+    frontend.cuda = types.SimpleNamespace(memory=types.SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "torch", frontend)
+    with pytest.raises(AttributeError, match="MemPool"):
+        exec(compile(source, "cumem.py", "exec", dont_inherit=True), {})
+    namespace = {}
+    exec(optional._compile_cumem_source(source, "cumem.py", "0.29.0"), namespace)
+    function = namespace["use_memory_pool_with_allocator"]
+    assert isinstance(function.__annotations__["return"], str)
+    assert not hasattr(frontend.cuda.memory, "MemPool")
+    with pytest.raises(AttributeError, match="MemPool"):
+        function()
+
+
+def test_cumem_unknown_source_and_version_rejected():
+    with pytest.raises(optional.UnsupportedOptionalImport, match="requires vLLM 0.29.0"):
+        optional._compile_cumem_source(CUMEM_ANNOTATION_FIXTURE, "cumem.py", "0.29.1")
+    with pytest.raises(optional.UnsupportedOptionalImport, match="SHA256 changed"):
+        optional._compile_cumem_source(CUMEM_ANNOTATION_FIXTURE, "cumem.py", "0.29.0")
+
+
 def test_logits_changed_import_shape_rejected(monkeypatch):
     source = LOGITS_FIXTURE.replace(b"import libdevice", b"import libdevice as other")
     monkeypatch.setattr(optional, "LOGITS_SOURCE_SHA256", hashlib.sha256(source).hexdigest())

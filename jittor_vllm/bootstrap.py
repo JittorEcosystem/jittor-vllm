@@ -44,7 +44,6 @@ _EXTENSION_MODULES = (
     "vllm._vllm_fa2_C",
     "vllm._vllm_fa3_C",
     "vllm._C_stable_libtorch",
-    "vllm.cumem_allocator",
 )
 
 _installed = False
@@ -123,6 +122,16 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
         if fullname != "vllm" and not fullname.startswith("vllm."):
             return None
         install()
+        if fullname == "vllm.cumem_allocator":
+            # The native pluggable allocator owns PyTorch CUDA callbacks and
+            # cannot manage Jittor allocations. Upstream cumem.py handles a
+            # missing extension by reporting cumem_available=False; an empty
+            # module instead raises ImportError and breaks ordinary shutdown.
+            # Refuse native-wheel fallback as well as advertising no support.
+            raise ModuleNotFoundError(
+                "vllm.cumem_allocator is unavailable with the Jittor backend",
+                name=fullname,
+            )
         if fullname in sys.modules:
             return importlib.machinery.ModuleSpec(fullname, _AlreadyPublished())
         from .optional_imports import find_spec as optional_import_spec
