@@ -11,6 +11,12 @@ Torch 2.13's triton_compat imports that object from triton.language.extra; use
 the same public import directly, leaving both the Triton kernel and its caller
 unchanged. This does not provide an Inductor module or a replacement libdevice.
 
+The unavailable CuMem allocator is imported by ordinary Worker shutdown. Defer
+only its pool-context return annotation so that an unsupported MemPool type is
+not looked up during that import. This one __annotations__ value becomes a
+string; evaluating it still requires the real optional allocator types. No
+allocation function body or other annotation is changed.
+
 These loaders are selected by the existing owned bootstrap finder. Successful
 imports have normal Python module lifetime; removing that finder affects future
 imports and does not reload an already running vLLM engine. Import machinery
@@ -34,10 +40,12 @@ except ImportError:  # Python 3.7 package import support; vLLM itself needs newe
 
 TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"
 LOGITS_MODULE = "vllm.v1.worker.gpu.metrics.logits"
+CUMEM_MODULE = "vllm.device_allocator.cumem"
 UPSTREAM_VERSION = "0.29.0"
 UPSTREAM_COMMIT = "98dff2a81d747d1dba01a47f939f48c3526d4206"
 SOURCE_SHA256 = "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7"
 LOGITS_SOURCE_SHA256 = "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
+CUMEM_SOURCE_SHA256 = "97bfcc8d344d2b99b421ab61ddb2bc34c4a05a6a196e86e9765106eaa13094d4"
 OPT_IN = "JITTOR_VLLM_EXPERIMENTAL_ENGINE"
 _IMPORT_MODULE = "vllm.compilation.caching"
 _IMPORTED_NAME = "aot_compile_hash_factors"
@@ -98,6 +106,26 @@ def _compile_logits_source(source, filename, version):
     return compile(tree, filename, "exec")
 
 
+def _compile_cumem_source(source, filename, version):
+    if version != UPSTREAM_VERSION:
+        raise UnsupportedOptionalImport("CuMem annotation adaptation requires vLLM 0.29.0")
+    if hashlib.sha256(source).hexdigest() != CUMEM_SOURCE_SHA256:
+        raise UnsupportedOptionalImport("CuMem helper source SHA256 changed")
+    tree = ast.parse(source, filename=filename)
+    functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                 and node.name == "use_memory_pool_with_allocator"]
+    expected = ast.parse(
+        "Iterator[tuple[torch.cuda.memory.MemPool, "
+        "torch.cuda.memory.CUDAPluggableAllocator]]", mode="eval").body
+    if (len(functions) != 1 or functions[0].returns is None
+            or ast.dump(functions[0].returns) != ast.dump(expected)):
+        raise UnsupportedOptionalImport("CuMem pool return annotation shape changed")
+    annotation = functions[0].returns
+    functions[0].returns = ast.copy_location(
+        ast.Constant(value=ast.unparse(annotation)), annotation)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
 class _LazyCompilationImport(importlib.abc.Loader):
     def __init__(self, delegate, filename, fullname=TARGET_MODULE):
         self.delegate = delegate
@@ -117,7 +145,8 @@ class _LazyCompilationImport(importlib.abc.Loader):
         if distribution_version != UPSTREAM_VERSION or version != distribution_version:
             raise UnsupportedOptionalImport("vLLM module/distribution must both report 0.29.0")
         source = self.delegate.get_data(self.filename)
-        compiler = _compile_logits_source if self.fullname == LOGITS_MODULE else _compile_source
+        compiler = {LOGITS_MODULE: _compile_logits_source,
+                    CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)
         code = compiler(source, self.filename, version)
         exec(code, vars(module))
 
@@ -130,8 +159,9 @@ class _LazyCompilationImport(importlib.abc.Loader):
 
 
 def find_spec(fullname, path=None, target=None):
-    """Return one guarded source loader; disabled and unrelated imports pass through."""
-    if fullname not in (TARGET_MODULE, LOGITS_MODULE) or os.environ.get(OPT_IN) != "1":
+    """Guard exact sources; only the engine-specific adaptations need opt-in."""
+    if fullname != CUMEM_MODULE and (
+            fullname not in (TARGET_MODULE, LOGITS_MODULE) or os.environ.get(OPT_IN) != "1"):
         return None
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)
     if (spec is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader)
