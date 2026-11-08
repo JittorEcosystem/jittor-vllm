@@ -330,8 +330,8 @@
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Eight complete upstream test files plus one explicit node from a ninth file: 85 cases per implementation. No full-library or model-inference claim; the CUDA-selected suite contains both CUDA computations and CPU structures.",
-  "oracle_limit": "Independent environments execute the same original assertions. No comprehensive cross-process tensor-output comparison or numerical grade is claimed.",
+  "scope": "Eight complete upstream test files plus one explicit node from a ninth file: 85 cases per implementation. No full-library or model-inference claim; the CUDA-selected suite contains both CUDA computations and CPU structures. These are prior recorded 0.29.0 unit runs at the stated installation/source commits, not new tests or model acceptance at the current 0a23c24 framework pin. Historical 0.24.0 model/operator evidence and latest failures are kept separately in scope.json: offline-generation; they do not replace these runs or expand support.",
+  "oracle_limit": "Independent environments execute the same original assertions. No comprehensive cross-process tensor-output comparison or numerical grade is claimed. No current-product CUDA/NPU whole-model PASS is added; isolated candidate, initialization-only and CPU/source PASS must not be read as current device numerical acceptance.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
   ]
