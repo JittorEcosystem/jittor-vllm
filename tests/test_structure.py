@@ -212,9 +212,9 @@ class TestVllmCompatArmsItselfWithoutRunning(unittest.TestCase):
         self.assertEqual(declared, set(custom_ops._IMPLEMENTATIONS))
 
     def test_every_layer_patch_is_registered_against_a_vllm_module(self):
-        from jittor_vllm import flash_attn, layers
+        from jittor_vllm import flash_attn, layers, triton_attn
 
-        for source in (layers.PATCHES, flash_attn.PATCHES):
+        for source in (layers.PATCHES, flash_attn.PATCHES, triton_attn.PATCHES):
             self.assertTrue(source)
             for path, patch in source.items():
                 with self.subTest(module=path):
@@ -223,11 +223,11 @@ class TestVllmCompatArmsItselfWithoutRunning(unittest.TestCase):
 
     def test_arming_registers_every_layer_patch(self):
         from jittor.compat.module_patcher import registered_module_patches
-        from jittor_vllm import flash_attn, layers
+        from jittor_vllm import flash_attn, layers, triton_attn
 
         vllm_compat.arm()
         registry = registered_module_patches()
-        for source in (layers.PATCHES, flash_attn.PATCHES):
+        for source in (layers.PATCHES, flash_attn.PATCHES, triton_attn.PATCHES):
             for path, patch in source.items():
                 with self.subTest(module=path):
                     self.assertIn(patch, registry.get(path, ()))

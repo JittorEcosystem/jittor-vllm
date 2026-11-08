@@ -251,8 +251,17 @@ def patch_attention_impl(module):
         if attn_metadata is None:      # the profiling pass has no cache yet
             return output.fill_(0)
         tokens = attn_metadata.num_actual_tokens
-        converted = _host_metadata(attn_metadata, metadata_cache)
-        slots, starts, lengths = converted
+        # A decode step has one query token per request. Both CUDA kernels the
+        # paged-attention primitive prefers -- the cache scatter and the fused
+        # decode attention -- take their metadata as tensors, so this path
+        # never needs the host lists. Reading them back here would make the
+        # whole forward a host-read trace and graph replay would refuse it;
+        # the lists are only an optimisation for the portable prefill loop.
+        decode = (getattr(attn_metadata, "max_query_len", None) == 1
+                  and tokens == int(attn_metadata.seq_lens.numel()))
+        slots = starts = lengths = None
+        if not decode:
+            slots, starts, lengths = _host_metadata(attn_metadata, metadata_cache)
         if (key is not None and value is not None and kv_cache is not None
                 and kv_cache.numel() > 0
                 and attn_metadata.slot_mapping is not None):

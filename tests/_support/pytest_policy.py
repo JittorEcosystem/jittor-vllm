@@ -54,6 +54,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_sampling_snapshots_cuda.py',
     'tests/test_stochastic_sampling.py',
     'tests/test_top_p_boundary.py',
+    'tests/test_triton_decode_attention.py',
     'tests/test_uva_updates.py',
 ))
 

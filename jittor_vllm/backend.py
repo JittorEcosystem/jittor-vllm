@@ -93,10 +93,37 @@ def declare_head_sizes(module):
 
 
 def declare_backend(module):
-    """Declare both, so a caller reading either gets this implementation's."""
+    """Declare all three, so a caller reading any of them gets this implementation's."""
 
     layout = declare_cache_layout(module)
-    return declare_head_sizes(module) or layout
+    dtypes = declare_dtypes(module)
+    return declare_head_sizes(module) or layout or dtypes
+
+
+_DTYPES = "_jittor_dtypes"
+
+
+def declare_dtypes(module):
+    """Admit float32, which this implementation computes exactly.
+
+    vLLM's list describes what its compiled FlashAttention kernel accepts. The
+    kernel that runs here is Jittor's paged attention, which accumulates the
+    softmax in float32 and handles float32 input as one more dtype, so keeping
+    the compiled kernel's restriction would refuse a configuration this
+    implementation answers correctly.
+    """
+
+    backend = getattr(module, "FlashAttentionBackend", None)
+    if backend is None or getattr(backend, _DTYPES, False):
+        return False
+    supported = getattr(backend, "supported_dtypes", None)
+    if supported is None:
+        return False
+    import torch
+    set_attr(backend, _DTYPES, True)
+    set_attr(backend, "supported_dtypes",
+            [torch.float16, torch.bfloat16, torch.float32])
+    return True
 
 
 _DIRECT_ALL_REDUCE = "_jittor_direct_all_reduce"
