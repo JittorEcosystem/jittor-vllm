@@ -1,0 +1,79 @@
+"""The Jittor decode translation: cache scatter and padded attention.
+
+These are host-side checks of the arithmetic. The CUDA path itself is verified
+by the offline generation evidence in ``support/``.
+"""
+
+import unittest
+
+import numpy as np
+import jittor as jt
+
+from jittor_vllm.triton_attn import _decode_attention, _scatter_kv
+
+
+class TestDecodeAttention(unittest.TestCase):
+    def test_matches_a_numpy_reference(self):
+        rng = np.random.default_rng(0)
+        requests, heads, kv_heads, block_size, head_dim, max_blocks = (
+            2, 4, 2, 4, 8, 5)
+        query = rng.standard_normal(
+            (requests, heads, head_dim)).astype(np.float32)
+        cache = rng.standard_normal(
+            (3, kv_heads, block_size, 2 * head_dim)).astype(np.float32)
+        table = np.array([[0, 1, 2, 0, 0], [1, 2, 0, 0, 0]], np.int32)
+        lengths = np.array([9, 5], np.int32)
+        scale = 0.25
+        got = _decode_attention(
+            jt.array(query), jt.array(cache), jt.array(lengths),
+            jt.array(table), scale).numpy()
+        repeat = heads // kv_heads
+        expected = np.empty_like(query)
+        for request in range(requests):
+            positions = np.arange(max_blocks * block_size)
+            blocks = table[request][positions // block_size]
+            offsets = positions % block_size
+            pages = cache[blocks, :, offsets, :]
+            pages = np.repeat(pages, repeat, axis=1)
+            keys, values = pages[..., :head_dim], pages[..., head_dim:]
+            live = positions < lengths[request]
+            score = np.einsum('hd,phd->hp', query[request], keys) * scale
+            score = np.where(live[None, :], score, -1.0e30)
+            score = score - score.max(axis=-1, keepdims=True)
+            weights = np.exp(score)
+            weights /= weights.sum(axis=-1, keepdims=True)
+            expected[request] = np.einsum('hp,phd->hd', weights, values)
+        np.testing.assert_allclose(got, expected, atol=2e-5, rtol=2e-5)
+
+    def test_masked_positions_do_not_contribute(self):
+        query = jt.array(np.ones((1, 1, 2), np.float32))
+        cache = np.zeros((1, 1, 2, 4), np.float32)
+        cache[0, 0, 0, :2] = 1.0
+        cache[0, 0, 0, 2:] = 3.0
+        cache[0, 0, 1, :2] = -1.0e6
+        cache[0, 0, 1, 2:] = -1.0e6
+        got = _decode_attention(
+            query, jt.array(cache), jt.array(np.array([1], np.int32)),
+            jt.array(np.array([[0]], np.int32)), 1.0).numpy()
+        np.testing.assert_allclose(got, np.full((1, 1, 2), 3.0), atol=1e-5)
+
+
+class TestCacheScatter(unittest.TestCase):
+    def test_writes_each_token_at_its_slot(self):
+        cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+        key = jt.array(np.arange(12, dtype=np.float32).reshape(3, 2, 2))
+        value = jt.array(
+            (100 + np.arange(12)).astype(np.float32).reshape(3, 2, 2))
+        slots = jt.array(np.array([1, 5, 2], np.int32))
+        _scatter_kv(key, value, cache, slots)
+        written = cache.numpy()
+        for token, slot in enumerate((1, 5, 2)):
+            block, offset = slot // 4, slot % 4
+            np.testing.assert_array_equal(
+                written[block, :, offset, :2], key.numpy()[token])
+            np.testing.assert_array_equal(
+                written[block, :, offset, 2:], value.numpy()[token])
+
+
+if __name__ == "__main__":
+    unittest.main()

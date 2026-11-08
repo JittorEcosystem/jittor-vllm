@@ -8,6 +8,24 @@ Each downstream library has an independently released adapter. General operators
 
 `jittor.module_patches` supplies before-import / after-import registration through public ownership/rollback transactions. `vllm.general_plugins` supplies worker runtime checks. Do not mutate framework namespaces to simulate support.
 
+## Attention backend and graph replay
+
+vLLM 0.29's FlashAttention backend stores the KV cache as
+`[blocks, kv_heads, block_size, 2*head_dim]`, while this adapter's paged
+attention reads `[blocks, 2, block_size, kv_heads, head_dim]`. The two are not
+the same memory order, so the default backend is `TRITON_ATTN`. Triton kernels
+are opaque to Jittor's automatic graph replay (a trace containing a Triton
+launch is refused), so every decode step rebuilds the model graph. That is the
+current limit on offline generation performance.
+
+Do not enable automatic graph replay for vLLM serving. The attention metadata
+(block table, slot mapping, sequence lengths) lives in the forward context
+rather than in the module call's arguments, so a replay freezes the first
+captured metadata and then decodes from stale cache positions; the measured
+output degrades to repeated phrases. The experimental Jittor decode path
+(`JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1`) likewise requires
+`JT_AUTO_GRAPH_REPLAY=0` at launch; it refuses to install while replay is on.
+
 ## Using this repository as a template
 
 Reuse directory responsibilities, test layers, record schemas and checks. Replace package names, entry points and pinned upstream versions, and generate the support table from the new project’s test results.
