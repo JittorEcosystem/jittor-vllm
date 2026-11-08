@@ -54,21 +54,37 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
     return kv_cache
 
 
-def _decode_attention(query, kv_cache, seq_lens, block_table, scale):
+def _decode_invariants(seq_lens, block_table, block_size):
+    """The block table and position mask, which every layer of a step shares."""
+    requests = int(seq_lens.numel())
+    max_blocks = int(block_table.shape[1])
+    # A padded block-table entry names no allocation; read block 0 in its
+    # place and let the position mask discard those positions.
+    safe_table = jt.where(block_table >= 0, block_table,
+                          jt.zeros_like(block_table))
+    positions = jt.arange(max_blocks * block_size).reshape((1, 1, 1, -1))
+    mask = positions < seq_lens.reshape((requests, 1, 1, 1))
+    return safe_table, mask
+
+
+def _decode_attention(query, kv_cache, seq_lens, block_table, scale,
+                      invariants=None):
     """Single-token attention over the paged cache, padded to the block table.
 
     ``query`` is ``[requests, heads, head_dim]``; the returned tensor has the
     same shape. Keys and values live in the last axis of the cache, key half
-    first, so a gathered page is split there.
+    first, so a gathered page is split there. Grouped-query attention keeps the
+    query heads grouped under their key head instead of repeating every key
+    and value tensor: the same scores, with the expansion left to a reshape.
     """
     requests, heads, head_dim = (int(size) for size in query.shape)
     kv_heads = int(kv_cache.shape[1])
     block_size = int(kv_cache.shape[2])
     max_blocks = int(block_table.shape[1])
-    # A padded block-table entry names no allocation; read block 0 in its
-    # place and let the position mask below discard those positions.
-    safe_table = jt.where(block_table >= 0, block_table,
-                          jt.zeros_like(block_table))
+    repeat = heads // kv_heads
+    if invariants is None:
+        invariants = _decode_invariants(seq_lens, block_table, block_size)
+    safe_table, mask = invariants
     pages = kv_cache[safe_table]
     # [requests, blocks, kv_heads, block_size, 2 * head_dim] -> one position
     # axis, in block-then-offset order.
@@ -76,19 +92,19 @@ def _decode_attention(query, kv_cache, seq_lens, block_table, scale):
         (requests, max_blocks * block_size, kv_heads, 2 * head_dim))
     keys = pages[..., :head_dim]
     values = pages[..., head_dim:]
-    repeat = heads // kv_heads
-    if repeat > 1:
-        keys = keys.repeat_interleave(repeat, dim=2)
-        values = values.repeat_interleave(repeat, dim=2)
-    q = query.reshape((requests, 1, heads, head_dim)).transpose(1, 2)
-    k = keys.permute(0, 2, 3, 1)
-    v = values.transpose(1, 2)
+    q = query.reshape((requests * kv_heads, repeat, head_dim))
+    k = keys.permute(0, 2, 3, 1).reshape(
+        (requests * kv_heads, head_dim, max_blocks * block_size))
     scores = jt.nn.matmul(q, k) * scale
-    positions = jt.arange(k.shape[-1]).reshape((1, 1, 1, -1))
-    mask = positions < seq_lens.reshape((requests, 1, 1, 1))
-    scores = jt.where(mask, scores, jt.full_like(scores, _MASKED))
+    scores = jt.where(mask, scores.reshape(
+        (requests, kv_heads, repeat, max_blocks * block_size)),
+        jt.full_like(scores.reshape(
+            (requests, kv_heads, repeat, max_blocks * block_size)), _MASKED))
     probs = jt.nn.softmax(scores, dim=-1)
-    attended = jt.nn.matmul(probs, v)
+    v = values.permute(0, 2, 1, 3).reshape(
+        (requests * kv_heads, max_blocks * block_size, head_dim))
+    attended = jt.nn.matmul(probs.reshape(
+        (requests * kv_heads, repeat, max_blocks * block_size)), v)
     return attended.reshape((requests, heads, head_dim))
 
 
@@ -134,6 +150,21 @@ def patch_triton_attention_impl(module):
     original_update = impl.do_kv_cache_update
     set_attr(impl, _ORIGINAL, original)
     set_attr(impl, _ORIGINAL_UPDATE, original_update)
+    # One metadata object is shared by every decoder layer of a forward pass;
+    # the normalized block table and the position mask depend only on it.
+    # Keeping the object alive in the entry is what makes the id key safe.
+    step_invariants = {}
+
+    def _invariants_for(attn_metadata, block_size):
+        entry = step_invariants.get(id(attn_metadata))
+        if entry is not None and entry[0] is attn_metadata:
+            return entry[1]
+        computed = _decode_invariants(
+            attn_metadata.seq_lens, attn_metadata.block_table, block_size)
+        step_invariants[id(attn_metadata)] = (attn_metadata, computed)
+        if len(step_invariants) > 4:
+            step_invariants.pop(next(iter(step_invariants)), None)
+        return computed
 
     def forward(self, layer, query, key, value, kv_cache, attn_metadata,
                 output, output_scale=None, output_block_scale=None):
@@ -142,7 +173,9 @@ def patch_triton_attention_impl(module):
                 tokens = attn_metadata.num_actual_tokens
                 attended = _decode_attention(
                     query[:tokens], kv_cache, attn_metadata.seq_lens,
-                    attn_metadata.block_table, self.scale)
+                    attn_metadata.block_table, self.scale,
+                    invariants=_invariants_for(
+                        attn_metadata, int(kv_cache.shape[2])))
                 output[:tokens] = attended.reshape(
                     (tokens,) + tuple(output.shape[1:]))
                 return output
