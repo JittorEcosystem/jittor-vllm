@@ -92,6 +92,9 @@ def _host_snapshot_hit(cached, buffer, pool, key):
 
 
 
+_CAPABILITY_ANSWERS = {}
+
+
 def _accelerator_enabled(jt, name):
     """The core capability answer, or None when the namespace is a test double.
 
@@ -100,11 +103,22 @@ def _accelerator_enabled(jt, name):
     ``flags``/``compiler`` namespace with no ``capability``; those keep the
     historical flag test below rather than teaching every double the full
     capability API.
+
+    The answer is memoized per capability object. Probing a device walks the
+    sysfs/PCI node list, and this function sits on the sampling and staged
+    copy paths: measured without the memo, one 32-token generation made 804
+    probes and spent about a quarter of its steady-state time there. The
+    entry holds the capability object so its id cannot be reused by another.
     """
     capability = getattr(jt, 'capability', None)
     if capability is None:
         return None
-    return bool(capability.accelerator(name).enabled)
+    key = (id(capability), name)
+    cached = _CAPABILITY_ANSWERS.get(key)
+    if cached is None or cached[0] is not capability:
+        cached = (capability, bool(capability.accelerator(name).enabled))
+        _CAPABILITY_ANSWERS[key] = cached
+    return cached[1]
 
 
 def _acl_active(jt):

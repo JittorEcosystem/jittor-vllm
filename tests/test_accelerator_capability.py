@@ -3,7 +3,8 @@
 import types
 import unittest
 
-from jittor_vllm.buffers import _acl_active, _native_cuda_active
+from jittor_vllm.buffers import (
+    _accelerator_enabled, _acl_active, _native_cuda_active)
 
 
 class _Accelerator:
@@ -47,6 +48,26 @@ class AcceleratorCapabilityTests(unittest.TestCase):
         self.assertFalse(_native_cuda_active(_namespace(both, use_cuda=1, use_acl=1)))
         self.assertTrue(_native_cuda_active(
             _namespace(_Capability(cuda=True, acl=False), use_cuda=1)))
+
+    def test_the_capability_probe_is_memoized_per_object(self):
+        """The probe walks device nodes; it must not run per sampling call."""
+        class _Counting(_Capability):
+            def __init__(self, **enabled):
+                super().__init__(**enabled)
+                self.probes = 0
+
+            def accelerator(self, name):
+                self.probes += 1
+                return super().accelerator(name)
+
+        ready = _Counting(cuda=True)
+        namespace = _namespace(ready, use_cuda=1)
+        for _ in range(5):
+            self.assertTrue(_accelerator_enabled(namespace, 'cuda'))
+        self.assertEqual(ready.probes, 1)
+        other = _Counting(cuda=False)
+        self.assertFalse(_accelerator_enabled(_namespace(other, use_cuda=1), 'cuda'))
+        self.assertEqual(other.probes, 1)
 
     def test_minimal_test_doubles_keep_the_flag_fallback(self):
         namespace = _namespace(None, use_cuda=1, use_acl=1)
