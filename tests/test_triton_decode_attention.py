@@ -15,6 +15,7 @@ from jittor_vllm.triton_attn import (
     _copy_scatter,
     _decode_attention,
     _decode_attention_fused,
+    _fused_attn_copy,
     _is_decode_step,
     _mirror_entry,
     _mirror_ready,
@@ -200,3 +201,96 @@ class TestCopyScatter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFusedAttentionCopy(unittest.TestCase):
+    """One kernel updates the mirror and consumes it for the step."""
+
+    @staticmethod
+    def _inputs():
+        rng = np.random.default_rng(3)
+        requests, heads, kv_heads, block_size, head_dim = 2, 4, 2, 4, 8
+        blocks, table_width = 3, 6
+        query = rng.standard_normal(
+            (requests, heads, head_dim)).astype(np.float32)
+        key = rng.standard_normal(
+            (requests, kv_heads, head_dim)).astype(np.float32)
+        value = rng.standard_normal(
+            (requests, kv_heads, head_dim)).astype(np.float32)
+        cache = rng.standard_normal(
+            (blocks, kv_heads, block_size, 2 * head_dim)).astype(np.float32)
+        table = np.array([[0, 1, 2, 0, 0, 0], [1, 2, 0, 0, 0, 0]], np.int32)
+        lengths = np.array([9, 5], np.int32)
+        slots = np.array([2 * block_size + 1, 0 * block_size + 3], np.int64)
+        return query, key, value, cache, table, lengths, slots
+
+    def test_returns_the_attention_and_the_updated_cache(self):
+        (query, key, value, cache, table, lengths,
+         slots) = self._inputs()
+        if not jt.flags.use_cuda:
+            self.skipTest("the kernel is CUDA only")
+        os.environ.pop("JITTOR_VLLM_FUSED_ATTN_COPY", None)
+        scale = 0.25
+        attended, updated = _fused_attn_copy(
+            jt.array(query), jt.array(key), jt.array(value), jt.array(cache),
+            jt.array(table), jt.array(lengths), jt.array(slots), scale)
+        got = attended.numpy()
+        got_cache = updated.numpy()
+
+        expected_cache = cache.copy()
+        for request, slot in enumerate(slots):
+            block, offset = int(slot) // 4, int(slot) % 4
+            head_dim = key.shape[-1]
+            expected_cache[block, :, offset, :head_dim] = key[request]
+            expected_cache[block, :, offset, head_dim:] = value[request]
+
+        repeat = 4 // value.shape[1]
+        expected = np.empty_like(query)
+        for request, length in enumerate(lengths):
+            pages = np.stack([cache[table[request][p // 4], :, p % 4]
+                              for p in range(int(length) - 1)])
+            head_dim = key.shape[-1]
+            keys = np.concatenate([pages[..., :head_dim], key[request][None]],
+                                  axis=0)
+            values = np.concatenate([pages[..., head_dim:], value[request][None]],
+                                    axis=0)
+            keys = np.repeat(keys, repeat, axis=1)
+            values = np.repeat(values, repeat, axis=1)
+            score = np.einsum('hd,phd->hp', query[request], keys) * scale
+            score -= score.max(axis=-1, keepdims=True)
+            weights = np.exp(score)
+            weights /= weights.sum(axis=-1, keepdims=True)
+            expected[request] = np.einsum('hp,phd->hd', weights, values)
+
+        np.testing.assert_allclose(got_cache, expected_cache, atol=0, rtol=0)
+        np.testing.assert_allclose(got, expected, atol=2e-5, rtol=2e-5)
+
+    def test_declines_without_cuda(self):
+        query = jt.array(np.zeros((1, 2, 8), np.float32))
+        key = jt.array(np.zeros((1, 1, 8), np.float32))
+        value = jt.array(np.zeros((1, 1, 8), np.float32))
+        cache = jt.array(np.zeros((2, 1, 4, 16), np.float32))
+        table = jt.array(np.array([[0]], np.int32))
+        lengths = jt.array(np.array([1], np.int32))
+        slots = jt.array(np.array([0], np.int64))
+        if jt.flags.use_cuda:
+            self.skipTest("only meaningful on a host build")
+        self.assertIsNone(
+            _fused_attn_copy(query, key, value, cache, table, lengths,
+                             slots, 0.5))
+
+    def test_environment_can_disable_it(self):
+        query = jt.array(np.zeros((1, 2, 8), np.float32))
+        key = jt.array(np.zeros((1, 1, 8), np.float32))
+        value = jt.array(np.zeros((1, 1, 8), np.float32))
+        cache = jt.array(np.zeros((2, 1, 4, 16), np.float32))
+        table = jt.array(np.array([[0]], np.int32))
+        lengths = jt.array(np.array([1], np.int32))
+        slots = jt.array(np.array([0], np.int64))
+        os.environ["JITTOR_VLLM_FUSED_ATTN_COPY"] = "0"
+        try:
+            self.assertIsNone(
+                _fused_attn_copy(query, key, value, cache, table, lengths,
+                                 slots, 0.5))
+        finally:
+            del os.environ["JITTOR_VLLM_FUSED_ATTN_COPY"]
