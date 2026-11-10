@@ -11,6 +11,7 @@ import numpy as np
 import jittor as jt
 
 from jittor_vllm.triton_attn import (
+    _SPLITS,
     _decode_attention,
     _decode_attention_fused,
     _is_decode_step,
@@ -144,6 +145,35 @@ class TestFusedAttention(unittest.TestCase):
                 _decode_attention_fused(query, cache, lengths, table, 0.5))
         finally:
             del os.environ["JITTOR_VLLM_FUSED_ATTN"]
+
+
+class TestSlotSplitCache(unittest.TestCase):
+    def setUp(self):
+        _SPLITS.clear()
+
+    def tearDown(self):
+        _SPLITS.clear()
+
+    def test_same_mapping_reuses_one_split(self):
+        cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+        key = jt.array(np.ones((3, 2, 2), np.float32))
+        value = jt.array(np.zeros((3, 2, 2), np.float32))
+        slots = jt.array(np.array([1, 5, 2], np.int32))
+        _scatter_kv(key, value, cache, slots)
+        self.assertEqual(len(_SPLITS), 1)
+        entry = next(iter(_SPLITS.values()))
+        self.assertIs(entry[0], slots)
+        _scatter_kv(key, value, cache, slots)
+        self.assertEqual(len(_SPLITS), 1)
+        self.assertIs(next(iter(_SPLITS.values())), entry)
+
+    def test_a_new_mapping_adds_an_entry(self):
+        cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+        key = jt.array(np.ones((1, 2, 2), np.float32))
+        value = jt.array(np.zeros((1, 2, 2), np.float32))
+        _scatter_kv(key, value, cache, jt.array(np.array([1], np.int32)))
+        _scatter_kv(key, value, cache, jt.array(np.array([2], np.int32)))
+        self.assertEqual(len(_SPLITS), 2)
 
 
 if __name__ == "__main__":

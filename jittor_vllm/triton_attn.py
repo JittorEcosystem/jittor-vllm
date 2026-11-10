@@ -41,8 +41,19 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
     nothing is read back to the host.
     """
     block_size = int(kv_cache.shape[2])
-    blocks = slot_mapping // block_size
-    offsets = slot_mapping % block_size
+    if os.environ.get("JITTOR_VLLM_SPLIT_CACHE", "1") == "0":
+        blocks = slot_mapping // block_size
+        offsets = slot_mapping % block_size
+    else:
+        entry = _SPLITS.get(id(slot_mapping))
+        if entry is None or entry[0] is not slot_mapping:
+            blocks = slot_mapping // block_size
+            offsets = slot_mapping % block_size
+            _SPLITS[id(slot_mapping)] = [slot_mapping, blocks, offsets]
+            if len(_SPLITS) > 8:
+                _SPLITS.pop(next(iter(_SPLITS)), None)
+        else:
+            blocks, offsets = entry[1], entry[2]
     rows = jt.concat([key, value], dim=-1)
     kv_cache[blocks, :, offsets, :] = rows
     # The attention that follows reads this cache through a different call.
@@ -193,6 +204,10 @@ def _decode_shapes(attn_metadata, query, kv_cache):
             and int(query.shape[0]) == requests
             and kv_heads > 0 and heads % kv_heads == 0)
 
+
+#: slot mapping -> [slot mapping, blocks, offsets]. Every layer of a step
+#: writes with the same mapping, so the split is computed once per step.
+_SPLITS = {}
 
 #: Whether decode reads and writes a contiguous mirror of the paged cache.
 #: vLLM hands attention a per-layer strided view of the cache; Jittor's
