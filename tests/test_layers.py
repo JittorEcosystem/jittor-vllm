@@ -167,5 +167,39 @@ class TestFusedQkNormRope(unittest.TestCase):
                 os.environ["JITTOR_VLLM_QK_FUSED"] = orig
 
 
+class TestFusedQkvNormRope(unittest.TestCase):
+    def _call(self, head_dim=8, q_heads=2, kv_heads=1, is_neox=True,
+              dtype=np.float32, width=None):
+        tokens = 2
+        width = (q_heads + 2 * kv_heads) * head_dim if width is None else width
+        packed = jt.array(np.zeros((tokens, width), np.float32))
+        if dtype is not np.float32:
+            packed = jt.array(np.zeros(packed.shape, dtype), dtype)
+        weight = jt.array(np.ones(head_dim, np.float32))
+        positions = jt.array(np.array([0, 1], np.int32))
+        cache = jt.array(np.zeros((4, head_dim), np.float32))
+        return layers._qkv_norm_rope(packed, weight, weight, positions, cache,
+                                     head_dim, q_heads, kv_heads, head_dim,
+                                     is_neox, 1e-6)
+
+    def test_environment_can_disable_it(self):
+        os.environ["JITTOR_VLLM_QKV_FUSED"] = "0"
+        try:
+            self.assertIsNone(self._call())
+        finally:
+            del os.environ["JITTOR_VLLM_QKV_FUSED"]
+
+    def test_declines_for_unsupported_geometry(self):
+        orig = os.environ.pop("JITTOR_VLLM_QKV_FUSED", None)
+        try:
+            self.assertIsNone(self._call(is_neox=False))
+            self.assertIsNone(self._call(head_dim=6))
+            self.assertIsNone(self._call(dtype=np.float16))
+            self.assertIsNone(self._call(head_dim=8, width=40))
+        finally:
+            if orig is not None:
+                os.environ["JITTOR_VLLM_QKV_FUSED"] = orig
+
+
 if __name__ == "__main__":
     unittest.main()
