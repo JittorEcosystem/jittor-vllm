@@ -186,6 +186,90 @@ def _qk_norm_rope(positions, query, key, q_weight, k_weight, cache,
     return rotated[0], rotated[1]
 
 
+_QKV_SRC = """
+__global__ static void qkv_fused(@ARGS_DEF) {
+    @PRECALC
+    extern __shared__ float smem[];
+    const int D = __D__;
+    const int HQ = __HQ__;
+    const int HK = __HK__;
+    const int ROT = __ROT__;
+    int slots = HQ + 2 * HK;
+    int t = blockIdx.x / slots;
+    int h = blockIdx.x % slots;
+    int d = threadIdx.x;
+    bool is_q = h < HQ;
+    bool is_k = h >= HQ && h < HQ + HK;
+    int kh = is_k ? h - HQ : h - HQ - HK;
+    int src = (is_q ? h : (is_k ? HQ + kh : HQ + HK + kh)) * D;
+    float val = @in0(t, src + d);
+    if (h >= HQ + HK) {
+        @out2(t, kh * D + d) = val;
+        return;
+    }
+    float* red = smem + D;
+    red[d] = val * val;
+    __syncthreads();
+    for (int step = D >> 1; step > 0; step >>= 1) {
+        if (d < step) red[d] += red[d + step];
+        __syncthreads();
+    }
+    float nv = val * rsqrtf(red[0] / D + __EPS__)
+               * (is_q ? @in1(d) : @in2(d));
+    smem[d] = nv;
+    __syncthreads();
+    int half = ROT >> 1;
+    long p = (long)@in3(t);
+    if (d < half) {
+        float x1 = smem[d], x2 = smem[d + half];
+        float c = @in4(p, d), s = @in4(p, half + d);
+        if (is_q) {
+            @out0(t, h * D + d) = x1 * c - x2 * s;
+            @out0(t, h * D + d + half) = x2 * c + x1 * s;
+        } else {
+            @out1(t, kh * D + d) = x1 * c - x2 * s;
+            @out1(t, kh * D + d + half) = x2 * c + x1 * s;
+        }
+    } else if (d >= ROT) {
+        if (is_q) @out0(t, h * D + d) = nv;
+        else @out1(t, kh * D + d) = nv;
+    }
+}
+qkv_fused<<<__TOKENS__ * (__HQ__ + 2 * __HK__), __D__, 2 * __D__ * sizeof(float)>>>(@ARGS);
+"""
+
+
+def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
+                   head_dim, q_heads, kv_heads, rotary_dim, is_neox, eps):
+    """Split packed qkv and normalise/rotate q and k in one kernel."""
+    if os.environ.get("JITTOR_VLLM_QKV_FUSED", "1") == "0":
+        return None
+    if not jt.flags.use_cuda:
+        return None
+    if not (is_neox and rotary_dim == head_dim and head_dim <= 256):
+        return None
+    if head_dim & (head_dim - 1):
+        return None
+    if str(qkv.dtype) not in ("float32", "torch.float32"):
+        return None
+    tokens = int(qkv.shape[0])
+    expected = (q_heads + 2 * kv_heads) * head_dim
+    if int(qkv.shape[-1]) != expected:
+        return None
+    source = (_QKV_SRC.replace("__D__", str(head_dim))
+                     .replace("__HQ__", str(q_heads))
+                     .replace("__HK__", str(kv_heads))
+                     .replace("__ROT__", str(rotary_dim))
+                     .replace("__TOKENS__", str(tokens))
+                     .replace("__EPS__", repr(float(eps))))
+    return jt.code([(tokens, q_heads * head_dim),
+                    (tokens, kv_heads * head_dim),
+                    (tokens, kv_heads * head_dim)],
+                   [jt.float32, jt.float32, jt.float32],
+                   [qkv, q_weight, k_weight, positions, cache],
+                   cuda_src=source)
+
+
 def patch_qwen3_attention(module):
     """Group Qwen3's paired Q/K RMSNorm calls on accelerator inference."""
 
@@ -242,6 +326,18 @@ def patch_qwen3_attention(module):
         q_weight, k_weight, acl_active, tp_size, grouped_available = state
 
         qkv, _ = self.qkv_proj(hidden_states)
+        rope_cache = self.rotary_emb._match_cos_sin_cache_dtype(qkv)
+        if rope_cache is None:
+            rope_cache = self.rotary_emb.cos_sin_cache
+        packed = _qkv_norm_rope(
+            qkv, q_weight, k_weight, positions, rope_cache,
+            self.head_dim, self.q_size // self.head_dim,
+            self.kv_size // self.head_dim,
+            self.rotary_emb.rotary_dim, self.rotary_emb.is_neox_style,
+            self.q_norm.variance_epsilon)
+        if packed is not None:
+            q, k, v = packed
+            return self.o_proj(self.attn(q, k, v))[0]
         q, k, v = qkv.split(
             [self.q_size, self.kv_size, self.kv_size], dim=-1)
         grouped = None
