@@ -15,6 +15,7 @@ from jittor_vllm.triton_attn import (
     _copy_scatter,
     _decode_attention,
     _decode_attention_fused,
+    _attn_update_inplace,
     _fused_attn_copy,
     _is_decode_step,
     _mirror_entry,
@@ -294,3 +295,77 @@ class TestFusedAttentionCopy(unittest.TestCase):
                                  slots, 0.5))
         finally:
             del os.environ["JITTOR_VLLM_FUSED_ATTN_COPY"]
+
+
+class TestInPlaceCacheUpdate(unittest.TestCase):
+    """The cache is an explicit kernel output, so no full copy is needed."""
+
+    def _inputs(self):
+        rng = np.random.default_rng(5)
+        requests, heads, kv_heads, block_size, head_dim = 2, 4, 2, 4, 8
+        blocks, table_width = 6, 6
+        query = rng.standard_normal(
+            (requests, heads, head_dim)).astype(np.float32)
+        key = rng.standard_normal(
+            (requests, kv_heads, head_dim)).astype(np.float32)
+        value = rng.standard_normal(
+            (requests, kv_heads, head_dim)).astype(np.float32)
+        cache = rng.standard_normal(
+            (blocks, kv_heads, block_size, 2 * head_dim)).astype(np.float32)
+        table = np.array([[0, 1, 2, 0, 0, 0], [1, 2, 3, 0, 0, 0]], np.int32)
+        lengths = np.array([9, 5], np.int32)
+        slots = np.array([2 * block_size + 1, 3 * block_size + 3], np.int64)
+        return query, key, value, cache, table, lengths, slots
+
+    def test_writes_the_rows_in_place_and_accumulates(self):
+        if not jt.flags.use_cuda:
+            self.skipTest("the kernel is CUDA only")
+        os.environ.pop("JITTOR_VLLM_INPLACE_UPDATE", None)
+        (query, key, value, cache, table, lengths, slots) = self._inputs()
+        mirror = jt.array(cache)
+        scale = 0.25
+        attended = _attn_update_inplace(
+            jt.array(query), jt.array(key), jt.array(value), mirror,
+            jt.array(table), jt.array(lengths), jt.array(slots), scale)
+        self.assertIsNotNone(attended)
+
+        expected = cache.copy()
+        for request, slot in enumerate(slots):
+            block, offset = int(slot) // 4, int(slot) % 4
+            head_dim = key.shape[-1]
+            expected[block, :, offset, :head_dim] = key[request]
+            expected[block, :, offset, head_dim:] = value[request]
+        np.testing.assert_allclose(
+            mirror.numpy(), expected, atol=0, rtol=0)
+
+        # A second step through the same mirror must build on the first.
+        key2 = np.full_like(key, 2.0)
+        value2 = np.full_like(value, 3.0)
+        block_size = int(mirror.shape[2])
+        slots2 = np.array([2 * block_size + 2, 3 * block_size + 0], np.int64)
+        _attn_update_inplace(
+            jt.array(query), jt.array(key2), jt.array(value2), mirror,
+            jt.array(table), jt.array(lengths), jt.array(slots2), scale)
+        for request, slot in enumerate(slots2):
+            block, offset = int(slot) // 4, int(slot) % 4
+            head_dim = key.shape[-1]
+            expected[block, :, offset, :head_dim] = key2[request]
+            expected[block, :, offset, head_dim:] = value2[request]
+        np.testing.assert_allclose(
+            mirror.numpy(), expected, atol=0, rtol=0)
+
+    def test_environment_can_disable_it(self):
+        query = jt.array(np.zeros((1, 2, 8), np.float32))
+        key = jt.array(np.zeros((1, 1, 8), np.float32))
+        value = jt.array(np.zeros((1, 1, 8), np.float32))
+        cache = jt.array(np.zeros((2, 1, 4, 16), np.float32))
+        table = jt.array(np.array([[0]], np.int32))
+        lengths = jt.array(np.array([1], np.int32))
+        slots = jt.array(np.array([0], np.int64))
+        os.environ["JITTOR_VLLM_INPLACE_UPDATE"] = "0"
+        try:
+            self.assertIsNone(
+                _attn_update_inplace(query, key, value, cache, table,
+                                     lengths, slots, 0.5))
+        finally:
+            del os.environ["JITTOR_VLLM_INPLACE_UPDATE"]

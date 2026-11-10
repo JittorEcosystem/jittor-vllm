@@ -258,6 +258,79 @@ attn_copy<<<__R__ * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
+_ATTN_UPDATE_SRC = """
+__global__ static void attn_update(@ARGS_DEF) {
+    @PRECALC
+    extern __shared__ float sh[];
+    const int D = __D__;
+    const int H = __H__;
+    const int KH = __KH__;
+    const int S = __S__;
+    const int W = __W__;
+    const int R = __R__;
+    int bid = blockIdx.x;
+    int r = bid / H;
+    int h = bid % H;
+    int kh = h / (H / KH);
+    int d = threadIdx.x;
+    // Write the step's slot rows into the cache, which is an output here.
+    for (int u = bid; u < R; u += gridDim.x) {
+        int slot = (int)@in6(u);
+        int b = slot / S;
+        int o = slot % S;
+        for (int hh = 0; hh < KH; ++hh) {
+            for (int w = d; w < W; w += D) {
+                @out1(b, hh, o, w) = w < D ? @in1(u, hh, w)
+                                          : @in2(u, hh, w - D);
+            }
+        }
+    }
+    // Single-token attention; the current position comes from the inputs.
+    __syncthreads();
+    float* red = sh;
+    __TAIL__
+}
+attn_update<<<__R__ * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
+"""
+
+
+def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
+                         slot_mapping, scale):
+    """Attention plus the step's cache rows, writing the cache in place.
+
+    ``jt.code__`` takes the cache as an explicit output, so Jittor tracks the
+    write and later readers see it without a full-cache copy.
+    """
+    if os.environ.get("JITTOR_VLLM_INPLACE_UPDATE", "1") == "0":
+        return None
+    if not jt.flags.use_cuda:
+        return None
+    if str(query.dtype) not in ("float32", "torch.float32"):
+        return None
+
+    requests, heads, head_dim = (int(s) for s in query.shape)
+    blocks, kv_heads, block_size, width = (int(s) for s in cache.shape)
+    if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
+        return None
+    if requests * heads * head_dim > 1 << 20:
+        return None
+    if requests != int(key.shape[0]) or requests != int(value.shape[0]):
+        return None
+    source = (_ATTN_UPDATE_SRC
+              .replace("__D__", str(head_dim))
+              .replace("__H__", str(heads))
+              .replace("__KH__", str(kv_heads))
+              .replace("__S__", str(block_size))
+              .replace("__W__", str(width))
+              .replace("__R__", str(requests))
+              .replace("__TAIL__", _ATTN_TAIL)
+              .replace("__SCALE__", repr(float(scale))))
+    attended = jt.empty((requests, heads, head_dim), dtype=jt.float32)
+    jt.code([query, key, value, cache, block_table, seq_lens, slot_mapping],
+            [attended, cache], cuda_src=source)
+    return attended
+
+
 def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
                      slot_mapping, scale):
     if os.environ.get("JITTOR_VLLM_FUSED_ATTN_COPY", "1") == "0":
@@ -426,7 +499,7 @@ def _mirror_entry(kv_cache):
     if entry is None or entry[0] is not kv_cache:
         # ``+ 0`` is an elementwise op, so its result is a fresh contiguous
         # tensor rather than another strided view.
-        entry = [kv_cache, kv_cache + 0, False]
+        entry = [kv_cache, kv_cache + 0, False, False]
         _MIRRORS[id(kv_cache)] = entry
         if len(_MIRRORS) > 256:
             _MIRRORS.pop(next(iter(_MIRRORS)), None)
@@ -443,6 +516,7 @@ def _mirror_ready(kv_cache):
     if entry[2]:
         entry[1] = entry[0] + 0
         entry[2] = False
+        entry[3] = False
     _LAST_MIRROR[0] = (entry[1], entry)
     return entry[1]
 
@@ -525,6 +599,13 @@ def patch_triton_attention_impl(module):
                 tokens = attn_metadata.num_actual_tokens
                 attended = None
                 if deferred is not None:
+                    _entry = _mirror_entry_of(kv_cache)
+                    if _entry is not None and len(_entry) > 3 and _entry[3]:
+                        attended = _attn_update_inplace(
+                            query[:tokens], deferred[0], deferred[1],
+                            kv_cache, attn_metadata.block_table,
+                            attn_metadata.seq_lens, deferred[2], self.scale)
+                if deferred is not None and attended is None:
                     pair = _fused_attn_copy(
                         query[:tokens], deferred[0], deferred[1], kv_cache,
                         attn_metadata.block_table, attn_metadata.seq_lens,
@@ -534,6 +615,8 @@ def patch_triton_attention_impl(module):
                         _entry = _mirror_entry_of(kv_cache)
                         if _entry is not None:
                             _entry[1] = updated
+                            if len(_entry) > 3:
+                                _entry[3] = True
                         kv_cache = updated
                     else:
                         _scatter_kv(deferred[0], deferred[1], kv_cache,
@@ -590,6 +673,11 @@ def patch_triton_attention_impl(module):
             if _MIRROR:
                 if _is_decode_step():
                     kv_cache = _mirror_ready(kv_cache)
+                    if (os.environ.get("JITTOR_VLLM_INPLACE_UPDATE", "1")
+                            != "0"):
+                        _PENDING[0] = [kv_cache, key, value, slot_mapping,
+                                       kv_cache]
+                        return
                     if (os.environ.get("JITTOR_VLLM_FUSED_ATTN_COPY", "1")
                             != "0"
                             and str(key.dtype) in ("float32", "torch.float32")):
