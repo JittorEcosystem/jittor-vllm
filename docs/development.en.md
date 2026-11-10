@@ -25,6 +25,12 @@ captured metadata and then decodes from stale cache positions; the measured
 output degrades to repeated phrases. The experimental Jittor decode path
 (`JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1`) likewise requires
 `JT_AUTO_GRAPH_REPLAY=0` at launch; it refuses to install while replay is on.
+Once prompt processing is over, that path keeps one contiguous mirror of the
+per-layer cache: the cache vLLM hands over is a strided view, and Jittor's
+advanced-index write and gather transpose the whole page table around it; the
+mirror turns both into ordinary copies (offline generation batch1 19.3 to
+26.1 tok/s and batch8 136.1 to 175.3 tok/s, with token ids identical to the
+path without it). `JITTOR_VLLM_DECODE_MIRROR=0` disables the mirror.
 
 ## Using this repository as a template
 
