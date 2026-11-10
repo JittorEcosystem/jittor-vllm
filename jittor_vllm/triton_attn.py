@@ -401,6 +401,10 @@ def patch_triton_attention_impl(module):
                         attn_metadata.block_table, self.scale,
                         invariants=_invariants_for(
                             attn_metadata, int(kv_cache.shape[2])))
+                if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
+                        and tuple(attended.shape) == tuple(output.shape)):
+                    output.swap(attended)
+                    return output
                 if tuple(attended.shape) == tuple(output.shape):
                     # Already the output's shape: skip the (identity) reshape
                     # and whatever copy it builds.
