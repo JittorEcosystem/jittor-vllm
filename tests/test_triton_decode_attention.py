@@ -12,6 +12,7 @@ import jittor as jt
 
 from jittor_vllm.triton_attn import (
     _SPLITS,
+    _copy_scatter,
     _decode_attention,
     _decode_attention_fused,
     _is_decode_step,
@@ -174,6 +175,27 @@ class TestSlotSplitCache(unittest.TestCase):
         _scatter_kv(key, value, cache, jt.array(np.array([1], np.int32)))
         _scatter_kv(key, value, cache, jt.array(np.array([2], np.int32)))
         self.assertEqual(len(_SPLITS), 2)
+
+
+class TestCopyScatter(unittest.TestCase):
+    def _args(self):
+        cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+        key = jt.array(np.ones((1, 2, 2), np.float32))
+        value = jt.array(np.zeros((1, 2, 2), np.float32))
+        slots = jt.array(np.array([1], np.int32))
+        return key, value, cache, slots
+
+    def test_declines_without_cuda(self):
+        if jt.flags.use_cuda:
+            self.skipTest("the CUDA build runs the copy-scatter kernel")
+        self.assertIsNone(_copy_scatter(*self._args()))
+
+    def test_environment_can_disable_it(self):
+        os.environ["JITTOR_VLLM_COPY_SCATTER"] = "0"
+        try:
+            self.assertIsNone(_copy_scatter(*self._args()))
+        finally:
+            del os.environ["JITTOR_VLLM_COPY_SCATTER"]
 
 
 if __name__ == "__main__":

@@ -33,6 +33,53 @@ _SYNC_KV = os.environ.get("JITTOR_VLLM_KV_SYNC", "1") != "0"
 _MASKED = -1.0e30
 
 
+_COPY_SCATTER_SRC = """
+__global__ static void copy_scatter(@ARGS_DEF) {
+    @PRECALC
+    int W = in1_shape3;
+    int S = in1_shape2;
+    int KH = in1_shape1;
+    int B = in1_shape0;
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = B * KH * S * W;
+    if (idx >= total) return;
+    int w = idx % W;
+    int o = (idx / W) % S;
+    int h = (idx / (W * S)) % KH;
+    int b = idx / (W * S * KH);
+    float val = @in1(b, h, o, w);
+    for (int t = 0; t < in0_shape0; ++t) {
+        int slot = (int)@in2(t);
+        if (slot == b * S + o) {
+            val = @in0(t, h, w);
+            break;
+        }
+    }
+    @out0(b, h, o, w) = val;
+}
+copy_scatter<<<(in1_shape0 * in1_shape1 * in1_shape2 * in1_shape3 + 255) / 256, 256>>>(@ARGS);
+"""
+
+_PENDING = [None]
+
+
+def _copy_scatter(key, value, kv_cache, slot_mapping):
+    """Write the rows into a fresh copy of the cache, as a tracked op.
+
+    A fresh return value makes the attention that follows depend on the
+    write in the graph, so no per-layer sync is needed. ``None`` means the
+    caller keeps the in-place scatter.
+    """
+    if os.environ.get("JITTOR_VLLM_COPY_SCATTER", "1") == "0":
+        return None
+    if not jt.flags.use_cuda:
+        return None
+    rows = jt.concat([key, value], dim=-1)
+    source = _COPY_SCATTER_SRC.replace("__H__", "")
+    return jt.code(tuple(kv_cache.shape), kv_cache.dtype,
+                   [rows, kv_cache, slot_mapping], cuda_src=source)
+
+
 def _scatter_kv(key, value, kv_cache, slot_mapping):
     """Write this step's key/value rows into the paged cache, in place.
 
@@ -322,6 +369,14 @@ def patch_triton_attention_impl(module):
         if attn_metadata is not None and output_block_scale is None:
             if _MIRROR and _is_decode_step():
                 kv_cache = _mirror_ready(kv_cache)
+            pending = _PENDING[0]
+            if pending is not None and pending[0] is kv_cache:
+                _PENDING[0] = None
+                kv_cache = pending[1]
+                for _entry in _MIRRORS.values():
+                    if _entry[1] is pending[0]:
+                        _entry[1] = kv_cache
+                        break
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
                 attended = _decode_attention_fused(
@@ -366,6 +421,10 @@ def patch_triton_attention_impl(module):
             if _MIRROR:
                 if _is_decode_step():
                     kv_cache = _mirror_ready(kv_cache)
+                    copied = _copy_scatter(key, value, kv_cache, slot_mapping)
+                    if copied is not None:
+                        _PENDING[0] = [kv_cache, copied]
+                        return
                 else:
                     entry = _MIRRORS.get(id(kv_cache))
                     if entry is not None and entry[0] is kv_cache:
