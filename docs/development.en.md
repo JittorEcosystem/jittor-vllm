@@ -34,7 +34,7 @@ path without it). `JITTOR_VLLM_DECODE_MIRROR=0` disables the mirror. Decode atte
 gather, layout change, masked softmax and both matmuls in a single launch;
 `JITTOR_VLLM_FUSED_ATTN=0` disables it): offline generation batch1 30.0 to
 33.5 and batch8 195.9 to 220.6 tok/s, with token ids identical to the
-unfused path. Qwen3's q/k RMSNorm and RoPE likewise fuse into one CUDA kernel per half (`JITTOR_VLLM_QK_FUSED=0` disables it; the KV write reuses one block/offset split per step's slot mapping (`JITTOR_VLLM_SPLIT_CACHE=0` disables it), worth about 3% in a same-job A/B): batch1 33.5 to 42.9 and batch8 220.6 to 275.6 tok/s, ids unchanged. The packed-qkv split and the q/k norm+rope now run as one three-output kernel (`JITTOR_VLLM_QKV_FUSED=0` disables it): batch1 46.7 to 49.0 and batch8 301.5 to 323.8 tok/s, ids unchanged.
+unfused path. Qwen3's q/k RMSNorm and RoPE likewise fuse into one CUDA kernel per half (`JITTOR_VLLM_QK_FUSED=0` disables it; the KV write reuses one block/offset split per step's slot mapping (`JITTOR_VLLM_SPLIT_CACHE=0` disables it), worth about 3% in a same-job A/B): batch1 33.5 to 42.9 and batch8 220.6 to 275.6 tok/s, ids unchanged. The attention result is written back by rebinding the buffer instead of assigning through a slice (`JITTOR_VLLM_OUT_ASSIGN=0` disables it): about 3% less wall time at both batches in an alternating same-process A/B. The packed-qkv split and the q/k norm+rope now run as one three-output kernel (`JITTOR_VLLM_QKV_FUSED=0` disables it): batch1 46.7 to 49.0 and batch8 301.5 to 323.8 tok/s, ids unchanged.
 
 ## Using this repository as a template
 

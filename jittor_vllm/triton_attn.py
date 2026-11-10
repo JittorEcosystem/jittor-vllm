@@ -333,8 +333,16 @@ def patch_triton_attention_impl(module):
                         attn_metadata.block_table, self.scale,
                         invariants=_invariants_for(
                             attn_metadata, int(kv_cache.shape[2])))
-                output[:tokens] = attended.reshape(
+                reshaped = attended.reshape(
                     (tokens,) + tuple(output.shape[1:]))
+                if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
+                        and int(output.shape[0]) == tokens):
+                    # Rebind the buffer rather than writing through a slice:
+                    # the slice assignment copies the whole tensor through
+                    # Jittor's indexing machinery on every layer.
+                    output.assign(reshaped)
+                else:
+                    output[:tokens] = reshaped
                 return output
         return original(self, layer, query, key, value, kv_cache,
                         attn_metadata, output, output_scale,
