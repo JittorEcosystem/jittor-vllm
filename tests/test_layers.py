@@ -1,5 +1,6 @@
 """vLLM's decoder-layer patches, against both conventions vLLM has used."""
 
+import os
 import types
 import unittest
 
@@ -135,6 +136,35 @@ class TestGatedActivationPatch(unittest.TestCase):
         self.assertTrue(output.is_stop_grad())
         expected = raw[:, :3] / (1. + np.exp(-raw[:, :3])) * raw[:, 3:]
         np.testing.assert_allclose(output.numpy(), expected, rtol=1e-6, atol=1e-7)
+
+
+class TestFusedQkNormRope(unittest.TestCase):
+    def _call(self, head_dim=8, rotary_dim=8, is_neox=True, dtype=np.float32):
+        positions = jt.array(np.array([0, 1], np.int32))
+        query = jt.array(np.zeros((2, 2 * head_dim), dtype))
+        key = jt.array(np.zeros((2, 1 * head_dim), dtype))
+        weight = jt.array(np.ones(head_dim, dtype))
+        cache = jt.array(np.zeros((4, rotary_dim), np.float32))
+        return layers._qk_norm_rope(positions, query, key, weight, weight,
+                                    cache, head_dim, rotary_dim, is_neox, 1e-6)
+
+    def test_environment_can_disable_it(self):
+        os.environ["JITTOR_VLLM_QK_FUSED"] = "0"
+        try:
+            self.assertIsNone(self._call())
+        finally:
+            del os.environ["JITTOR_VLLM_QK_FUSED"]
+
+    def test_declines_for_unsupported_geometry(self):
+        orig = os.environ.pop("JITTOR_VLLM_QK_FUSED", None)
+        try:
+            self.assertIsNone(self._call(is_neox=False))
+            self.assertIsNone(self._call(head_dim=6, rotary_dim=6))
+            self.assertIsNone(self._call(head_dim=8, rotary_dim=4))
+            self.assertIsNone(self._call(dtype=np.float16))
+        finally:
+            if orig is not None:
+                os.environ["JITTOR_VLLM_QK_FUSED"] = orig
 
 
 if __name__ == "__main__":

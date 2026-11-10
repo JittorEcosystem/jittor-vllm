@@ -34,7 +34,7 @@ path without it). `JITTOR_VLLM_DECODE_MIRROR=0` disables the mirror. Decode atte
 gather, layout change, masked softmax and both matmuls in a single launch;
 `JITTOR_VLLM_FUSED_ATTN=0` disables it): offline generation batch1 30.0 to
 33.5 and batch8 195.9 to 220.6 tok/s, with token ids identical to the
-unfused path.
+unfused path. Qwen3's q/k RMSNorm and RoPE likewise fuse into one CUDA kernel per half (`JITTOR_VLLM_QK_FUSED=0` disables it): batch1 33.5 to 42.9 and batch8 220.6 to 275.6 tok/s, ids unchanged.
 
 ## Using this repository as a template
 
