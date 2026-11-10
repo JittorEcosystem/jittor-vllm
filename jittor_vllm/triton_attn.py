@@ -74,6 +74,19 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
         return None
     if not jt.flags.use_cuda:
         return None
+    if str(kv_cache.dtype) not in ("float32", "torch.float32"):
+        return None
+    # The copy is the whole per-layer mirror, so it only pays while that
+    # mirror is small: the default limit keeps the functional write for a
+    # benchmark-sized cache and leaves production-sized pools on the
+    # in-place write with its sync.
+    limit = int(os.environ.get("JITTOR_VLLM_COPY_SCATTER_MAX_BYTES",
+                               str(16 * 1024 * 1024)))
+    elements = 1
+    for size in kv_cache.shape:
+        elements *= int(size)
+    if elements * 4 > limit:
+        return None
     rows = jt.concat([key, value], dim=-1)
     source = _COPY_SCATTER_SRC.replace("__H__", "")
     return jt.code(tuple(kv_cache.shape), kv_cache.dtype,
