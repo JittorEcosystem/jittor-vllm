@@ -179,6 +179,117 @@ def _decode_attention(query, kv_cache, seq_lens, block_table, scale,
     return attended.reshape((requests, heads, head_dim))
 
 
+_ATTN_TAIL = r'''
+    float qv = @in0(r, h, d);
+    float acc = 0.0f;
+    float m = -1e30f;
+    float l = 0.0f;
+    long len = (long)@in5(r);
+    for (long p = 0; p < len; ++p) {
+        float kv;
+        float vv;
+        if (p == len - 1) {
+            kv = @in1(r, kh, d);
+            vv = @in2(r, kh, d);
+        } else {
+            int pb = (int)@in4(r, p / S);
+            int off = (int)(p % S);
+            kv = @in3(pb, kh, off, d);
+            vv = @in3(pb, kh, off, D + d);
+        }
+        red[d] = qv * kv;
+        __syncthreads();
+        for (int st = D >> 1; st > 0; st >>= 1) {
+            if (d < st) red[d] += red[d + st];
+            __syncthreads();
+        }
+        float score = red[0] * __SCALE__;
+        float nm = fmaxf(m, score);
+        float a = __expf(m - nm);
+        float w = __expf(score - nm);
+        acc = acc * a + w * vv;
+        l = l * a + w;
+        m = nm;
+        __syncthreads();
+    }
+    float denom = l > 0.0f ? l : 1.0f;
+    @out0(r, h, d) = acc / denom;
+'''
+
+
+_FUSED_ATTN_COPY_SRC = """
+__global__ static void attn_copy(@ARGS_DEF) {
+    @PRECALC
+    extern __shared__ float sh[];
+    const int D = __D__;
+    const int H = __H__;
+    const int KH = __KH__;
+    const int S = __S__;
+    const int W = __W__;
+    const int B = __B__;
+    const int R = __R__;
+    int bid = blockIdx.x;
+    int r = bid / H;
+    int h = bid % H;
+    int kh = h / (H / KH);
+    int d = threadIdx.x;
+    // Copy this block's share of the cache, writing the step's rows.
+    long rows = (long)B * KH * S;
+    for (long row = bid; row < rows; row += gridDim.x) {
+        int o = (int)(row % S);
+        int hh = (int)((row / S) % KH);
+        int b = (int)(row / ((long)S * KH));
+        int t = -1;
+        for (int u = 0; u < R; ++u) {
+            if ((int)@in6(u) == b * S + o) { t = u; break; }
+        }
+        for (int w = d; w < W; w += D) {
+            @out1(b, hh, o, w) = t >= 0
+                ? (w < D ? @in1(t, hh, w) : @in2(t, hh, w - D))
+                : @in3(b, hh, o, w);
+        }
+    }
+    // Single-token attention; the current position comes from the inputs.
+    __syncthreads();
+    float* red = sh;
+    __TAIL__
+}
+attn_copy<<<__R__ * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
+"""
+
+
+def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
+                     slot_mapping, scale):
+    if os.environ.get("JITTOR_VLLM_FUSED_ATTN_COPY", "1") == "0":
+        return None
+    if not jt.flags.use_cuda:
+        return None
+    if str(query.dtype) not in ("float32", "torch.float32"):
+        return None
+    requests, heads, head_dim = (int(s) for s in query.shape)
+    blocks, kv_heads, block_size, width = (int(s) for s in cache.shape)
+    if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
+        return None
+    if requests * heads * head_dim > 1 << 20:
+        return None
+    if requests != int(key.shape[0]) or requests != int(value.shape[0]):
+        return None
+    source = (_FUSED_ATTN_COPY_SRC
+              .replace("__D__", str(head_dim))
+              .replace("__H__", str(heads))
+              .replace("__KH__", str(kv_heads))
+              .replace("__S__", str(block_size))
+              .replace("__W__", str(width))
+              .replace("__B__", str(blocks))
+              .replace("__R__", str(requests))
+              .replace("__TAIL__", _ATTN_TAIL)
+              .replace("__SCALE__", repr(float(scale))))
+    return jt.code([tuple(query.shape), tuple(cache.shape)],
+                   [jt.float32, cache.dtype],
+                   [query, key, value, cache, block_table, seq_lens,
+                    slot_mapping], cuda_src=source)
+
+
 _FUSED_ATTN_SRC = """
 __global__ static void decode_attn(@ARGS_DEF) {
     @PRECALC
@@ -322,6 +433,9 @@ def _mirror_entry(kv_cache):
     return entry
 
 
+_LAST_MIRROR = [None]
+
+
 def _mirror_ready(kv_cache):
     """The contiguous mirror, refreshed when prompt processing wrote the
     paged cache."""
@@ -329,7 +443,19 @@ def _mirror_ready(kv_cache):
     if entry[2]:
         entry[1] = entry[0] + 0
         entry[2] = False
+    _LAST_MIRROR[0] = (entry[1], entry)
     return entry[1]
+
+
+def _mirror_entry_of(mirror):
+    """The registry entry whose mirror is this tensor."""
+    hit = _LAST_MIRROR[0]
+    if hit is not None and hit[0] is mirror:
+        return hit[1]
+    for entry in _MIRRORS.values():
+        if entry[1] is mirror:
+            return entry
+    return None
 
 
 def patch_triton_attention_impl(module):
@@ -383,18 +509,39 @@ def patch_triton_attention_impl(module):
             if _MIRROR and _is_decode_step():
                 kv_cache = _mirror_ready(kv_cache)
             pending = _PENDING[0]
+            deferred = None
             if pending is not None and pending[0] is kv_cache:
                 _PENDING[0] = None
-                kv_cache = pending[1]
-                for _entry in _MIRRORS.values():
-                    if _entry[1] is pending[0]:
+                if len(pending) == 5:
+                    # The update phase deferred its write: the fused
+                    # attention kernel returns the updated cache.
+                    deferred, kv_cache = pending[1:4], pending[4]
+                else:
+                    kv_cache = pending[1]
+                    _entry = _mirror_entry_of(pending[0])
+                    if _entry is not None:
                         _entry[1] = kv_cache
-                        break
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
-                attended = _decode_attention_fused(
-                    query[:tokens], kv_cache, attn_metadata.seq_lens,
-                    attn_metadata.block_table, self.scale)
+                attended = None
+                if deferred is not None:
+                    pair = _fused_attn_copy(
+                        query[:tokens], deferred[0], deferred[1], kv_cache,
+                        attn_metadata.block_table, attn_metadata.seq_lens,
+                        deferred[2], self.scale)
+                    if pair is not None:
+                        attended, updated = pair
+                        _entry = _mirror_entry_of(kv_cache)
+                        if _entry is not None:
+                            _entry[1] = updated
+                        kv_cache = updated
+                    else:
+                        _scatter_kv(deferred[0], deferred[1], kv_cache,
+                                    deferred[2])
+                if attended is None:
+                    attended = _decode_attention_fused(
+                        query[:tokens], kv_cache, attn_metadata.seq_lens,
+                        attn_metadata.block_table, self.scale)
                 if attended is None:
                     attended = _decode_attention(
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
@@ -443,6 +590,12 @@ def patch_triton_attention_impl(module):
             if _MIRROR:
                 if _is_decode_step():
                     kv_cache = _mirror_ready(kv_cache)
+                    if (os.environ.get("JITTOR_VLLM_FUSED_ATTN_COPY", "1")
+                            != "0"
+                            and str(key.dtype) in ("float32", "torch.float32")):
+                        _PENDING[0] = [kv_cache, key, value, slot_mapping,
+                                       kv_cache]
+                        return
                     copied = _copy_scatter(key, value, kv_cache, slot_mapping)
                     if copied is not None:
                         _PENDING[0] = [kv_cache, copied]
