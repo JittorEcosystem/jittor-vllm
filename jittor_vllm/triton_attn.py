@@ -401,8 +401,13 @@ def patch_triton_attention_impl(module):
                         attn_metadata.block_table, self.scale,
                         invariants=_invariants_for(
                             attn_metadata, int(kv_cache.shape[2])))
-                reshaped = attended.reshape(
-                    (tokens,) + tuple(output.shape[1:]))
+                if tuple(attended.shape) == tuple(output.shape):
+                    # Already the output's shape: skip the (identity) reshape
+                    # and whatever copy it builds.
+                    reshaped = attended
+                else:
+                    reshaped = attended.reshape(
+                        (tokens,) + tuple(output.shape[1:]))
                 if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
                         and int(output.shape[0]) == tokens):
                     # Rebind the buffer rather than writing through a slice:
