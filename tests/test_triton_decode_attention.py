@@ -4,6 +4,7 @@ These are host-side checks of the arithmetic. The CUDA path itself is verified
 by the offline generation evidence in ``support/``.
 """
 
+import os
 import unittest
 
 import numpy as np
@@ -11,6 +12,7 @@ import jittor as jt
 
 from jittor_vllm.triton_attn import (
     _decode_attention,
+    _decode_attention_fused,
     _is_decode_step,
     _mirror_entry,
     _mirror_ready,
@@ -106,6 +108,42 @@ class TestMirrorCache(unittest.TestCase):
 
     def test_decode_detection_without_a_forward_context(self):
         self.assertFalse(_is_decode_step())
+
+
+class TestFusedAttention(unittest.TestCase):
+    def test_declines_without_cuda(self):
+        # Host tests run on the CPU build; the kernel is CUDA-only, so the
+        # translation must fall back rather than compile CUDA source here.
+        if jt.flags.use_cuda:
+            self.skipTest("the CUDA build takes the fused path")
+        query = jt.array(np.zeros((1, 2, 4), np.float32))
+        cache = jt.array(np.zeros((1, 2, 8, 8), np.float32))
+        lengths = jt.array(np.array([3], np.int32))
+        table = jt.array(np.array([[0]], np.int32))
+        self.assertIsNone(
+            _decode_attention_fused(query, cache, lengths, table, 0.5))
+
+    def test_declines_for_unsupported_head_dim(self):
+        # Six is not a power of two: the shared-memory reduction cannot use
+        # the halving tree, so the translation falls back on any device.
+        query = jt.array(np.zeros((1, 2, 6), np.float32))
+        cache = jt.array(np.zeros((1, 2, 8, 12), np.float32))
+        lengths = jt.array(np.array([3], np.int32))
+        table = jt.array(np.array([[0]], np.int32))
+        self.assertIsNone(
+            _decode_attention_fused(query, cache, lengths, table, 0.5))
+
+    def test_environment_can_disable_it(self):
+        query = jt.array(np.zeros((1, 2, 4), np.float32))
+        cache = jt.array(np.zeros((1, 2, 8, 8), np.float32))
+        lengths = jt.array(np.array([3], np.int32))
+        table = jt.array(np.array([[0]], np.int32))
+        os.environ["JITTOR_VLLM_FUSED_ATTN"] = "0"
+        try:
+            self.assertIsNone(
+                _decode_attention_fused(query, cache, lengths, table, 0.5))
+        finally:
+            del os.environ["JITTOR_VLLM_FUSED_ATTN"]
 
 
 if __name__ == "__main__":

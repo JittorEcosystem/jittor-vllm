@@ -108,6 +108,79 @@ def _decode_attention(query, kv_cache, seq_lens, block_table, scale,
     return attended.reshape((requests, heads, head_dim))
 
 
+_FUSED_ATTN_SRC = """
+__global__ static void decode_attn(@ARGS_DEF) {
+    @PRECALC
+    extern __shared__ float sh[];
+    int H = in0_shape1;
+    int D = in0_shape2;
+    int KH = in1_shape1;
+    int S = in1_shape2;
+    int repeat_heads = H / KH;
+    int r = blockIdx.x / H;
+    int h = blockIdx.x % H;
+    int kh = h / repeat_heads;
+    int d = threadIdx.x;
+    float* qs = sh;
+    float* acc = sh + D;
+    float* red = sh + 2 * D;
+    __shared__ float sm_m, sm_l;
+    qs[d] = @in0(r, h, d);
+    acc[d] = 0.0f;
+    if (d == 0) { sm_m = -1e30f; sm_l = 0.0f; }
+    __syncthreads();
+    long len = (long)@in3(r);
+    for (long p = 0; p < len; ++p) {
+        int blk = (int)@in2(r, p / S);
+        int off = (int)(p % S);
+        red[d] = qs[d] * @in1(blk, kh, off, d);
+        __syncthreads();
+        for (int st = D >> 1; st > 0; st >>= 1) {
+            if (d < st) red[d] += red[d + st];
+            __syncthreads();
+        }
+        float score = red[0] * __SCALE__;
+        float new_m = fmaxf(sm_m, score);
+        float alpha = __expf(sm_m - new_m);
+        float weight = __expf(score - new_m);
+        acc[d] = acc[d] * alpha + weight * @in1(blk, kh, off, D + d);
+        __syncthreads();
+        if (d == 0) {
+            sm_l = sm_l * alpha + weight;
+            sm_m = new_m;
+        }
+        __syncthreads();
+    }
+    float denom = sm_l > 0.0f ? sm_l : 1.0f;
+    @out0(r, h, d) = acc[d] / denom;
+}
+decode_attn<<<in0_shape0 * in0_shape1, in0_shape2, 3 * in0_shape2 * sizeof(float)>>>(@ARGS);
+"""
+
+
+def _decode_attention_fused(query, kv_cache, seq_lens, block_table, scale):
+    """The whole single-token attention as one kernel, or None.
+
+    One launch replaces the paged gather, its layout changes, the masked
+    softmax and both matmuls -- about a dozen operators per decoder layer,
+    which the step spent more time building than the GPU spent running.
+    """
+    if os.environ.get("JITTOR_VLLM_FUSED_ATTN", "1") == "0":
+        return None
+    if not jt.flags.use_cuda:
+        return None
+    requests, heads, head_dim = (int(size) for size in query.shape)
+    kv_heads = int(kv_cache.shape[1])
+    if str(query.dtype) not in ("float32", "torch.float32"):
+        return None
+    if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
+        return None
+    source = _FUSED_ATTN_SRC.replace("__SCALE__", repr(float(scale)))
+    return jt.code(tuple(query.shape), jt.float32,
+                   [query, kv_cache, block_table, seq_lens],
+                   cuda_src=source)
+
+
 def _decode_shapes(attn_metadata, query, kv_cache):
     """Whether this call is a plain decode these operations answer for."""
     if kv_cache.ndim != 4 or getattr(attn_metadata, "use_cascade", False):
@@ -236,11 +309,15 @@ def patch_triton_attention_impl(module):
                 kv_cache = _mirror_ready(kv_cache)
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
-                attended = _decode_attention(
+                attended = _decode_attention_fused(
                     query[:tokens], kv_cache, attn_metadata.seq_lens,
-                    attn_metadata.block_table, self.scale,
-                    invariants=_invariants_for(
-                        attn_metadata, int(kv_cache.shape[2])))
+                    attn_metadata.block_table, self.scale)
+                if attended is None:
+                    attended = _decode_attention(
+                        query[:tokens], kv_cache, attn_metadata.seq_lens,
+                        attn_metadata.block_table, self.scale,
+                        invariants=_invariants_for(
+                            attn_metadata, int(kv_cache.shape[2])))
                 output[:tokens] = attended.reshape(
                     (tokens,) + tuple(output.shape[1:]))
                 return output

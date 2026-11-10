@@ -30,7 +30,11 @@ per-layer cache: the cache vLLM hands over is a strided view, and Jittor's
 advanced-index write and gather transpose the whole page table around it; the
 mirror turns both into ordinary copies (offline generation batch1 19.3 to
 26.1 tok/s and batch8 136.1 to 175.3 tok/s, with token ids identical to the
-path without it). `JITTOR_VLLM_DECODE_MIRROR=0` disables the mirror.
+path without it). `JITTOR_VLLM_DECODE_MIRROR=0` disables the mirror. Decode attention is likewise one CUDA kernel per layer now (the paged
+gather, layout change, masked softmax and both matmuls in a single launch;
+`JITTOR_VLLM_FUSED_ATTN=0` disables it): offline generation batch1 30.0 to
+33.5 and batch8 195.9 to 220.6 tok/s, with token ids identical to the
+unfused path.
 
 ## Using this repository as a template
 
