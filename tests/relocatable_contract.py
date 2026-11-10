@@ -6,6 +6,7 @@ PUBLIC_IMPORTS = {
     "jittor.compat.permissive",
     "jittor.compat.transaction", "jittor.compat.diagnostics",
     "jittor.compat.torch.gradient_task", "jittor.compat.torch",
+    "jittor.compat.torch.numpy_interop",
 }
 
 

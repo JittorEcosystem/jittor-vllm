@@ -1646,7 +1646,7 @@ def patch_cpu_gpu_buffer(module):
     writable host storage before copying to CUDA. Reacquire the public data
     view after tensor writes, which can replace a lazy tensor's allocation.
     """
-    import jittor as jt
+    from jittor.compat.torch.numpy_interop import numpy_view
 
     cls = module.CpuGpuBuffer
     if getattr(cls, '_jittor_numpy_view', False):
@@ -1655,7 +1655,7 @@ def patch_cpu_gpu_buffer(module):
     def get_numpy(self):
         if not getattr(self, '_jittor_has_numpy', False):
             raise AttributeError('CpuGpuBuffer was created with with_numpy=False')
-        return self.cpu.data
+        return numpy_view(self.cpu)
 
     def enable_numpy(self, value):
         # The upstream constructor assigns cpu.numpy() once, after rejecting

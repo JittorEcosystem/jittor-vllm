@@ -24,6 +24,7 @@ _ALLOWED_JITTOR_IMPORTS = {
     # is for the two finders above -- both of which raise it too.
     "jittor.compat.transaction",
     "jittor.compat.diagnostics",
+    "jittor.compat.torch.numpy_interop",
 }
 
 

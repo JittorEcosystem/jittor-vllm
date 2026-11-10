@@ -8,6 +8,10 @@ Each downstream library has an independently released adapter. General operators
 
 `jittor.module_patches` supplies before-import / after-import registration through public ownership/rollback transactions. `vllm.general_plugins` supplies worker runtime checks. Do not mutate framework namespaces to simulate support.
 
+## CPU NumPy output buffers
+
+The vLLM `CpuGpuBuffer.np` getter uses compat's public `numpy_view` API to return a writable NumPy view of the CPU tensor's current allocation on each access. The original buffer can consume writes made through a NumPy `out=` argument. Read `buffer.np` again after tensor writes or storage replacement. An old view retains the old allocation and does not track later tensor storage. The public API rejects tensors requiring gradients and non-CPU tensors.
+
 ## Attention backend and graph replay
 
 vLLM 0.29's FlashAttention backend stores the KV cache as

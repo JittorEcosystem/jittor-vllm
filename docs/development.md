@@ -8,6 +8,10 @@
 
 `jittor.module_patches` 提供 before-import / after-import 注册，使用公开事务处理所有权与回滚。`vllm.general_plugins` 提供 worker 运行检查。不得修改框架命名空间来伪装支持。
 
+## CPU NumPy 输出缓冲区
+
+vLLM 的 `CpuGpuBuffer.np` getter 使用 compat 公开的 `numpy_view`，每次返回 CPU Tensor 当前 allocation 的可写 NumPy 视图。NumPy `out=` 写入后可以由原缓冲区消费；Tensor 写入或换存储后必须重新读取 `buffer.np`。旧视图保留旧 allocation，不保证持续跟踪未来的 Tensor 存储。需要梯度或非 CPU 的 Tensor 会被公开接口拒绝。
+
 ## 注意力后端与图重放限制
 
 vLLM 0.29 的 FlashAttention 后端按 `[blocks, kv_heads, block_size, 2*head_dim]` 组织 KV 缓存，而本仓的 paged attention 读取 `[blocks, 2, block_size, kv_heads, head_dim]`；两者不是同一个内存排列，因此默认后端为 `TRITON_ATTN`。Triton 内核对 Jittor 自动图重放是 opaque 操作（trace 中出现 Triton launch 时重放拒绝捕获），解码步的模型图因此每步重建，这是当前离线生成的性能上限。
