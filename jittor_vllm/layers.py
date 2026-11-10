@@ -122,6 +122,70 @@ def patch_activations(module):
     return changed
 
 
+_QK_ONE_SRC = """
+__global__ static void qk_one(@ARGS_DEF) {
+    @PRECALC
+    extern __shared__ float smem[];
+    int D = in1_shape0;
+    int H = in0_shape1 / D;
+    int t = blockIdx.x / H;
+    int h = blockIdx.x % H;
+    int d = threadIdx.x;
+    int base = h * D;
+    float val = @in0(t, base + d);
+    float* red = smem + D;
+    red[d] = val * val;
+    __syncthreads();
+    for (int step = D >> 1; step > 0; step >>= 1) {
+        if (d < step) red[d] += red[d + step];
+        __syncthreads();
+    }
+    float nv = val * rsqrtf(red[0] / D + __EPS__) * @in1(d);
+    smem[d] = nv;
+    __syncthreads();
+    int rotary = in2_shape1;
+    int half = rotary >> 1;
+    if (d < half) {
+        float x1 = smem[d], x2 = smem[d + half];
+        long p = (long)@in3(t);
+        float c = @in2(p, d), s = @in2(p, half + d);
+        @out0(t, base + d) = x1 * c - x2 * s;
+        @out0(t, base + d + half) = x2 * c + x1 * s;
+    } else if (d >= rotary) {
+        @out0(t, base + d) = nv;
+    }
+}
+qk_one<<<in0_shape0 * (in0_shape1 / in1_shape0), in1_shape0, 2 * in1_shape0 * sizeof(float)>>>(@ARGS);
+"""
+
+
+def _qk_norm_rope(positions, query, key, q_weight, k_weight, cache,
+                  head_dim, rotary_dim, is_neox, eps):
+    """RMS-normalise each head of q and of k, then rotate, one pass each.
+
+    The reference path runs two RMSNorm kernels plus the rotary module's
+    gather-and-multiply chain; this kernel does each half in one launch.
+    ``None`` means the caller should keep that reference path.
+    """
+    if os.environ.get("JITTOR_VLLM_QK_FUSED", "1") == "0":
+        return None
+    if not jt.flags.use_cuda:
+        return None
+    if not (is_neox and rotary_dim == head_dim and head_dim <= 256):
+        return None
+    if head_dim & (head_dim - 1):
+        return None
+    if str(query.dtype) not in ("float32", "torch.float32"):
+        return None
+    source = _QK_ONE_SRC.replace("__EPS__", repr(float(eps)))
+    rotated = []
+    for packed, weight in ((query, q_weight), (key, k_weight)):
+        rotated.append(jt.code(list(packed.shape), jt.float32,
+                               [packed, weight, cache, positions],
+                               cuda_src=source))
+    return rotated[0], rotated[1]
+
+
 def patch_qwen3_attention(module):
     """Group Qwen3's paired Q/K RMSNorm calls on accelerator inference."""
 
@@ -217,6 +281,16 @@ def patch_qwen3_attention(module):
             q, k = grouped
             output, _ = self.o_proj(self.attn(q, k, v))
             return output
+        rope_cache = self.rotary_emb._match_cos_sin_cache_dtype(q)
+        if rope_cache is None:
+            rope_cache = self.rotary_emb.cos_sin_cache
+        fused = _qk_norm_rope(
+            positions, q, k, q_weight, k_weight, rope_cache,
+            self.head_dim, self.rotary_emb.rotary_dim,
+            self.rotary_emb.is_neox_style, self.q_norm.variance_epsilon)
+        if fused is not None:
+            q, k = fused
+            return self.o_proj(self.attn(q, k, v))[0]
         q_shape, k_shape = q.shape, k.shape
         q = q.view(*q.shape[:-1], q.shape[-1] // self.head_dim, self.head_dim)
         k = k.view(*k.shape[:-1], k.shape[-1] // self.head_dim, self.head_dim)
