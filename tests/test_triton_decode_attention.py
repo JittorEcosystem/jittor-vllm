@@ -9,7 +9,13 @@ import unittest
 import numpy as np
 import jittor as jt
 
-from jittor_vllm.triton_attn import _decode_attention, _scatter_kv
+from jittor_vllm.triton_attn import (
+    _decode_attention,
+    _is_decode_step,
+    _mirror_entry,
+    _mirror_ready,
+    _scatter_kv,
+)
 
 
 class TestDecodeAttention(unittest.TestCase):
@@ -73,6 +79,33 @@ class TestCacheScatter(unittest.TestCase):
                 written[block, :, offset, :2], key.numpy()[token])
             np.testing.assert_array_equal(
                 written[block, :, offset, 2:], value.numpy()[token])
+
+
+class TestMirrorCache(unittest.TestCase):
+    def test_mirror_is_a_separate_contiguous_copy(self):
+        cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+        mirror = _mirror_ready(cache)
+        np.testing.assert_array_equal(mirror.numpy(), cache.numpy())
+        key = jt.array(np.ones((1, 2, 2), np.float32))
+        value = jt.array(np.zeros((1, 2, 2), np.float32))
+        _scatter_kv(key, value, cache, jt.array(np.array([5], np.int32)))
+        # The paged cache changed; the mirror is its own buffer.
+        self.assertNotEqual(float(np.abs(cache.numpy()).max()), 0.0)
+        np.testing.assert_array_equal(mirror.numpy(), np.zeros((2, 2, 4, 4)))
+
+    def test_mirror_refreshes_after_prompt_processing(self):
+        cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+        _mirror_ready(cache)
+        entry = _mirror_entry(cache)
+        key = jt.array(np.ones((1, 2, 2), np.float32))
+        value = jt.array(np.zeros((1, 2, 2), np.float32))
+        _scatter_kv(key, value, cache, jt.array(np.array([5], np.int32)))
+        entry[2] = True          # what a non-decode update marks
+        refreshed = _mirror_ready(cache)
+        np.testing.assert_array_equal(refreshed.numpy(), cache.numpy())
+
+    def test_decode_detection_without_a_forward_context(self):
+        self.assertFalse(_is_decode_step())
 
 
 if __name__ == "__main__":

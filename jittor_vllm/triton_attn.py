@@ -121,6 +121,69 @@ def _decode_shapes(attn_metadata, query, kv_cache):
             and kv_heads > 0 and heads % kv_heads == 0)
 
 
+#: Whether decode reads and writes a contiguous mirror of the paged cache.
+#: vLLM hands attention a per-layer strided view of the cache; Jittor's
+#: advanced-index write and gather transpose the whole page table around that
+#: view, which is most of the operators the decode step used to launch. The
+#: mirror is refreshed from the paged cache after prompt processing.
+_MIRROR = os.environ.get("JITTOR_VLLM_DECODE_MIRROR", "1") != "0"
+
+#: paged cache -> [cache, mirror, stale]. The cache object is held so an id
+#: key cannot be reused by a different tensor.
+_MIRRORS = {}
+
+
+def _is_decode_step():
+    """Whether the forward context describes single-token requests only.
+
+    The module is only consulted once vLLM itself has imported it: importing
+    it here would pull the engine into a host test that has no use for it.
+    """
+    import sys
+    forward_context = sys.modules.get("vllm.forward_context")
+    if forward_context is None:
+        return False
+    try:
+        meta = forward_context.get_forward_context().attn_metadata
+    except Exception:
+        return False
+    if isinstance(meta, dict):
+        groups = [meta]
+    elif isinstance(meta, list):
+        groups = [g for g in meta if isinstance(g, dict)]
+    else:
+        return False
+    if not groups:
+        return False
+    for group in groups:
+        for value in group.values():
+            if getattr(value, "max_query_len", None) != 1:
+                return False
+    return True
+
+
+def _mirror_entry(kv_cache):
+    entry = _MIRRORS.get(id(kv_cache))
+    if entry is None or entry[0] is not kv_cache:
+        # ``+ 0`` is an elementwise op, so its result is a fresh contiguous
+        # tensor rather than another strided view.
+        entry = [kv_cache, kv_cache + 0, False]
+        _MIRRORS[id(kv_cache)] = entry
+        if len(_MIRRORS) > 256:
+            _MIRRORS.pop(next(iter(_MIRRORS)), None)
+    return entry
+
+
+def _mirror_ready(kv_cache):
+    """The contiguous mirror, refreshed when prompt processing wrote the
+    paged cache."""
+    entry = _mirror_entry(kv_cache)
+    if entry[2]:
+        entry[1] = entry[0] + 0
+        entry[2] = False
+    return entry[1]
+
+
 def patch_triton_attention_impl(module):
     """Route the Triton backend's decode step through Jittor operations.
 
@@ -169,6 +232,8 @@ def patch_triton_attention_impl(module):
     def forward(self, layer, query, key, value, kv_cache, attn_metadata,
                 output, output_scale=None, output_block_scale=None):
         if attn_metadata is not None and output_block_scale is None:
+            if _MIRROR and _is_decode_step():
+                kv_cache = _mirror_ready(kv_cache)
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
                 attended = _decode_attention(
@@ -198,6 +263,13 @@ def patch_triton_attention_impl(module):
             and not getattr(self, "_is_per_token_head_quant", False)
         )
         if plain:
+            if _MIRROR:
+                if _is_decode_step():
+                    kv_cache = _mirror_ready(kv_cache)
+                else:
+                    entry = _MIRRORS.get(id(kv_cache))
+                    if entry is not None and entry[0] is kv_cache:
+                        entry[2] = True
             _scatter_kv(key, value, kv_cache, slot_mapping)
             return
         return original_update(self, layer, key, value, kv_cache,
