@@ -1461,6 +1461,25 @@ def patch_model_runner_host_lengths(module):
     def initialize(self, *args, **kwargs):
         original_init(self, *args, **kwargs)
         self.optimistic_seq_lens_cpu = self.optimistic_seq_lens_cpu.to(device='cpu')
+        # N-gram uses the V1 runner.  Its NumPy-written metadata must be real
+        # ndarrays: under the Torch facade, Var.data is a Tensor rather than a
+        # writable NumPy view.  Do not mirror input_ids or is_token_ids: vLLM
+        # writes those buffers through their CPU Tensors directly.
+        if getattr(getattr(self, 'speculative_config', None), 'method', None) == 'ngram':
+            import numpy as np
+            from vllm.v1.utils import CpuGpuBuffer
+            numpy_written = (
+                'query_pos', 'query_start_loc', 'prev_num_draft_tokens',
+                'req_indices', 'prev_positions', 'num_scheduled_tokens',
+                'encoder_seq_lens', 'discard_request_mask',
+                'num_decode_draft_tokens', 'num_accepted_tokens',
+            )
+            for name in numpy_written:
+                buffer = getattr(self, name, None)
+                if isinstance(buffer, CpuGpuBuffer) and getattr(
+                        buffer, '_jittor_has_numpy', False):
+                    buffer._jittor_numpy_mirror = np.array(
+                        buffer.cpu.numpy(), copy=True)
 
     set_attr(cls, '__init__', initialize)
     set_attr(cls, '_jittor_host_lengths', True)
@@ -1655,6 +1674,9 @@ def patch_cpu_gpu_buffer(module):
     def get_numpy(self):
         if not getattr(self, '_jittor_has_numpy', False):
             raise AttributeError('CpuGpuBuffer was created with with_numpy=False')
+        mirror = getattr(self, '_jittor_numpy_mirror', None)
+        if mirror is not None:
+            return mirror
         return self.cpu.data
 
     def enable_numpy(self, value):
@@ -1662,8 +1684,77 @@ def patch_cpu_gpu_buffer(module):
         # unsupported NumPy dtypes. Keep that opt-in, not its detached copy.
         self._jittor_has_numpy = True
 
+    original_copy_to_gpu = cls.copy_to_gpu
+
+    @wraps(original_copy_to_gpu)
+    def copy_to_gpu(self, n=None):
+        mirror = getattr(self, '_jittor_numpy_mirror', None)
+        if mirror is not None:
+            import numpy as np
+            import torch
+            count = len(mirror) if n is None else n
+            # Own the bytes before handing them to Jittor's lazy copy graph.
+            source = torch.from_numpy(np.array(mirror[:count], copy=True))
+            self.cpu[:count].copy_(source)
+        return original_copy_to_gpu(self, n)
+
     set_attr(cls, 'np', property(get_numpy, enable_numpy))
+    set_attr(cls, 'copy_to_gpu', copy_to_gpu)
     set_attr(cls, '_jittor_numpy_view', True)
+    return True
+
+
+def patch_compile_only_triton_warmup(module):
+    """Let Triton compile vLLM's pointer descriptors without a CUDA launch."""
+    from triton.runtime.jit import JITFunction
+
+    current = JITFunction.run
+    original = getattr(current, '_jittor_orig', None)
+    if original is None or getattr(current, '_jittor_compile_only_warmup', False):
+        return False
+    descriptor = module.TritonWarmupTensor
+
+    @wraps(current)
+    def run(self, *args, grid=None, warmup=False, **kwargs):
+        values = (*args, *kwargs.values())
+        if warmup and any(isinstance(value, descriptor) for value in values):
+            import jittor as jt
+            if any(isinstance(value, jt.Var) for value in values):
+                raise TypeError('compile-only warmup cannot mix real Jittor tensors')
+            return original(self, *args, grid=grid, warmup=True, **kwargs)
+        return current(self, *args, grid=grid, warmup=warmup, **kwargs)
+
+    set_attr(JITFunction, 'run', run)
+    set_attr(JITFunction, '_jittor_compile_only_warmup', True)
+    return True
+
+
+def patch_ngram_numpy_inputs(module):
+    """Give Numba fresh CPU arrays from Jittor's Torch-compatible tensors."""
+    cls = module.NgramProposer
+    if getattr(cls, '_jittor_numpy_inputs', False):
+        return False
+    original = cls.propose
+
+    @wraps(original)
+    def propose(self, num_speculative_tokens, sampled_token_ids,
+                num_tokens_no_spec, token_ids_cpu, slot_mappings=None):
+        import numpy as np
+
+        def as_numpy(value):
+            if isinstance(value, np.ndarray):
+                return value
+            if not getattr(value, 'is_cpu', False):
+                raise TypeError('N-gram proposal inputs must reside on CPU')
+            return np.asarray(value.numpy())
+
+        return original(
+            self, num_speculative_tokens, sampled_token_ids,
+            as_numpy(num_tokens_no_spec), as_numpy(token_ids_cpu),
+            slot_mappings)
+
+    set_attr(cls, 'propose', propose)
+    set_attr(cls, '_jittor_numpy_inputs', True)
     return True
 
 
@@ -1769,6 +1860,8 @@ def patch_v2_model_runner(module):
 
 
 PATCHES = {
+    'vllm.model_executor.warmup.jit_warmup_triton_helper': patch_compile_only_triton_warmup,
+    'vllm.v1.spec_decode.ngram_proposer': patch_ngram_numpy_inputs,
     'vllm.v1.worker.block_table': patch_v1_block_table_metadata,
     'vllm.v1.worker.gpu.buffer_utils': patch_buffer_pool,
     'vllm.v1.worker.gpu.async_utils': patch_async_copy_to_np,
