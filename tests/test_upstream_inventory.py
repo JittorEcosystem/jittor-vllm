@@ -279,6 +279,13 @@ def test_example_task_groups_preserve_all_variants():
     assert 'lora_with_quantization_offline.py)' not in rendered
 
 
+def unverified_example_task(tasks):
+    return next(task for task in tasks[1:] if all(
+        case['backends']['cuda']['status'] == 'unverified'
+        and not case['backends']['cuda'].get('run_id')
+        for case in task['cases']))
+
+
 def validation_inputs():
     module = matrix_module()
     import validation_report
@@ -303,8 +310,8 @@ def test_every_chip_status_links_to_a_real_stable_validation_heading(english):
     assert len(targets) == len(module.SUPPORT_DEVICES) * len(tasks)
     assert set(targets) == {report.anchor(task['id']) for task in tasks}
     assert set(targets) <= set(anchors)
-    assert 'Partial' not in report.cell(tasks[1], 'cuda', True)
-    assert 'Unverified' in report.cell(tasks[1], 'cuda', True)
+    assert 'Partial' not in report.cell(unverified_example_task(tasks), 'cuda', True)
+    assert 'Unverified' in report.cell(unverified_example_task(tasks), 'cuda', True)
     assert '[API 服务示例]' in matrix if not english else '[API server]' in matrix
 
 
@@ -350,7 +357,7 @@ def test_negative_variants_do_not_reject_a_whole_task():
 def test_registered_selection_and_failed_execution_are_not_hidden():
     import copy
     _, report, _, _, _, tasks = validation_inputs()
-    task = copy.deepcopy(tasks[1])
+    task = copy.deepcopy(unverified_example_task(tasks))
     case = task['cases'][0]
     case['backends']['cuda']['selection'] = dict(reason='Small model fits available memory',
         target_level='L2', command='run-candidate', reference_command='run-reference')
@@ -371,7 +378,7 @@ def test_registered_selection_and_failed_execution_are_not_hidden():
 def test_new_example_pass_cannot_omit_selection_or_evidence():
     import copy
     _, report, _, _, _, tasks = validation_inputs()
-    task = copy.deepcopy(tasks[1])
+    task = copy.deepcopy(unverified_example_task(tasks))
     task['cases'][0]['backends']['cuda']['status'] = 'supported'
     with pytest.raises(ValueError, match='representative selection'):
         report.render([task], {'runs': {}}, True)
@@ -392,8 +399,8 @@ def test_readable_evidence_replaces_json_links_and_preserves_counts(english):
     assert '#execution-jittor-host)' in text
     assert 'id="execution-jittor-host"' in text
     assert 'id="execution-torch-host"' in text
-    assert '3.11.16' in text and 'RTX 4090' in text
-    assert '10eee84' in text and 'ee603d7' in text
+    assert results['environment']['python'] in text and 'RTX 4090' in text
+    assert results['framework_source_commit'][:7] in text and results['adapter_code_commit'][:7] in text
     assert 'tests/test_sampling_params.py' in text
     assert not re.search(r'\]\([^)]*\.json(?:#[^)]*)?\)', text)
     matrix = module.render(scope, catalog, english)
@@ -405,7 +412,7 @@ def test_readable_evidence_replaces_json_links_and_preserves_counts(english):
 def test_device_specific_reason_is_not_hidden_by_task_limits():
     import copy
     _, report, _, _, _, tasks = validation_inputs()
-    task = copy.deepcopy(tasks[1])
+    task = copy.deepcopy(unverified_example_task(tasks))
     task['cases'] = task['cases'][:1]
     case = task['cases'][0]
     case['limitations'] = ['Only a small checkpoint has been considered']
@@ -452,7 +459,7 @@ def test_public_matrix_omits_cpu_but_keeps_cpu_validation(english):
 
 def test_cpu_ledger_rows_require_a_record_not_a_placeholder():
     _, report, _, _, _, tasks = validation_inputs()
-    task=copy.deepcopy(tasks[1])
+    task=copy.deepcopy(unverified_example_task(tasks))
     assert not report.registered(task['cases'],'cpu')
     ledger=report.render([task],{'runs':{}},False)
     assert '| CPU |' not in ledger
@@ -523,3 +530,88 @@ def test_documented_configuration_workflows_are_not_lost_without_scripts():
         assert module.support_target(sources[source])
     assert set(DOCUMENTED_TASKS) <= set(names)
     assert all(task['id'] in names for task in tasks[1:])
+
+
+def test_official_example_claim_requires_original_source_and_all_conditions(inventory):
+    import hashlib
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    case = copy.deepcopy(next(c for c in scope['cases'] if c['id'] ==
+        'example:examples/features/logging_configuration.md'))
+    source = case['official_examples'][0]
+    for key, result_key in (('framework_commit', 'framework_source_commit'),
+                            ('adapter_commit', 'adapter_code_commit'),
+                            ('upstream_commit', 'upstream_commit')):
+        case[key] = results[result_key]
+    case['required_conditions'] = ['info', 'silence', 'disabled', 'access_filter']
+    case['backends']['cuda'].update(status='supported', run_id='official',
+                                   hardware=['RTX 4090'], coverage_complete=True)
+    run = dict(backend='jittor', hardware_backend='cuda', hardware=['RTX 4090'],
+               exit_code=0, failed=0, skipped=0, fallback_count=0,
+               device_execution_verified=True, collected=[],
+               source_adapter_commit=case['adapter_commit'], source_framework_commit=case['framework_commit'],
+               official_examples=[source],
+               official_source_sha256={source: hashlib.sha256(
+                   (inventory.SNAPSHOT / source).read_bytes()).hexdigest()},
+               passed_conditions=list(case['required_conditions']))
+    results['runs']['official'] = run
+    inventory.validate_device_claims({'cases': [case]}, results)
+    import validation_report
+    assert validation_report.status([case], 'cuda') == 'supported'
+    for field, bad in [('passed_conditions', ['info']),
+                       ('official_examples', []),
+                       ('fallback_count', 1),
+                       ('official_source_sha256', {source: '0' * 64})]:
+        broken = copy.deepcopy(run)
+        broken[field] = bad
+        results['runs']['official'] = broken
+        with pytest.raises(ValueError):
+            inventory.validate_device_claims({'cases': [case]}, results)
+
+
+def test_descriptive_l2_requires_paired_metrics_not_a_tolerance(inventory):
+    import hashlib
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    case = copy.deepcopy(next(c for c in scope['cases'] if c['id'] ==
+        'example:examples/deployment/llm_engine_example.py'))
+    source = case['official_examples'][0]
+    for key, result_key in (('framework_commit', 'framework_source_commit'),
+                            ('adapter_commit', 'adapter_code_commit'),
+                            ('upstream_commit', 'upstream_commit')):
+        case[key] = results[result_key]
+    case['backends']['cuda'].update(status='partial', run_id='official', hardware=['RTX 4090'],
+                                   l2_audit={'status': 'descriptive_complete'})
+    run = dict(backend='jittor', hardware_backend='cuda', hardware=['RTX 4090'],
+               exit_code=0, failed=0, skipped=0, fallback_count=0,
+               device_execution_verified=True, official_examples=[source],
+               source_adapter_commit=case['adapter_commit'], source_framework_commit=case['framework_commit'],
+               config_identity={'model': 'qwen', 'dtype': 'float32'},
+               official_source_sha256={source: hashlib.sha256(
+                   (inventory.SNAPSHOT / source).read_bytes()).hexdigest()},
+               l2_audit=dict(reference_run_id='native-run', raw_artifact='raw.json',
+                             config_identity={'model': 'qwen', 'dtype': 'float32'}, scope='first five positions',
+                             raw_sha256='a' * 64, outputs={'raw_logits': dict(dtype='float32',
+                             max_abs=0.02, mean_abs=0.003, p99_abs=0.01, rmse=0.004,
+                             relative_error={'p99': 0.01}, nonfinite={'native': 0, 'jittor': 0})},
+                             discrete={'token_agreement': 1.0}, nonfinite={'count': 0},
+                             fallback_count=0, exit_code=0))
+    results['runs']['official'] = run
+    results['runs']['native-run'] = dict(backend='torch', hardware_backend='cuda', exit_code=0,
+                                        config_identity={'model': 'qwen', 'dtype': 'float32'})
+    inventory.validate_device_claims({'cases': [case]}, results)
+    del run['l2_audit']['outputs']['raw_logits']['p99_abs']
+    with pytest.raises(ValueError, match='metrics incomplete'):
+        inventory.validate_device_claims({'cases': [case]}, results)
+
+
+def test_full_example_status_requires_all_cases_and_never_promotes_unit_nodes():
+    import validation_report as report
+    complete = {'id': 'example:one', 'backends': {'cuda': {'status': 'supported',
+                                                        'coverage_complete': True}}}
+    unverified = {'id': 'example:two', 'backends': {'cuda': {'status': 'unverified'}}}
+    assert report.status([complete], 'cuda') == 'supported'
+    assert report.status([complete, unverified], 'cuda') == 'partial'
+    unit = {'id': 'official:tests/test_one.py', 'backends': {'cuda': {'status': 'supported',
+                                                                   'coverage_complete': True}}}
+    assert report.status([unit], 'cuda') == 'partial'

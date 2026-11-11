@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "date": "2026-11-02",
+  "date": "2026-11-11",
   "status": "bounded_pass",
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-  "framework_source_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
-  "adapter_code_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
+  "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+  "adapter_code_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -15,59 +15,35 @@
       "triton": "3.7.1"
     },
     "source_checks": {
-      "__init__.py": "0036e75e403c71c5ba08d5257fe1918f46ea4ddb87bd00c7b57c0f6ecc7b7d85",
-      "compat/torch/installers/compiler.py": "41c0c8087b82ab8d167f4a36407dfe75338abb4bdf17e696094e47e1018fd5a6"
+      "jittor/__init__.py": "0036e75e403c71c5ba08d5257fe1918f46ea4ddb87bd00c7b57c0f6ecc7b7d85",
+      "compat/torch/installers/compiler.py": null
     },
-    "adapter_runtime_hashes": {
-      "model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
-      "layers.py": "0d61123cd7b23c7f6d5477b4a25f78163dc308df6cfa932665d813810a01e179",
-      "buffers.py": "6377fbba21a441c517d316e92de4ad2d366a17790d59d3ea22d782350524fb25",
-      "bootstrap.py": "854e874a7fc3a8db33c4c779d8305786cf5657f1eca86929b235561c08cbe7fc",
-      "serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
-      "__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
-      "runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
-      "custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
-      "runtime.py": "5028c2c845a12f66bd16a7cc506fe1079ebfdca28026b87915cfeedc62d21e1a",
-      "flash_attn.py": "c2782a98b045697d35381caba8cfb5ec3a0b0752e7c9ac999abc6fde5d90a9e9",
-      "optional_imports.py": "865e4ea09de53171b3af875d7ea5aff694def5503204aa64100b428da2f7aed2",
-      "worker.py": "3664ab428654688dba6f1522a8cb01ee63312851206b63f258d74cec7e2cfbd4",
-      "backend.py": "24c1a0a94fd1d13928ee61212701e0c182c6cac9c18bd14dccc09e90317d4f97",
-      "aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
-      "registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
-      "cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472"
-    },
-    "adapter_code_commit": "ee603d7a49a892d9abac2beb2e057236f387d694",
-    "framework_source_commit": "10eee84f7f7ab6af26f0e96415297dc40ed3ab9e",
-    "wheel_sha256": "9f645adc18b073603dbd271c8046f9dd57deb4dbcb5b5cd1727105c4351a0975",
+    "adapter_runtime_hashes": {},
+    "adapter_code_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+    "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+    "wheel_sha256": null,
     "component_versions": {
       "core": "2.0.2",
       "compat": "2.0.2",
-      "integration": "2.0.0.dev4"
+      "integration": "2.0.0.dev6"
     },
     "component_sources": {
       "core": {
-        "archive_info": {
-          "hash": "sha256=ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55",
-          "hashes": {
-            "sha256": "ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55"
-          }
-        },
-        "url": "https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e"
+        "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+        "installed_file": "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/venv/lib/python3.11/site-packages/jittor/__init__.py"
       },
       "compat": {
-        "archive_info": {
-          "hash": "sha256=ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55",
-          "hashes": {
-            "sha256": "ffa5d7ad62b062be0c085014b98cf63264b63b001cebef0b1bfd54f332932c55"
-          }
-        },
-        "subdirectory": "compat",
-        "url": "https://codeload.github.com/Jittor/jittor/tar.gz/10eee84f7f7ab6af26f0e96415297dc40ed3ab9e"
+        "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+        "installed_file": "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/venv/lib/python3.11/site-packages/jittor/compat/__init__.py"
+      },
+      "integration": {
+        "commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+        "source_dir": "/home/chk/jittor-lab/_state/support-official-main-b-r43/adapter"
       }
     }
   },
   "environment": {
-    "python": "3.11.16",
+    "python": "3.11.17",
     "os": "Linux x86_64",
     "gpu": "NVIDIA GeForce RTX 4090",
     "driver": "580.178.04",
@@ -158,14 +134,17 @@
       "passed": 71,
       "skipped": 0,
       "failed": 0,
-      "raw_artifact": "installed-202-host.json",
-      "raw_sha256": "fd7c2c004dc1c2726971b046f50614f7aa06a8df9885c1406c5b2f1e7f2dd6f7",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/current_host_suite_01/upstream_evidence.json",
+      "raw_sha256": "cd0ff711881e4cd37e99e135a6d6d5f833833874f4ac9b369ee5f716effd9fd3",
       "fallback_before": 0,
       "fallback_after": 0,
       "hardware_backend": "cpu",
       "hardware": [
         "Linux x86_64"
-      ]
+      ],
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "run_id": "support-official-main-b-r43-current_host_suite_01"
     },
     "jittor_outputs": {
       "backend": "jittor",
@@ -194,14 +173,17 @@
       "passed": 14,
       "skipped": 0,
       "failed": 0,
-      "raw_artifact": "installed-202-cuda.json",
-      "raw_sha256": "9d02e7d5cd66a7f0c99ea4d03ca0328e37d402e6a112954c2f64138705d20015",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/current_outputs_suite_01/upstream_evidence.json",
+      "raw_sha256": "807f3db8bb488107553757a2576c9b8e32fa9129001fd4317b5cb1cd81cabca2",
       "fallback_before": 0,
       "fallback_after": 0,
       "hardware_backend": "cuda",
       "hardware": [
         "NVIDIA GeForce RTX 4090"
-      ]
+      ],
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "run_id": "support-official-main-b-r43-current_outputs_suite_01"
     },
     "torch_host": {
       "backend": "torch",
@@ -327,11 +309,431 @@
       "hardware": [
         "NVIDIA GeForce RTX 4090"
       ]
+    },
+    "jittor_logging_four_modes": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/logging_configuration.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/logging_configuration.md": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f"
+      },
+      "passed_conditions": [
+        "info",
+        "silence",
+        "disabled",
+        "access_filter"
+      ],
+      "individual_run_ids": [
+        "support-official-main-b-r43-logging_info_01",
+        "support-official-main-b-r43-logging_silence_01",
+        "support-official-main-b-r43-logging_disabled_01",
+        "support-official-main-b-r43-logging_access_01"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/LOGGING_FOUR_MODE_AUDIT.json",
+      "raw_sha256": "fded0302714733cdc9e700b7bfaf86c3c1e539836906f85de8c0a8c61cd89bdd",
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "dtype": "float32",
+      "tensor_parallel_size": 1,
+      "attention_backend": "TRITON_ATTN",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1"
+    },
+    "torch_logging_four_modes": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/logging_configuration.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/logging_configuration.md": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f"
+      },
+      "passed_conditions": [
+        "info",
+        "silence",
+        "disabled",
+        "access_filter"
+      ],
+      "individual_run_ids": [
+        "support-official-main-b-r43-logging_native_info_01",
+        "support-official-main-b-r43-logging_native_silence_01",
+        "support-official-main-b-r43-logging_native_disabled_01",
+        "support-official-main-b-r43-logging_native_access_filter_01"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/LOGGING_FOUR_MODE_AUDIT.json",
+      "raw_sha256": "fded0302714733cdc9e700b7bfaf86c3c1e539836906f85de8c0a8c61cd89bdd",
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "dtype": "float32",
+      "tensor_parallel_size": 1,
+      "attention_backend": "TRITON_ATTN",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1"
+    },
+    "r42_llm_engine_fp32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-main-integration-b-r42/main_llm_engine_fp32/receipt.json",
+      "raw_sha256": "249f38fea257c55176c41b7722d7d54ba09b8c4356e24d686a9b43b8c5aa657a",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-main-integration-b-r42/main_llm_engine_fp32/stdout.log",
+      "stdout_sha256": "604248d24074bc73046ee22b1c525f5f72f2dea7b36fbb7ccf7217eaf8947656",
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "dtype": "float32",
+      "tensor_parallel_size": 1,
+      "attention_backend": "TRITON_ATTN",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+      "l2_status": "not_evaluated"
+    },
+    "r42_offline_generate_fp32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-main-integration-b-r42/main_offline_generate_fp32/receipt.json",
+      "raw_sha256": "c52a4dc01e4d82d3b45e6b351af770ac93a19d9911149f9fc966b709f057c045",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-main-integration-b-r42/main_offline_generate_fp32/stdout.log",
+      "stdout_sha256": "b2e0650d15a087314b36ab59f5c168db15e948b88c53220be09d75f2a0293799",
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "dtype": "float32",
+      "tensor_parallel_size": 1,
+      "attention_backend": "TRITON_ATTN",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+      "l2_status": "not_evaluated"
+    },
+    "r42_reset_kv_fp32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/reset_kv/reset_kv_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/reset_kv/reset_kv_offline.py": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-main-integration-b-r42/main_reset_kv_fp32/receipt.json",
+      "raw_sha256": "3c5747621cea4d86a1e0f394fa72f628f3ce1c1d1bd519714203573e99c7cfec",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-main-integration-b-r42/main_reset_kv_fp32/stdout.log",
+      "stdout_sha256": "75d9f10f39623c9723ac286dbaaadc42b9dc84d0dd3b08e72ed607817c9937ab",
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "dtype": "float32",
+      "tensor_parallel_size": 1,
+      "attention_backend": "TRITON_ATTN",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+      "l2_status": "not_evaluated"
+    },
+    "r43_trace_default_bf16_failure": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/trace_replay_offline.py": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca"
+      },
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": null,
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/trace_jittor_01/receipt.json",
+      "raw_sha256": "8d0c1d82eafa80c954e00b70a6564567a672b508334a22925a45cd866852f46e",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/trace_jittor_01/stdout.log",
+      "stdout_sha256": "fa85c23212112f880bd8da101b414065061b164bd1db1ecd0debe6ca582b63e3",
+      "error": "JittorError('Data dimension not match (setitem_op.cc:137)')",
+      "receipt_metadata_correction": "The launcher receipt incorrectly labels dtype float32; argv omitted --dtype and the engine log confirms actual torch.bfloat16 with FLASH_ATTN. Raw receipt and its SHA are preserved.",
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "dtype": "bfloat16",
+      "attention_backend": "FLASH_ATTN",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+      "l2_status": "not_collected"
+    },
+    "r22_native_frozen_fp32": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "config_identity": {
+        "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "official_source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "argv_sha256": "af5d09e6eafa8be15a4eccf3ece759b11b8a0fe254ea7eb899838ad709ddae0b",
+        "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+        "positions_1based": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/results/native_engine_r4/engine.json",
+      "raw_sha256": "0c4ef44932b7c2b2a27e61f974f16e4889ed0d33f51f67f8eefe3c6a00bd73a7",
+      "receipt_artifact": "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/results/native_engine_r4/receipt.json",
+      "receipt_sha256": "39583a27dbb467030a53ce3488e59b4ddd8dfe0982407f9b80abaeee2babae75",
+      "source_adapter_commit": null,
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1"
+    },
+    "r43_llm_engine_fp32_first5_l2": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.11.0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/current_main_engine_fp32_l2_01/receipt.json",
+      "raw_sha256": "4665e563518d10ea2e1051d620809a0d11707ecea957670b8972483c07ed374d",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/current_main_engine_fp32_l2_01/stdout.log",
+      "stdout_sha256": "4e89e962e7edb693e008c130f5d5458344f0073ce69fd5a3cca2ed9d30753acd",
+      "config_identity": {
+        "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "official_source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "argv_sha256": "af5d09e6eafa8be15a4eccf3ece759b11b8a0fe254ea7eb899838ad709ddae0b",
+        "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+        "positions_1based": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "l2_audit": {
+        "reference_run_id": "r22_native_frozen_fp32",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/CURRENT_MAIN_R22_DESCRIPTIVE_L2.json",
+        "raw_sha256": "265476c95ecaf5dc74660bc8c30fe0f4a95562202e69fc12934f5d87a11d697a",
+        "outputs": {
+          "raw_logits": {
+            "dtype": "float32",
+            "elements": 759680,
+            "max_abs": 0.024219751358032227,
+            "mean_abs": 0.0029387923799019076,
+            "p99_abs": 0.010730743408203125,
+            "rmse": 0.0037912155892054467,
+            "relative_error": {
+              "definition": "abs(Jittor-Native)/abs(Native) where Native!=0; no denominator floor",
+              "nonzero_reference_count": 759680,
+              "zero_reference_count": 0,
+              "max": 13317.818181818182,
+              "mean": 0.028982975245145818,
+              "p99": 0.040278861041914624
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "processed_logits": {
+            "dtype": "float32",
+            "elements": 759680,
+            "max_abs": 0.024219751358032227,
+            "mean_abs": 0.0029387923799019076,
+            "p99_abs": 0.010730743408203125,
+            "rmse": 0.0037912155892054467,
+            "relative_error": {
+              "definition": "abs(Jittor-Native)/abs(Native) where Native!=0; no denominator floor",
+              "nonzero_reference_count": 759680,
+              "zero_reference_count": 0,
+              "max": 13317.818181818182,
+              "mean": 0.028982975245145818,
+              "p99": 0.040278861041914624
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "token_equal_count": 16,
+          "token_total": 16,
+          "first_token_divergence_1based": null,
+          "top1_equal_positions": 5,
+          "top2_equal_positions": 5
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+          "official_source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "argv_sha256": "af5d09e6eafa8be15a4eccf3ece759b11b8a0fe254ea7eb899838ad709ddae0b",
+          "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+          "positions_1based": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "scope": "First five same-history FP32 Raw/Processed Logits positions of logical request 0; positions 6–16 and Logprobs NOT_COLLECTED"
+      },
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "dtype": "float32",
+      "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Eight complete upstream test files plus one explicit node from a ninth file: 85 cases per implementation. No full-library or model-inference claim; the CUDA-selected suite contains both CUDA computations and CPU structures.",
-  "oracle_limit": "Independent environments execute the same original assertions. No comprehensive cross-process tensor-output comparison or numerical grade is claimed.",
+  "scope": "85 official selected unit nodes on current public Adapter and pinned Framework, four logging modes paired with Native, three bounded FP32 official-example L1 representatives, current-main LLMEngine first-five-position descriptive L2, and one failed BF16 Trace Replay warmup. Other examples remain unverified.",
+  "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
   ]

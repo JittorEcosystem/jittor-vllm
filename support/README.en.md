@@ -11,9 +11,11 @@ Users need not edit JSON. This directory stores current state; Git retains previ
 | `case.template.json` | Which fields does a new scenario require? | Copy into scope and add conditions/evidence |
 | `upstream-suites.json` | Which official nodes do common commands select? | Update selected nodes |
 
-`catalog_refs` links upstream discovery entries; `test_nodes` lists exact pytest nodes. `backends` separates CPU, CUDA, ROCm and Ascend. Accepted claims require concrete hardware and a matching result run_id. CI checks that versions, nodes and hardware match the results.
+`catalog_refs` links upstream discovery entries; `test_nodes` lists exact pytest nodes, while `official_examples` lists actually executed official scripts or documented workflows. Validate each against original-source evidence; never invent pytest nodes. `backends` separates CPU, CUDA, ROCm and Ascend. Accepted claims require concrete hardware and a matching result run_id. CI checks that versions, nodes and hardware match the results.
 
 `results.json` stores executed groups in `runs`, and installation versions/source commits/hashes in `installation`. `raw_artifact`/`raw_sha256` identify external raw evidence.
+
+For descriptive L2, `backends.<device>.l2_audit.status` is `not_evaluated`, `not_applicable` with a reason, or `descriptive_complete`. The last state applies only to the stated outputs, positions, and configuration. Its `results.runs[run_id].l2_audit` must include an independent Native run ID, matching configuration identity, raw-artifact hash, Max/Mean/P99/RMSE and relative error per output, discrete and nonfinite results, fallback, and exit code. Preserve uncollected outputs and positions in `scope`/`limitations`; a partial L2 audit cannot certify the whole task.
 
 After edits, run `python tools/support_matrix.py --update` and `python tools/upstream_inventory.py`. Split scenarios by chip/model/precision as needed; unlisted combinations remain unverified.
 
@@ -33,7 +35,7 @@ The existing `scope.json` and `results.json` are the single source for both gene
 |---|---|
 | Selected scope | `official_examples` / `test_nodes`; only the representative configurations actually chosen |
 | Configuration | `models`, `parameters`: checkpoint identity, dtype, input size and relevant options |
-| Comparison | `oracle`, `tolerances`, `device_execution`: independent reference, expected acceptance level, error bounds and actual placement |
+| Comparison | `oracle`, `tolerances`, `device_execution`: independent reference, expected acceptance level, descriptive error statistics (quantitative tolerances require maintainer approval) and actual placement |
 | Evidence | Matching backend `run_id`, hardware and source commits; original result and external artifact digest |
 | Remaining scope | `limitations`: only concrete uncovered configurations or observed restrictions, no repeated generic disclaimers |
 

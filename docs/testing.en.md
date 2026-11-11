@@ -80,15 +80,15 @@ Unverified means that evidence for the requested feature, version, model/input, 
 |---|---|
 | Host contracts | Tooling, registration and controlled fixtures pass. |
 | L1: runnable | The real official API executes the declared workload on the actual device with output/shape/dtype checks. |
-| L2: numerical parity | Independent native PyTorch oracle, same upstream version, checkpoint, all parameters/buffers, inputs, seed, dtype and device. Compare forward outputs/logits/loss and, when differentiable/training is claimed, all relevant input and parameter gradients. |
+| L2: descriptive numerical audit | Compare against independent native PyTorch with the same upstream version, checkpoint, all parameters/buffers, inputs, seed, dtype, and device. Save real task-relevant forward outputs/logits/logprobs/loss and all relevant input and parameter gradients when differentiability or training is claimed. Record errors, discrete outputs, and failures without treating nonzero error as an automatic failure. |
 | L3: training | L2 plus multiple optimizer steps: compare loss, parameter and optimizer-state trajectories. Verify checkpoint save/resume if claimed. |
 | L4: performance | Correctness first; realistic shapes and batches, identical configuration, synchronized warmed-up latency/throughput and peak memory against a named baseline. Declare the target threshold. |
 
-Numerical equality means a declared dtype/workload-specific atol and rtol, error statistics, and checks for missing gradients (None versus zero), NaN/Inf patterns and finite values. Bitwise equality is not the default. Discrete outputs, masks and shapes need their own exact assertions. Inference-only or non-differentiable features may mark backward not applicable with a reason. For vLLM, test logits/logprobs and cache/state transitions as relevant.
+Descriptive L2 completion requires raw Native/Jittor outputs with matched model and weights, inputs, dtype, and comparable settings; Max Abs, Mean Abs, P99, RMSE, and relevant relative errors; discrete-output agreement, first token divergence, NaN/Inf, exceptions, fallback, exit codes, source/device identities, and raw-artifact hashes. Report dtypes and computation stages separately; label missing outputs NOT_COLLECTED. Completing the audit does not establish L1 success or numerical tolerance PASS. Without maintainer-approved atol/rtol, do not claim a threshold PASS or use Raw Logits Max Abs≤1e-3 as a universal gate. Freeze a separate holdout workload before any later quantitative acceptance. Check missing gradients (None versus zero), discrete outputs, masks, shapes, and cache/state transitions with feature-specific exact assertions. Inference-only or non-differentiable features may mark backward not applicable with a reason.
 
 Actual device placement and zero silent fallback are required at every level. Compare CPU with native CPU, and each accelerator with its own native backend on the same hardware; record worker/test-node placement. CUDA, ROCm and Ascend require separate evidence, including explicit multi-GPU topology when claimed.
 
-Before a new claim, specify the target level, exact nodes, input/model dimensions, dtype, tolerances, hardware, version/source identity and limitations. Numerical inference claims normally need L2; training claims need L3; performance claims also need L4.
+Before a new claim, specify the target level, official examples or exact nodes, input/model dimensions, dtype, hardware, version/source identity, applicable error statistics, and limitations. Record atol/rtol only after maintainers approve quantitative tolerances. Numerical inference claims normally need descriptive L2; training claims need L3; performance claims also need L4.
 
 | Displayed state | Meaning |
 |---|---|

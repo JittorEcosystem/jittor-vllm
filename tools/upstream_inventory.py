@@ -129,8 +129,51 @@ def validate_device_claims(scope, results):
                 raise ValueError('backend claim does not match execution evidence')
             if run['exit_code'] or not claim.get('hardware') or not set(claim['hardware']).issubset(run.get('hardware', [])):
                 raise ValueError('hardware claim exceeds passing evidence')
-            if not case['test_nodes'] or not set(case['test_nodes']).issubset(run['collected']):
+            nodes = set(case.get('test_nodes', []))
+            examples = set(case.get('official_examples', []))
+            if not (nodes or examples):
+                raise ValueError('support claim has no official test or example')
+            if nodes and not nodes.issubset(run.get('collected', [])):
                 raise ValueError('test nodes exceed recorded execution')
+            if examples:
+                if (run.get('source_adapter_commit') != case['adapter_commit']
+                        or run.get('source_framework_commit') != case['framework_commit']):
+                    raise ValueError('official example run source differs from claimed source')
+                if not examples.issubset(run.get('official_examples', [])):
+                    raise ValueError('official examples exceed recorded execution')
+                hashes = run.get('official_source_sha256', {})
+                if any(hashes.get(source) != digest((SNAPSHOT / source).read_bytes()) for source in examples):
+                    raise ValueError('official example source hash differs from original')
+                if run.get('failed') != 0 or run.get('skipped') != 0 or run.get('fallback_count') != 0 or not run.get('device_execution_verified'):
+                    raise ValueError('official example lacks passing assertions, real device or zero fallback')
+            if claim.get('coverage_complete'):
+                plan = claim.get('selection') or {}
+                if plan.get('target_level') in {'L2', 'L3', 'L4'} and claim.get('l2_audit', {}).get('status') != 'descriptive_complete':
+                    raise ValueError('whole-task numerical claim lacks descriptive L2 audit')
+                required = set(case.get('required_conditions', []))
+                if not required or not required.issubset(run.get('passed_conditions', [])):
+                    raise ValueError('whole-task coverage exceeds recorded conditions')
+            audit = claim.get('l2_audit')
+            if audit is not None:
+                if audit.get('status') not in {'not_applicable', 'not_evaluated', 'descriptive_complete'}:
+                    raise ValueError('invalid L2 audit status')
+                if audit['status'] == 'not_applicable' and not audit.get('reason'):
+                    raise ValueError('L2 not-applicable requires a reason')
+                if audit['status'] == 'descriptive_complete':
+                    measured = run.get('l2_audit', {})
+                    fields = {'reference_run_id', 'raw_artifact', 'raw_sha256', 'outputs', 'discrete', 'nonfinite', 'fallback_count', 'exit_code', 'config_identity', 'scope'}
+                    if not fields.issubset(measured) or not measured['outputs'] or measured['fallback_count'] or measured['exit_code']:
+                        raise ValueError('descriptive L2 requires complete paired evidence')
+                    reference = results['runs'].get(measured['reference_run_id'])
+                    if (not reference or reference.get('backend') != 'torch' or reference.get('exit_code') != 0
+                            or reference.get('hardware_backend') != backend or reference.get('config_identity') != measured['config_identity']
+                            or run.get('config_identity') != measured['config_identity']):
+                        raise ValueError('descriptive L2 reference identity does not match')
+                    if not measured['discrete'] or not measured['nonfinite'] or not measured['scope']:
+                        raise ValueError('descriptive L2 missing discrete, nonfinite or coverage evidence')
+                    for output in measured['outputs'].values():
+                        if not {'dtype', 'max_abs', 'mean_abs', 'p99_abs', 'rmse', 'relative_error', 'nonfinite'}.issubset(output):
+                            raise ValueError('descriptive L2 output metrics incomplete')
             if (case['framework_commit'] != results['framework_source_commit']
                     or case['upstream_commit'] != results['upstream_commit']
                     or case['adapter_commit'] != results['adapter_code_commit']):
@@ -173,7 +216,7 @@ def check():
         if any(ref not in ids for ref in case['catalog_refs']):
             raise ValueError('unknown catalog reference')
         if case['status'] in {'supported', 'partial'}:
-            if not case['evidence'] or not case['test_nodes'] or not case['environment']:
+            if not case['evidence'] or not (case.get('test_nodes') or case.get('official_examples')) or not case['environment']:
                 raise ValueError('support claim missing evidence, tests or environment')
             if case['upstream_commit'] != lock['commit']:
                 raise ValueError('stale support claim after upstream upgrade')
