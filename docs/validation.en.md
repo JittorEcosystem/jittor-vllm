@@ -419,9 +419,23 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r56 jittor pause dp4](#execution-r56-jittor-pause-dp4)<br>[Jittor — r56 jittor pause offline](#execution-r56-jittor-pause-offline) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/features/pause_resume/data_parallel_pause_resume.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"data_parallel_size": 4, "dtype": "float16", "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Unmodified official DP HTTP client; original story prompt,max_tokens50,streaming anddefault SamplingParams,OPT125M autoFP16,eager,DP4/TP1. Same public server memory utilization0.5 on GPU0/1/5/6; original3-second keep/resume. No script/allocator/assertion changes.", "seed": 0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same official source/checkpoint/tokenizer,input,autoFP16,TP,eager,seed,DP/resource options andphysical GPU set. Compare pause/complete behavior andretain all actual output/lifecycle differences; no model-accuracy claim.", "run_id": "r56_native_pause_dp4"}; Not recorded | 98dff2a / 0a23c24 / 37fe802 | ["Complete selected DP4/TP1 official client workflow against matched public gpu-memory-utilization0.5 server. This budget is an existing public EngineArgs resource option, not a safety-assertion bypass.", "Default DP4 utilization0.92 is an actual failed configuration retained at jittor_dp4_01:16.48GiB free&lt;20.26GiB requested. No default-DP acceptance claim. Native default0.92 independently passes; this is an Adapter initialization/memory overhead limitation.", "Native pause gap3.07154s, Jittor16.91251s. HTTP resume200 precedes Jittor first resumed text by13.82533s versusNative0.01052s. Cause NOT_LOCALIZED; no latency/performance acceptance or unsupported attribution to a specific kernel.", "Client/server,four API owners andfour EngineCore processes exit0. Upstream shutdown intentionally SIGTERM-terminates its DP coordinator; both actual Process records are-15. Never relabeled0. Nested model-worker OS exit codes not separately collected; original executor logs all workers exited gracefully.", "Complete response text and final finish_reason captured. Nonempty text chunks are not token counts. The unchanged streaming client does not request Token IDs or Logprobs; those,first Token divergence andtensor nonfinite status remain NOT_COLLECTED.", "Task scope is scheduling/protocol behavior. Model Logits/Logprobs,tensor NaN/Inf andKV byte identity NOT_COLLECTED; numerical L2 not_applicable with reason,not descriptive_complete or threshold PASS. Other models/dtypes/TP andL3/L4 remain unverified."] |
+| `example:examples/features/pause_resume/pause_resume_offline.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"data_parallel_size": 1, "dtype": "float16", "enforce_eager": true, "input": "Unmodified official offline main; original story prompt,30-token ignore_eos SamplingParams(temperature1),engine seed0,autoFP16/TP1/eager,original3-second pause keep/resume with gap>=2.7. Actual matched GPU4 Native/Jittor.", "seed": 0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same official source/checkpoint/tokenizer,input,autoFP16,TP,eager,seed,DP/resource options andphysical GPU set. Compare pause/complete behavior andretain all actual output/lifecycle differences; no model-accuracy claim.", "run_id": "r56_native_pause_offline"}; Not recorded | 98dff2a / 0a23c24 / 37fe802 | ["Official default offline workflow completely passes. Native/Jittor sampled outputs first differ at token8; all30 tokens and texts retained. Jittor observed repeats exact; Native self-repeat NOT_RUN. After divergence later token differences are not independent arithmetic-error samples.", "Cold Jittor run01 gap16.99782s/elapsed310.36s, warm run02 gap3.09610s/elapsed68.49s; instrumented run03 gap3.26359s/elapsed106.78s. These include process/import/observer overhead and are not isolated kernel timings or performance acceptance.", "No Humming background GPU build processes observed; actual worker memory snapshots satisfy the unchanged safety inequality. Foreground NVRTC source build succeeds. Broader Humming launcher foreground load fails on both public main and candidate; this unquantized OPT/TRITON route does not use it.", "Task scope is scheduling/protocol behavior. Model Logits/Logprobs,tensor NaN/Inf andKV byte identity NOT_COLLECTED; numerical L2 not_applicable with reason,not descriptive_complete or threshold PASS. Other models/dtypes/TP andL3/L4 remain unverified."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/features/pause_resume/data_parallel_pause_resume.py` / cuda | reason: Complete every condition of this original official source in declared resource configuration; its sibling source is independently covered before whole-group support.; target_level: L1; command: B_DP_GPU_UTILIZATION=0.5 python /home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/run_dp.py jittor jittor_dp4_half_02; reference_command: B_DP_GPU_UTILIZATION=0.5 python /home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/run_dp.py native native_dp4_half_01 | Verified; ["Complete selected DP4/TP1 official client workflow against matched public gpu-memory-utilization0.5 server. This budget is an existing public EngineArgs resource option, not a safety-assertion bypass.", "Default DP4 utilization0.92 is an actual failed configuration retained at jittor_dp4_01:16.48GiB free&lt;20.26GiB requested. No default-DP acceptance claim. Native default0.92 independently passes; this is an Adapter initialization/memory overhead limitation.", "Native pause gap3.07154s, Jittor16.91251s. HTTP resume200 precedes Jittor first resumed text by13.82533s versusNative0.01052s. Cause NOT_LOCALIZED; no latency/performance acceptance or unsupported attribution to a specific kernel.", "Client/server,four API owners andfour EngineCore processes exit0. Upstream shutdown intentionally SIGTERM-terminates its DP coordinator; both actual Process records are-15. Never relabeled0. Nested model-worker OS exit codes not separately collected; original executor logs all workers exited gracefully.", "Complete response text and final finish_reason captured. Nonempty text chunks are not token counts. The unchanged streaming client does not request Token IDs or Logprobs; those,first Token divergence andtensor nonfinite status remain NOT_COLLECTED.", "Task scope is scheduling/protocol behavior. Model Logits/Logprobs,tensor NaN/Inf andKV byte identity NOT_COLLECTED; numerical L2 not_applicable with reason,not descriptive_complete or threshold PASS. Other models/dtypes/TP andL3/L4 remain unverified."]; Complete selected DP4/TP1 official keep/resume HTTP workflow at public0.5 memory budget. Default0.92 failure andcold resumed-output delay explicitly retained. |
+| `example:examples/features/pause_resume/pause_resume_offline.py` / cuda | reason: Complete every condition of this original official source in declared resource configuration; its sibling source is independently covered before whole-group support.; target_level: L1; command: B_PAUSE_WARM_CACHE=1 python /home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/monitor_pause.py jittor jittor_offline_03; reference_command: python /home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/monitor_pause.py native native_offline_01 | Verified; ["Official default offline workflow completely passes. Native/Jittor sampled outputs first differ at token8; all30 tokens and texts retained. Jittor observed repeats exact; Native self-repeat NOT_RUN. After divergence later token differences are not independent arithmetic-error samples.", "Cold Jittor run01 gap16.99782s/elapsed310.36s, warm run02 gap3.09610s/elapsed68.49s; instrumented run03 gap3.26359s/elapsed106.78s. These include process/import/observer overhead and are not isolated kernel timings or performance acceptance.", "No Humming background GPU build processes observed; actual worker memory snapshots satisfy the unchanged safety inequality. Foreground NVRTC source build succeeds. Broader Humming launcher foreground load fails on both public main and candidate; this unquantized OPT/TRITON route does not use it.", "Task scope is scheduling/protocol behavior. Model Logits/Logprobs,tensor NaN/Inf andKV byte identity NOT_COLLECTED; numerical L2 not_applicable with reason,not descriptive_complete or threshold PASS. Other models/dtypes/TP andL3/L4 remain unverified."]; Complete selected single-GPU30-token original keep/resume with originaldefault KV profiling andactual worker0 fallback. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-features-reset-kv"></a>
 
@@ -2202,6 +2216,66 @@ Every public normal/replay logprob, rank and cumulative value from two unchanged
 
 Discrete: {"outputs": [{"first_token_divergence_1based": null, "jittor_finish": "length", "jittor_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "native_finish": "length", "native_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "phase": "normal", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "jittor_finish": "length", "jittor_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "native_finish": "length", "native_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "phase": "trace_replay", "text_equal": true, "tokens_equal": true}], "rank_changes": [{"jittor_rank": 2, "native_rank": 1, "phase": "trace_replay", "position": 1, "token_id": 40135}, {"jittor_rank": 1, "native_rank": 3, "phase": "trace_replay", "position": 1, "token_id": 444}, {"jittor_rank": 3, "native_rank": 2, "phase": "trace_replay", "position": 1, "token_id": 8515}, {"jittor_rank": 4, "native_rank": 5, "phase": "trace_replay", "position": 5, "token_id": 1366}, {"jittor_rank": 5, "native_rank": 4, "phase": "trace_replay", "position": 5, "token_id": 4249}], "returned_key_changes": [{"jittor_only": ["20445"], "native_only": ["362"], "phase": "trace_replay", "position": 1}, {"jittor_only": ["1156"], "native_only": ["4843"], "phase": "trace_replay", "position": 7}], "top1_top2": [{"jittor": {"logprob_gap": 0.0, "top1": 444, "top2": 40135}, "native": {"logprob_gap": 0.0, "top1": 444, "top2": 40135}, "position": 1}, {"jittor": {"logprob_gap": 0.25, "top1": 2210, "top2": 10524}, "native": {"logprob_gap": 0.25000011920928955, "top1": 2210, "top2": 10524}, "position": 2}, {"jittor": {"logprob_gap": 0.3750000596046448, "top1": 13, "top2": 11}, "native": {"logprob_gap": 0.375, "top1": 13, "top2": 11}, "position": 3}, {"jittor": {"logprob_gap": 2.75, "top1": 358, "top2": 11201}, "native": {"logprob_gap": 2.75, "top1": 358, "top2": 11201}, "position": 4}, {"jittor": {"logprob_gap": 0.25, "top1": 2776, "top2": 1079}, "native": {"logprob_gap": 0.25, "top1": 2776, "top2": 1079}, "position": 5}, {"jittor": {"logprob_gap": 0.75, "top1": 264, "top2": 220}, "native": {"logprob_gap": 0.75, "top1": 264, "top2": 220}, "position": 6}, {"jittor": {"logprob_gap": 0.5, "top1": 220, "top2": 5458}, "native": {"logprob_gap": 0.5000001192092896, "top1": 220, "top2": 5458}, "position": 7}, {"jittor": {"logprob_gap": 1.5, "top1": 17, "top2": 16}, "native": {"logprob_gap": 1.4999999701976776, "top1": 17, "top2": 16}, "position": 8}]}
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r56-native-pause-offline"></a>
+
+### PyTorch — r56 native pause offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Single Native worker CUDA verified by original V2/CUDA model logs,actual GPU process andmemory snapshots; parameter-list probe NOT_COLLECTED.
+
+
+<a id="execution-r56-jittor-pause-offline"></a>
+
+### Jittor — r56 jittor pause offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Actual parameter-device observations plus CUDA memory and zero-fallback worker scope.
+
+
+<a id="execution-r56-native-pause-dp4"></a>
+
+### PyTorch — r56 native pause dp4
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Actual parameter-device observations plus CUDA memory and zero-fallback worker scope.
+
+
+<a id="execution-r56-jittor-pause-dp4"></a>
+
+### Jittor — r56 jittor pause dp4
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Actual parameter-device observations plus CUDA memory and zero-fallback worker scope.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
