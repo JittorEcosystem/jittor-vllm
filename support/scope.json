@@ -90,11 +90,11 @@
           },
           "scope": "Bounded L1 representative only",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "historical_validation": {
@@ -195,11 +195,11 @@
             "reference_command": "python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01"
           },
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "historical_validation": {
@@ -316,11 +316,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -430,11 +430,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -563,11 +563,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -636,11 +636,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -715,11 +715,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -799,11 +799,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -895,11 +895,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -979,11 +979,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -1055,11 +1055,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -1131,11 +1131,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -1216,11 +1216,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -1970,11 +1970,11 @@
           "scope": "Complete original Engine at actual PR30/current-main integration. Four Token/text outputs and all returned numerical metrics unchanged; verifies new bootstrap import/registration without structured-output requests.",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -3256,11 +3256,11 @@
           },
           "scope": "Complete declared live-event lifecycle at FP32/TP1: all3 event variants,7 requests,real cache-hit/eviction/reset,matched replay endpoint and normal client/server/Core exits. Automatic transport-loss recovery excluded with explicit upstream source limitation.",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -3671,11 +3671,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "historical_validation": {
@@ -3965,11 +3965,11 @@
           "scope": "Original full declared workflow completed on current e86157d; previous raw evidence kept under its actual SHA",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -4559,11 +4559,11 @@
           },
           "scope": "Complete official batched-chat workflow for the declared effective512 service configuration, with unchanged original client and strict original schemas. No floating model-accuracy claim.",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -5021,7 +5021,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+      "adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "python": "3.11.17",
@@ -5069,7 +5069,9 @@
         "r53_trace_integrated",
         "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/TRACE_FULL_AUDIT.json",
         "r55_trace_guard_regression",
-        "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/TRACE_FULL_AUDIT.json"
+        "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/TRACE_FULL_AUDIT.json",
+        "r56_trace_guard_regression",
+        "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/TRACE_FULL_AUDIT.json"
       ],
       "limitations": [
         "Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.",
@@ -5090,7 +5092,7 @@
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r55_trace_guard_regression",
+          "run_id": "r56_trace_guard_regression",
           "coverage_complete": true,
           "l1_status": "PASS",
           "l2_audit": {
@@ -5100,10 +5102,10 @@
           "selection": {
             "reason": "Complete original normal generation and exact trace-replay workflow on public-PR23 minimal integration",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_trace.py jittor trace_guard_01",
+            "command": "python /home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/run_trace.py jittor trace_guard_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01"
           },
-          "scope": "Original BF168-token normal+8-token replay at actual88e2c05; minimal source-boundary regression required after #33 guard-policy delta. Same-GPU independent Native reference unchanged; all metrics and token outputs unchanged."
+          "scope": "Original BF168-token normal+8-token replay on actual37fe802,sole dtype-specific source-boundary regression after worker bootstrap policy change. All returned numerical statistics and discrete outputs unchanged from R55; matching independent Native original identity retained."
         },
         "rocm": {
           "status": "unverified"
@@ -5144,6 +5146,29 @@
               "reference_command": "python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01"
             },
             "scope": "Complete exact-integration BF16 original8-token normal plus8-token replay. Necessary current-source certificate regression; unchanged same-GPU Native reference retained under actual old identity."
+          }
+        },
+        {
+          "adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+          "backend": {
+            "status": "supported",
+            "hardware": [
+              "NVIDIA GeForce RTX 4090"
+            ],
+            "run_id": "r55_trace_guard_regression",
+            "coverage_complete": true,
+            "l1_status": "PASS",
+            "l2_audit": {
+              "status": "descriptive_complete",
+              "scope": "Every public normal/replay logprob, rank and cumulative value from two unchanged official generate calls, with all 8 prompt/history positions matched and exact original trace assertion. Model is BF16, not R19/R22 FP32. Replay paired errors use38 common top5 keys; all40 entries per endpoint and unmatched values at two positions remain in original observations."
+            },
+            "selection": {
+              "reason": "Complete original normal generation and exact trace-replay workflow on public-PR23 minimal integration",
+              "target_level": "L2",
+              "command": "python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_trace.py jittor trace_guard_01",
+              "reference_command": "python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01"
+            },
+            "scope": "Original BF168-token normal+8-token replay at actual88e2c05; minimal source-boundary regression required after #33 guard-policy delta. Same-GPU independent Native reference unchanged; all metrics and token outputs unchanged."
           }
         }
       ]
@@ -71160,7 +71185,15 @@
             "command": "python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_sagemaker.py jittor jittor_sagemaker_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_sagemaker.py native native_sagemaker_04"
           },
-          "scope": "Complete declared local deployment configuration. Four invocation protocols, scalar/flag/JSON argument mapping, independent Native returned Logprob audit and normal actual supervisor/API/Core exits."
+          "scope": "Complete declared local deployment configuration. Four invocation protocols, scalar/flag/JSON argument mapping, independent Native returned Logprob audit and normal actual supervisor/API/Core exits.",
+          "version_review": {
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r56_fp32_worker_regression"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -71703,11 +71736,11 @@
           },
           "scope": "All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         },
@@ -72048,11 +72081,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "historical_validation": {
@@ -72164,11 +72197,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "historical_validation": {
@@ -72280,11 +72313,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+            "current_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "historical_validation": {

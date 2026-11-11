@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-  "adapter_code_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+  "adapter_code_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -8897,10 +8897,445 @@
       },
       "l1_status": "FAIL",
       "l2_status": "INCOMPLETE_MISSING_STATE"
+    },
+    "r56_fp32_worker_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "source_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9"
+      },
+      "execution_run_id": "fp32_worker_regression_02",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/fp32_worker_regression_02/receipt.json",
+      "raw_sha256": "0d9368dbb7d750209346fe95d30784fa4e3f3d0e2253db9d5a24abdc743062a1",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/fp32_worker_regression_02/observations.json",
+      "observations_sha256": "c805fb6b196c1a6bab1b40325559cf4a3f93a15c2598463c48d44742a8e2181e",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/fp32_worker_regression_02/stdout.log",
+      "stdout_sha256": "a44ce4e4064caf682684935e55dcaed44df1616d4227347513c6f00cac4e9529",
+      "placement_scope": "Necessary current-source startup/worker regression only. Unchanged official main: original3 prompts,4 finished completions including n=2,actual CUDA Jittor FP32 parameters,zero fallback and owner OS0 after public cleanup. No new whole-task or L2 claim.",
+      "l2_status": "NOT_COLLECTED_NEW_RAW_LOGITS",
+      "runner_setup_first_error": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/fp32_worker_regression_01/receipt.json"
+    },
+    "r56_trace_guard_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/trace_replay_offline.py": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca"
+      },
+      "source_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "seed": 0,
+        "attention_backend": "auto",
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "source_sha256": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca",
+        "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately."
+      },
+      "actual_attention_backend": [
+        "vllm.v1.attention.backends.triton_attn.TritonAttentionBackend"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/trace_guard_01/receipt.json",
+      "raw_sha256": "c7fe03b33ff48aed7ade4dee9230977508590262ebef18593ccf8be2778526b1",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/trace_guard_01/stdout.log",
+      "stdout_sha256": "67881168e0293e0baa8bc307526acb26c105ba2601f150fba0b036c391e459af",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/trace_guard_01/observations.json",
+      "observations_sha256": "d8feb1c0b1df71f6899cba54560d20a4c0a81f697b69d331db7a9851e2910e4f",
+      "execution_run_id": "trace_guard_01",
+      "passed_conditions": [
+        "original_main_completed",
+        "normal_greedy_eight_tokens",
+        "replay_original_exact_token_assertion",
+        "normal_logprobs1_and_replay_top5_returned",
+        "matching_native_input_histories_and_descriptive_numeric_audit",
+        "all_returned_values_finite_and_output_differences_recorded",
+        "actual_cuda_model_bfloat16_zero_fallback",
+        "public_cleanup_and_real_owner_exit0"
+      ],
+      "placement_scope": "Actual BF16 model parameters on cuda:0, pinned visible physical GPU4; original in-process Uniproc owner OS exit0 after public cleanup. No fabricated worker child exit.",
+      "l2_audit": {
+        "reference_run_id": "r52_native_trace",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/TRACE_FULL_AUDIT.json",
+        "raw_sha256": "f02f9f889c8366f5181d99f11916cf8460a022bc1d6b805602454f3587c5b155",
+        "outputs": {
+          "normal_returned_logprobs": {
+            "dtype": "Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.023733973503112793,
+            "mean_abs": 0.007010500878095627,
+            "p99_abs": 0.02284207224845886,
+            "rmse": 0.010033228036702018,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 8,
+              "zero_reference_count": 0,
+              "max": 0.013915472737813957,
+              "mean": 0.005403370716080836,
+              "p99": 0.013612612289669479
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "normal_cumulative_logprob": {
+            "dtype": "Public Python float cumulative logprob from BF16 model",
+            "elements": 1,
+            "max_abs": 0.022951751947402954,
+            "mean_abs": 0.022951751947402954,
+            "p99_abs": 0.022951751947402954,
+            "rmse": 0.022951751947402954,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 1,
+              "zero_reference_count": 0,
+              "max": 0.002055916937424433,
+              "mean": 0.002055916937424433,
+              "p99": 0.002055916937424433
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "trace_replay_returned_logprobs": {
+            "dtype": "Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED",
+            "elements": 38,
+            "max_abs": 0.11804819107055664,
+            "mean_abs": 0.01714626974181125,
+            "p99_abs": 0.10156259536743176,
+            "rmse": 0.03121515907358761,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 38,
+              "zero_reference_count": 0,
+              "max": 0.021080158331305346,
+              "mean": 0.005192764264307809,
+              "p99": 0.019870064325848577
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "trace_replay_cumulative_logprob": {
+            "dtype": "Public Python float cumulative logprob from BF16 model",
+            "elements": 1,
+            "max_abs": 0.022951751947402954,
+            "mean_abs": 0.022951751947402954,
+            "p99_abs": 0.022951751947402954,
+            "rmse": 0.022951751947402954,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 1,
+              "zero_reference_count": 0,
+              "max": 0.002055916937424433,
+              "mean": 0.002055916937424433,
+              "p99": 0.002055916937424433
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "outputs": [
+            {
+              "phase": "normal",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "jittor_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "phase": "trace_replay",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "jittor_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "top1_top2": [
+            {
+              "position": 1,
+              "native": {
+                "top1": 444,
+                "top2": 40135,
+                "logprob_gap": 0.0
+              },
+              "jittor": {
+                "top1": 444,
+                "top2": 40135,
+                "logprob_gap": 0.0
+              }
+            },
+            {
+              "position": 2,
+              "native": {
+                "top1": 2210,
+                "top2": 10524,
+                "logprob_gap": 0.25000011920928955
+              },
+              "jittor": {
+                "top1": 2210,
+                "top2": 10524,
+                "logprob_gap": 0.25
+              }
+            },
+            {
+              "position": 3,
+              "native": {
+                "top1": 13,
+                "top2": 11,
+                "logprob_gap": 0.375
+              },
+              "jittor": {
+                "top1": 13,
+                "top2": 11,
+                "logprob_gap": 0.3750000596046448
+              }
+            },
+            {
+              "position": 4,
+              "native": {
+                "top1": 358,
+                "top2": 11201,
+                "logprob_gap": 2.75
+              },
+              "jittor": {
+                "top1": 358,
+                "top2": 11201,
+                "logprob_gap": 2.75
+              }
+            },
+            {
+              "position": 5,
+              "native": {
+                "top1": 2776,
+                "top2": 1079,
+                "logprob_gap": 0.25
+              },
+              "jittor": {
+                "top1": 2776,
+                "top2": 1079,
+                "logprob_gap": 0.25
+              }
+            },
+            {
+              "position": 6,
+              "native": {
+                "top1": 264,
+                "top2": 220,
+                "logprob_gap": 0.75
+              },
+              "jittor": {
+                "top1": 264,
+                "top2": 220,
+                "logprob_gap": 0.75
+              }
+            },
+            {
+              "position": 7,
+              "native": {
+                "top1": 220,
+                "top2": 5458,
+                "logprob_gap": 0.5000001192092896
+              },
+              "jittor": {
+                "top1": 220,
+                "top2": 5458,
+                "logprob_gap": 0.5
+              }
+            },
+            {
+              "position": 8,
+              "native": {
+                "top1": 17,
+                "top2": 16,
+                "logprob_gap": 1.4999999701976776
+              },
+              "jittor": {
+                "top1": 17,
+                "top2": 16,
+                "logprob_gap": 1.5
+              }
+            }
+          ],
+          "rank_changes": [
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "token_id": 40135,
+              "native_rank": 1,
+              "jittor_rank": 2
+            },
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "token_id": 444,
+              "native_rank": 3,
+              "jittor_rank": 1
+            },
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "token_id": 8515,
+              "native_rank": 2,
+              "jittor_rank": 3
+            },
+            {
+              "phase": "trace_replay",
+              "position": 5,
+              "token_id": 1366,
+              "native_rank": 5,
+              "jittor_rank": 4
+            },
+            {
+              "phase": "trace_replay",
+              "position": 5,
+              "token_id": 4249,
+              "native_rank": 4,
+              "jittor_rank": 5
+            }
+          ],
+          "returned_key_changes": [
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "native_only": [
+                "362"
+              ],
+              "jittor_only": [
+                "20445"
+              ]
+            },
+            {
+              "phase": "trace_replay",
+              "position": 7,
+              "native_only": [
+                "4843"
+              ],
+              "jittor_only": [
+                "1156"
+              ]
+            }
+          ]
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "seed": 0,
+          "attention_backend": "auto",
+          "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+          "source_sha256": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca",
+          "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately."
+        },
+        "scope": "Every public normal/replay logprob, rank and cumulative value from two unchanged official generate calls, with all 8 prompt/history positions matched and exact original trace assertion. Model is BF16, not R19/R22 FP32."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Eight complete declared CUDA example tasks. Existing seven retain actual historical run sources; only mandatory BF16 minimal trace regression added after #33. New local SageMaker entrypoint complete under explicit public single-parent supervisor stop configuration, all4 APIs and returned Logprob descriptive audit. Default group-signaling NativeCore-15 retained outside accepted config. Official Sharded State FAIL because112 buffers missing despite save/load0. No Framework/validator/tolerance changes or holdout use.",
+  "scope": "Eight complete declared CUDA tasks retained with actual historical identities and measured bounded worker-source review. New current FP32 official LLMEngine startup regression and sole BF16 original8+8 replay cover PR34 background-precompile policy; no new Pause/Resume whole-task PASS in this code certificate. Humming foreground launcher preexisting API failure retained separately. No Framework,validator,numerical threshold orholdout changes.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -8950,7 +9385,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+    "current_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -8999,6 +9434,10 @@
       "88e2c05f87764c51a2d3ab5c48d5579129291e1d": {
         "content_sha256": "a723f66d885d420adf91a7c719ea4670d3a16e3a6ea8c4a3b1ce11b0c9955d12",
         "runtime_tree": "d8748ad788e7e0609e83ead8e7fa4aaaca5088b5"
+      },
+      "37fe8022f84e6578da4abfa0ba755b247473f58c": {
+        "content_sha256": "e96bfc63bf77010acf97e6986e18c33d43a12c8b545d526d34a2def08e1dafc3",
+        "runtime_tree": "786cbafa163fd598b86e6405d1219000219d7de5"
       }
     },
     "content_manifests": {
@@ -9238,278 +9677,331 @@
           "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "e96bfc63bf77010acf97e6986e18c33d43a12c8b545d526d34a2def08e1dafc3": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/bootstrap.py": "7be7e31862ee45d625fd3a133af906b16237a73b90610e22c9d7379ccaea0fa5",
+          "jittor_vllm/buffers.py": "bfcc04ac74e08b3bf72eefc65e15ec82bbb87f39222f21bc9d39654157695830",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "f9744c3cafc5e7d6c5569277883c30def05de8115652ba0fc9cc8ca7cef770c6",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/triton_attn.py": "25e4a78bfac54cd265a37afd4aced20fb752514dbcdb3f865acb8fe980056e8f",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/structured_output.py",
-          "jittor_vllm/triton_attn.py"
+          "jittor_vllm/triton_attn.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {
           "offline-generation": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/test_sampling_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/test_logprobs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/v1/sample/test_trace_replay_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/test_request_input_bounds.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/test_scalartype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/test_attention_backend_registry.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/v1/sample/test_batched_count_greater_than.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "official:tests/v1/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "example:examples/features/profiling/run_one_batch_offline.py": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "example:examples/features/logging_configuration.md": {
             "scope": "cuda-fp32",
-            "reason": "The four original logger modes use the actual request temperature=0 AND logprobs=2 (R43 run_logging.py), so the new branch is inactive. All original logging config/lifecycle assertions and prior bounded QKV/Attention/replay review remain valid. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "The four original logger modes use the actual request temperature=0 AND logprobs=2 (R43 run_logging.py), so the new branch is inactive. All original logging config/lifecycle assertions and prior bounded QKV/Attention/replay review remain valid. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         }
       },
       "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/structured_output.py",
-          "jittor_vllm/triton_attn.py"
+          "jittor_vllm/triton_attn.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {
           "offline-chat": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "profiling-one-batch-none": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "profiling-one-batch-prefill": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "profiling-one-batch-decode": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         }
       },
       "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/structured_output.py",
-          "jittor_vllm/triton_attn.py"
+          "jittor_vllm/triton_attn.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "The greedy original request asks logprobs=1; other original requests have nonzero temperature or penalty processing, so the new plain-greedy branch is inactive. The complete e86157d same-GPU reset workflow and numerical audit retain their exact source. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "The greedy original request asks logprobs=1; other original requests have nonzero temperature or penalty processing, so the new plain-greedy branch is inactive. The complete e86157d same-GPU reset workflow and numerical audit retain their exact source. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         }
       },
       "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/structured_output.py",
-          "jittor_vllm/triton_attn.py"
+          "jittor_vllm/triton_attn.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Both official Chat modes inherit the recorded temperature=0.8 server override, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Both official Chat modes inherit the recorded temperature=0.8 server override, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Both official Completion modes request logprobs=3, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Both official Completion modes request logprobs=3, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         }
       },
       "e90cdfd086227243a17ac31a7e728794141ce70b": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/layers.py",
-          "jittor_vllm/structured_output.py"
+          "jittor_vllm/structured_output.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {}
       },
       "d44304800adcb12b10907ca27f6382093e959fc2": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/layers.py",
-          "jittor_vllm/structured_output.py"
+          "jittor_vllm/structured_output.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {}
       },
       "2e0871bb4ddae80fb40aa2aada504526c8b58991": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
-          "jittor_vllm/structured_output.py"
+          "jittor_vllm/structured_output.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {}
       },
       "3c37850acc3029d351c5c936080f1d0a356f71c2": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
-          "jittor_vllm/structured_output.py"
+          "jittor_vllm/structured_output.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {}
       },
       "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
-          "jittor_vllm/bootstrap.py"
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "The complete five-request raw run actually used7220. Subsequent integration adds only the already accepted automatic-backend selector from main. This server explicitly selects TRITON_ATTN, so the new selector delegates unchanged. New structured_output/bootstrap bytes are identical to the executed7220 candidate; actual integrated Engine verifies startup/delegation. No rerun or relabeling of the full5 requests. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "The complete five-request raw run actually used7220. Subsequent integration adds only the already accepted automatic-backend selector from main. This server explicitly selects TRITON_ATTN, so the new selector delegates unchanged. New structured_output/bootstrap bytes are identical to the executed7220 candidate; actual integrated Engine verifies startup/delegation. No rerun or relabeling of the full5 requests. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         }
       },
       "4290f5de84f84053bc09da6544b7969efe261705": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
-          "jittor_vllm/bootstrap.py"
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {
           "example:examples/deployment/llm_engine_example.py": {
             "scope": "cuda-fp32",
-            "reason": "Preserve actual original version/run and unchanged accepted conditions. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Preserve actual original version/run and unchanged accepted conditions. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
             ]
           }
         }
       },
       "a4a0c8d7129446ad467605a80400be8175339dac": {
-        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
-          "jittor_vllm/structured_output.py"
+          "jittor_vllm/structured_output.py",
+          "jittor_vllm/worker.py"
         ],
         "case_reviews": {
           "example:examples/features/kv_events/kv_events_subscriber.py": {
             "scope": "cuda-fp32",
-            "reason": "Real KV Events model/subscriber runs used a4a0c8d. PR30 only adds bootstrap registration plus the CPU XGrammar mask allocator. These seven plain completions request no grammar and never use the allocator; attention/model/cache-event publisher/consumer code is unchanged. Current4290 full original FP32 Engine regression validates bootstrap startup and unconstrained requests, and PR30 full schema workflows separately validate the new path. No previous raw run SHA rewritten. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "reason": "Real KV Events model/subscriber runs used a4a0c8d. PR30 only adds bootstrap registration plus the CPU XGrammar mask allocator. These seven plain completions request no grammar and never use the allocator; attention/model/cache-event publisher/consumer code is unchanged. Current4290 full original FP32 Engine regression validates bootstrap startup and unconstrained requests, and PR30 full schema workflows separately validate the new path. No previous raw run SHA rewritten. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
             "regression_run_ids": [
-              "r55_jittor_sagemaker"
+              "r56_fp32_worker_regression"
+            ]
+          }
+        }
+      },
+      "88e2c05f87764c51a2d3ab5c48d5579129291e1d": {
+        "target_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+        "changed_runtime_files": [
+          "jittor_vllm/worker.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/sagemaker-entrypoint.sh": {
+            "scope": "cuda-fp32",
+            "reason": "Retain actual historical run/source and accepted conditions. PR34 delta from88e2c05 is only4 lines setting HUMMING_DISABLE_PARALLEL_BUILD=1 inside Jittor upstream worker. No foreground API,model math,allocator assertion,KV policy,scheduler,HTTP,logging,event ordependency change. Actual current-source official FP32 LLMEngine startup and4 completions verify worker guard,CUDA andzero fallback; original BF168+8 Trace Replay separately satisfies the existing dtype boundary. Native default plugin remains inert. Humming foreground launcher has a separately reproduced preexisting public0a API gap,never claimed supported by this source review. Raw run SHAs remain unchanged; historical-only stayspartial andcoveragefalse.",
+            "regression_run_ids": [
+              "r56_fp32_worker_regression"
             ]
           }
         }
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "2b6dc323b0e3b13606f46a73002ce82acac59fed53a54feeff37370babdf8591"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/SOURCE_IMPACT_REVIEW.json",
+    "review_sha256": "3b5bd3757e943b77653e260d6e49b26550e6d6e7cef382814f6e2754f28a4dc4"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
