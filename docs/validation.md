@@ -273,9 +273,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未支持 | [Jittor：r51 api four configurations](#execution-r51-api-four-configurations) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/applications/api_server/client.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Original API server/client, San Francisco is a prompt,16tokens,temp0; four predeclared stream/nonstream x n1/n2 configurations", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both valid n1 modes have equal complete Token/text; both n2 modes fail on Native and Jittor"}; 未记录 | 98dff2a / 0a23c24 / c3d6d9f | ["Predeclared positive n2 range cannot complete: original client fixes temperature0 and vLLM rejects n>1 greedy. HTTP500 and original client errors retained on both backends; no n2 requirement silently deleted to obtain PASS.", "Both valid n1 modes pass with16 equal Native/Jittor Token/text outputs. Stream raw byte frames NOT_COLLECTED by async-generator profiler; original client successfully parsed16 JSON frames. Controller framing assertion is a collector failure, not another product error."] |
+| `example:examples/applications/api_server/server.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Original API server/client, San Francisco is a prompt,16tokens,temp0; four predeclared stream/nonstream x n1/n2 configurations", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both valid n1 modes have equal complete Token/text; both n2 modes fail on Native and Jittor"}; 未记录 | 98dff2a / 0a23c24 / c3d6d9f | ["Predeclared positive n2 range cannot complete: original client fixes temperature0 and vLLM rejects n>1 greedy. HTTP500 and original client errors retained on both backends; no n2 requirement silently deleted to obtain PASS.", "Both valid n1 modes pass with16 equal Native/Jittor Token/text outputs. Stream raw byte frames NOT_COLLECTED by async-generator profiler; original client successfully parsed16 JSON frames. Controller framing assertion is a collector failure, not another product error."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/applications/api_server/client.py` / cuda | reason: Complete the predeclared official demo API/client matrix without dropping failed configurations; target_level: L1; command: python /home/chk/jittor-lab/_state/support-api-server-b-r51/run_api.py jittor jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-api-server-b-r51/run_api.py native native_01; Native remaining streaming cases in native_remaining_02 | 运行失败; ["Predeclared positive n2 range cannot complete: original client fixes temperature0 and vLLM rejects n>1 greedy. HTTP500 and original client errors retained on both backends; no n2 requirement silently deleted to obtain PASS.", "Both valid n1 modes pass with16 equal Native/Jittor Token/text outputs. Stream raw byte frames NOT_COLLECTED by async-generator profiler; original client successfully parsed16 JSON frames. Controller framing assertion is a collector failure, not another product error."]; Whole task not PASS: two positive n2 configurations fail on both Native and Jittor; two n1 configurations succeed. |
+| `example:examples/applications/api_server/server.py` / cuda | reason: Complete the predeclared official demo API/client matrix without dropping failed configurations; target_level: L1; command: python /home/chk/jittor-lab/_state/support-api-server-b-r51/run_api.py jittor jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-api-server-b-r51/run_api.py native native_01; Native remaining streaming cases in native_remaining_02 | 运行失败; ["Predeclared positive n2 range cannot complete: original client fixes temperature0 and vLLM rejects n>1 greedy. HTTP500 and original client errors retained on both backends; no n2 requirement silently deleted to obtain PASS.", "Both valid n1 modes pass with16 equal Native/Jittor Token/text outputs. Stream raw byte frames NOT_COLLECTED by async-generator profiler; original client successfully parsed16 JSON frames. Controller framing assertion is a collector failure, not another product error."]; Whole task not PASS: two positive n2 configurations fail on both Native and Jittor; two n1 configurations succeed. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-pooling-embed-vision-embedding-offline-py"></a>
 
@@ -477,7 +491,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r50 engine api numeric](#execution-r50-engine-api-numeric) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r52 engine explicit attention](#execution-r52-engine-explicit-attention) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -485,11 +499,11 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/deployment/llm_engine_example.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; three original prompts, max_tokens=16; original SamplingParams", "numeric_audit_scope": "Every numeric value returned by the original workflow: 13 prompt logprobs, 16 generated logprobs, one cumulative logprob; four completed Token/text outputs. No internal Logits or holdout capture.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r48_native_engine"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / 2e0871b | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."] |
+| `example:examples/deployment/llm_engine_example.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; three original prompts, max_tokens=16; original SamplingParams", "numeric_audit_scope": "Every numeric value returned by the original workflow: 13 prompt logprobs, 16 generated logprobs, one cumulative logprob; four completed Token/text outputs. No internal Logits or holdout capture.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r48_native_engine"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / 3c37850 | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/deployment/llm_engine_example.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/run_engine.py jittor engine engine_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native engine engine_native_01 | 通过; ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."]; Complete original official workflow at frozen public main 2e0871b; all 32 real sampling guard decisions false. Reuses unchanged same-GPU Native reference with actual original identity. |
+| `example:examples/deployment/llm_engine_example.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_engine.py jittor engine engine_explicit_01; reference_command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native engine engine_native_01 | 通过; ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."]; Complete unchanged original Engine on the actual B integration candidate. New automatic selector delegates explicit TRITON unchanged; all four outputs and public numeric metrics unchanged versus prior accepted Jittor evidence. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -789,7 +803,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置;  | 未验证 | [Jittor：r43 trace default bf16 failure](#execution-r43-trace-default-bf16-failure) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r52 jittor trace](#execution-r52-jittor-trace) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -797,11 +811,11 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/generate/trace_replay_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "FLASH_ATTN (actual default)", "dtype": "bfloat16", "input": "official default prompt, greedy 8-token generation then replay", "tensor_parallel_size": 1}} | 未记录; 未记录 | 98dff2a / 0a23c24 / 30264bd | ["L1 FAIL during KV-cache warmup: JittorError Data dimension not match (setitem_op.cc:137); no replay assertion executed", "Launcher receipt dtype field says float32, but the command omitted --dtype; the engine log establishes actual torch.bfloat16 and FLASH_ATTN. The receipt is preserved unchanged.", "No task-specific L2 output collected"] |
+| `example:examples/generate/trace_replay_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_selection": "automatic, Native FLASH_ATTN and Jittor TRITON_ATTN", "dtype": "bfloat16", "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Identical checkpoint/input/original CLI/BF16/TP1/default seed0/same GPU4; exact trace assertion and all returned sparse logprob/rank/cumulative values audited; actual automatic implementations distinct.", "run_id": "r52_native_trace"}; {"l2": "Descriptive completion only; no numeric PASS threshold"} | 98dff2a / 0a23c24 / 3c37850 | ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/generate/trace_replay_offline.py` / cuda | reason: Official default Trace Replay configuration on local Qwen3-0.6B; target_level: L2; command: python /home/chk/jittor-lab/_state/support-official-main-b-r43/run_trace.py trace trace_jittor_01; reference_command: Native paired run pending; Jittor L1 failed before generation | 运行失败; ["L1 FAIL during KV-cache warmup: JittorError Data dimension not match (setitem_op.cc:137); no replay assertion executed", "Launcher receipt dtype field says float32, but the command omitted --dtype; the engine log establishes actual torch.bfloat16 and FLASH_ATTN. The receipt is preserved unchanged.", "No task-specific L2 output collected"]; Product first error during model warmup; true exit 1 |
+| `example:examples/generate/trace_replay_offline.py` / cuda | reason: Complete original normal generation and exact trace-replay workflow on public-PR23 minimal integration; target_level: L2; command: python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py jittor jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01 | 通过; ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."]; All required conditions of the unchanged original demo completed; same-GPU descriptive sparse numerical audit with every returned value retained. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -971,7 +985,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`2e0871b`](https://github.com/JittorEcosystem/jittor-vllm/commit/2e0871bb4ddae80fb40aa2aada504526c8b58991)
+- vLLM 集成: [`3c37850`](https://github.com/JittorEcosystem/jittor-vllm/commit/3c37850acc3029d351c5c936080f1d0a356f71c2)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -1814,6 +1828,91 @@ All numeric values returned by the unchanged official script, not full internal 
 
 离散输出：{"all_completions": [{"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "0", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "1", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}], "printed": [{"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 0, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 1, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 2, "text_equal": true, "tokens_equal": true}], "rank_changes": [], "returned_token_set_changes": []}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r52-engine-explicit-attention"></a>
+
+### Jittor：r52 engine explicit attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All numeric values returned by the unchanged official script, not full internal logits/KV bytes
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| prompt_logprobs (float32 returned as Python float) | 0.0014224052429199219 | 0.0004149993362191778 | 0.001369833946228027 | 0.0005738545082426974 | 0.0024728614018133927 |
+| generated_logprobs (float32 returned as Python float) | 0.006331205368041992 | 0.0014031678438186646 | 0.006188780069351196 | 0.0022928826349787328 | 0.006977346866446278 |
+| cumulative_logprob (float32 returned as Python float) | 0.016128897666931152 | 0.016128897666931152 | 0.016128897666931152 | 0.016128897666931152 | 0.0018974366719037346 |
+
+离散输出：{"all_completions": [{"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "0", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "1", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}], "printed": [{"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 0, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 1, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 2, "text_equal": true, "tokens_equal": true}], "rank_changes": [], "returned_token_set_changes": []}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r52-native-trace"></a>
+
+### PyTorch：r52 native trace
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Actual BF16 model parameters on cuda:0, pinned visible physical GPU4; original in-process Uniproc owner OS exit0 after public cleanup. No fabricated worker child exit.
+
+
+<a id="execution-r52-jittor-trace"></a>
+
+### Jittor：r52 jittor trace
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Actual BF16 model parameters on cuda:0, pinned visible physical GPU4; original in-process Uniproc owner OS exit0 after public cleanup. No fabricated worker child exit.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Every public normal/replay logprob, rank and cumulative value from two unchanged official generate calls, with all 8 prompt/history positions matched and exact original trace assertion. Model is BF16, not R19/R22 FP32. Replay paired errors use38 common top5 keys; all40 entries per endpoint and unmatched values at two positions remain in original observations.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| normal_returned_logprobs (Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED) | 0.023733973503112793 | 0.007010500878095627 | 0.02284207224845886 | 0.010033228036702018 | 0.013612612289669479 |
+| normal_cumulative_logprob (Public Python float cumulative logprob from BF16 model) | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.002055916937424433 |
+| trace_replay_returned_logprobs (Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED) | 0.11804819107055664 | 0.01714626974181125 | 0.10156259536743176 | 0.03121515907358761 | 0.019870064325848577 |
+| trace_replay_cumulative_logprob (Public Python float cumulative logprob from BF16 model) | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.002055916937424433 |
+
+离散输出：{"outputs": [{"first_token_divergence_1based": null, "jittor_finish": "length", "jittor_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "native_finish": "length", "native_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "phase": "normal", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "jittor_finish": "length", "jittor_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "native_finish": "length", "native_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "phase": "trace_replay", "text_equal": true, "tokens_equal": true}], "paired_counts": {"cumulative": 2, "normal_logprobs": 8, "replay_logprobs": 38}, "rank_changes": [{"jittor_rank": 2, "native_rank": 1, "phase": "trace_replay", "position": 1, "token_id": 40135}, {"jittor_rank": 1, "native_rank": 3, "phase": "trace_replay", "position": 1, "token_id": 444}, {"jittor_rank": 3, "native_rank": 2, "phase": "trace_replay", "position": 1, "token_id": 8515}, {"jittor_rank": 4, "native_rank": 5, "phase": "trace_replay", "position": 5, "token_id": 1366}, {"jittor_rank": 5, "native_rank": 4, "phase": "trace_replay", "position": 5, "token_id": 4249}], "returned_counts_per_backend": {"cumulative": 2, "normal_logprobs": 8, "replay_logprobs": 40}, "returned_key_changes": [{"jittor_only": ["20445"], "jittor_only_values": {"20445": {"decoded_token": " Sarah", "logprob": -4.387552738189697, "rank": 5}}, "native_only": ["362"], "native_only_values": {"362": {"decoded_token": " A", "logprob": -4.439060211181641, "rank": 5}}, "phase": "trace_replay", "position": 1, "unpaired_reason": "Opposite-endpoint values NOT_RETURNED_TOP5; no cross-error fabricated; complete returned maps retained."}, {"jittor_only": ["1156"], "jittor_only_values": {"1156": {"decoded_token": " first", "logprob": -3.7293155193328857, "rank": 5}}, "native_only": ["4843"], "native_only_values": {"4843": {"decoded_token": " third", "logprob": -3.7055816650390625, "rank": 5}}, "phase": "trace_replay", "position": 7, "unpaired_reason": "Opposite-endpoint values NOT_RETURNED_TOP5; no cross-error fabricated; complete returned maps retained."}], "top1_top2": [{"jittor": {"logprob_gap": 0.0, "top1": 444, "top2": 40135}, "native": {"logprob_gap": 0.0, "top1": 444, "top2": 40135}, "position": 1}, {"jittor": {"logprob_gap": 0.25, "top1": 2210, "top2": 10524}, "native": {"logprob_gap": 0.25000011920928955, "top1": 2210, "top2": 10524}, "position": 2}, {"jittor": {"logprob_gap": 0.3750000596046448, "top1": 13, "top2": 11}, "native": {"logprob_gap": 0.375, "top1": 13, "top2": 11}, "position": 3}, {"jittor": {"logprob_gap": 2.75, "top1": 358, "top2": 11201}, "native": {"logprob_gap": 2.75, "top1": 358, "top2": 11201}, "position": 4}, {"jittor": {"logprob_gap": 0.25, "top1": 2776, "top2": 1079}, "native": {"logprob_gap": 0.25, "top1": 2776, "top2": 1079}, "position": 5}, {"jittor": {"logprob_gap": 0.75, "top1": 264, "top2": 220}, "native": {"logprob_gap": 0.75, "top1": 264, "top2": 220}, "position": 6}, {"jittor": {"logprob_gap": 0.5, "top1": 220, "top2": 5458}, "native": {"logprob_gap": 0.5000001192092896, "top1": 220, "top2": 5458}, "position": 7}, {"jittor": {"logprob_gap": 1.5, "top1": 17, "top2": 16}, "native": {"logprob_gap": 1.4999999701976776, "top1": 17, "top2": 16}, "position": 8}]}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r51-api-four-configurations"></a>
+
+### Jittor：r51 api four configurations
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 2 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Two valid n1 original client modes pass; both predeclared positive n2 modes fail because vLLM rejects n2 with the official client greedy sampling. This is Native-shared invalid configuration, not a Jittor-only capability failure. Controller final framing assertion also exposes an async-generator observer limitation, separate from official client results.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
