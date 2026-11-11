@@ -4148,25 +4148,62 @@
       "catalog_refs": [
         "example:examples/generate/batched_chat_completions_online.py"
       ],
-      "status": "unverified",
+      "status": "unsupported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "d44304800adcb12b10907ca27f6382093e959fc2",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "All five unchanged original batched-chat examples: single, batch text, regex, person JSON and book JSON",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_new_tokens": 256,
+        "temperature": 0.0
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/generate/batched_chat_completions_online.py"
       ],
-      "oracle": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r49_batched_chat_native_limit_fail",
+        "scope": "Regex and person-schema controls succeed; whole Native script fails on truncated final book JSON and is not declared passing"
+      },
       "tolerances": {},
-      "device_execution": null,
+      "device_execution": {
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "parameter_device": "cuda:0",
+        "fallback_baseline": 0,
+        "fallback_count": null,
+        "fallback_end_status": "NOT_COLLECTED after EngineCore crash"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r49_batched_chat_jittor_fail",
+        "r49_batched_chat_native_limit_fail",
+        "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/BATCH_FULL_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/AGENT_A_XGRAMMAR_HANDOFF.json"
+      ],
+      "limitations": [
+        "Actual Jittor single and plain-text batch requests succeed; regex request returns HTTP500 when XGrammar/TVM FFI requests unimplemented torch.utils.dlpack. EngineCore then exits -15; final fallback unavailable, not reported as zero.",
+        "Person-schema and book-schema branches were NOT_RUN on Jittor after the fatal regex error; they are not counted as separate failures.",
+        "Native all five HTTP calls returned200; second book output had finish_reason=length at256 tokens, so original json.loads failed. Native whole-task PASS is not claimed.",
+        "This is API/structured-format L1 scope. Logits, Logprobs and Token IDs were not requested by the original client: NOT_COLLECTED; no model numerical accuracy claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-11",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -4175,7 +4212,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unsupported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r49_batched_chat_jittor_fail",
+          "l1_status": "fail",
+          "coverage_complete": false,
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "This claim is batched API indexing and structured-format behavior. Exact regex/JSON/schema assertions and Native discrete comparison apply; no model floating-point accuracy or performance claim. No Logits or Logprobs requested by the original client; NOT_COLLECTED, not fabricated."
+          },
+          "scope": "Whole official task FAIL: mandatory regex request kills EngineCore; later two branches unexecuted",
+          "selection": {
+            "reason": "Finish one runnable official task completely or preserve its first actual mandatory failure; original client supports existing model through VLLM_MODEL",
+            "target_level": "L1",
+            "command": "python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py jittor jittor_01",
+            "reference_command": "python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py native native_01"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -4183,7 +4237,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unmodified_original_main_exit0",
+        "all_five_original_HTTP_calls_succeed",
+        "choice_indices_and_nonempty_content",
+        "complete_regex_and_JSON_schema_outputs",
+        "real_CUDA_zero_fallback_clean_server_worker_exit",
+        "matched_Native_control"
+      ]
     },
     {
       "id": "example:examples/generate/multimodal/audio_language_offline.py",

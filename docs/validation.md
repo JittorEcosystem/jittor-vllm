@@ -93,9 +93,21 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未支持 | [Jittor：r49 batched chat jittor fail](#execution-r49-batched-chat-jittor-fail) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/generate/batched_chat_completions_online.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "All five unchanged original batched-chat examples: single, batch text, regex, person JSON and book JSON", "max_new_tokens": 256, "seed": 7, "temperature": 0.0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r49_batched_chat_native_limit_fail", "scope": "Regex and person-schema controls succeed; whole Native script fails on truncated final book JSON and is not declared passing"}; 未记录 | 98dff2a / 0a23c24 / d443048 | ["Actual Jittor single and plain-text batch requests succeed; regex request returns HTTP500 when XGrammar/TVM FFI requests unimplemented torch.utils.dlpack. EngineCore then exits -15; final fallback unavailable, not reported as zero.", "Person-schema and book-schema branches were NOT_RUN on Jittor after the fatal regex error; they are not counted as separate failures.", "Native all five HTTP calls returned200; second book output had finish_reason=length at256 tokens, so original json.loads failed. Native whole-task PASS is not claimed.", "This is API/structured-format L1 scope. Logits, Logprobs and Token IDs were not requested by the original client: NOT_COLLECTED; no model numerical accuracy claim."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/generate/batched_chat_completions_online.py` / cuda | reason: Finish one runnable official task completely or preserve its first actual mandatory failure; original client supports existing model through VLLM_MODEL; target_level: L1; command: python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py jittor jittor_01; reference_command: python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py native native_01 | 运行失败; ["Actual Jittor single and plain-text batch requests succeed; regex request returns HTTP500 when XGrammar/TVM FFI requests unimplemented torch.utils.dlpack. EngineCore then exits -15; final fallback unavailable, not reported as zero.", "Person-schema and book-schema branches were NOT_RUN on Jittor after the fatal regex error; they are not counted as separate failures.", "Native all five HTTP calls returned200; second book output had finish_reason=length at256 tokens, so original json.loads failed. Native whole-task PASS is not claimed.", "This is API/structured-format L1 scope. Logits, Logprobs and Token IDs were not requested by the original client: NOT_COLLECTED; no model numerical accuracy claim."]; Whole official task FAIL: mandatory regex request kills EngineCore; later two branches unexecuted |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-features-openai-batch"></a>
 
@@ -1750,6 +1762,32 @@ All numeric values returned by the unchanged official script, not full internal 
 
 离散输出：{"all_completions": [{"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "0", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "1", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}], "printed": [{"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 0, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 1, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 2, "text_equal": true, "tokens_equal": true}], "rank_changes": [], "returned_token_set_changes": []}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r49-batched-chat-jittor-fail"></a>
+
+### Jittor：r49 batched chat jittor fail
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 compatibility API.
+
+
+<a id="execution-r49-batched-chat-native-limit-fail"></a>
+
+### PyTorch：r49 batched chat native limit fail
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

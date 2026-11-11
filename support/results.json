@@ -4449,10 +4449,108 @@
         "exit_code": 0,
         "stdout_sha256": "aaedbc249b984cd0d2c35a1b53ecc81e0e79b14fffa8f0ce4eb47c4f187e366e"
       }
+    },
+    "r49_batched_chat_jittor_fail": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 compatibility API",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/batched_chat_completions_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/batched_chat_completions_online.py": "1219c74e09d539344d8ac9bb7c2c833d1ed7015ddce6fcacd0ca08d5a5f3f2f6"
+      },
+      "source_adapter_commit": "d44304800adcb12b10907ca27f6382093e959fc2",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": null,
+      "fallback_baseline": 0,
+      "fallback_end_status": "NOT_COLLECTED: engine died before final RPC",
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/jittor_01/receipt.json",
+      "raw_sha256": "3f6d824e9f3ec1dc87ef6edfc65f73ca66029981727a25139750796de3938faa",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/jittor_01/batched_chat_official.log",
+      "stdout_sha256": "446216a54ae134849e75b3902e7cd30d21caba7b6ae9dabd23fc99b54357e3b5",
+      "server_log_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/jittor_01/server.log",
+      "server_log_sha256": "afa2d0fd1a5ec7ec066d5821a5877919cd525d65a87a4152d34afed1a2883805",
+      "server_owner_exit_code": 0,
+      "engine_worker_exits": [
+        {
+          "pid": 1758016,
+          "name": "EngineCore",
+          "exitcode": -15,
+          "alive": false
+        }
+      ],
+      "execution_run_id": "jittor_01",
+      "audit_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/BATCH_FULL_AUDIT.json",
+      "audit_sha256": "498160e5024bc535dbd76e449ffbb4c811ae85a842d3d8c1b0af838894d58786",
+      "outcome": "L1_FAIL_PRODUCT_XGRAMMAR_DLPACK",
+      "l2_status": "not_applicable"
+    },
+    "r49_batched_chat_native_limit_fail": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/batched_chat_completions_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/batched_chat_completions_online.py": "1219c74e09d539344d8ac9bb7c2c833d1ed7015ddce6fcacd0ca08d5a5f3f2f6"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": null,
+      "fallback_baseline": null,
+      "fallback_end_status": "Native not applicable",
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/native_01/receipt.json",
+      "raw_sha256": "3808c19292a14d0de5b091f561b469cf1c5da8b7b33c583fbaa306da450d7c72",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/native_01/batched_chat_official.log",
+      "stdout_sha256": "4c4258f67bfb553f675b8fa61abb174ae78248099e7e94a8d5d230de5ff9a88a",
+      "server_log_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/native_01/server.log",
+      "server_log_sha256": "ff282fba77025bda433b604c71bf6066670f91cb9b25f6a0d93159431ebe7a87",
+      "server_owner_exit_code": 0,
+      "engine_worker_exits": [
+        {
+          "pid": 1752996,
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "execution_run_id": "native_01",
+      "audit_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/BATCH_FULL_AUDIT.json",
+      "audit_sha256": "498160e5024bc535dbd76e449ffbb4c811ae85a842d3d8c1b0af838894d58786",
+      "outcome": "ORIGINAL_CLIENT_JSON_FAILURE_AFTER_DECLARED_LIMIT_EXHAUSTED",
+      "l2_status": "not_applicable"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Four complete official CUDA tasks for declared configurations. Online four-mode acceptance actually ran at public main 6f7a0b6 (#24/#26); the final minimal public flag_scope maintenance is independently checked on candidate e90cdfd through normal/error restoration and original LLMEngine CUDA/numerical regression. Historical/frozen/intermediate run identities, original Logging assertions, reset prompt rank changes and original OPT compilation failures are all retained.",
+  "scope": "Four complete official CUDA tasks for declared configurations. Online four-mode acceptance actually ran at public main 6f7a0b6 (#24/#26); the final minimal public flag_scope maintenance is independently checked on candidate e90cdfd through normal/error restoration and original LLMEngine CUDA/numerical regression. Historical/frozen/intermediate run identities, original Logging assertions, reset prompt rank changes and original OPT compilation failures are all retained. Next official batched-chat task was actually executed at merged d443048 and failed at XGrammar DLPack with a matched successful Native regex control; Native final-book truncation and unknown Jittor final fallback are recorded. Formal complete task count remains4/69.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -4521,6 +4619,10 @@
         "runtime_tree": "86245d570b6bdfb5727dc45518cf8622eb7ae2fb"
       },
       "e90cdfd086227243a17ac31a7e728794141ce70b": {
+        "content_sha256": "df790acb16334262324daba02e8573bac70b5c17c21c2e96c46f313243e66e38",
+        "runtime_tree": "8d1f5afdd3c9d68830d24ce8296f1c7d51a4a677"
+      },
+      "d44304800adcb12b10907ca27f6382093e959fc2": {
         "content_sha256": "df790acb16334262324daba02e8573bac70b5c17c21c2e96c46f313243e66e38",
         "runtime_tree": "8d1f5afdd3c9d68830d24ce8296f1c7d51a4a677"
       }
