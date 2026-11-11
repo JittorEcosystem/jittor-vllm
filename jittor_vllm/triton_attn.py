@@ -47,15 +47,15 @@ __global__ static void copy_scatter(@ARGS_DEF) {
     int o = (idx / W) % S;
     int h = (idx / (W * S)) % KH;
     int b = idx / (W * S * KH);
-    float val = @in1(b, h, o, w);
+    float val = (float)@in1(b, h, o, w);
     for (int t = 0; t < in0_shape0; ++t) {
         int slot = (int)@in2(t);
         if (slot == b * S + o) {
-            val = @in0(t, h, w);
+            val = (float)@in0(t, h, w);
             break;
         }
     }
-    @out0(b, h, o, w) = val;
+    @out0(b, h, o, w) = (out0_type)(val);
 }
 copy_scatter<<<(in1_shape0 * in1_shape1 * in1_shape2 * in1_shape3 + 255) / 256, 256>>>(@ARGS);
 """
@@ -74,7 +74,7 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
         return None
     if not jt.flags.use_cuda:
         return None
-    if str(kv_cache.dtype) not in ("float32", "torch.float32"):
+    if not _is_float_dtype(kv_cache.dtype):
         return None
     # The copy is the whole per-layer mirror, so it only pays while that
     # mirror is small: the default limit keeps the functional write for a
@@ -85,7 +85,7 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
     elements = 1
     for size in kv_cache.shape:
         elements *= int(size)
-    if elements * 4 > limit:
+    if elements * _element_size(kv_cache.dtype) > limit:
         return None
     rows = jt.concat([key, value], dim=-1)
     source = _COPY_SCATTER_SRC.replace("__H__", "")
@@ -180,7 +180,7 @@ def _decode_attention(query, kv_cache, seq_lens, block_table, scale,
 
 
 _ATTN_TAIL = r'''
-    float qv = @in0(r, h, d);
+    float qv = (float)@in0(r, h, d);
     float acc = 0.0f;
     float m = -1e30f;
     float l = 0.0f;
@@ -189,13 +189,13 @@ _ATTN_TAIL = r'''
         float kv;
         float vv;
         if (p == len - 1) {
-            kv = @in1(r, kh, d);
-            vv = @in2(r, kh, d);
+            kv = (float)@in1(r, kh, d);
+            vv = (float)@in2(r, kh, d);
         } else {
             int pb = (int)@in4(r, p / S);
             int off = (int)(p % S);
-            kv = @in3(pb, kh, off, d);
-            vv = @in3(pb, kh, off, D + d);
+            kv = (float)@in3(pb, kh, off, d);
+            vv = (float)@in3(pb, kh, off, D + d);
         }
         red[d] = qv * kv;
         __syncthreads();
@@ -213,7 +213,7 @@ _ATTN_TAIL = r'''
         __syncthreads();
     }
     float denom = l > 0.0f ? l : 1.0f;
-    @out0(r, h, d) = acc / denom;
+    @out0(r, h, d) = (out0_type)(acc / denom);
 '''
 
 
@@ -244,9 +244,9 @@ __global__ static void attn_copy(@ARGS_DEF) {
             if ((int)@in6(u) == b * S + o) { t = u; break; }
         }
         for (int w = d; w < W; w += D) {
-            @out1(b, hh, o, w) = t >= 0
-                ? (w < D ? @in1(t, hh, w) : @in2(t, hh, w - D))
-                : @in3(b, hh, o, w);
+            @out1(b, hh, o, w) = (out1_type)(t >= 0
+                ? (w < D ? (float)@in1(t, hh, w) : (float)@in2(t, hh, w - D))
+                : (float)@in3(b, hh, o, w));
         }
     }
     // Single-token attention; the current position comes from the inputs.
@@ -280,8 +280,9 @@ __global__ static void attn_update(@ARGS_DEF) {
         int o = slot % S;
         for (int hh = 0; hh < KH; ++hh) {
             for (int w = d; w < W; w += D) {
-                @out1(b, hh, o, w) = w < D ? @in1(u, hh, w)
-                                          : @in2(u, hh, w - D);
+                @out1(b, hh, o, w) = (out1_type)(w < D
+                                          ? (float)@in1(u, hh, w)
+                                          : (float)@in2(u, hh, w - D));
             }
         }
     }
@@ -305,7 +306,7 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         return None
     if not jt.flags.use_cuda:
         return None
-    if str(query.dtype) not in ("float32", "torch.float32"):
+    if not _is_float_dtype(query.dtype):
         return None
 
     requests, heads, head_dim = (int(s) for s in query.shape)
@@ -324,7 +325,8 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
               .replace("__W__", str(width))
               .replace("__TAIL__", _ATTN_TAIL)
               .replace("__SCALE__", repr(float(scale))))
-    attended = jt.empty((requests, heads, head_dim), dtype=jt.float32)
+    attended = jt.empty((requests, heads, head_dim),
+                        dtype=_out_dtype(query.dtype))
     jt.code([query, key, value, cache, block_table, seq_lens, slot_mapping],
             [attended, cache], cuda_src=source)
     return attended
@@ -336,7 +338,7 @@ def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
         return None
     if not jt.flags.use_cuda:
         return None
-    if str(query.dtype) not in ("float32", "torch.float32"):
+    if not _is_float_dtype(query.dtype):
         return None
     requests, heads, head_dim = (int(s) for s in query.shape)
     blocks, kv_heads, block_size, width = (int(s) for s in cache.shape)
@@ -356,7 +358,7 @@ def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
               .replace("__TAIL__", _ATTN_TAIL)
               .replace("__SCALE__", repr(float(scale))))
     return jt.code([tuple(query.shape), tuple(cache.shape)],
-                   [jt.float32, cache.dtype],
+                   [_out_dtype(query.dtype), cache.dtype],
                    [query, key, value, cache, block_table, seq_lens,
                     slot_mapping], cuda_src=source)
 
@@ -378,7 +380,7 @@ __global__ static void decode_attn(@ARGS_DEF) {
     float* acc = sh + D;
     float* red = sh + 2 * D;
     __shared__ float sm_m, sm_l;
-    qs[d] = @in0(r, h, d);
+    qs[d] = (float)@in0(r, h, d);
     acc[d] = 0.0f;
     if (d == 0) { sm_m = -1e30f; sm_l = 0.0f; }
     __syncthreads();
@@ -386,7 +388,7 @@ __global__ static void decode_attn(@ARGS_DEF) {
     for (long p = 0; p < len; ++p) {
         int blk = (int)@in2(r, p / S);
         int off = (int)(p % S);
-        red[d] = qs[d] * @in1(blk, kh, off, d);
+        red[d] = qs[d] * (float)@in1(blk, kh, off, d);
         __syncthreads();
         for (int st = D >> 1; st > 0; st >>= 1) {
             if (d < st) red[d] += red[d + st];
@@ -396,7 +398,7 @@ __global__ static void decode_attn(@ARGS_DEF) {
         float new_m = fmaxf(sm_m, score);
         float alpha = __expf(sm_m - new_m);
         float weight = __expf(score - new_m);
-        acc[d] = acc[d] * alpha + weight * @in1(blk, kh, off, D + d);
+        acc[d] = acc[d] * alpha + weight * (float)@in1(blk, kh, off, D + d);
         __syncthreads();
         if (d == 0) {
             sm_l = sm_l * alpha + weight;
@@ -405,7 +407,7 @@ __global__ static void decode_attn(@ARGS_DEF) {
         __syncthreads();
     }
     float denom = sm_l > 0.0f ? sm_l : 1.0f;
-    @out0(r, h, d) = acc[d] / denom;
+    @out0(r, h, d) = (out0_type)(acc[d] / denom);
 }
 decode_attn<<<in0_shape0 * in0_shape1, in0_shape2, 3 * in0_shape2 * sizeof(float)>>>(@ARGS);
 """
@@ -424,12 +426,12 @@ def _decode_attention_fused(query, kv_cache, seq_lens, block_table, scale):
         return None
     requests, heads, head_dim = (int(size) for size in query.shape)
     kv_heads = int(kv_cache.shape[1])
-    if str(query.dtype) not in ("float32", "torch.float32"):
+    if not _is_float_dtype(query.dtype):
         return None
     if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
         return None
     source = _FUSED_ATTN_SRC.replace("__SCALE__", repr(float(scale)))
-    return jt.code(tuple(query.shape), jt.float32,
+    return jt.code(tuple(query.shape), _out_dtype(query.dtype),
                    [query, kv_cache, block_table, seq_lens],
                    cuda_src=source)
 
@@ -449,6 +451,28 @@ def _decode_shapes(attn_metadata, query, kv_cache):
 
 #: slot mapping -> [slot mapping, blocks, offsets]. Every layer of a step
 #: writes with the same mapping, so the split is computed once per step.
+_FLOAT_DTYPES = ("float32", "torch.float32", "float16", "torch.float16",
+                 "bfloat16", "torch.bfloat16")
+
+
+def _is_float_dtype(dtype):
+    return str(dtype) in _FLOAT_DTYPES
+
+
+def _out_dtype(dtype):
+    name = str(dtype)
+    if "bfloat16" in name:
+        return jt.bfloat16
+    if "float16" in name:
+        return jt.float16
+    return jt.float32
+
+
+def _element_size(dtype):
+    name = str(dtype)
+    return 2 if ("float16" in name or "bfloat16" in name) else 4
+
+
 _SPLITS = {}
 
 #: Whether decode reads and writes a contiguous mirror of the paged cache.
@@ -678,7 +702,7 @@ def patch_triton_attention_impl(module):
                         return
                     if (os.environ.get("JITTOR_VLLM_FUSED_ATTN_COPY", "1")
                             != "0"
-                            and str(key.dtype) in ("float32", "torch.float32")):
+                            and _is_float_dtype(key.dtype)):
                         _PENDING[0] = [kv_cache, key, value, slot_mapping,
                                        kv_cache]
                         return
