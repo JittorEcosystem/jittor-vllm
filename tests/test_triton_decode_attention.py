@@ -12,6 +12,9 @@ import jittor as jt
 
 from jittor_vllm.triton_attn import (
     _ATTN_UPDATE_SRC,
+    _element_size,
+    _is_float_dtype,
+    _out_dtype,
     _FUSED_ATTN_COPY_SRC,
     _SPLITS,
     _copy_scatter,
@@ -25,6 +28,36 @@ from jittor_vllm.triton_attn import (
     _scatter_kv,
 )
 
+
+
+def float32_reference(query, key, value, cache, table, lengths, slots,
+                      scale, block_size=4):
+    """Attention and updated cache in float32, for the tolerance checks."""
+    requests, heads, head_dim = query.shape
+    expected_cache = cache.copy()
+    for request, slot in enumerate(slots):
+        block, offset = int(slot) // block_size, int(slot) % block_size
+        expected_cache[block, :, offset, :head_dim] = key[request]
+        expected_cache[block, :, offset, head_dim:] = value[request]
+    kv_heads = key.shape[1]
+    repeat = heads // kv_heads
+    expected = np.empty_like(query)
+    for request, length in enumerate(lengths):
+        pages = np.stack([cache[table[request][p // block_size], :,
+                               p % block_size]
+                          for p in range(int(length) - 1)])
+        keys = np.concatenate([pages[..., :head_dim], key[request][None]],
+                              axis=0)
+        values = np.concatenate([pages[..., head_dim:], value[request][None]],
+                                axis=0)
+        keys = np.repeat(keys, repeat, axis=1)
+        values = np.repeat(values, repeat, axis=1)
+        score = np.einsum('hd,phd->hp', query[request], keys) * scale
+        score -= score.max(axis=-1, keepdims=True)
+        weights = np.exp(score)
+        weights /= weights.sum(axis=-1, keepdims=True)
+        expected[request] = np.einsum('hp,phd->hd', weights, values)
+    return expected
 
 class TestDecodeAttention(unittest.TestCase):
     def test_matches_a_numpy_reference(self):
@@ -384,3 +417,39 @@ class TestKernelShapesAreRuntime(unittest.TestCase):
         for source in (_ATTN_UPDATE_SRC, _FUSED_ATTN_COPY_SRC):
             self.assertNotIn("__R__", source)
             self.assertIn("in0_shape0 *", source)
+
+
+class TestBf16Kernels(unittest.TestCase):
+    """The fused kernels cast in and out of the model dtype, accumulating in
+    float32, so float16/bfloat16 inputs take the same path as float32."""
+
+    def test_dtype_helpers_accept_half_precisions(self):
+        for name in ("float32", "torch.float32", "float16", "torch.float16",
+                     "bfloat16", "torch.bfloat16"):
+            self.assertTrue(_is_float_dtype(name))
+        self.assertFalse(_is_float_dtype("int32"))
+        self.assertEqual(_out_dtype("bfloat16"), jt.bfloat16)
+        self.assertEqual(_out_dtype("torch.float16"), jt.float16)
+        self.assertEqual(_out_dtype("float32"), jt.float32)
+        self.assertEqual(_element_size("bfloat16"), 2)
+        self.assertEqual(_element_size("float32"), 4)
+
+    def test_attention_and_cache_update_accept_bfloat16(self):
+        if not jt.flags.use_cuda:
+            self.skipTest("the kernel is CUDA only")
+        (query, key, value, cache, table, lengths,
+         slots) = TestFusedAttentionCopy._inputs()
+        scale = 0.25
+        def bf(array):
+            return jt.array(array.astype(np.float32)).cast("bfloat16")
+        attended, updated = _fused_attn_copy(
+            bf(query), bf(key), bf(value), bf(cache), jt.array(table),
+            jt.array(lengths), jt.array(slots), scale)
+        self.assertEqual(str(attended.dtype), "bfloat16")
+        self.assertEqual(str(updated.dtype), "bfloat16")
+        # bf16 has eight explicit bits: compare against the float32 reference
+        # with a tolerance of a few bf16 ulps.
+        expected = float32_reference(query, key, value, cache, table, lengths,
+                                     slots, scale)
+        np.testing.assert_allclose(
+            attended.numpy().astype(np.float32), expected, atol=0.06, rtol=0.06)
