@@ -6951,10 +6951,184 @@
       },
       "placement_scope": "All five original requests on actual CUDA model; client, server owner and its actual owned EngineCore exit0. Sparse floating model outputs not requested; behavior scope only.",
       "native_reference_run_id": "r53_native_batched_chat"
+    },
+    "r54_native_kv_events": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/kv_events/kv_events_subscriber.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/kv_events/kv_events_subscriber.py": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da"
+      },
+      "source_adapter_commit": "a4a0c8d7129446ad467605a80400be8175339dac",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "prefix_caching": true,
+        "input": "Two identical 251-token prompts; four distinct 706-token cache-pressure prompts; successful public cache reset and original prompt again. All 7 max_tokens=16, greedy. Original ZMQ consumer unchanged.",
+        "source_sha256": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da"
+      },
+      "execution_run_id": "native_lifecycle_01",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/native_lifecycle_01/receipt.json",
+      "raw_sha256": "a490d80b177febb27c30b4138ebe3e494e14761f4537a1dc5a62cd583e9d39a3",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/native_lifecycle_01/subscriber.log",
+      "stdout_sha256": "308428807c4ffc5c0b24f9beb251743f3cebbf3686812e5a109de12685ad4ba4",
+      "server_log_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/native_lifecycle_01/server.log",
+      "server_log_sha256": "7ea2a837da692eec6f5e096cadf87c6c64d425f5fc8ab894259885b2386fc97a",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/KV_EVENTS_INDEPENDENT_AUDIT.cache_states.json",
+      "observations_sha256": "33b5fa0a449bd9624ba6830201897293a84f071eafd82050348a52f5e5a1cdb1",
+      "passed_conditions": [
+        "unchanged_original_subscriber_and_topic",
+        "all_three_real_kv_event_variants_decode",
+        "two_identical_long_prompt_requests_complete",
+        "real_prefix_hit_240_tokens",
+        "same_512mib_cache_capacity_eviction",
+        "successful_public_prefix_reset_and_new_store",
+        "replay_endpoint_sequences_and_contents_match_live",
+        "all_event_fields_match_independent_native",
+        "same_source_model_dtype_gpu_and_service_parameters",
+        "cuda_jittor_parameters_and_fallback_zero",
+        "subscriber_server_owned_engine_exit_zero",
+        "original_keyboard_interrupt_shutdown_without_decoding_errors"
+      ],
+      "server_exit_code": 0,
+      "owned_engine_exit_code": 0,
+      "native_reference_run_id": null,
+      "behavioral_comparison": {
+        "event_batch_count": 15,
+        "event_types": {
+          "BlockStored": 13,
+          "BlockRemoved": 53,
+          "AllBlocksCleared": 1
+        },
+        "event_fields_exact": true,
+        "completed_requests": 7,
+        "text_exact": "7/7",
+        "prefix_hits": 240,
+        "prefix_queries": 3577,
+        "token_ids": "NOT_COLLECTED",
+        "first_token_divergence": "NOT_COLLECTED",
+        "logits": "NOT_COLLECTED",
+        "logprobs": "NOT_COLLECTED",
+        "floating_tensor_nonfinite": "NOT_COLLECTED"
+      },
+      "placement_scope": "One complete unchanged official live-subscription workflow,7 HTTP stimuli,15 real batches with all3 event variants; same GPU Native producer reference and common independent protocol-only consumer. CUDA parameters verified; original consumer/server/owned EngineCore exits0. Not7 official task IDs; no floating model-accuracy or automatic loss-recovery claim."
+    },
+    "r54_jittor_kv_events": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/kv_events/kv_events_subscriber.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/kv_events/kv_events_subscriber.py": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da"
+      },
+      "source_adapter_commit": "a4a0c8d7129446ad467605a80400be8175339dac",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "prefix_caching": true,
+        "input": "Two identical 251-token prompts; four distinct 706-token cache-pressure prompts; successful public cache reset and original prompt again. All 7 max_tokens=16, greedy. Original ZMQ consumer unchanged.",
+        "source_sha256": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da"
+      },
+      "execution_run_id": "jittor_lifecycle_01",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/jittor_lifecycle_01/receipt.json",
+      "raw_sha256": "edc18b5cb13e618411c4bcd860121ff879820d4de5a64f320a14692698744407",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/jittor_lifecycle_01/subscriber.log",
+      "stdout_sha256": "83d44d0bcaeeaefbbbdf153ebf2845dd4e4c3c59f58c0249bbbb140c8fe76b5d",
+      "server_log_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/jittor_lifecycle_01/server.log",
+      "server_log_sha256": "259f55a84e698ad9a5583d0dd5802e9b4677a134b5243b55bb939f6e9f2f912f",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/KV_EVENTS_INDEPENDENT_AUDIT.cache_states.json",
+      "observations_sha256": "33b5fa0a449bd9624ba6830201897293a84f071eafd82050348a52f5e5a1cdb1",
+      "passed_conditions": [
+        "unchanged_original_subscriber_and_topic",
+        "all_three_real_kv_event_variants_decode",
+        "two_identical_long_prompt_requests_complete",
+        "real_prefix_hit_240_tokens",
+        "same_512mib_cache_capacity_eviction",
+        "successful_public_prefix_reset_and_new_store",
+        "replay_endpoint_sequences_and_contents_match_live",
+        "all_event_fields_match_independent_native",
+        "same_source_model_dtype_gpu_and_service_parameters",
+        "cuda_jittor_parameters_and_fallback_zero",
+        "subscriber_server_owned_engine_exit_zero",
+        "original_keyboard_interrupt_shutdown_without_decoding_errors"
+      ],
+      "server_exit_code": 0,
+      "owned_engine_exit_code": 0,
+      "native_reference_run_id": "r54_native_kv_events",
+      "behavioral_comparison": {
+        "event_batch_count": 15,
+        "event_types": {
+          "BlockStored": 13,
+          "BlockRemoved": 53,
+          "AllBlocksCleared": 1
+        },
+        "event_fields_exact": true,
+        "completed_requests": 7,
+        "text_exact": "7/7",
+        "prefix_hits": 240,
+        "prefix_queries": 3577,
+        "token_ids": "NOT_COLLECTED",
+        "first_token_divergence": "NOT_COLLECTED",
+        "logits": "NOT_COLLECTED",
+        "logprobs": "NOT_COLLECTED",
+        "floating_tensor_nonfinite": "NOT_COLLECTED"
+      },
+      "placement_scope": "One complete unchanged official live-subscription workflow,7 HTTP stimuli,15 real batches with all3 event variants; same GPU Native producer reference and common independent protocol-only consumer. CUDA parameters verified; original consumer/server/owned EngineCore exits0. Not7 official task IDs; no floating model-accuracy or automatic loss-recovery claim."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Six complete official CUDA tasks for declared configurations after PR30 review: prior5 retained, Batched Chat all5 original HTTP calls/9 outputs at512 complete with strict original regex/JSON validation, independent Native and owned CPU-mask/DLPack lifetime checks. Actual7220 raw runs distinct from later current-main integration; current FP32 Engine regression supplies legal certificate review. All historical256 failures, compiler failures, API n2 failures and incomplete configurations retained; Framework/validation rules/holdout unchanged.",
+  "scope": "Six complete official CUDA tasks for declared configurations after PR30 review: prior5 retained, Batched Chat all5 original HTTP calls/9 outputs at512 complete with strict original regex/JSON validation, independent Native and owned CPU-mask/DLPack lifetime checks. Actual7220 raw runs distinct from later current-main integration; current FP32 Engine regression supplies legal certificate review. All historical256 failures, compiler failures, API n2 failures and incomplete configurations retained; Framework/validation rules/holdout unchanged. KV Events now completes the declared original live-subscription lifecycle with all three actual event variants, real cache hit/eviction/reset and direct replay endpoint; automatic transport-loss recovery explicitly unclaimed due to the original upstream sequence-tracking limitation. One new official task, not7 HTTP tasks; L2 N/A protocol scope.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -7045,6 +7219,10 @@
       "4290f5de84f84053bc09da6544b7969efe261705": {
         "content_sha256": "07c8dfca0afd9d84bd0b19872685209dcece346836d4a5e84ae65b41a78712ce",
         "runtime_tree": "d5e8516e00d519c38def03face078cc5996977ee"
+      },
+      "a4a0c8d7129446ad467605a80400be8175339dac": {
+        "content_sha256": "58d8b34dafe149467453038d42c6a6ecedab99631345b3acdc4fa0d843c4d3ac",
+        "runtime_tree": "ddbb12a757231754c97f3b31e90877d996536803"
       }
     },
     "content_manifests": {
@@ -7492,11 +7670,27 @@
             ]
           }
         }
+      },
+      "a4a0c8d7129446ad467605a80400be8175339dac": {
+        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/structured_output.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/kv_events/kv_events_subscriber.py": {
+            "scope": "cuda-fp32",
+            "reason": "Real KV Events model/subscriber runs used a4a0c8d. PR30 only adds bootstrap registration plus the CPU XGrammar mask allocator. These seven plain completions request no grammar and never use the allocator; attention/model/cache-event publisher/consumer code is unchanged. Current4290 full original FP32 Engine regression validates bootstrap startup and unconstrained requests, and PR30 full schema workflows separately validate the new path. No previous raw run SHA rewritten.",
+            "regression_run_ids": [
+              "r53_engine_integrated"
+            ]
+          }
+        }
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/FINAL_SOURCE_AND_REGRESSION_REVIEW.json",
-    "review_sha256": "7acbc89501e272cd90d26e79919d0bbefb1ab597287010a938e6f85a766a5e01"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/SOURCE_IMPACT_REVIEW.json",
+    "review_sha256": "2c52df82afe9ae572d17019a64d9c09203d7053490c4bc2015c35fa93fca23f0"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
