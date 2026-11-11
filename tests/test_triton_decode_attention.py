@@ -12,6 +12,8 @@ import jittor as jt
 
 from jittor_vllm.triton_attn import (
     _ATTN_UPDATE_SRC,
+    _decode_metadata_now,
+    _install_decode_replay,
     _element_size,
     _is_float_dtype,
     _out_dtype,
@@ -453,3 +455,21 @@ class TestBf16Kernels(unittest.TestCase):
                                      slots, scale)
         np.testing.assert_allclose(
             attended.numpy().astype(np.float32), expected, atol=0.06, rtol=0.06)
+
+
+class TestDecodeReplay(unittest.TestCase):
+    """The opt-in device-graph replay of one decode step."""
+
+    def test_install_is_off_by_default(self):
+        os.environ.pop("JITTOR_VLLM_DECODE_REPLAY", None)
+        self.assertFalse(_install_decode_replay())
+        os.environ["JITTOR_VLLM_DECODE_REPLAY"] = "0"
+        try:
+            self.assertFalse(_install_decode_replay())
+        finally:
+            del os.environ["JITTOR_VLLM_DECODE_REPLAY"]
+
+    def test_metadata_helper_needs_a_forward_context(self):
+        # No vLLM engine in this process: the helper must answer None rather
+        # than import the engine into a host test.
+        self.assertIsNone(_decode_metadata_now())

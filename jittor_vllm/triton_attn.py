@@ -16,6 +16,7 @@ Prefill and every configuration outside the shapes handled here keep vLLM's
 own implementation; the patch defers to it.
 """
 
+import copy as _copy
 import os
 
 import jittor as jt
@@ -721,6 +722,7 @@ def patch_triton_attention_impl(module):
 
     set_attr(impl, "forward", forward)
     set_attr(impl, "do_kv_cache_update", do_kv_cache_update)
+    _install_decode_replay()
     set_attr(impl, _PATCHED, True)
     return True
 
@@ -728,3 +730,189 @@ def patch_triton_attention_impl(module):
 PATCHES = {
     "vllm.v1.attention.backends.triton_attn": patch_triton_attention_impl,
 }
+
+
+_METADATA_FIELDS = ("seq_lens", "block_table", "slot_mapping", "query_start_loc")
+
+
+def _metadata_tensors(metadata):
+    if isinstance(metadata, dict):
+        groups = [metadata]
+    elif isinstance(metadata, list):
+        groups = [g for g in metadata if isinstance(g, dict)]
+    else:
+        return []
+    found, seen = [], set()
+    for group in groups:
+        for m in group.values():
+            for name in _METADATA_FIELDS:
+                v = getattr(m, name, None)
+                if isinstance(v, jt.Var) and id(v) not in seen:
+                    seen.add(id(v))
+                    found.append(v)
+    return found
+
+
+def _decode_metadata_now():
+    import sys as _sys
+    forward_context = _sys.modules.get("vllm.forward_context")
+    if forward_context is None:
+        return None
+    try:
+        metadata = forward_context.get_forward_context().attn_metadata
+    except Exception:
+        return None
+    if isinstance(metadata, dict):
+        groups = [metadata]
+    elif isinstance(metadata, list):
+        groups = [g for g in metadata if isinstance(g, dict)]
+    else:
+        return None
+    if not groups:
+        return None
+    for group in groups:
+        for m in group.values():
+            if getattr(m, "max_query_len", None) != 1:
+                return None
+    return metadata
+
+
+class _ReplayModel:
+    """Call the decoder through one explicit replay per decode step."""
+
+    def __init__(self, model):
+        object.__setattr__(self, "_model", model)
+        object.__setattr__(self, "_replay", None)
+        object.__setattr__(self, "_template", None)
+        object.__setattr__(self, "_calls", 0)
+        object.__setattr__(self, "_real", False)
+
+    def __getattr__(self, name):
+        return getattr(object.__getattribute__(self, "_model"), name)
+
+    def _drop(self):
+        replay = object.__getattribute__(self, "_replay")
+        object.__setattr__(self, "_replay", None)
+        object.__setattr__(self, "_template", None)
+        if replay is not None:
+            # The capture's pending nodes run once while it is released; do
+            # that before the mirrors are refreshed.
+            replay.invalidate()
+
+    def __call__(self, *args, **kwargs):
+        if (not args and os.environ.get("JITTOR_VLLM_DECODE_REPLAY") == "1"
+                and kwargs.get("input_ids") is not None
+                and kwargs.get("inputs_embeds") is None):
+            metadata = _decode_metadata_now()
+            if metadata is not None:
+                values = _metadata_tensors(metadata)
+                if len(values) == 4:
+                    calls = object.__getattribute__(self, "_calls") + 1
+                    object.__setattr__(self, "_calls", calls)
+                    skip = int(os.environ.get("JITTOR_VLLM_REPLAY_SKIP", "6"))
+                    ids = kwargs.get("input_ids")
+                    dummy = False
+                    if not object.__getattribute__(self, "_real"):
+                        if ids is not None and int(ids.numel()) > 0:
+                            ids_np = ids.numpy().reshape(-1)
+                            dummy = bool((ids_np <= 1).all())
+                            if not dummy:
+                                object.__setattr__(self, "_real", True)
+                    if calls < skip or dummy:
+                        return object.__getattribute__(self, "_model")(
+                            *args, **kwargs)
+                    dirty = [entry for entry in _MIRRORS.values() if entry[2]]
+                    if dirty:
+                        self._drop()
+                        for entry in dirty:
+                            entry[1]._copy_into(entry[0])
+                            entry[2] = False
+                        jt.sync([entry[1] for entry in dirty])
+                        object.__setattr__(self, "_template", metadata)
+                    replay = object.__getattribute__(self, "_replay")
+                    if replay is None:
+                        object.__setattr__(self, "_template", metadata)
+                        try:
+                            replay = jt.graph_replay(self._step,
+                                                     allow_state=True)
+                        except TypeError:
+                            # A core without the explicit state opt-in: the
+                            # capture is taken at a step boundary the caller
+                            # chose, which is what that opt-in asserts.
+                            replay = jt.graph_replay(self._step)
+                        if os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") == "1":
+                            replay._record_cuda_graph = lambda cap: False
+                        object.__setattr__(self, "_replay", replay)
+                    result = replay(kwargs["input_ids"],
+                                    kwargs.get("positions"), *values)
+                    if (os.environ.get("JITTOR_VLLM_REPLAY_STATS") == "1"
+                            and calls % 8 == 0):
+                        print("REPLAY_STATS", calls, replay.stats,
+                              replay._graph_refused, flush=True)
+                    return result
+        return object.__getattribute__(self, "_model")(*args, **kwargs)
+
+    def _step(self, input_ids, positions, seq_lens, block_table,
+              slot_mapping, query_start_loc):
+        import sys as _sys
+        template = object.__getattribute__(self, "_template")
+        context = _sys.modules["vllm.forward_context"].get_forward_context()
+        original_meta = context.attn_metadata
+        original_slots = getattr(context, "slot_mapping", None)
+        groups = [template] if isinstance(template, dict) else template
+        cloned = []
+        for group in groups:
+            layer_metadata = {}
+            for name, meta in group.items():
+                item = _copy.copy(meta)
+                item.seq_lens = seq_lens
+                item.block_table = block_table
+                item.slot_mapping = slot_mapping
+                item.query_start_loc = query_start_loc
+                layer_metadata[name] = item
+            cloned.append(layer_metadata)
+        context.attn_metadata = cloned[0] if isinstance(template, dict) else cloned
+        if isinstance(original_slots, dict):
+            context.slot_mapping = {k: slot_mapping for k in original_slots}
+        elif isinstance(original_slots, list):
+            context.slot_mapping = [{k: slot_mapping for k in g}
+                                    for g in original_slots]
+        auto = jt.flags.auto_graph_replay
+        jt.flags.auto_graph_replay = 0
+        try:
+            return object.__getattribute__(self, "_model")(
+                input_ids=input_ids, positions=positions,
+                intermediate_tensors=None)
+        finally:
+            jt.flags.auto_graph_replay = auto
+            context.attn_metadata = original_meta
+            if original_slots is not None:
+                context.slot_mapping = original_slots
+
+
+def _install_decode_replay():
+    if os.environ.get("JITTOR_VLLM_DECODE_REPLAY") != "1":
+        return False
+    import importlib
+    from jittor.compat.transaction import set_attr as _set
+    try:
+        module = importlib.import_module("vllm.v1.worker.gpu.model_runner")
+    except Exception:
+        return False
+    runner = getattr(module, "GPUModelRunner", None)
+    if runner is None or getattr(runner, "_jittor_explicit_replay", False):
+        return False
+    original_execute = runner.execute_model
+
+    def execute_model(self, *a, **k):
+        model = getattr(self, "model", None)
+        if model is not None and not isinstance(model, _ReplayModel):
+            object.__setattr__(self, "model", _ReplayModel(model))
+        return original_execute(self, *a, **k)
+
+    _set(runner, "execute_model", execute_model)
+    _set(runner, "_jittor_explicit_replay", True)
+    print("EXPLICIT_REPLAY_INSTALLED", flush=True)
+    return True
+
+
