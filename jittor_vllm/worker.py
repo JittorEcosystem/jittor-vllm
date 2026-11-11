@@ -78,6 +78,10 @@ def bootstrap():
 def _bootstrap_upstream():
     """Verify the official launcher/API; the Torch shim must activate first."""
     global _STATE, _SCOPE
+    # Humming's import-time background builds start CUDA subprocesses. Their
+    # exit can increase free GPU memory between vLLM's profiling snapshots.
+    # Keep on-demand Humming compilation available in this worker.
+    os.environ["HUMMING_DISABLE_PARALLEL_BUILD"] = "1"
     jt, torch = sys.modules.get("jittor"), sys.modules.get("torch")
     if jt is None or torch is None:
         raise runtime.PrerequisiteError("Install the Jittor Torch shim before launching vLLM")
