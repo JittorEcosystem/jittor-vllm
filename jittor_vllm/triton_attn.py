@@ -227,7 +227,7 @@ __global__ static void attn_copy(@ARGS_DEF) {
     const int S = __S__;
     const int W = __W__;
     const int B = __B__;
-    const int R = __R__;
+    const int R = in0_shape0;
     int bid = blockIdx.x;
     int r = bid / H;
     int h = bid % H;
@@ -254,7 +254,7 @@ __global__ static void attn_copy(@ARGS_DEF) {
     float* red = sh;
     __TAIL__
 }
-attn_copy<<<__R__ * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
+attn_copy<<<in0_shape0 * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
@@ -267,7 +267,7 @@ __global__ static void attn_update(@ARGS_DEF) {
     const int KH = __KH__;
     const int S = __S__;
     const int W = __W__;
-    const int R = __R__;
+    const int R = in0_shape0;
     int bid = blockIdx.x;
     int r = bid / H;
     int h = bid % H;
@@ -290,7 +290,7 @@ __global__ static void attn_update(@ARGS_DEF) {
     float* red = sh;
     __TAIL__
 }
-attn_update<<<__R__ * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
+attn_update<<<in0_shape0 * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
@@ -322,7 +322,6 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size))
               .replace("__W__", str(width))
-              .replace("__R__", str(requests))
               .replace("__TAIL__", _ATTN_TAIL)
               .replace("__SCALE__", repr(float(scale))))
     attended = jt.empty((requests, heads, head_dim), dtype=jt.float32)
@@ -354,7 +353,6 @@ def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
               .replace("__S__", str(block_size))
               .replace("__W__", str(width))
               .replace("__B__", str(blocks))
-              .replace("__R__", str(requests))
               .replace("__TAIL__", _ATTN_TAIL)
               .replace("__SCALE__", repr(float(scale))))
     return jt.code([tuple(query.shape), tuple(cache.shape)],

@@ -203,3 +203,11 @@ class TestFusedQkvNormRope(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQkvSourceShapesAreRuntime(unittest.TestCase):
+    """The packed-qkv kernel must not bake the token count into its source."""
+
+    def test_token_count_comes_from_the_input(self):
+        self.assertNotIn("__TOKENS__", layers._QKV_SRC)
+        self.assertIn("in0_shape0 *", layers._QKV_SRC)
