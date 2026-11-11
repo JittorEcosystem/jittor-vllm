@@ -7000,8 +7000,8 @@
       "stdout_sha256": "308428807c4ffc5c0b24f9beb251743f3cebbf3686812e5a109de12685ad4ba4",
       "server_log_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/native_lifecycle_01/server.log",
       "server_log_sha256": "7ea2a837da692eec6f5e096cadf87c6c64d425f5fc8ab894259885b2386fc97a",
-      "observations_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/KV_EVENTS_INDEPENDENT_AUDIT.json",
-      "observations_sha256": "435b88c89f11012cbda0c448fd59c082c91a2b28267c55b2bc3e29dd3b0ff880",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/KV_EVENTS_INDEPENDENT_AUDIT.cache_states.json",
+      "observations_sha256": "33b5fa0a449bd9624ba6830201897293a84f071eafd82050348a52f5e5a1cdb1",
       "passed_conditions": [
         "unchanged_original_subscriber_and_topic",
         "all_three_real_kv_event_variants_decode",
@@ -7087,8 +7087,8 @@
       "stdout_sha256": "83d44d0bcaeeaefbbbdf153ebf2845dd4e4c3c59f58c0249bbbb140c8fe76b5d",
       "server_log_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/jittor_lifecycle_01/server.log",
       "server_log_sha256": "259f55a84e698ad9a5583d0dd5802e9b4677a134b5243b55bb939f6e9f2f912f",
-      "observations_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/KV_EVENTS_INDEPENDENT_AUDIT.json",
-      "observations_sha256": "435b88c89f11012cbda0c448fd59c082c91a2b28267c55b2bc3e29dd3b0ff880",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/KV_EVENTS_INDEPENDENT_AUDIT.cache_states.json",
+      "observations_sha256": "33b5fa0a449bd9624ba6830201897293a84f071eafd82050348a52f5e5a1cdb1",
       "passed_conditions": [
         "unchanged_original_subscriber_and_topic",
         "all_three_real_kv_event_variants_decode",
@@ -7690,7 +7690,7 @@
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
     "review_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "d9cdf387327f8b625be648095603970e1980133f872658dd44f8a95b0a5a44e9"
+    "review_sha256": "2c52df82afe9ae572d17019a64d9c09203d7053490c4bc2015c35fa93fca23f0"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
