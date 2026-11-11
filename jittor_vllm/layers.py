@@ -122,6 +122,23 @@ def patch_activations(module):
     return changed
 
 
+_FLOAT_DTYPES = ("float32", "torch.float32", "float16", "torch.float16",
+                 "bfloat16", "torch.bfloat16")
+
+
+def _is_float_dtype(dtype):
+    return str(dtype) in _FLOAT_DTYPES
+
+
+def _out_dtype(dtype):
+    name = str(dtype)
+    if "bfloat16" in name:
+        return jt.bfloat16
+    if "float16" in name:
+        return jt.float16
+    return jt.float32
+
+
 _QK_ONE_SRC = """
 __global__ static void qk_one(@ARGS_DEF) {
     @PRECALC
@@ -132,7 +149,7 @@ __global__ static void qk_one(@ARGS_DEF) {
     int h = blockIdx.x % H;
     int d = threadIdx.x;
     int base = h * D;
-    float val = @in0(t, base + d);
+    float val = (float)@in0(t, base + d);
     float* red = smem + D;
     red[d] = val * val;
     __syncthreads();
@@ -140,7 +157,7 @@ __global__ static void qk_one(@ARGS_DEF) {
         if (d < step) red[d] += red[d + step];
         __syncthreads();
     }
-    float nv = val * rsqrtf(red[0] / D + __EPS__) * @in1(d);
+    float nv = val * rsqrtf(red[0] / D + __EPS__) * (float)@in1(d);
     smem[d] = nv;
     __syncthreads();
     int rotary = in2_shape1;
@@ -148,11 +165,11 @@ __global__ static void qk_one(@ARGS_DEF) {
     if (d < half) {
         float x1 = smem[d], x2 = smem[d + half];
         long p = (long)@in3(t);
-        float c = @in2(p, d), s = @in2(p, half + d);
-        @out0(t, base + d) = x1 * c - x2 * s;
-        @out0(t, base + d + half) = x2 * c + x1 * s;
+        float c = (float)@in2(p, d), s = (float)@in2(p, half + d);
+        @out0(t, base + d) = (out0_type)(x1 * c - x2 * s);
+        @out0(t, base + d + half) = (out0_type)(x2 * c + x1 * s);
     } else if (d >= rotary) {
-        @out0(t, base + d) = nv;
+        @out0(t, base + d) = (out0_type)(nv);
     }
 }
 qk_one<<<in0_shape0 * (in0_shape1 / in1_shape0), in1_shape0, 2 * in1_shape0 * sizeof(float)>>>(@ARGS);
@@ -175,12 +192,12 @@ def _qk_norm_rope(positions, query, key, q_weight, k_weight, cache,
         return None
     if head_dim & (head_dim - 1):
         return None
-    if str(query.dtype) not in ("float32", "torch.float32"):
+    if not _is_float_dtype(query.dtype):
         return None
     source = _QK_ONE_SRC.replace("__EPS__", repr(float(eps)))
     rotated = []
     for packed, weight in ((query, q_weight), (key, k_weight)):
-        rotated.append(jt.code(list(packed.shape), jt.float32,
+        rotated.append(jt.code(list(packed.shape), _out_dtype(query.dtype),
                                [packed, weight, cache, positions],
                                cuda_src=source))
     return rotated[0], rotated[1]
@@ -202,9 +219,9 @@ __global__ static void qkv_fused(@ARGS_DEF) {
     bool is_k = h >= HQ && h < HQ + HK;
     int kh = is_k ? h - HQ : h - HQ - HK;
     int src = (is_q ? h : (is_k ? HQ + kh : HQ + HK + kh)) * D;
-    float val = @in0(t, src + d);
+    float val = (float)@in0(t, src + d);
     if (h >= HQ + HK) {
-        @out2(t, kh * D + d) = val;
+        @out2(t, kh * D + d) = (out2_type)(val);
         return;
     }
     float* red = smem + D;
@@ -215,24 +232,27 @@ __global__ static void qkv_fused(@ARGS_DEF) {
         __syncthreads();
     }
     float nv = val * rsqrtf(red[0] / D + __EPS__)
-               * (is_q ? @in1(d) : @in2(d));
+               * (is_q ? (float)@in1(d) : (float)@in2(d));
+    // The reference path writes the normalised value in the model dtype and
+    // the rotation reads it back; rounding here keeps the same low bits.
+    nv = (float)(in0_type)(nv);
     smem[d] = nv;
     __syncthreads();
     int half = ROT >> 1;
     long p = (long)@in3(t);
     if (d < half) {
         float x1 = smem[d], x2 = smem[d + half];
-        float c = @in4(p, d), s = @in4(p, half + d);
+        float c = (float)@in4(p, d), s = (float)@in4(p, half + d);
         if (is_q) {
-            @out0(t, h * D + d) = x1 * c - x2 * s;
-            @out0(t, h * D + d + half) = x2 * c + x1 * s;
+            @out0(t, h * D + d) = (out0_type)(x1 * c - x2 * s);
+            @out0(t, h * D + d + half) = (out0_type)(x2 * c + x1 * s);
         } else {
-            @out1(t, kh * D + d) = x1 * c - x2 * s;
-            @out1(t, kh * D + d + half) = x2 * c + x1 * s;
+            @out1(t, kh * D + d) = (out1_type)(x1 * c - x2 * s);
+            @out1(t, kh * D + d + half) = (out1_type)(x2 * c + x1 * s);
         }
     } else if (d >= ROT) {
-        if (is_q) @out0(t, h * D + d) = nv;
-        else @out1(t, kh * D + d) = nv;
+        if (is_q) @out0(t, h * D + d) = (out0_type)(nv);
+        else @out1(t, kh * D + d) = (out1_type)(nv);
     }
 }
 qkv_fused<<<in0_shape0 * (__HQ__ + 2 * __HK__), __D__, 2 * __D__ * sizeof(float)>>>(@ARGS);
@@ -250,7 +270,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
         return None
     if head_dim & (head_dim - 1):
         return None
-    if str(qkv.dtype) not in ("float32", "torch.float32"):
+    if not _is_float_dtype(qkv.dtype):
         return None
     tokens = int(qkv.shape[0])
     expected = (q_heads + 2 * kv_heads) * head_dim
@@ -264,7 +284,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     return jt.code([(tokens, q_heads * head_dim),
                     (tokens, kv_heads * head_dim),
                     (tokens, kv_heads * head_dim)],
-                   [jt.float32, jt.float32, jt.float32],
+                   [_out_dtype(qkv.dtype)] * 3,
                    [qkv, q_weight, k_weight, positions, cache],
                    cuda_src=source)
 
