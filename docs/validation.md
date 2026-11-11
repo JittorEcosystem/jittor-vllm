@@ -495,7 +495,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/logging_configuration.md` / cuda | reason: Qwen3-0.6B fits RTX4090; all four modes documented in the official source; target_level: L1; command: python /home/chk/jittor-lab/_state/support-official-main-b-r43/run_logging.py logging &lt;run-id> &lt;mode>; reference_command: python /home/chk/jittor-lab/_state/support-official-main-b-r43/run_logging_native.py logging &lt;run-id> &lt;mode> | 部分验证; ["Other models, dtypes and multi-GPU configurations not claimed"]; All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090 |
+| `example:examples/features/logging_configuration.md` / cuda | reason: Qwen3-0.6B fits RTX4090; all four modes documented in the official source; target_level: L1; command: python /home/chk/jittor-lab/_state/support-official-main-b-r43/run_logging.py logging &lt;run-id> &lt;mode>; reference_command: python /home/chk/jittor-lab/_state/support-official-main-b-r43/run_logging_native.py logging &lt;run-id> &lt;mode> | 通过; ["Other models, dtypes and multi-GPU configurations not claimed"]; All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090 |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 

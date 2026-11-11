@@ -241,7 +241,7 @@ def render(tasks, results, english):
                 for case, device, claim in detail_rows:
                     plan = claim.get('selection', {})
                     plan_text = '; '.join(key + ': ' + inline(value, '—') for key, value in plan.items()) or '—'
-                    state = status_label('partial' if claim['status'] == 'supported' else claim['status'], english)
+                    state = status_label(claim['status'], english)
                     run = results['runs'].get(claim.get('run_id'), {})
                     if run.get('exit_code', 0) != 0:
                         state = 'Failed run' if english else '运行失败'
