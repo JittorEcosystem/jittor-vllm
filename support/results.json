@@ -9642,10 +9642,1132 @@
         "tensor NaN/Inf",
         "KV full bytes"
       ]
+    },
+    "r57_native_openai_batch": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/openai_batch/README.md": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147"
+      },
+      "source_adapter_commit": "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf",
+      "source_framework_commit": null,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuids": [
+        "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03",
+        "per_mode_matched_configs": {
+          "local": {
+            "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          },
+          "remote": {
+            "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          },
+          "put_memory": {
+            "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          },
+          "put_file": {
+            "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          }
+        },
+        "enforce_eager": true,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "shutdown_timeout": 30,
+        "sampling": "temperature0,seed7,max_completion_tokens16,Top2Logprobs,Nonthinking,return_token_ids andreturn_tokens_as_token_ids"
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/NATIVE_BATCH_EVIDENCE.json",
+      "raw_sha256": "1f92522c525d0de08ba01eee8d8b2cfd18cad7e5eda573b98a45b51d927163f6",
+      "execution_run_ids": [
+        "native_local_02",
+        "native_remote_02",
+        "native_put_memory_01",
+        "native_put_file_01"
+      ],
+      "passed_conditions": [
+        "original_documented_run_batch_workflow_and_original_module",
+        "same_model_weights_tokenizer_dtype_seed_input_and_sameGPU_pair_permode",
+        "all4_declared_local_GET_PUTmemory_PUTfile_configurations",
+        "both_valid_customIDs_HTTP200_and_expected_unsupported_endpoint400",
+        "input_and_uploaded_output_payloadhashes_verified",
+        "all_returned_sampled_andTop2_Logprobs_at_equal_histories_audited",
+        "all_Token_text_finish_and_nonfinite_results_retained",
+        "real_CUDA_parameters_and_Jittor_fallback_zero",
+        "actual_parent_and_EngineCore_OS_exit_zero",
+        "public_shutdown_timeout30_no_assertion_changes"
+      ],
+      "enginecore_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placement_scope": "One official documented task;four selected file/transport modes,not pytest nodes. All real model parameters are CUDA FP32. Native independent realTorch;Jittor Var ownership,core SHA,fallback0 andactual parent-owned Core OS exits audited."
+    },
+    "r57_jittor_openai_batch": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/openai_batch/README.md": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147"
+      },
+      "source_adapter_commit": "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuids": [
+        "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03",
+        "per_mode_matched_configs": {
+          "local": {
+            "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          },
+          "remote": {
+            "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          },
+          "put_memory": {
+            "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          },
+          "put_file": {
+            "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+            "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+            "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+            "dtype": "float32",
+            "tp": 1,
+            "attention_backend": "TRITON_ATTN",
+            "seed": 7,
+            "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+          }
+        },
+        "enforce_eager": true,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "shutdown_timeout": 30,
+        "sampling": "temperature0,seed7,max_completion_tokens16,Top2Logprobs,Nonthinking,return_token_ids andreturn_tokens_as_token_ids"
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/JITTOR_BATCH_EVIDENCE.json",
+      "raw_sha256": "40fba5fa08595a747959af8cfa8d683fa7209f48d3002053285e1ac8411ff912",
+      "execution_run_ids": [
+        "jittor_local_02",
+        "jittor_remote_02",
+        "jittor_put_memory_01",
+        "jittor_put_file_01"
+      ],
+      "passed_conditions": [
+        "original_documented_run_batch_workflow_and_original_module",
+        "same_model_weights_tokenizer_dtype_seed_input_and_sameGPU_pair_permode",
+        "all4_declared_local_GET_PUTmemory_PUTfile_configurations",
+        "both_valid_customIDs_HTTP200_and_expected_unsupported_endpoint400",
+        "input_and_uploaded_output_payloadhashes_verified",
+        "all_returned_sampled_andTop2_Logprobs_at_equal_histories_audited",
+        "all_Token_text_finish_and_nonfinite_results_retained",
+        "real_CUDA_parameters_and_Jittor_fallback_zero",
+        "actual_parent_and_EngineCore_OS_exit_zero",
+        "public_shutdown_timeout30_no_assertion_changes"
+      ],
+      "enginecore_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placement_scope": "One official documented task;four selected file/transport modes,not pytest nodes. All real model parameters are CUDA FP32. Native independent realTorch;Jittor Var ownership,core SHA,fallback0 andactual parent-owned Core OS exits audited.",
+      "l2_audit": {
+        "reference_run_id": "r57_native_openai_batch",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/BATCH_COMPLETE_AUDIT.json",
+        "raw_sha256": "57c42fe40cac30585a7b310e75ee07e01a8b8fd2f18245b3ae926c9cd0d443a7",
+        "outputs": {
+          "local_sampled_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.003957509994506836,
+            "mean_abs": 0.0008010115307115484,
+            "p99_abs": 0.0037774032354354853,
+            "rmse": 0.0015233426161558121,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 8,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0036221815468382374,
+              "p99": 0.009072994128237382
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "local_top2_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 0.008753061294555664,
+            "mean_abs": 0.0022303311070572818,
+            "p99_abs": 0.008501899242401122,
+            "rmse": 0.003427739244195464,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0023677100412707046,
+              "p99": 0.008713353029753138
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "remote_sampled_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.003957509994506836,
+            "mean_abs": 0.0008010115307115484,
+            "p99_abs": 0.0037774032354354853,
+            "rmse": 0.0015233426161558121,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 8,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0036221815468382374,
+              "p99": 0.009072994128237382
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "remote_top2_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 0.008753061294555664,
+            "mean_abs": 0.0022303311070572818,
+            "p99_abs": 0.008501899242401122,
+            "rmse": 0.003427739244195464,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0023677100412707046,
+              "p99": 0.008713353029753138
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "put_memory_sampled_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.003957509994506836,
+            "mean_abs": 0.0008010115307115484,
+            "p99_abs": 0.0037774032354354853,
+            "rmse": 0.0015233426161558121,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 8,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0036221815468382374,
+              "p99": 0.009072994128237382
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "put_memory_top2_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 0.008753061294555664,
+            "mean_abs": 0.0022303311070572818,
+            "p99_abs": 0.008501899242401122,
+            "rmse": 0.003427739244195464,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0023677100412707046,
+              "p99": 0.008713353029753138
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "put_file_sampled_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.003957509994506836,
+            "mean_abs": 0.0008010115307115484,
+            "p99_abs": 0.0037774032354354853,
+            "rmse": 0.0015233426161558121,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 8,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0036221815468382374,
+              "p99": 0.009072994128237382
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "put_file_top2_logprobs": {
+            "dtype": "FP32 model;public Python float Logprobs,internal tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 0.008753061294555664,
+            "mean_abs": 0.0022303311070572818,
+            "p99_abs": 0.008501899242401122,
+            "rmse": 0.003427739244195464,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.009387680089411096,
+              "mean": 0.0023677100412707046,
+              "p99": 0.008713353029753138
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": [
+            {
+              "mode": "local",
+              "custom_id": "request-1",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-2",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-1",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-2",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-1",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-2",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-1",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-2",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "jittor_token_ids": [
+                9707,
+                1879,
+                0,
+                151645
+              ],
+              "native_finish_reason": "stop",
+              "jittor_finish_reason": "stop",
+              "intentional_token_cap": 16
+            }
+          ],
+          "top1_top2": [
+            {
+              "mode": "local",
+              "custom_id": "request-1",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.667035821563331
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.670749786950182
+              }
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-1",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9469794481992722
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9571170657873154
+              }
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-1",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.933759603416547
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.935416969994549
+              }
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-1",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6086082458496094
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6165237426757812
+              }
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-2",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.592750341224018
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.595891982549801
+              }
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-2",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24672317504882812
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24644851684570312
+              }
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-2",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.756557493063156
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.749475271790288
+              }
+            },
+            {
+              "mode": "local",
+              "custom_id": "request-2",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0970954895019531
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0953331589698792
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-1",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.667035821563331
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.670749786950182
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-1",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9469794481992722
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9571170657873154
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-1",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.933759603416547
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.935416969994549
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-1",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6086082458496094
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6165237426757812
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-2",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.592750341224018
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.595891982549801
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-2",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24672317504882812
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24644851684570312
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-2",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.756557493063156
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.749475271790288
+              }
+            },
+            {
+              "mode": "remote",
+              "custom_id": "request-2",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0970954895019531
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0953331589698792
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-1",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.667035821563331
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.670749786950182
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-1",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9469794481992722
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9571170657873154
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-1",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.933759603416547
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.935416969994549
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-1",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6086082458496094
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6165237426757812
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-2",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.592750341224018
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.595891982549801
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-2",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24672317504882812
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24644851684570312
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-2",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.756557493063156
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.749475271790288
+              }
+            },
+            {
+              "mode": "put_memory",
+              "custom_id": "request-2",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0970954895019531
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0953331589698792
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-1",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.667035821563331
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:14990",
+                "logprob_gap": 10.670749786950182
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-1",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9469794481992722
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 1.9571170657873154
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-1",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.933759603416547
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:2219",
+                "logprob_gap": 7.935416969994549
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-1",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6086082458496094
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 0.6165237426757812
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-2",
+              "position": 1,
+              "native": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.592750341224018
+              },
+              "jittor": {
+                "top1": "token_id:9707",
+                "top2": "token_id:13048",
+                "logprob_gap": 9.595891982549801
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-2",
+              "position": 2,
+              "native": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24672317504882812
+              },
+              "jittor": {
+                "top1": "token_id:1879",
+                "top2": "token_id:0",
+                "logprob_gap": 0.24644851684570312
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-2",
+              "position": 3,
+              "native": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.756557493063156
+              },
+              "jittor": {
+                "top1": "token_id:0",
+                "top2": "token_id:374",
+                "logprob_gap": 7.749475271790288
+              }
+            },
+            {
+              "mode": "put_file",
+              "custom_id": "request-2",
+              "position": 4,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0970954895019531
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "logprob_gap": 1.0953331589698792
+              }
+            }
+          ],
+          "returned_key_changes": []
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03",
+          "per_mode_matched_configs": {
+            "local": {
+              "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+              "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+              "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "dtype": "float32",
+              "tp": 1,
+              "attention_backend": "TRITON_ATTN",
+              "seed": 7,
+              "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            },
+            "remote": {
+              "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+              "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+              "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "dtype": "float32",
+              "tp": 1,
+              "attention_backend": "TRITON_ATTN",
+              "seed": 7,
+              "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            },
+            "put_memory": {
+              "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+              "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+              "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "dtype": "float32",
+              "tp": 1,
+              "attention_backend": "TRITON_ATTN",
+              "seed": 7,
+              "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            },
+            "put_file": {
+              "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+              "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+              "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "dtype": "float32",
+              "tp": 1,
+              "attention_backend": "TRITON_ATTN",
+              "seed": 7,
+              "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            }
+          },
+          "enforce_eager": true,
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "kv_cache_memory_bytes": 536870912,
+          "shutdown_timeout": 30,
+          "sampling": "temperature0,seed7,max_completion_tokens16,Top2Logprobs,Nonthinking,return_token_ids andreturn_tokens_as_token_ids"
+        },
+        "scope": "All requested sampled andTop2 public Logprobs at all returned positions of2 valid chat requests pereach4 transport modes. Same prompt tokens andentire generated history verified before floating comparison. Expected unsupported endpoint400 audited separately,not skipped or counted asunexpected failure. No full internal logits/KV,other models/dtypes/AWS credentials orfullBatchREST service claim."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Nine complete declared CUDA tasks after Pause/Resume bothoriginal sources accepted: singleGPU OPT125M autoFP1630tokens andDP4/TP1 matched public0.5 memory budget. DefaultDP0.92 startup FAIL,coordinator-15 shutdown andcold13.825s post-resume output stall retained. This is L1 scheduler/protocol support with justified numericalL2not_applicable,not model numerical-accuracy/latency/Humming quantization acceptance. All raw sources remainactual37fe802 andhistorical IDs unchanged.",
+  "scope": "Ten complete declared CUDA tasks after all four selected OpenAI Batch transport configurations pass with independent returned Logprob descriptive L2. All previous run identities and nine PASS case records remain unchanged. Pause/Resume retains DP4 default 0.92 FAIL, 0.5 PASS, 13.825-second cold resumed-output delay and the known Humming foreground API failure. No quantitative L2 threshold or full-library claim.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -9746,6 +10868,10 @@
         "runtime_tree": "d8748ad788e7e0609e83ead8e7fa4aaaca5088b5"
       },
       "37fe8022f84e6578da4abfa0ba755b247473f58c": {
+        "content_sha256": "e96bfc63bf77010acf97e6986e18c33d43a12c8b545d526d34a2def08e1dafc3",
+        "runtime_tree": "786cbafa163fd598b86e6405d1219000219d7de5"
+      },
+      "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf": {
         "content_sha256": "e96bfc63bf77010acf97e6986e18c33d43a12c8b545d526d34a2def08e1dafc3",
         "runtime_tree": "786cbafa163fd598b86e6405d1219000219d7de5"
       }
@@ -10310,8 +11436,8 @@
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "3b5bd3757e943b77653e260d6e49b26550e6d6e7cef382814f6e2754f28a4dc4"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/SOURCE_IMPACT_REVIEW.json",
+    "review_sha256": "9b59e0a5436545b859b0f684daddb3e3211c1962bb041979f1dc747512295700"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
