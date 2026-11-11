@@ -178,6 +178,35 @@ class TestHeadSizeDeclaration(unittest.TestCase):
         module.FlashAttentionBackend.validate_head_size(16)
 
 
+class TestDefaultDecoderAttention(unittest.TestCase):
+    def test_only_unselected_plain_decoder_uses_triton(self):
+        module = types.ModuleType("vllm.platforms.cuda")
+        module.AttentionBackendEnum = types.SimpleNamespace(TRITON_ATTN="TRITON_ATTN")
+        calls = []
+
+        class CudaPlatformBase:
+            @classmethod
+            def get_attn_backend_cls(cls, selected_backend, config, num_heads=None):
+                calls.append((selected_backend, config, num_heads))
+                return selected_backend
+
+        class CudaPlatform(CudaPlatformBase):
+            pass
+
+        module.CudaPlatformBase = CudaPlatformBase
+        module.CudaPlatform = CudaPlatform
+        self.assertTrue(backend.route_default_decoder_attention(module))
+        self.assertFalse(backend.route_default_decoder_attention(module))
+        plain = types.SimpleNamespace(attn_type="decoder")
+        special = types.SimpleNamespace(attn_type="decoder", use_mla=True)
+        encoder = types.SimpleNamespace(attn_type="encoder")
+        self.assertEqual(CudaPlatform.get_attn_backend_cls(None, plain, 8), "TRITON_ATTN")
+        self.assertEqual(CudaPlatform.get_attn_backend_cls("FLASH_ATTN", plain), "FLASH_ATTN")
+        self.assertIsNone(CudaPlatform.get_attn_backend_cls(None, special))
+        self.assertIsNone(CudaPlatform.get_attn_backend_cls(None, encoder))
+        self.assertEqual(calls[0], ("TRITON_ATTN", plain, 8))
+
+
 class TestDirectAllReduce(unittest.TestCase):
     @staticmethod
     def _module(calls, group_size=2):

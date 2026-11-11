@@ -126,6 +126,42 @@ def declare_dtypes(module):
     return True
 
 
+_DEFAULT_DECODER_ATTN = "_jittor_default_decoder_attn"
+
+
+def route_default_decoder_attention(module):
+    """Select the supported 4-D cache path for default CUDA decoder attention.
+
+    vLLM 0.29 normally selects FLASH_ATTN, whose packed 4-D cache cannot be
+    read by our legacy FlashAttention replacement (it expects 5-D). The
+    TRITON_ATTN replacement already reads vLLM's 4-D cache. Keep explicit
+    backend choices and nonstandard attention configurations untouched.
+    """
+    platform = getattr(module, "CudaPlatformBase", None)
+    backends = getattr(module, "AttentionBackendEnum", None)
+    if platform is None or backends is None or getattr(platform, _DEFAULT_DECODER_ATTN, False):
+        return False
+    descriptor = platform.__dict__.get("get_attn_backend_cls")
+    if not isinstance(descriptor, classmethod):
+        raise RuntimeError("vLLM CUDA attention selector changed; refusing Jittor route")
+    original = descriptor.__func__
+    special = ("use_mla", "has_sink", "use_sparse", "use_mm_prefix",
+               "use_per_head_quant_scales", "has_sliding_window",
+               "use_non_causal", "use_batch_invariant", "use_kv_connector",
+               "use_pcp", "use_adaptive_verification", "use_dcp")
+
+    def get_attn_backend_cls(cls, selected_backend, attn_selector_config, num_heads=None):
+        if (selected_backend is None
+                and getattr(attn_selector_config, "attn_type", None) == "decoder"
+                and not any(getattr(attn_selector_config, name, False) for name in special)):
+            selected_backend = backends.TRITON_ATTN
+        return original(cls, selected_backend, attn_selector_config, num_heads)
+
+    set_attr(platform, "get_attn_backend_cls", classmethod(get_attn_backend_cls))
+    set_attr(platform, _DEFAULT_DECODER_ATTN, True)
+    return True
+
+
 _DIRECT_ALL_REDUCE = "_jittor_direct_all_reduce"
 _DIRECT_RESULT = "_jittor_direct_all_reduce_result"
 
@@ -184,6 +220,7 @@ def patch_cuda_all_reduce(module):
 #: Module path -> the patch that runs once that module has defined its classes.
 PATCHES = {
     "vllm.v1.attention.backends.flash_attn": declare_backend,
+    "vllm.platforms.cuda": route_default_decoder_attention,
     "vllm.distributed.device_communicators.cuda_communicator":
         patch_cuda_all_reduce,
 }
