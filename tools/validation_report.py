@@ -239,7 +239,7 @@ def render(tasks, results, english):
             if detail_rows:
                 lines += ['', '| ' + ('Configuration / device | Selection and commands | State / limitation' if english else '配置 / 设备 | 选择依据与命令 | 状态 / 限制') + ' |', '|---|---|---|']
                 for case, device, claim in detail_rows:
-                    plan = claim.get('selection', {})
+                    plan = claim.get('selection') or {}
                     plan_text = '; '.join(key + ': ' + inline(value, '—') for key, value in plan.items()) or '—'
                     state = status_label(claim['status'], english)
                     run = results['runs'].get(claim.get('run_id'), {})
