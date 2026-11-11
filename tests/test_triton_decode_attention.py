@@ -473,3 +473,48 @@ class TestDecodeReplay(unittest.TestCase):
         # No vLLM engine in this process: the helper must answer None rather
         # than import the engine into a host test.
         self.assertIsNone(_decode_metadata_now())
+
+
+class TestReplayStepScope(unittest.TestCase):
+    def test_restores_public_flags_and_context_on_return_and_error(self):
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from jittor_vllm.triton_attn import _ReplayModel
+
+        for raises in (False, True):
+            with self.subTest(raises=raises):
+                original_meta = {"layer": SimpleNamespace()}
+                original_slots = {"layer": object()}
+                context = SimpleNamespace(attn_metadata=original_meta,
+                                          slot_mapping=original_slots)
+                ids, positions, lengths, table, slots, starts = [object() for _ in range(6)]
+
+                def model(**kwargs):
+                    self.assertEqual(jt.flags.auto_graph_replay, 0)
+                    self.assertIs(kwargs["input_ids"], ids)
+                    self.assertIs(kwargs["positions"], positions)
+                    self.assertIsNone(kwargs["intermediate_tensors"])
+                    self.assertIs(context.attn_metadata["layer"].seq_lens, lengths)
+                    self.assertIs(context.attn_metadata["layer"].block_table, table)
+                    self.assertIs(context.attn_metadata["layer"].slot_mapping, slots)
+                    self.assertIs(context.attn_metadata["layer"].query_start_loc, starts)
+                    self.assertIs(context.slot_mapping["layer"], slots)
+                    if raises:
+                        raise RuntimeError("model failure")
+                    return ids
+
+                wrapped = _ReplayModel(model)
+                object.__setattr__(wrapped, "_template", original_meta)
+                module = SimpleNamespace(get_forward_context=lambda: context)
+                with patch.dict(sys.modules, {"vllm.forward_context": module}):
+                    with jt.flag_scope(auto_graph_replay=1):
+                        if raises:
+                            with self.assertRaisesRegex(RuntimeError, "model failure"):
+                                wrapped._step(ids, positions, lengths, table, slots, starts)
+                        else:
+                            self.assertIs(wrapped._step(ids, positions, lengths,
+                                                        table, slots, starts), ids)
+                        self.assertEqual(jt.flags.auto_graph_replay, 1)
+                self.assertIs(context.attn_metadata, original_meta)
+                self.assertIs(context.slot_mapping, original_slots)

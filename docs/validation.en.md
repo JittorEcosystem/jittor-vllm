@@ -39,7 +39,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r42 offline generate fp32](#execution-r42-offline-generate-fp32)<br>[Jittor — r46 basic opt125m missing](#execution-r46-basic-opt125m-missing) | Other nodes, models and devices |
+| NVIDIA / CUDA | 3 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r42 offline generate fp32](#execution-r42-offline-generate-fp32)<br>[Jittor — r47 basic default l1 fail](#execution-r47-basic-default-l1-fail)<br>[Jittor — r47 offline chat](#execution-r47-offline-chat) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -48,12 +48,14 @@ Selected configurations:
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
 | `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "four official generation prompts, max_tokens=16", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "prior_reference": {"count": 4, "native_run_id": "support-official-l1-b-r41-native-offline_generate", "outputs_exact": 4}, "scope": "representative L1 comparison only; current-main descriptive L2 NOT_EVALUATED"}; {"l2": "descriptive audit pending; no quantitative threshold"} | 98dff2a / 0a23c24 / 30264bd | ["Only this FP32 representative configuration passed L1; other required variants remain unverified", "Current-main task-specific descriptive L2 numerical audit not collected"] |
-| `example:examples/basic/offline_inference/basic.py` | {"models": [{"availability": "not cached", "checkpoint": "facebook/opt-125m"}], "parameters": {"dtype": "auto (model never loaded)", "input": "four original prompts and unmodified SamplingParams"}} | Not recorded; Not recorded | 98dff2a / 0a23c24 / 30264bd | ["Official basic.py hardcodes facebook/opt-125m and exposes no model CLI; checkpoint is absent from available offline caches. Original-source execution stops at LocalEntryNotFoundError before loading/executing the model. No product FAIL or model PASS claimed."] |
+| `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "One conversation, batch10 default template, batch10 explicit original-model template, 16 tokens each", "max_tokens": 16, "temperature": 0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_offline_chat"}; {"l2": "descriptive first-next-token full-vocab plus all final outputs; no quantitative threshold"} | 98dff2a / 0a23c24 / d25872b | ["First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved."] |
+| `example:examples/basic/offline_inference/basic.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"dtype": "float16 default; Jittor failed before model execution", "input": "Four unmodified official prompts; original SamplingParams, default compilation, original OPT-125M", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_basic"}; Not recorded | 98dff2a / 0a23c24 / d25872b | ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
 | `offline-generation` / cuda | reason: Official Qwen3-0.6B FP32 representative fits available RTX4090; target_level: L2; command: python /home/chk/jittor-lab/_state/support-main-integration-b-r42/run_official.py offline_generate main_offline_generate_fp32; reference_command: Independent Native vLLM 0.29.0 Qwen3-0.6B FP32 matched run; see recorded oracle run ID | Partially verified; ["Only this FP32 representative configuration passed L1; other required variants remain unverified", "Current-main task-specific descriptive L2 numerical audit not collected"]; Bounded L1 representative only |
-| `example:examples/basic/offline_inference/basic.py` / cuda | reason: Mandatory official basic.py source; original hardcoded checkpoint unavailable; target_level: L2; command: python /home/chk/jittor-lab/_state/support-complete-tasks-b-r46/run_missing.py offline_basic basic_original_model_missing_01; reference_command: BLOCKED: same facebook/opt-125m checkpoint required | Blocked; ["Official basic.py hardcodes facebook/opt-125m and exposes no model CLI; checkpoint is absent from available offline caches. Original-source execution stops at LocalEntryNotFoundError before loading/executing the model. No product FAIL or model PASS claimed."]; BLOCKED missing model; CUDA frontend probe only, no model execution |
+| `offline-chat` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor chat chat_jittor_02; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01 | Verified; ["First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved."]; All required single, batched and explicit-template branches for declared configuration |
+| `example:examples/basic/offline_inference/basic.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor basic basic_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native basic basic_native_01 | Failed run; ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."]; Actual original default-compilation failure, not a remaining download blocker |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -65,9 +67,23 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r48 latest online chat completion](#execution-r48-latest-online-chat-completion)<br>[Jittor — r48 latest online completion](#execution-r48-latest-online-completion) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `http-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Original four-message conversation; stream and nonstream; server max_new_tokens16 temperature0.8", "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r48_latest_native_online_chat_completion"}; {"behavior": "valid multi-turn response and complete stream protocol; no model accuracy claim"} | 98dff2a / 0a23c24 / 6f7a0b6 | ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."] |
+| `http-completions` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Original prompt, n=2, logprobs=3; stream and nonstream; server max_new_tokens16 temperature0.8", "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r48_latest_native_online_completion"}; {"l2": "complete descriptive returned-Logprob audit; no numerical threshold"} | 98dff2a / 0a23c24 / 6f7a0b6 | ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `http-chat` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/receipt.json; reference_command: Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json | Verified; ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."]; Both required original client modes and complete recorded server lifecycle |
+| `http-completions` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/receipt.json; reference_command: Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json | Verified; ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."]; Both required original client modes and complete recorded server lifecycle |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-generate-batched-chat-completions-online-py"></a>
 
@@ -389,7 +405,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r46 reset kv api numeric](#execution-r46-reset-kv-api-numeric) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r48 reset api numeric](#execution-r48-reset-api-numeric) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -397,11 +413,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/features/reset_kv/reset_kv_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; two 451-token repeated prompts max_tokens16; top_k/presence request max_tokens128; n2/top_p/frequency request max_tokens128", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r46_native_reset_kv_api"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / 30264bd | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event."] |
+| `example:examples/features/reset_kv/reset_kv_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; two 451-token repeated prompts max_tokens16; top_k/presence request max_tokens128; n2/top_p/frequency request max_tokens128", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r48_native_reset"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / e86157d | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/features/reset_kv/reset_kv_offline.py` / cuda | reason: Official Qwen3-0.6B FP32 representative fits available RTX4090; target_level: L2; command: python /home/chk/jittor-lab/_state/support-main-integration-b-r42/run_official.py reset_kv main_reset_kv_fp32; reference_command: Independent Native vLLM 0.29.0 Qwen3-0.6B FP32 matched run; see recorded oracle run ID | Verified; ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event."]; All required official-workflow conditions for recorded Qwen3-0.6B FP32 TP1 configuration |
+| `example:examples/features/reset_kv/reset_kv_offline.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py jittor reset reset_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native reset reset_native_01 | Verified; ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."]; Original full declared workflow completed on current e86157d; previous raw evidence kept under its actual SHA |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -449,7 +465,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r46 llm engine api numeric](#execution-r46-llm-engine-api-numeric) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r48 engine public flag scope](#execution-r48-engine-public-flag-scope) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -457,11 +473,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/deployment/llm_engine_example.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "compared_positions_1based": [1, 2, 3, 4, 5], "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; three original prompts, max_tokens=16; original SamplingParams", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r46_native_llm_engine_api"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / 30264bd | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete."] |
+| `example:examples/deployment/llm_engine_example.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "compared_positions_1based": [1, 2, 3, 4, 5], "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; three original prompts, max_tokens=16; original SamplingParams", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r48_native_engine"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / e90cdfd | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/deployment/llm_engine_example.py` / cuda | reason: Official Qwen3-0.6B FP32 representative fits available RTX4090; target_level: L2; command: python /home/chk/jittor-lab/_state/support-main-integration-b-r42/run_official.py llm_engine main_llm_engine_fp32; reference_command: Independent Native vLLM 0.29.0 Qwen3-0.6B FP32 matched run; see recorded oracle run ID | Verified; ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete."]; All required official-workflow conditions for recorded Qwen3-0.6B FP32 TP1 configuration |
+| `example:examples/deployment/llm_engine_example.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_candidate_engine.py jittor engine engine_jittor_flagscope_01; reference_command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native engine engine_native_01 | Verified; ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."]; Complete original official workflow at exact public flag-scope candidate, no mathematical changes; Native reference is the unchanged R48 GPU0 run. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -785,7 +801,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r46 profiling both](#execution-r46-profiling-both) | Other nodes, models and devices |
+| NVIDIA / CUDA | 5 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r47 profile both](#execution-r47-profile-both)<br>[Jittor — r47 profile decode](#execution-r47-profile-decode)<br>[Jittor — r47 profile none](#execution-r47-profile-none)<br>[Jittor — r47 profile prefill](#execution-r47-profile-prefill)<br>[Jittor — r47 simple profile default l1 fail](#execution-r47-simple-profile-default-l1-fail) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -793,11 +809,19 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/features/profiling/run_one_batch_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "batch1 prompt_size128, forced16 output tokens; --profile both", "tensor_parallel_size": 1}} | {"scope": "Profiler lifecycle/export checks; device duration events and CUDA timing summary actually produced"}; {"behavior": "nonempty actual device-duration trace and exported summary, zero fallback and exit0"} | 98dff2a / 0a23c24 / 30264bd | ["Only profile=both on recorded configuration executed; prefill-only/decode-only modes not yet executed.", "Task also includes simple_profiling_offline.py, which hardcodes the absent facebook/opt-125m checkpoint. Full task is blocked by the same proven missing model prerequisite."] |
+| `example:examples/features/profiling/run_one_batch_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "batch1 prompt_size128, forced16 output tokens; --profile both", "profile": "both", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Actual profiler control/export behavior; no timing-equivalence threshold", "run_id": "r47_native_profile_both"}; {"behavior": "real nonempty CUDA duration events when enabled; no exported trace in none mode"} | 98dff2a / 0a23c24 / 30264bd | ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."] |
+| `example:examples/features/profiling/simple_profiling_offline.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"dtype": "float16 default; Jittor failed before model execution", "input": "Four unmodified official prompts; original SamplingParams, default compilation, original OPT-125M", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_simple_profile"}; Not recorded | 98dff2a / 0a23c24 / d25872b | ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."] |
+| `profiling-one-batch-none` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "batch1 prompt_size128, forced16 output tokens; --profile none", "profile": "none", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Actual profiler control/export behavior; no timing-equivalence threshold", "run_id": "r47_native_profile_none"}; {"behavior": "real nonempty CUDA duration events when enabled; no exported trace in none mode"} | 98dff2a / 0a23c24 / d25872b | ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."] |
+| `profiling-one-batch-prefill` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "batch1 prompt_size128, forced16 output tokens; --profile prefill", "profile": "prefill", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Actual profiler control/export behavior; no timing-equivalence threshold", "run_id": "r47_native_profile_prefill"}; {"behavior": "real nonempty CUDA duration events when enabled; no exported trace in none mode"} | 98dff2a / 0a23c24 / d25872b | ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."] |
+| `profiling-one-batch-decode` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "batch1 prompt_size128, forced16 output tokens; --profile decode", "profile": "decode", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Actual profiler control/export behavior; no timing-equivalence threshold", "run_id": "r47_native_profile_decode"}; {"behavior": "real nonempty CUDA duration events when enabled; no exported trace in none mode"} | 98dff2a / 0a23c24 / d25872b | ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/features/profiling/run_one_batch_offline.py` / cuda | reason: Available Qwen checkpoint; execute real combined prefill/decode profiling before expanding modes; target_level: L1; command: python /home/chk/jittor-lab/_state/support-complete-tasks-b-r46/run_missing.py profiling_both profiling_both_01; reference_command: No numeric/performance comparison claimed; assert actual CUDA trace and profiler lifecycle | Partially verified; ["Only profile=both on recorded configuration executed; prefill-only/decode-only modes not yet executed.", "Task also includes simple_profiling_offline.py, which hardcodes the absent facebook/opt-125m checkpoint. Full task is blocked by the same proven missing model prerequisite."] |
+| `example:examples/features/profiling/run_one_batch_offline.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Official run_one_batch_offline.py --profile both; exact command in /home/chk/jittor-lab/_state/support-complete-tasks-b-r46/profiling_both_01/receipt.json; reference_command: Official Native command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_both_native_01/receipt.json | Verified; ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."]; Complete recorded profiling mode; other modes have separate real records |
+| `example:examples/features/profiling/simple_profiling_offline.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor simple_profile simple_profile_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native simple_profile simple_profile_native_01 | Failed run; ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."]; Actual original default-compilation failure, not a remaining download blocker |
+| `profiling-one-batch-none` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Official run_one_batch_offline.py --profile none; exact command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_jittor_01/receipt.json; reference_command: Official Native command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_native_01/receipt.json | Verified; ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."]; Complete recorded profiling mode; other modes have separate real records |
+| `profiling-one-batch-prefill` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Official run_one_batch_offline.py --profile prefill; exact command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_jittor_01/receipt.json; reference_command: Official Native command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_native_01/receipt.json | Verified; ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."]; Complete recorded profiling mode; other modes have separate real records |
+| `profiling-one-batch-decode` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Official run_one_batch_offline.py --profile decode; exact command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_jittor_01/receipt.json; reference_command: Official Native command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_native_01/receipt.json | Verified; ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."]; Complete recorded profiling mode; other modes have separate real records |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -935,7 +959,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM integration: [`30264bd`](https://github.com/JittorEcosystem/jittor-vllm/commit/30264bd7ef156333487c84e00f8b792255fc4d82)
+- vLLM integration: [`e90cdfd`](https://github.com/JittorEcosystem/jittor-vllm/commit/e90cdfd086227243a17ac31a7e728794141ce70b)
 <a id="execution-jittor-host"></a>
 
 ### Jittor — Parameters and data structures
@@ -1236,6 +1260,496 @@ Recorded versions: vLLM 0.29.0, torch API Not recorded.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, torch API NOT_COLLECTED in receipt; pinned compat source.
+
+
+<a id="execution-r47-basic-default-l1-fail"></a>
+
+### Jittor — r47 basic default l1 fail
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-r47-native-basic"></a>
+
+### PyTorch — r47 native basic
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-simple-profile-default-l1-fail"></a>
+
+### Jittor — r47 simple profile default l1 fail
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-r47-native-simple-profile"></a>
+
+### PyTorch — r47 native simple profile
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-offline-chat"></a>
+
+### Jittor — r47 offline chat
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Predeclared first-next-token full-vocabulary Raw/Processed Logits for every official request, plus complete final Token/text output. No reserved second-token or positions6-16 Raw Logits captured.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| raw (float32) | 0.022588729858398438 | 0.002781486450671804 | 0.009371757507324219 | 0.003532987078142348 | 0.013509552122459564 |
+| processed (float32) | 0.022588729858398438 | 0.002781486450671804 | 0.009371757507324219 | 0.003532987078142348 | 0.013509552122459564 |
+
+Discrete: {"completions": 21, "first_token_divergence_1based": null, "texts_equal": 21, "token_sequences_equal": 21}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r47-native-offline-chat"></a>
+
+### PyTorch — r47 native offline chat
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-profile-both"></a>
+
+### Jittor — r47 profile both
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API NOT_COLLECTED.
+
+
+<a id="execution-r47-native-profile-both"></a>
+
+### PyTorch — r47 native profile both
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-profile-none"></a>
+
+### Jittor — r47 profile none
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-r47-native-profile-none"></a>
+
+### PyTorch — r47 native profile none
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-profile-prefill"></a>
+
+### Jittor — r47 profile prefill
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-r47-native-profile-prefill"></a>
+
+### PyTorch — r47 native profile prefill
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-profile-decode"></a>
+
+### Jittor — r47 profile decode
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-r47-native-profile-decode"></a>
+
+### PyTorch — r47 native profile decode
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-online-completion"></a>
+
+### Jittor — r47 online completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0 compatibility API; Framework 2.0.2.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All returned Completion Logprobs in both modes, matching histories; no censored positions or missing top-logprob keys.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| top_logprobs (float32 API Logprobs returned as JSON floats) | 0.011377811431884766 | 0.0025577785747233207 | 0.010168271064758304 | 0.0035471598141271123 | 0.008426176400243061 |
+| selected_token_logprobs (float32 API Logprobs returned as JSON floats) | 0.008405029773712158 | 0.0013259218144412444 | 0.007844431996345517 | 0.002209328591783569 | 0.009275365171140111 |
+
+Discrete: {"choices": [{"first_returned_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}], "first_token_divergence_1based": null, "returned_token_string_sequences_equal": 4, "token_ids": "NOT_COLLECTED: original clients do not request them"}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r47-native-online-completion"></a>
+
+### PyTorch — r47 native online completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r47-online-chat-completion"></a>
+
+### Jittor — r47 online chat completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0 compatibility API; Framework 2.0.2.
+
+
+<a id="execution-r47-native-online-chat-completion"></a>
+
+### PyTorch — r47 native online chat completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r48-online-completion"></a>
+
+### Jittor — r48 online completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0 compatibility API; Framework 2.0.2.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All returned Completion Logprobs in both modes, matching histories; no censored positions or missing top-logprob keys.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| top_logprobs (float32 API Logprobs returned as JSON floats) | 0.011377811431884766 | 0.002248747732403736 | 0.009318656921386724 | 0.003165903864605882 | 0.0063911191610845795 |
+| selected_token_logprobs (float32 API Logprobs returned as JSON floats) | 0.006331205368041992 | 0.0010511825373669126 | 0.005239224433898921 | 0.0016204073266380598 | 0.008261817283295236 |
+
+Discrete: {"choices": [{"first_returned_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}], "first_token_divergence_1based": null, "returned_token_string_sequences_equal": 4, "token_ids": "NOT_COLLECTED: original clients do not request them"}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r48-native-online-completion"></a>
+
+### PyTorch — r48 native online completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r48-online-chat-completion"></a>
+
+### Jittor — r48 online chat completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0 compatibility API; Framework 2.0.2.
+
+
+<a id="execution-r48-native-online-chat-completion"></a>
+
+### PyTorch — r48 native online chat completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r48-engine-api-numeric"></a>
+
+### Jittor — r48 engine api numeric
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All numeric values returned by the unchanged official script, not full internal logits/KV bytes
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| prompt_logprobs (float32 returned as Python float) | 0.0014224052429199219 | 0.0004149993362191778 | 0.001369833946228027 | 0.0005738545082426974 | 0.0024728614018133927 |
+| generated_logprobs (float32 returned as Python float) | 0.006331205368041992 | 0.0014031678438186646 | 0.006188780069351196 | 0.0022928826349787328 | 0.006977346866446278 |
+| cumulative_logprob (float32 returned as Python float) | 0.016128897666931152 | 0.016128897666931152 | 0.016128897666931152 | 0.016128897666931152 | 0.0018974366719037346 |
+
+Discrete: {"all_completions": [{"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "0", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "1", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}], "printed": [{"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 0, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 1, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 2, "text_equal": true, "tokens_equal": true}], "rank_changes": [], "returned_token_set_changes": []}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r48-native-engine"></a>
+
+### PyTorch — r48 native engine
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r48-reset-api-numeric"></a>
+
+### Jittor — r48 reset api numeric
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All numeric values returned by the unchanged official script, not full internal logits/KV bytes
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| prompt_logprobs (float32 returned as Python float) | 0.00571209192276001 | 5.9884383375427444e-05 | 0.0013562917709350447 | 0.0003579235930881274 | 0.027908609725045705 |
+| generated_logprobs (float32 returned as Python float) | 0.0008295774459838867 | 9.67211071838392e-05 | 0.0008288383483886719 | 0.00026143007449147966 | 0.005940410248364964 |
+| cumulative_logprob (float32 returned as Python float) | 0.0013912910435465164 | 0.0007668527832720429 | 0.001378802278341027 | 0.0009889319147983293 | 0.0006460598568785667 |
+
+Discrete: {"all_completions": [{"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "0", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "1", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 128}, "native": {"finish_reason": "length", "token_count": 128}, "request_id": "2", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 128}, "native": {"finish_reason": "length", "token_count": 128}, "request_id": "3", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor": {"finish_reason": "length", "token_count": 128}, "native": {"finish_reason": "length", "token_count": 128}, "request_id": "3", "text_equal": true, "tokens_equal": true}], "printed": [{"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 0, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 1, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 128, "native_finish": "length", "native_tokens": 128, "request_id": 2, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "jittor_tokens": 128, "native_finish": "length", "native_tokens": 128, "request_id": 3, "text_equal": true, "tokens_equal": true}], "rank_changes": [{"jittor": 1407, "native": 1406, "path": "request/0/prompt", "position": 4, "token_id": 5811}, {"jittor": 478, "native": 480, "path": "request/0/prompt", "position": 9, "token_id": 362}, {"jittor": 1407, "native": 1406, "path": "request/1/prompt", "position": 4, "token_id": 5811}, {"jittor": 478, "native": 480, "path": "request/1/prompt", "position": 9, "token_id": 362}], "returned_token_set_changes": []}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r48-native-reset"></a>
+
+### PyTorch — r48 native reset
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r48-latest-online-completion"></a>
+
+### Jittor — r48 latest online completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0 compatibility API; Framework 2.0.2.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All returned Completion Logprobs in both modes, matching histories; no censored positions or missing top-logprob keys.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| top_logprobs (float32 API Logprobs returned as JSON floats) | 0.011377811431884766 | 0.0025577785747233207 | 0.010168271064758304 | 0.0035471598141271123 | 0.008426176400243061 |
+| selected_token_logprobs (float32 API Logprobs returned as JSON floats) | 0.008405029773712158 | 0.0013259218144412444 | 0.007844431996345517 | 0.002209328591783569 | 0.009275365171140111 |
+
+Discrete: {"choices": [{"first_returned_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}, {"first_returned_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "native_finish": "length", "returned_tokens_equal": true, "text_equal": true}], "first_token_divergence_1based": null, "returned_token_string_sequences_equal": 4, "token_ids": "NOT_COLLECTED: original clients do not request them"}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r48-latest-native-online-completion"></a>
+
+### PyTorch — r48 latest native online completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r48-latest-online-chat-completion"></a>
+
+### Jittor — r48 latest online chat completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0 compatibility API; Framework 2.0.2.
+
+
+<a id="execution-r48-latest-native-online-chat-completion"></a>
+
+### PyTorch — r48 latest native online chat completion
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r48-engine-public-flag-scope"></a>
+
+### Jittor — r48 engine public flag scope
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All numeric values returned by the unchanged official script, not full internal logits/KV bytes
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| prompt_logprobs (float32 returned as Python float) | 0.0014224052429199219 | 0.0004149993362191778 | 0.001369833946228027 | 0.0005738545082426974 | 0.0024728614018133927 |
+| generated_logprobs (float32 returned as Python float) | 0.006331205368041992 | 0.0014031678438186646 | 0.006188780069351196 | 0.0022928826349787328 | 0.006977346866446278 |
+| cumulative_logprob (float32 returned as Python float) | 0.016128897666931152 | 0.016128897666931152 | 0.016128897666931152 | 0.016128897666931152 | 0.0018974366719037346 |
+
+Discrete: {"all_completions": [{"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "0", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "1", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor": {"finish_reason": "length", "token_count": 16}, "native": {"finish_reason": "length", "token_count": 16}, "request_id": "2", "text_equal": true, "tokens_equal": true}], "printed": [{"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 0, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 0, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 1, "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "index": 1, "jittor_finish": "length", "jittor_tokens": 16, "native_finish": "length", "native_tokens": 16, "request_id": 2, "text_equal": true, "tokens_equal": true}], "rank_changes": [], "returned_token_set_changes": []}
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

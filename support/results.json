@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-  "adapter_code_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+  "adapter_code_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -1329,10 +1329,3130 @@
         }
       ],
       "l2_status": "not_applicable: profiler lifecycle/export behavior only; no timing parity or model numerical accuracy claim"
+    },
+    "r47_basic_default_l1_fail": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/basic.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/basic.py": "f042365b8a62d94803d6113e8334543fdec97d75a285795282425244981d6291"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": 0,
+      "device_execution_verified": false,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/basic_jittor_01/receipt.json",
+      "raw_sha256": "bdc8e8a1d1de378f7a5f21f106f2dbb4443c529509c653da2e5d4aa0cc1f7399",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/basic_jittor_01/stdout.log",
+      "stdout_sha256": "f674506389b2faba7f0a085ea167f20186a172cee158e49e1c1e4c640c9de2b4",
+      "execution_run_id": "basic_jittor_01",
+      "outcome": "L1_FAIL_PRODUCT_DEFAULT_COMPILATION",
+      "first_error": "ModuleNotFoundError(\"No module named 'torch.fx._lazy_graph_module'\")",
+      "l2_status": "not_evaluated"
+    },
+    "r47_native_basic": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/basic.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/basic.py": "f042365b8a62d94803d6113e8334543fdec97d75a285795282425244981d6291"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/basic_native_01/receipt.json",
+      "raw_sha256": "8eaa5b13d67a0e8fce83fad222cc6dff789da052384cff49bfa7abd35a16e840",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/basic_native_01/stdout.log",
+      "stdout_sha256": "3f39377f05eec1511f482328eb2310a6fa31f063bbce39d0387220f302ed7553",
+      "execution_run_id": "basic_native_01"
+    },
+    "r47_simple_profile_default_l1_fail": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/simple_profiling_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/simple_profiling_offline.py": "40ea76fe50704a188c330afca4c86c230569c5f4c8c1a46120a8eba255f8df5c"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": 0,
+      "device_execution_verified": false,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/simple_profile_jittor_01/receipt.json",
+      "raw_sha256": "9a46855ce27ce74469f4de8d782ca673e8f93e5d09bf066f82ed0d140b31e214",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/simple_profile_jittor_01/stdout.log",
+      "stdout_sha256": "92285e158cadc9c4187d4d1bfb0c91d41158d6b404b6a05ccb2f527c77056cb3",
+      "execution_run_id": "simple_profile_jittor_01",
+      "outcome": "L1_FAIL_PRODUCT_DEFAULT_COMPILATION",
+      "first_error": "ModuleNotFoundError(\"No module named 'torch.fx._lazy_graph_module'\")",
+      "l2_status": "not_evaluated"
+    },
+    "r47_native_simple_profile": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/simple_profiling_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/simple_profiling_offline.py": "40ea76fe50704a188c330afca4c86c230569c5f4c8c1a46120a8eba255f8df5c"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/simple_profile_native_01/receipt.json",
+      "raw_sha256": "21c0a3f5e61f3b21a8deeb15e4aa0c078cef4e2043bb814723cf7e485f9064e4",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/simple_profile_native_01/stdout.log",
+      "stdout_sha256": "347c614d6e001d1195030984b7a3e9de986ed0d1c937c89edb480c2f15f736cd",
+      "execution_run_id": "simple_profile_native_01"
+    },
+    "r47_offline_chat": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/chat.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/chat.py": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/chat_jittor_02/receipt.json",
+      "raw_sha256": "9e9d3aa191606ab1a0bdc0f954e345e87eeebe7fb0f215dcdaa3687f2556c113",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/chat_jittor_02/stdout.log",
+      "stdout_sha256": "2f51bd043a388fb427eecc17a82b3b9e555ab33c30b4ff9bd2e9526febec83cf",
+      "execution_run_id": "chat_jittor_02",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1",
+        "template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "input": "official single, batch10, explicit-default-template batch10",
+        "max_tokens": 16,
+        "temperature": 0
+      },
+      "passed_conditions": [
+        "single_chat",
+        "batch10_chat",
+        "explicit_model_template_batch10",
+        "21_completed_outputs",
+        "same_history_first_next_token_full_vocab_audit",
+        "full_returned_token_text_comparison",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r47_native_offline_chat",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/chat_COMPARISON.json",
+        "raw_sha256": "91b5d2bb25e145aecbd5ff460a160e1e223d4e9f6b0a3c753fb7af6cee9ff813",
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1",
+          "template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+          "input": "official single, batch10, explicit-default-template batch10",
+          "max_tokens": 16,
+          "temperature": 0
+        },
+        "outputs": {
+          "raw": {
+            "dtype": "float32",
+            "elements": 3190656,
+            "max_abs": 0.022588729858398438,
+            "mean_abs": 0.002781486450671804,
+            "p99_abs": 0.009371757507324219,
+            "rmse": 0.003532987078142348,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 3190656,
+              "zero_reference_count": 0,
+              "max": 97.11148086522462,
+              "mean": 0.0024564224033060346,
+              "p99": 0.013509552122459564
+            },
+            "nonfinite": {
+              "nan_native": 0,
+              "nan_jittor": 0,
+              "positive_inf_native": 0,
+              "positive_inf_jittor": 0,
+              "negative_inf_masks": [
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                }
+              ]
+            }
+          },
+          "processed": {
+            "dtype": "float32",
+            "elements": 3190656,
+            "max_abs": 0.022588729858398438,
+            "mean_abs": 0.002781486450671804,
+            "p99_abs": 0.009371757507324219,
+            "rmse": 0.003532987078142348,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 3190656,
+              "zero_reference_count": 0,
+              "max": 97.11148086522462,
+              "mean": 0.0024564224033060346,
+              "p99": 0.013509552122459564
+            },
+            "nonfinite": {
+              "nan_native": 0,
+              "nan_jittor": 0,
+              "positive_inf_native": 0,
+              "positive_inf_jittor": 0,
+              "negative_inf_masks": [
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                },
+                {
+                  "native_negative_inf": 0,
+                  "jittor_negative_inf": 0,
+                  "negative_inf_masks_equal": true
+                }
+              ]
+            }
+          }
+        },
+        "discrete": {
+          "completions": 21,
+          "token_sequences_equal": 21,
+          "texts_equal": 21,
+          "first_token_divergence_1based": null
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Predeclared first-next-token full-vocabulary Raw/Processed Logits for every official request, plus complete final Token/text output. No reserved second-token or positions6-16 Raw Logits captured."
+      }
+    },
+    "r47_native_offline_chat": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/chat.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/chat.py": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/chat_native_01/receipt.json",
+      "raw_sha256": "5a30489b579f3ef6d9998900c65dfce510f7ad87fbf88390f35370e3ec59c937",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/chat_native_01/stdout.log",
+      "stdout_sha256": "ad7e553af48c253ae0ac850b6b7ef1ed99b06c05bbdaa1571631ce0c09b5c9bf",
+      "execution_run_id": "chat_native_01",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1",
+        "template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "input": "official single, batch10, explicit-default-template batch10",
+        "max_tokens": 16,
+        "temperature": 0
+      }
+    },
+    "r47_profile_both": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "NOT_COLLECTED",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/profiling_both_01/receipt.json",
+      "raw_sha256": "8cc928268f214cae0b91afb42508d6f6ef0221cdfd00e53845c6b057e0ba4ec6",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/profiling_both_01/stdout.log",
+      "stdout_sha256": "18bb64b6ef21689dbd547228aaad5310d46362c6ab8385877dac200570649dab",
+      "execution_run_id": "profiling_both_01",
+      "passed_conditions": [
+        "profile_both",
+        "forced_16_token_output",
+        "real_cuda_zero_fallback_normal_exit",
+        "matched_native_control",
+        "nonempty_exported_cuda_duration_trace"
+      ],
+      "profiling_artifacts": [
+        {
+          "path": "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/profiler_trace/rank0.1794389073663380934.pt.trace.json.gz",
+          "sha256": "c58bea7da0b125e5d99cb0b48e4a15adff691526ccf334f2b4d44a04632f15d2",
+          "events": 110801,
+          "device_duration_events": 32366
+        }
+      ],
+      "paired_audit_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/PROFILING_FULL_AUDIT.json",
+      "paired_audit_sha256": "713c17d2b1552787ede2676b1be206f5cdc41adb0bfe8d2677bedbe9a9abc20f"
+    },
+    "r47_native_profile_both": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_both_native_01/receipt.json",
+      "raw_sha256": "1ac977de97fd525e362398c9d483d3aa19b745690621e8eb5a8c390aa11899d2",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_both_native_01/stdout.log",
+      "stdout_sha256": "a47ca0404416019c653ec88bf36242d9a2f17d2ceae45113c58d93baae8f1d5d",
+      "execution_run_id": "profile_both_native_01",
+      "profiling_artifacts": [
+        {
+          "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_both_native_01/profile/rank0.1794391954020535900.pt.trace.json.gz",
+          "sha256": "96f308cd16e0b97b83e6571546b4dc03cda59404e1c0cbb87e40083e78c7c056",
+          "events": 488050,
+          "device_duration_events": 6619
+        }
+      ]
+    },
+    "r47_profile_none": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_jittor_01/receipt.json",
+      "raw_sha256": "acfa4e4d9d16f63894721fe23bc6eee223b67ab3dd69f711817345819bec2ff0",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_jittor_01/stdout.log",
+      "stdout_sha256": "dc3d63329bf0cbb3745e7dffd7eaed66af30af53907df442dd82fe3c0de81c3b",
+      "execution_run_id": "profile_none_jittor_01",
+      "passed_conditions": [
+        "profile_none",
+        "forced_16_token_output",
+        "real_cuda_zero_fallback_normal_exit",
+        "matched_native_control",
+        "no_trace_when_disabled"
+      ],
+      "profiling_artifacts": [],
+      "paired_audit_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/PROFILING_FULL_AUDIT.json",
+      "paired_audit_sha256": "713c17d2b1552787ede2676b1be206f5cdc41adb0bfe8d2677bedbe9a9abc20f"
+    },
+    "r47_native_profile_none": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_native_01/receipt.json",
+      "raw_sha256": "2334a1aa0b3bac644424039095c50ca8ff850d3b11530e3343a1b6cdf069d162",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_native_01/stdout.log",
+      "stdout_sha256": "1188b5522ed181c9f178b50c1eab8bc25a1afcacb65887b4134059b0cc442366",
+      "execution_run_id": "profile_none_native_01",
+      "profiling_artifacts": []
+    },
+    "r47_profile_prefill": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_jittor_01/receipt.json",
+      "raw_sha256": "822201a921f329f7511c27f62a5e72a33721a44be169f48228a29b2f33bb71d9",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_jittor_01/stdout.log",
+      "stdout_sha256": "7e916146e342aba505649cedc37fbe2fc5fcbbac5b64c3d396d050b82e0ded74",
+      "execution_run_id": "profile_prefill_jittor_01",
+      "passed_conditions": [
+        "profile_prefill",
+        "forced_16_token_output",
+        "real_cuda_zero_fallback_normal_exit",
+        "matched_native_control",
+        "nonempty_exported_cuda_duration_trace"
+      ],
+      "profiling_artifacts": [
+        {
+          "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_jittor_01/profile/rank0.1794391654914658674.pt.trace.json.gz",
+          "sha256": "d95b272eab796049eba19e6e59c612870a3bdab24a627c685e0420d04f4aa88f",
+          "events": 5821,
+          "device_duration_events": 1589
+        }
+      ],
+      "paired_audit_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/PROFILING_FULL_AUDIT.json",
+      "paired_audit_sha256": "713c17d2b1552787ede2676b1be206f5cdc41adb0bfe8d2677bedbe9a9abc20f"
+    },
+    "r47_native_profile_prefill": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_native_01/receipt.json",
+      "raw_sha256": "383bee5d1845ed99c77b0f9a373cb1aaf21257089f05850e9a7458d1c1638119",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_native_01/stdout.log",
+      "stdout_sha256": "9de9eacc60d8977ff72e5156318a4a3f100cb15c7bdaaa77dd04bb8da2103d2c",
+      "execution_run_id": "profile_prefill_native_01",
+      "profiling_artifacts": [
+        {
+          "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_native_01/profile/rank0.1794391593988179512.pt.trace.json.gz",
+          "sha256": "51a14681797fac2f75fed40a46f70ffbd5d62de6518795185dd60ec62aef348d",
+          "events": 191601,
+          "device_duration_events": 498
+        }
+      ]
+    },
+    "r47_profile_decode": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_jittor_01/receipt.json",
+      "raw_sha256": "a73ebebc4ca90e69de6ffd974e3811fe05a5ab8e9230e325b9b316721444b548",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_jittor_01/stdout.log",
+      "stdout_sha256": "8152a77142e13febd6e8fcef2d1e474e8ce12e22be58cc519c18c93cd7086663",
+      "execution_run_id": "profile_decode_jittor_01",
+      "passed_conditions": [
+        "profile_decode",
+        "forced_16_token_output",
+        "real_cuda_zero_fallback_normal_exit",
+        "matched_native_control",
+        "nonempty_exported_cuda_duration_trace"
+      ],
+      "profiling_artifacts": [
+        {
+          "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_jittor_01/profile/rank0.1794391879244854682.pt.trace.json.gz",
+          "sha256": "75b16a64f02b1a9d67969cf895de6e5ec9b1f4eda8c092d0192c40abdd1ecd51",
+          "events": 111022,
+          "device_duration_events": 32401
+        }
+      ],
+      "paired_audit_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/PROFILING_FULL_AUDIT.json",
+      "paired_audit_sha256": "713c17d2b1552787ede2676b1be206f5cdc41adb0bfe8d2677bedbe9a9abc20f"
+    },
+    "r47_native_profile_decode": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/profiling/run_one_batch_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/profiling/run_one_batch_offline.py": "c08b633d851108a28b8fb1a1211f562a0203177ddca345b9953141d56dac2474"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_native_01/receipt.json",
+      "raw_sha256": "ef8ee341a8f8938161dc9428d13e1ff1bea1a4fe0ff73bffc785c4a79bbe2cca",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_native_01/stdout.log",
+      "stdout_sha256": "1e59984eef81330895f538d0cebac27cf439f5042390d2b6038a0aec344befef",
+      "execution_run_id": "profile_decode_native_01",
+      "profiling_artifacts": [
+        {
+          "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_decode_native_01/profile/rank0.1794391708775004934.pt.trace.json.gz",
+          "sha256": "6656cefd804fca48731a31e7986c11cd17775f1b149240fbf0667156b3d84a2a",
+          "events": 462912,
+          "device_duration_events": 6619
+        }
+      ]
+    },
+    "r47_online_completion": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 compatibility API; Framework 2.0.2",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_completion_client.py": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_jittor_02/receipt.json",
+      "raw_sha256": "911eee58397bd902444fa818e83b621ed4296956364be4897bbed259060b329f",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_jittor_02/server.log",
+      "stdout_sha256": "fe1f473bb986baece7246e616aeb6b390fc4e31cd74509b933ce49a0c4f8efe1",
+      "client_executions": [
+        {
+          "name": "completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "6969bbf227f5ebb292c31c6c28d83da5a91a3f9e1a081b32a572f536277734a5"
+        },
+        {
+          "name": "completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "9d6e57e3a3a7598b7b22a5d4f497b966eab5f02ca0e9a755aed344d26aa65d46"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "completion_nonstream",
+          "completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_jittor_02",
+      "passed_conditions": [
+        "completion_nonstream",
+        "completion_stream",
+        "original_client_prompt_and_model_discovery",
+        "valid_choice_indices_and_terminal_events",
+        "same_gpu_matched_native_control",
+        "normal_client_server_worker_exit",
+        "real_cuda_zero_fallback",
+        "n2_logprobs3",
+        "all_64_selected_and_195_top_logprobs_audited",
+        "same_input_token_histories"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r47_native_online_completion",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/ONLINE_FULL_AUDIT.json",
+        "raw_sha256": "5d396b6b69e1feddf2624537d311d723b7685756ffeacd82af61e188748e4bd5",
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "generation_override": {
+            "max_new_tokens": 16,
+            "temperature": 0.8
+          },
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "attention_backend": "TRITON_ATTN",
+          "modes": [
+            "completion_nonstream",
+            "completion_stream"
+          ],
+          "server_uri": "http://localhost:8000/v1"
+        },
+        "outputs": {
+          "top_logprobs": {
+            "dtype": "float32 API Logprobs returned as JSON floats",
+            "elements": 195,
+            "max_abs": 0.011377811431884766,
+            "mean_abs": 0.0025577785747233207,
+            "p99_abs": 0.010168271064758304,
+            "rmse": 0.0035471598141271123,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.012841898017326731,
+              "mean": 0.0017064454224850823,
+              "p99": 0.008426176400243061
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "selected_token_logprobs": {
+            "dtype": "float32 API Logprobs returned as JSON floats",
+            "elements": 64,
+            "max_abs": 0.008405029773712158,
+            "mean_abs": 0.0013259218144412444,
+            "p99_abs": 0.007844431996345517,
+            "rmse": 0.002209328591783569,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.011001135899092218,
+              "mean": 0.0022047367362768543,
+              "p99": 0.009275365171140111
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "choices": [
+            {
+              "index": 0,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 1,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 0,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 1,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "returned_token_string_sequences_equal": 4,
+          "first_token_divergence_1based": null,
+          "token_ids": "NOT_COLLECTED: original clients do not request them"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "All returned Completion Logprobs in both modes, matching histories; no censored positions or missing top-logprob keys."
+      }
+    },
+    "r47_native_online_completion": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_completion_client.py": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json",
+      "raw_sha256": "9009a01e2619226f7300577e3887ccbc020900e455bdfd61d21fd2a9c498f9a0",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/server.log",
+      "stdout_sha256": "c6f9f860355b853f99949c87920aa3a0b6016ef5f037526d59002a1fe12f07d1",
+      "client_executions": [
+        {
+          "name": "completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "13ab4e4a6f7a094316e7a6d338817128850d866704f71a5924ec37377ba3a8a0"
+        },
+        {
+          "name": "completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "2447572bb52d0c824b1e787927f51fc01ae40a8756e2f14aff7c2ed6bf15f400"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "completion_nonstream",
+          "completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_native_02"
+    },
+    "r47_online_chat_completion": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 compatibility API; Framework 2.0.2",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_chat_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048"
+      },
+      "source_adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_jittor_02/receipt.json",
+      "raw_sha256": "911eee58397bd902444fa818e83b621ed4296956364be4897bbed259060b329f",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_jittor_02/server.log",
+      "stdout_sha256": "fe1f473bb986baece7246e616aeb6b390fc4e31cd74509b933ce49a0c4f8efe1",
+      "client_executions": [
+        {
+          "name": "chat_completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "c28bae8623e89538e6c1ea2400b74ba676ed91d42dba82119a2663e361b6f31b"
+        },
+        {
+          "name": "chat_completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "56d27bbd826aac3b106ff1e970e541fb7dbeadfa2073c4e8014e0ac0ab8b2459"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "chat_completion_nonstream",
+          "chat_completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_jittor_02",
+      "passed_conditions": [
+        "chat_completion_nonstream",
+        "chat_completion_stream",
+        "original_client_prompt_and_model_discovery",
+        "valid_choice_indices_and_terminal_events",
+        "same_gpu_matched_native_control",
+        "normal_client_server_worker_exit",
+        "real_cuda_zero_fallback"
+      ]
+    },
+    "r47_native_online_chat_completion": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_chat_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json",
+      "raw_sha256": "9009a01e2619226f7300577e3887ccbc020900e455bdfd61d21fd2a9c498f9a0",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/server.log",
+      "stdout_sha256": "c6f9f860355b853f99949c87920aa3a0b6016ef5f037526d59002a1fe12f07d1",
+      "client_executions": [
+        {
+          "name": "chat_completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "aceb539600b38020894724568a4527009892d074c6b23acadafeebc53757c99b"
+        },
+        {
+          "name": "chat_completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "1bc7517b9c731e0acd9163711f4a05f03b9aa258251405ea72829640f876d7b6"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "chat_completion_nonstream",
+          "chat_completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_native_02"
+    },
+    "r48_online_completion": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 compatibility API; Framework 2.0.2",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_completion_client.py": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35"
+      },
+      "source_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_01/receipt.json",
+      "raw_sha256": "795891213aa4161f873b38a0de77c6501990efed6b5c196be3bb19af89fe1220",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_01/server.log",
+      "stdout_sha256": "da408a466bc32ab9717b6f0e77379324a0b086b39be1c16f5bc700a14d0e8b5f",
+      "client_executions": [
+        {
+          "name": "completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "5fdd2f8d73db758057d2abb19d067af6a534035956ac5683a64b9e7310281ec4"
+        },
+        {
+          "name": "completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "b5baf158a0d023023daed5380f0bb78356239675dbd5ad98b712cb858110865f"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "completion_nonstream",
+          "completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_jittor_01",
+      "passed_conditions": [
+        "completion_nonstream",
+        "completion_stream",
+        "original_client_prompt_and_model_discovery",
+        "valid_choice_indices_and_terminal_events",
+        "same_gpu_matched_native_control",
+        "normal_client_server_worker_exit",
+        "real_cuda_zero_fallback",
+        "n2_logprobs3",
+        "all_64_selected_and_195_top_logprobs_audited",
+        "same_input_token_histories"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r48_native_online_completion",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/ONLINE_FULL_AUDIT.json",
+        "raw_sha256": "15f2b3108abadcad19f45cbd13d0439f13183d2511aa0392e6b47fc6d758c757",
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "generation_override": {
+            "max_new_tokens": 16,
+            "temperature": 0.8
+          },
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "attention_backend": "TRITON_ATTN",
+          "modes": [
+            "completion_nonstream",
+            "completion_stream"
+          ],
+          "server_uri": "http://localhost:8000/v1"
+        },
+        "outputs": {
+          "top_logprobs": {
+            "dtype": "float32 API Logprobs returned as JSON floats",
+            "elements": 195,
+            "max_abs": 0.011377811431884766,
+            "mean_abs": 0.002248747732403736,
+            "p99_abs": 0.009318656921386724,
+            "rmse": 0.003165903864605882,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.008261817283295236,
+              "mean": 0.0014692699942403685,
+              "p99": 0.0063911191610845795
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "selected_token_logprobs": {
+            "dtype": "float32 API Logprobs returned as JSON floats",
+            "elements": 64,
+            "max_abs": 0.006331205368041992,
+            "mean_abs": 0.0010511825373669126,
+            "p99_abs": 0.005239224433898921,
+            "rmse": 0.0016204073266380598,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.008261817283295236,
+              "mean": 0.0019044306550549048,
+              "p99": 0.008261817283295236
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "choices": [
+            {
+              "index": 0,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 1,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 0,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 1,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "returned_token_string_sequences_equal": 4,
+          "first_token_divergence_1based": null,
+          "token_ids": "NOT_COLLECTED: original clients do not request them"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "All returned Completion Logprobs in both modes, matching histories; no censored positions or missing top-logprob keys."
+      }
+    },
+    "r48_native_online_completion": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_completion_client.py": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json",
+      "raw_sha256": "9009a01e2619226f7300577e3887ccbc020900e455bdfd61d21fd2a9c498f9a0",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/server.log",
+      "stdout_sha256": "c6f9f860355b853f99949c87920aa3a0b6016ef5f037526d59002a1fe12f07d1",
+      "client_executions": [
+        {
+          "name": "completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "13ab4e4a6f7a094316e7a6d338817128850d866704f71a5924ec37377ba3a8a0"
+        },
+        {
+          "name": "completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "2447572bb52d0c824b1e787927f51fc01ae40a8756e2f14aff7c2ed6bf15f400"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "completion_nonstream",
+          "completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_native_02"
+    },
+    "r48_online_chat_completion": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 compatibility API; Framework 2.0.2",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_chat_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048"
+      },
+      "source_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_01/receipt.json",
+      "raw_sha256": "795891213aa4161f873b38a0de77c6501990efed6b5c196be3bb19af89fe1220",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_01/server.log",
+      "stdout_sha256": "da408a466bc32ab9717b6f0e77379324a0b086b39be1c16f5bc700a14d0e8b5f",
+      "client_executions": [
+        {
+          "name": "chat_completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "bd9f840854a2a34876df4808afabc1894bc934a5666bcb27e7784d621a9a4b76"
+        },
+        {
+          "name": "chat_completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "7172ee07dfca8c0ed699ed90db69c6dcdfad16d47bb24e09c920f4d457478b06"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "chat_completion_nonstream",
+          "chat_completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_jittor_01",
+      "passed_conditions": [
+        "chat_completion_nonstream",
+        "chat_completion_stream",
+        "original_client_prompt_and_model_discovery",
+        "valid_choice_indices_and_terminal_events",
+        "same_gpu_matched_native_control",
+        "normal_client_server_worker_exit",
+        "real_cuda_zero_fallback"
+      ]
+    },
+    "r48_native_online_chat_completion": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_chat_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json",
+      "raw_sha256": "9009a01e2619226f7300577e3887ccbc020900e455bdfd61d21fd2a9c498f9a0",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/server.log",
+      "stdout_sha256": "c6f9f860355b853f99949c87920aa3a0b6016ef5f037526d59002a1fe12f07d1",
+      "client_executions": [
+        {
+          "name": "chat_completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "aceb539600b38020894724568a4527009892d074c6b23acadafeebc53757c99b"
+        },
+        {
+          "name": "chat_completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "1bc7517b9c731e0acd9163711f4a05f03b9aa258251405ea72829640f876d7b6"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "chat_completion_nonstream",
+          "chat_completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_native_02"
+    },
+    "r48_engine_api_numeric": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "source_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_jittor_01/receipt.json",
+      "raw_sha256": "f8331bc1862d0f86a0ef51a21c11c2e686d5216d1371f06c8bd262b04c338452",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_jittor_01/stdout.log",
+      "stdout_sha256": "8377fcfe192add21fc2d7319fc2b5776d4dc736ba023940cc557100461eedfda",
+      "execution_run_id": "engine_jittor_01",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_jittor_01/observations.json",
+      "observations_sha256": "4b9fa614f57e35528fb3bdbd0c971a4f2362718c8f04af06cfc880cae764208d",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+        "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+      },
+      "passed_conditions": [
+        "official_main_completed",
+        "three_official_sampling_requests",
+        "greedy_prompt_and_generation_logprobs",
+        "top_k_presence_penalty",
+        "n2_top_p_frequency_penalty",
+        "request_entry_and_completion",
+        "all_four_completions",
+        "same_gpu_native_returned_numeric_audit",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r48_native_engine",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_RETURNED_NUMERICAL_AUDIT.json",
+        "raw_sha256": "13306dcc5ada9024db2e713691c356aaa7b2f4607a11fdad6448e859ae198c17",
+        "outputs": {
+          "prompt_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 13,
+            "max_abs": 0.0014224052429199219,
+            "mean_abs": 0.0004149993362191778,
+            "p99_abs": 0.001369833946228027,
+            "rmse": 0.0005738545082426974,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 13,
+              "zero_reference_count": 0,
+              "max": 0.0026825668128162873,
+              "mean": 0.0005256040228077995,
+              "p99": 0.0024728614018133927
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "generated_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 16,
+            "max_abs": 0.006331205368041992,
+            "mean_abs": 0.0014031678438186646,
+            "p99_abs": 0.006188780069351196,
+            "rmse": 0.0022928826349787328,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.00710187050794302,
+              "mean": 0.002493366499130874,
+              "p99": 0.006977346866446278
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cumulative_logprob": {
+            "dtype": "float32 returned as Python float",
+            "elements": 1,
+            "max_abs": 0.016128897666931152,
+            "mean_abs": 0.016128897666931152,
+            "p99_abs": 0.016128897666931152,
+            "rmse": 0.016128897666931152,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 1,
+              "zero_reference_count": 0,
+              "max": 0.0018974366719037346,
+              "mean": 0.0018974366719037346,
+              "p99": 0.0018974366719037346
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "printed": [
+            {
+              "request_id": 0,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 1,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 2,
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "all_completions": [
+            {
+              "request_id": "0",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "1",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "2",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "2",
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            }
+          ],
+          "rank_changes": [],
+          "returned_token_set_changes": []
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+          "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+        },
+        "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
+      }
+    },
+    "r48_native_engine": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_native_01/receipt.json",
+      "raw_sha256": "902c95da0aa9c01f5b629cc58e0637bde76949f80c9ec02b0a5ad001969ba28c",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_native_01/stdout.log",
+      "stdout_sha256": "8c7bcd61ffb9afdecf8cb8f688d5632584257e5f31487edbfafe67bf3e7e1206",
+      "execution_run_id": "engine_native_01",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_native_01/observations.json",
+      "observations_sha256": "6b0f90521e0edb23f814b9c8063717afa6aee23c636d2e20ea5bdaf8e814a530",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+        "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+      }
+    },
+    "r48_reset_api_numeric": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/reset_kv/reset_kv_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/reset_kv/reset_kv_offline.py": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400"
+      },
+      "source_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_jittor_01/receipt.json",
+      "raw_sha256": "55797a0d1bc59b3762b07964a4a49da50f2c4afae58c0c0d802f74ce8b392492",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_jittor_01/stdout.log",
+      "stdout_sha256": "1bbe19531864f052a44df02c1f894501e938e373e0748fc3136db272334cd8fd",
+      "execution_run_id": "reset_jittor_01",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_jittor_01/observations.json",
+      "observations_sha256": "0558b05db0491d4bc467376b1cea39294f104166bedbb694d1de34266125cd69",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400",
+        "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+      },
+      "passed_conditions": [
+        "official_main_completed",
+        "four_official_requests_completed",
+        "two_repeated_long_prompts",
+        "reset_running_requests_at_step10",
+        "reset_success_and_generation_continues",
+        "all_printed_logprob_values_audited",
+        "native_token_and_output_comparison",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r48_native_reset",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_RETURNED_NUMERICAL_AUDIT.json",
+        "raw_sha256": "5eca001cad62484b8303489c4c1d7979f13ceff45e9dc88abefbace731201ebe",
+        "outputs": {
+          "prompt_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 920,
+            "max_abs": 0.00571209192276001,
+            "mean_abs": 5.9884383375427444e-05,
+            "p99_abs": 0.0013562917709350447,
+            "rmse": 0.0003579235930881274,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 920,
+              "zero_reference_count": 0,
+              "max": 0.03597910509854301,
+              "mean": 0.0019116144810850028,
+              "p99": 0.027908609725045705
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "generated_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 32,
+            "max_abs": 0.0008295774459838867,
+            "mean_abs": 9.67211071838392e-05,
+            "p99_abs": 0.0008288383483886719,
+            "rmse": 0.00026143007449147966,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 32,
+              "zero_reference_count": 0,
+              "max": 0.005940410248364964,
+              "mean": 0.0015247962675815773,
+              "p99": 0.005940410248364964
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cumulative_logprob": {
+            "dtype": "float32 returned as Python float",
+            "elements": 2,
+            "max_abs": 0.0013912910435465164,
+            "mean_abs": 0.0007668527832720429,
+            "p99_abs": 0.001378802278341027,
+            "rmse": 0.0009889319147983293,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 2,
+              "zero_reference_count": 0,
+              "max": 0.0006519118930454115,
+              "mean": 0.00035931008470317227,
+              "p99": 0.0006460598568785667
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "printed": [
+            {
+              "request_id": 0,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 1,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 2,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 128,
+              "jittor_tokens": 128,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 3,
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 128,
+              "jittor_tokens": 128,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "all_completions": [
+            {
+              "request_id": "0",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "1",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "2",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 128,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 128,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "3",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 128,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 128,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "3",
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 128,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 128,
+                "finish_reason": "length"
+              }
+            }
+          ],
+          "rank_changes": [
+            {
+              "path": "request/0/prompt",
+              "position": 4,
+              "token_id": 5811,
+              "native": 1406,
+              "jittor": 1407
+            },
+            {
+              "path": "request/0/prompt",
+              "position": 9,
+              "token_id": 362,
+              "native": 480,
+              "jittor": 478
+            },
+            {
+              "path": "request/1/prompt",
+              "position": 4,
+              "token_id": 5811,
+              "native": 1406,
+              "jittor": 1407
+            },
+            {
+              "path": "request/1/prompt",
+              "position": 9,
+              "token_id": 362,
+              "native": 480,
+              "jittor": 478
+            }
+          ],
+          "returned_token_set_changes": []
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400",
+          "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+        },
+        "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
+      }
+    },
+    "r48_native_reset": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/reset_kv/reset_kv_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/reset_kv/reset_kv_offline.py": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_native_01/receipt.json",
+      "raw_sha256": "f918e4d0019f6fae205d974e63a608509f2b066dd4260ec8f2fa26d050e81925",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_native_01/stdout.log",
+      "stdout_sha256": "9cdb31f91a0276bdbd7300fe46ae5cfd6bf05d6eeb3077074f5e8df64c1bdf68",
+      "execution_run_id": "reset_native_01",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_native_01/observations.json",
+      "observations_sha256": "d5475ed80f9489640d948419e00b83fd01fb66ff2e5c6e66cfa4bb43d71c5d18",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400",
+        "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+      }
+    },
+    "r48_latest_online_completion": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 compatibility API; Framework 2.0.2",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_completion_client.py": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35"
+      },
+      "source_adapter_commit": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/receipt.json",
+      "raw_sha256": "0d269c4c72081fe4a67e734c6bda7a43de2736dfee757ad1ce30dc9820ae7bbf",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/server.log",
+      "stdout_sha256": "d99d238d164433593c9aab56e6045ae4340b045b184b122e4e77a40e9cc43f72",
+      "client_executions": [
+        {
+          "name": "completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "742f164c7805c488bd3d512c5288ee4967af4236fed7c98683ea3e7ba5b07ebd"
+        },
+        {
+          "name": "completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "643e786a306b99552b955d4bb95399ab72996e97da3a8ce76cef8487c344ce00"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "completion_nonstream",
+          "completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_jittor_02",
+      "passed_conditions": [
+        "completion_nonstream",
+        "completion_stream",
+        "original_client_prompt_and_model_discovery",
+        "valid_choice_indices_and_terminal_events",
+        "same_gpu_matched_native_control",
+        "normal_client_server_worker_exit",
+        "real_cuda_zero_fallback",
+        "n2_logprobs3",
+        "all_64_selected_and_195_top_logprobs_audited",
+        "same_input_token_histories"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r48_latest_native_online_completion",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/ONLINE_LATEST_MAIN_FULL_AUDIT.json",
+        "raw_sha256": "f820c718cfa111a8ac802d5d39169ab28a90ef1058c5b2dc62f99f0036edb0b3",
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "generation_override": {
+            "max_new_tokens": 16,
+            "temperature": 0.8
+          },
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "attention_backend": "TRITON_ATTN",
+          "modes": [
+            "completion_nonstream",
+            "completion_stream"
+          ],
+          "server_uri": "http://localhost:8000/v1"
+        },
+        "outputs": {
+          "top_logprobs": {
+            "dtype": "float32 API Logprobs returned as JSON floats",
+            "elements": 195,
+            "max_abs": 0.011377811431884766,
+            "mean_abs": 0.0025577785747233207,
+            "p99_abs": 0.010168271064758304,
+            "rmse": 0.0035471598141271123,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.012841898017326731,
+              "mean": 0.0017064454224850823,
+              "p99": 0.008426176400243061
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "selected_token_logprobs": {
+            "dtype": "float32 API Logprobs returned as JSON floats",
+            "elements": 64,
+            "max_abs": 0.008405029773712158,
+            "mean_abs": 0.0013259218144412444,
+            "p99_abs": 0.007844431996345517,
+            "rmse": 0.002209328591783569,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.011001135899092218,
+              "mean": 0.0022047367362768543,
+              "p99": 0.009275365171140111
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "choices": [
+            {
+              "index": 0,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 1,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 0,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "index": 1,
+              "text_equal": true,
+              "returned_tokens_equal": true,
+              "first_returned_token_divergence_1based": null,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "returned_token_string_sequences_equal": 4,
+          "first_token_divergence_1based": null,
+          "token_ids": "NOT_COLLECTED: original clients do not request them"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "All returned Completion Logprobs in both modes, matching histories; no censored positions or missing top-logprob keys."
+      }
+    },
+    "r48_latest_native_online_completion": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_completion_client.py": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json",
+      "raw_sha256": "9009a01e2619226f7300577e3887ccbc020900e455bdfd61d21fd2a9c498f9a0",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/server.log",
+      "stdout_sha256": "c6f9f860355b853f99949c87920aa3a0b6016ef5f037526d59002a1fe12f07d1",
+      "client_executions": [
+        {
+          "name": "completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "13ab4e4a6f7a094316e7a6d338817128850d866704f71a5924ec37377ba3a8a0"
+        },
+        {
+          "name": "completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "2447572bb52d0c824b1e787927f51fc01ae40a8756e2f14aff7c2ed6bf15f400"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "completion_nonstream",
+          "completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_native_02"
+    },
+    "r48_latest_online_chat_completion": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 compatibility API; Framework 2.0.2",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_chat_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048"
+      },
+      "source_adapter_commit": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/receipt.json",
+      "raw_sha256": "0d269c4c72081fe4a67e734c6bda7a43de2736dfee757ad1ce30dc9820ae7bbf",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/server.log",
+      "stdout_sha256": "d99d238d164433593c9aab56e6045ae4340b045b184b122e4e77a40e9cc43f72",
+      "client_executions": [
+        {
+          "name": "chat_completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "cb8e77be932d69904bdea60d95d142eae2a545f2e38e4b05dcadec22e172b4b6"
+        },
+        {
+          "name": "chat_completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-latest/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "e576777e6f5173bce88a22ab5b6e0e5be216ab5434173179a5bde0f6fc9b571e"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "chat_completion_nonstream",
+          "chat_completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_jittor_02",
+      "passed_conditions": [
+        "chat_completion_nonstream",
+        "chat_completion_stream",
+        "original_client_prompt_and_model_discovery",
+        "valid_choice_indices_and_terminal_events",
+        "same_gpu_matched_native_control",
+        "normal_client_server_worker_exit",
+        "real_cuda_zero_fallback"
+      ]
+    },
+    "r48_latest_native_online_chat_completion": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/online_serving/openai_chat_completion_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048"
+      },
+      "source_adapter_commit": null,
+      "source_framework_commit": null,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json",
+      "raw_sha256": "9009a01e2619226f7300577e3887ccbc020900e455bdfd61d21fd2a9c498f9a0",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/server.log",
+      "stdout_sha256": "c6f9f860355b853f99949c87920aa3a0b6016ef5f037526d59002a1fe12f07d1",
+      "client_executions": [
+        {
+          "name": "chat_completion_nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": false,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "aceb539600b38020894724568a4527009892d074c6b23acadafeebc53757c99b"
+        },
+        {
+          "name": "chat_completion_stream",
+          "source": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "streaming": true,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/adapter/upstream/vllm/examples/basic/online_serving/openai_chat_completion_client.py",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "1bc7517b9c731e0acd9163711f4a05f03b9aa258251405ea72829640f876d7b6"
+        }
+      ],
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "generation_override": {
+          "max_new_tokens": 16,
+          "temperature": 0.8
+        },
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+        "attention_backend": "TRITON_ATTN",
+        "modes": [
+          "chat_completion_nonstream",
+          "chat_completion_stream"
+        ],
+        "server_uri": "http://localhost:8000/v1"
+      },
+      "record_kind": "one_actual_server_execution_with_two_official_client_modes",
+      "execution_run_id": "online_native_02"
+    },
+    "r48_engine_public_flag_scope": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "source_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_jittor_flagscope_01/receipt.json",
+      "raw_sha256": "7af7f63deec68242acd4aa3be0ef4d1f021f5e6e1c0376c64d5da9aaafd519fb",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_jittor_flagscope_01/stdout.log",
+      "stdout_sha256": "d41964271c791e243b78891499d6cf8519e2906ec64235de3af3f4cfcd778f66",
+      "execution_run_id": "engine_jittor_flagscope_01",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_jittor_flagscope_01/observations.json",
+      "observations_sha256": "f2186599956f3a6b64dff2f0f5980b2639b004065ed4236384b7ad58c324b32e",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+        "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+      },
+      "passed_conditions": [
+        "official_main_completed",
+        "three_official_sampling_requests",
+        "greedy_prompt_and_generation_logprobs",
+        "top_k_presence_penalty",
+        "n2_top_p_frequency_penalty",
+        "request_entry_and_completion",
+        "all_four_completions",
+        "same_gpu_native_returned_numeric_audit",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r48_native_engine",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_flagscope_RETURNED_NUMERICAL_AUDIT.json",
+        "raw_sha256": "a39ebf7cce660b5ff7bdc90d9f37c62f8569de9023268e93faf8818f09a08a01",
+        "outputs": {
+          "prompt_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 13,
+            "max_abs": 0.0014224052429199219,
+            "mean_abs": 0.0004149993362191778,
+            "p99_abs": 0.001369833946228027,
+            "rmse": 0.0005738545082426974,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 13,
+              "zero_reference_count": 0,
+              "max": 0.0026825668128162873,
+              "mean": 0.0005256040228077995,
+              "p99": 0.0024728614018133927
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "generated_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 16,
+            "max_abs": 0.006331205368041992,
+            "mean_abs": 0.0014031678438186646,
+            "p99_abs": 0.006188780069351196,
+            "rmse": 0.0022928826349787328,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.00710187050794302,
+              "mean": 0.002493366499130874,
+              "p99": 0.006977346866446278
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cumulative_logprob": {
+            "dtype": "float32 returned as Python float",
+            "elements": 1,
+            "max_abs": 0.016128897666931152,
+            "mean_abs": 0.016128897666931152,
+            "p99_abs": 0.016128897666931152,
+            "rmse": 0.016128897666931152,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 1,
+              "zero_reference_count": 0,
+              "max": 0.0018974366719037346,
+              "mean": 0.0018974366719037346,
+              "p99": 0.0018974366719037346
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "printed": [
+            {
+              "request_id": 0,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 1,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 2,
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "all_completions": [
+            {
+              "request_id": "0",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "1",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "2",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "2",
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            }
+          ],
+          "rank_changes": [],
+          "returned_token_set_changes": []
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+          "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+        },
+        "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
+      },
+      "public_flag_scope_unit": {
+        "command": [
+          "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--adapter-suite",
+          "runtime",
+          "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/adapter-flag-scope/tests/test_triton_decode_attention.py::TestReplayStepScope",
+          "-q"
+        ],
+        "exit_code": 0,
+        "stdout_sha256": "aaedbc249b984cd0d2c35a1b53ecc81e0e79b14fffa8f0ce4eb47c4f187e366e"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Three complete official CUDA workflows for declared configurations; all other task states follow their individual evidence. Runtime remains equivalent to frozen b7a46db / Framework0a23c241 / vLLM0.29.0.",
+  "scope": "Four complete official CUDA tasks for declared configurations. Online four-mode acceptance actually ran at public main 6f7a0b6 (#24/#26); the final minimal public flag_scope maintenance is independently checked on candidate e90cdfd through normal/error restoration and original LLMEngine CUDA/numerical regression. Historical/frozen/intermediate run identities, original Logging assertions, reset prompt rank changes and original OPT compilation failures are all retained.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -1349,6 +4469,356 @@
       "4cfe867": "b382e31c1dff030e1e00864668a7cc2097577a06"
     },
     "framework": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-    "interpretation": "Historical run identities are preserved; Support-only changes do not invalidate equal runtime, upstream or dependency sources."
+    "interpretation": "Historical run identities are preserved; Support-only changes do not invalidate equal runtime, upstream or dependency sources.",
+    "validated_adapter_commits": {
+      "30264bd7ef156333487c84e00f8b792255fc4d82": {
+        "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
+        "runtime_tree": "b382e31c1dff030e1e00864668a7cc2097577a06"
+      },
+      "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
+        "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
+        "runtime_tree": "b382e31c1dff030e1e00864668a7cc2097577a06"
+      }
+    },
+    "current_frozen_head": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+    "proof_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/SOURCE_IDENTITY_CERTIFICATES.json",
+    "proof_sha256": "2bb87068dd6f4438115f8e3983753ee975014550c82b6d6605458bfe8492c1e3"
+  },
+  "collector_attempts": [
+    {
+      "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/chat_jittor_01/receipt.json",
+      "outcome": "COLLECTOR_ERROR_AFTER_OFFICIAL_MAIN_COMPLETED",
+      "used_for_pass": false
+    },
+    {
+      "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_01/receipt.json",
+      "outcome": "SDK_STREAM_COLLECTOR_ERROR_AFTER_OFFICIAL_CLIENT_COMPLETED",
+      "used_for_pass": false
+    },
+    {
+      "path": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_jittor_01",
+      "outcome": "PORT_TIME_WAIT_PREFLIGHT_ERROR_NO_SERVER_EXECUTED",
+      "used_for_pass": false
+    }
+  ],
+  "adapter_source_validation": {
+    "current_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+    "sources": {
+      "30264bd7ef156333487c84e00f8b792255fc4d82": {
+        "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
+        "runtime_tree": "b382e31c1dff030e1e00864668a7cc2097577a06"
+      },
+      "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
+        "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
+        "runtime_tree": "b382e31c1dff030e1e00864668a7cc2097577a06"
+      },
+      "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
+        "content_sha256": "aef30a26741628e9e3d1101e4395319e16d31a438b1acf01c60707d1460d5183",
+        "runtime_tree": "3ea074f07e24f222fd983cf1dd44398af1453919"
+      },
+      "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
+        "content_sha256": "6a9c083457bcf32039f93f05c7792fc12159bef5a2518d2f8eec8501f5a5003b",
+        "runtime_tree": "86245d570b6bdfb5727dc45518cf8622eb7ae2fb"
+      },
+      "e90cdfd086227243a17ac31a7e728794141ce70b": {
+        "content_sha256": "df790acb16334262324daba02e8573bac70b5c17c21c2e96c46f313243e66e38",
+        "runtime_tree": "8d1f5afdd3c9d68830d24ce8296f1c7d51a4a677"
+      }
+    },
+    "content_manifests": {
+      "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "c195bac90785b2d0bc7f065a9228f583dea1829555acacf1df7a4b83df807c17",
+          "jittor_vllm/bootstrap.py": "10799a73c6d2589e31c0ec7caa643e5001f507ae3d0de76805bd39c43d2187f4",
+          "jittor_vllm/buffers.py": "bfcc04ac74e08b3bf72eefc65e15ec82bbb87f39222f21bc9d39654157695830",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "e81eb78bfde5ba73f4a956c5aaf1e3df512c139f6ce00b48886cc70571976550",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/triton_attn.py": "f697de2378e3a94ac905bc942b14a8b966538c4a3ca24048158d19f97a279b50",
+          "jittor_vllm/worker.py": "ffd1b59fb6eabc1b388b2483aad2a5b0d54791b541d6d7bae98d81018fd39c32"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
+      },
+      "aef30a26741628e9e3d1101e4395319e16d31a438b1acf01c60707d1460d5183": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "c195bac90785b2d0bc7f065a9228f583dea1829555acacf1df7a4b83df807c17",
+          "jittor_vllm/bootstrap.py": "10799a73c6d2589e31c0ec7caa643e5001f507ae3d0de76805bd39c43d2187f4",
+          "jittor_vllm/buffers.py": "bfcc04ac74e08b3bf72eefc65e15ec82bbb87f39222f21bc9d39654157695830",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "6f59d8eb6808503d7e35488757b8677e5685d5b8e2f126690daa9b330ab157c6",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/triton_attn.py": "d7e469d210b475601b0089d4cfa348c6fc0c804907ba3a5d4bf11ff545a9be85",
+          "jittor_vllm/worker.py": "ffd1b59fb6eabc1b388b2483aad2a5b0d54791b541d6d7bae98d81018fd39c32"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
+      },
+      "6a9c083457bcf32039f93f05c7792fc12159bef5a2518d2f8eec8501f5a5003b": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "c195bac90785b2d0bc7f065a9228f583dea1829555acacf1df7a4b83df807c17",
+          "jittor_vllm/bootstrap.py": "10799a73c6d2589e31c0ec7caa643e5001f507ae3d0de76805bd39c43d2187f4",
+          "jittor_vllm/buffers.py": "bfcc04ac74e08b3bf72eefc65e15ec82bbb87f39222f21bc9d39654157695830",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "6f59d8eb6808503d7e35488757b8677e5685d5b8e2f126690daa9b330ab157c6",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/triton_attn.py": "28542fc668b1a24f86649145cb7317173e0a297f77057ef4956b103d4b0ae5eb",
+          "jittor_vllm/worker.py": "ffd1b59fb6eabc1b388b2483aad2a5b0d54791b541d6d7bae98d81018fd39c32"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
+      },
+      "df790acb16334262324daba02e8573bac70b5c17c21c2e96c46f313243e66e38": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "c195bac90785b2d0bc7f065a9228f583dea1829555acacf1df7a4b83df807c17",
+          "jittor_vllm/bootstrap.py": "10799a73c6d2589e31c0ec7caa643e5001f507ae3d0de76805bd39c43d2187f4",
+          "jittor_vllm/buffers.py": "bfcc04ac74e08b3bf72eefc65e15ec82bbb87f39222f21bc9d39654157695830",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "6f59d8eb6808503d7e35488757b8677e5685d5b8e2f126690daa9b330ab157c6",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/triton_attn.py": "25e4a78bfac54cd265a37afd4aced20fb752514dbcdb3f865acb8fe980056e8f",
+          "jittor_vllm/worker.py": "ffd1b59fb6eabc1b388b2483aad2a5b0d54791b541d6d7bae98d81018fd39c32"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
+      }
+    },
+    "reviewed_changes": {
+      "30264bd7ef156333487c84e00f8b792255fc4d82": {
+        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "changed_runtime_files": [
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
+        ],
+        "case_reviews": {
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/test_sampling_params.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/test_outputs.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/test_logprobs.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/v1/sample/test_trace_replay_params.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/test_request_input_bounds.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/test_scalartype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/test_attention_backend_registry.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/v1/sample/test_batched_count_greater_than.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "official:tests/v1/test_outputs.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "example:examples/features/profiling/run_one_batch_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "example:examples/features/logging_configuration.md": {
+            "scope": "cuda-fp32",
+            "reason": "Logger configuration/lifecycle sources and all four original mode assertions remain unchanged. Actual current pipeline is covered by latest-main four-mode Online and exact-candidate LLMEngine CUDA regressions. Final replay scope maintenance changes no logging or mathematics.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          }
+        }
+      },
+      "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
+        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "changed_runtime_files": [
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
+        ],
+        "case_reviews": {
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "profiling-one-batch-none": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "profiling-one-batch-prefill": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "profiling-one-batch-decode": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          }
+        }
+      },
+      "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
+        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "changed_runtime_files": [
+          "jittor_vllm/triton_attn.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/reset_kv/reset_kv_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          }
+        }
+      },
+      "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
+        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "changed_runtime_files": [
+          "jittor_vllm/triton_attn.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "All four original Online modes actually completed at public main 6f7a0b6. The only subsequent runtime delta uses public flag_scope inside the inactive replay _step method; server worker observed replay/decode disabled. Real flag/context restoration and original LLMEngine CUDA/public numerics passed on the exact new candidate. No old run relabeled.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "All four original Online modes actually completed at public main 6f7a0b6. The only subsequent runtime delta uses public flag_scope inside the inactive replay _step method; server worker observed replay/decode disabled. Real flag/context restoration and original LLMEngine CUDA/public numerics passed on the exact new candidate. No old run relabeled.",
+            "regression_run_ids": [
+              "r48_engine_public_flag_scope"
+            ]
+          }
+        }
+      }
+    },
+    "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
+    "review_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/FINAL_SOURCE_AND_REGRESSION_REVIEW.json",
+    "review_sha256": "c91c4b9bb9ce8c4f319846bada12717b5085db417f7ea39e95a209c6c13c96f6"
+  },
+  "maintenance_regressions": {
+    "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
+    "parent_structure_failures": [
+      "TestVllmCompatIsRelocatable.test_it_imports_jittor_only_through_its_public_entry_points",
+      "TestVllmCompatIsRelocatable.test_it_never_assigns_to_a_framework_attribute"
+    ],
+    "parent_gate_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/BASE_6F_STRUCTURE_GATE.log",
+    "parent_gate_sha256": "ee0edcd18603a50c83364a1d5ee7829ba60489c462af6872ae77d26f0023dc1e",
+    "fix_scope": "Only _ReplayModel._step flag context; use public flag_scope instead of direct framework flag assignment; all remaining AST unchanged",
+    "candidate": "e90cdfd086227243a17ac31a7e728794141ce70b",
+    "unit_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_jittor_flagscope_01/flag_scope_unit.log",
+    "unit_sha256": "aaedbc249b984cd0d2c35a1b53ecc81e0e79b14fffa8f0ce4eb47c4f187e366e",
+    "unit_exit_code": 0,
+    "model_regression_run_id": "r48_engine_public_flag_scope",
+    "framework_modified": false,
+    "mathematical_operations_modified": false
   }
 }

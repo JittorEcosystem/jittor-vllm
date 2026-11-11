@@ -877,17 +877,15 @@ class _ReplayModel:
         elif isinstance(original_slots, list):
             context.slot_mapping = [{k: slot_mapping for k in g}
                                     for g in original_slots]
-        auto = jt.flags.auto_graph_replay
-        jt.flags.auto_graph_replay = 0
-        try:
-            return object.__getattribute__(self, "_model")(
-                input_ids=input_ids, positions=positions,
-                intermediate_tensors=None)
-        finally:
-            jt.flags.auto_graph_replay = auto
-            context.attn_metadata = original_meta
-            if original_slots is not None:
-                context.slot_mapping = original_slots
+        with jt.flag_scope(auto_graph_replay=0):
+            try:
+                return object.__getattribute__(self, "_model")(
+                    input_ids=input_ids, positions=positions,
+                    intermediate_tensors=None)
+            finally:
+                context.attn_metadata = original_meta
+                if original_slots is not None:
+                    context.slot_mapping = original_slots
 
 
 def _install_decode_replay():

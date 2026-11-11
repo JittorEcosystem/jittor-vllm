@@ -114,6 +114,88 @@ def derive(files, commit):
 BACKENDS = ('cpu', 'cuda', 'rocm', 'ascend')
 
 
+
+def adapter_content_manifest():
+    files = {p.relative_to(ROOT).as_posix(): digest(p.read_bytes())
+             for p in (ROOT / 'jittor_vllm').rglob('*')
+             if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc'}
+    pins = {name: digest((ROOT / name).read_bytes()) for name in
+            ('pyproject.toml', 'compatibility.json', 'upstream/lock.json')}
+    return dict(runtime_files=files, pins=pins)
+
+
+def manifest_certificate(manifest):
+    return digest(json.dumps(manifest, sort_keys=True, separators=(',', ':')).encode())
+
+
+def adapter_content_certificate():
+    """Bind explicitly reviewed commit equivalence to current code and pins."""
+    return manifest_certificate(adapter_content_manifest())
+
+
+def adapter_commit_matches(commit, results):
+    certified = results.get('source_equivalence', {}).get('validated_adapter_commits', {})
+    baseline = results['adapter_code_commit']
+    if commit == baseline and not certified:
+        return True
+    if any(not isinstance(c, str) or not re.fullmatch(r'[0-9a-f]{40}', c)
+           or c not in certified for c in (commit, baseline)):
+        return False
+    current = adapter_content_certificate()
+    return all(certified[c].get('content_sha256') == current for c in (commit, baseline))
+
+
+def adapter_record_matches(case, backend, results):
+    """Keep historical identities distinct; admit only reviewed, measured deltas."""
+    registry = results.get('adapter_source_validation')
+    if registry is None:
+        return adapter_commit_matches(case['adapter_commit'], results)
+    target = results['adapter_code_commit']
+    source = case['adapter_commit']
+    identities = registry.get('sources', {})
+    manifests = registry.get('content_manifests', {})
+    if (registry.get('current_commit') != target
+            or any(not isinstance(c, str) or not re.fullmatch(r'[0-9a-f]{40}', c)
+                   or c not in identities for c in (source, target))):
+        return False
+    certificates = [identities[c].get('content_sha256') for c in (source, target)]
+    if any(not isinstance(c, str) or c not in manifests
+           or manifest_certificate(manifests[c]) != c for c in certificates):
+        return False
+    if certificates[1] != adapter_content_certificate():
+        return False
+    if certificates[0] == certificates[1]:
+        return True
+    review = registry.get('reviewed_changes', {}).get(source, {})
+    bounded = review.get('case_reviews', {}).get(case['id'], {})
+    before, after = (manifests[c] for c in certificates)
+    changed = sorted(p for p in set(before['runtime_files']) | set(after['runtime_files'])
+                     if before['runtime_files'].get(p) != after['runtime_files'].get(p))
+    if (review.get('target_commit') != target or before['pins'] != after['pins']
+            or changed != review.get('changed_runtime_files') or not changed
+            or not bounded.get('reason') or not bounded.get('regression_run_ids')):
+        return False
+    if bounded.get('scope') == 'cuda-fp32':
+        if backend != 'cuda' or case.get('parameters', {}).get('dtype') != 'float32':
+            return False
+    elif bounded.get('scope') == 'unchanged-api-contract':
+        if case.get('official_examples') or not case.get('test_nodes'):
+            return False
+    else:
+        return False
+    for run_id in bounded['regression_run_ids']:
+        run = results.get('runs', {}).get(run_id, {})
+        config = run.get('config_identity', {})
+        if (config.get('dtype') != 'float32' or config.get('tp') != 1
+                or config.get('attention_backend') != 'TRITON_ATTN'
+                or run.get('source_adapter_commit') != target or run.get('backend') != 'jittor'
+                or run.get('hardware_backend') != 'cuda' or run.get('exit_code') != 0
+                or run.get('failed') != 0 or run.get('skipped') != 0
+                or run.get('fallback_count') != 0 or not run.get('device_execution_verified')):
+            return False
+    return True
+
+
 def validate_device_claims(scope, results):
     for case in scope['cases']:
         devices = case.get('backends', {})
@@ -176,7 +258,7 @@ def validate_device_claims(scope, results):
                             raise ValueError('descriptive L2 output metrics incomplete')
             if (case['framework_commit'] != results['framework_source_commit']
                     or case['upstream_commit'] != results['upstream_commit']
-                    or case['adapter_commit'] != results['adapter_code_commit']):
+                    or not adapter_record_matches(case, backend, results)):
                 raise ValueError('support source identity differs from evidence')
 
 

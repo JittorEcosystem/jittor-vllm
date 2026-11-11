@@ -25,6 +25,8 @@ The support table groups unit tests and example tasks. Configuration details and
 
 <a id="validation-template"></a>
 
+Source-equivalent reuse preserves every run's actual commit. `source_equivalence` retains historical equality proofs; `adapter_source_validation` records complete implementation, dependency and upstream-lock content manifests for each version and rechecks the current source. Different certificates are never called tree-equivalent. Reusing evidence across changed source requires an explicit per-case exact delta, impact rationale, bounded scope and real current-version regression run IDs. This review covers only recorded FP32 CUDA configurations and unchanged API contracts, not FP16/BF16. Unknown commits, unreviewed cases, wrong dtype, failed regressions, changed manifests and run/case source mismatches are rejected. Historical runs are never relabeled as new executions.
+
 ## Validation template contract
 
 `tasks.json` contains only concise Chinese/English task names (80 characters maximum); keys must exactly match discovered task groups. Maintain statuses in scope.
