@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-  "adapter_code_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+  "adapter_code_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -7125,10 +7125,1782 @@
         "floating_tensor_nonfinite": "NOT_COLLECTED"
       },
       "placement_scope": "One complete unchanged official live-subscription workflow,7 HTTP stimuli,15 real batches with all3 event variants; same GPU Native producer reference and common independent protocol-only consumer. CUDA parameters verified; original consumer/server/owned EngineCore exits0. Not7 official task IDs; no floating model-accuracy or automatic loss-recovery claim."
+    },
+    "r55_trace_guard_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/trace_replay_offline.py": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca"
+      },
+      "source_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "seed": 0,
+        "attention_backend": "auto",
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "source_sha256": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca",
+        "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately."
+      },
+      "actual_attention_backend": [
+        "vllm.v1.attention.backends.triton_attn.TritonAttentionBackend"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/trace_guard_01/receipt.json",
+      "raw_sha256": "109fecaa75f79c211cd2730879103d0e5e19526f933179aa0abb94804f6668c3",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/trace_guard_01/stdout.log",
+      "stdout_sha256": "1a4ff0cb7b1266cbaf270ba9dd20282dfc59d221742ea646cfaac81374470996",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/trace_guard_01/observations.json",
+      "observations_sha256": "e5180c8a86a78c8256586800c200cef12dcd43beea8448e00e355772234c3ce8",
+      "execution_run_id": "trace_guard_01",
+      "passed_conditions": [
+        "original_main_completed",
+        "normal_greedy_eight_tokens",
+        "replay_original_exact_token_assertion",
+        "normal_logprobs1_and_replay_top5_returned",
+        "matching_native_input_histories_and_descriptive_numeric_audit",
+        "all_returned_values_finite_and_output_differences_recorded",
+        "actual_cuda_model_bfloat16_zero_fallback",
+        "public_cleanup_and_real_owner_exit0"
+      ],
+      "placement_scope": "Actual BF16 model parameters on cuda:0, pinned visible physical GPU4; original in-process Uniproc owner OS exit0 after public cleanup. No fabricated worker child exit.",
+      "l2_audit": {
+        "reference_run_id": "r52_native_trace",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/TRACE_FULL_AUDIT.json",
+        "raw_sha256": "4ca18716a38f20432cf1b2208bce447e27c7f76aeb437b300cb81a1379c4aff0",
+        "outputs": {
+          "normal_returned_logprobs": {
+            "dtype": "Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.023733973503112793,
+            "mean_abs": 0.007010500878095627,
+            "p99_abs": 0.02284207224845886,
+            "rmse": 0.010033228036702018,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 8,
+              "zero_reference_count": 0,
+              "max": 0.013915472737813957,
+              "mean": 0.005403370716080836,
+              "p99": 0.013612612289669479
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "normal_cumulative_logprob": {
+            "dtype": "Public Python float cumulative logprob from BF16 model",
+            "elements": 1,
+            "max_abs": 0.022951751947402954,
+            "mean_abs": 0.022951751947402954,
+            "p99_abs": 0.022951751947402954,
+            "rmse": 0.022951751947402954,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 1,
+              "zero_reference_count": 0,
+              "max": 0.002055916937424433,
+              "mean": 0.002055916937424433,
+              "p99": 0.002055916937424433
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "trace_replay_returned_logprobs": {
+            "dtype": "Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED",
+            "elements": 38,
+            "max_abs": 0.11804819107055664,
+            "mean_abs": 0.01714626974181125,
+            "p99_abs": 0.10156259536743176,
+            "rmse": 0.03121515907358761,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 38,
+              "zero_reference_count": 0,
+              "max": 0.021080158331305346,
+              "mean": 0.005192764264307809,
+              "p99": 0.019870064325848577
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "trace_replay_cumulative_logprob": {
+            "dtype": "Public Python float cumulative logprob from BF16 model",
+            "elements": 1,
+            "max_abs": 0.022951751947402954,
+            "mean_abs": 0.022951751947402954,
+            "p99_abs": 0.022951751947402954,
+            "rmse": 0.022951751947402954,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 1,
+              "zero_reference_count": 0,
+              "max": 0.002055916937424433,
+              "mean": 0.002055916937424433,
+              "p99": 0.002055916937424433
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "outputs": [
+            {
+              "phase": "normal",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "jittor_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "phase": "trace_replay",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "jittor_token_ids": [
+                444,
+                2210,
+                13,
+                358,
+                2776,
+                264,
+                220,
+                17
+              ],
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "top1_top2": [
+            {
+              "position": 1,
+              "native": {
+                "top1": 444,
+                "top2": 40135,
+                "logprob_gap": 0.0
+              },
+              "jittor": {
+                "top1": 444,
+                "top2": 40135,
+                "logprob_gap": 0.0
+              }
+            },
+            {
+              "position": 2,
+              "native": {
+                "top1": 2210,
+                "top2": 10524,
+                "logprob_gap": 0.25000011920928955
+              },
+              "jittor": {
+                "top1": 2210,
+                "top2": 10524,
+                "logprob_gap": 0.25
+              }
+            },
+            {
+              "position": 3,
+              "native": {
+                "top1": 13,
+                "top2": 11,
+                "logprob_gap": 0.375
+              },
+              "jittor": {
+                "top1": 13,
+                "top2": 11,
+                "logprob_gap": 0.3750000596046448
+              }
+            },
+            {
+              "position": 4,
+              "native": {
+                "top1": 358,
+                "top2": 11201,
+                "logprob_gap": 2.75
+              },
+              "jittor": {
+                "top1": 358,
+                "top2": 11201,
+                "logprob_gap": 2.75
+              }
+            },
+            {
+              "position": 5,
+              "native": {
+                "top1": 2776,
+                "top2": 1079,
+                "logprob_gap": 0.25
+              },
+              "jittor": {
+                "top1": 2776,
+                "top2": 1079,
+                "logprob_gap": 0.25
+              }
+            },
+            {
+              "position": 6,
+              "native": {
+                "top1": 264,
+                "top2": 220,
+                "logprob_gap": 0.75
+              },
+              "jittor": {
+                "top1": 264,
+                "top2": 220,
+                "logprob_gap": 0.75
+              }
+            },
+            {
+              "position": 7,
+              "native": {
+                "top1": 220,
+                "top2": 5458,
+                "logprob_gap": 0.5000001192092896
+              },
+              "jittor": {
+                "top1": 220,
+                "top2": 5458,
+                "logprob_gap": 0.5
+              }
+            },
+            {
+              "position": 8,
+              "native": {
+                "top1": 17,
+                "top2": 16,
+                "logprob_gap": 1.4999999701976776
+              },
+              "jittor": {
+                "top1": 17,
+                "top2": 16,
+                "logprob_gap": 1.5
+              }
+            }
+          ],
+          "rank_changes": [
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "token_id": 40135,
+              "native_rank": 1,
+              "jittor_rank": 2
+            },
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "token_id": 444,
+              "native_rank": 3,
+              "jittor_rank": 1
+            },
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "token_id": 8515,
+              "native_rank": 2,
+              "jittor_rank": 3
+            },
+            {
+              "phase": "trace_replay",
+              "position": 5,
+              "token_id": 1366,
+              "native_rank": 5,
+              "jittor_rank": 4
+            },
+            {
+              "phase": "trace_replay",
+              "position": 5,
+              "token_id": 4249,
+              "native_rank": 4,
+              "jittor_rank": 5
+            }
+          ],
+          "returned_key_changes": [
+            {
+              "phase": "trace_replay",
+              "position": 1,
+              "native_only": [
+                "362"
+              ],
+              "jittor_only": [
+                "20445"
+              ]
+            },
+            {
+              "phase": "trace_replay",
+              "position": 7,
+              "native_only": [
+                "4843"
+              ],
+              "jittor_only": [
+                "1156"
+              ]
+            }
+          ]
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "seed": 0,
+          "attention_backend": "auto",
+          "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+          "source_sha256": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca",
+          "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately."
+        },
+        "scope": "Every public normal/replay logprob, rank and cumulative value from two unchanged official generate calls, with all 8 prompt/history positions matched and exact original trace assertion. Model is BF16, not R19/R22 FP32."
+      }
+    },
+    "r55_native_sagemaker": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/sagemaker-entrypoint.sh": "7f57f57a836ef14fc110f9e4d4c241b824b18ecd16d066743a6386895b4611aa"
+      },
+      "source_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+      "source_framework_commit": null,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "max_model_len": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "supervisor_configuration": {
+          "autorestart": true,
+          "stopasgroup": false,
+          "killasgroup": false,
+          "reason": "vLLM API owner manages EngineCore shutdown; prevent a duplicate group SIGTERM"
+        },
+        "input": "Original SageMaker shell maps SM_VLLM_* arguments. GET/POST ping; Completion/Chat x nonstream/stream invocations, fixed original request payloads,16-token cap, greedy, return_token_ids and Top2 Logprobs; chat nonthinking.",
+        "requests_sha256": "c8f5696160123147c14f0ef61f791b3d3f2972a2f227530bfe3079284c18b850"
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/native_sagemaker_04/receipt.json",
+      "raw_sha256": "9d378127ec95ba074bc5321b2babbdd98d0eb72fb863da56fb74715c44938c88",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/native_sagemaker_04/stdout.log",
+      "stdout_sha256": "4db2eec763d9deadc5cb16adc3cc507ed871850265f9966d09310d984c00453c",
+      "execution_run_id": "native_sagemaker_04",
+      "passed_conditions": [
+        "unchanged_official_shell_and_real_supervisor",
+        "SM_environment_scalar_empty_flag_JSON_arguments",
+        "fixed8080_and_GET_POST_ping",
+        "all4_invocations_completion_chat_stream_nonstream",
+        "same_gpu_model_weights_dtype_seed_sampling_native_pair",
+        "all_returned_logprobs_descriptive_audit",
+        "matched_generated_token_ids_and_input_histories",
+        "finite_returned_numerical_values",
+        "real_cuda_and_fallback_zero",
+        "actual_API_Core_supervisor_entrypoint_OS_exit_zero",
+        "public_single_parent_supervision_configuration"
+      ],
+      "supervisor_exit_code": 0,
+      "api_owner_exit_code": 0,
+      "enginecore_exit_code": 0,
+      "placement_scope": "One official entrypoint task;4 real inference configurations plus GET/POST ping. Original shell and installed standard-supervisor/supervisord, same CUDA model. Public stopasgroup=false/killasgroup=false lets API owner terminate Core once. Actual parent-owned OS waits and supervisor child exit logs all0; no AWS provisioning or crash-recovery claim."
+    },
+    "r55_jittor_sagemaker": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/sagemaker-entrypoint.sh": "7f57f57a836ef14fc110f9e4d4c241b824b18ecd16d066743a6386895b4611aa"
+      },
+      "source_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "max_model_len": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "supervisor_configuration": {
+          "autorestart": true,
+          "stopasgroup": false,
+          "killasgroup": false,
+          "reason": "vLLM API owner manages EngineCore shutdown; prevent a duplicate group SIGTERM"
+        },
+        "input": "Original SageMaker shell maps SM_VLLM_* arguments. GET/POST ping; Completion/Chat x nonstream/stream invocations, fixed original request payloads,16-token cap, greedy, return_token_ids and Top2 Logprobs; chat nonthinking.",
+        "requests_sha256": "c8f5696160123147c14f0ef61f791b3d3f2972a2f227530bfe3079284c18b850"
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/jittor_sagemaker_01/receipt.json",
+      "raw_sha256": "e187a762e3bdeacdd719870b271d7460c6dcc6f5d6e981eb9e4add5e8eb1cc05",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/jittor_sagemaker_01/stdout.log",
+      "stdout_sha256": "bc506cb40eb9ab81ee012f0fe36c3342bfe898296e82c80f0d3ef52073b71779",
+      "execution_run_id": "jittor_sagemaker_01",
+      "passed_conditions": [
+        "unchanged_official_shell_and_real_supervisor",
+        "SM_environment_scalar_empty_flag_JSON_arguments",
+        "fixed8080_and_GET_POST_ping",
+        "all4_invocations_completion_chat_stream_nonstream",
+        "same_gpu_model_weights_dtype_seed_sampling_native_pair",
+        "all_returned_logprobs_descriptive_audit",
+        "matched_generated_token_ids_and_input_histories",
+        "finite_returned_numerical_values",
+        "real_cuda_and_fallback_zero",
+        "actual_API_Core_supervisor_entrypoint_OS_exit_zero",
+        "public_single_parent_supervision_configuration"
+      ],
+      "supervisor_exit_code": 0,
+      "api_owner_exit_code": 0,
+      "enginecore_exit_code": 0,
+      "placement_scope": "One official entrypoint task;4 real inference configurations plus GET/POST ping. Original shell and installed standard-supervisor/supervisord, same CUDA model. Public stopasgroup=false/killasgroup=false lets API owner terminate Core once. Actual parent-owned OS waits and supervisor child exit logs all0; no AWS provisioning or crash-recovery claim.",
+      "l2_audit": {
+        "reference_run_id": "r55_native_sagemaker",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/SAGEMAKER_FULL_AUDIT.json",
+        "raw_sha256": "413b511a04688b29fc14040c4bb795427e60d62b0fcab3484122d48b0578b389",
+        "outputs": {
+          "completion_nonstream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 0.0016347765922546387,
+            "mean_abs": 0.0003330653125885874,
+            "p99_abs": 0.0016274720430374146,
+            "rmse": 0.0006271026352714866,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.0028570928738133536,
+              "mean": 0.0009730322770906666,
+              "p99": 0.002767535918174191
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "completion_nonstream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 32,
+            "max_abs": 0.005155086517333984,
+            "mean_abs": 0.0007141019013943151,
+            "p99_abs": 0.004332433938980106,
+            "rmse": 0.001269141392735018,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 32,
+              "zero_reference_count": 0,
+              "max": 0.0028570928738133536,
+              "mean": 0.0006628810940721556,
+              "p99": 0.0026720084988257516
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "completion_stream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 0.0016347765922546387,
+            "mean_abs": 0.0003330653125885874,
+            "p99_abs": 0.0016274720430374146,
+            "rmse": 0.0006271026352714866,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.0028570928738133536,
+              "mean": 0.0009730322770906666,
+              "p99": 0.002767535918174191
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "completion_stream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 32,
+            "max_abs": 0.005155086517333984,
+            "mean_abs": 0.0007141019013943151,
+            "p99_abs": 0.004332433938980106,
+            "rmse": 0.001269141392735018,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 32,
+              "zero_reference_count": 0,
+              "max": 0.0028570928738133536,
+              "mean": 0.0006628810940721556,
+              "p99": 0.0026720084988257516
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_nonstream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 10,
+            "max_abs": 0.0001660957932472229,
+            "mean_abs": 4.6284467134682925e-05,
+            "p99_abs": 0.00016332607716321946,
+            "rmse": 7.777669005947348e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 10,
+              "zero_reference_count": 0,
+              "max": 0.015999874999069207,
+              "mean": 0.004618211497482197,
+              "p99": 0.015417021383431888
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_nonstream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 20,
+            "max_abs": 0.006014823913574219,
+            "mean_abs": 0.0016135312468577468,
+            "p99_abs": 0.005937089920043945,
+            "rmse": 0.0026974934290608043,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 20,
+              "zero_reference_count": 0,
+              "max": 0.015999874999069207,
+              "mean": 0.002545754615563969,
+              "p99": 0.01476940625494597
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_stream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 10,
+            "max_abs": 0.0001660957932472229,
+            "mean_abs": 4.6284467134682925e-05,
+            "p99_abs": 0.00016332607716321946,
+            "rmse": 7.777669005947348e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 10,
+              "zero_reference_count": 0,
+              "max": 0.015999874999069207,
+              "mean": 0.004618211497482197,
+              "p99": 0.015417021383431888
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_stream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 20,
+            "max_abs": 0.006014823913574219,
+            "mean_abs": 0.0016135312468577468,
+            "p99_abs": 0.005937089920043945,
+            "rmse": 0.0026974934290608043,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 20,
+              "zero_reference_count": 0,
+              "max": 0.015999874999069207,
+              "mean": 0.002545754615563969,
+              "p99": 0.01476940625494597
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "outputs": [
+            {
+              "configuration": "completion_nonstream",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                12095,
+                13,
+                576,
+                6722,
+                315,
+                15344,
+                374,
+                21718,
+                13,
+                576,
+                6722,
+                315,
+                17689,
+                374,
+                24081,
+                13
+              ],
+              "jittor_token_ids": [
+                12095,
+                13,
+                576,
+                6722,
+                315,
+                15344,
+                374,
+                21718,
+                13,
+                576,
+                6722,
+                315,
+                17689,
+                374,
+                24081,
+                13
+              ],
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "configuration": "completion_stream",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                12095,
+                13,
+                576,
+                6722,
+                315,
+                15344,
+                374,
+                21718,
+                13,
+                576,
+                6722,
+                315,
+                17689,
+                374,
+                24081,
+                13
+              ],
+              "jittor_token_ids": [
+                12095,
+                13,
+                576,
+                6722,
+                315,
+                15344,
+                374,
+                21718,
+                13,
+                576,
+                6722,
+                315,
+                17689,
+                374,
+                24081,
+                13
+              ],
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "configuration": "chat_nonstream",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                785,
+                6722,
+                315,
+                9625,
+                374,
+                3070,
+                59604,
+                334,
+                13,
+                151645
+              ],
+              "jittor_token_ids": [
+                785,
+                6722,
+                315,
+                9625,
+                374,
+                3070,
+                59604,
+                334,
+                13,
+                151645
+              ],
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "configuration": "chat_stream",
+              "token_ids_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_ids": [
+                785,
+                6722,
+                315,
+                9625,
+                374,
+                3070,
+                59604,
+                334,
+                13,
+                151645
+              ],
+              "jittor_token_ids": [
+                785,
+                6722,
+                315,
+                9625,
+                374,
+                3070,
+                59604,
+                334,
+                13,
+                151645
+              ],
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            }
+          ],
+          "top1_top2": [
+            {
+              "configuration": "completion_nonstream",
+              "position": 1,
+              "native": {
+                "top1": "token_id:12095",
+                "top2": "token_id:7407",
+                "gap": 3.1738490164279938
+              },
+              "jittor": {
+                "top1": "token_id:12095",
+                "top2": "token_id:7407",
+                "gap": 3.173948258161545
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 2,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 0.19425201416015625
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 0.1939849853515625
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 3,
+              "native": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 1.4665956497192383
+              },
+              "jittor": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 1.4689513444900513
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 4,
+              "native": {
+                "top1": "token_id:6722",
+                "top2": "token_id:7042",
+                "gap": 3.442168176174164
+              },
+              "jittor": {
+                "top1": "token_id:6722",
+                "top2": "token_id:7042",
+                "gap": 3.4427137672901154
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 5,
+              "native": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 2.4414233043789864
+              },
+              "jittor": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 2.4410037100315094
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 6,
+              "native": {
+                "top1": "token_id:15344",
+                "top2": "token_id:9625",
+                "gap": 0.024261474609375
+              },
+              "jittor": {
+                "top1": "token_id:15344",
+                "top2": "token_id:9625",
+                "gap": 0.020174026489257812
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 7,
+              "native": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 5.260751946829259
+              },
+              "jittor": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 5.261104488745332
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 8,
+              "native": {
+                "top1": "token_id:21718",
+                "top2": "token_id:38755",
+                "gap": 3.707466185092926
+              },
+              "jittor": {
+                "top1": "token_id:21718",
+                "top2": "token_id:38755",
+                "gap": 3.7082062885165215
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 9,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 3.380342535674572
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 3.37869069352746
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 10,
+              "native": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 2.0729867219924927
+              },
+              "jittor": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 2.0733526945114136
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 11,
+              "native": {
+                "top1": "token_id:6722",
+                "top2": "token_id:92999",
+                "gap": 4.252321247011423
+              },
+              "jittor": {
+                "top1": "token_id:6722",
+                "top2": "token_id:92999",
+                "gap": 4.253950033336878
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 12,
+              "native": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 6.428543846588582
+              },
+              "jittor": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 6.428636688739061
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 13,
+              "native": {
+                "top1": "token_id:17689",
+                "top2": "token_id:6323",
+                "gap": 0.9263306260108948
+              },
+              "jittor": {
+                "top1": "token_id:17689",
+                "top2": "token_id:6323",
+                "gap": 0.9274349212646484
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 14,
+              "native": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 6.287759954575449
+              },
+              "jittor": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 6.288082113023847
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 15,
+              "native": {
+                "top1": "token_id:24081",
+                "top2": "token_id:1345",
+                "gap": 4.843019641935825
+              },
+              "jittor": {
+                "top1": "token_id:24081",
+                "top2": "token_id:1345",
+                "gap": 4.844921104609966
+              }
+            },
+            {
+              "configuration": "completion_nonstream",
+              "position": 16,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 4.2252655029296875
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 4.220024023205042
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 1,
+              "native": {
+                "top1": "token_id:12095",
+                "top2": "token_id:7407",
+                "gap": 3.1738490164279938
+              },
+              "jittor": {
+                "top1": "token_id:12095",
+                "top2": "token_id:7407",
+                "gap": 3.173948258161545
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 2,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 0.19425201416015625
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 0.1939849853515625
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 3,
+              "native": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 1.4665956497192383
+              },
+              "jittor": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 1.4689513444900513
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 4,
+              "native": {
+                "top1": "token_id:6722",
+                "top2": "token_id:7042",
+                "gap": 3.442168176174164
+              },
+              "jittor": {
+                "top1": "token_id:6722",
+                "top2": "token_id:7042",
+                "gap": 3.4427137672901154
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 5,
+              "native": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 2.4414233043789864
+              },
+              "jittor": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 2.4410037100315094
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 6,
+              "native": {
+                "top1": "token_id:15344",
+                "top2": "token_id:9625",
+                "gap": 0.024261474609375
+              },
+              "jittor": {
+                "top1": "token_id:15344",
+                "top2": "token_id:9625",
+                "gap": 0.020174026489257812
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 7,
+              "native": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 5.260751946829259
+              },
+              "jittor": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 5.261104488745332
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 8,
+              "native": {
+                "top1": "token_id:21718",
+                "top2": "token_id:38755",
+                "gap": 3.707466185092926
+              },
+              "jittor": {
+                "top1": "token_id:21718",
+                "top2": "token_id:38755",
+                "gap": 3.7082062885165215
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 9,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 3.380342535674572
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 3.37869069352746
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 10,
+              "native": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 2.0729867219924927
+              },
+              "jittor": {
+                "top1": "token_id:576",
+                "top2": "token_id:15920",
+                "gap": 2.0733526945114136
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 11,
+              "native": {
+                "top1": "token_id:6722",
+                "top2": "token_id:92999",
+                "gap": 4.252321247011423
+              },
+              "jittor": {
+                "top1": "token_id:6722",
+                "top2": "token_id:92999",
+                "gap": 4.253950033336878
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 12,
+              "native": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 6.428543846588582
+              },
+              "jittor": {
+                "top1": "token_id:315",
+                "top2": "token_id:374",
+                "gap": 6.428636688739061
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 13,
+              "native": {
+                "top1": "token_id:17689",
+                "top2": "token_id:6323",
+                "gap": 0.9263306260108948
+              },
+              "jittor": {
+                "top1": "token_id:17689",
+                "top2": "token_id:6323",
+                "gap": 0.9274349212646484
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 14,
+              "native": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 6.287759954575449
+              },
+              "jittor": {
+                "top1": "token_id:374",
+                "top2": "token_id:572",
+                "gap": 6.288082113023847
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 15,
+              "native": {
+                "top1": "token_id:24081",
+                "top2": "token_id:1345",
+                "gap": 4.843019641935825
+              },
+              "jittor": {
+                "top1": "token_id:24081",
+                "top2": "token_id:1345",
+                "gap": 4.844921104609966
+              }
+            },
+            {
+              "configuration": "completion_stream",
+              "position": 16,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 4.2252655029296875
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:11",
+                "gap": 4.220024023205042
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 1,
+              "native": {
+                "top1": "token_id:785",
+                "top2": "token_id:49000",
+                "gap": 3.595157705247402
+              },
+              "jittor": {
+                "top1": "token_id:785",
+                "top2": "token_id:49000",
+                "gap": 3.5968780517578125
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 2,
+              "native": {
+                "top1": "token_id:6722",
+                "top2": "token_id:18374",
+                "gap": 8.562257297686301
+              },
+              "jittor": {
+                "top1": "token_id:6722",
+                "top2": "token_id:18374",
+                "gap": 8.556772360694595
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 3,
+              "native": {
+                "top1": "token_id:315",
+                "top2": "token_id:3283",
+                "gap": 8.313234217639547
+              },
+              "jittor": {
+                "top1": "token_id:315",
+                "top2": "token_id:3283",
+                "gap": 8.316803223919123
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 4,
+              "native": {
+                "top1": "token_id:9625",
+                "top2": "token_id:49000",
+                "gap": 10.095645551497
+              },
+              "jittor": {
+                "top1": "token_id:9625",
+                "top2": "token_id:49000",
+                "gap": 10.096374158674735
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 5,
+              "native": {
+                "top1": "token_id:374",
+                "top2": "token_id:26753",
+                "gap": 7.583921360899694
+              },
+              "jittor": {
+                "top1": "token_id:374",
+                "top2": "token_id:26753",
+                "gap": 7.589939163299277
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 6,
+              "native": {
+                "top1": "token_id:3070",
+                "top2": "token_id:12095",
+                "gap": 1.6762123107910156
+              },
+              "jittor": {
+                "top1": "token_id:3070",
+                "top2": "token_id:12095",
+                "gap": 1.6770419925451279
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 7,
+              "native": {
+                "top1": "token_id:59604",
+                "top2": "token_id:33",
+                "gap": 3.872928537428379
+              },
+              "jittor": {
+                "top1": "token_id:59604",
+                "top2": "token_id:33",
+                "gap": 3.8731613904237747
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 8,
+              "native": {
+                "top1": "token_id:334",
+                "top2": "token_id:13",
+                "gap": 3.4060097113251686
+              },
+              "jittor": {
+                "top1": "token_id:334",
+                "top2": "token_id:13",
+                "gap": 3.4100093208253384
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 9,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:320",
+                "gap": 11.748623252025936
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:320",
+                "gap": 11.744541287536777
+              }
+            },
+            {
+              "configuration": "chat_nonstream",
+              "position": 10,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "gap": 11.796556353647247
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "gap": 11.79095053680794
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 1,
+              "native": {
+                "top1": "token_id:785",
+                "top2": "token_id:49000",
+                "gap": 3.595157705247402
+              },
+              "jittor": {
+                "top1": "token_id:785",
+                "top2": "token_id:49000",
+                "gap": 3.5968780517578125
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 2,
+              "native": {
+                "top1": "token_id:6722",
+                "top2": "token_id:18374",
+                "gap": 8.562257297686301
+              },
+              "jittor": {
+                "top1": "token_id:6722",
+                "top2": "token_id:18374",
+                "gap": 8.556772360694595
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 3,
+              "native": {
+                "top1": "token_id:315",
+                "top2": "token_id:3283",
+                "gap": 8.313234217639547
+              },
+              "jittor": {
+                "top1": "token_id:315",
+                "top2": "token_id:3283",
+                "gap": 8.316803223919123
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 4,
+              "native": {
+                "top1": "token_id:9625",
+                "top2": "token_id:49000",
+                "gap": 10.095645551497
+              },
+              "jittor": {
+                "top1": "token_id:9625",
+                "top2": "token_id:49000",
+                "gap": 10.096374158674735
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 5,
+              "native": {
+                "top1": "token_id:374",
+                "top2": "token_id:26753",
+                "gap": 7.583921360899694
+              },
+              "jittor": {
+                "top1": "token_id:374",
+                "top2": "token_id:26753",
+                "gap": 7.589939163299277
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 6,
+              "native": {
+                "top1": "token_id:3070",
+                "top2": "token_id:12095",
+                "gap": 1.6762123107910156
+              },
+              "jittor": {
+                "top1": "token_id:3070",
+                "top2": "token_id:12095",
+                "gap": 1.6770419925451279
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 7,
+              "native": {
+                "top1": "token_id:59604",
+                "top2": "token_id:33",
+                "gap": 3.872928537428379
+              },
+              "jittor": {
+                "top1": "token_id:59604",
+                "top2": "token_id:33",
+                "gap": 3.8731613904237747
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 8,
+              "native": {
+                "top1": "token_id:334",
+                "top2": "token_id:13",
+                "gap": 3.4060097113251686
+              },
+              "jittor": {
+                "top1": "token_id:334",
+                "top2": "token_id:13",
+                "gap": 3.4100093208253384
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 9,
+              "native": {
+                "top1": "token_id:13",
+                "top2": "token_id:320",
+                "gap": 11.748623252025936
+              },
+              "jittor": {
+                "top1": "token_id:13",
+                "top2": "token_id:320",
+                "gap": 11.744541287536777
+              }
+            },
+            {
+              "configuration": "chat_stream",
+              "position": 10,
+              "native": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "gap": 11.796556353647247
+              },
+              "jittor": {
+                "top1": "token_id:151645",
+                "top2": "token_id:11162",
+                "gap": 11.79095053680794
+              }
+            }
+          ],
+          "returned_key_changes": []
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "max_model_len": 1024,
+          "kv_cache_memory_bytes": 536870912,
+          "supervisor_configuration": {
+            "autorestart": true,
+            "stopasgroup": false,
+            "killasgroup": false,
+            "reason": "vLLM API owner manages EngineCore shutdown; prevent a duplicate group SIGTERM"
+          },
+          "input": "Original SageMaker shell maps SM_VLLM_* arguments. GET/POST ping; Completion/Chat x nonstream/stream invocations, fixed original request payloads,16-token cap, greedy, return_token_ids and Top2 Logprobs; chat nonthinking.",
+          "requests_sha256": "c8f5696160123147c14f0ef61f791b3d3f2972a2f227530bfe3079284c18b850"
+        },
+        "scope": "All4 completion/chat x stream/nonstream invocations of original local SageMaker entrypoint. All returned sampled and common Top2 Logprobs at identical histories; every unmatched returned key reported. No full-vocab Raw/Processed Logits or internal KV-byte claim."
+      }
+    },
+    "r55_sharded_state_completeness_failure": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/sharded_state/save_sharded_state_offline.py",
+        "examples/features/sharded_state/load_sharded_state_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/sharded_state/save_sharded_state_offline.py": "b02e3173d7cfa45c0b72e5f7a47ee2e4606f5944341953293cfd0b3e5aff30bc",
+        "examples/features/sharded_state/load_sharded_state_offline.py": "6319befa74523e535970b48aff85864ca00a0c82f32698a5c0e4ff7116714289"
+      },
+      "source_adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/SHARDED_COMPLETE_AUDIT.json",
+      "raw_sha256": "7babb4d1bb59c488f472dddbbca9f0ad85f802686ef05e35fb3ab8a2e73384e4",
+      "placement_scope": "Both original save and load commands exit0 on actual CUDA; two command lifecycle checks passed. One required external saved-state completeness assertion FAIL:112 persistent buffers omitted. Aggregated audit, not3 pytest nodes or3 Support tasks.",
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "requested_shard_max_bytes": 150000000
+      },
+      "missing_state_keys": [
+        "model.layers.0.self_attn.attn._k_scale",
+        "model.layers.0.self_attn.attn._prob_scale",
+        "model.layers.0.self_attn.attn._q_scale",
+        "model.layers.0.self_attn.attn._v_scale",
+        "model.layers.1.self_attn.attn._k_scale",
+        "model.layers.1.self_attn.attn._prob_scale",
+        "model.layers.1.self_attn.attn._q_scale",
+        "model.layers.1.self_attn.attn._v_scale",
+        "model.layers.10.self_attn.attn._k_scale",
+        "model.layers.10.self_attn.attn._prob_scale",
+        "model.layers.10.self_attn.attn._q_scale",
+        "model.layers.10.self_attn.attn._v_scale",
+        "model.layers.11.self_attn.attn._k_scale",
+        "model.layers.11.self_attn.attn._prob_scale",
+        "model.layers.11.self_attn.attn._q_scale",
+        "model.layers.11.self_attn.attn._v_scale",
+        "model.layers.12.self_attn.attn._k_scale",
+        "model.layers.12.self_attn.attn._prob_scale",
+        "model.layers.12.self_attn.attn._q_scale",
+        "model.layers.12.self_attn.attn._v_scale",
+        "model.layers.13.self_attn.attn._k_scale",
+        "model.layers.13.self_attn.attn._prob_scale",
+        "model.layers.13.self_attn.attn._q_scale",
+        "model.layers.13.self_attn.attn._v_scale",
+        "model.layers.14.self_attn.attn._k_scale",
+        "model.layers.14.self_attn.attn._prob_scale",
+        "model.layers.14.self_attn.attn._q_scale",
+        "model.layers.14.self_attn.attn._v_scale",
+        "model.layers.15.self_attn.attn._k_scale",
+        "model.layers.15.self_attn.attn._prob_scale",
+        "model.layers.15.self_attn.attn._q_scale",
+        "model.layers.15.self_attn.attn._v_scale",
+        "model.layers.16.self_attn.attn._k_scale",
+        "model.layers.16.self_attn.attn._prob_scale",
+        "model.layers.16.self_attn.attn._q_scale",
+        "model.layers.16.self_attn.attn._v_scale",
+        "model.layers.17.self_attn.attn._k_scale",
+        "model.layers.17.self_attn.attn._prob_scale",
+        "model.layers.17.self_attn.attn._q_scale",
+        "model.layers.17.self_attn.attn._v_scale",
+        "model.layers.18.self_attn.attn._k_scale",
+        "model.layers.18.self_attn.attn._prob_scale",
+        "model.layers.18.self_attn.attn._q_scale",
+        "model.layers.18.self_attn.attn._v_scale",
+        "model.layers.19.self_attn.attn._k_scale",
+        "model.layers.19.self_attn.attn._prob_scale",
+        "model.layers.19.self_attn.attn._q_scale",
+        "model.layers.19.self_attn.attn._v_scale",
+        "model.layers.2.self_attn.attn._k_scale",
+        "model.layers.2.self_attn.attn._prob_scale",
+        "model.layers.2.self_attn.attn._q_scale",
+        "model.layers.2.self_attn.attn._v_scale",
+        "model.layers.20.self_attn.attn._k_scale",
+        "model.layers.20.self_attn.attn._prob_scale",
+        "model.layers.20.self_attn.attn._q_scale",
+        "model.layers.20.self_attn.attn._v_scale",
+        "model.layers.21.self_attn.attn._k_scale",
+        "model.layers.21.self_attn.attn._prob_scale",
+        "model.layers.21.self_attn.attn._q_scale",
+        "model.layers.21.self_attn.attn._v_scale",
+        "model.layers.22.self_attn.attn._k_scale",
+        "model.layers.22.self_attn.attn._prob_scale",
+        "model.layers.22.self_attn.attn._q_scale",
+        "model.layers.22.self_attn.attn._v_scale",
+        "model.layers.23.self_attn.attn._k_scale",
+        "model.layers.23.self_attn.attn._prob_scale",
+        "model.layers.23.self_attn.attn._q_scale",
+        "model.layers.23.self_attn.attn._v_scale",
+        "model.layers.24.self_attn.attn._k_scale",
+        "model.layers.24.self_attn.attn._prob_scale",
+        "model.layers.24.self_attn.attn._q_scale",
+        "model.layers.24.self_attn.attn._v_scale",
+        "model.layers.25.self_attn.attn._k_scale",
+        "model.layers.25.self_attn.attn._prob_scale",
+        "model.layers.25.self_attn.attn._q_scale",
+        "model.layers.25.self_attn.attn._v_scale",
+        "model.layers.26.self_attn.attn._k_scale",
+        "model.layers.26.self_attn.attn._prob_scale",
+        "model.layers.26.self_attn.attn._q_scale",
+        "model.layers.26.self_attn.attn._v_scale",
+        "model.layers.27.self_attn.attn._k_scale",
+        "model.layers.27.self_attn.attn._prob_scale",
+        "model.layers.27.self_attn.attn._q_scale",
+        "model.layers.27.self_attn.attn._v_scale",
+        "model.layers.3.self_attn.attn._k_scale",
+        "model.layers.3.self_attn.attn._prob_scale",
+        "model.layers.3.self_attn.attn._q_scale",
+        "model.layers.3.self_attn.attn._v_scale",
+        "model.layers.4.self_attn.attn._k_scale",
+        "model.layers.4.self_attn.attn._prob_scale",
+        "model.layers.4.self_attn.attn._q_scale",
+        "model.layers.4.self_attn.attn._v_scale",
+        "model.layers.5.self_attn.attn._k_scale",
+        "model.layers.5.self_attn.attn._prob_scale",
+        "model.layers.5.self_attn.attn._q_scale",
+        "model.layers.5.self_attn.attn._v_scale",
+        "model.layers.6.self_attn.attn._k_scale",
+        "model.layers.6.self_attn.attn._prob_scale",
+        "model.layers.6.self_attn.attn._q_scale",
+        "model.layers.6.self_attn.attn._v_scale",
+        "model.layers.7.self_attn.attn._k_scale",
+        "model.layers.7.self_attn.attn._prob_scale",
+        "model.layers.7.self_attn.attn._q_scale",
+        "model.layers.7.self_attn.attn._v_scale",
+        "model.layers.8.self_attn.attn._k_scale",
+        "model.layers.8.self_attn.attn._prob_scale",
+        "model.layers.8.self_attn.attn._q_scale",
+        "model.layers.8.self_attn.attn._v_scale",
+        "model.layers.9.self_attn.attn._k_scale",
+        "model.layers.9.self_attn.attn._prob_scale",
+        "model.layers.9.self_attn.attn._q_scale",
+        "model.layers.9.self_attn.attn._v_scale"
+      ],
+      "actual_command_runs": {
+        "native": {
+          "save": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/native_save_01/receipt.json",
+          "load": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/native_load_01/receipt.json"
+        },
+        "jittor": {
+          "save": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/jittor_save_01/receipt.json",
+          "load": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/jittor_load_01/receipt.json"
+        }
+      },
+      "l1_status": "FAIL",
+      "l2_status": "INCOMPLETE_MISSING_STATE"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Six complete official CUDA tasks for declared configurations after PR30 review: prior5 retained, Batched Chat all5 original HTTP calls/9 outputs at512 complete with strict original regex/JSON validation, independent Native and owned CPU-mask/DLPack lifetime checks. Actual7220 raw runs distinct from later current-main integration; current FP32 Engine regression supplies legal certificate review. All historical256 failures, compiler failures, API n2 failures and incomplete configurations retained; Framework/validation rules/holdout unchanged. KV Events now completes the declared original live-subscription lifecycle with all three actual event variants, real cache hit/eviction/reset and direct replay endpoint; automatic transport-loss recovery explicitly unclaimed due to the original upstream sequence-tracking limitation. One new official task, not7 HTTP tasks; L2 N/A protocol scope.",
+  "scope": "Eight complete declared CUDA example tasks. Existing seven retain actual historical run sources; only mandatory BF16 minimal trace regression added after #33. New local SageMaker entrypoint complete under explicit public single-parent supervisor stop configuration, all4 APIs and returned Logprob descriptive audit. Default group-signaling NativeCore-15 retained outside accepted config. Official Sharded State FAIL because112 buffers missing despite save/load0. No Framework/validator/tolerance changes or holdout use.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -7178,7 +8950,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+    "current_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -7223,6 +8995,10 @@
       "a4a0c8d7129446ad467605a80400be8175339dac": {
         "content_sha256": "58d8b34dafe149467453038d42c6a6ecedab99631345b3acdc4fa0d843c4d3ac",
         "runtime_tree": "ddbb12a757231754c97f3b31e90877d996536803"
+      },
+      "88e2c05f87764c51a2d3ab5c48d5579129291e1d": {
+        "content_sha256": "a723f66d885d420adf91a7c719ea4670d3a16e3a6ea8c4a3b1ce11b0c9955d12",
+        "runtime_tree": "d8748ad788e7e0609e83ead8e7fa4aaaca5088b5"
       }
     },
     "content_manifests": {
@@ -7435,11 +9211,38 @@
           "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "a723f66d885d420adf91a7c719ea4670d3a16e3a6ea8c4a3b1ce11b0c9955d12": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/bootstrap.py": "7be7e31862ee45d625fd3a133af906b16237a73b90610e22c9d7379ccaea0fa5",
+          "jittor_vllm/buffers.py": "bfcc04ac74e08b3bf72eefc65e15ec82bbb87f39222f21bc9d39654157695830",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "f9744c3cafc5e7d6c5569277883c30def05de8115652ba0fc9cc8ca7cef770c6",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/triton_attn.py": "25e4a78bfac54cd265a37afd4aced20fb752514dbcdb3f865acb8fe980056e8f",
+          "jittor_vllm/worker.py": "ffd1b59fb6eabc1b388b2483aad2a5b0d54791b541d6d7bae98d81018fd39c32"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
@@ -7450,92 +9253,92 @@
         "case_reviews": {
           "offline-generation": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/test_sampling_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/test_logprobs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/v1/sample/test_trace_replay_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/test_request_input_bounds.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/test_scalartype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/test_attention_backend_registry.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/v1/sample/test_batched_count_greater_than.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "official:tests/v1/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "example:examples/features/profiling/run_one_batch_offline.py": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "example:examples/features/logging_configuration.md": {
             "scope": "cuda-fp32",
-            "reason": "The four original logger modes use the actual request temperature=0 AND logprobs=2 (R43 run_logging.py), so the new branch is inactive. All original logging config/lifecycle assertions and prior bounded QKV/Attention/replay review remain valid. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "The four original logger modes use the actual request temperature=0 AND logprobs=2 (R43 run_logging.py), so the new branch is inactive. All original logging config/lifecycle assertions and prior bounded QKV/Attention/replay review remain valid. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           }
         }
       },
       "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
@@ -7546,36 +9349,36 @@
         "case_reviews": {
           "offline-chat": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "profiling-one-batch-none": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "profiling-one-batch-prefill": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "profiling-one-batch-decode": {
             "scope": "historical-only",
-            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           }
         }
       },
       "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
@@ -7586,15 +9389,15 @@
         "case_reviews": {
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "The greedy original request asks logprobs=1; other original requests have nonzero temperature or penalty processing, so the new plain-greedy branch is inactive. The complete e86157d same-GPU reset workflow and numerical audit retain their exact source. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "The greedy original request asks logprobs=1; other original requests have nonzero temperature or penalty processing, so the new plain-greedy branch is inactive. The complete e86157d same-GPU reset workflow and numerical audit retain their exact source. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           }
         }
       },
       "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
@@ -7605,22 +9408,22 @@
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Both official Chat modes inherit the recorded temperature=0.8 server override, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Both official Chat modes inherit the recorded temperature=0.8 server override, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Both official Completion modes request logprobs=3, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete.",
+            "reason": "Both official Completion modes request logprobs=3, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation. NEW delta from accepted current main is only backend.route_default_decoder_attention. Every previously accepted model configuration explicitly selects TRITON_ATTN (including original Logging command), so the wrapper delegates unchanged. The exact-candidate official FP32 Engine regression completes all4 original outputs with unchanged public numeric metrics. Real BF16 original Trace Replay separately validates the default-route branch. No older run relabeled; historical-only paths stay incomplete. NEW delta from accepted main adds only bootstrap registration and the CPU XGrammar mask allocator. Existing full tasks request no structured grammar; Trace Replay disallows it. Their math/Attention/output code is unchanged. Full current Host contracts and the actual integration FP32 Engine regression verify startup/ordinary sampling; the new affected grammar path has complete independent five-request7220 CUDA evidence plus actual bitmask ownership/lifetime probes. Historical-only paths remain incomplete. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           }
         }
       },
       "e90cdfd086227243a17ac31a7e728794141ce70b": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
@@ -7630,7 +9433,7 @@
         "case_reviews": {}
       },
       "d44304800adcb12b10907ca27f6382093e959fc2": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
@@ -7640,7 +9443,7 @@
         "case_reviews": {}
       },
       "2e0871bb4ddae80fb40aa2aada504526c8b58991": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
@@ -7649,7 +9452,7 @@
         "case_reviews": {}
       },
       "3c37850acc3029d351c5c936080f1d0a356f71c2": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/structured_output.py"
@@ -7657,22 +9460,38 @@
         "case_reviews": {}
       },
       "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
-          "jittor_vllm/backend.py"
+          "jittor_vllm/backend.py",
+          "jittor_vllm/bootstrap.py"
         ],
         "case_reviews": {
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "The complete five-request raw run actually used7220. Subsequent integration adds only the already accepted automatic-backend selector from main. This server explicitly selects TRITON_ATTN, so the new selector delegates unchanged. New structured_output/bootstrap bytes are identical to the executed7220 candidate; actual integrated Engine verifies startup/delegation. No rerun or relabeling of the full5 requests.",
+            "reason": "The complete five-request raw run actually used7220. Subsequent integration adds only the already accepted automatic-backend selector from main. This server explicitly selects TRITON_ATTN, so the new selector delegates unchanged. New structured_output/bootstrap bytes are identical to the executed7220 candidate; actual integrated Engine verifies startup/delegation. No rerun or relabeling of the full5 requests. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
+            ]
+          }
+        }
+      },
+      "4290f5de84f84053bc09da6544b7969efe261705": {
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/llm_engine_example.py": {
+            "scope": "cuda-fp32",
+            "reason": "Preserve actual original version/run and unchanged accepted conditions. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
+            "regression_run_ids": [
+              "r55_jittor_sagemaker"
             ]
           }
         }
       },
       "a4a0c8d7129446ad467605a80400be8175339dac": {
-        "target_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+        "target_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/structured_output.py"
@@ -7680,17 +9499,17 @@
         "case_reviews": {
           "example:examples/features/kv_events/kv_events_subscriber.py": {
             "scope": "cuda-fp32",
-            "reason": "Real KV Events model/subscriber runs used a4a0c8d. PR30 only adds bootstrap registration plus the CPU XGrammar mask allocator. These seven plain completions request no grammar and never use the allocator; attention/model/cache-event publisher/consumer code is unchanged. Current4290 full original FP32 Engine regression validates bootstrap startup and unconstrained requests, and PR30 full schema workflows separately validate the new path. No previous raw run SHA rewritten.",
+            "reason": "Real KV Events model/subscriber runs used a4a0c8d. PR30 only adds bootstrap registration plus the CPU XGrammar mask allocator. These seven plain completions request no grammar and never use the allocator; attention/model/cache-event publisher/consumer code is unchanged. Current4290 full original FP32 Engine regression validates bootstrap startup and unconstrained requests, and PR30 full schema workflows separately validate the new path. No previous raw run SHA rewritten. Additional #33 delta only changes bootstrap default Triton operand guard to0; math kernels and pins are unchanged. Actual current-source full original FP32 SageMaker four-protocol inference plus all exits0 verifies startup/forward at guard0; new original BF168+8 trace/replay separately covers the dtype not admissible under the unchanged FP32 review scope. Protocol/event/logging handlers are unchanged. Historical-only configurations remain partial, coveragefalse; no raw run identity overwritten.",
             "regression_run_ids": [
-              "r53_engine_integrated"
+              "r55_jittor_sagemaker"
             ]
           }
         }
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-kv-events-b-r54/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "2c52df82afe9ae572d17019a64d9c09203d7053490c4bc2015c35fa93fca23f0"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/SOURCE_IMPACT_REVIEW.json",
+    "review_sha256": "2b6dc323b0e3b13606f46a73002ce82acac59fed53a54feeff37370babdf8591"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
