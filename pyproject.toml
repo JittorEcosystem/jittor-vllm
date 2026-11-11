@@ -10,8 +10,8 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE.txt"}
 dependencies = [
-    "jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf",
-    "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf#subdirectory=compat",
+    "jittor @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz",
+    "jittor-compat @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz#subdirectory=compat",
     "vllm==0.29.0",
 ]
 
@@ -30,6 +30,9 @@ jittor_vllm = "jittor_vllm:register"
 
 [project.entry-points."vllm.general_plugins"]
 jittor_vllm_runtime_guard = "jittor_vllm.worker:bootstrap"
+
+[project.entry-points."vllm.platform_plugins"]
+jittor_vllm_acl = "jittor_vllm:register_acl_platform"
 
 [tool.setuptools]
 include-package-data = false

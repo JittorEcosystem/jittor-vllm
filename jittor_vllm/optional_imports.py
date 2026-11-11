@@ -38,6 +38,8 @@ except ImportError:  # Python 3.7 package import support; vLLM itself needs newe
     import importlib_metadata as metadata
 
 
+from .version_contract import acl_variant_selected, supported_version_pair
+
 TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"
 LOGITS_MODULE = "vllm.v1.worker.gpu.metrics.logits"
 CUMEM_MODULE = "vllm.device_allocator.cumem"
@@ -142,8 +144,9 @@ class _LazyCompilationImport(importlib.abc.Loader):
             distribution_version = metadata.version("vllm")
         except metadata.PackageNotFoundError as error:
             raise UnsupportedOptionalImport("vLLM distribution metadata is required") from error
-        if distribution_version != UPSTREAM_VERSION or version != distribution_version:
-            raise UnsupportedOptionalImport("vLLM module/distribution must both report 0.29.0")
+        if not supported_version_pair(distribution_version, version,
+                                      acl_mode=acl_variant_selected()):
+            raise UnsupportedOptionalImport("Unsupported exact vLLM module/distribution pair")
         source = self.delegate.get_data(self.filename)
         compiler = {LOGITS_MODULE: _compile_logits_source,
                     CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)

@@ -33,6 +33,7 @@ import types
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
 from .optional_imports import UPSTREAM_VERSION
+from .version_contract import acl_variant_selected, supported_distribution
 
 
 # The compiled bundles vLLM tries to import. Being importable-but-empty is what
@@ -57,7 +58,7 @@ def _require_supported_version():
         raise RuntimeError(
             "The Jittor adapter requires installed vllm==%s metadata" % UPSTREAM_VERSION
         ) from error
-    if version != UPSTREAM_VERSION:
+    if not supported_distribution(version, acl_mode=acl_variant_selected()):
         raise RuntimeError(
             "The Jittor adapter requires vllm==%s; found %s" % (UPSTREAM_VERSION, version)
         )
@@ -158,6 +159,7 @@ def arm(transaction=None, *, register_callback=None):
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy)
     registrar = register_module_patch if register_callback is None else register_callback
+    cuda_attention = {} if acl_variant_selected() else triton_attn.PATCHES
 
     if not any(isinstance(finder, _ArmOnFirstImport) for finder in sys.meta_path):
         finder = _ArmOnFirstImport()
@@ -178,7 +180,7 @@ def arm(transaction=None, *, register_callback=None):
                 sys.meta_path.pop(i)
             transaction.record_undo(restore_finder)
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
-                    flash_attn.PATCHES, triton_attn.PATCHES,
+                    flash_attn.PATCHES, cuda_attention,
                     model_loader.PATCHES, buffers.PATCHES):
         for path, patch in patches.items():
             registrar(path, patch)

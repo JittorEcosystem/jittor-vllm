@@ -84,7 +84,7 @@ def _compatibility_checker():
 @pytest.fixture
 def framework_pin():
     commit = "a" * 40
-    archive = "https://codeload.github.com/Jittor/jittor/tar.gz/" + commit
+    archive = "https://github.com/Jittor/jittor/archive/" + commit + ".tar.gz"
     matrix = {
         "framework_source": {
             "repository": "https://github.com/Jittor/jittor",

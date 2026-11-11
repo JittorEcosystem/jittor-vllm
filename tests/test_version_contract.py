@@ -1,0 +1,65 @@
+"""Offline version admission, without relaxing upstream source guards."""
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+
+import pytest
+
+from jittor_vllm.version_contract import (acl_variant_selected, supported_distribution,
+                                          supported_version_pair)
+
+
+@pytest.mark.parametrize("dist,module,acl,expected", [
+    ("0.29.0", "0.29.0", False, True),
+    ("0.29.0+cpu", "0.29.0", True, True),
+    ("0.29.0+cpu", "0.29.0", False, False),
+    ("0.29.0+cpu", "0.29.0", 1, False),
+    ("0.29.0+cuda", "0.29.0", True, False),
+    ("0.29", "0.29.0", True, False),
+    ("0.29.0", "0.29.0+cpu", True, False),
+    (None, "0.29.0", True, False),
+    ("0.29.0+cpu", None, True, False),
+])
+def test_exact_pair(dist, module, acl, expected):
+    assert supported_version_pair(dist, module, acl_mode=acl) is expected
+
+
+@pytest.mark.parametrize("env,expected", [({}, False), ({"JT_BACKEND": "acl"}, False),
+    ({"JITTOR_VLLM_PLATFORM": "acl"}, False),
+    ({"JT_BACKEND": "cuda", "JITTOR_VLLM_PLATFORM": "acl"}, False),
+    ({"JT_BACKEND": "acl", "JITTOR_VLLM_PLATFORM": "acl"}, True)])
+def test_environment_pair(env, expected):
+    assert acl_variant_selected(env) is expected
+
+
+def test_compatibility_rejects_declaration_drift(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("acl_checker", root / "tools/check_compatibility.py")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    for file in ("pyproject.toml", "compatibility.json"):
+        shutil.copyfile(root / file, tmp_path / file)
+    shutil.copytree(root / "jittor_vllm", tmp_path / "jittor_vllm")
+    assert checker.validate(tmp_path) == (1, 4)
+    p = tmp_path / "compatibility.json"
+    matrix = json.loads(p.read_text())
+    matrix["adapters"][0]["version_guard"]["accepted_distribution_module_pairs"][1]["distribution"] = "0.29.0+cuda"
+    p.write_text(json.dumps(matrix))
+    with pytest.raises(ValueError, match="contract drift"):
+        checker.validate(tmp_path)
+
+
+@pytest.mark.parametrize("field,value",[("source_override_allowed",True),("companion_required",True),("kind","explicit_unmerged_development_override")])
+def test_single_repo_profile_rejects_source_overrides(tmp_path,field,value):
+    root=Path(__file__).resolve().parents[1]
+    spec=importlib.util.spec_from_file_location("acl_stock_checker",root/"tools/check_compatibility.py")
+    checker=importlib.util.module_from_spec(spec);spec.loader.exec_module(checker)
+    for file in ("pyproject.toml","compatibility.json"):
+        shutil.copyfile(root/file,tmp_path/file)
+    shutil.copytree(root/"jittor_vllm",tmp_path/"jittor_vllm")
+    p=tmp_path/"compatibility.json";matrix=json.loads(p.read_text())
+    matrix["acl_candidate"]["framework_profile"][field]=value
+    p.write_text(json.dumps(matrix))
+    with pytest.raises(ValueError,match="single-repository source/profile drift"):
+        checker.validate(tmp_path)

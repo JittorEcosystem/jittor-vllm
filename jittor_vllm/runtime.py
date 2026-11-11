@@ -13,6 +13,8 @@ import json
 import math
 import os
 from pathlib import Path
+
+from .version_contract import acl_variant_selected, supported_distribution
 import shutil
 import struct
 import sys
@@ -80,8 +82,8 @@ def _model_info(model):
 
 def doctor(model=None, device="cuda", runtime=False, device_index=0):
     """Read host metadata by default; execute contracts only with runtime=True."""
-    if device not in ("cpu", "cuda"):
-        raise ValueError("device must be cpu or cuda")
+    if device not in ("cpu", "cuda", "npu"):
+        raise ValueError("device must be cpu, cuda or npu")
     if device_index < 0:
         raise ValueError("device_index must be nonnegative")
     versions, issues = {}, []
@@ -95,7 +97,8 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         if versions[name] is not None and versions[name] != FRAMEWORK_VERSION:
             issues.append("Adapter requires %s==%s; found %s. Install the adapter with its pinned framework dependencies." %
                           (name, FRAMEWORK_VERSION, versions[name]))
-    if versions["vllm"] is not None and versions["vllm"] != ENGINE_API_VERSION:
+    if versions["vllm"] is not None and not supported_distribution(
+            versions["vllm"], acl_mode=device == "npu" and acl_variant_selected()):
         issues.append("Experimental engine CLI requires vllm==%s; found %s" %
                       (ENGINE_API_VERSION, versions["vllm"]))
     entries = _entry_points()
@@ -112,6 +115,12 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         issues.append("C++ compiler not found; configure JT_BUILD_CC_PATH")
     if device == "cuda" and not nvcc:
         issues.append("CUDA nvcc not found; configure JT_BUILD_NVCC_PATH or PATH")
+    if device == "npu":
+        cann = os.environ.get("ASCEND_TOOLKIT_HOME", "")
+        if not cann or not (Path(cann) / "lib64/libascendcl.so").is_file():
+            issues.append("NPU requires ASCEND_TOOLKIT_HOME/lib64/libascendcl.so")
+        if not acl_variant_selected():
+            issues.append("NPU requires JT_BACKEND=acl and JITTOR_VLLM_PLATFORM=acl")
     model_info = None
     if model is not None:
         try:
@@ -146,6 +155,8 @@ def _environment(device):
               "DO_NOT_TRACK": "1", "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"}
     if device == "cpu":
         values["JT_BACKEND"] = "cpu"
+    elif device == "npu":
+        values.update(JT_BACKEND="acl", JITTOR_VLLM_PLATFORM="acl")
     else:
         values["JT_BACKEND"] = "cuda"
     previous = {name: os.environ.get(name) for name in values}
@@ -175,6 +186,14 @@ def _assert_frontend(jt, torch):
 
 
 def _activate_frontend():
+    if acl_variant_selected():
+        from .acl_scope import require_single_rank_environment
+        require_single_rank_environment(os.environ)
+        from .acl_worker import validate_user_device
+        try:
+            validate_user_device(int(os.environ["JT_HCCL_LOCAL_RANK"]))
+        except (KeyError, ValueError) as error:
+            raise PrerequisiteError("Bind an admitted ACL user ordinal before framework import") from error
     import jittor as jt
     from jittor.compat.shim import activate
     activate(strict=True, auto_scan_extensions=False, build_extensions=False, local_home=False)
@@ -208,12 +227,27 @@ def _probe_device(jt, torch, device, device_index):
         if not torch.cuda.is_available() or torch.cuda.device_count() <= device_index:
             raise PrerequisiteError("Requested CUDA device is unavailable")
         torch.cuda.set_device(device_index)
-    target = "cuda:%d" % device_index if device == "cuda" else "cpu"
+    elif device == "npu":
+        from .acl_worker import validate_user_device
+        validate_user_device(device_index)
+        capability = jt.capability.accelerator("acl")
+        if (not capability.enabled or capability.evidence.get("build_backend") != "acl"
+                or not jt.compiler.has_acl or jt.compiler.build_config.backend != "acl"):
+            raise PrerequisiteError("Requested NPU is not the native ACL Core")
+        if not 0 <= device_index < int(jt.core.backend_device_count("acl")):
+            raise PrerequisiteError("Requested ACL user device is unavailable")
+        jt.core.set_device(device_index)
+        from .acl_platform import device_identity
+        device_identity(device_index)
+    target = "cuda:%d" % device_index if device != "cpu" else "cpu"
     value = torch.tensor([1.0, 2.0], dtype=torch.float32, device=target)
     result = value * 2 + 1
     result.sync()
-    if str(result.device) != target or result.location() != ("device" if device == "cuda" else "cpu"):
+    if str(result.device) != target or result.location() != ("device" if device != "cpu" else "cpu"):
         raise PrerequisiteError("Probe tensor did not execute on the requested device")
+    if device == "npu":
+        from .acl_platform import tensor_identity
+        tensor_identity(result)
     if result.tolist() != [3.0, 5.0]:
         raise PrerequisiteError("Device probe returned an incorrect result")
     return target
@@ -229,7 +263,11 @@ _CONTRACT_ERRORS = (AttributeError, ImportError, RuntimeError, TypeError, ValueE
 def _memory_contract(torch, device, device_index):
     if device == "cpu":
         return {"status": "not_applicable", "reason": "CPU has no accelerator memory query; no free/total values are fabricated"}
-    free, total = torch.accelerator.get_memory_info(device_index)
+    if device == "npu":
+        from .acl_platform import _current_memory
+        free, total = _current_memory(device_index)
+    else:
+        free, total = torch.accelerator.get_memory_info(device_index)
     if any(isinstance(value, bool) or not isinstance(value, int) for value in (free, total)):
         raise PrerequisiteError("get_memory_info must return integer free/total byte counts")
     if total <= 0 or free < 0 or free > total:
@@ -313,7 +351,7 @@ def _failed_check(name, error):
 
 def _runtime_contracts(jt, torch, device, device_index):
     """One shared set of small preconditions, not a model or engine test."""
-    target = "cuda:%d" % device_index if device == "cuda" else "cpu"
+    target = "cuda:%d" % device_index if device != "cpu" else "cpu"
     before = int(jt.core.backend_fallback_count())
     checks = []
     try:
@@ -334,7 +372,7 @@ def _runtime_contracts(jt, torch, device, device_index):
         except _CONTRACT_ERRORS as error:
             checks.append(_failed_check(name, error))
     after = int(jt.core.backend_fallback_count())
-    checks.append({"name": "backend_fallback", "status": "passed" if before == after else "failed",
+    checks.append({"name": "backend_fallback", "status": "passed" if before == after and (device != "npu" or after == 0) else "failed",
                    "count_before": before, "count_after": after, "delta": after - before})
     return {"ok": all(check["status"] in ("passed", "not_applicable") for check in checks),
             "device": target, "checks": checks}
@@ -346,10 +384,15 @@ def _run_runtime_doctor(report, device, device_index):
     try:
         _require_fresh_process()
         with _environment(device):
+            if device == "npu":
+                from .acl_scope import require_single_rank_environment
+                require_single_rank_environment(os.environ)
+                from .acl_worker import validate_user_device
+                validate_user_device(device_index)
             jt, torch = _activate_frontend()
             report["runtime_executed"] = True
             stage = "runtime_contract_execution"
-            with jt.runtime.scope(use_cuda=int(device == "cuda"), device_id=device_index,
+            with jt.runtime.scope(use_cuda=int(device != "cpu"), device_id=device_index,
                                   backend_fallback="error"):
                 outcome = _runtime_contracts(jt, torch, device, device_index)
             report["runtime_checks"] = [

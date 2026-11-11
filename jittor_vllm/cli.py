@@ -27,7 +27,7 @@ def main(argv=None):
                           help="explicitly initialize Jittor/JIT and execute device contracts; not an engine test")
     diagnose.add_argument("--device-index", type=int, default=0)
     diagnose.add_argument("--model", type=Path)
-    diagnose.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    diagnose.add_argument("--device", choices=("cpu", "cuda", "npu"), default="cuda")
     execute = commands.add_parser("generate", help="experimental real vLLM engine; requires a local model")
     execute.add_argument("--experimental", action="store_true", help="acknowledge that engine support is not yet generally validated")
     execute.add_argument("--model", type=Path, required=True)

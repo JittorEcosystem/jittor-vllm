@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf",
-      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf#subdirectory=compat",
+      "jittor": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz",
+      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -28,12 +28,27 @@
         "jittor_vllm/"
       ],
       "version_guard": {
-        "mode": "exact_distribution_version",
+        "mode": "exact_distribution_module_pair",
         "accepted_base_versions": [
           "0.29.0"
         ],
         "normalization": "none",
-        "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+        "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "accepted_distribution_module_pairs": [
+          {
+            "distribution": "0.29.0",
+            "module": "0.29.0"
+          },
+          {
+            "distribution": "0.29.0+cpu",
+            "module": "0.29.0",
+            "required_environment": {
+              "JITTOR_VLLM_PLATFORM": "acl",
+              "JT_BACKEND": "acl"
+            },
+            "admission_is_not_acl_acceptance": true
+          }
+        ]
       },
       "scope": "Compiled-extension surface and after-import layer integration",
       "full_training_claim": false,
@@ -62,6 +77,19 @@
         "ENGINE_API_VERSION": "0.29.0",
         "FRAMEWORK_VERSION": "2.0.2"
       }
+    },
+    {
+      "module": "jittor_vllm/version_contract.py",
+      "constants": {
+        "BASE_VERSION": "0.29.0",
+        "ACL_CPU_VERSION": "0.29.0+cpu"
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_scope.py",
+      "constants": {
+        "FRAMEWORK_COMMIT": "0a23c2410cf3571e15200466b4caf4019f90d8cf"
+      }
     }
   ],
   "framework_prerequisites": {
@@ -75,5 +103,29 @@
     "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
     "version": "2.0.2",
     "integration_branch": "2.0-refactor"
+  },
+  "acl_candidate": {
+    "status": "SINGLE_REPOSITORY_CPU_CANDIDATE_DEVICE_NOT_RUN",
+    "api_device_type": "cuda",
+    "physical_backend": "acl",
+    "distributed_backend": "hccl (not initialized or tested by this scope)",
+    "framework_profile": {
+      "kind": "unmodified_official_pin",
+      "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "core_version": "2.0.2",
+      "compat_version": "2.0.2",
+      "source_override_allowed": false,
+      "companion_required": false,
+      "reuses_historical_Core": false
+    },
+    "executable_candidates": [
+      "official_batched_count_greater_than_correctness",
+      "deterministic_bf16_attention"
+    ],
+    "models": [],
+    "model_benchmark": "BLOCKED_CORE_RNG_AND_PUBLIC_HOST_VIEW",
+    "worker_natural_exit": "KNOWN_HISTORICAL_FAIL_UNRESOLVED",
+    "support_results_modified": false,
+    "formal_merge_gate": "independent exact-source installation and bounded NPU device evidence; no full-library claim"
   }
 }

@@ -73,3 +73,5 @@ python tools/check_artifacts.py "$ARTIFACT_DIR"
 Wheels contain runtime implementation only; sdists retain tests, documentation and support configuration. Adding a backend requires evidence schemas, tables, execution probes and negative tests.
 
 The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
+
+[Ascend ACL single-repository candidate](ascend.en.md) describes stock-framework operator scope and model blockers.

@@ -33,6 +33,8 @@ def bootstrap():
         if os.environ.get("JITTOR_VLLM_EXPERIMENTAL_ENGINE") == "1":
             return _bootstrap_upstream()
         return
+    if os.environ.get("JITTOR_VLLM_PLATFORM") == "acl":
+        raise runtime.PrerequisiteError("ACL candidate is limited to count/attention; model and serve execution are blocked")
     if flag != "1":
         raise runtime.PrerequisiteError("JITTOR_VLLM_SERVE must be 0 or 1")
     session = os.environ.get("JITTOR_VLLM_SERVE_SESSION")
@@ -88,15 +90,22 @@ def _bootstrap_upstream():
         return
     if os.environ.get("VLLM_WORKER_MULTIPROC_METHOD") != "spawn":
         raise runtime.PrerequisiteError("Set VLLM_WORKER_MULTIPROC_METHOD=spawn")
-    checks = runtime.doctor(device="cuda")
+    from .version_contract import acl_variant_selected
+    requested = "npu" if acl_variant_selected() else "cuda"
+    if os.environ.get("JITTOR_VLLM_PLATFORM") == "acl" and requested != "npu":
+        raise runtime.PrerequisiteError("ACL platform requires JT_BACKEND=acl")
+    checks = runtime.doctor(device=requested)
     if not checks["preflight_ok"]:
         raise runtime.PrerequisiteError("; ".join(checks["issues"]))
     runtime._install_adapter_patches()
     scope = ExitStack()
     try:
-        scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=0, backend_fallback="error"))
+        index = int(jt.core.current_device()) if requested == "npu" else 0
+        scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=index, backend_fallback="error"))
         baseline = int(jt.core.backend_fallback_count())
-        contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
+        if requested == "npu" and baseline != 0:
+            raise runtime.PrerequisiteError("ACL initialization already observed backend fallback")
+        contracts = runtime._runtime_contracts(jt, torch, requested, index)
         if not contracts["ok"]:
             raise runtime.PrerequisiteError("Runtime contracts failed: %r" % contracts["checks"])
     except BaseException:

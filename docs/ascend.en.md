@@ -1,0 +1,88 @@
+# Ascend ACL single-repository candidate
+
+[中文](ascend.md) · [Development](development.en.md)
+
+Only jittor-vllm is modified. Both Jittor and compat use the unmodified official commit
+`0a23c2410cf3571e15200466b4caf4019f90d8cf`(2.0.2), without framework patches, source
+overrides or an unmerged companion. CPU/source checks are not device acceptance;
+Support records are unchanged.
+
+## Candidates for independent device validation
+
+- Original tests/v1/sample/test_batched_count_greater_than.py::test_batched_count_greater_than_correctness:
+  preserve conftest, all four tensors and the original [2,2] assertion. B owns its NPU executor
+  and verifies API cuda / physical acl, exact platform source, namespace ownership, SDK mapping,
+  actual residency, zero fallback and real process termination.
+- Deterministic BF16 attention(1,2,16,128): python tools/benchmark_acl.py --case attention only
+  prepares; --execute requires admission. Computation is on NPU; independent NumPy float64
+  uses the actual quantized inputs, rtol/atol0.02, one warmup and three samples. Neither
+  numerical nor performance acceptance has been established.
+
+Neither path needs private device Generators, model host NumPy views or HCCL WORLD.
+JT_HCCL_WORLD_SIZE/RANK and JT_NCCL_WORLD_SIZE/RANK must be absent. This stage includes
+no model initialization, collectives, HCCL or Worker-exit diagnostic.
+
+## Installation and placement
+
+Normally resolve this candidate in a new private environment using real CPU wheels:
+
+```bash
+uv pip install --python <new-venv>/bin/python . \
+  'vllm==0.29.0+cpu' 'torch==2.13.0+cpu' 'numpy==2.3.5'
+```
+
+The two official archive URLs are immutable in pyproject/compatibility. A SHA-audited offline
+wheelhouse may be used. No --override, --no-deps, fake metadata or Native vllm-ascend/torch-npu
+mixing. B audits the normal resolver, pip check, direct_url/RECORD and actual Core provenance;
+a version number alone is insufficient. If the exact stock ACL Core is unavailable, B needs
+separate build/device admission. A builds no Core here. Do not reuse historical a160 or
+companion09c2 Core/cache/build stamps.
+
+After SDK setup and before first framework import:
+
+```bash
+export JT_BACKEND=acl JITTOR_VLLM_PLATFORM=acl JITTOR_TORCH_SHIM=1
+export JT_BUILD_USE_MPI=0 JT_AUTO_GRAPH_REPLAY=0
+```
+
+The caller supplies JITTOR_VLLM_ACL_PHYSICAL_DEVICES and JT_HCCL_LOCAL_RANK. A single-device
+runtime mask must exactly match the allocation; masked user ordinal is0, otherwise use the
+admitted physical index. ASCEND_TOOLKIT_HOME names verified CANN9.0.1. The caller holds allocation
+and cooperative locks and never interferes with other users. device_identity() checks SDK
+user→logical→physical and inverse maps; tensor_identity() additionally checks native Var,
+placement_backend2, locationdevice and ordinal. Masking still needs B's real-device evidence.
+
+Platform memory queries use already loaded CANN public GetCurrentContext/GetDevice/GetMemInfo.
+They neither create/switch contexts nor replace torch.cuda.mem_get_info, and never estimate
+CUDA/pool memory after an error. This is platform-query support, not full original-model
+MemorySnapshot adaptation.
+
+Exact distribution/module0.29.0/0.29.0 remains accepted; only explicit ACL selection admits
+0.29.0+cpu/0.29.0. All three original source SHA/AST guards remain; CUDA model/attention paths
+are unchanged.
+
+## Model remains BLOCKED
+
+--case qwen3 reports BLOCKED. Even --execute rejects before framework import, as does the
+ACL platform model configuration entry.
+
+1. Original GPUModelRunner sampler warmup constructs a device torch.Generator, even if real
+   requests will be greedy. The stock Core/compat lacks its ACL private seed/offset stream.
+   Python routing or kernel registration alone cannot add this existing ABI. Do not substitute
+   CPU RNG, reset global seeds or skip warmup/checks.
+2. Existing shim Tensors have no verified public allocation-retaining writable NumPy view.
+   numpy() copies; retaining a Tensor plus a raw pointer does not retain a rebound allocation.
+   NumPy-owned storage imported through public jt.from_dlpack can support redesigned adapter-owned
+   buffers, but does not automatically satisfy existing CpuGpuBuffer/InputBatch reverse-aliasing.
+   This stage does not force that migration.
+3. Original model MemorySnapshot still calls generic accelerator memory APIs. A future vLLM-private
+   adaptation is possible without a Core change. The first two gaps already block this model;
+   no global monkey patch is installed.
+
+Public jt.compile_custom_op(s) could host a separately designed vLLM-private RNG extension;
+it is not an already validated replacement for the general Generator contract and requires
+its own source/device validation. No extension is compiled here. Framework documentation and
+offline fixtures are not runtime capabilities.
+
+The historical5s Worker-exit FAIL/root cause UNKNOWN is independent and not reinvestigated.
+Training, serving, stochastic sampling, other models/topologies and complete Support are unverified.

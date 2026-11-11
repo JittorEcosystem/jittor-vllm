@@ -51,3 +51,5 @@ python tools/check_artifacts.py "$ARTIFACT_DIR"
 wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新增 backend 时同时更新证据格式、表格、设备执行器和负向测试。
 
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
+
+[Ascend ACL 单仓库候选](ascend.md) 给出官方框架 pin 下的算子范围与模型阻塞边界。
