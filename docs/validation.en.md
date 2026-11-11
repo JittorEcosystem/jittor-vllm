@@ -829,7 +829,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r55 trace guard regression](#execution-r55-trace-guard-regression) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r56 trace guard regression](#execution-r56-trace-guard-regression) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -837,11 +837,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/generate/trace_replay_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_selection": "automatic, Native FLASH_ATTN and Jittor TRITON_ATTN", "dtype": "bfloat16", "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Identical checkpoint/input/original CLI/BF16/TP1/default seed0/same GPU4; exact trace assertion and all returned sparse logprob/rank/cumulative values audited; actual automatic implementations distinct.", "run_id": "r52_native_trace"}; {"l2": "Descriptive completion only; no numeric PASS threshold"} | 98dff2a / 0a23c24 / 88e2c05 | ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."] |
+| `example:examples/generate/trace_replay_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_selection": "automatic, Native FLASH_ATTN and Jittor TRITON_ATTN", "dtype": "bfloat16", "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Identical checkpoint/input/original CLI/BF16/TP1/default seed0/same GPU4; exact trace assertion and all returned sparse logprob/rank/cumulative values audited; actual automatic implementations distinct.", "run_id": "r52_native_trace"}; {"l2": "Descriptive completion only; no numeric PASS threshold"} | 98dff2a / 0a23c24 / 37fe802 | ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/generate/trace_replay_offline.py` / cuda | reason: Complete original normal generation and exact trace-replay workflow on public-PR23 minimal integration; target_level: L2; command: python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_trace.py jittor trace_guard_01; reference_command: python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01 | Verified; ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."]; Original BF168-token normal+8-token replay at actual88e2c05; minimal source-boundary regression required after #33 guard-policy delta. Same-GPU independent Native reference unchanged; all metrics and token outputs unchanged. |
+| `example:examples/generate/trace_replay_offline.py` / cuda | reason: Complete original normal generation and exact trace-replay workflow on public-PR23 minimal integration; target_level: L2; command: python /home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/run_trace.py jittor trace_guard_01; reference_command: python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01 | Verified; ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."]; Original BF168-token normal+8-token replay on actual37fe802,sole dtype-specific source-boundary regression after worker bootstrap policy change. All returned numerical statistics and discrete outputs unchanged from R55; matching independent Native original identity retained. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -1023,7 +1023,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM integration: [`88e2c05`](https://github.com/JittorEcosystem/jittor-vllm/commit/88e2c05f87764c51a2d3ab5c48d5579129291e1d)
+- vLLM integration: [`37fe802`](https://github.com/JittorEcosystem/jittor-vllm/commit/37fe8022f84e6578da4abfa0ba755b247473f58c)
 <a id="execution-jittor-host"></a>
 
 ### Jittor — Parameters and data structures
@@ -2158,6 +2158,50 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API 2.11.0.
 
 Both original save and load commands exit0 on actual CUDA; two command lifecycle checks passed. One required external saved-state completeness assertion FAIL:112 persistent buffers omitted. Aggregated audit, not3 pytest nodes or3 Support tasks.
+
+
+<a id="execution-r56-fp32-worker-regression"></a>
+
+### Jittor — r56 fp32 worker regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Necessary current-source startup/worker regression only. Unchanged official main: original3 prompts,4 finished completions including n=2,actual CUDA Jittor FP32 parameters,zero fallback and owner OS0 after public cleanup. No new whole-task or L2 claim.
+
+
+<a id="execution-r56-trace-guard-regression"></a>
+
+### Jittor — r56 trace guard regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Actual BF16 model parameters on cuda:0, pinned visible physical GPU4; original in-process Uniproc owner OS exit0 after public cleanup. No fabricated worker child exit.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Every public normal/replay logprob, rank and cumulative value from two unchanged official generate calls, with all 8 prompt/history positions matched and exact original trace assertion. Model is BF16, not R19/R22 FP32.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| normal_returned_logprobs (Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED) | 0.023733973503112793 | 0.007010500878095627 | 0.02284207224845886 | 0.010033228036702018 | 0.013612612289669479 |
+| normal_cumulative_logprob (Public Python float cumulative logprob from BF16 model) | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.002055916937424433 |
+| trace_replay_returned_logprobs (Public Python float logprobs from BF16 model; internal tensor dtype NOT_COLLECTED) | 0.11804819107055664 | 0.01714626974181125 | 0.10156259536743176 | 0.03121515907358761 | 0.019870064325848577 |
+| trace_replay_cumulative_logprob (Public Python float cumulative logprob from BF16 model) | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.022951751947402954 | 0.002055916937424433 |
+
+Discrete: {"outputs": [{"first_token_divergence_1based": null, "jittor_finish": "length", "jittor_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "native_finish": "length", "native_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "phase": "normal", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "jittor_finish": "length", "jittor_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "native_finish": "length", "native_token_ids": [444, 2210, 13, 358, 2776, 264, 220, 17], "phase": "trace_replay", "text_equal": true, "tokens_equal": true}], "rank_changes": [{"jittor_rank": 2, "native_rank": 1, "phase": "trace_replay", "position": 1, "token_id": 40135}, {"jittor_rank": 1, "native_rank": 3, "phase": "trace_replay", "position": 1, "token_id": 444}, {"jittor_rank": 3, "native_rank": 2, "phase": "trace_replay", "position": 1, "token_id": 8515}, {"jittor_rank": 4, "native_rank": 5, "phase": "trace_replay", "position": 5, "token_id": 1366}, {"jittor_rank": 5, "native_rank": 4, "phase": "trace_replay", "position": 5, "token_id": 4249}], "returned_key_changes": [{"jittor_only": ["20445"], "native_only": ["362"], "phase": "trace_replay", "position": 1}, {"jittor_only": ["1156"], "native_only": ["4843"], "phase": "trace_replay", "position": 7}], "top1_top2": [{"jittor": {"logprob_gap": 0.0, "top1": 444, "top2": 40135}, "native": {"logprob_gap": 0.0, "top1": 444, "top2": 40135}, "position": 1}, {"jittor": {"logprob_gap": 0.25, "top1": 2210, "top2": 10524}, "native": {"logprob_gap": 0.25000011920928955, "top1": 2210, "top2": 10524}, "position": 2}, {"jittor": {"logprob_gap": 0.3750000596046448, "top1": 13, "top2": 11}, "native": {"logprob_gap": 0.375, "top1": 13, "top2": 11}, "position": 3}, {"jittor": {"logprob_gap": 2.75, "top1": 358, "top2": 11201}, "native": {"logprob_gap": 2.75, "top1": 358, "top2": 11201}, "position": 4}, {"jittor": {"logprob_gap": 0.25, "top1": 2776, "top2": 1079}, "native": {"logprob_gap": 0.25, "top1": 2776, "top2": 1079}, "position": 5}, {"jittor": {"logprob_gap": 0.75, "top1": 264, "top2": 220}, "native": {"logprob_gap": 0.75, "top1": 264, "top2": 220}, "position": 6}, {"jittor": {"logprob_gap": 0.5, "top1": 220, "top2": 5458}, "native": {"logprob_gap": 0.5000001192092896, "top1": 220, "top2": 5458}, "position": 7}, {"jittor": {"logprob_gap": 1.5, "top1": 17, "top2": 16}, "native": {"logprob_gap": 1.4999999701976776, "top1": 17, "top2": 16}, "position": 8}]}
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
