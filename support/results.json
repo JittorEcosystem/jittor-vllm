@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-  "adapter_code_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+  "adapter_code_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -4547,10 +4547,430 @@
       "audit_sha256": "498160e5024bc535dbd76e449ffbb4c811ae85a842d3d8c1b0af838894d58786",
       "outcome": "ORIGINAL_CLIENT_JSON_FAILURE_AFTER_DECLARED_LIMIT_EXHAUSTED",
       "l2_status": "not_applicable"
+    },
+    "r50_engine_api_numeric": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/llm_engine_example.py": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720"
+      },
+      "source_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/engine_jittor_01/receipt.json",
+      "raw_sha256": "3ca21c85735b75efc122ac6ef646a96c81e7d4d5d3fb408a05dbc783702d469e",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/engine_jittor_01/stdout.log",
+      "stdout_sha256": "c8ce04b1f6f86c5470739f101cdc58e0320e459ca4f2a90f009195151c59da6e",
+      "execution_run_id": "engine_jittor_01",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/engine_jittor_01/observations.json",
+      "observations_sha256": "a75828a717c2d9a357a942dd5abbb01969432f97c7f6ed0c16468616717c6a9c",
+      "config_identity": {
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+        "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+      },
+      "passed_conditions": [
+        "official_main_completed",
+        "three_official_sampling_requests",
+        "greedy_prompt_and_generation_logprobs",
+        "top_k_presence_penalty",
+        "n2_top_p_frequency_penalty",
+        "request_entry_and_completion",
+        "all_four_completions",
+        "same_gpu_native_returned_numeric_audit",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r48_native_engine",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/engine_current_RETURNED_NUMERICAL_AUDIT.json",
+        "raw_sha256": "ff9b707e2c3ee1f347167b94072d633bccacf7c6d85d5e4095cbe13ba4aad2fa",
+        "outputs": {
+          "prompt_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 13,
+            "max_abs": 0.0014224052429199219,
+            "mean_abs": 0.0004149993362191778,
+            "p99_abs": 0.001369833946228027,
+            "rmse": 0.0005738545082426974,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 13,
+              "zero_reference_count": 0,
+              "max": 0.0026825668128162873,
+              "mean": 0.0005256040228077995,
+              "p99": 0.0024728614018133927
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "generated_logprobs": {
+            "dtype": "float32 returned as Python float",
+            "elements": 16,
+            "max_abs": 0.006331205368041992,
+            "mean_abs": 0.0014031678438186646,
+            "p99_abs": 0.006188780069351196,
+            "rmse": 0.0022928826349787328,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 0.00710187050794302,
+              "mean": 0.002493366499130874,
+              "p99": 0.006977346866446278
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cumulative_logprob": {
+            "dtype": "float32 returned as Python float",
+            "elements": 1,
+            "max_abs": 0.016128897666931152,
+            "mean_abs": 0.016128897666931152,
+            "p99_abs": 0.016128897666931152,
+            "rmse": 0.016128897666931152,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 1,
+              "zero_reference_count": 0,
+              "max": 0.0018974366719037346,
+              "mean": 0.0018974366719037346,
+              "p99": 0.0018974366719037346
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "printed": [
+            {
+              "request_id": 0,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 1,
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            },
+            {
+              "request_id": 2,
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "native_finish": "length",
+              "jittor_finish": "length"
+            }
+          ],
+          "all_completions": [
+            {
+              "request_id": "0",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "1",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "2",
+              "index": 0,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            },
+            {
+              "request_id": "2",
+              "index": 1,
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native": {
+                "token_count": 16,
+                "finish_reason": "length"
+              },
+              "jittor": {
+                "token_count": 16,
+                "finish_reason": "length"
+              }
+            }
+          ],
+          "rank_changes": [],
+          "returned_token_set_changes": []
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+          "input": "unchanged original prompts and SamplingParams; exact CLI and input observation in receipts"
+        },
+        "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
+      },
+      "sampler_guard_unit": {
+        "command": [
+          "/home/chk/jittor-lab/_state/support-l2-error-survey-b-r32/r22_repeat/venv/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--adapter-suite",
+          "runtime",
+          "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/adapter/tests/test_layers.py::TestGreedySamplerFastPath",
+          "-q"
+        ],
+        "exit_code": 0,
+        "stdout_sha256": "f933bdea9aa95118dfcdb0545b36d9c33ea3289defd0800dc2f79e0b49d08b82"
+      },
+      "sampler_guard_decisions": [
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": true,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 2
+        },
+        {
+          "plain_greedy": false,
+          "return_logprobs": false,
+          "active_count": 1
+        }
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Four complete official CUDA tasks for declared configurations. Online four-mode acceptance actually ran at public main 6f7a0b6 (#24/#26); the final minimal public flag_scope maintenance is independently checked on candidate e90cdfd through normal/error restoration and original LLMEngine CUDA/numerical regression. Historical/frozen/intermediate run identities, original Logging assertions, reset prompt rank changes and original OPT compilation failures are all retained. Next official batched-chat task was actually executed at merged d443048 and failed at XGrammar DLPack with a matched successful Native regex control; Native final-book truncation and unknown Jittor final fallback are recorded. Formal complete task count remains4/69.",
+  "scope": "Four complete official CUDA tasks for their declared configurations on the frozen public runtime 2e0871b, using unchanged-path source review plus one actual original LLMEngine CUDA/public numerical regression and five sampler guard tests. All historical runtime identities, numerical differences, incomplete plain-greedy coverage, original OPT compiler failures and R49 structured-output failure remain explicit. No mathematical code or Framework changed; no holdout.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -4600,7 +5020,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+    "current_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -4625,6 +5045,10 @@
       "d44304800adcb12b10907ca27f6382093e959fc2": {
         "content_sha256": "df790acb16334262324daba02e8573bac70b5c17c21c2e96c46f313243e66e38",
         "runtime_tree": "8d1f5afdd3c9d68830d24ce8296f1c7d51a4a677"
+      },
+      "2e0871bb4ddae80fb40aa2aada504526c8b58991": {
+        "content_sha256": "897cf663be226e30514c1112f4e0439e7cd0a441da0643efc7cd3bea5422eafd",
+        "runtime_tree": "3c0ff5adc0a527226d2bccad2148b96302844f67"
       }
     },
     "content_manifests": {
@@ -4731,180 +5155,222 @@
           "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "897cf663be226e30514c1112f4e0439e7cd0a441da0643efc7cd3bea5422eafd": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "c195bac90785b2d0bc7f065a9228f583dea1829555acacf1df7a4b83df807c17",
+          "jittor_vllm/bootstrap.py": "10799a73c6d2589e31c0ec7caa643e5001f507ae3d0de76805bd39c43d2187f4",
+          "jittor_vllm/buffers.py": "bfcc04ac74e08b3bf72eefc65e15ec82bbb87f39222f21bc9d39654157695830",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "f9744c3cafc5e7d6c5569277883c30def05de8115652ba0fc9cc8ca7cef770c6",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/triton_attn.py": "25e4a78bfac54cd265a37afd4aced20fb752514dbcdb3f865acb8fe980056e8f",
+          "jittor_vllm/worker.py": "ffd1b59fb6eabc1b388b2483aad2a5b0d54791b541d6d7bae98d81018fd39c32"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
-        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "target_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
         "changed_runtime_files": [
           "jittor_vllm/layers.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "offline-generation": {
-            "scope": "cuda-fp32",
-            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "scope": "historical-only",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/test_sampling_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/test_logprobs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/v1/sample/test_trace_replay_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/test_request_input_bounds.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/test_scalartype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/test_attention_backend_registry.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/v1/sample/test_batched_count_greater_than.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "official:tests/v1/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The original API/data-object nodes, upstream bytes and dependency pins are unchanged. Exact changed modules implement QKV/decode/replay, not these object assertions; final Host suite checks adapter contracts.",
+            "reason": "Original API/data-object official pytest nodes, assertions, upstream bytes and dependency pins are unchanged by the exact sampler/Attention delta. These nodes do not execute Sampler.sample. Full current Host suite and frozen-version original Engine CUDA regression verify relevant integration; original node/run identity is preserved.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "example:examples/features/profiling/run_one_batch_offline.py": {
-            "scope": "cuda-fp32",
-            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "scope": "historical-only",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "example:examples/features/logging_configuration.md": {
             "scope": "cuda-fp32",
-            "reason": "Logger configuration/lifecycle sources and all four original mode assertions remain unchanged. Actual current pipeline is covered by latest-main four-mode Online and exact-candidate LLMEngine CUDA regressions. Final replay scope maintenance changes no logging or mathematics.",
+            "reason": "The four original logger modes use the actual request temperature=0 AND logprobs=2 (R43 run_logging.py), so the new branch is inactive. All original logging config/lifecycle assertions and prior bounded QKV/Attention/replay review remain valid. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         }
       },
       "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
-        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "target_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
         "changed_runtime_files": [
           "jittor_vllm/layers.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "offline-chat": {
-            "scope": "cuda-fp32",
-            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "scope": "historical-only",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "profiling-one-batch-none": {
-            "scope": "cuda-fp32",
-            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "scope": "historical-only",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "profiling-one-batch-prefill": {
-            "scope": "cuda-fp32",
-            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "scope": "historical-only",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "profiling-one-batch-decode": {
-            "scope": "cuda-fp32",
-            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "scope": "historical-only",
+            "reason": "Keep original passing evidence only. The new default plain-greedy branch can apply to this historical no-logprobs configuration; affected-path current-version coverage is deliberately false and no full-task PASS can be derived from it.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         }
       },
       "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
-        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "target_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
         "changed_runtime_files": [
+          "jittor_vllm/layers.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Preserve the recorded FP32 configuration and original numerical outputs under their actual versions. Exact QKV/Attention delta has latest-main four-mode Online and e86157d Engine/reset evidence. Final scope-only maintenance inside disabled replay is checked through real flag/error restoration and exact-candidate LLMEngine CUDA/public numeric regression. No source equality or FP16/BF16 claim.",
+            "reason": "The greedy original request asks logprobs=1; other original requests have nonzero temperature or penalty processing, so the new plain-greedy branch is inactive. The complete e86157d same-GPU reset workflow and numerical audit retain their exact source. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         }
       },
       "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
-        "target_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+        "target_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
         "changed_runtime_files": [
+          "jittor_vllm/layers.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "All four original Online modes actually completed at public main 6f7a0b6. The only subsequent runtime delta uses public flag_scope inside the inactive replay _step method; server worker observed replay/decode disabled. Real flag/context restoration and original LLMEngine CUDA/public numerics passed on the exact new candidate. No old run relabeled.",
+            "reason": "Both official Chat modes inherit the recorded temperature=0.8 server override, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "All four original Online modes actually completed at public main 6f7a0b6. The only subsequent runtime delta uses public flag_scope inside the inactive replay _step method; server worker observed replay/decode disabled. Real flag/context restoration and original LLMEngine CUDA/public numerics passed on the exact new candidate. No old run relabeled.",
+            "reason": "Both official Completion modes request logprobs=3, which makes _sampling_is_plain_greedy false. Original four-mode server/client CUDA evidence at 6f7a0b6 and the prior public flag_scope review remain intact. Frozen 2e0871b original LLMEngine CUDA/public numeric regression completed with all 32 guard decisions false; all four outputs equal the unchanged same-GPU Native reference. The five existing real-framework sampler guard tests pass. No old run relabeled and no FP16/BF16 extrapolation.",
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         }
+      },
+      "e90cdfd086227243a17ac31a7e728794141ce70b": {
+        "target_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+        "changed_runtime_files": [
+          "jittor_vllm/layers.py"
+        ],
+        "case_reviews": {}
+      },
+      "d44304800adcb12b10907ca27f6382093e959fc2": {
+        "target_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+        "changed_runtime_files": [
+          "jittor_vllm/layers.py"
+        ],
+        "case_reviews": {}
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/FINAL_SOURCE_AND_REGRESSION_REVIEW.json",
-    "review_sha256": "c91c4b9bb9ce8c4f319846bada12717b5085db417f7ea39e95a209c6c13c96f6"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/FROZEN_MAIN_SOURCE_REVIEW.json",
+    "review_sha256": "b00dd35e7d773f5775f0863c560c02438271dc9d7b935b286319da6f5152050c"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",

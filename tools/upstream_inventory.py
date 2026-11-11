@@ -178,6 +178,12 @@ def adapter_record_matches(case, backend, results):
     if bounded.get('scope') == 'cuda-fp32':
         if backend != 'cuda' or case.get('parameters', {}).get('dtype') != 'float32':
             return False
+    elif bounded.get('scope') == 'historical-only':
+        # Preserve actual passing evidence without certifying the changed path.
+        claim = case.get('backends', {}).get(backend, {})
+        if (backend != 'cuda' or claim.get('status') != 'partial'
+                or claim.get('coverage_complete') is not False):
+            return False
     elif bounded.get('scope') == 'unchanged-api-contract':
         if case.get('official_examples') or not case.get('test_nodes'):
             return False

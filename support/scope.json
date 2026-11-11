@@ -61,7 +61,8 @@
       ],
       "limitations": [
         "Only this FP32 representative configuration passed L1; other required variants remain unverified",
-        "Current-main task-specific descriptive L2 numerical audit not collected"
+        "Current-main task-specific descriptive L2 numerical audit not collected",
+        "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -89,13 +90,21 @@
           },
           "scope": "Bounded L1 representative only",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
-          }
+          },
+          "historical_validation": {
+            "adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+            "status": "partial",
+            "coverage_complete": null,
+            "run_id": "r42_offline_generate_fp32",
+            "l1": "PASS for the original recorded configuration; not revoked"
+          },
+          "coverage_complete": false
         },
         "rocm": {
           "status": "unverified"
@@ -111,7 +120,7 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/chat.py"
       ],
-      "status": "supported",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
@@ -155,7 +164,8 @@
         "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/chat_COMPARISON.json"
       ],
       "limitations": [
-        "First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved."
+        "First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved.",
+        "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -167,12 +177,12 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "supported",
+          "status": "partial",
           "run_id": "r47_offline_chat",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "coverage_complete": true,
+          "coverage_complete": false,
           "l2_audit": {
             "status": "descriptive_complete",
             "scope": "Predeclared first-next-token full-vocabulary Raw/Processed Logits for every official request, plus complete final Token/text output. No reserved second-token or positions6-16 Raw Logits captured."
@@ -185,12 +195,19 @@
             "reference_command": "python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01"
           },
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
+          },
+          "historical_validation": {
+            "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+            "status": "supported",
+            "coverage_complete": true,
+            "run_id": "r47_offline_chat",
+            "l1": "PASS for the original recorded configuration; not revoked"
           }
         },
         "rocm": {
@@ -299,11 +316,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -413,11 +430,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -546,11 +563,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -619,11 +636,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -698,11 +715,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -782,11 +799,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -878,11 +895,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -962,11 +979,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -1038,11 +1055,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -1114,11 +1131,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -1199,11 +1216,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -1742,7 +1759,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
+      "adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "python": "3.11.17",
@@ -1761,13 +1778,7 @@
         "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; three original prompts, max_tokens=16; original SamplingParams",
         "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
-        "compared_positions_1based": [
-          1,
-          2,
-          3,
-          4,
-          5
-        ]
+        "numeric_audit_scope": "Every numeric value returned by the original workflow: 13 prompt logprobs, 16 generated logprobs, one cumulative logprob; four completed Token/text outputs. No internal Logits or holdout capture."
       },
       "test_nodes": [],
       "official_examples": [
@@ -1782,7 +1793,7 @@
         "l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
         "parameter_devices": [
           "cuda:0"
         ],
@@ -1801,7 +1812,9 @@
         "r48_native_engine",
         "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_RETURNED_NUMERICAL_AUDIT.json",
         "r48_engine_public_flag_scope",
-        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_flagscope_RETURNED_NUMERICAL_AUDIT.json"
+        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_flagscope_RETURNED_NUMERICAL_AUDIT.json",
+        "r50_engine_api_numeric",
+        "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/engine_current_RETURNED_NUMERICAL_AUDIT.json"
       ],
       "limitations": [
         "Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.",
@@ -1821,18 +1834,18 @@
           "selection": {
             "reason": "Complete required original workflow on the recorded public runtime and hardware",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_candidate_engine.py jittor engine engine_jittor_flagscope_01",
+            "command": "python /home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/run_engine.py jittor engine engine_jittor_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native engine engine_native_01"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r48_engine_public_flag_scope",
+          "run_id": "r50_engine_api_numeric",
           "l2_audit": {
             "status": "descriptive_complete",
             "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
           },
-          "scope": "Complete original official workflow at exact public flag-scope candidate, no mathematical changes; Native reference is the unchanged R48 GPU0 run.",
+          "scope": "Complete original official workflow at frozen public main 2e0871b; all 32 real sampling guard decisions false. Reuses unchanged same-GPU Native reference with actual original identity.",
           "coverage_complete": true
         },
         "rocm": {
@@ -3365,7 +3378,7 @@
       "catalog_refs": [
         "example:examples/features/profiling/run_one_batch_offline.py"
       ],
-      "status": "supported",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
@@ -3412,7 +3425,8 @@
         "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/PROFILING_FULL_AUDIT.json"
       ],
       "limitations": [
-        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."
+        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed.",
+        "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -3424,7 +3438,7 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "supported",
+          "status": "partial",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -3439,15 +3453,22 @@
             "status": "not_applicable",
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
-          "coverage_complete": true,
+          "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
+          },
+          "historical_validation": {
+            "adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+            "status": "supported",
+            "coverage_complete": true,
+            "run_id": "r47_profile_both",
+            "l1": "PASS for the original recorded configuration; not revoked"
           }
         },
         "rocm": {
@@ -3729,11 +3750,11 @@
           "scope": "Original full declared workflow completed on current e86157d; previous raw evidence kept under its actual SHA",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -71190,11 +71211,11 @@
           },
           "scope": "All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
           }
         },
@@ -71455,7 +71476,7 @@
       "catalog_refs": [
         "example:examples/features/profiling/run_one_batch_offline.py"
       ],
-      "status": "supported",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
@@ -71504,7 +71525,8 @@
         "r47_native_profile_none"
       ],
       "limitations": [
-        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."
+        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed.",
+        "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -71516,7 +71538,7 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "supported",
+          "status": "partial",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -71531,15 +71553,22 @@
             "status": "not_applicable",
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
-          "coverage_complete": true,
+          "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
+          },
+          "historical_validation": {
+            "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+            "status": "supported",
+            "coverage_complete": true,
+            "run_id": "r47_profile_none",
+            "l1": "PASS for the original recorded configuration; not revoked"
           }
         },
         "rocm": {
@@ -71563,7 +71592,7 @@
       "catalog_refs": [
         "example:examples/features/profiling/run_one_batch_offline.py"
       ],
-      "status": "supported",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
@@ -71612,7 +71641,8 @@
         "r47_native_profile_prefill"
       ],
       "limitations": [
-        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."
+        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed.",
+        "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -71624,7 +71654,7 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "supported",
+          "status": "partial",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -71639,15 +71669,22 @@
             "status": "not_applicable",
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
-          "coverage_complete": true,
+          "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
+          },
+          "historical_validation": {
+            "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+            "status": "supported",
+            "coverage_complete": true,
+            "run_id": "r47_profile_prefill",
+            "l1": "PASS for the original recorded configuration; not revoked"
           }
         },
         "rocm": {
@@ -71671,7 +71708,7 @@
       "catalog_refs": [
         "example:examples/features/profiling/run_one_batch_offline.py"
       ],
-      "status": "supported",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
@@ -71720,7 +71757,8 @@
         "r47_native_profile_decode"
       ],
       "limitations": [
-        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed."
+        "Only the declared model/device configuration; performance equality or model numerical accuracy not claimed.",
+        "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -71732,7 +71770,7 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "supported",
+          "status": "partial",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -71747,15 +71785,22 @@
             "status": "not_applicable",
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
-          "coverage_complete": true,
+          "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "e90cdfd086227243a17ac31a7e728794141ce70b",
-            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "current_adapter_commit": "2e0871bb4ddae80fb40aa2aada504526c8b58991",
+            "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r48_engine_public_flag_scope"
+              "r50_engine_api_numeric"
             ]
+          },
+          "historical_validation": {
+            "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+            "status": "supported",
+            "coverage_complete": true,
+            "run_id": "r47_profile_decode",
+            "l1": "PASS for the original recorded configuration; not revoked"
           }
         },
         "rocm": {
