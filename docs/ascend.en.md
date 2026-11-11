@@ -52,6 +52,14 @@ and cooperative locks and never interferes with other users. device_identity() c
 user→logical→physical and inverse maps; tensor_identity() additionally checks native Var,
 placement_backend2, locationdevice and ordinal. Masking still needs B's real-device evidence.
 
+CANN's legacy names are misleading: `aclrtGetPhyDevIdByLogicDevId` actually takes
+a user ID, and `aclrtGetLogicDevIdByPhyDevId` returns a user ID. Query and invert
+the user/logical and user/physical pairs separately; do not feed the first pair's
+logical ID into the second pair. SDK failures remain fatal, with no inferred ID fallback.
+See the [Runtime API clarification](https://github.com/hicann/runtime/blob/master/docs/zh/api_ref/04_device_management.md#aclrtgetphydevidbylogicdevid).
+This correction preserves the existing physical allocation/visibility admission contract;
+it does not expand container support claims.
+
 Platform memory queries use already loaded CANN public GetCurrentContext/GetDevice/GetMemInfo.
 They neither create/switch contexts nor replace torch.cuda.mem_get_info, and never estimate
 CUDA/pool memory after an error. This is platform-query support, not full original-model

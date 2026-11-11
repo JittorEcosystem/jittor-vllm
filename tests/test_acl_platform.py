@@ -55,15 +55,24 @@ def platform(monkeypatch):
     sys.modules.pop("jittor_vllm.acl_platform",None)
 
 
-def fake_runtime(inverse_bad=False):
+def fake_runtime(inverse_bad=False, *, user=0, logical=3, physical=3, calls=None):
+    calls = [] if calls is None else calls
     def fill(value, out):
         out._obj.value = value
         return 0
-    return NS(aclrtGetDevice=lambda out:fill(0,out),
-        aclrtGetLogicDevIdByUserDevId=lambda user,out:fill(6,out),
-        aclrtGetPhyDevIdByLogicDevId=lambda logical,out:fill(3,out),
-        aclrtGetUserDevIdByLogicDevId=lambda logical,out:fill(1 if inverse_bad else 0,out),
-        aclrtGetLogicDevIdByPhyDevId=lambda physical,out:fill(6,out))
+    def convert(name, expected, result):
+        def query(value, out):
+            calls.append((name, value))
+            # Model the SDK ID domain, not just its successful output.
+            if value != expected:
+                return 107001
+            return fill(result, out)
+        return query
+    return NS(aclrtGetDevice=lambda out:fill(user,out),
+        aclrtGetLogicDevIdByUserDevId=convert("user_to_logical",user,logical),
+        aclrtGetPhyDevIdByLogicDevId=convert("legacy_user_to_physical",user,physical),
+        aclrtGetUserDevIdByLogicDevId=convert("logical_to_user",logical,user+1 if inverse_bad else user),
+        aclrtGetLogicDevIdByPhyDevId=convert("legacy_physical_to_user",physical,user))
 
 
 def test_sdk_id_domains_and_inverse(platform, acl_env, monkeypatch):
@@ -72,7 +81,7 @@ def test_sdk_id_domains_and_inverse(platform, acl_env, monkeypatch):
     monkeypatch.setattr(platform,"_require_acl",lambda:1)
     monkeypatch.setattr(platform.jt,"core",NS(current_device=lambda:0),raising=False)
     monkeypatch.setattr(platform,"_runtime",lambda:fake_runtime())
-    assert platform.device_identity() == dict(user_device=0,logical_device=6,physical_device=3,
+    assert platform.device_identity() == dict(user_device=0,logical_device=3,physical_device=3,
         runtime_masked=True,backend="acl",api_device_type="cuda")
     monkeypatch.setattr(platform,"_runtime",lambda:fake_runtime(inverse_bad=True))
     with pytest.raises(RuntimeError,match="inverse"):
@@ -87,6 +96,78 @@ def test_sdk_wrong_physical_device_fails(platform, acl_env, monkeypatch):
     monkeypatch.setattr(platform,"_runtime",lambda:fake_runtime())
     with pytest.raises(RuntimeError,match="admitted mapping"):
         platform.device_identity()
+
+
+@pytest.mark.parametrize("user,logical,physical,masked",[
+    (0,3,3,True),  # B's actual visible=3 / user0 failure conditions.
+    (1,6,6,True),  # Neither the user ordinal nor the physical ID is fixed.
+    (6,6,6,False), # No mask: the old double-translation bug was hidden here.
+])
+def test_sdk_legacy_physical_pair_uses_user_domain(platform, acl_env, monkeypatch,
+                                                  user,logical,physical,masked):
+    allocation="3,6" if user==1 else str(physical)
+    monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES",allocation)
+    if masked:
+        monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES",allocation)
+    else:
+        monkeypatch.delenv("ASCEND_RT_VISIBLE_DEVICES",raising=False)
+    monkeypatch.setattr(platform,"_require_acl",lambda:2 if user==1 else 8)
+    monkeypatch.setattr(platform.jt,"core",NS(current_device=lambda:user),raising=False)
+    calls=[]
+    monkeypatch.setattr(platform,"_runtime",lambda:fake_runtime(
+        user=user,logical=logical,physical=physical,calls=calls))
+    result=platform.device_identity(user)
+    assert (result["user_device"],result["logical_device"],result["physical_device"]) == (user,logical,physical)
+    assert calls==[("user_to_logical",user),("legacy_user_to_physical",user),
+                   ("logical_to_user",logical),("legacy_physical_to_user",physical)]
+
+
+def test_sdk_three_domains_remain_independent(platform,monkeypatch):
+    # Isolate SDK composition from the existing host-only allocation parser.
+    # This is not a real container/mask admission claim.
+    monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES","5")
+    monkeypatch.setattr(acl_worker,"admitted_devices",lambda:(7,))
+    monkeypatch.setattr(platform,"_require_acl",lambda:1)
+    monkeypatch.setattr(platform.jt,"core",NS(current_device=lambda:0),raising=False)
+    monkeypatch.setattr(platform,"_runtime",lambda:fake_runtime(user=0,logical=5,physical=7))
+    result=platform.device_identity(0)
+    assert [result[k] for k in ("user_device","logical_device","physical_device")]==[0,5,7]
+
+
+@pytest.mark.parametrize("api",["aclrtGetDevice","aclrtGetLogicDevIdByUserDevId",
+    "aclrtGetPhyDevIdByLogicDevId","aclrtGetUserDevIdByLogicDevId","aclrtGetLogicDevIdByPhyDevId"])
+@pytest.mark.parametrize("failure",["107001","unwritten","negative"])
+def test_mapping_sdk_errors_have_no_retry_or_identity_fallback(platform,acl_env,monkeypatch,api,failure):
+    monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES","3")
+    monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES","3")
+    monkeypatch.setattr(platform,"_require_acl",lambda:1)
+    monkeypatch.setattr(platform.jt,"core",NS(current_device=lambda:0),raising=False)
+    library=fake_runtime()
+    calls=[]
+    def fail(*args):
+        calls.append(api)
+        if failure=="negative":args[-1]._obj.value=-2
+        return 107001 if failure=="107001" else 0
+    setattr(library,api,fail)
+    monkeypatch.setattr(platform,"_runtime",lambda:library)
+    with pytest.raises(RuntimeError):platform.device_identity(0)
+    assert calls==[api]
+
+
+def test_legacy_inverse_must_return_user_not_logical(platform,acl_env,monkeypatch):
+    monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES","3")
+    monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES","3")
+    monkeypatch.setattr(platform,"_require_acl",lambda:1)
+    monkeypatch.setattr(platform.jt,"core",NS(current_device=lambda:0),raising=False)
+    library=fake_runtime()
+    def wrong_domain(physical,out):
+        assert physical==3
+        out._obj.value=3
+        return 0
+    library.aclrtGetLogicDevIdByPhyDevId=wrong_domain
+    monkeypatch.setattr(platform,"_runtime",lambda:library)
+    with pytest.raises(RuntimeError,match="inverse"):
+        platform.device_identity(0)
 
 
 @pytest.mark.parametrize("location,backend,device",[("cpu",2,0),("device",0,0),("device",2,1)])

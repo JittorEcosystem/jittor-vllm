@@ -47,6 +47,12 @@ export JT_BUILD_USE_MPI=0 JT_AUTO_GRAPH_REPLAY=0
 `device_identity()` 核验 SDK user→logical→physical 及逆向关系；`tensor_identity()` 另检查
 native Var、placement_backend2、location=device 和设备 ordinal。mask 路径仍需 B 真机实测。
 
+CANN旧接口名有歧义：`aclrtGetPhyDevIdByLogicDevId` 实际以用户ID为输入，
+`aclrtGetLogicDevIdByPhyDevId` 实际返回用户ID。因此用户↔逻辑和用户↔物理必须分别查询、
+分别逆向校验；不能把第一组返回的逻辑ID再次传给第二组。SDK失败直接拒绝，不改用编号推测。
+参见[Runtime接口语义勘误](https://github.com/hicann/runtime/blob/master/docs/zh/api_ref/04_device_management.md#aclrtgetphydevidbylogicdevid)。
+本修复保留原物理分配和可见性准入合同，不扩大容器场景的支持声明。
+
 vLLM 平台的内存查询直接使用已加载 CANN 的公开 `aclrtGetCurrentContext/GetDevice/GetMemInfo`。
 它不初始化或切换 context，不改 `torch.cuda.mem_get_info`，不以 CUDA 或 allocator pool 估计替代失败。
 这只支持平台查询；不等于原模型 MemorySnapshot 的全部调用已迁移。

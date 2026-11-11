@@ -68,20 +68,25 @@ def device_identity(user_device=None):
     if type(requested) is not int or requested != current:
         raise ValueError("ACL identity query must target the current user device")
     lib = _runtime()
-    sdk_user = ctypes.c_int32()
+    sdk_user = ctypes.c_int32(-1)
     code = lib.aclrtGetDevice(ctypes.byref(sdk_user))
     if code != 0 or sdk_user.value != current:
         raise RuntimeError("Jittor/CANN current user device mismatch: %s" % code)
     def translate(name, value):
-        out = ctypes.c_int32()
+        out = ctypes.c_int32(-1)
         error = getattr(lib, name)(value, ctypes.byref(out))
         if error != 0 or out.value < 0:
             raise RuntimeError("%s failed: %s" % (name, error))
         return out.value
     logical = translate("aclrtGetLogicDevIdByUserDevId", current)
-    physical = translate("aclrtGetPhyDevIdByLogicDevId", logical)
+    # CANN's legacy *PhyDevIdByLogicDevId name is misleading: its input is
+    # actually a USER ID, and *LogicDevIdByPhyDevId returns a USER ID. Feeding
+    # the unmasked logical ID back through the first API applies visibility
+    # translation twice (e.g. user0 -> logical3 -> invalid user3).
+    # Keep the true user<->logical pair separate from the user<->physical pair.
+    physical = translate("aclrtGetPhyDevIdByLogicDevId", current)
     if (translate("aclrtGetUserDevIdByLogicDevId", logical) != current
-            or translate("aclrtGetLogicDevIdByPhyDevId", physical) != logical):
+            or translate("aclrtGetLogicDevIdByPhyDevId", physical) != current):
         raise RuntimeError("ACL device mapping inverse check failed")
     from .acl_worker import admitted_devices
     ids = admitted_devices()
