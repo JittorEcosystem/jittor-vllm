@@ -156,7 +156,7 @@ def arm(transaction=None, *, register_callback=None):
     """
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
-                   buffers, runner_policy)
+                   buffers, runner_policy, structured_output)
     registrar = register_module_patch if register_callback is None else register_callback
 
     if not any(isinstance(finder, _ArmOnFirstImport) for finder in sys.meta_path):
@@ -179,7 +179,8 @@ def arm(transaction=None, *, register_callback=None):
             transaction.record_undo(restore_finder)
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, triton_attn.PATCHES,
-                    model_loader.PATCHES, buffers.PATCHES):
+                    model_loader.PATCHES, buffers.PATCHES,
+                    structured_output.PATCHES):
         for path, patch in patches.items():
             registrar(path, patch)
     return True
