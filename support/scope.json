@@ -90,11 +90,11 @@
           },
           "scope": "Bounded L1 representative only",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           },
           "historical_validation": {
@@ -195,11 +195,11 @@
             "reference_command": "python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01"
           },
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           },
           "historical_validation": {
@@ -316,11 +316,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -430,11 +430,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -563,11 +563,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -636,11 +636,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -715,11 +715,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -799,11 +799,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -895,11 +895,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -979,11 +979,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -1055,11 +1055,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -1131,11 +1131,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -1216,11 +1216,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -1877,7 +1877,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+      "adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "python": "3.11.17",
@@ -1934,7 +1934,9 @@
         "r50_engine_api_numeric",
         "/home/chk/jittor-lab/_state/support-greedy-main-review-b-r50/engine_current_RETURNED_NUMERICAL_AUDIT.json",
         "r52_engine_explicit_attention",
-        "/home/chk/jittor-lab/_state/support-trace-replay-b-r52/engine_current_RETURNED_NUMERICAL_AUDIT.json"
+        "/home/chk/jittor-lab/_state/support-trace-replay-b-r52/engine_current_RETURNED_NUMERICAL_AUDIT.json",
+        "r53_engine_integrated",
+        "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/engine_current_RETURNED_NUMERICAL_AUDIT.json"
       ],
       "limitations": [
         "Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.",
@@ -1954,18 +1956,18 @@
           "selection": {
             "reason": "Complete required original workflow on the recorded public runtime and hardware",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_engine.py jittor engine engine_explicit_01",
+            "command": "python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_engine.py jittor engine engine_integration_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native engine engine_native_01"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r52_engine_explicit_attention",
+          "run_id": "r53_engine_integrated",
           "l2_audit": {
             "status": "descriptive_complete",
             "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
           },
-          "scope": "Complete unchanged original Engine on the actual B integration candidate. New automatic selector delegates explicit TRITON unchanged; all four outputs and public numeric metrics unchanged versus prior accepted Jittor evidence.",
+          "scope": "Complete original Engine at actual PR30/current-main integration. Four Token/text outputs and all returned numerical metrics unchanged; verifies new bootstrap import/registration without structured-output requests.",
           "coverage_complete": true
         },
         "rocm": {
@@ -3576,11 +3578,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           },
           "historical_validation": {
@@ -3870,11 +3872,11 @@
           "scope": "Original full declared workflow completed on current e86157d; previous raw evidence kept under its actual SHA",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -4289,11 +4291,12 @@
       "catalog_refs": [
         "example:examples/generate/batched_chat_completions_online.py"
       ],
-      "status": "unsupported",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "d44304800adcb12b10907ca27f6382093e959fc2",
+      "adapter_commit": "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
+        "python": "3.11.17",
         "vllm": "0.29.0",
         "gpu": "NVIDIA GeForce RTX 4090"
       },
@@ -4306,12 +4309,12 @@
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "All five unchanged original batched-chat examples: single, batch text, regex, person JSON and book JSON",
+        "input": "All five unchanged official HTTP requests; single, plain batch2, regex2, person schema2, book schema2; nine total outputs.",
         "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
-        "seed": 7,
-        "max_new_tokens": 256,
-        "temperature": 0.0
+        "server_max_new_tokens": 512,
+        "temperature": 0.0,
+        "seed": 7
       },
       "test_nodes": [],
       "official_examples": [
@@ -4319,29 +4322,32 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r49_batched_chat_native_limit_fail",
-        "scope": "Regex and person-schema controls succeed; whole Native script fails on truncated final book JSON and is not declared passing"
+        "run_id": "r53_native_batched_chat",
+        "comparison": "Same source/checkpoint/FP32/TP1/TRITON/seed7/512 service config/same GPU0; validate regex and original JSON schemas, all9 output strings and finish reasons.8/9 text exact,4/4 JSON integer fields exact."
       },
       "tolerances": {},
       "device_execution": {
         "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
-        "parameter_device": "cuda:0",
-        "fallback_baseline": 0,
-        "fallback_count": null,
-        "fallback_end_status": "NOT_COLLECTED after EngineCore crash"
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
       },
       "performance": {},
       "evidence": [
         "r49_batched_chat_jittor_fail",
         "r49_batched_chat_native_limit_fail",
         "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/BATCH_FULL_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/AGENT_A_XGRAMMAR_HANDOFF.json"
+        "/home/chk/jittor-lab/_state/support-batched-chat-b-r49/AGENT_A_XGRAMMAR_HANDOFF.json",
+        "r53_native_batched_chat",
+        "r53_jittor_batched_chat",
+        "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/BATCH_FULL_INDEPENDENT_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/SOURCE_IDENTITY_FIRST_FAILURE_DIAGNOSIS.json"
       ],
       "limitations": [
-        "Actual Jittor single and plain-text batch requests succeed; regex request returns HTTP500 when XGrammar/TVM FFI requests unimplemented torch.utils.dlpack. EngineCore then exits -15; final fallback unavailable, not reported as zero.",
-        "Person-schema and book-schema branches were NOT_RUN on Jittor after the fatal regex error; they are not counted as separate failures.",
-        "Native all five HTTP calls returned200; second book output had finish_reason=length at256 tokens, so original json.loads failed. Native whole-task PASS is not claimed.",
-        "This is API/structured-format L1 scope. Logits, Logprobs and Token IDs were not requested by the original client: NOT_COLLECTED; no model numerical accuracy claim."
+        "Only the complete declared Qwen3/FP32/TP1/eager/512-token service configuration. Streaming/tools/beam search remain outside the original endpoint supported scope.",
+        "Historical256 service cap remains non-PASS: Native R49 and A uncommitted candidate based on c3d6d9f truncated the second book JSON with finish_reason=length. Old failures/run identities retained; no256 result relabeled as7220.",
+        "Original requests return no Token IDs, Logits or Logprobs; these are NOT_COLLECTED, not zero-error. Descriptive discrete behavior comparison only; one book-summary text differs but both original schemas validate."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -4353,23 +4359,31 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unsupported",
+          "status": "supported",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r49_batched_chat_jittor_fail",
-          "l1_status": "fail",
-          "coverage_complete": false,
+          "run_id": "r53_jittor_batched_chat",
+          "coverage_complete": true,
+          "l1_status": "PASS",
           "l2_audit": {
             "status": "not_applicable",
-            "reason": "This claim is batched API indexing and structured-format behavior. Exact regex/JSON/schema assertions and Native discrete comparison apply; no model floating-point accuracy or performance claim. No Logits or Logprobs requested by the original client; NOT_COLLECTED, not fabricated."
+            "reason": "Official task declares batched HTTP/regex/JSON behavioral correctness. Original requests do not ask Logits/Logprobs; complete discrete responses and differences are retained, no numeric outputs fabricated."
           },
-          "scope": "Whole official task FAIL: mandatory regex request kills EngineCore; later two branches unexecuted",
           "selection": {
-            "reason": "Finish one runnable official task completely or preserve its first actual mandatory failure; original client supports existing model through VLLM_MODEL",
+            "reason": "All five original requests and all9 outputs complete at512; original regex/schema conditions plus actual CPU mask storage/lifetime independently verified",
             "target_level": "L1",
-            "command": "python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py jittor jittor_01",
-            "reference_command": "python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py native native_01"
+            "command": "python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_batch.py jittor jittor_512_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_batch.py native native_512_01"
+          },
+          "scope": "Complete official batched-chat workflow for the declared effective512 service configuration, with unchanged original client and strict original schemas. No floating model-accuracy claim.",
+          "version_review": {
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r53_engine_integrated"
+            ]
           }
         },
         "rocm": {
@@ -4380,12 +4394,55 @@
         }
       },
       "required_conditions": [
-        "unmodified_original_main_exit0",
-        "all_five_original_HTTP_calls_succeed",
-        "choice_indices_and_nonempty_content",
-        "complete_regex_and_JSON_schema_outputs",
-        "real_CUDA_zero_fallback_clean_server_worker_exit",
-        "matched_Native_control"
+        "unchanged_original_client_exit0",
+        "all5_http200_and9_outputs",
+        "regex_fullmatch_two_outputs",
+        "person_and_book_outputs_validate_original_json_schema",
+        "all_outputs_finish_stop_without_truncation",
+        "independent_same_gpu_native_output_comparison",
+        "actual_cuda_and_zero_fallback",
+        "client_server_owned_engine_exit0",
+        "numpy_int32_shape_contiguity_writability_and_ownership",
+        "xgrammar_actual_mask_writes_and_dlpack_lifetime"
+      ],
+      "historical_validation": [
+        {
+          "adapter_commit": "d44304800adcb12b10907ca27f6382093e959fc2",
+          "backend": {
+            "status": "unsupported",
+            "hardware": [
+              "NVIDIA GeForce RTX 4090"
+            ],
+            "run_id": "r49_batched_chat_jittor_fail",
+            "l1_status": "fail",
+            "coverage_complete": false,
+            "l2_audit": {
+              "status": "not_applicable",
+              "reason": "This claim is batched API indexing and structured-format behavior. Exact regex/JSON/schema assertions and Native discrete comparison apply; no model floating-point accuracy or performance claim. No Logits or Logprobs requested by the original client; NOT_COLLECTED, not fabricated."
+            },
+            "scope": "Whole official task FAIL: mandatory regex request kills EngineCore; later two branches unexecuted",
+            "selection": {
+              "reason": "Finish one runnable official task completely or preserve its first actual mandatory failure; original client supports existing model through VLLM_MODEL",
+              "target_level": "L1",
+              "command": "python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py jittor jittor_01",
+              "reference_command": "python3 -B /home/chk/jittor-lab/_state/support-batched-chat-b-r49/run_batch.py native native_01"
+            }
+          },
+          "limitations": [
+            "Actual Jittor single and plain-text batch requests succeed; regex request returns HTTP500 when XGrammar/TVM FFI requests unimplemented torch.utils.dlpack. EngineCore then exits -15; final fallback unavailable, not reported as zero.",
+            "Person-schema and book-schema branches were NOT_RUN on Jittor after the fatal regex error; they are not counted as separate failures.",
+            "Native all five HTTP calls returned200; second book output had finish_reason=length at256 tokens, so original json.loads failed. Native whole-task PASS is not claimed.",
+            "This is API/structured-format L1 scope. Logits, Logprobs and Token IDs were not requested by the original client: NOT_COLLECTED; no model numerical accuracy claim."
+          ],
+          "required_conditions": [
+            "unmodified_original_main_exit0",
+            "all_five_original_HTTP_calls_succeed",
+            "choice_indices_and_nonempty_content",
+            "complete_regex_and_JSON_schema_outputs",
+            "real_CUDA_zero_fallback_clean_server_worker_exit",
+            "matched_Native_control"
+          ]
+        }
       ]
     },
     {
@@ -4783,7 +4840,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+      "adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "python": "3.11.17",
@@ -4827,7 +4884,9 @@
         "r52_native_trace",
         "r52_jittor_trace",
         "/home/chk/jittor-lab/_state/support-trace-replay-b-r52/TRACE_FULL_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-trace-replay-b-r52/SOURCE_PREPARATION.json"
+        "/home/chk/jittor-lab/_state/support-trace-replay-b-r52/SOURCE_PREPARATION.json",
+        "r53_trace_integrated",
+        "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/TRACE_FULL_AUDIT.json"
       ],
       "limitations": [
         "Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.",
@@ -4848,7 +4907,7 @@
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r52_jittor_trace",
+          "run_id": "r53_trace_integrated",
           "coverage_complete": true,
           "l1_status": "PASS",
           "l2_audit": {
@@ -4858,10 +4917,10 @@
           "selection": {
             "reason": "Complete original normal generation and exact trace-replay workflow on public-PR23 minimal integration",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py jittor jittor_01",
+            "command": "python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_trace.py jittor trace_integration_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01"
           },
-          "scope": "All required conditions of the unchanged original demo completed; same-GPU descriptive sparse numerical audit with every returned value retained."
+          "scope": "Complete exact-integration BF16 original8-token normal plus8-token replay. Necessary current-source certificate regression; unchanged same-GPU Native reference retained under actual old identity."
         },
         "rocm": {
           "status": "unverified"
@@ -71363,11 +71422,11 @@
           },
           "scope": "All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           }
         },
@@ -71708,11 +71767,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           },
           "historical_validation": {
@@ -71824,11 +71883,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           },
           "historical_validation": {
@@ -71940,11 +71999,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "3c37850acc3029d351c5c936080f1d0a356f71c2",
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r52_engine_explicit_attention"
+              "r53_engine_integrated"
             ]
           },
           "historical_validation": {
