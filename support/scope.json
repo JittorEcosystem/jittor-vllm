@@ -4125,6 +4125,7 @@
       ],
       "limitations": [
         "L1 FAIL during KV-cache warmup: JittorError Data dimension not match (setitem_op.cc:137); no replay assertion executed",
+        "Launcher receipt dtype field says float32, but the command omitted --dtype; the engine log establishes actual torch.bfloat16 and FLASH_ATTN. The receipt is preserved unchanged.",
         "No task-specific L2 output collected"
       ],
       "owner": "Agent B",

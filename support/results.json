@@ -541,6 +541,7 @@
       "stdout_artifact": "/home/chk/jittor-lab/_state/support-official-main-b-r43/trace_jittor_01/stdout.log",
       "stdout_sha256": "fa85c23212112f880bd8da101b414065061b164bd1db1ecd0debe6ca582b63e3",
       "error": "JittorError('Data dimension not match (setitem_op.cc:137)')",
+      "receipt_metadata_correction": "The launcher receipt incorrectly labels dtype float32; argv omitted --dtype and the engine log confirms actual torch.bfloat16 with FLASH_ATTN. Raw receipt and its SHA are preserved.",
       "source_adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
       "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "dtype": "bfloat16",
