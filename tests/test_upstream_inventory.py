@@ -581,6 +581,7 @@ def test_descriptive_l2_requires_paired_metrics_not_a_tolerance(inventory):
                             ('upstream_commit', 'upstream_commit')):
         case[key] = results[result_key]
     case['backends']['cuda'].update(status='partial', run_id='official', hardware=['RTX 4090'],
+                                   coverage_complete=False,
                                    l2_audit={'status': 'descriptive_complete'})
     run = dict(backend='jittor', hardware_backend='cuda', hardware=['RTX 4090'],
                exit_code=0, failed=0, skipped=0, fallback_count=0,
@@ -615,3 +616,19 @@ def test_full_example_status_requires_all_cases_and_never_promotes_unit_nodes():
     unit = {'id': 'official:tests/test_one.py', 'backends': {'cuda': {'status': 'supported',
                                                                    'coverage_complete': True}}}
     assert report.status([unit], 'cuda') == 'partial'
+
+
+def test_missing_checkpoint_execution_keeps_blocked_status():
+    _, report, _, _, _, tasks = validation_inputs()
+    task = copy.deepcopy(unverified_example_task(tasks))
+    task['cases'] = task['cases'][:1]
+    case = task['cases'][0]
+    case['backends']['cuda'].update(status='blocked', run_id='missing-model',
+                                   scope='Checkpoint not present in the offline cache')
+    run = dict(backend='jittor', hardware_backend='cuda', exit_code=1,
+               passed=0, failed=0, skipped=0,
+               outcome='BLOCKED_MISSING_CHECKPOINT_BEFORE_MODEL_EXECUTION')
+    text = report.render([task], {'runs': {'missing-model': run}}, True)
+    assert 'Blocked' in text
+    assert 'Failed run' not in text
+    assert 'Checkpoint not present' in text

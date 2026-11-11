@@ -243,7 +243,7 @@ def render(tasks, results, english):
                     plan_text = '; '.join(key + ': ' + inline(value, '—') for key, value in plan.items()) or '—'
                     state = status_label(claim['status'], english)
                     run = results['runs'].get(claim.get('run_id'), {})
-                    if run.get('exit_code', 0) != 0:
+                    if run.get('exit_code', 0) != 0 and claim['status'] != 'blocked':
                         state = 'Failed run' if english else '运行失败'
                     reasons = [inline(case.get('limitations'), ''), inline(claim.get('scope'), '')]
                     reason = '; '.join(dict.fromkeys(r for r in reasons if r)) or '—'
