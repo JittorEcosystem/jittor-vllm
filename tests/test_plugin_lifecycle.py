@@ -207,3 +207,17 @@ def test_entrypoint_callback_contract_returns_none(monkeypatch):
     finally:
         tx.release()
     assert calls[0]["register_callback"] is callback
+
+
+def test_arming_disables_the_triton_bounce_guard(monkeypatch):
+    monkeypatch.delenv("JITTOR_VLLM_TRITON_GUARD", raising=False)
+    monkeypatch.setenv("JITTOR_TRITON_GUARD_ENABLE", "1")
+    bootstrap.arm()
+    assert os.environ["JITTOR_TRITON_GUARD_ENABLE"] == "0"
+
+
+def test_the_triton_bounce_guard_can_be_kept(monkeypatch):
+    monkeypatch.setenv("JITTOR_VLLM_TRITON_GUARD", "1")
+    monkeypatch.setenv("JITTOR_TRITON_GUARD_ENABLE", "1")
+    bootstrap.arm()
+    assert os.environ["JITTOR_TRITON_GUARD_ENABLE"] == "1"
