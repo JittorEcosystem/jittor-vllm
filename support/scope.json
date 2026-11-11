@@ -87,7 +87,17 @@
           "l2_audit": {
             "status": "not_evaluated"
           },
-          "scope": "Bounded L1 representative only"
+          "scope": "Bounded L1 representative only",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -175,6 +185,16 @@
             "target_level": "L2",
             "command": "python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor chat chat_jittor_02",
             "reference_command": "python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01"
+          },
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
           }
         },
         "rocm": {
@@ -202,7 +222,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "vllm": "0.29.0",
@@ -232,7 +252,7 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r47_native_online_chat_completion"
+        "run_id": "r48_native_online_chat_completion"
       },
       "tolerances": {
         "behavior": "valid multi-turn response and complete stream protocol; no model accuracy claim"
@@ -243,12 +263,15 @@
       },
       "performance": {},
       "evidence": [
+        "r48_online_chat_completion",
+        "r48_native_online_chat_completion",
+        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/ONLINE_FULL_AUDIT.json",
         "r47_online_chat_completion",
-        "r47_native_online_chat_completion",
         "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/ONLINE_FULL_AUDIT.json"
       ],
       "limitations": [
-        "Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED."
+        "Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.",
+        "New actual main e86157d regression is separate from frozen d25872b evidence. Native reference is the unchanged original R47 run on the same physical GPU, not a relabeled execution."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -261,7 +284,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r47_online_chat_completion",
+          "run_id": "r48_online_chat_completion",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -274,7 +297,7 @@
           "selection": {
             "reason": "Complete required original workflow on the recorded public runtime and hardware",
             "target_level": "L1",
-            "command": "Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_jittor_02/receipt.json",
+            "command": "Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_01/receipt.json",
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           }
         },
@@ -303,7 +326,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "d25872b1f6b41fde7c8e887eb24dc194a2002bc3",
+      "adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "vllm": "0.29.0",
@@ -333,7 +356,7 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r47_native_online_completion"
+        "run_id": "r48_native_online_completion"
       },
       "tolerances": {
         "l2": "complete descriptive returned-Logprob audit; no numerical threshold"
@@ -344,12 +367,15 @@
       },
       "performance": {},
       "evidence": [
+        "r48_online_completion",
+        "r48_native_online_completion",
+        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/ONLINE_FULL_AUDIT.json",
         "r47_online_completion",
-        "r47_native_online_completion",
         "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/ONLINE_FULL_AUDIT.json"
       ],
       "limitations": [
-        "Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED."
+        "Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.",
+        "New actual main e86157d regression is separate from frozen d25872b evidence. Native reference is the unchanged original R47 run on the same physical GPU, not a relabeled execution."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -362,7 +388,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r47_online_completion",
+          "run_id": "r48_online_completion",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -375,7 +401,7 @@
           "selection": {
             "reason": "Complete required original workflow on the recorded public runtime and hardware",
             "target_level": "L2",
-            "command": "Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_jittor_02/receipt.json",
+            "command": "Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_01/receipt.json",
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           }
         },
@@ -502,7 +528,17 @@
             "Linux x86_64"
           ],
           "run_id": "jittor_host",
-          "scope": "Host-side API contracts; no model execution"
+          "scope": "Host-side API contracts; no model execution",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -567,7 +603,17 @@
             "Linux x86_64"
           ],
           "run_id": "jittor_host",
-          "scope": "Host-side API contracts; no model execution"
+          "scope": "Host-side API contracts; no model execution",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -638,7 +684,17 @@
             "Linux x86_64"
           ],
           "run_id": "jittor_host",
-          "scope": "Host-side API contracts; no model execution"
+          "scope": "Host-side API contracts; no model execution",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -714,7 +770,17 @@
             "Linux x86_64"
           ],
           "run_id": "jittor_host",
-          "scope": "Host-side API contracts; no model execution"
+          "scope": "Host-side API contracts; no model execution",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -802,7 +868,17 @@
             "Linux x86_64"
           ],
           "run_id": "jittor_host",
-          "scope": "Host-side API contracts; no model execution"
+          "scope": "Host-side API contracts; no model execution",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -878,7 +954,17 @@
             "Linux x86_64"
           ],
           "run_id": "jittor_host",
-          "scope": "Host-side API contracts; no model execution"
+          "scope": "Host-side API contracts; no model execution",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -946,7 +1032,17 @@
             "Linux x86_64"
           ],
           "run_id": "jittor_host",
-          "scope": "Host-side API contracts; no model execution"
+          "scope": "Host-side API contracts; no model execution",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -1014,7 +1110,17 @@
             "NVIDIA GeForce RTX 4090"
           ],
           "run_id": "jittor_outputs",
-          "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations"
+          "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -1091,7 +1197,17 @@
             "NVIDIA GeForce RTX 4090"
           ],
           "run_id": "jittor_outputs",
-          "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations"
+          "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -1628,7 +1744,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "python": "3.11.17",
@@ -1661,7 +1777,7 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r46_native_llm_engine_api",
+        "run_id": "r48_native_engine",
         "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited"
       },
       "tolerances": {
@@ -1682,10 +1798,14 @@
         "/home/chk/jittor-lab/_state/support-official-main-b-r43/CURRENT_MAIN_R22_DESCRIPTIVE_L2.json",
         "r46_llm_engine_api_numeric",
         "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/llm_engine_RETURNED_NUMERICAL_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/SOURCE_REUSE_PROOF.json"
+        "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/SOURCE_REUSE_PROOF.json",
+        "r48_engine_api_numeric",
+        "r48_native_engine",
+        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/engine_RETURNED_NUMERICAL_AUDIT.json"
       ],
       "limitations": [
-        "Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete."
+        "Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.",
+        "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -1699,20 +1819,20 @@
         "cuda": {
           "status": "supported",
           "selection": {
-            "reason": "Official Qwen3-0.6B FP32 representative fits available RTX4090",
+            "reason": "Complete required original workflow on the recorded public runtime and hardware",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-main-integration-b-r42/run_official.py llm_engine main_llm_engine_fp32",
-            "reference_command": "Independent Native vLLM 0.29.0 Qwen3-0.6B FP32 matched run; see recorded oracle run ID"
+            "command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py jittor engine engine_jittor_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native engine engine_native_01"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r46_llm_engine_api_numeric",
+          "run_id": "r48_engine_api_numeric",
           "l2_audit": {
             "status": "descriptive_complete",
-            "scope": "All numeric values printed/returned by the official main: prompt/generation/cumulative Logprobs. Original first-five full Raw/Processed Logits audit remains additional evidence."
+            "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
           },
-          "scope": "All required official-workflow conditions for recorded Qwen3-0.6B FP32 TP1 configuration",
+          "scope": "Original full declared workflow completed on current e86157d; previous raw evidence kept under its actual SHA",
           "coverage_complete": true
         },
         "rocm": {
@@ -3320,7 +3440,17 @@
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
           "coverage_complete": true,
-          "scope": "Complete recorded profiling mode; other modes have separate real records"
+          "scope": "Complete recorded profiling mode; other modes have separate real records",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -3518,7 +3648,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "30264bd7ef156333487c84e00f8b792255fc4d82",
+      "adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
       "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
       "environment": {
         "python": "3.11.17",
@@ -3544,7 +3674,7 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r46_native_reset_kv_api",
+        "run_id": "r48_native_reset",
         "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited"
       },
       "tolerances": {
@@ -3563,11 +3693,15 @@
         "/home/chk/jittor-lab/_state/support-main-integration-b-r42/main_reset_kv_fp32/receipt.json",
         "r46_reset_kv_api_numeric",
         "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/reset_kv_historical_RETURNED_NUMERICAL_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/SOURCE_REUSE_PROOF.json"
+        "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/SOURCE_REUSE_PROOF.json",
+        "r48_reset_api_numeric",
+        "r48_native_reset",
+        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_RETURNED_NUMERICAL_AUDIT.json"
       ],
       "limitations": [
         "Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.",
-        "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event."
+        "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event.",
+        "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-11",
@@ -3581,20 +3715,20 @@
         "cuda": {
           "status": "supported",
           "selection": {
-            "reason": "Official Qwen3-0.6B FP32 representative fits available RTX4090",
+            "reason": "Complete required original workflow on the recorded public runtime and hardware",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-main-integration-b-r42/run_official.py reset_kv main_reset_kv_fp32",
-            "reference_command": "Independent Native vLLM 0.29.0 Qwen3-0.6B FP32 matched run; see recorded oracle run ID"
+            "command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py jittor reset reset_jittor_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native reset reset_native_01"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r46_reset_kv_api_numeric",
+          "run_id": "r48_reset_api_numeric",
           "l2_audit": {
             "status": "descriptive_complete",
-            "scope": "All public numerical values in four final RequestOutputs printed by unchanged official main. It prints only the final completion event for the n=2 request; unprinted intermediate events and KV bytes are not part of this output contract."
+            "scope": "All numeric values returned by the unchanged official script, not full internal logits/KV bytes"
           },
-          "scope": "All required official-workflow conditions for recorded Qwen3-0.6B FP32 TP1 configuration",
+          "scope": "Original full declared workflow completed on current e86157d; previous raw evidence kept under its actual SHA",
           "coverage_complete": true
         },
         "rocm": {
@@ -70986,7 +71120,17 @@
             "status": "not_applicable",
             "reason": "This task claims logging behavior; generation is a liveness check, not a numerical-correctness claim"
           },
-          "scope": "All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090"
+          "scope": "All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified",
@@ -71322,7 +71466,17 @@
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
           "coverage_complete": true,
-          "scope": "Complete recorded profiling mode; other modes have separate real records"
+          "scope": "Complete recorded profiling mode; other modes have separate real records",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -71422,7 +71576,17 @@
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
           "coverage_complete": true,
-          "scope": "Complete recorded profiling mode; other modes have separate real records"
+          "scope": "Complete recorded profiling mode; other modes have separate real records",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -71522,7 +71686,17 @@
             "reason": "Profiler control/lifecycle and actual CUDA trace export; no model numerical accuracy or timing equivalence/performance threshold claimed"
           },
           "coverage_complete": true,
-          "scope": "Complete recorded profiling mode; other modes have separate real records"
+          "scope": "Complete recorded profiling mode; other modes have separate real records",
+          "version_review": {
+            "current_adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
+            "kind": "bounded_impact_review_plus_current_runtime_regression",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r48_online_completion",
+              "r48_engine_api_numeric",
+              "r48_reset_api_numeric"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"

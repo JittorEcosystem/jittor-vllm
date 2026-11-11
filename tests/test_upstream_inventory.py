@@ -651,3 +651,42 @@ def test_reviewed_adapter_equivalence_is_bound_to_current_code_and_pins(inventor
     monkeypatch.setattr(inventory, 'adapter_content_certificate', lambda: 'f' * 64)
     assert not inventory.adapter_commit_matches(actual, results)
     assert not inventory.adapter_commit_matches(baseline, results)
+
+
+def test_historical_source_reuse_requires_bounded_current_regression(inventory, monkeypatch):
+    target, source = 'a' * 40, 'b' * 40
+    current = inventory.adapter_content_manifest()
+    previous = copy.deepcopy(current)
+    path = 'jittor_vllm/layers.py'
+    previous['runtime_files'][path] = '0' * 64
+    latest = inventory.manifest_certificate(current)
+    earlier = inventory.manifest_certificate(previous)
+    case = dict(id='recorded-fp32', adapter_commit=source,
+                parameters=dict(dtype='float32'), official_examples=['example.py'])
+    regression = dict(source_adapter_commit=target, backend='jittor', hardware_backend='cuda',
+                      exit_code=0, failed=0, skipped=0, fallback_count=0,
+                      device_execution_verified=True,
+                      config_identity=dict(dtype='float32', tp=1, attention_backend='TRITON_ATTN'))
+    results = dict(adapter_code_commit=target, runs={'current-official-run': regression},
+        adapter_source_validation=dict(current_commit=target,
+            sources={target: dict(content_sha256=latest), source: dict(content_sha256=earlier)},
+            content_manifests={latest: current, earlier: previous}, reviewed_changes={
+                source: dict(target_commit=target, changed_runtime_files=[path], case_reviews={
+                    case['id']: dict(scope='cuda-fp32', reason='Reviewed exact FP32 delta',
+                                     regression_run_ids=['current-official-run'])})}))
+    assert inventory.adapter_record_matches(case, 'cuda', results)
+    for mutation in ('unknown-case', 'wrong-dtype', 'missing-review', 'wrong-delta',
+                     'failed-regression', 'wrong-run-source', 'wrong-run-dtype', 'tampered-manifest'):
+        bad, claim = copy.deepcopy(results), copy.deepcopy(case)
+        review = bad['adapter_source_validation']['reviewed_changes'][source]
+        if mutation == 'unknown-case': claim['id'] = 'untested'
+        elif mutation == 'wrong-dtype': claim['parameters']['dtype'] = 'float16'
+        elif mutation == 'missing-review': review['case_reviews'] = {}
+        elif mutation == 'wrong-delta': review['changed_runtime_files'] = []
+        elif mutation == 'failed-regression': bad['runs']['current-official-run']['exit_code'] = 1
+        elif mutation == 'wrong-run-source': bad['runs']['current-official-run']['source_adapter_commit'] = source
+        elif mutation == 'wrong-run-dtype': bad['runs']['current-official-run']['config_identity']['dtype'] = 'float16'
+        else: bad['adapter_source_validation']['content_manifests'][earlier]['runtime_files'][path] = 'f' * 64
+        assert not inventory.adapter_record_matches(claim, 'cuda', bad), mutation
+    monkeypatch.setattr(inventory, 'adapter_content_certificate', lambda: 'f' * 64)
+    assert not inventory.adapter_record_matches(case, 'cuda', results)
