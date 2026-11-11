@@ -688,5 +688,20 @@ def test_historical_source_reuse_requires_bounded_current_regression(inventory, 
         elif mutation == 'wrong-run-dtype': bad['runs']['current-official-run']['config_identity']['dtype'] = 'float16'
         else: bad['adapter_source_validation']['content_manifests'][earlier]['runtime_files'][path] = 'f' * 64
         assert not inventory.adapter_record_matches(claim, 'cuda', bad), mutation
+    historical = copy.deepcopy(results)
+    historical['adapter_source_validation']['reviewed_changes'][source][
+        'case_reviews'][case['id']]['scope'] = 'historical-only'
+    claim = copy.deepcopy(case)
+    claim['backends'] = {'cuda': dict(status='partial', coverage_complete=False)}
+    assert inventory.adapter_record_matches(claim, 'cuda', historical)
+    for mutation in ('complete', 'missing-coverage', 'supported', 'wrong-device'):
+        bad = copy.deepcopy(claim)
+        backend = 'cuda'
+        if mutation == 'complete': bad['backends']['cuda']['coverage_complete'] = True
+        elif mutation == 'missing-coverage': del bad['backends']['cuda']['coverage_complete']
+        elif mutation == 'supported': bad['backends']['cuda']['status'] = 'supported'
+        else: backend = 'cpu'
+        assert not inventory.adapter_record_matches(bad, backend, historical), mutation
     monkeypatch.setattr(inventory, 'adapter_content_certificate', lambda: 'f' * 64)
     assert not inventory.adapter_record_matches(case, 'cuda', results)
+    assert not inventory.adapter_record_matches(claim, 'cuda', historical)
