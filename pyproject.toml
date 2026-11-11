@@ -10,8 +10,8 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE.txt"}
 dependencies = [
-    "jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/0f5c7bf3993da41b040448cdae16a7e10b04424c",
-    "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/0f5c7bf3993da41b040448cdae16a7e10b04424c#subdirectory=compat",
+    "jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/4bf1ced2f981da9c4df623d6c145a9c18040628b",
+    "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/4bf1ced2f981da9c4df623d6c145a9c18040628b#subdirectory=compat",
     "vllm==0.29.0",
 ]
 
