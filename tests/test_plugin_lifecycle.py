@@ -11,7 +11,7 @@ from _support.child_process import run_python_child
 from jittor.compat import module_patcher as patcher
 from jittor.compat import transaction
 from jittor_vllm import bootstrap, register
-from jittor_vllm import backend, cuda_utils_ops, custom_ops, flash_attn, layers
+from jittor_vllm import backend, custom_ops, flash_attn, layers
 
 
 class EntryPoint:
@@ -123,7 +123,6 @@ def test_before_import_extensions_after_import_patch_and_rollback(tmp_path, monk
     torch.events = events
     monkeypatch.setitem(sys.modules, "torch", torch)
     monkeypatch.setattr(custom_ops, "register", lambda target: events.append("before"))
-    monkeypatch.setattr(cuda_utils_ops, "register", lambda target: None)
     monkeypatch.setattr(flash_attn, "install", lambda: None)
     def after(module):
         assert module.body_finished
