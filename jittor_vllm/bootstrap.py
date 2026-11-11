@@ -26,6 +26,7 @@ registers post-import layer callbacks without importing vLLM.
 
 import importlib.abc
 import importlib.machinery
+import os
 from importlib import metadata
 import sys
 import types
@@ -158,6 +159,16 @@ def arm(transaction=None, *, register_callback=None):
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, structured_output)
     registrar = register_module_patch if register_callback is None else register_callback
+
+    # vLLM's Triton kernels are bounds-correct by construction, but Jittor's
+    # Triton bridge bounces every small operand through a guarded allocation
+    # (a copy, a 256 KiB slack memset and a pool lookup per operand) on every
+    # launch. In a serving loop that costs more than the launches themselves:
+    # measured on Qwen3-0.6B decode, disabling it takes batch-1 from 6.25 to
+    # 5.86 ms/step and batch-8 from 15.07 to 12.89 ms/step, ids unchanged.
+    # On by default here, opt back in with JITTOR_VLLM_TRITON_GUARD=1.
+    if os.environ.get("JITTOR_VLLM_TRITON_GUARD", "0") != "1":
+        os.environ["JITTOR_TRITON_GUARD_ENABLE"] = "0"
 
     if not any(isinstance(finder, _ArmOnFirstImport) for finder in sys.meta_path):
         finder = _ArmOnFirstImport()
