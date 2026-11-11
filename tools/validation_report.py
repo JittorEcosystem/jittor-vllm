@@ -45,6 +45,10 @@ def make_tasks(scope, catalog, names, group_examples):
 
 def status(cases, device):
     states = {c.get('backends', {}).get(device, {}).get('status', 'unverified') for c in cases}
+    if (cases and states == {'supported'}
+            and not all(c.get('id', '').startswith('official:tests/') for c in cases)
+            and all(c.get('backends', {}).get(device, {}).get('coverage_complete') is True for c in cases)):
+        return 'supported'
     if states & {'supported', 'partial'}:
         return 'partial'
     if len(states) == 1 and next(iter(states)) in {'blocked', 'unsupported', 'not_applicable'}:
@@ -93,9 +97,9 @@ def validate_records(tasks, results):
 
 
 def status_label(state, english):
-    return ({'partial': 'Partially verified', 'unverified': 'Unverified',
+    return ({'supported': 'Verified', 'partial': 'Partially verified', 'unverified': 'Unverified',
              'blocked': 'Blocked', 'unsupported': 'Unsupported', 'not_applicable': 'Not applicable'} if english else
-            {'partial': '部分验证', 'unverified': '未验证', 'blocked': '阻塞', 'unsupported': '未支持', 'not_applicable': '不适用'})[state]
+            {'supported': '通过', 'partial': '部分验证', 'unverified': '未验证', 'blocked': '阻塞', 'unsupported': '未支持', 'not_applicable': '不适用'})[state]
 
 
 def cell(task, device, english):
@@ -158,6 +162,17 @@ def execution_sections(results, english):
                   ('Recorded versions: vLLM ' if english else '实测版本：vLLM ')+str(run.get('vllm_version',missing))+', '+('torch API ' if run.get('backend')=='jittor' else 'PyTorch ')+str(run.get('torch_version',missing))+'.', '']
         if run.get('placement_scope') and run['placement_scope'] != 'Probe and parent-process fallback counters only; inspect each test and workers separately.':
             lines += [inline(run['placement_scope'], missing), '']
+        audit = run.get('l2_audit')
+        if audit:
+            lines += [('Descriptive L2 audit (no numerical PASS threshold)' if english else '描述性 L2 审计（未设数值 PASS 阈值）'), '',
+                      inline(audit['scope'], missing), '',
+                      '| ' + ('Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99' if english else '输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99') + ' |',
+                      '|---|---:|---:|---:|---:|---:|']
+            for name, output in audit['outputs'].items():
+                rel = output.get('relative_error', {})
+                lines.append('| ' + inline(name + ' (' + output['dtype'] + ')', missing) + ' | ' + ' | '.join(str(output[key]) for key in ('max_abs', 'mean_abs', 'p99_abs', 'rmse')) + ' | ' + str(rel.get('p99', missing)) + ' |')
+            lines += ['', ('Discrete: ' if english else '离散输出：') + inline(audit['discrete'], missing),
+                      ('Nonfinite: ' if english else '非有限值：') + inline(audit['nonfinite'], missing), '']
         if run_id in ('jittor_outputs', 'torch_outputs'):
             lines += [('Scope: CPU data structures and CUDA operations.' if english else '范围：CPU 数据结构与 CUDA 运算。'), '']
         files = Counter(node.split('::',1)[0] for node in set(run.get('collected', [])))

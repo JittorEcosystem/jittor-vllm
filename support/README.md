@@ -11,9 +11,11 @@
 | `case.template.json` | 新增一个场景要填什么？ | 复制为 scope 的一个场景，再补充条件与证据 |
 | `upstream-suites.json` | 常用测试命令选哪些官方节点？ | 更新节点选择清单 |
 
-场景的 `catalog_refs` 连接官方测试/可运行示例，`test_nodes` 是确切 pytest 节点。`backends` 分别列 CPU、CUDA、ROCm、Ascend；通过记录必须带具体 `hardware` 与结果中的 `run_id`。CI 校验版本、测试节点和硬件与结果一致。
+场景的 `catalog_refs` 连接官方测试/可运行示例，`test_nodes` 是确切 pytest 节点，`official_examples` 是实际执行的官方脚本或文档工作流；两者分别用原件证据核验，不得虚构节点。`backends` 分别列 CPU、CUDA、ROCm、Ascend；通过记录必须带具体 `hardware` 与结果中的 `run_id`。CI 校验版本、测试节点和硬件与结果一致。
 
 `results.json` 的 `runs` 保存各组实际节点和结果，`installation` 保存安装版本、源码提交及文件摘要；`raw_artifact`/`raw_sha256` 标识仓外原始证据。
+
+描述性 L2 使用 `backends.<device>.l2_audit.status` 记录 `not_evaluated`、有理由的 `not_applicable` 或 `descriptive_complete`。最后一种状态仅表示该字段注明的输出、位置和配置已审计；对应 `results.runs[run_id].l2_audit` 必须含独立 Native run_id、匹配配置身份、原始产物哈希、各输出的 Max/Mean/P99/RMSE 与相对误差、离散输出和非有限值、fallback 与退出码。未收集的输出和位置在 `scope`/`limitations` 中保留，不能把局部 L2 审计当成整组 PASS。
 
 修改后运行 `python tools/support_matrix.py --update` 和 `python tools/upstream_inventory.py`。一项功能可能要按芯片、模型、精度分别建多个场景；未列出的组合始终为未验证。
 
@@ -33,7 +35,7 @@
 |---|---|
 | 选定范围 | `official_examples` / `test_nodes`：只列实际选择的代表配置 |
 | 配置 | `models`、`parameters`：checkpoint 身份、dtype、输入规模和相关参数 |
-| 对照 | `oracle`、`tolerances`、`device_execution`：独立参考、目标验收等级、误差阈值和实际设备放置 |
+| 对照 | `oracle`、`tolerances`、`device_execution`：独立参考、目标验收等级、描述性误差统计（定量阈值须经维护者批准）和实际设备放置 |
 | 证据 | 匹配 backend 的 `run_id`、芯片和源码提交；原始结果与仓外产物摘要 |
 | 未覆盖范围 | `limitations`：只写具体未覆盖配置或实际限制，不重复通用免责声明 |
 
