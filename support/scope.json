@@ -3156,25 +3156,71 @@
       "catalog_refs": [
         "example:examples/features/kv_events/kv_events_subscriber.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "a4a0c8d7129446ad467605a80400be8175339dac",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "/home/chk/models/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Two identical 251-token prompts; four distinct 706-token cache-pressure prompts; successful public cache reset and original prompt again. All 7 max_tokens=16, greedy. Original ZMQ consumer unchanged.",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "prefix_caching": true,
+        "publisher": "zmq",
+        "topic": "kv-events",
+        "endpoint": "tcp://*:5557",
+        "replay_endpoint": "tcp://*:5558",
+        "consumer": "Unmodified official subscriber in independent Native Python; protocol-only consumer, not a model backend claim."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/features/kv_events/kv_events_subscriber.py"
       ],
-      "oracle": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r54_native_kv_events",
+        "comparison": "Same GPU/model/source/FP32/TP1/TRITON/config. Match every field of all 67 events in 15 batches, prefix hit 240/3577, seven output strings and actual normal exits. Direct replay contents equal the live event log."
+      },
       "tolerances": {},
-      "device_execution": null,
+      "device_execution": {
+        "gpu_uuid": "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r54_native_kv_events",
+        "r54_jittor_kv_events",
+        "/home/chk/jittor-lab/_state/support-kv-events-b-r54/KV_EVENTS_INDEPENDENT_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-kv-events-b-r54/A_EVIDENCE_AND_MODEL_IDENTITY.json"
+      ],
+      "limitations": [
+        "Complete declared live ZMQ subscription, real prefix hit/eviction/reset and all3 event variants on Qwen3 FP32 TP1. FP16, LoRA, KV offload and multi-GPU variants remain unverified.",
+        "Direct replay endpoint is verified separately. Automatic missed-message recovery is not claimed: the unchanged pinned upstream consumer never updates last_seq on normal receives. No forced-loss recovery test, script patch or inference of recovery success.",
+        "Common independent Native subscriber performs only msgspec/ZMQ protocol work and no model computation, as permitted by the official-example/API evidence contract. Direct import/run of this consumer under Jittor shim is not separately claimed.",
+        "Model Logits/Logprobs, generated Token IDs and tensor NaN/Inf are NOT_COLLECTED. This task claims protocol/cache-event behavior, not model numerical accuracy; L2 not_applicable with reason. Each request intentionally reaches its fixed16-token cap; no final-answer completion claim.",
+        "Actual model runs used a4a0c8d; subsequent PR30 bootstrap/CPU-grammar registration does not participate in these unconstrained requests. Bounded source review retains original SHA and reuses the genuine current4290 FP32 Engine regression."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-11",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -3183,7 +3229,32 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r54_jittor_kv_events",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Subscription/serialization/cache-event protocol assertions; no model numerical accuracy claim. Discrete event fields and response text compared exactly; tensor outputs NOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Complete original live subscriber with all3 actual event types, same-GPU producer comparison, real cache hit/eviction/reset and direct replay. No floating-accuracy claim.",
+            "target_level": "L1",
+            "command": "python /home/chk/jittor-lab/_state/support-kv-events-b-r54/run_lifecycle.py jittor jittor_lifecycle_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-kv-events-b-r54/run_lifecycle.py native native_lifecycle_01"
+          },
+          "scope": "Complete declared live-event lifecycle at FP32/TP1: all3 event variants,7 requests,real cache-hit/eviction/reset,matched replay endpoint and normal client/server/Core exits. Automatic transport-loss recovery excluded with explicit upstream source limitation.",
+          "version_review": {
+            "current_adapter_commit": "4290f5de84f84053bc09da6544b7969efe261705",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r53_engine_integrated"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -3191,7 +3262,21 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_original_subscriber_and_topic",
+        "all_three_real_kv_event_variants_decode",
+        "two_identical_long_prompt_requests_complete",
+        "real_prefix_hit_240_tokens",
+        "same_512mib_cache_capacity_eviction",
+        "successful_public_prefix_reset_and_new_store",
+        "replay_endpoint_sequences_and_contents_match_live",
+        "all_event_fields_match_independent_native",
+        "same_source_model_dtype_gpu_and_service_parameters",
+        "cuda_jittor_parameters_and_fallback_zero",
+        "subscriber_server_owned_engine_exit_zero",
+        "original_keyboard_interrupt_shutdown_without_decoding_errors"
+      ]
     },
     {
       "id": "example:examples/features/logits_processor/custom.py",

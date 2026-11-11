@@ -871,9 +871,21 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r54 jittor kv events](#execution-r54-jittor-kv-events) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/features/kv_events/kv_events_subscriber.py` | {"models": [{"checkpoint": "/home/chk/models/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "consumer": "Unmodified official subscriber in independent Native Python; protocol-only consumer, not a model backend claim.", "dtype": "float32", "endpoint": "tcp://*:5557", "input": "Two identical 251-token prompts; four distinct 706-token cache-pressure prompts; successful public cache reset and original prompt again. All 7 max_tokens=16, greedy. Original ZMQ consumer unchanged.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "prefix_caching": true, "publisher": "zmq", "replay_endpoint": "tcp://*:5558", "seed": 7, "tensor_parallel_size": 1, "topic": "kv-events"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same GPU/model/source/FP32/TP1/TRITON/config. Match every field of all 67 events in 15 batches, prefix hit 240/3577, seven output strings and actual normal exits. Direct replay contents equal the live event log.", "run_id": "r54_native_kv_events"}; 未记录 | 98dff2a / 0a23c24 / a4a0c8d | ["Complete declared live ZMQ subscription, real prefix hit/eviction/reset and all3 event variants on Qwen3 FP32 TP1. FP16, LoRA, KV offload and multi-GPU variants remain unverified.", "Direct replay endpoint is verified separately. Automatic missed-message recovery is not claimed: the unchanged pinned upstream consumer never updates last_seq on normal receives. No forced-loss recovery test, script patch or inference of recovery success.", "Common independent Native subscriber performs only msgspec/ZMQ protocol work and no model computation, as permitted by the official-example/API evidence contract. Direct import/run of this consumer under Jittor shim is not separately claimed.", "Model Logits/Logprobs, generated Token IDs and tensor NaN/Inf are NOT_COLLECTED. This task claims protocol/cache-event behavior, not model numerical accuracy; L2 not_applicable with reason. Each request intentionally reaches its fixed16-token cap; no final-answer completion claim.", "Actual model runs used a4a0c8d; subsequent PR30 bootstrap/CPU-grammar registration does not participate in these unconstrained requests. Bounded source review retains original SHA and reuses the genuine current4290 FP32 Engine regression."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/features/kv_events/kv_events_subscriber.py` / cuda | reason: Complete original live subscriber with all3 actual event types, same-GPU producer comparison, real cache hit/eviction/reset and direct replay. No floating-accuracy claim.; target_level: L1; command: python /home/chk/jittor-lab/_state/support-kv-events-b-r54/run_lifecycle.py jittor jittor_lifecycle_01; reference_command: python /home/chk/jittor-lab/_state/support-kv-events-b-r54/run_lifecycle.py native native_lifecycle_01 | 通过; ["Complete declared live ZMQ subscription, real prefix hit/eviction/reset and all3 event variants on Qwen3 FP32 TP1. FP16, LoRA, KV offload and multi-GPU variants remain unverified.", "Direct replay endpoint is verified separately. Automatic missed-message recovery is not claimed: the unchanged pinned upstream consumer never updates last_seq on normal receives. No forced-loss recovery test, script patch or inference of recovery success.", "Common independent Native subscriber performs only msgspec/ZMQ protocol work and no model computation, as permitted by the official-example/API evidence contract. Direct import/run of this consumer under Jittor shim is not separately claimed.", "Model Logits/Logprobs, generated Token IDs and tensor NaN/Inf are NOT_COLLECTED. This task claims protocol/cache-event behavior, not model numerical accuracy; L2 not_applicable with reason. Each request intentionally reaches its fixed16-token cap; no final-answer completion claim.", "Actual model runs used a4a0c8d; subsequent PR30 bootstrap/CPU-grammar registration does not participate in these unconstrained requests. Bounded source review retains original SHA and reuses the genuine current4290 FP32 Engine regression."]; Complete declared live-event lifecycle at FP32/TP1: all3 event variants,7 requests,real cache-hit/eviction/reset,matched replay endpoint and normal client/server/Core exits. Automatic transport-loss recovery excluded with explicit upstream source limitation. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-observability-opentelemetry"></a>
 
@@ -1998,6 +2010,36 @@ All five original requests on actual CUDA model; client, server owner and its ac
 实测版本：vLLM 0.29.0, torch API 2.11.0.
 
 All five original requests on actual CUDA model; client, server owner and its actual owned EngineCore exit0. Sparse floating model outputs not requested; behavior scope only.
+
+
+<a id="execution-r54-native-kv-events"></a>
+
+### PyTorch：r54 native kv events
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+One complete unchanged official live-subscription workflow,7 HTTP stimuli,15 real batches with all3 event variants; same GPU Native producer reference and common independent protocol-only consumer. CUDA parameters verified; original consumer/server/owned EngineCore exits0. Not7 official task IDs; no floating model-accuracy or automatic loss-recovery claim.
+
+
+<a id="execution-r54-jittor-kv-events"></a>
+
+### Jittor：r54 jittor kv events
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+One complete unchanged official live-subscription workflow,7 HTTP stimuli,15 real batches with all3 event variants; same GPU Native producer reference and common independent protocol-only consumer. CUDA parameters verified; original consumer/server/owned EngineCore exits0. Not7 official task IDs; no floating model-accuracy or automatic loss-recovery claim.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
