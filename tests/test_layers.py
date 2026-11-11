@@ -248,3 +248,43 @@ class TestHalfPrecisionQkv(unittest.TestCase):
         np.testing.assert_allclose(
             k1.numpy().astype(np.float32), k2.numpy().astype(np.float32),
             atol=0.08, rtol=0.08)
+
+
+class _FakeSampler:
+    class _Temperature:
+        def __init__(self, values):
+            self.np = np.asarray(values, dtype=np.float32)
+
+    def __init__(self, temperatures, processing):
+        self.sampling_states = type(
+            "States", (), {"temperature": self._Temperature(temperatures)})()
+        self.needs_logits_processing = np.asarray(processing, dtype=bool)
+
+
+class TestGreedySamplerFastPath(unittest.TestCase):
+    """Plain greedy decode samples with one argmax, not the gumbel launch."""
+
+    def test_all_greedy_and_unprocessed_is_plain(self):
+        sampler = _FakeSampler([0.0, 0.0, 0.0], [False, False, False])
+        self.assertTrue(layers._sampling_is_plain_greedy(
+            sampler, np.array([0, 1]), False))
+
+    def test_any_processing_declines(self):
+        sampler = _FakeSampler([0.0, 0.0], [False, True])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([0, 1]), False))
+
+    def test_random_temperature_declines(self):
+        sampler = _FakeSampler([0.0, 0.7], [False, False])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([0, 1]), False))
+
+    def test_logprobs_decline(self):
+        sampler = _FakeSampler([0.0], [False])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([0]), True))
+
+    def test_no_active_requests_declines(self):
+        sampler = _FakeSampler([0.0], [False])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([], dtype=np.int64), False))

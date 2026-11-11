@@ -428,9 +428,52 @@ def patch_qwen3_attention(module):
 
 
 #: Module path -> the patch that runs once that module has defined its classes.
+def _sampling_is_plain_greedy(sampler, idx_mapping_np, return_logprobs):
+    """Every active request is greedy with default parameters.
+
+    Then ``sample`` is an argmax: no penalty, bias, bad-word, min-p, top-k or
+    top-p processing runs, and the Triton gumbel sampler would compute the
+    argmax through a launch of its own. Only the host mirrors of the request
+    state are read, so the check costs a few numpy compares.
+    """
+    if return_logprobs or idx_mapping_np.size == 0:
+        return False
+    states = sampler.sampling_states
+    active = idx_mapping_np
+    if sampler.needs_logits_processing[active].any():
+        return False
+    if not (states.temperature.np[active] == 0).all():
+        return False
+    return True
+
+
+def patch_greedy_sampler(module):
+    """Sample plain greedy decode with one argmax instead of the gumbel launch."""
+    if os.environ.get("JITTOR_VLLM_GREEDY_SAMPLER", "1") == "0":
+        return False
+    cls = getattr(module, "Sampler", None)
+    if cls is None or getattr(cls, _PATCHED, False):
+        return False
+    original = cls.sample
+
+    def sample(self, logits, expanded_idx_mapping, idx_mapping,
+               idx_mapping_np, pos, input_ids, expanded_local_pos,
+               return_logprobs=False):
+        if _sampling_is_plain_greedy(self, idx_mapping_np, return_logprobs):
+            return logits.argmax(dim=-1).to(jt.int64), logits
+        return original(self, logits, expanded_idx_mapping, idx_mapping,
+                        idx_mapping_np, pos, input_ids, expanded_local_pos,
+                        return_logprobs)
+
+    set_attr(cls, "sample", sample)
+    set_attr(cls, _PATCHED, True)
+    return True
+
+
 PATCHES = {
     "vllm.model_executor.layers.layernorm": patch_rms_norm,
     "vllm.model_executor.layers.rotary_embedding.base": patch_rotary_embedding,
     "vllm.model_executor.layers.activation": patch_activations,
     "vllm.model_executor.models.qwen3": patch_qwen3_attention,
+    "vllm.v1.worker.gpu.sample.sampler": patch_greedy_sampler,
 }
