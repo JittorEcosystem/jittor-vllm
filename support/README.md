@@ -25,6 +25,8 @@
 
 <a id="validation-template"></a>
 
+源码树等价复用必须保留每个 run 的实际提交。若场景提交不同于结果表的参考提交，`source_equivalence.validated_adapter_commits` 必须显式登记两者的同源证书；校验器重新核对当前全部 adapter 实现文件、依赖声明和上游锁文件的内容哈希。未知提交、运行记录与场景提交不符或内容变化均不得通过。
+
 ## 验证模板约定
 
 `tasks.json` 只保存简短的中英文任务名（最多 80 字符），键必须与实际发现的任务分组完全一致，状态维护在 scope 中。

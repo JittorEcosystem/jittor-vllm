@@ -114,6 +114,30 @@ def derive(files, commit):
 BACKENDS = ('cpu', 'cuda', 'rocm', 'ascend')
 
 
+
+def adapter_content_certificate():
+    """Bind explicitly reviewed commit equivalence to current code and pins."""
+    files = {p.relative_to(ROOT).as_posix(): digest(p.read_bytes())
+             for p in (ROOT / 'jittor_vllm').rglob('*')
+             if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc'}
+    pins = {name: digest((ROOT / name).read_bytes()) for name in
+            ('pyproject.toml', 'compatibility.json', 'upstream/lock.json')}
+    return digest(json.dumps(dict(runtime_files=files, pins=pins),
+                             sort_keys=True, separators=(',', ':')).encode())
+
+
+def adapter_commit_matches(commit, results):
+    certified = results.get('source_equivalence', {}).get('validated_adapter_commits', {})
+    baseline = results['adapter_code_commit']
+    if commit == baseline and not certified:
+        return True
+    if any(not isinstance(c, str) or not re.fullmatch(r'[0-9a-f]{40}', c)
+           or c not in certified for c in (commit, baseline)):
+        return False
+    current = adapter_content_certificate()
+    return all(certified[c].get('content_sha256') == current for c in (commit, baseline))
+
+
 def validate_device_claims(scope, results):
     for case in scope['cases']:
         devices = case.get('backends', {})
@@ -176,7 +200,7 @@ def validate_device_claims(scope, results):
                             raise ValueError('descriptive L2 output metrics incomplete')
             if (case['framework_commit'] != results['framework_source_commit']
                     or case['upstream_commit'] != results['upstream_commit']
-                    or case['adapter_commit'] != results['adapter_code_commit']):
+                    or not adapter_commit_matches(case['adapter_commit'], results)):
                 raise ValueError('support source identity differs from evidence')
 
 

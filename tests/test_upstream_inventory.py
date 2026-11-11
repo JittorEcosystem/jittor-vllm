@@ -24,6 +24,9 @@ def inventory(tmp_path):
     shutil.copytree(ROOT / 'upstream', tmp_path / 'upstream')
     shutil.copytree(ROOT / 'support', tmp_path / 'support')
     shutil.copy(ROOT / 'compatibility.json', tmp_path / 'compatibility.json')
+    shutil.copytree(ROOT / 'jittor_vllm', tmp_path / 'jittor_vllm',
+                    ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    shutil.copy(ROOT / 'pyproject.toml', tmp_path / 'pyproject.toml')
     module.ROOT = tmp_path
     module.UPSTREAM = tmp_path / 'upstream'
     module.SNAPSHOT = module.UPSTREAM / 'vllm'
@@ -632,3 +635,19 @@ def test_missing_checkpoint_execution_keeps_blocked_status():
     assert 'Blocked' in text
     assert 'Failed run' not in text
     assert 'Checkpoint not present' in text
+
+
+def test_reviewed_adapter_equivalence_is_bound_to_current_code_and_pins(inventory, monkeypatch):
+    baseline, actual, unknown = 'a' * 40, 'b' * 40, 'c' * 40
+    certificate = inventory.adapter_content_certificate()
+    results = dict(adapter_code_commit=baseline, source_equivalence=dict(
+        validated_adapter_commits={baseline: dict(content_sha256=certificate),
+                                   actual: dict(content_sha256=certificate)}))
+    assert inventory.adapter_commit_matches(actual, results)
+    assert not inventory.adapter_commit_matches(unknown, results)
+    results['source_equivalence']['validated_adapter_commits'][actual]['content_sha256'] = '0' * 64
+    assert not inventory.adapter_commit_matches(actual, results)
+    results['source_equivalence']['validated_adapter_commits'][actual]['content_sha256'] = certificate
+    monkeypatch.setattr(inventory, 'adapter_content_certificate', lambda: 'f' * 64)
+    assert not inventory.adapter_commit_matches(actual, results)
+    assert not inventory.adapter_commit_matches(baseline, results)

@@ -25,6 +25,8 @@ The support table groups unit tests and example tasks. Configuration details and
 
 <a id="validation-template"></a>
 
+Source-equivalent reuse preserves every run's actual commit. If a case differs from the results baseline, `source_equivalence.validated_adapter_commits` must explicitly certify both commits; the validator checks the current complete adapter implementation, dependency declarations and upstream lock content hashes. Unknown commits, run/case mismatches and content changes remain rejected.
+
 ## Validation template contract
 
 `tasks.json` contains only concise Chinese/English task names (80 characters maximum); keys must exactly match discovered task groups. Maintain statuses in scope.
