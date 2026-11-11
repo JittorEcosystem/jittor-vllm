@@ -235,7 +235,7 @@ __global__ static void qkv_fused(@ARGS_DEF) {
         else @out1(t, kh * D + d) = nv;
     }
 }
-qkv_fused<<<__TOKENS__ * (__HQ__ + 2 * __HK__), __D__, 2 * __D__ * sizeof(float)>>>(@ARGS);
+qkv_fused<<<in0_shape0 * (__HQ__ + 2 * __HK__), __D__, 2 * __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
@@ -260,7 +260,6 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
                      .replace("__HQ__", str(q_heads))
                      .replace("__HK__", str(kv_heads))
                      .replace("__ROT__", str(rotary_dim))
-                     .replace("__TOKENS__", str(tokens))
                      .replace("__EPS__", repr(float(eps))))
     return jt.code([(tokens, q_heads * head_dim),
                     (tokens, kv_heads * head_dim),

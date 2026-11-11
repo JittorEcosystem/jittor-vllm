@@ -11,6 +11,8 @@ import numpy as np
 import jittor as jt
 
 from jittor_vllm.triton_attn import (
+    _ATTN_UPDATE_SRC,
+    _FUSED_ATTN_COPY_SRC,
     _SPLITS,
     _copy_scatter,
     _decode_attention,
@@ -369,3 +371,16 @@ class TestInPlaceCacheUpdate(unittest.TestCase):
                                      lengths, slots, 0.5))
         finally:
             del os.environ["JITTOR_VLLM_INPLACE_UPDATE"]
+
+
+class TestKernelShapesAreRuntime(unittest.TestCase):
+    """Request counts must come from the inputs, not from the source text.
+
+    The source is part of the JIT cache key, so a request count baked into it
+    compiles a new kernel for every batch size the server happens to see.
+    """
+
+    def test_attention_kernels_read_the_request_count_from_the_input(self):
+        for source in (_ATTN_UPDATE_SRC, _FUSED_ATTN_COPY_SRC):
+            self.assertNotIn("__R__", source)
+            self.assertIn("in0_shape0 *", source)
