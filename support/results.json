@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-11-11",
+  "date": "2026-11-12",
   "status": "bounded_pass",
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
@@ -9332,10 +9332,320 @@
         },
         "scope": "Every public normal/replay logprob, rank and cumulative value from two unchanged official generate calls, with all 8 prompt/history positions matched and exact original trace assertion. Model is BF16, not R19/R22 FP32."
       }
+    },
+    "r56_native_pause_offline": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/pause_resume/pause_resume_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/pause_resume_offline.py": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83"
+      },
+      "source_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuids": [
+        "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9"
+      ],
+      "execution_run_id": "native_offline_01",
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 1,
+        "seed": 0,
+        "enforce_eager": true,
+        "gpu_uuids": [
+          "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9"
+        ],
+        "input": "Unmodified official offline main; original story prompt,30-token ignore_eos SamplingParams(temperature1),engine seed0,autoFP16/TP1/eager,original3-second pause keep/resume with gap>=2.7. Actual matched GPU4 Native/Jittor."
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/native_offline_01/receipt.json",
+      "raw_sha256": "939ad82d20f53e199bf84995633024293763580e20aaf202743c2be90d9230a7",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/PAUSE_RESUME_INDEPENDENT_AUDIT.json",
+      "observations_sha256": "e08d464f647e8f0acef6db301c4594a04004525bf5e505e5ea0029a1244fe084",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/native_offline_01/stdout.log",
+      "stdout_sha256": "acd1d145bc0980cdea2b90cc36710dafaec790361c24d5c2c7363b62b1c90748",
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "original30_token_and_gap_at_least2_7",
+        "original_default_memory_profile_assertion_unchanged_and_passed",
+        "no_Humming_background_GPU_build_children",
+        "memory_snapshot_bytes_and_cold_warm_delays_recorded"
+      ],
+      "placement_scope": "Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Single Native worker CUDA verified by original V2/CUDA model logs,actual GPU process andmemory snapshots; parameter-list probe NOT_COLLECTED.",
+      "l2_status": "NOT_APPLICABLE",
+      "l2_reason": "Only original pause/resume scheduling,request completion,timing and HTTP behavior claimed. No tensor/model-accuracy claim or numerical threshold.",
+      "numerical_outputs_not_collected": [
+        "Raw Logits",
+        "Processed Logits",
+        "Logprobs",
+        "tensor NaN/Inf",
+        "KV full bytes"
+      ]
+    },
+    "r56_jittor_pause_offline": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/pause_resume/pause_resume_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/pause_resume_offline.py": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83"
+      },
+      "source_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuids": [
+        "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9"
+      ],
+      "execution_run_id": "jittor_offline_03",
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 1,
+        "seed": 0,
+        "enforce_eager": true,
+        "gpu_uuids": [
+          "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9"
+        ],
+        "input": "Unmodified official offline main; original story prompt,30-token ignore_eos SamplingParams(temperature1),engine seed0,autoFP16/TP1/eager,original3-second pause keep/resume with gap>=2.7. Actual matched GPU4 Native/Jittor."
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/jittor_offline_03/receipt.json",
+      "raw_sha256": "73c73771b8307e5da3b87fc3bb51de559c5d8e84986f24e26ef8bbf15d354967",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/PAUSE_RESUME_INDEPENDENT_AUDIT.json",
+      "observations_sha256": "e08d464f647e8f0acef6db301c4594a04004525bf5e505e5ea0029a1244fe084",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/jittor_offline_03/stdout.log",
+      "stdout_sha256": "ded66c7d3a58d9caf8d3a69eaa7bcca485a314a5bba114e61c4e0859e29a4665",
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "original30_token_and_gap_at_least2_7",
+        "original_default_memory_profile_assertion_unchanged_and_passed",
+        "no_Humming_background_GPU_build_children",
+        "memory_snapshot_bytes_and_cold_warm_delays_recorded"
+      ],
+      "placement_scope": "Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Actual parameter-device observations plus CUDA memory and zero-fallback worker scope.",
+      "l2_status": "NOT_APPLICABLE",
+      "l2_reason": "Only original pause/resume scheduling,request completion,timing and HTTP behavior claimed. No tensor/model-accuracy claim or numerical threshold.",
+      "numerical_outputs_not_collected": [
+        "Raw Logits",
+        "Processed Logits",
+        "Logprobs",
+        "tensor NaN/Inf",
+        "KV full bytes"
+      ]
+    },
+    "r56_native_pause_dp4": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/pause_resume/data_parallel_pause_resume.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/data_parallel_pause_resume.py": "c8fc0f86187f1978a577a35fcdb3973f8bbeff4d15ced18c7a9b044c8a468454"
+      },
+      "source_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuids": [
+        "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+        "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed"
+      ],
+      "execution_run_id": "native_dp4_half_01",
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 4,
+        "seed": 0,
+        "enforce_eager": true,
+        "gpu_uuids": [
+          "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+          "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed"
+        ],
+        "input": "Unmodified official DP HTTP client; original story prompt,max_tokens50,streaming anddefault SamplingParams,OPT125M autoFP16,eager,DP4/TP1. Same public server memory utilization0.5 on GPU0/1/5/6; original3-second keep/resume. No script/allocator/assertion changes.",
+        "gpu_memory_utilization": 0.5
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/native_dp4_half_01/receipt.json",
+      "raw_sha256": "a756408ca75ec511440aa4438ccf78e2ef1c8255bce3d53270b673c666825852",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/PAUSE_RESUME_INDEPENDENT_AUDIT.json",
+      "observations_sha256": "e08d464f647e8f0acef6db301c4594a04004525bf5e505e5ea0029a1244fe084",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/native_dp4_half_01/client.log",
+      "stdout_sha256": "85fa5198983918bee40f07fea82574da949e6df7d007ac213b480290821857ba",
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "all4_ranks_and4_CUDA_devices_verified",
+        "same_public_gpu_memory_utilization0_5",
+        "pause_resume_HTTP200_and_original_gap_assertion",
+        "raw_coordinator_SIGTERM_minus15_retained_on_both_sides"
+      ],
+      "placement_scope": "Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Actual parameter-device observations plus CUDA memory and zero-fallback worker scope.",
+      "coordinator_exit_code": -15,
+      "server_exit_code": 0,
+      "client_exit_code": 0,
+      "all4_API_and_Core_exit_zero": true,
+      "l2_status": "NOT_APPLICABLE",
+      "l2_reason": "Only original pause/resume scheduling,request completion,timing and HTTP behavior claimed. No tensor/model-accuracy claim or numerical threshold.",
+      "numerical_outputs_not_collected": [
+        "Raw Logits",
+        "Processed Logits",
+        "Logprobs",
+        "tensor NaN/Inf",
+        "KV full bytes"
+      ]
+    },
+    "r56_jittor_pause_dp4": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/pause_resume/data_parallel_pause_resume.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/data_parallel_pause_resume.py": "c8fc0f86187f1978a577a35fcdb3973f8bbeff4d15ced18c7a9b044c8a468454"
+      },
+      "source_adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuids": [
+        "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+        "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed"
+      ],
+      "execution_run_id": "jittor_dp4_half_02",
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 4,
+        "seed": 0,
+        "enforce_eager": true,
+        "gpu_uuids": [
+          "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+          "GPU-7fee102e-651c-777f-1a7e-6ec7dce0b7ed"
+        ],
+        "input": "Unmodified official DP HTTP client; original story prompt,max_tokens50,streaming anddefault SamplingParams,OPT125M autoFP16,eager,DP4/TP1. Same public server memory utilization0.5 on GPU0/1/5/6; original3-second keep/resume. No script/allocator/assertion changes.",
+        "gpu_memory_utilization": 0.5
+      },
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/jittor_dp4_half_02/receipt.json",
+      "raw_sha256": "713d8d99d72eed64b52f1743e6704100c03296773c0521235289071cfcbeb176",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/PAUSE_RESUME_INDEPENDENT_AUDIT.json",
+      "observations_sha256": "e08d464f647e8f0acef6db301c4594a04004525bf5e505e5ea0029a1244fe084",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/jittor_dp4_half_02/client.log",
+      "stdout_sha256": "4e02a069cbb31c4030999ba4255bfe8d4c4fa9e3acaf78c1708837c182bd89e3",
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "all4_ranks_and4_CUDA_devices_verified",
+        "same_public_gpu_memory_utilization0_5",
+        "pause_resume_HTTP200_and_original_gap_assertion",
+        "raw_coordinator_SIGTERM_minus15_retained_on_both_sides"
+      ],
+      "placement_scope": "Original selected scheduler/protocol workflow;1 audited example workflow,not a pytest node or whole69 count. Actual parameter-device observations plus CUDA memory and zero-fallback worker scope.",
+      "coordinator_exit_code": -15,
+      "server_exit_code": 0,
+      "client_exit_code": 0,
+      "all4_API_and_Core_exit_zero": true,
+      "l2_status": "NOT_APPLICABLE",
+      "l2_reason": "Only original pause/resume scheduling,request completion,timing and HTTP behavior claimed. No tensor/model-accuracy claim or numerical threshold.",
+      "numerical_outputs_not_collected": [
+        "Raw Logits",
+        "Processed Logits",
+        "Logprobs",
+        "tensor NaN/Inf",
+        "KV full bytes"
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Eight complete declared CUDA tasks retained with actual historical identities and measured bounded worker-source review. New current FP32 official LLMEngine startup regression and sole BF16 original8+8 replay cover PR34 background-precompile policy; no new Pause/Resume whole-task PASS in this code certificate. Humming foreground launcher preexisting API failure retained separately. No Framework,validator,numerical threshold orholdout changes.",
+  "scope": "Nine complete declared CUDA tasks after Pause/Resume bothoriginal sources accepted: singleGPU OPT125M autoFP1630tokens andDP4/TP1 matched public0.5 memory budget. DefaultDP0.92 startup FAIL,coordinator-15 shutdown andcold13.825s post-resume output stall retained. This is L1 scheduler/protocol support with justified numericalL2not_applicable,not model numerical-accuracy/latency/Humming quantization acceptance. All raw sources remainactual37fe802 andhistorical IDs unchanged.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
