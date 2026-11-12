@@ -175,8 +175,14 @@ def adapter_record_matches(case, backend, results):
             or changed != review.get('changed_runtime_files') or not changed
             or not bounded.get('reason') or not bounded.get('regression_run_ids')):
         return False
+    recorded_dtype = 'float32'
     if bounded.get('scope') == 'cuda-fp32':
         if backend != 'cuda' or case.get('parameters', {}).get('dtype') != 'float32':
+            return False
+    elif bounded.get('scope') == 'cuda-recorded-dtype':
+        recorded_dtype = bounded.get('dtype')
+        if (backend != 'cuda' or recorded_dtype not in {'float16', 'bfloat16'}
+                or case.get('parameters', {}).get('dtype') != recorded_dtype):
             return False
     elif bounded.get('scope') == 'historical-only':
         # Preserve actual passing evidence without certifying the changed path.
@@ -192,7 +198,7 @@ def adapter_record_matches(case, backend, results):
     for run_id in bounded['regression_run_ids']:
         run = results.get('runs', {}).get(run_id, {})
         config = run.get('config_identity', {})
-        if (config.get('dtype') != 'float32' or config.get('tp') != 1
+        if (config.get('dtype') != recorded_dtype or config.get('tp') != 1
                 or config.get('attention_backend') != 'TRITON_ATTN'
                 or run.get('source_adapter_commit') != target or run.get('backend') != 'jittor'
                 or run.get('hardware_backend') != 'cuda' or run.get('exit_code') != 0
