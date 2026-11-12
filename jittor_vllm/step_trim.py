@@ -43,4 +43,33 @@ def patch(module):
     return True
 
 
-PATCHES = {"vllm.v1.worker.gpu.sample.sampler": patch}
+def patch_worker(module):
+    """Skip the idle dummy pass when there is no other engine to sync with.
+
+    The engine runs ``execute_dummy_batch`` whenever a step had no ready
+    requests, for the DP/EP collective that follows it.  With one engine that
+    is an eager forward per idle transition and nothing else.
+    """
+    from jittor.compat.transaction import set_attr
+
+    cls = getattr(module, "Worker", None)
+    if cls is None or getattr(cls, "_jittor_idle_skip", False):
+        return False
+    if os.environ.get("JITTOR_VLLM_SKIP_IDLE_DUMMY", "1") == "0":
+        return False
+    orig = cls.execute_dummy_batch
+
+    def execute_dummy_batch(self, *args, **kwargs):
+        cfg = getattr(self, "vllm_config", None)
+        pc = getattr(cfg, "parallel_config", None)
+        if int(getattr(pc, "data_parallel_size", 1) or 1) != 1:
+            return orig(self, *args, **kwargs)
+        return None
+
+    set_attr(cls, "execute_dummy_batch", execute_dummy_batch)
+    set_attr(cls, "_jittor_idle_skip", True)
+    return True
+
+
+PATCHES = {"vllm.v1.worker.gpu.sample.sampler": patch,
+           "vllm.v1.worker.gpu_worker": patch_worker}

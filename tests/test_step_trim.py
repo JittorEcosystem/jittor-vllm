@@ -52,5 +52,36 @@ class StepTrimTests(unittest.TestCase):
         hook.rollback()
 
 
+class IdleDummyTests(unittest.TestCase):
+    def _worker(self, dp):
+        calls = []
+
+        class Worker:
+            vllm_config = SimpleNamespace(
+                parallel_config=SimpleNamespace(data_parallel_size=dp))
+
+            def execute_dummy_batch(self):
+                calls.append('dummy')
+
+        return SimpleNamespace(Worker=Worker), calls
+
+    def test_a_single_engine_skips_the_idle_forward(self):
+        module, calls = self._worker(1)
+        with tx.runtime_hook('idle-dummy-' + uuid.uuid4().hex) as hook:
+            self.assertTrue(step_trim.patch_worker(module))
+            self.assertFalse(step_trim.patch_worker(module))
+            module.Worker().execute_dummy_batch()
+            self.assertEqual(calls, [])
+        hook.rollback()
+
+    def test_multiple_engines_keep_the_sync_pass(self):
+        module, calls = self._worker(2)
+        with tx.runtime_hook('idle-dummy-dp-' + uuid.uuid4().hex) as hook:
+            step_trim.patch_worker(module)
+            module.Worker().execute_dummy_batch()
+            self.assertEqual(calls, ['dummy'])
+        hook.rollback()
+
+
 if __name__ == '__main__':
     unittest.main()
