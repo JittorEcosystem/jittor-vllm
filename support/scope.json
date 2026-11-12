@@ -71902,25 +71902,76 @@
       "catalog_refs": [
         "example:examples/features/openai_batch/README.md"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "/home/chk/models/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Identical JSONL with two Chat requests (helpful/unhelpful system roles, Hello world) and one intentional unsupported endpoint. Greedy Non-thinking, 16-token cap, sampled and Top-2 Logprobs. All four local/GET/PUT-memory/PUT-file configurations.",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "shutdown_timeout": 30,
+        "per_mode_gpu_uuid": {
+          "local": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "remote": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "put_memory": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "put_file": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/features/openai_batch/README.md"
       ],
-      "oracle": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r57_native_openai_batch",
+        "comparison": "Independent Native vLLM; identical original run_batch module bytes, checkpoint, tokenizer, inputs, sampling, FP32, TP1, eager, TRITON_ATTN and physical GPU within each pair. Audit every returned Logprob, Token sequence, text, finish reason and process exit."
+      },
       "tolerances": {},
-      "device_execution": null,
+      "device_execution": {
+        "gpu_uuids": [
+          "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+          "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+        ],
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r57_native_openai_batch",
+        "r57_jittor_openai_batch",
+        "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/BATCH_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/PLAN.json",
+        "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/MODEL_AND_TOKENIZER_IDENTITY.json",
+        "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/RESOURCE_RELOCATION.json"
+      ],
+      "limitations": [
+        "Complete selected Batch FILE workflow on Qwen3-0.6B FP32 TP1 in all four declared transport configurations. This is not the full Batch REST service. Embedding/Score/audio models, other dtypes/TP and AWS credentials/provisioning remain unverified.",
+        "Public shutdown_timeout=30 provides observed normal EngineCore exits. Initial default-0 attempts returned parent exit 0 but did not prove normal Core exit; force-kill logs remain. These attempts are not acceptance samples and do not establish default-0 lifecycle support.",
+        "The local pair used GPU0. External Agent A N-gram work then occupied GPU0; the remaining three transport pairs used GPU1. jittor_remote_01 failed memory admission before model loading/HTTP (parent and Core exit 1), and is preserved. Native GPU0 remote output is not used as the GPU1 numerical reference.",
+        "Every returned sampled and Top-2 Logprob was audited at matching histories. Raw/Processed Logits, internal Logprob tensor dtype, Attention intermediates and full KV bytes are NOT_COLLECTED. No quantitative numerical threshold, L3 or L4 claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-12",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -71930,8 +71981,24 @@
           "selection": null
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r57_jittor_openai_batch",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All requested sampled andTop2 public Logprobs at all returned positions of2 valid chat requests pereach4 transport modes. Same prompt tokens andentire generated history verified before floating comparison. Expected unsupported endpoint400 audited separately,not skipped or counted asunexpected failure. No full internal logits/KV,other models/dtypes/AWS credentials orfullBatchREST service claim."
+          },
+          "selection": {
+            "reason": "Complete all four declared file transport configurations of the original README workflow. Its public CLI and own-input option permit the selected checkpoint. Real CUDA, normal exits and independent returned Logprob audit are required.",
+            "target_level": "L2",
+            "command": "B_R57_GPU_UUID=GPU-805124e2-b39f-c1b6-d340-69c202eddde3 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor local jittor_local_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor remote jittor_remote_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor put_memory jittor_put_memory_01; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor put_file jittor_put_file_01",
+            "reference_command": "B_R57_GPU_UUID=GPU-805124e2-b39f-c1b6-d340-69c202eddde3 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native local native_local_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native remote native_remote_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native put_memory native_put_memory_01; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native put_file native_put_file_01"
+          },
+          "scope": "Complete selected Qwen3-0.6B FP32 TP1 Batch file workflow, all four transport modes. Other endpoint models and cloud credentials are not claimed."
         },
         "rocm": {
           "status": "unverified",
@@ -71941,7 +72008,19 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "original_documented_run_batch_workflow_and_original_module",
+        "same_model_weights_tokenizer_dtype_seed_input_and_sameGPU_pair_permode",
+        "all4_declared_local_GET_PUTmemory_PUTfile_configurations",
+        "both_valid_customIDs_HTTP200_and_expected_unsupported_endpoint400",
+        "input_and_uploaded_output_payloadhashes_verified",
+        "all_returned_sampled_andTop2_Logprobs_at_equal_histories_audited",
+        "all_Token_text_finish_and_nonfinite_results_retained",
+        "real_CUDA_parameters_and_Jittor_fallback_zero",
+        "actual_parent_and_EngineCore_OS_exit_zero",
+        "public_shutdown_timeout30_no_assertion_changes"
+      ]
     },
     {
       "id": "example:examples/observability/dashboards/README.md",
