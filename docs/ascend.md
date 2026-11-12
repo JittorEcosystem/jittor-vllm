@@ -25,7 +25,7 @@
 
 ```bash
 uv pip install --python <new-venv>/bin/python . \
-  'vllm==0.29.0+cpu' 'torch==2.13.0+cpu' 'numpy==2.3.5'
+  'vllm==0.29.0+cpu' 'torch==2.13.0+cpu' 'numpy==2.3.5' 'transformers==5.22.1'
 ```
 
 依赖的两个官方归档 URL 已固定在 pyproject/compatibility。可使用验过 SHA 的离线 wheelhouse；
@@ -70,6 +70,17 @@ vLLM distribution/module 版本必须精确为0.29.0/0.29.0；仅显式 ACL 选�
 
 来源验收需同时绑定公开 helper 模块与实际类定义模块的完整 SHA，不能仅凭类名字符串。
 不清除或替换 vLLM 已缓存的平台；导入顺序 CPU 回归不等于官方 Count 设备验收。
+
+## 官方测试的可选分布式导入
+
+显式 ACL 且 vLLM 适配器已激活时，适配器对 Transformers 5.22.1 的
+`transformers.distributed.parallel_utils` 使用完整源码 SHA 与 AST 守卫，
+仅把 `wait_tensor` 的导入移动到唯一消费点 `_WaitTensor.forward`。
+这样非分布式测试可导入该文件；不会向 Torch 命名空间添加函数、关闭 distributed
+可用性检查或实现异步通信。真正执行该消费点仍调用原 API，缺失时保留 ImportError。
+这不是 functional collectives 支持，也不代表原 conftest 完整收集或官方 Count 已通过。
+其它 Transformers 版本或源码在此 ACL 接入路径明确拒绝；普通 Transformers 导入与 CUDA
+路径不改变。完整官方测试仍需独立安装、设备准入及原 setup/call/teardown 证据。
 
 ## 模型仍然 BLOCKED
 

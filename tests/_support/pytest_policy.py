@@ -19,6 +19,7 @@ HOST_FILES = frozenset((
     'tests/test_benchmark_http.py',
     'tests/test_serve.py',
     'tests/test_optional_imports.py',
+    'tests/test_transformers_imports.py',
     'tests/test_cli.py',
     'tests/test_standalone_support.py',
     'tests/test_accelerator_capability.py',

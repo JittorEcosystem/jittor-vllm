@@ -63,6 +63,14 @@
   ],
   "source_contracts": [
     {
+      "module": "jittor_vllm/transformers_imports.py",
+      "constants": {
+        "TARGET_MODULE": "transformers.distributed.parallel_utils",
+        "TRANSFORMERS_VERSION": "5.22.1",
+        "SOURCE_SHA256": "855b13179c2fdb6f4262571615d8bb3029fee1bcf0db90637cba82f9f3738e2e"
+      }
+    },
+    {
       "module": "jittor_vllm/optional_imports.py",
       "constants": {
         "UPSTREAM_VERSION": "0.29.0",

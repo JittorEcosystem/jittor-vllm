@@ -28,7 +28,7 @@ Normally resolve this candidate in a new private environment using real CPU whee
 
 ```bash
 uv pip install --python <new-venv>/bin/python . \
-  'vllm==0.29.0+cpu' 'torch==2.13.0+cpu' 'numpy==2.3.5'
+  'vllm==0.29.0+cpu' 'torch==2.13.0+cpu' 'numpy==2.3.5' 'transformers==5.22.1'
 ```
 
 The two official archive URLs are immutable in pyproject/compatibility. A SHA-audited offline
@@ -82,6 +82,21 @@ Bind both the public helper source and the actual class-definition source by
 their full SHAs. A matching class-name string is insufficient. Do not clear or
 replace a cached vLLM platform. CPU import-order regressions do not establish
 official Count acceptance on a device.
+
+## Optional distributed import during official test collection
+
+After vLLM adapter activation with explicit ACL selection, the adapter guards
+the complete source SHA and AST of Transformers 5.22.1's
+`transformers.distributed.parallel_utils`. It moves only the `wait_tensor`
+import to its sole consumer, `_WaitTensor.forward`. Non-distributed tests can
+import that file without adding a Torch API, changing distributed availability,
+or implementing asynchronous communication. Calling the consumer still calls
+the original API or raises its original ImportError when unavailable.
+This provides no functional-collectives support and proves neither complete
+conftest collection nor an official Count pass. Other Transformers versions or
+sources fail closed in this ACL integration path. Ordinary Transformers imports
+and CUDA paths are unchanged. Independent installation, device admission and
+original setup/call/teardown evidence remain necessary.
 
 ## Model remains BLOCKED
 
