@@ -537,7 +537,17 @@ def _mirror_ready(kv_cache):
     paged cache."""
     entry = _mirror_entry(kv_cache)
     if entry[2]:
-        entry[1] = entry[0] + 0
+        mirror = entry[1]
+        if (os.environ.get("JITTOR_VLLM_MIRROR_INPLACE", "1") != "0"
+                and mirror is not None
+                and tuple(mirror.shape) == tuple(entry[0].shape)
+                and str(mirror.dtype) == str(entry[0].dtype)):
+            # Refresh in place: a fresh Var would invalidate every recorded
+            # decode graph that reads this mirror, so a new prompt made the
+            # engine recapture one graph per batch size it had seen.
+            entry[1]._copy_into(entry[0])
+        else:
+            entry[1] = entry[0] + 0
         entry[2] = False
         entry[3] = False
     _LAST_MIRROR[0] = (entry[1], entry)
@@ -842,7 +852,13 @@ class _ReplayModel:
                             *args, **kwargs)
                     dirty = [entry for entry in _MIRRORS.values() if entry[2]]
                     if dirty:
-                        self._drop()
+                        # An in-place refresh keeps every mirror Var, so the
+                        # captures that read them stay valid.
+                        if not (os.environ.get("JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH",
+                                               "1") != "0"
+                                and os.environ.get(
+                                    "JITTOR_VLLM_MIRROR_INPLACE", "1") != "0"):
+                            self._drop()
                         for entry in dirty:
                             entry[1]._copy_into(entry[0])
                             entry[2] = False

@@ -75,5 +75,37 @@ class ReplayMultiShapeTests(unittest.TestCase):
         self._run([8, 8, 7])
 
 
+class MirrorRefreshTests(unittest.TestCase):
+    def test_refresh_keeps_the_mirror_var_when_it_can(self):
+        cache = jt.zeros((2, 4))
+        mirror = jt.ones((2, 4))
+        entry = [cache, mirror, True, False]
+        ta._MIRRORS[id(cache)] = entry
+        try:
+            with patch.dict(os.environ,
+                            {'JITTOR_VLLM_MIRROR_INPLACE': '1'}):
+                ready = ta._mirror_ready(cache)
+            self.assertIs(ready, mirror)
+            self.assertIs(entry[1], mirror)
+            self.assertFalse(entry[2])
+            self.assertTrue(bool((ready == cache + 0).all()))
+        finally:
+            ta._MIRRORS.pop(id(cache), None)
+
+    def test_the_opt_out_still_rebuilds_the_mirror(self):
+        cache = jt.zeros((2, 4))
+        mirror = jt.ones((2, 4))
+        entry = [cache, mirror, True, False]
+        ta._MIRRORS[id(cache)] = entry
+        try:
+            with patch.dict(os.environ,
+                            {'JITTOR_VLLM_MIRROR_INPLACE': '0'}):
+                ready = ta._mirror_ready(cache)
+            self.assertIsNot(ready, mirror)
+            self.assertTrue(bool((ready == cache + 0).all()))
+        finally:
+            ta._MIRRORS.pop(id(cache), None)
+
+
 if __name__ == '__main__':
     unittest.main()
