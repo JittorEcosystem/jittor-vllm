@@ -11948,10 +11948,2625 @@
         },
         "scope": "Matched4 first-prefill complete vocab rows plus actual request3 generatedposition49 complete vocab under identical128prompt+48generatedhistory and actual batch input/positions. Later divergent histories are not compared as independent errors. BF16 Raw Logits only;Processed Logits,Logprobs,all other positions and KVbytes NOT_COLLECTED. Bothoriginal backends recorded,not identicalAttentionimplementation. No official quantitative threshold."
       }
+    },
+    "r60_native_reasoning": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/reasoning/openai_chat_completion_with_reasoning.py",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+        "examples/reasoning/openai_responses_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/reasoning/openai_chat_completion_with_reasoning.py": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+        "examples/reasoning/openai_responses_client.py": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6"
+      },
+      "source_adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+      "source_framework_commit": null,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+      "config_identity": {
+        "model": "Qwen3-8B",
+        "checkpoint_manifest_sha256": "e8528bad15e11c956e7982dd19d8f4435127a2448cffbe337a0945483a9ada05",
+        "dtype": "float16",
+        "tp": 1,
+        "seed": 7,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "temperature": 0.0,
+        "thinking": "Qwen3 default, not disabled",
+        "max_model_len": 4096,
+        "kv_cache_bytes": 1073741824,
+        "max_num_seqs": 1,
+        "reasoning_parser": "qwen3",
+        "tool_call_parser": "hermes",
+        "source_token_budgets": {
+          "examples/reasoning/openai_chat_completion_with_reasoning.py": 2048,
+          "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": 2048,
+          "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": 1024,
+          "examples/reasoning/openai_responses_client.py": 1024
+        },
+        "numerical_input": {
+          "model": "Qwen/Qwen3-8B",
+          "messages": [
+            {
+              "role": "user",
+              "content": "9.11 and 9.8, which is greater?"
+            }
+          ],
+          "temperature": 0.0,
+          "seed": 7,
+          "max_tokens": 128,
+          "logprobs": true,
+          "top_logprobs": 2,
+          "return_token_ids": true,
+          "return_tokens_as_token_ids": true
+        }
+      },
+      "execution_run_id": "r60_native_complete",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json",
+      "raw_sha256": "336f8f1dc4d1d42f525c7226c316f813bb33477b44da66c0211a383d142f3023",
+      "actual_run_receipts": [
+        {
+          "run_id": "native_01",
+          "path": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/receipt.json",
+          "sha256": "9f492211e373ced7b278fec0332a58009cdbfdbffc7c4112fd089c695ab217df",
+          "actual_source": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+          "auxiliary_error": null,
+          "cleanup_exit_code": null,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_server.py",
+            "serve",
+            "/home/chk/models/Qwen3-8B",
+            "--served-model-name",
+            "Qwen/Qwen3-8B",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+            "--dtype",
+            "float16",
+            "--tensor-parallel-size",
+            "1",
+            "--pipeline-parallel-size",
+            "1",
+            "--data-parallel-size",
+            "1",
+            "--api-server-count",
+            "1",
+            "--enforce-eager",
+            "--compilation-config",
+            "{\"mode\":0}",
+            "--attention-config",
+            "{\"backend\":\"TRITON_ATTN\"}",
+            "--max-model-len",
+            "4096",
+            "--max-num-seqs",
+            "1",
+            "--max-num-batched-tokens",
+            "4096",
+            "--no-enable-chunked-prefill",
+            "--no-enable-prefix-caching",
+            "--no-async-scheduling",
+            "--disable-custom-all-reduce",
+            "--gpu-memory-utilization",
+            "0.7",
+            "--kv-cache-memory-bytes",
+            "1073741824",
+            "--seed",
+            "7",
+            "--worker-extension-cls",
+            "online_extension_latest.OnlineEvidenceExtension",
+            "--shutdown-timeout",
+            "30",
+            "--reasoning-parser",
+            "qwen3",
+            "--enable-auto-tool-choice",
+            "--tool-call-parser",
+            "hermes",
+            "--override-generation-config",
+            "{\"max_new_tokens\":1024,\"temperature\":0.0}"
+          ],
+          "cases": [
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+              "source_sha256": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_chat_completion_with_reasoning.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "c83caede5305fd87e782033cd8db9731293b3c06266d30e51f56708df24df3b2",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_chat_completion_with_reasoning.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+              "source_sha256": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "0f962507461a66fcf124e7996c8f0ed2f7959da86399517f76af65b087b54a2e",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+              "source_sha256": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_chat_completion_tool_calls_with_reasoning.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "3bc0d2743ff960c4ab8ab056dfcfc70b5db9c3730c7283e5322156374295473c",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_chat_completion_tool_calls_with_reasoning.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_responses_client.py",
+              "source_sha256": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_responses_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_responses_client.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "ef1cee4a1aeea3bdd73182a3972305443d565a66f9cd4624ba747e89e63dcf48",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_01/openai_responses_client.py.capture.json"
+            }
+          ],
+          "generation_override": {
+            "max_new_tokens": 1024,
+            "temperature": 0.0
+          }
+        },
+        {
+          "run_id": "native_2048_missing_01",
+          "path": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_2048_missing_01/receipt.json",
+          "sha256": "f3e7c5ae1cba9d75a62bc769f946cac5cdfc8e3baf524c420f34ec5e06cc2c23",
+          "actual_source": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+          "auxiliary_error": null,
+          "cleanup_exit_code": null,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_server.py",
+            "serve",
+            "/home/chk/models/Qwen3-8B",
+            "--served-model-name",
+            "Qwen/Qwen3-8B",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+            "--dtype",
+            "float16",
+            "--tensor-parallel-size",
+            "1",
+            "--pipeline-parallel-size",
+            "1",
+            "--data-parallel-size",
+            "1",
+            "--api-server-count",
+            "1",
+            "--enforce-eager",
+            "--compilation-config",
+            "{\"mode\":0}",
+            "--attention-config",
+            "{\"backend\":\"TRITON_ATTN\"}",
+            "--max-model-len",
+            "4096",
+            "--max-num-seqs",
+            "1",
+            "--max-num-batched-tokens",
+            "4096",
+            "--no-enable-chunked-prefill",
+            "--no-enable-prefix-caching",
+            "--no-async-scheduling",
+            "--disable-custom-all-reduce",
+            "--gpu-memory-utilization",
+            "0.7",
+            "--kv-cache-memory-bytes",
+            "1073741824",
+            "--seed",
+            "7",
+            "--worker-extension-cls",
+            "online_extension_latest.OnlineEvidenceExtension",
+            "--shutdown-timeout",
+            "30",
+            "--reasoning-parser",
+            "qwen3",
+            "--enable-auto-tool-choice",
+            "--tool-call-parser",
+            "hermes",
+            "--override-generation-config",
+            "{\"max_new_tokens\": 2048, \"temperature\": 0.0}"
+          ],
+          "cases": [
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+              "source_sha256": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_2048_missing_01/openai_chat_completion_with_reasoning.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "459c15352cbf8068a431cc9f4273e513ff86d5103d208cd2c7861fc4d39e46a5",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_2048_missing_01/openai_chat_completion_with_reasoning.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+              "source_sha256": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_2048_missing_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "7d70936bd61744275efddc87c7d88d1b45cc49f245013692abb091a81c50e540",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_2048_missing_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+            }
+          ],
+          "generation_override": {
+            "max_new_tokens": 2048,
+            "temperature": 0.0
+          }
+        },
+        {
+          "run_id": "native_numeric128_01",
+          "path": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_numeric128_01/receipt.json",
+          "sha256": "825d3d95ffa7b995a1457c5768f9156badc48f970e7728d97b22bc17ed70d20f",
+          "actual_source": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+          "auxiliary_error": null,
+          "cleanup_exit_code": null,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_server.py",
+            "serve",
+            "/home/chk/models/Qwen3-8B",
+            "--served-model-name",
+            "Qwen/Qwen3-8B",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+            "--dtype",
+            "float16",
+            "--tensor-parallel-size",
+            "1",
+            "--pipeline-parallel-size",
+            "1",
+            "--data-parallel-size",
+            "1",
+            "--api-server-count",
+            "1",
+            "--enforce-eager",
+            "--compilation-config",
+            "{\"mode\":0}",
+            "--attention-config",
+            "{\"backend\":\"TRITON_ATTN\"}",
+            "--max-model-len",
+            "4096",
+            "--max-num-seqs",
+            "1",
+            "--max-num-batched-tokens",
+            "4096",
+            "--no-enable-chunked-prefill",
+            "--no-enable-prefix-caching",
+            "--no-async-scheduling",
+            "--disable-custom-all-reduce",
+            "--gpu-memory-utilization",
+            "0.7",
+            "--kv-cache-memory-bytes",
+            "1073741824",
+            "--seed",
+            "7",
+            "--worker-extension-cls",
+            "online_extension_latest.OnlineEvidenceExtension",
+            "--shutdown-timeout",
+            "30",
+            "--reasoning-parser",
+            "qwen3",
+            "--enable-auto-tool-choice",
+            "--tool-call-parser",
+            "hermes",
+            "--override-generation-config",
+            "{\"max_new_tokens\": 2048, \"temperature\": 0.0}"
+          ],
+          "cases": [],
+          "generation_override": {
+            "max_new_tokens": 2048,
+            "temperature": 0.0
+          }
+        }
+      ],
+      "passed_conditions": [
+        "all_four_original_sources_unchanged",
+        "chat_two_rounds_reasoning_and_final_content",
+        "stream_reasoning_and_final_content",
+        "tool_auto_named_stream_nonstream_json_valid",
+        "responses_two_turns_reasoning_carried",
+        "all_nine_requests_complete_without_truncation",
+        "same_native_checkpoint_dtype_gpu",
+        "actual_cuda_zero_jittor_fallback",
+        "api_and_real_enginecore_exit0",
+        "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "placement_scope": "Nine original requests across four original clients. Chat/stream use the completed 2048 budget; Tool/Responses reuse complete 1024 runs. Actual FP16 CUDA parameters and owned EngineCore OS exit0. Initial truncations are retained.",
+      "initial_configuration_limits": [
+        {
+          "side": "native",
+          "tag": "native_01",
+          "source": "openai_chat_completion_with_reasoning.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        },
+        {
+          "side": "native",
+          "tag": "native_01",
+          "source": "openai_chat_completion_with_reasoning_streaming.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        },
+        {
+          "side": "jittor",
+          "tag": "jittor_01",
+          "source": "openai_chat_completion_with_reasoning.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        },
+        {
+          "side": "jittor",
+          "tag": "jittor_01",
+          "source": "openai_chat_completion_with_reasoning_streaming.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        }
+      ],
+      "output_comparison": [
+        {
+          "source": "openai_chat_completion_with_reasoning.py",
+          "all_fields_equal": false,
+          "responses": 2,
+          "per_response_equal": [
+            false,
+            false
+          ]
+        },
+        {
+          "source": "openai_chat_completion_with_reasoning_streaming.py",
+          "all_fields_equal": false,
+          "responses": 1,
+          "per_response_equal": [
+            false
+          ]
+        },
+        {
+          "source": "openai_chat_completion_tool_calls_with_reasoning.py",
+          "all_fields_equal": true,
+          "responses": 4,
+          "per_response_equal": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "source": "openai_responses_client.py",
+          "all_fields_equal": false,
+          "responses": 2,
+          "per_response_equal": [
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    "r60_jittor_reasoning": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/reasoning/openai_chat_completion_with_reasoning.py",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+        "examples/reasoning/openai_responses_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/reasoning/openai_chat_completion_with_reasoning.py": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+        "examples/reasoning/openai_responses_client.py": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6"
+      },
+      "source_adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+      "config_identity": {
+        "model": "Qwen3-8B",
+        "checkpoint_manifest_sha256": "e8528bad15e11c956e7982dd19d8f4435127a2448cffbe337a0945483a9ada05",
+        "dtype": "float16",
+        "tp": 1,
+        "seed": 7,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "temperature": 0.0,
+        "thinking": "Qwen3 default, not disabled",
+        "max_model_len": 4096,
+        "kv_cache_bytes": 1073741824,
+        "max_num_seqs": 1,
+        "reasoning_parser": "qwen3",
+        "tool_call_parser": "hermes",
+        "source_token_budgets": {
+          "examples/reasoning/openai_chat_completion_with_reasoning.py": 2048,
+          "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": 2048,
+          "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": 1024,
+          "examples/reasoning/openai_responses_client.py": 1024
+        },
+        "numerical_input": {
+          "model": "Qwen/Qwen3-8B",
+          "messages": [
+            {
+              "role": "user",
+              "content": "9.11 and 9.8, which is greater?"
+            }
+          ],
+          "temperature": 0.0,
+          "seed": 7,
+          "max_tokens": 128,
+          "logprobs": true,
+          "top_logprobs": 2,
+          "return_token_ids": true,
+          "return_tokens_as_token_ids": true
+        }
+      },
+      "execution_run_id": "r60_jittor_complete",
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json",
+      "raw_sha256": "336f8f1dc4d1d42f525c7226c316f813bb33477b44da66c0211a383d142f3023",
+      "actual_run_receipts": [
+        {
+          "run_id": "jittor_01",
+          "path": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/receipt.json",
+          "sha256": "07e5a7c060b460aaac6f4224c8f0af18eb7b99f44eac5947543ca88f3f3d6e9e",
+          "actual_source": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+          "auxiliary_error": null,
+          "cleanup_exit_code": null,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_server.py",
+            "serve",
+            "/home/chk/models/Qwen3-8B",
+            "--served-model-name",
+            "Qwen/Qwen3-8B",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+            "--dtype",
+            "float16",
+            "--tensor-parallel-size",
+            "1",
+            "--pipeline-parallel-size",
+            "1",
+            "--data-parallel-size",
+            "1",
+            "--api-server-count",
+            "1",
+            "--enforce-eager",
+            "--compilation-config",
+            "{\"mode\":0}",
+            "--attention-config",
+            "{\"backend\":\"TRITON_ATTN\"}",
+            "--max-model-len",
+            "4096",
+            "--max-num-seqs",
+            "1",
+            "--max-num-batched-tokens",
+            "4096",
+            "--no-enable-chunked-prefill",
+            "--no-enable-prefix-caching",
+            "--no-async-scheduling",
+            "--disable-custom-all-reduce",
+            "--gpu-memory-utilization",
+            "0.7",
+            "--kv-cache-memory-bytes",
+            "1073741824",
+            "--seed",
+            "7",
+            "--worker-extension-cls",
+            "online_extension_latest.OnlineEvidenceExtension",
+            "--shutdown-timeout",
+            "30",
+            "--reasoning-parser",
+            "qwen3",
+            "--enable-auto-tool-choice",
+            "--tool-call-parser",
+            "hermes",
+            "--override-generation-config",
+            "{\"max_new_tokens\":1024,\"temperature\":0.0}"
+          ],
+          "cases": [
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+              "source_sha256": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_chat_completion_with_reasoning.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "c83caede5305fd87e782033cd8db9731293b3c06266d30e51f56708df24df3b2",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_chat_completion_with_reasoning.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+              "source_sha256": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "0f962507461a66fcf124e7996c8f0ed2f7959da86399517f76af65b087b54a2e",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+              "source_sha256": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_chat_completion_tool_calls_with_reasoning.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "3bc0d2743ff960c4ab8ab056dfcfc70b5db9c3730c7283e5322156374295473c",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_chat_completion_tool_calls_with_reasoning.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_responses_client.py",
+              "source_sha256": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_responses_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_responses_client.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "fc4d9238531cf356d7080a0ffd469ce1e3356c835c8a07cca9462c4449db6cc8",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_01/openai_responses_client.py.capture.json"
+            }
+          ],
+          "generation_override": {
+            "max_new_tokens": 1024,
+            "temperature": 0.0
+          }
+        },
+        {
+          "run_id": "jittor_2048_missing_01",
+          "path": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_2048_missing_01/receipt.json",
+          "sha256": "75f24959583115e15160eab5468ebab08e3d14d87076d7465893ef02cead4965",
+          "actual_source": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+          "auxiliary_error": "TimeoutError('timed out')",
+          "cleanup_exit_code": 0,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_server.py",
+            "serve",
+            "/home/chk/models/Qwen3-8B",
+            "--served-model-name",
+            "Qwen/Qwen3-8B",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+            "--dtype",
+            "float16",
+            "--tensor-parallel-size",
+            "1",
+            "--pipeline-parallel-size",
+            "1",
+            "--data-parallel-size",
+            "1",
+            "--api-server-count",
+            "1",
+            "--enforce-eager",
+            "--compilation-config",
+            "{\"mode\":0}",
+            "--attention-config",
+            "{\"backend\":\"TRITON_ATTN\"}",
+            "--max-model-len",
+            "4096",
+            "--max-num-seqs",
+            "1",
+            "--max-num-batched-tokens",
+            "4096",
+            "--no-enable-chunked-prefill",
+            "--no-enable-prefix-caching",
+            "--no-async-scheduling",
+            "--disable-custom-all-reduce",
+            "--gpu-memory-utilization",
+            "0.7",
+            "--kv-cache-memory-bytes",
+            "1073741824",
+            "--seed",
+            "7",
+            "--worker-extension-cls",
+            "online_extension_latest.OnlineEvidenceExtension",
+            "--shutdown-timeout",
+            "30",
+            "--reasoning-parser",
+            "qwen3",
+            "--enable-auto-tool-choice",
+            "--tool-call-parser",
+            "hermes",
+            "--override-generation-config",
+            "{\"max_new_tokens\": 2048, \"temperature\": 0.0}"
+          ],
+          "cases": [
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+              "source_sha256": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_2048_missing_01/openai_chat_completion_with_reasoning.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "347447d8ab863c149a859204c7a725f24c6c849af3e962d214116e44498c3acb",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_2048_missing_01/openai_chat_completion_with_reasoning.py.capture.json"
+            },
+            {
+              "source": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+              "source_sha256": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+              "command": [
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/native_venv/bin/python",
+                "-B",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_client.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/adapter/upstream/vllm/examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+                "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_2048_missing_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+              ],
+              "exit_code": 0,
+              "stdout_sha256": "c2999afa0af69feea66bbcf47afdebf47dbb3a863edd6f4a77e37e06914d783c",
+              "capture": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_2048_missing_01/openai_chat_completion_with_reasoning_streaming.py.capture.json"
+            }
+          ],
+          "generation_override": {
+            "max_new_tokens": 2048,
+            "temperature": 0.0
+          }
+        },
+        {
+          "run_id": "jittor_numeric128_01",
+          "path": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_numeric128_01/receipt.json",
+          "sha256": "ebdfad3888c077df78aa5d68340f45d917b6bd6ef9e1130f94c5bc8c2879893e",
+          "actual_source": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
+          "auxiliary_error": null,
+          "cleanup_exit_code": null,
+          "command": [
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/jittor_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-reasoning-b-r60/observe_server.py",
+            "serve",
+            "/home/chk/models/Qwen3-8B",
+            "--served-model-name",
+            "Qwen/Qwen3-8B",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+            "--dtype",
+            "float16",
+            "--tensor-parallel-size",
+            "1",
+            "--pipeline-parallel-size",
+            "1",
+            "--data-parallel-size",
+            "1",
+            "--api-server-count",
+            "1",
+            "--enforce-eager",
+            "--compilation-config",
+            "{\"mode\":0}",
+            "--attention-config",
+            "{\"backend\":\"TRITON_ATTN\"}",
+            "--max-model-len",
+            "4096",
+            "--max-num-seqs",
+            "1",
+            "--max-num-batched-tokens",
+            "4096",
+            "--no-enable-chunked-prefill",
+            "--no-enable-prefix-caching",
+            "--no-async-scheduling",
+            "--disable-custom-all-reduce",
+            "--gpu-memory-utilization",
+            "0.7",
+            "--kv-cache-memory-bytes",
+            "1073741824",
+            "--seed",
+            "7",
+            "--worker-extension-cls",
+            "online_extension_latest.OnlineEvidenceExtension",
+            "--shutdown-timeout",
+            "30",
+            "--reasoning-parser",
+            "qwen3",
+            "--enable-auto-tool-choice",
+            "--tool-call-parser",
+            "hermes",
+            "--override-generation-config",
+            "{\"max_new_tokens\": 2048, \"temperature\": 0.0}"
+          ],
+          "cases": [],
+          "generation_override": {
+            "max_new_tokens": 2048,
+            "temperature": 0.0
+          }
+        }
+      ],
+      "passed_conditions": [
+        "all_four_original_sources_unchanged",
+        "chat_two_rounds_reasoning_and_final_content",
+        "stream_reasoning_and_final_content",
+        "tool_auto_named_stream_nonstream_json_valid",
+        "responses_two_turns_reasoning_carried",
+        "all_nine_requests_complete_without_truncation",
+        "same_native_checkpoint_dtype_gpu",
+        "actual_cuda_zero_jittor_fallback",
+        "api_and_real_enginecore_exit0",
+        "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "placement_scope": "Nine original requests across four original clients. Chat/stream use the completed 2048 budget; Tool/Responses reuse complete 1024 runs. Actual FP16 CUDA parameters and owned EngineCore OS exit0. Initial truncations are retained.",
+      "initial_configuration_limits": [
+        {
+          "side": "native",
+          "tag": "native_01",
+          "source": "openai_chat_completion_with_reasoning.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        },
+        {
+          "side": "native",
+          "tag": "native_01",
+          "source": "openai_chat_completion_with_reasoning_streaming.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        },
+        {
+          "side": "jittor",
+          "tag": "jittor_01",
+          "source": "openai_chat_completion_with_reasoning.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        },
+        {
+          "side": "jittor",
+          "tag": "jittor_01",
+          "source": "openai_chat_completion_with_reasoning_streaming.py",
+          "response_index": 0,
+          "finish": "length",
+          "reasoning_chars": 3263,
+          "content_chars": 0,
+          "completion_budget": 1024,
+          "classification": "Both endpoints budget-truncated;not silently skipped or called accepted. Only affected source repeated with public2048 budget."
+        }
+      ],
+      "output_comparison": [
+        {
+          "source": "openai_chat_completion_with_reasoning.py",
+          "all_fields_equal": false,
+          "responses": 2,
+          "per_response_equal": [
+            false,
+            false
+          ]
+        },
+        {
+          "source": "openai_chat_completion_with_reasoning_streaming.py",
+          "all_fields_equal": false,
+          "responses": 1,
+          "per_response_equal": [
+            false
+          ]
+        },
+        {
+          "source": "openai_chat_completion_tool_calls_with_reasoning.py",
+          "all_fields_equal": true,
+          "responses": 4,
+          "per_response_equal": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "source": "openai_responses_client.py",
+          "all_fields_equal": false,
+          "responses": 2,
+          "per_response_equal": [
+            false,
+            false
+          ]
+        }
+      ],
+      "l2_audit": {
+        "reference_run_id": "r60_native_reasoning",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json",
+        "raw_sha256": "336f8f1dc4d1d42f525c7226c316f813bb33477b44da66c0211a383d142f3023",
+        "outputs": {
+          "selected_token_logprobs": {
+            "dtype": "Returned Python-float Logprobs from FP16 model;internal logprob tensor dtype NOT_COLLECTED",
+            "elements": 128,
+            "max_abs": 0.01381063461303711,
+            "mean_abs": 0.0007890609930925052,
+            "p99_abs": 0.011961200833320619,
+            "rmse": 0.0024717205359570875,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 100,
+              "zero_reference_count": 28,
+              "max": 0.060391187659850035,
+              "mean": 0.010383952106759773,
+              "p99": 0.04364723783740036,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "common_returned_top2_logprobs": {
+            "dtype": "Returned Python-float Logprobs from FP16 model;internal logprob tensor dtype NOT_COLLECTED",
+            "elements": 256,
+            "max_abs": 0.0625,
+            "mean_abs": 0.007297963039004429,
+            "p99_abs": 0.06246118545532226,
+            "rmse": 0.014822092063574856,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 228,
+              "zero_reference_count": 28,
+              "max": 0.060391187659850035,
+              "mean": 0.005948656870226505,
+              "p99": 0.03876653418944549,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "original_token_ids": "NOT_COLLECTED: original clients do not request Token IDs",
+          "original_first_token_divergence": "NOT_COLLECTED; text differences are retained and not re-encoded into invented token histories",
+          "official_workflows": [
+            {
+              "source": "openai_chat_completion_with_reasoning.py",
+              "all_fields_equal": false,
+              "responses": 2,
+              "per_response_equal": [
+                false,
+                false
+              ]
+            },
+            {
+              "source": "openai_chat_completion_with_reasoning_streaming.py",
+              "all_fields_equal": false,
+              "responses": 1,
+              "per_response_equal": [
+                false
+              ]
+            },
+            {
+              "source": "openai_chat_completion_tool_calls_with_reasoning.py",
+              "all_fields_equal": true,
+              "responses": 4,
+              "per_response_equal": [
+                true,
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "source": "openai_responses_client.py",
+              "all_fields_equal": false,
+              "responses": 2,
+              "per_response_equal": [
+                false,
+                false
+              ]
+            }
+          ],
+          "numerical_api": {
+            "full_tokens_equal": true,
+            "full_text_equal": true,
+            "first_divergence_1based": null,
+            "native_finish": "length",
+            "jittor_finish": "length",
+            "equal_input_history_positions": 128,
+            "native_token_count": 128,
+            "jittor_token_count": 128
+          },
+          "returned_top2_key_changes": [],
+          "top1_top2_summary": {
+            "positions": 128,
+            "top1_equal": 128,
+            "top2_equal": 128,
+            "different_ids": []
+          },
+          "full_arrays_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen3-8B",
+          "checkpoint_manifest_sha256": "e8528bad15e11c956e7982dd19d8f4435127a2448cffbe337a0945483a9ada05",
+          "dtype": "float16",
+          "tp": 1,
+          "seed": 7,
+          "attention_backend": "TRITON_ATTN",
+          "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+          "temperature": 0.0,
+          "thinking": "Qwen3 default, not disabled",
+          "max_model_len": 4096,
+          "kv_cache_bytes": 1073741824,
+          "max_num_seqs": 1,
+          "reasoning_parser": "qwen3",
+          "tool_call_parser": "hermes",
+          "source_token_budgets": {
+            "examples/reasoning/openai_chat_completion_with_reasoning.py": 2048,
+            "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": 2048,
+            "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": 1024,
+            "examples/reasoning/openai_responses_client.py": 1024
+          },
+          "numerical_input": {
+            "model": "Qwen/Qwen3-8B",
+            "messages": [
+              {
+                "role": "user",
+                "content": "9.11 and 9.8, which is greater?"
+              }
+            ],
+            "temperature": 0.0,
+            "seed": 7,
+            "max_tokens": 128,
+            "logprobs": true,
+            "top_logprobs": 2,
+            "return_token_ids": true,
+            "return_tokens_as_token_ids": true
+          }
+        },
+        "scope": "Original Chat nonstream2rounds/stream1 with2048 budget;original tool auto/named x stream/nonstream4requests and Responses2turns with1024 budget. Nine original requests per endpoint. Separate matched9.11 public numerical API has128 budget andreturned token IDs/logprobs2;compare onlysame-input-history positions. Full Raw/Processed Logits,KVbytes and numeric traces ofotheroriginalrequests NOT_COLLECTED. No tolerance orbitwise criterion."
+      }
+    },
+    "r61_native_structured_client": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_client.py": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5"
+      },
+      "source_adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "Qwen2.5-0.5B-Instruct",
+        "checkpoint_manifest_sha256": "b12b7bda184908be659a87d326eab54e1c83ed682180d6cc1d2b06bc296a15c9",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "seed": 7,
+        "temperature": 0,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "max_model_len": 2048,
+        "max_num_seqs": 8,
+        "kv_cache_memory_bytes": 536870912,
+        "original_client_max_tokens": 1024,
+        "original_transports": [
+          "nonstream concurrent5",
+          "stream concurrent5"
+        ],
+        "numerical_probe_max_tokens": 128,
+        "numerical_probe_constraints": [
+          "choice",
+          "regex",
+          "json",
+          "grammar",
+          "structural_tag"
+        ]
+      },
+      "execution_run_id": "native_01",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_server.py",
+        "serve",
+        "/home/chk/models/Qwen2.5-0.5B-Instruct",
+        "--served-model-name",
+        "Qwen/Qwen2.5-0.5B-Instruct",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "49627",
+        "--dtype",
+        "bfloat16",
+        "--tensor-parallel-size",
+        "1",
+        "--pipeline-parallel-size",
+        "1",
+        "--data-parallel-size",
+        "1",
+        "--api-server-count",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "2048",
+        "--max-num-seqs",
+        "8",
+        "--max-num-batched-tokens",
+        "4096",
+        "--no-enable-chunked-prefill",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--disable-custom-all-reduce",
+        "--gpu-memory-utilization",
+        "0.7",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "online_extension_latest.OnlineEvidenceExtension",
+        "--shutdown-timeout",
+        "30",
+        "--override-generation-config",
+        "{\"max_new_tokens\": 1024, \"temperature\": 0.0}"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_01/receipt.json",
+      "raw_sha256": "597d92c73b7b0aa1e2e6aee13cccad9d895cd010c0cd34923f7ac378d2fb2c1c",
+      "passed_conditions": [
+        "unmodified_official_client",
+        "all_five_constraints_nonstream",
+        "all_five_constraints_stream",
+        "choice_and_full_regex_valid",
+        "json_schema_and_enum_valid",
+        "sql_grammar_valid",
+        "structural_tag_json_valid",
+        "native_same_model_dtype_config_gpu",
+        "actual_cuda_zero_jittor_fallback",
+        "client_server_and_owned_core_exit0",
+        "bounded_paired_logprob_audit_with_discrete_differences"
+      ],
+      "original_client_cases": [
+        {
+          "mode": "nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+          "source_sha256": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5",
+          "command": [
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_01/nonstream.capture.json"
+          ],
+          "exit_code": 0,
+          "capture": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_01/nonstream.capture.json",
+          "stdout_sha256": "c3fe712fb37fdd561bdf9ee6f1f5066ddae1486c302e6b8cd61a9502cdddb776"
+        },
+        {
+          "mode": "stream",
+          "source": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+          "source_sha256": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5",
+          "command": [
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_01/stream.capture.json",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "capture": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_01/stream.capture.json",
+          "stdout_sha256": "7557c5a65659f9933a7a937effa6be415643c1de80279929fef09b14edc81164"
+        }
+      ],
+      "placement_scope": "Original Client concurrent five constraints in both transports on BF16 CUDA; all response content/schema constraints checked. Actual API owner and EngineCore child exit0. Five separate public numerical probes are explicitly additional to the original Client."
+    },
+    "r61_jittor_structured_client": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_client.py": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5"
+      },
+      "source_adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "Qwen2.5-0.5B-Instruct",
+        "checkpoint_manifest_sha256": "b12b7bda184908be659a87d326eab54e1c83ed682180d6cc1d2b06bc296a15c9",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "seed": 7,
+        "temperature": 0,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "max_model_len": 2048,
+        "max_num_seqs": 8,
+        "kv_cache_memory_bytes": 536870912,
+        "original_client_max_tokens": 1024,
+        "original_transports": [
+          "nonstream concurrent5",
+          "stream concurrent5"
+        ],
+        "numerical_probe_max_tokens": 128,
+        "numerical_probe_constraints": [
+          "choice",
+          "regex",
+          "json",
+          "grammar",
+          "structural_tag"
+        ]
+      },
+      "execution_run_id": "jittor_01",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/jittor_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_server.py",
+        "serve",
+        "/home/chk/models/Qwen2.5-0.5B-Instruct",
+        "--served-model-name",
+        "Qwen/Qwen2.5-0.5B-Instruct",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "38931",
+        "--dtype",
+        "bfloat16",
+        "--tensor-parallel-size",
+        "1",
+        "--pipeline-parallel-size",
+        "1",
+        "--data-parallel-size",
+        "1",
+        "--api-server-count",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "2048",
+        "--max-num-seqs",
+        "8",
+        "--max-num-batched-tokens",
+        "4096",
+        "--no-enable-chunked-prefill",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--disable-custom-all-reduce",
+        "--gpu-memory-utilization",
+        "0.7",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "online_extension_latest.OnlineEvidenceExtension",
+        "--shutdown-timeout",
+        "30",
+        "--override-generation-config",
+        "{\"max_new_tokens\": 1024, \"temperature\": 0.0}"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/jittor_01/receipt.json",
+      "raw_sha256": "2b581a44b3577ceb6187e6b7f9023e7e2d29c8cfb763ba9ed544f2b40111022e",
+      "passed_conditions": [
+        "unmodified_official_client",
+        "all_five_constraints_nonstream",
+        "all_five_constraints_stream",
+        "choice_and_full_regex_valid",
+        "json_schema_and_enum_valid",
+        "sql_grammar_valid",
+        "structural_tag_json_valid",
+        "native_same_model_dtype_config_gpu",
+        "actual_cuda_zero_jittor_fallback",
+        "client_server_and_owned_core_exit0",
+        "bounded_paired_logprob_audit_with_discrete_differences"
+      ],
+      "original_client_cases": [
+        {
+          "mode": "nonstream",
+          "source": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+          "source_sha256": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5",
+          "command": [
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/jittor_01/nonstream.capture.json"
+          ],
+          "exit_code": 0,
+          "capture": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/jittor_01/nonstream.capture.json",
+          "stdout_sha256": "c3fe712fb37fdd561bdf9ee6f1f5066ddae1486c302e6b8cd61a9502cdddb776"
+        },
+        {
+          "mode": "stream",
+          "source": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+          "source_sha256": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5",
+          "command": [
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_venv/bin/python",
+            "-B",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/adapter/upstream/vllm/examples/features/structured_outputs/structured_outputs_client.py",
+            "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/jittor_01/stream.capture.json",
+            "--stream"
+          ],
+          "exit_code": 0,
+          "capture": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/jittor_01/stream.capture.json",
+          "stdout_sha256": "7557c5a65659f9933a7a937effa6be415643c1de80279929fef09b14edc81164"
+        }
+      ],
+      "placement_scope": "Original Client concurrent five constraints in both transports on BF16 CUDA; all response content/schema constraints checked. Actual API owner and EngineCore child exit0. Five separate public numerical probes are explicitly additional to the original Client.",
+      "l2_audit": {
+        "reference_run_id": "r61_native_structured_client",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_CLIENT_COMPLETE_AUDIT.json",
+        "raw_sha256": "b035073b5c253f11076338ca1e2099c876bd6e45875def46d4c015cbac4592c1",
+        "outputs": {
+          "choice_selected_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 2,
+            "max_abs": 0.004930436611175537,
+            "mean_abs": 0.0024652183055877686,
+            "p99_abs": 0.004881132245063782,
+            "rmse": 0.0034863451619726433,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 2,
+              "zero_reference_count": 0,
+              "max": 0.12169073012746272,
+              "mean": 0.06084536506373136,
+              "p99": 0.12047382282618808,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "choice_common_top2_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 4,
+            "max_abs": 0.12006950378417969,
+            "mean_abs": 0.031249985098838806,
+            "p99_abs": 0.11661533176898953,
+            "rmse": 0.06008534543496434,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 4,
+              "zero_reference_count": 0,
+              "max": 0.12169073012746272,
+              "mean": 0.03954507387913598,
+              "p99": 0.11913469518531125,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "regex_selected_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 9,
+            "max_abs": 0.2153458595275879,
+            "mean_abs": 0.03211514356856545,
+            "p99_abs": 0.2034908056259155,
+            "rmse": 0.07519925617143546,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 8,
+              "zero_reference_count": 1,
+              "max": 0.3739036662782298,
+              "mean": 0.13477656391398277,
+              "p99": 0.35841223788479615,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "regex_common_top2_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 18,
+            "max_abs": 0.2477116584777832,
+            "mean_abs": 0.07311842277542585,
+            "p99_abs": 0.24336688041687007,
+            "rmse": 0.11417964070127258,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 17,
+              "zero_reference_count": 1,
+              "max": 0.3739036662782298,
+              "mean": 0.0882201673468365,
+              "p99": 0.3571145151413955,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "json_selected_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 27,
+            "max_abs": 0.03528672456741333,
+            "mean_abs": 0.002169162521521752,
+            "p99_abs": 0.027921591885387852,
+            "rmse": 0.007123488668477607,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 26,
+              "zero_reference_count": 1,
+              "max": 0.2445045431888177,
+              "mean": 0.08027067165002706,
+              "p99": 0.23575857617346235,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "json_common_top2_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 54,
+            "max_abs": 0.25,
+            "mean_abs": 0.05000997662587544,
+            "p99_abs": 0.24999595642089845,
+            "rmse": 0.0899351578730383,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 53,
+              "zero_reference_count": 1,
+              "max": 0.2445045431888177,
+              "mean": 0.0475810538393356,
+              "p99": 0.22631293179687847,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "grammar_selected_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 25,
+            "max_abs": 0.0943688452243805,
+            "mean_abs": 0.007471857987111434,
+            "p99_abs": 0.08121527075767507,
+            "rmse": 0.021163459356424212,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 17,
+              "zero_reference_count": 8,
+              "max": 0.21964109739912874,
+              "mean": 0.0661756846864166,
+              "p99": 0.21766292304493806,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "grammar_common_top2_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 50,
+            "max_abs": 0.24297690391540527,
+            "mean_abs": 0.029689461450907402,
+            "p99_abs": 0.20048072099685652,
+            "rmse": 0.06115530787719784,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 42,
+              "zero_reference_count": 8,
+              "max": 0.21964109739912874,
+              "mean": 0.03836783448806659,
+              "p99": 0.21457202561651506,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "structural_tag_selected_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 43,
+            "max_abs": 0.03563013672828674,
+            "mean_abs": 0.002423348135469927,
+            "p99_abs": 0.03133657634258268,
+            "rmse": 0.00719249219179276,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 41,
+              "zero_reference_count": 2,
+              "max": 0.9999998807907033,
+              "mean": 0.15144775556413567,
+              "p99": 0.9999998807907033,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "structural_tag_common_top2_logprobs": {
+            "dtype": "Returned Python-float API Logprobs from BF16 model;internal dtype and live sampler mode NOT_COLLECTED",
+            "elements": 85,
+            "max_abs": 0.37469911575317383,
+            "mean_abs": 0.05116980111585994,
+            "p99_abs": 0.37388200759887696,
+            "rmse": 0.10289546802305186,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 83,
+              "zero_reference_count": 2,
+              "max": 0.9999998807907033,
+              "mean": 0.0825938276851069,
+              "p99": 0.9999998807907033,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "official_constraints_per_transport": 5,
+          "transports": [
+            "nonstream",
+            "stream"
+          ],
+          "both_endpoints_constraints_valid": true,
+          "original_text_equal": {
+            "nonstream": {
+              "choice": true,
+              "regex": true,
+              "json": true,
+              "grammar": true,
+              "structural_tag": true
+            },
+            "stream": {
+              "choice": true,
+              "regex": true,
+              "json": true,
+              "grammar": true,
+              "structural_tag": true
+            }
+          },
+          "numerical_probes": [
+            {
+              "constraint": "choice",
+              "full_tokens_equal": true,
+              "first_divergence_1based": null,
+              "same_input_history_positions": 2,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "native_output": "positive",
+              "jittor_output": "positive",
+              "returned_top2_key_changes": [],
+              "native_token_count": 2,
+              "native_token_ids_sha256": "7c1975d779ba3305353a686304728edbd0059b495e96dbba9b80546abba37070",
+              "jittor_token_count": 2,
+              "jittor_token_ids_sha256": "7c1975d779ba3305353a686304728edbd0059b495e96dbba9b80546abba37070",
+              "top1_top2_summary": {
+                "positions": 2,
+                "top1_equal": 2,
+                "top2_equal": 2
+              }
+            },
+            {
+              "constraint": "regex",
+              "full_tokens_equal": true,
+              "first_divergence_1based": null,
+              "same_input_history_positions": 9,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "native_output": "alan.turing@enigma.com\n",
+              "jittor_output": "alan.turing@enigma.com\n",
+              "returned_top2_key_changes": [],
+              "native_token_count": 9,
+              "native_token_ids_sha256": "06486323a7a2423c511f097a21f82d91d1a8197d7b3985e24a98231880e530d2",
+              "jittor_token_count": 9,
+              "jittor_token_ids_sha256": "06486323a7a2423c511f097a21f82d91d1a8197d7b3985e24a98231880e530d2",
+              "top1_top2_summary": {
+                "positions": 9,
+                "top1_equal": 9,
+                "top2_equal": 9
+              }
+            },
+            {
+              "constraint": "json",
+              "full_tokens_equal": true,
+              "first_divergence_1based": null,
+              "same_input_history_positions": 27,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "native_output": "{\n  \"brand\": \"Ford\",\n  \"model\": \"Mustang\",\n  \"car_type\": \"SUV\"\n}",
+              "jittor_output": "{\n  \"brand\": \"Ford\",\n  \"model\": \"Mustang\",\n  \"car_type\": \"SUV\"\n}",
+              "returned_top2_key_changes": [],
+              "native_token_count": 27,
+              "native_token_ids_sha256": "ce12b967392f898800bf35dd84e1725ac702ac3e991313e637c2c13d9f8a89f1",
+              "jittor_token_count": 27,
+              "jittor_token_ids_sha256": "ce12b967392f898800bf35dd84e1725ac702ac3e991313e637c2c13d9f8a89f1",
+              "top1_top2_summary": {
+                "positions": 27,
+                "top1_equal": 27,
+                "top2_equal": 27
+              }
+            },
+            {
+              "constraint": "grammar",
+              "full_tokens_equal": true,
+              "first_divergence_1based": null,
+              "same_input_history_positions": 25,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "native_output": "SELECT col_1  from table_2  where col_1 = 1 ",
+              "jittor_output": "SELECT col_1  from table_2  where col_1 = 1 ",
+              "returned_top2_key_changes": [],
+              "native_token_count": 25,
+              "native_token_ids_sha256": "863988b952ecb521c82fc3cdb8d54ecc73c32a32861140fd42c055b5fb4ef6a2",
+              "jittor_token_count": 25,
+              "jittor_token_ids_sha256": "863988b952ecb521c82fc3cdb8d54ecc73c32a32861140fd42c055b5fb4ef6a2",
+              "top1_top2_summary": {
+                "positions": 25,
+                "top1_equal": 25,
+                "top2_equal": 25
+              }
+            },
+            {
+              "constraint": "structural_tag",
+              "full_tokens_equal": true,
+              "first_divergence_1based": null,
+              "same_input_history_positions": 43,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "native_output": "<function=get_weather>{\"city\": \"New York City\"}</function>\n<function=get_weather>{\"city\": \"Boston\"}</function>\n<function=get_weather>{\"city\": \"San Francisco\"}</function>",
+              "jittor_output": "<function=get_weather>{\"city\": \"New York City\"}</function>\n<function=get_weather>{\"city\": \"Boston\"}</function>\n<function=get_weather>{\"city\": \"San Francisco\"}</function>",
+              "returned_top2_key_changes": [
+                {
+                  "position": 1,
+                  "native_only": [
+                    "token_id:3564"
+                  ],
+                  "jittor_only": [
+                    "token_id:515"
+                  ]
+                }
+              ],
+              "native_token_count": 43,
+              "native_token_ids_sha256": "bc3eef89d85c60d84bf959ea023a081980e4d6a523fefd0b4e761f8952982051",
+              "jittor_token_count": 43,
+              "jittor_token_ids_sha256": "bc3eef89d85c60d84bf959ea023a081980e4d6a523fefd0b4e761f8952982051",
+              "top1_top2_summary": {
+                "positions": 43,
+                "top1_equal": 43,
+                "top2_equal": 42
+              }
+            }
+          ],
+          "full_arrays_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_CLIENT_COMPLETE_AUDIT.json",
+          "numerical_stage": {
+            "observed": "API returned Logprobs, not captured full Raw or Processed Logits",
+            "live_sampler_mode": "NOT_COLLECTED",
+            "source_default": "raw_logprobs; inferred from pinned ModelConfig and recorded command without an override",
+            "grammar_order": "Pinned V2 model runner applies grammar bitmask before sampler call. Do not label these values generic Processed Logprobs or unconstrained Raw Logits.",
+            "source_sha256": {
+              "config/model.py": "de2309f4f710f04588ac0835e1cfd215e1310bcb136bf53142685c926256a27c",
+              "v1/worker/gpu/model_runner.py": "d7bae5b05a2a9f02c1ba29f0b4b32434cee43c3b369d3985505d3f8ed89b461b"
+            }
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen2.5-0.5B-Instruct",
+          "checkpoint_manifest_sha256": "b12b7bda184908be659a87d326eab54e1c83ed682180d6cc1d2b06bc296a15c9",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "seed": 7,
+          "temperature": 0,
+          "attention_backend": "TRITON_ATTN",
+          "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "max_model_len": 2048,
+          "max_num_seqs": 8,
+          "kv_cache_memory_bytes": 536870912,
+          "original_client_max_tokens": 1024,
+          "original_transports": [
+            "nonstream concurrent5",
+            "stream concurrent5"
+          ],
+          "numerical_probe_max_tokens": 128,
+          "numerical_probe_constraints": [
+            "choice",
+            "regex",
+            "json",
+            "grammar",
+            "structural_tag"
+          ]
+        },
+        "scope": "Five unchanged official Client constraints in both transports. Separate matched greedy seed7 publicAPI probes requestmax128 andreturnedTokenIDs/logprobs2;numeric comparisons only identical prompt/output-prefix histories. Remaining post-divergence values retained,not paired as independent errors. No full Raw/Processed Logits,KVbyte equality or other dtype/model claim."
+      }
+    },
+    "r61_native_structured_offline": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_offline.py": "b7966d5c10af26546d0f0ea03b40b1df5b2b86fe0f8840b2479d518c1d6bfe28"
+      },
+      "source_adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "checkpoint_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_seed": null,
+        "temperature": 1.0,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "original_llm_kwargs": {
+          "model": "Qwen/Qwen2.5-3B-Instruct",
+          "max_model_len": 100
+        },
+        "effective_llm_kwargs": {
+          "model": "/home/chk/models/Qwen3-0.6B",
+          "max_model_len": 100,
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "seed": 7,
+          "gpu_memory_utilization": 0.5,
+          "attention_config": {
+            "backend": "TRITON_ATTN"
+          },
+          "kv_cache_memory_bytes": 536870912
+        },
+        "original_sampling_params": [
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=16, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex=None, choice=['Positive', 'Negative'], grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=['\\n'], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex='\\\\w+@\\\\w+\\\\.com\\\\n', choice=None, grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json={'$defs': {'CarType': {'enum': ['sedan', 'SUV', 'Truck', 'Coupe'], 'title': 'CarType', 'type': 'string'}}, 'properties': {'brand': {'title': 'Brand', 'type': 'string'}, 'model': {'title': 'Model', 'type': 'string'}, 'car_type': {'$ref': '#/$defs/CarType'}}, 'required': ['brand', 'model', 'car_type'], 'title': 'CarDescription', 'type': 'object'}, regex=None, choice=None, grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex=None, choice=None, grammar='\\nroot ::= select_statement\\nselect_statement ::= \"SELECT \" column \" from \" table \" where \" condition\\ncolumn ::= \"col_1 \" | \"col_2 \"\\ntable ::= \"table_1 \" | \"table_2 \"\\ncondition ::= column \"= \" number\\nnumber ::= \"1 \" | \"2 \"\\n', json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)"
+        ]
+      },
+      "execution_run_id": "offline_native_01",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_offline.py"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/offline_native_01/receipt.json",
+      "raw_sha256": "eb1cdc3240e40b5ad4b25d9f91ac1caee7eb14af7bc964d50a4d15439b05ee4c",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/offline_native_01/observations.json",
+      "observations_sha256": "261f2239574db381f3af13bb9aa0775c61698c52abbe015a06009e7ab7f28213",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/offline_native_01/stdout.log",
+      "stdout_sha256": "b03fdc12c503a21a47be1d2c117b963f2c170dda31a1fec64caeed9bf67b9b28",
+      "passed_conditions": [
+        "original_official_source_bytes",
+        "all_original_prompts_samplingparams_and_call_order",
+        "explicit_representative_constructor_configuration",
+        "choice_allowed_set",
+        "regex_with_recorded_stop_newline_handling",
+        "car_json_schema_and_enum",
+        "full_sql_grammar",
+        "paired_four_fp32_first_position_vocab_outputs",
+        "actual_cuda_float32_jittor_parameters",
+        "zero_jittor_fallback",
+        "public_cleanup_and_actual_owner_exit0"
+      ],
+      "placement_scope": "Byte-preserved original Offline main and all four original SamplingParams/prompts. A recorded constructor wrapper supplies representative public LLM model/dtype/eager/resource arguments. Default3B and defaultcompile are not claimed. Actual in-process EngineCore owner exits0 after public cleanup.",
+      "constructor_override": {
+        "model": "/home/chk/models/Qwen3-0.6B",
+        "max_model_len": 100,
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "seed": 7,
+        "gpu_memory_utilization": 0.5,
+        "attention_config": {
+          "backend": "TRITON_ATTN"
+        },
+        "kv_cache_memory_bytes": 536870912
+      },
+      "default_configuration_status": "NOT_RUN_UNVERIFIED"
+    },
+    "r61_jittor_structured_offline": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_offline.py": "b7966d5c10af26546d0f0ea03b40b1df5b2b86fe0f8840b2479d518c1d6bfe28"
+      },
+      "source_adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "checkpoint_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_seed": null,
+        "temperature": 1.0,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "original_llm_kwargs": {
+          "model": "Qwen/Qwen2.5-3B-Instruct",
+          "max_model_len": 100
+        },
+        "effective_llm_kwargs": {
+          "model": "/home/chk/models/Qwen3-0.6B",
+          "max_model_len": 100,
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "seed": 7,
+          "gpu_memory_utilization": 0.5,
+          "attention_config": {
+            "backend": "TRITON_ATTN"
+          },
+          "kv_cache_memory_bytes": 536870912
+        },
+        "original_sampling_params": [
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=16, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex=None, choice=['Positive', 'Negative'], grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=['\\n'], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex='\\\\w+@\\\\w+\\\\.com\\\\n', choice=None, grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json={'$defs': {'CarType': {'enum': ['sedan', 'SUV', 'Truck', 'Coupe'], 'title': 'CarType', 'type': 'string'}}, 'properties': {'brand': {'title': 'Brand', 'type': 'string'}, 'model': {'title': 'Model', 'type': 'string'}, 'car_type': {'$ref': '#/$defs/CarType'}}, 'required': ['brand', 'model', 'car_type'], 'title': 'CarDescription', 'type': 'object'}, regex=None, choice=None, grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+          "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex=None, choice=None, grammar='\\nroot ::= select_statement\\nselect_statement ::= \"SELECT \" column \" from \" table \" where \" condition\\ncolumn ::= \"col_1 \" | \"col_2 \"\\ntable ::= \"table_1 \" | \"table_2 \"\\ncondition ::= column \"= \" number\\nnumber ::= \"1 \" | \"2 \"\\n', json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)"
+        ]
+      },
+      "execution_run_id": "offline_jittor_01",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/jittor_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/observe_offline.py"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/offline_jittor_01/receipt.json",
+      "raw_sha256": "48e9a0570ff069b488c9337eeb4ea31bc239575cd8bf354ad03d2ba1b6af9c4c",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/offline_jittor_01/observations.json",
+      "observations_sha256": "aaa6688ce02c82deb99bd685f6f6bdf47c88c845a82b98008a642bf637321284",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/offline_jittor_01/stdout.log",
+      "stdout_sha256": "2918db0fb258ff6ca2216ea9f42a7f0395db036aa604e3b2ce4a847628dc4b97",
+      "passed_conditions": [
+        "original_official_source_bytes",
+        "all_original_prompts_samplingparams_and_call_order",
+        "explicit_representative_constructor_configuration",
+        "choice_allowed_set",
+        "regex_with_recorded_stop_newline_handling",
+        "car_json_schema_and_enum",
+        "full_sql_grammar",
+        "paired_four_fp32_first_position_vocab_outputs",
+        "actual_cuda_float32_jittor_parameters",
+        "zero_jittor_fallback",
+        "public_cleanup_and_actual_owner_exit0"
+      ],
+      "placement_scope": "Byte-preserved original Offline main and all four original SamplingParams/prompts. A recorded constructor wrapper supplies representative public LLM model/dtype/eager/resource arguments. Default3B and defaultcompile are not claimed. Actual in-process EngineCore owner exits0 after public cleanup.",
+      "constructor_override": {
+        "model": "/home/chk/models/Qwen3-0.6B",
+        "max_model_len": 100,
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "seed": 7,
+        "gpu_memory_utilization": 0.5,
+        "attention_config": {
+          "backend": "TRITON_ATTN"
+        },
+        "kv_cache_memory_bytes": 536870912
+      },
+      "default_configuration_status": "NOT_RUN_UNVERIFIED",
+      "l2_audit": {
+        "reference_run_id": "r61_native_structured_offline",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_OFFLINE_COMPLETE_AUDIT.json",
+        "raw_sha256": "b95433e5a348310ba1288cb2a649cd1ab403359c0b39bfb4cbf70e315a0b5930",
+        "outputs": {
+          "all_four_first_position_raw_logits": {
+            "dtype": "FP32 compute_logits output before grammar mask/sampling;stored FP32",
+            "elements": 607744,
+            "max_abs": 0.012963294982910156,
+            "mean_abs": 0.0011275968145963162,
+            "p99_abs": 0.005010502338409412,
+            "rmse": 0.0015419040556147094,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 607744,
+              "zero_reference_count": 0,
+              "max": 227.4793388429752,
+              "mean": 0.004283273942596432,
+              "p99": 0.0319541637435358
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "choice_first_position_raw_logits": {
+            "dtype": "FP32 compute_logits output before grammar mask/sampling;stored FP32",
+            "elements": 151936,
+            "max_abs": 0.005354404449462891,
+            "mean_abs": 0.0008597357121717264,
+            "p99_abs": 0.0028595089912414537,
+            "rmse": 0.0010884918105968035,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 151936,
+              "zero_reference_count": 0,
+              "max": 50.51977998730696,
+              "mean": 0.0038915916559554772,
+              "p99": 0.02854876181224899
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "regex_first_position_raw_logits": {
+            "dtype": "FP32 compute_logits output before grammar mask/sampling;stored FP32",
+            "elements": 151936,
+            "max_abs": 0.012963294982910156,
+            "mean_abs": 0.0018297822463578014,
+            "p99_abs": 0.006516724824905392,
+            "rmse": 0.0023621013860744503,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 151936,
+              "zero_reference_count": 0,
+              "max": 55.979910714285715,
+              "mean": 0.0059851352381005175,
+              "p99": 0.05601443390996614
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "json_first_position_raw_logits": {
+            "dtype": "FP32 compute_logits output before grammar mask/sampling;stored FP32",
+            "elements": 151936,
+            "max_abs": 0.0067768096923828125,
+            "mean_abs": 0.0010602361681901421,
+            "p99_abs": 0.0035587906837463365,
+            "rmse": 0.0013472713431200447,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 151936,
+              "zero_reference_count": 0,
+              "max": 227.4793388429752,
+              "mean": 0.004627922424189509,
+              "p99": 0.02429427690281275
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "grammar_first_position_raw_logits": {
+            "dtype": "FP32 compute_logits output before grammar mask/sampling;stored FP32",
+            "elements": 151936,
+            "max_abs": 0.0042743682861328125,
+            "mean_abs": 0.000760633131665595,
+            "p99_abs": 0.0025516241788864098,
+            "rmse": 0.0009645698601245643,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),N!=0;no floor",
+              "nonzero_reference_count": 151936,
+              "zero_reference_count": 0,
+              "max": 80.59169054441261,
+              "mean": 0.002628446452140223,
+              "p99": 0.020874288526596025
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "outputs": [
+            {
+              "constraint": "choice",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_1based": null,
+              "native": {
+                "constraint": "choice",
+                "prompt": "Classify this sentiment: vLLM is wonderful!",
+                "prompt_token_ids": [
+                  1957,
+                  1437,
+                  419,
+                  25975,
+                  25,
+                  348,
+                  4086,
+                  44,
+                  374,
+                  11117,
+                  0
+                ],
+                "text": "Negative",
+                "token_ids": [
+                  38489,
+                  151643
+                ],
+                "finish_reason": "stop",
+                "stop_reason": 151643,
+                "constraint_valid": true
+              },
+              "jittor": {
+                "constraint": "choice",
+                "prompt": "Classify this sentiment: vLLM is wonderful!",
+                "prompt_token_ids": [
+                  1957,
+                  1437,
+                  419,
+                  25975,
+                  25,
+                  348,
+                  4086,
+                  44,
+                  374,
+                  11117,
+                  0
+                ],
+                "text": "Negative",
+                "token_ids": [
+                  38489,
+                  151643
+                ],
+                "finish_reason": "stop",
+                "stop_reason": 151643,
+                "constraint_valid": true
+              },
+              "raw_top1_top2": {
+                "native": {
+                  "top1_id": 358,
+                  "top2_id": 1084,
+                  "gap": 0.2086811065673828,
+                  "selected_first_token": 38489
+                },
+                "jittor": {
+                  "top1_id": 358,
+                  "top2_id": 1084,
+                  "gap": 0.2085123062133789,
+                  "selected_first_token": 38489
+                }
+              }
+            },
+            {
+              "constraint": "regex",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_1based": null,
+              "native": {
+                "constraint": "regex",
+                "prompt": "Generate an email address for Alan Turing, who works in Enigma.End in .com and new line. Example result:alan.turing@enigma.com\n",
+                "prompt_token_ids": [
+                  31115,
+                  458,
+                  2551,
+                  2621,
+                  369,
+                  25282,
+                  94430,
+                  11,
+                  879,
+                  4278,
+                  304,
+                  2925,
+                  11491,
+                  18569,
+                  304,
+                  659,
+                  874,
+                  323,
+                  501,
+                  1555,
+                  13,
+                  13383,
+                  1102,
+                  25,
+                  32283,
+                  734,
+                  1677,
+                  31,
+                  268,
+                  11491,
+                  905,
+                  198
+                ],
+                "text": "Answeriomkesruit@lletco.com",
+                "token_ids": [
+                  16141,
+                  33595,
+                  12556,
+                  2672,
+                  275,
+                  31,
+                  75,
+                  1149,
+                  1015,
+                  905,
+                  198
+                ],
+                "finish_reason": "stop",
+                "stop_reason": "\n",
+                "constraint_valid": true
+              },
+              "jittor": {
+                "constraint": "regex",
+                "prompt": "Generate an email address for Alan Turing, who works in Enigma.End in .com and new line. Example result:alan.turing@enigma.com\n",
+                "prompt_token_ids": [
+                  31115,
+                  458,
+                  2551,
+                  2621,
+                  369,
+                  25282,
+                  94430,
+                  11,
+                  879,
+                  4278,
+                  304,
+                  2925,
+                  11491,
+                  18569,
+                  304,
+                  659,
+                  874,
+                  323,
+                  501,
+                  1555,
+                  13,
+                  13383,
+                  1102,
+                  25,
+                  32283,
+                  734,
+                  1677,
+                  31,
+                  268,
+                  11491,
+                  905,
+                  198
+                ],
+                "text": "Answeriomkesruit@lletco.com",
+                "token_ids": [
+                  16141,
+                  33595,
+                  12556,
+                  2672,
+                  275,
+                  31,
+                  75,
+                  1149,
+                  1015,
+                  905,
+                  198
+                ],
+                "finish_reason": "stop",
+                "stop_reason": "\n",
+                "constraint_valid": true
+              },
+              "raw_top1_top2": {
+                "native": {
+                  "top1_id": 16141,
+                  "top2_id": 32313,
+                  "gap": 1.111135482788086,
+                  "selected_first_token": 16141
+                },
+                "jittor": {
+                  "top1_id": 16141,
+                  "top2_id": 32313,
+                  "gap": 1.1127243041992188,
+                  "selected_first_token": 16141
+                }
+              }
+            },
+            {
+              "constraint": "json",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_1based": null,
+              "native": {
+                "constraint": "json",
+                "prompt": "Generate a JSON with the brand, model and car_type of the most iconic car from the 90's",
+                "prompt_token_ids": [
+                  31115,
+                  264,
+                  4718,
+                  448,
+                  279,
+                  6741,
+                  11,
+                  1614,
+                  323,
+                  1803,
+                  1819,
+                  315,
+                  279,
+                  1429,
+                  26277,
+                  1803,
+                  504,
+                  279,
+                  220,
+                  24,
+                  15,
+                  594
+                ],
+                "text": "{\n\n    \"brand\": \"Tesla\",\n    \"model\": \"Model S\",\n    \"car_type\": \"SUV\"\n    }",
+                "token_ids": [
+                  4257,
+                  262,
+                  330,
+                  13473,
+                  788,
+                  330,
+                  89441,
+                  756,
+                  262,
+                  330,
+                  2528,
+                  788,
+                  330,
+                  1712,
+                  328,
+                  756,
+                  262,
+                  330,
+                  6918,
+                  1819,
+                  788,
+                  330,
+                  50,
+                  22246,
+                  698,
+                  262,
+                  335,
+                  151643
+                ],
+                "finish_reason": "stop",
+                "stop_reason": 151643,
+                "constraint_valid": true
+              },
+              "jittor": {
+                "constraint": "json",
+                "prompt": "Generate a JSON with the brand, model and car_type of the most iconic car from the 90's",
+                "prompt_token_ids": [
+                  31115,
+                  264,
+                  4718,
+                  448,
+                  279,
+                  6741,
+                  11,
+                  1614,
+                  323,
+                  1803,
+                  1819,
+                  315,
+                  279,
+                  1429,
+                  26277,
+                  1803,
+                  504,
+                  279,
+                  220,
+                  24,
+                  15,
+                  594
+                ],
+                "text": "{\n\n    \"brand\": \"Tesla\",\n    \"model\": \"Model S\",\n    \"car_type\": \"SUV\"\n    }",
+                "token_ids": [
+                  4257,
+                  262,
+                  330,
+                  13473,
+                  788,
+                  330,
+                  89441,
+                  756,
+                  262,
+                  330,
+                  2528,
+                  788,
+                  330,
+                  1712,
+                  328,
+                  756,
+                  262,
+                  330,
+                  6918,
+                  1819,
+                  788,
+                  330,
+                  50,
+                  22246,
+                  698,
+                  262,
+                  335,
+                  151643
+                ],
+                "finish_reason": "stop",
+                "stop_reason": 151643,
+                "constraint_valid": true
+              },
+              "raw_top1_top2": {
+                "native": {
+                  "top1_id": 624,
+                  "top2_id": 382,
+                  "gap": 0.11075210571289062,
+                  "selected_first_token": 4257
+                },
+                "jittor": {
+                  "top1_id": 624,
+                  "top2_id": 382,
+                  "gap": 0.11071395874023438,
+                  "selected_first_token": 4257
+                }
+              }
+            },
+            {
+              "constraint": "grammar",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_1based": null,
+              "native": {
+                "constraint": "grammar",
+                "prompt": "Generate an SQL query to show the 'username' and 'email' from the 'users' table.",
+                "prompt_token_ids": [
+                  31115,
+                  458,
+                  7870,
+                  3239,
+                  311,
+                  1473,
+                  279,
+                  364,
+                  5113,
+                  6,
+                  323,
+                  364,
+                  2332,
+                  6,
+                  504,
+                  279,
+                  364,
+                  4218,
+                  6,
+                  1965,
+                  13
+                ],
+                "text": "SELECT col_1  from table_1  where col_2 = 1 ",
+                "token_ids": [
+                  4858,
+                  220,
+                  1015,
+                  75,
+                  62,
+                  16,
+                  220,
+                  504,
+                  1965,
+                  62,
+                  16,
+                  256,
+                  2870,
+                  220,
+                  2074,
+                  62,
+                  17,
+                  284,
+                  220,
+                  16,
+                  220,
+                  151645
+                ],
+                "finish_reason": "stop",
+                "stop_reason": null,
+                "constraint_valid": true
+              },
+              "jittor": {
+                "constraint": "grammar",
+                "prompt": "Generate an SQL query to show the 'username' and 'email' from the 'users' table.",
+                "prompt_token_ids": [
+                  31115,
+                  458,
+                  7870,
+                  3239,
+                  311,
+                  1473,
+                  279,
+                  364,
+                  5113,
+                  6,
+                  323,
+                  364,
+                  2332,
+                  6,
+                  504,
+                  279,
+                  364,
+                  4218,
+                  6,
+                  1965,
+                  13
+                ],
+                "text": "SELECT col_1  from table_1  where col_2 = 1 ",
+                "token_ids": [
+                  4858,
+                  220,
+                  1015,
+                  75,
+                  62,
+                  16,
+                  220,
+                  504,
+                  1965,
+                  62,
+                  16,
+                  256,
+                  2870,
+                  220,
+                  2074,
+                  62,
+                  17,
+                  284,
+                  220,
+                  16,
+                  220,
+                  151645
+                ],
+                "finish_reason": "stop",
+                "stop_reason": null,
+                "constraint_valid": true
+              },
+              "raw_top1_top2": {
+                "native": {
+                  "top1_id": 7281,
+                  "top2_id": 4710,
+                  "gap": 0.4232501983642578,
+                  "selected_first_token": 4858
+                },
+                "jittor": {
+                  "top1_id": 7281,
+                  "top2_id": 4710,
+                  "gap": 0.4232521057128906,
+                  "selected_first_token": 4858
+                }
+              }
+            }
+          ],
+          "sampling": "Original temperature1.0 and structured constraints;selected tokens need not equal unmasked Raw argmax"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "checkpoint_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb",
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "sampling_seed": null,
+          "temperature": 1.0,
+          "attention_backend": "TRITON_ATTN",
+          "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "original_llm_kwargs": {
+            "model": "Qwen/Qwen2.5-3B-Instruct",
+            "max_model_len": 100
+          },
+          "effective_llm_kwargs": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "max_model_len": 100,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "enforce_eager": true,
+            "seed": 7,
+            "gpu_memory_utilization": 0.5,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "kv_cache_memory_bytes": 536870912
+          },
+          "original_sampling_params": [
+            "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=16, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex=None, choice=['Positive', 'Negative'], grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+            "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=['\\n'], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex='\\\\w+@\\\\w+\\\\.com\\\\n', choice=None, grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+            "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json={'$defs': {'CarType': {'enum': ['sedan', 'SUV', 'Truck', 'Coupe'], 'title': 'CarType', 'type': 'string'}}, 'properties': {'brand': {'title': 'Brand', 'type': 'string'}, 'model': {'title': 'Model', 'type': 'string'}, 'car_type': {'$ref': '#/$defs/CarType'}}, 'required': ['brand', 'model', 'car_type'], 'title': 'CarDescription', 'type': 'object'}, regex=None, choice=None, grammar=None, json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)",
+            "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=1.0, top_p=1.0, top_k=0, min_p=0.0, seed=None, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=50, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=StructuredOutputsParams(json=None, regex=None, choice=None, grammar='\\nroot ::= select_statement\\nselect_statement ::= \"SELECT \" column \" from \" table \" where \" condition\\ncolumn ::= \"col_1 \" | \"col_2 \"\\ntable ::= \"table_1 \" | \"table_2 \"\\ncondition ::= column \"= \" number\\nnumber ::= \"1 \" | \"2 \"\\n', json_object=None, disable_any_whitespace=False, disable_additional_properties=False, whitespace_pattern=None, structural_tag=None, _backend=None, _backend_was_auto=False), extra_args=None)"
+          ]
+        },
+        "scope": "Four original prompts/SamplingParams and call order,original max_model_len100,explicit Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN constructor kwargs. Compare four full151936-vocab compute_logits outputs atfirst generation positions with matched complete prompt andactualmodeltokens/positions. Later Raw Logits,Processed Logits,Logprobs andKVbytes NOT_COLLECTED. Temperature remains original1.0;selected tokens are subject to structural masking andsampling,not constrained to Raw argmax. Default3B/defaultcompile notexecuted orclaimed."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -12066,6 +14681,10 @@
       "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9": {
         "content_sha256": "e96bfc63bf77010acf97e6986e18c33d43a12c8b545d526d34a2def08e1dafc3",
         "runtime_tree": "786cbafa163fd598b86e6405d1219000219d7de5"
+      },
+      "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5": {
+        "content_sha256": "cab8ed06245cc0d4010b30e0937cd1a2945b36d99c89ec29383d1b781ed199b7",
+        "runtime_tree": "68c3eba000bfba456b4fcf5ce6168d99efc3a66f"
       }
     },
     "content_manifests": {
@@ -12717,12 +15336,45 @@
         "changed_runtime_files": [
           "jittor_vllm/buffers.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "The actual Reasoning source is cb56b62. The exact runtime delta to da138 is only buffers.py. Its V1 metadata mirrors require speculative_config.method==ngram; these public server commands do not enable speculation. Without a mirror the copy wrapper delegates unchanged, and real Triton launches retain the existing bridge. No reasoning/tool/Responses parser, HTTP, model math, Attention kernel, tokenizer or dependency change occurred. Independent Host tests cover warmup install/repeat/rollback and real-launch delegation. The actual da138 FP16 official OPT Pause/Resume CUDA run has zero fallback and parent/Core exit0, verifying the shared runtime boundary. Review is limited to recorded FP16 configurations and preserves actual cb56 run identities, initial truncations and generated differences.",
+            "regression_run_ids": [
+              "r59_float16_buffers_regression"
+            ]
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "The actual Reasoning source is cb56b62. The exact runtime delta to da138 is only buffers.py. Its V1 metadata mirrors require speculative_config.method==ngram; these public server commands do not enable speculation. Without a mirror the copy wrapper delegates unchanged, and real Triton launches retain the existing bridge. No reasoning/tool/Responses parser, HTTP, model math, Attention kernel, tokenizer or dependency change occurred. Independent Host tests cover warmup install/repeat/rollback and real-launch delegation. The actual da138 FP16 official OPT Pause/Resume CUDA run has zero fallback and parent/Core exit0, verifying the shared runtime boundary. Review is limited to recorded FP16 configurations and preserves actual cb56 run identities, initial truncations and generated differences.",
+            "regression_run_ids": [
+              "r59_float16_buffers_regression"
+            ]
+          },
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "The actual Reasoning source is cb56b62. The exact runtime delta to da138 is only buffers.py. Its V1 metadata mirrors require speculative_config.method==ngram; these public server commands do not enable speculation. Without a mirror the copy wrapper delegates unchanged, and real Triton launches retain the existing bridge. No reasoning/tool/Responses parser, HTTP, model math, Attention kernel, tokenizer or dependency change occurred. Independent Host tests cover warmup install/repeat/rollback and real-launch delegation. The actual da138 FP16 official OPT Pause/Resume CUDA run has zero fallback and parent/Core exit0, verifying the shared runtime boundary. Review is limited to recorded FP16 configurations and preserves actual cb56 run identities, initial truncations and generated differences.",
+            "regression_run_ids": [
+              "r59_float16_buffers_regression"
+            ]
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "The actual Reasoning source is cb56b62. The exact runtime delta to da138 is only buffers.py. Its V1 metadata mirrors require speculative_config.method==ngram; these public server commands do not enable speculation. Without a mirror the copy wrapper delegates unchanged, and real Triton launches retain the existing bridge. No reasoning/tool/Responses parser, HTTP, model math, Attention kernel, tokenizer or dependency change occurred. Independent Host tests cover warmup install/repeat/rollback and real-launch delegation. The actual da138 FP16 official OPT Pause/Resume CUDA run has zero fallback and parent/Core exit0, verifying the shared runtime boundary. Review is limited to recorded FP16 configurations and preserves actual cb56 run identities, initial truncations and generated differences.",
+            "regression_run_ids": [
+              "r59_float16_buffers_regression"
+            ]
+          }
+        }
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-ngram-followup-b-r59/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "fac1fd23b6aced457e3ae66106baaad638dafb3501c220472d4e20c044c5bfea"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/GROUP_SOURCE_REVIEW.json",
+    "review_sha256": "dac68ee6176ac88dc2a0e0acbad6dd2dd80ff3e9800afb083f24185ee3abbcf6"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
