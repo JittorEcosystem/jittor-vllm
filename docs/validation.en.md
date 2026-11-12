@@ -993,9 +993,21 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r66 float16 bootstrap regression](#execution-r66-float16-bootstrap-regression) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/features/batch_invariance/reproducibility_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float16", "enable_prefix_caching": false, "enforce_eager": true, "input": "Four original prompts x16 Tokens;fixedseed42 full batch versus4 singletons", "original_effective_kwargs": {"actual_kwargs": "{'model': '/home/chk/models/Qwen3-0.6B', 'dtype': 'float16', 'tensor_parallel_size': 1, 'enforce_eager': True, 'compilation_config': {'mode': 0}, 'attention_config': {'backend': 'TRITON_ATTN'}, 'max_model_len': 1024, 'max_num_seqs': 4, 'max_num_batched_tokens': 1024, 'kv_cache_memory_bytes': 536870912, 'gpu_memory_utilization': 0.5, 'enable_chunked_prefill': False, 'enable_prefix_caching': False, 'async_scheduling': False, 'disable_custom_all_reduce': True, 'seed': 7}", "block_size": 16, "dtype": "torch.float16", "enable_prefix_caching": false, "gpu_memory_utilization": 0.5, "max_num_seqs": 4, "model": "/home/chk/models/Qwen3-0.6B"}, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same Qwen3 FP16 config,original prompts/SamplingParams andphysicalGPU;all official/fixedseedTokenIDs,text agree4/4.", "run_id": "r66_native_batch_reference"}; {"l1": "Original generated requests and fixed-seed crossbatch assertions complete. No floating L2 output captured by this bounded acceptance."} | 98dff2a / 0a23c24 / 9974a77 | ["Qwen3-0.6B FP16 TP1 eager TRITON_ATTN representative L1 only;not whole-task Support PASS.", "Official OPT-125M default Jittor compilation remains blocked at public Framework torch.fx._lazy_graph_module. Original A failure and runtime-tree equivalence retained in /home/chk/jittor-lab/_state/cuda-batch-invariance-a-r2/AGENT_B_HANDOFF.md;not rerun as a known blocker.", "No new Raw Logits,Logprobs or tensor-valued L2 pair collected for Batch Invariance. Exact Token agreement is not a bitwise numerical claim.", "Native/Jittor one independent process each in B;A repeated-process evidence retained with its actual SHA/environment,not relabeled as B runs."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/features/batch_invariance/reproducibility_offline.py` / cuda | reason: Independent exact PR42 candidate acceptance;default OPT compile and full task remain incomplete; target_level: L1; command: python /home/chk/jittor-lab/_state/support-batch-invariance-b-r66/run_case.py jittor jittor_02; reference_command: python /home/chk/jittor-lab/_state/support-batch-invariance-b-r66/run_case.py native native_02 | Partially verified; ["Qwen3-0.6B FP16 TP1 eager TRITON_ATTN representative L1 only;not whole-task Support PASS.", "Official OPT-125M default Jittor compilation remains blocked at public Framework torch.fx._lazy_graph_module. Original A failure and runtime-tree equivalence retained in /home/chk/jittor-lab/_state/cuda-batch-invariance-a-r2/AGENT_B_HANDOFF.md;not rerun as a known blocker.", "No new Raw Logits,Logprobs or tensor-valued L2 pair collected for Batch Invariance. Exact Token agreement is not a bitwise numerical claim.", "Native/Jittor one independent process each in B;A repeated-process evidence retained with its actual SHA/environment,not relabeled as B runs."]; Bounded Qwen FP16 original and crossbatch L1 only;cannot promote whole task. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-features-kv-events"></a>
 
@@ -1147,7 +1159,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM integration: [`da13840`](https://github.com/JittorEcosystem/jittor-vllm/commit/da138408beaedae8251047d667c07d7f53e8c0c7)
+- vLLM integration: [`9974a77`](https://github.com/JittorEcosystem/jittor-vllm/commit/9974a77d9142ff9c0c480bf66047ccee572ab281)
 <a id="execution-jittor-host"></a>
 
 ### Jittor — Parameters and data structures
@@ -2871,6 +2883,66 @@ Original run.sh executes byte-preserved prefill and decode in original order. Ex
 
 Discrete: [{"first_divergence_1based": null, "jittor_cached_tokens": 0, "jittor_finish_reason": "length", "jittor_tokens": 1, "native_cached_tokens": 0, "native_finish_reason": "length", "native_tokens": 1, "phase": "prefill_example", "raw_top1_top2": {"jittor": {"gap": 0.052412986755371094, "top1_id": 17599, "top2_id": 3757}, "native": {"gap": 0.05192756652832031, "top1_id": 17599, "top2_id": 3757}}, "request": 0, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_cached_tokens": 992, "jittor_finish_reason": "length", "jittor_tokens": 1, "native_cached_tokens": 992, "native_finish_reason": "length", "native_tokens": 1, "phase": "prefill_example", "raw_top1_top2": {"jittor": {"gap": 0.004694938659667969, "top1_id": 220, "top2_id": 279}, "native": {"gap": 0.004864692687988281, "top1_id": 220, "top2_id": 279}}, "request": 1, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_cached_tokens": 0, "jittor_finish_reason": "length", "jittor_tokens": 1, "native_cached_tokens": 0, "native_finish_reason": "length", "native_tokens": 1, "phase": "prefill_example", "raw_top1_top2": {"jittor": {"gap": 1.1424341201782227, "top1_id": 1112, "top2_id": 537}, "native": {"gap": 1.1411819458007812, "top1_id": 1112, "top2_id": 537}}, "request": 2, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_cached_tokens": 496, "jittor_finish_reason": "length", "jittor_tokens": 1, "native_cached_tokens": 496, "native_finish_reason": "length", "native_tokens": 1, "phase": "prefill_example", "raw_top1_top2": {"jittor": {"gap": 0.13967609405517578, "top1_id": 279, "top2_id": 220}, "native": {"gap": 0.1397228240966797, "top1_id": 279, "top2_id": 220}}, "request": 3, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_cached_tokens": 992, "jittor_finish_reason": "length", "jittor_tokens": 10, "native_cached_tokens": 992, "native_finish_reason": "length", "native_tokens": 10, "phase": "decode_example", "raw_top1_top2": {"jittor": {"gap": 0.22733402252197266, "top1_id": 13, "top2_id": 11}, "native": {"gap": 0.22623825073242188, "top1_id": 13, "top2_id": 11}}, "request": 0, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_cached_tokens": 992, "jittor_finish_reason": "length", "jittor_tokens": 10, "native_cached_tokens": 992, "native_finish_reason": "length", "native_tokens": 10, "phase": "decode_example", "raw_top1_top2": {"jittor": {"gap": 0.007615089416503906, "top1_id": 220, "top2_id": 279}, "native": {"gap": 0.006978034973144531, "top1_id": 220, "top2_id": 279}}, "request": 1, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_cached_tokens": 496, "jittor_finish_reason": "length", "jittor_tokens": 10, "native_cached_tokens": 496, "native_finish_reason": "length", "native_tokens": 10, "phase": "decode_example", "raw_top1_top2": {"jittor": {"gap": 0.4286003112792969, "top1_id": 14019, "top2_id": 1077}, "native": {"gap": 0.42731475830078125, "top1_id": 14019, "top2_id": 1077}}, "request": 2, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_cached_tokens": 496, "jittor_finish_reason": "length", "jittor_tokens": 10, "native_cached_tokens": 496, "native_finish_reason": "length", "native_tokens": 10, "phase": "decode_example", "raw_top1_top2": {"jittor": {"gap": 1.2600173950195312, "top1_id": 6722, "top2_id": 3283}, "native": {"gap": 1.2601213455200195, "top1_id": 6722, "top2_id": 3283}}, "request": 3, "text_equal": true, "tokens_equal": true}]
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r66-float32-bootstrap-regression"></a>
+
+### Jittor — r66 float32 bootstrap regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Necessary actual same-dtype current-source startup boundary after bootstrap registry delta;full original workflow and real owner exit0,zero fallback. FP32 Engine4 outputs;FP16 official Batch4x16 plusfixedseedcrossbatch;BF16 original Trace8+8 assertion. Not replacement L2 pair or full-task numerical acceptance.
+
+
+<a id="execution-r66-float16-bootstrap-regression"></a>
+
+### Jittor — r66 float16 bootstrap regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Necessary actual same-dtype current-source startup boundary after bootstrap registry delta;full original workflow and real owner exit0,zero fallback. FP32 Engine4 outputs;FP16 official Batch4x16 plusfixedseedcrossbatch;BF16 original Trace8+8 assertion. Not replacement L2 pair or full-task numerical acceptance.
+
+
+<a id="execution-r66-bfloat16-bootstrap-regression"></a>
+
+### Jittor — r66 bfloat16 bootstrap regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Necessary actual same-dtype current-source startup boundary after bootstrap registry delta;full original workflow and real owner exit0,zero fallback. FP32 Engine4 outputs;FP16 official Batch4x16 plusfixedseedcrossbatch;BF16 original Trace8+8 assertion. Not replacement L2 pair or full-task numerical acceptance.
+
+
+<a id="execution-r66-native-batch-reference"></a>
+
+### PyTorch — r66 native batch reference
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+Independent Native FP16 official original and fixed-seed crossbatch pairing on same GPU;not a new floating L2 audit.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
