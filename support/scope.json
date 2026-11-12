@@ -1832,25 +1832,96 @@
       "catalog_refs": [
         "example:examples/deployment/async_llm_streaming.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "12a76062ff179983e1496a6f3d8af4aecd073849",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "All three original sequential streaming prompts;original DELTA SamplingParams max100,temperature0.8,top_p0.95,seed42",
+        "tensor_parallel_size": 1,
+        "seed": 7,
+        "sampling_seed": 42,
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "effective_engine_args": {
+          "model": "/home/chk/models/Qwen3-0.6B",
+          "enforce_eager": true,
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "seed": 7,
+          "max_model_len": 1024,
+          "max_num_seqs": 4,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "attention_config": {
+            "backend": "TRITON_ATTN"
+          }
+        },
+        "actual_engine_config": {
+          "dtype": "torch.float32",
+          "seed": 7,
+          "enforce_eager": true,
+          "tp": 1,
+          "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+          "async_scheduling": true,
+          "enable_prefix_caching": true,
+          "enable_chunked_prefill": true,
+          "core_client_class": "AsyncMPClient"
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/deployment/async_llm_streaming.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r63_native_async_streaming",
+        "comparison": "Same checkpoint/tokenizer,FP32,original prompts and SamplingParams,public engine arguments and physical GPU. Three independent-prompt first-position actual input token/position arrays matched."
+      },
+      "tolerances": {
+        "l2": "Descriptive FP32 Raw output audit only;no bitwise,token-equality or universal numeric threshold"
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r63_native_async_streaming",
+        "r63_jittor_async_streaming",
+        "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/ASYNC_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/ASYNC_CONTRACT_REVIEW.json",
+        "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/HISTORICAL_ASYNC_EVIDENCE_REVIEW.json"
+      ],
+      "limitations": [
+        "Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original Llama checkpoint,other dtypes/parallel layouts and performance remain unverified.",
+        "Original workflow runs three requests sequentially using real AsyncLLM DELTA generators. It does not call abort or run concurrent requests;generic cancellation and concurrency are not claimed.",
+        "Original exception handler was checked separately with a Host failing generator and verified to print and re-raise the same error. No injected failure is described as real CUDA model evidence.",
+        "L2 covers full FP32 Raw vocab at first position of each independent original prompt. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Sampling remains stochastic temperature0.8/top_p0.95/seed42;all actual cross-backend Token/text differences and first divergences are retained without a bitwise requirement.",
+        "Historical R15 used private candidate patches and called stream_response through a separate driver instead of full official main. It remains original historical evidence and is not relabeled as current main acceptance."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-12",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -1859,7 +1930,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r63_jittor_async_streaming",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Three original sequential DELTA requests and all original SamplingParams. Complete per-event TokenIDs/text,terminal andfinalization states,full reconstructed text andrequest ordering checked. Full FP32 Raw vocab at first position of each independent original prompt;actual prompt andmodelinputtokens/positions match. Later Raw,Processed Logits,Logprobs andKVbytes NOT_COLLECTED. Temperature0.8 andtop_p0.95 remainunchanged;cross-backend sampled Token differences are descriptive,not anautomatic L1 failure. No concurrent,cancellation,backward orperformance claim. Original error propagation separately validated as Hostonly."
+          },
+          "selection": {
+            "reason": "Complete the single official Async Streaming source,all original requests and real lifecycle in the permitted representative configuration",
+            "target_level": "L2",
+            "command": "python /home/chk/jittor-lab/_state/support-async-streaming-b-r63/run_async.py jittor jittor_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-async-streaming-b-r63/run_async.py native native_01"
+          },
+          "scope": "All declared official workflow conditions complete;concurrent/cancellation configurations not present in this example and not claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -1867,7 +1955,23 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "byte_preserved_complete_official_main",
+        "all_three_original_prompts_and_request_ids",
+        "original_delta_sampling_temperature_top_p_seed_and_cap",
+        "multiple_real_delta_events_each_request",
+        "full_token_and_text_reconstruction_equals_tokenizer_decode",
+        "single_terminal_event_each_request",
+        "original_sequential_request_order",
+        "zero_remaining_requests_and_normal_generator_finalization",
+        "original_public_shutdown_and_actual_enginecore_exit0",
+        "actual_cuda_float32_parameters_and_zero_jittor_fallback",
+        "same_native_model_dtype_seed_config_physical_gpu",
+        "three_matching_first_position_full_raw_fp32_vectors",
+        "descriptive_metrics_discrete_nonfinite_and_artifact_hashes",
+        "original_exception_reraised_host_only_check"
+      ]
     },
     {
       "id": "example:examples/deployment/llm_engine_example.py",
