@@ -625,9 +625,21 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r64 jittor metrics](#execution-r64-jittor-metrics) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/observability/metrics/offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-metrics-b-r64/MODEL_IDENTITY.json", "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"actual_engine_config": {"attention_backend": "AttentionBackendEnum.TRITON_ATTN", "dtype": "torch.float32", "enforce_eager": true, "log_stats": true, "seed": 7, "tp": 1}, "attention_backend": "TRITON_ATTN", "disable_log_stats": false, "dtype": "float32", "effective_llm_kwargs": {"attention_config": {"backend": "TRITON_ATTN"}, "disable_log_stats": false, "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.5, "kv_cache_memory_bytes": 536870912, "max_model_len": 512, "max_num_seqs": 4, "model": "/home/chk/models/Qwen3-0.6B", "seed": 7, "tensor_parallel_size": 1}, "enforce_eager": true, "input": "Four original prompts and SamplingParams;original typed get_metrics snapshot after complete generation", "max_tokens": 16, "sampling_seed": null, "seed": 7, "temperature": 0.8, "tensor_parallel_size": 1, "top_p": 0.95}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same full checkpoint/tokenizer,FP32,original prompts and SamplingParams,public constructor settings and physical GPU. Actual first-step model input tokens/positions matched;metric counters checked against each backend actual complete outputs.", "run_id": "r64_native_metrics"}; {"l2": "Descriptive FP32 Raw output statistics only;no bitwise or universal numeric threshold. Metric durations are observations,not equal-valued correctness or performance thresholds."} | 98dff2a / 0a23c24 / 468226b | ["Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original OPT checkpoint,default compilation,other dtypes/layouts remain unverified.", "All actual returned Gauge/Counter/Histogram objects and histogram invariants audited. Non-speculative configuration emits no accepted-token-position Vector;the speculative Vector branch is not claimed.", "Full raw metric labels/values and timing histograms retained. No duration equality,latency/speedup or L4 performance acceptance claim.", "L2 samples full FP32 Raw vocab at first step for four original requests. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Original stochastic temperature0.8/top_p0.95 and sampling seedNone remain unchanged;all output differences are recorded descriptively.", "This offline Metrics workflow does not establish the separate Prometheus/Grafana,dashboard or distributed observability tasks."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/observability/metrics/offline.py` / cuda | reason: Complete original four-request offline Metrics workflow and actual typed snapshot under the existing representative-configuration contract; target_level: L2; command: python /home/chk/jittor-lab/_state/support-metrics-b-r64/run_metrics.py jittor jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-metrics-b-r64/run_metrics.py native native_01 | Verified; ["Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original OPT checkpoint,default compilation,other dtypes/layouts remain unverified.", "All actual returned Gauge/Counter/Histogram objects and histogram invariants audited. Non-speculative configuration emits no accepted-token-position Vector;the speculative Vector branch is not claimed.", "Full raw metric labels/values and timing histograms retained. No duration equality,latency/speedup or L4 performance acceptance claim.", "L2 samples full FP32 Raw vocab at first step for four original requests. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Original stochastic temperature0.8/top_p0.95 and sampling seedNone remain unchanged;all output differences are recorded descriptively.", "This offline Metrics workflow does not establish the separate Prometheus/Grafana,dashboard or distributed observability tasks."]; All declared requirements for the single official Metrics source complete;other configurations and separate deployment tasks unverified. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-features-logging-configuration-md"></a>
 
@@ -2755,6 +2767,51 @@ Three original sequential DELTA requests and all original SamplingParams. Comple
 | all_three_first_position_raw_logits (FP32 compute_logits before sampling;storedfloat32) | 0.010609745979309082 | 0.0013037740447027484 | 0.005569918155670164 | 0.0017784756743086778 | 0.03151947302750796 |
 
 Discrete: {"requests": [{"first_token_divergence_1based": null, "jittor_chunk_count": 100, "jittor_finish_reason": "length", "jittor_token_count": 100, "native_chunk_count": 98, "native_finish_reason": "length", "native_token_count": 100, "raw_top1_top2": {"jittor": {"gap": 0.9773435592651367, "top1_id": 264, "top2_id": 537}, "native": {"gap": 0.9749641418457031, "top1_id": 264, "top2_id": 537}}, "request_id": "stream-example-1", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "jittor_chunk_count": 100, "jittor_finish_reason": "length", "jittor_token_count": 100, "native_chunk_count": 62, "native_finish_reason": "length", "native_token_count": 100, "raw_top1_top2": {"jittor": {"gap": 6.7722673416137695, "top1_id": 11, "top2_id": 1052}, "native": {"gap": 6.773444175720215, "top1_id": 11, "top2_id": 1052}}, "request_id": "stream-example-2", "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": null, "jittor_chunk_count": 100, "jittor_finish_reason": "length", "jittor_token_count": 100, "native_chunk_count": 43, "native_finish_reason": "length", "native_token_count": 100, "raw_top1_top2": {"jittor": {"gap": 2.1342411041259766, "top1_id": 311, "top2_id": 279}, "native": {"gap": 2.134455680847168, "top1_id": 311, "top2_id": 279}}, "request_id": "stream-example-3", "text_equal": true, "tokens_equal": true}], "sampling": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.8, top_p=0.95, top_k=0, min_p=0.0, seed=42, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=100, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r64-native-metrics"></a>
+
+### PyTorch — r64 native metrics
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+Byte-preserved official Metrics main;original four prompts,SamplingParams and disable_log_stats=False. Explicit public representative constructor settings. Actual CUDA,typed metric snapshot,public in-process cleanup and real owner exit0.
+
+
+<a id="execution-r64-jittor-metrics"></a>
+
+### Jittor — r64 jittor metrics
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Byte-preserved official Metrics main;original four prompts,SamplingParams and disable_log_stats=False. Explicit public representative constructor settings. Actual CUDA,typed metric snapshot,public in-process cleanup and real owner exit0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Byte-preserved complete original Metrics main,all four original prompts/SamplingParams andactual typed get_metrics snapshot. Counts checked against actual complete generated requests;histogram bucket/count/sum invariants checked. Four complete FP32 first-position Raw vocab rows compared with same complete prompts andactual modelinputtokens/positions. Later Raw,Processed Logits,Logprobs andKVbytes NOT_COLLECTED. Duration scalars retained separately as observational data,not equal-valued correctness orL4 performance claims. No Vector emitted by non-speculative configuration;speculative Vector branch unverified.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all_four_first_position_raw_logits (FP32 compute_logits output before sampling;stored float32) | 0.010343551635742188 | 0.0013141516013015382 | 0.004970073699951172 | 0.001723948172085987 | 0.026034192019913274 |
+| request_0_first_raw_logits (FP32 compute_logits output before sampling;stored float32) | 0.005340576171875 | 0.0007781815126094192 | 0.0025508165359496987 | 0.0009695126471562427 | 0.02120855957105451 |
+| request_1_first_raw_logits (FP32 compute_logits output before sampling;stored float32) | 0.007869720458984375 | 0.0016962029461583348 | 0.004958307743072508 | 0.002067378985760443 | 0.03559936829945799 |
+| request_2_first_raw_logits (FP32 compute_logits output before sampling;stored float32) | 0.010343551635742188 | 0.0018195631145936082 | 0.006021761894226055 | 0.0022789475970460714 | 0.025826348107507405 |
+| request_3_first_raw_logits (FP32 compute_logits output before sampling;stored float32) | 0.005746603012084961 | 0.0009626588318447904 | 0.0032101333141326856 | 0.001216707198266131 | 0.021290718785473513 |
+
+Discrete: {"metric_invariants": {"jittor": {"all_metric_data_finite": true, "generation_tokens": 64, "histogram_bucket_invariants": true, "metric_objects": 45, "prompt_tokens": 22, "request_success": 4, "running": 0, "timing_scope": "Duration values retained verbatim;no cross-backend equality or performance threshold.", "types": ["Counter", "Gauge", "Histogram"], "vector_emitted": false, "waiting": 0}, "native": {"all_metric_data_finite": true, "generation_tokens": 64, "histogram_bucket_invariants": true, "metric_objects": 45, "prompt_tokens": 22, "request_success": 4, "running": 0, "timing_scope": "Duration values retained verbatim;no cross-backend equality or performance threshold.", "types": ["Counter", "Gauge", "Histogram"], "vector_emitted": false, "waiting": 0}}, "requests": [{"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "raw_top1_top2": {"jittor": {"gap": 0.013519287109375, "top1_id": 444, "top2_id": 40135}, "native": {"gap": 0.013059616088867188, "top1_id": 444, "top2_id": 40135}}, "request_index": 0, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "raw_top1_top2": {"jittor": {"gap": 0.2743721008300781, "top1_id": 279, "top2_id": 264}, "native": {"gap": 0.2739419937133789, "top1_id": 279, "top2_id": 264}}, "request_index": 1, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "raw_top1_top2": {"jittor": {"gap": 3.176158905029297, "top1_id": 12095, "top2_id": 7407}, "native": {"gap": 3.1716861724853516, "top1_id": 12095, "top2_id": 7407}}, "request_index": 2, "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "raw_top1_top2": {"jittor": {"gap": 0.2695198059082031, "top1_id": 537, "top2_id": 264}, "native": {"gap": 0.2707700729370117, "top1_id": 537, "top2_id": 264}}, "request_index": 3, "text_equal": true, "tokens_equal": true}]}
 Nonfinite: {"jittor": 0, "native": 0}
 
 
