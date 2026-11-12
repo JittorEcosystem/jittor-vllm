@@ -91,6 +91,9 @@ class BlockTableGatherTests(unittest.TestCase):
             def append_block_ids(self, req_index, new_block_ids, overwrite):
                 calls.append(('append', req_index))
 
+            def apply_staged_writes(self):
+                calls.append('apply')
+
             def gather_block_tables(self, idx_mapping, num_reqs_padded,
                                     out=None, out_ptrs=None):
                 calls.append(('gather', num_reqs_padded))
@@ -117,6 +120,20 @@ class BlockTableGatherTests(unittest.TestCase):
                                      ('gather', 8)])
             tables.gather_block_tables(self._idx(7), 7)
             self.assertEqual(calls[-1], ('gather', 7))
+        hook.rollback()
+
+    def test_staged_writes_are_applied_only_after_an_append(self):
+        module, calls = self._module()
+        with tx.runtime_hook('apply-cache-' + uuid.uuid4().hex) as hook:
+            step_trim.patch_block_tables(module)
+            tables = module.BlockTables()
+            tables.apply_staged_writes()
+            tables.apply_staged_writes()
+            self.assertEqual(calls, ['apply'])
+            tables.append_block_ids(1, [], False)
+            tables.apply_staged_writes()
+            tables.apply_staged_writes()
+            self.assertEqual(calls, ['apply', ('append', 1), 'apply'])
         hook.rollback()
 
     def test_the_opt_out_always_gathers(self):

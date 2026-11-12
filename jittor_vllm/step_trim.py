@@ -60,10 +60,21 @@ def patch_block_tables(module):
         return False
     orig_append = cls.append_block_ids
     orig_gather = cls.gather_block_tables
+    orig_apply = cls.apply_staged_writes
 
     def append_block_ids(self, *args, **kwargs):
         object.__setattr__(self, "_jittor_tables_dirty", True)
+        object.__setattr__(self, "_jittor_staged", True)
         return orig_append(self, *args, **kwargs)
+
+    def apply_staged_writes(self, *args, **kwargs):
+        # Only append_block_ids stages a write; without one this is a
+        # per-step kernel launch that rewrites the same rows.
+        if (os.environ.get("JITTOR_VLLM_SKIP_IDLE_APPLY", "1") != "0"
+                and not getattr(self, "_jittor_staged", True)):
+            return None
+        object.__setattr__(self, "_jittor_staged", False)
+        return orig_apply(self, *args, **kwargs)
 
     def gather_block_tables(self, idx_mapping, num_reqs_padded,
                             out=None, out_ptrs=None):
@@ -87,6 +98,7 @@ def patch_block_tables(module):
         return result
 
     set_attr(cls, "append_block_ids", append_block_ids)
+    set_attr(cls, "apply_staged_writes", apply_staged_writes)
     set_attr(cls, "gather_block_tables", gather_block_tables)
     set_attr(cls, "_jittor_gather_cache", True)
     return True
