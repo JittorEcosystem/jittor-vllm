@@ -2494,25 +2494,126 @@
       "catalog_refs": [
         "example:examples/disaggregated/example_connector/decode_example.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "45c0fbce48953ec4a13b34f03ba0c902ad76b5e2",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-connector-b-r65/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Four unchanged long prompts;prefill1Token,original output.txt and strip handoff,decode10Tokens",
+        "tensor_parallel_size": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "kv_transfer_config": {
+          "kv_connector": "ExampleConnector",
+          "kv_role": "kv_both",
+          "shared_storage_path": "local_storage"
+        },
+        "max_model_len": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "effective_configs": {
+          "prefill_example": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "kv_transfer_config": "KVTransferConfig(kv_connector='ExampleConnector', engine_id='8a6120c0-049f-4ef9-977b-101bf629cc18', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'shared_storage_path': 'local_storage'}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail')",
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "seed": 7,
+            "max_model_len": 2048,
+            "max_num_seqs": 16,
+            "kv_cache_memory_bytes": 536870912,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            }
+          },
+          "decode_example": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "max_num_batched_tokens": 64,
+            "max_num_seqs": 16,
+            "kv_transfer_config": "KVTransferConfig(kv_connector='ExampleConnector', engine_id='e70d2b32-96c1-4990-ad23-5c254e4cf883', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'shared_storage_path': 'local_storage'}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail')",
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "seed": 7,
+            "max_model_len": 2048,
+            "kv_cache_memory_bytes": 536870912,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            }
+          }
+        },
+        "actual_engine_configs": {
+          "prefill_example": {
+            "dtype": "torch.float32",
+            "seed": 7,
+            "tp": 1,
+            "enforce_eager": true,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "log_stats": false
+          },
+          "decode_example": {
+            "dtype": "torch.float32",
+            "seed": 7,
+            "tp": 1,
+            "enforce_eager": true,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "log_stats": false
+          }
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/example_connector/decode_example.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r65_native_example_connector",
+        "comparison": "Same checkpoint/tokenizer,dtype,prompts,SamplingParams,connector config and GPU. Actual cached input token slices/positions matched for each captured Raw row;complete output differences retained."
+      },
+      "tolerances": {
+        "l2": "Descriptive FP32 Raw audit;no bitwise or universal numeric threshold. KV files/header integrity and actual load audited;KV float equality not claimed."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r65_native_example_connector",
+        "r65_jittor_example_connector",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/CONNECTOR_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/CONNECTOR_CONTRACT_REVIEW.json",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/RAW_ROW_MAPPING_REVIEW.json"
+      ],
+      "limitations": [
+        "Qwen3-0.6B FP32 TP1 eager TRITON_ATTN declared representative only. Original gated Llama-3.2-1B-Instruct checkpoint,other dtypes/TP/connectors remain unverified.",
+        "Full original shell,prefill and decode completed. Decode read_prompts intentionally strips whitespace;the prefill France token is a single space and is stripped by the original script on both backends. No prompt replacement or sampler change.",
+        "First Raw full vocab rows for4 requests per phase audited with actual cached-prefix input positions. Later Raw,Processed Logits,Logprobs and KV elementwise arrays NOT_COLLECTED. Real disk KV file bytes/header metadata and actual load events retained.",
+        "Original shell lacks set-e. Its real overall owner exit0 is recorded;individual Python subprocess exit statuses are not separately exposed. Both phase mains,observation assertions,public Core shutdown and no raw traceback were independently checked;no per-child OS status is fabricated.",
+        "Original max_tokens caps produce length finish reasons;no task-quality,latency or performance claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-13",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2521,7 +2622,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r65_jittor_example_connector",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Original run.sh executes byte-preserved prefill and decode in original order. Existing Qwen3 FP32 eager representative only. 4 original prompts prefill1/decode10,56 actual disk KV files,same headers,external cache hits and cache injection verified. First full vocab Raw row for each of4 requests in each phase (8x151936) compared only under identical actual model token histories and positions. Later Raw,Processed Logits,Logprobs and KV elementwise comparisons NOT_COLLECTED. Complete outputIDs/text/finish reasons retained;no output quality/performance or bitwise claim."
+          },
+          "selection": {
+            "reason": "Complete declared local KV transfer workflow,all3 official runnable sources and disk save/load,not a single representative fragment",
+            "target_level": "L2",
+            "command": "python /home/chk/jittor-lab/_state/support-connector-b-r65/run_case.py jittor jittor_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-connector-b-r65/run_case.py native native_02"
+          },
+          "scope": "All selected official source requirements in the declared model/configuration complete;unverified alternatives remain explicit."
         },
         "rocm": {
           "status": "unverified"
@@ -2529,7 +2647,19 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_three_byte_preserved_official_sources_via_original_shell",
+        "four_original_long_prompts_and_original_sampling_params",
+        "prefill_complete_output_txt_handoff_and_original_decode_strip",
+        "56_real_kv_safetensor_files_with_valid_dtype_shape_and_hash",
+        "four_decode_external_hits_and_actual_cache_injection",
+        "all_eight_requests_complete_with_full_token_text_finish_record",
+        "same_native_checkpoint_dtype_config_and_physical_gpu",
+        "both_phase_cuda_parameters_and_zero_jittor_fallback",
+        "both_phase_matched_first_position_raw_fp32_audit",
+        "normal_official_shell_exit0_and_both_public_core_shutdowns"
+      ]
     },
     {
       "id": "example:examples/disaggregated/example_connector/prefill_example.py",
@@ -2537,25 +2667,126 @@
       "catalog_refs": [
         "example:examples/disaggregated/example_connector/prefill_example.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "45c0fbce48953ec4a13b34f03ba0c902ad76b5e2",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-connector-b-r65/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Four unchanged long prompts;prefill1Token,original output.txt and strip handoff,decode10Tokens",
+        "tensor_parallel_size": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "kv_transfer_config": {
+          "kv_connector": "ExampleConnector",
+          "kv_role": "kv_both",
+          "shared_storage_path": "local_storage"
+        },
+        "max_model_len": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "effective_configs": {
+          "prefill_example": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "kv_transfer_config": "KVTransferConfig(kv_connector='ExampleConnector', engine_id='8a6120c0-049f-4ef9-977b-101bf629cc18', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'shared_storage_path': 'local_storage'}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail')",
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "seed": 7,
+            "max_model_len": 2048,
+            "max_num_seqs": 16,
+            "kv_cache_memory_bytes": 536870912,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            }
+          },
+          "decode_example": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "max_num_batched_tokens": 64,
+            "max_num_seqs": 16,
+            "kv_transfer_config": "KVTransferConfig(kv_connector='ExampleConnector', engine_id='e70d2b32-96c1-4990-ad23-5c254e4cf883', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'shared_storage_path': 'local_storage'}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail')",
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "seed": 7,
+            "max_model_len": 2048,
+            "kv_cache_memory_bytes": 536870912,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            }
+          }
+        },
+        "actual_engine_configs": {
+          "prefill_example": {
+            "dtype": "torch.float32",
+            "seed": 7,
+            "tp": 1,
+            "enforce_eager": true,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "log_stats": false
+          },
+          "decode_example": {
+            "dtype": "torch.float32",
+            "seed": 7,
+            "tp": 1,
+            "enforce_eager": true,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "log_stats": false
+          }
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/example_connector/prefill_example.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r65_native_example_connector",
+        "comparison": "Same checkpoint/tokenizer,dtype,prompts,SamplingParams,connector config and GPU. Actual cached input token slices/positions matched for each captured Raw row;complete output differences retained."
+      },
+      "tolerances": {
+        "l2": "Descriptive FP32 Raw audit;no bitwise or universal numeric threshold. KV files/header integrity and actual load audited;KV float equality not claimed."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r65_native_example_connector",
+        "r65_jittor_example_connector",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/CONNECTOR_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/CONNECTOR_CONTRACT_REVIEW.json",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/RAW_ROW_MAPPING_REVIEW.json"
+      ],
+      "limitations": [
+        "Qwen3-0.6B FP32 TP1 eager TRITON_ATTN declared representative only. Original gated Llama-3.2-1B-Instruct checkpoint,other dtypes/TP/connectors remain unverified.",
+        "Full original shell,prefill and decode completed. Decode read_prompts intentionally strips whitespace;the prefill France token is a single space and is stripped by the original script on both backends. No prompt replacement or sampler change.",
+        "First Raw full vocab rows for4 requests per phase audited with actual cached-prefix input positions. Later Raw,Processed Logits,Logprobs and KV elementwise arrays NOT_COLLECTED. Real disk KV file bytes/header metadata and actual load events retained.",
+        "Original shell lacks set-e. Its real overall owner exit0 is recorded;individual Python subprocess exit statuses are not separately exposed. Both phase mains,observation assertions,public Core shutdown and no raw traceback were independently checked;no per-child OS status is fabricated.",
+        "Original max_tokens caps produce length finish reasons;no task-quality,latency or performance claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-13",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2564,7 +2795,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r65_jittor_example_connector",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Original run.sh executes byte-preserved prefill and decode in original order. Existing Qwen3 FP32 eager representative only. 4 original prompts prefill1/decode10,56 actual disk KV files,same headers,external cache hits and cache injection verified. First full vocab Raw row for each of4 requests in each phase (8x151936) compared only under identical actual model token histories and positions. Later Raw,Processed Logits,Logprobs and KV elementwise comparisons NOT_COLLECTED. Complete outputIDs/text/finish reasons retained;no output quality/performance or bitwise claim."
+          },
+          "selection": {
+            "reason": "Complete declared local KV transfer workflow,all3 official runnable sources and disk save/load,not a single representative fragment",
+            "target_level": "L2",
+            "command": "python /home/chk/jittor-lab/_state/support-connector-b-r65/run_case.py jittor jittor_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-connector-b-r65/run_case.py native native_02"
+          },
+          "scope": "All selected official source requirements in the declared model/configuration complete;unverified alternatives remain explicit."
         },
         "rocm": {
           "status": "unverified"
@@ -2572,7 +2820,19 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_three_byte_preserved_official_sources_via_original_shell",
+        "four_original_long_prompts_and_original_sampling_params",
+        "prefill_complete_output_txt_handoff_and_original_decode_strip",
+        "56_real_kv_safetensor_files_with_valid_dtype_shape_and_hash",
+        "four_decode_external_hits_and_actual_cache_injection",
+        "all_eight_requests_complete_with_full_token_text_finish_record",
+        "same_native_checkpoint_dtype_config_and_physical_gpu",
+        "both_phase_cuda_parameters_and_zero_jittor_fallback",
+        "both_phase_matched_first_position_raw_fp32_audit",
+        "normal_official_shell_exit0_and_both_public_core_shutdowns"
+      ]
     },
     {
       "id": "example:examples/disaggregated/flexkv_connector/prefix_caching_flexkv.py",
@@ -5947,25 +6207,96 @@
       "catalog_refs": [
         "example:examples/observability/metrics/offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "468226b372a3294ad35810a4f1e62baa5b091cce",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-metrics-b-r64/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Four original prompts and SamplingParams;original typed get_metrics snapshot after complete generation",
+        "tensor_parallel_size": 1,
+        "seed": 7,
+        "sampling_seed": null,
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "max_tokens": 16,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "disable_log_stats": false,
+        "effective_llm_kwargs": {
+          "model": "/home/chk/models/Qwen3-0.6B",
+          "disable_log_stats": false,
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "attention_config": {
+            "backend": "TRITON_ATTN"
+          }
+        },
+        "actual_engine_config": {
+          "dtype": "torch.float32",
+          "seed": 7,
+          "tp": 1,
+          "enforce_eager": true,
+          "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+          "log_stats": true
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/metrics/offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r64_native_metrics",
+        "comparison": "Same full checkpoint/tokenizer,FP32,original prompts and SamplingParams,public constructor settings and physical GPU. Actual first-step model input tokens/positions matched;metric counters checked against each backend actual complete outputs."
+      },
+      "tolerances": {
+        "l2": "Descriptive FP32 Raw output statistics only;no bitwise or universal numeric threshold. Metric durations are observations,not equal-valued correctness or performance thresholds."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r64_native_metrics",
+        "r64_jittor_metrics",
+        "/home/chk/jittor-lab/_state/support-metrics-b-r64/METRICS_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-metrics-b-r64/METRICS_CONTRACT_REVIEW.json",
+        "/home/chk/jittor-lab/_state/support-metrics-b-r64/RAW_ROW_MAPPING_REVIEW.json"
+      ],
+      "limitations": [
+        "Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original OPT checkpoint,default compilation,other dtypes/layouts remain unverified.",
+        "All actual returned Gauge/Counter/Histogram objects and histogram invariants audited. Non-speculative configuration emits no accepted-token-position Vector;the speculative Vector branch is not claimed.",
+        "Full raw metric labels/values and timing histograms retained. No duration equality,latency/speedup or L4 performance acceptance claim.",
+        "L2 samples full FP32 Raw vocab at first step for four original requests. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Original stochastic temperature0.8/top_p0.95 and sampling seedNone remain unchanged;all output differences are recorded descriptively.",
+        "This offline Metrics workflow does not establish the separate Prometheus/Grafana,dashboard or distributed observability tasks."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-12",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -5974,7 +6305,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r64_jittor_metrics",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Byte-preserved complete original Metrics main,all four original prompts/SamplingParams andactual typed get_metrics snapshot. Counts checked against actual complete generated requests;histogram bucket/count/sum invariants checked. Four complete FP32 first-position Raw vocab rows compared with same complete prompts andactual modelinputtokens/positions. Later Raw,Processed Logits,Logprobs andKVbytes NOT_COLLECTED. Duration scalars retained separately as observational data,not equal-valued correctness orL4 performance claims. No Vector emitted by non-speculative configuration;speculative Vector branch unverified."
+          },
+          "selection": {
+            "reason": "Complete original four-request offline Metrics workflow and actual typed snapshot under the existing representative-configuration contract",
+            "target_level": "L2",
+            "command": "python /home/chk/jittor-lab/_state/support-metrics-b-r64/run_metrics.py jittor jittor_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-metrics-b-r64/run_metrics.py native native_01"
+          },
+          "scope": "All declared requirements for the single official Metrics source complete;other configurations and separate deployment tasks unverified."
         },
         "rocm": {
           "status": "unverified"
@@ -5982,7 +6330,22 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "byte_preserved_complete_official_main",
+        "all_four_original_prompts_and_samplingparams",
+        "original_disable_log_stats_false_retained",
+        "complete_outputs_and_actual_finish_reasons",
+        "actual_typed_metrics_returned_and_originally_printed",
+        "request_success_and_token_counters_match_real_outputs",
+        "zero_unfinished_running_and_waiting_requests",
+        "finite_metric_values_and_valid_histogram_buckets_count_sum",
+        "same_native_checkpoint_dtype_config_gpu",
+        "actual_cuda_float32_parameters_and_zero_jittor_fallback",
+        "matched_full_first_step_raw_fp32_outputs",
+        "descriptive_error_discrete_nonfinite_and_raw_artifact_audit",
+        "public_cleanup_and_actual_owner_exit0"
+      ]
     },
     {
       "id": "example:examples/pooling/classify/classification_online.py",
@@ -72322,25 +72685,126 @@
       "catalog_refs": [
         "example:examples/disaggregated/example_connector/run.sh"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "45c0fbce48953ec4a13b34f03ba0c902ad76b5e2",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-connector-b-r65/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Four unchanged long prompts;prefill1Token,original output.txt and strip handoff,decode10Tokens",
+        "tensor_parallel_size": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "kv_transfer_config": {
+          "kv_connector": "ExampleConnector",
+          "kv_role": "kv_both",
+          "shared_storage_path": "local_storage"
+        },
+        "max_model_len": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "effective_configs": {
+          "prefill_example": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "kv_transfer_config": "KVTransferConfig(kv_connector='ExampleConnector', engine_id='8a6120c0-049f-4ef9-977b-101bf629cc18', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'shared_storage_path': 'local_storage'}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail')",
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "seed": 7,
+            "max_model_len": 2048,
+            "max_num_seqs": 16,
+            "kv_cache_memory_bytes": 536870912,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            }
+          },
+          "decode_example": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "max_num_batched_tokens": 64,
+            "max_num_seqs": 16,
+            "kv_transfer_config": "KVTransferConfig(kv_connector='ExampleConnector', engine_id='e70d2b32-96c1-4990-ad23-5c254e4cf883', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'shared_storage_path': 'local_storage'}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail')",
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "seed": 7,
+            "max_model_len": 2048,
+            "kv_cache_memory_bytes": 536870912,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            }
+          }
+        },
+        "actual_engine_configs": {
+          "prefill_example": {
+            "dtype": "torch.float32",
+            "seed": 7,
+            "tp": 1,
+            "enforce_eager": true,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "log_stats": false
+          },
+          "decode_example": {
+            "dtype": "torch.float32",
+            "seed": 7,
+            "tp": 1,
+            "enforce_eager": true,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "log_stats": false
+          }
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/example_connector/run.sh"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r65_native_example_connector",
+        "comparison": "Same checkpoint/tokenizer,dtype,prompts,SamplingParams,connector config and GPU. Actual cached input token slices/positions matched for each captured Raw row;complete output differences retained."
+      },
+      "tolerances": {
+        "l2": "Descriptive FP32 Raw audit;no bitwise or universal numeric threshold. KV files/header integrity and actual load audited;KV float equality not claimed."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r65_native_example_connector",
+        "r65_jittor_example_connector",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/CONNECTOR_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/CONNECTOR_CONTRACT_REVIEW.json",
+        "/home/chk/jittor-lab/_state/support-connector-b-r65/RAW_ROW_MAPPING_REVIEW.json"
+      ],
+      "limitations": [
+        "Qwen3-0.6B FP32 TP1 eager TRITON_ATTN declared representative only. Original gated Llama-3.2-1B-Instruct checkpoint,other dtypes/TP/connectors remain unverified.",
+        "Full original shell,prefill and decode completed. Decode read_prompts intentionally strips whitespace;the prefill France token is a single space and is stripped by the original script on both backends. No prompt replacement or sampler change.",
+        "First Raw full vocab rows for4 requests per phase audited with actual cached-prefix input positions. Later Raw,Processed Logits,Logprobs and KV elementwise arrays NOT_COLLECTED. Real disk KV file bytes/header metadata and actual load events retained.",
+        "Original shell lacks set-e. Its real overall owner exit0 is recorded;individual Python subprocess exit statuses are not separately exposed. Both phase mains,observation assertions,public Core shutdown and no raw traceback were independently checked;no per-child OS status is fabricated.",
+        "Original max_tokens caps produce length finish reasons;no task-quality,latency or performance claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-13",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -72349,7 +72813,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r65_jittor_example_connector",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original shell only orchestrates the same two audited official processes;no independent arithmetic output. Both child Raw output audits are recorded on their own sources."
+          },
+          "selection": {
+            "reason": "Complete declared local KV transfer workflow,all3 official runnable sources and disk save/load,not a single representative fragment",
+            "target_level": "L1",
+            "command": "python /home/chk/jittor-lab/_state/support-connector-b-r65/run_case.py jittor jittor_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-connector-b-r65/run_case.py native native_02"
+          },
+          "scope": "All selected official source requirements in the declared model/configuration complete;unverified alternatives remain explicit."
         },
         "rocm": {
           "status": "unverified"
@@ -72357,7 +72838,19 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_three_byte_preserved_official_sources_via_original_shell",
+        "four_original_long_prompts_and_original_sampling_params",
+        "prefill_complete_output_txt_handoff_and_original_decode_strip",
+        "56_real_kv_safetensor_files_with_valid_dtype_shape_and_hash",
+        "four_decode_external_hits_and_actual_cache_injection",
+        "all_eight_requests_complete_with_full_token_text_finish_record",
+        "same_native_checkpoint_dtype_config_and_physical_gpu",
+        "both_phase_cuda_parameters_and_zero_jittor_fallback",
+        "both_phase_matched_first_position_raw_fp32_audit",
+        "normal_official_shell_exit0_and_both_public_core_shutdowns"
+      ]
     },
     {
       "id": "example:examples/disaggregated/kv_load_failure_recovery_offline/run.sh",
