@@ -786,14 +786,33 @@ class _ReplayModel:
         object.__setattr__(self, "_template", None)
         object.__setattr__(self, "_calls", 0)
         object.__setattr__(self, "_real", False)
+        object.__setattr__(self, "_replays", {})
+        object.__setattr__(self, "_templates", {})
 
     def __getattr__(self, name):
         return getattr(object.__getattribute__(self, "_model"), name)
+
+    def _capture(self, metadata):
+        object.__setattr__(self, "_template", metadata)
+        try:
+            replay = jt.graph_replay(self._step, allow_state=True)
+        except TypeError:
+            # A core without the explicit state opt-in: the capture is taken
+            # at a step boundary the caller chose, which is what that opt-in
+            # asserts.
+            replay = jt.graph_replay(self._step)
+        if os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") == "1":
+            replay._record_cuda_graph = lambda cap: False
+        return replay
 
     def _drop(self):
         replay = object.__getattribute__(self, "_replay")
         object.__setattr__(self, "_replay", None)
         object.__setattr__(self, "_template", None)
+        for cached in object.__getattribute__(self, "_replays").values():
+            cached.invalidate()
+        object.__getattribute__(self, "_replays").clear()
+        object.__getattribute__(self, "_templates").clear()
         if replay is not None:
             # The capture's pending nodes run once while it is released; do
             # that before the mirrors are refreshed.
@@ -829,20 +848,29 @@ class _ReplayModel:
                             entry[2] = False
                         jt.sync([entry[1] for entry in dirty])
                         object.__setattr__(self, "_template", metadata)
-                    replay = object.__getattribute__(self, "_replay")
-                    if replay is None:
-                        object.__setattr__(self, "_template", metadata)
-                        try:
-                            replay = jt.graph_replay(self._step,
-                                                     allow_state=True)
-                        except TypeError:
-                            # A core without the explicit state opt-in: the
-                            # capture is taken at a step boundary the caller
-                            # chose, which is what that opt-in asserts.
-                            replay = jt.graph_replay(self._step)
-                        if os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") == "1":
-                            replay._record_cuda_graph = lambda cap: False
-                        object.__setattr__(self, "_replay", replay)
+                    multi = os.environ.get(
+                        "JITTOR_VLLM_REPLAY_MULTI") == "1"
+                    if multi:
+                        # One capture per batch size: the decode batch shrinks
+                        # as requests finish, and a replay cannot change
+                        # shape.  A fresh shape costs one eager step and is
+                        # then reused for as long as the engine lives.
+                        shape = int(ids.numel())
+                        replays = object.__getattribute__(self, "_replays")
+                        templates = object.__getattribute__(
+                            self, "_templates")
+                        replay = replays.get(shape)
+                        if replay is None:
+                            templates[shape] = metadata
+                            replay = self._capture(metadata)
+                            replays[shape] = replay
+                        object.__setattr__(self, "_template",
+                                           templates[shape])
+                    else:
+                        replay = object.__getattribute__(self, "_replay")
+                        if replay is None:
+                            replay = self._capture(metadata)
+                            object.__setattr__(self, "_replay", replay)
                     result = replay(kwargs["input_ids"],
                                     kwargs.get("positions"), *values)
                     if (os.environ.get("JITTOR_VLLM_REPLAY_STATS") == "1"

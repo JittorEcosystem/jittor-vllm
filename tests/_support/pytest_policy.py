@@ -36,6 +36,8 @@ HOST_FILES = frozenset((
     'tests/test_qwen2_v2_policy.py',
     'tests/test_runtime_ownership.py',
     'tests/test_sampling_snapshots.py',
+    'tests/test_replay_multi_shape.py',
+    'tests/test_step_trim.py',
     'tests/test_structure.py',
     'tests/test_targeted_output_sync.py',
     'tests/test_weak_graph_alias.py',
