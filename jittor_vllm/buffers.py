@@ -1724,8 +1724,10 @@ def patch_compile_only_triton_warmup(module):
             return original(self, *args, grid=grid, warmup=True, **kwargs)
         return current(self, *args, grid=grid, warmup=warmup, **kwargs)
 
+    # The marker belongs to the installed function: a later patch call reads
+    # JITFunction.run, and transaction rollback restores its prior identity.
+    run._jittor_compile_only_warmup = True
     set_attr(JITFunction, 'run', run)
-    set_attr(JITFunction, '_jittor_compile_only_warmup', True)
     return True
 
 
