@@ -257,9 +257,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r62 jittor apc second](#execution-r62-jittor-apc-second)<br>[Jittor：r62 jittor apc table](#execution-r62-jittor-apc-table) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/MODEL_IDENTITY.json", "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "constructors": [{"effective_kwargs": {"attention_config": {"backend": "TRITON_ATTN"}, "dtype": "float32", "enable_prefix_caching": true, "enforce_eager": true, "gpu_memory_utilization": 0.5, "kv_cache_memory_bytes": 536870912, "max_model_len": 2048, "max_num_seqs": 1, "model": "/home/chk/models/Qwen3-0.6B", "seed": 7, "tensor_parallel_size": 1}, "engine_config": {"attention_backend": "AttentionBackendEnum.TRITON_ATTN", "block_size": 16, "dtype": "torch.float32", "enable_prefix_caching": true, "enforce_eager": true, "seed": 7, "tp": 1}, "original_kwargs": {"enable_prefix_caching": true, "model": "lmsys/longchat-13b-16k"}, "stage": "table"}], "dtype": "float32", "enforce_eager": true, "input": "Original long-table two queries,100 outputtokens each", "sampling_seed": null, "sampling_temperature": 0, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same complete checkpoint/tokenizer,FP32,all original prompts andSamplingParams,public constructor config andsamephysicalGPU;actual first-step modelinputtokens/positions matched.", "run_id": "r62_native_apc_table"}; {"l2": "Descriptive FP32 compute_logits return statistics only;no bitwise or universal error threshold"} | 98dff2a / 0a23c24 / e702e87 | ["Declared Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN representative configuration only. Official LongChat-13B or OPT-125M defaults,default compilation,other dtypes/parallel layouts remain NOT_RUN/UNVERIFIED.", "Original source bytes,prompt strings,SamplingParams,call order and original assertions/prints preserved;model/dtype/eager/resource overrides are recorded explicitly. No timing or speedup acceptance.", "Only first scheduler-step FP32 Raw Logits of every original generate call collected. Later Raw,Processed Logits,Logprobs,KV bytes andgradients NOT_COLLECTED. Full Token IDs are audited separately;token equality is not Logitsbitwise equality.", "Original100-token limit intentionally reached for both requests,finish_reason=length on both backends. Repetitive generated age-answer text retained verbatim;this is cache/function validation,not model-answer quality or latency acceptance."] |
+| `example:examples/features/automatic_prefix_caching/prefix_caching_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/MODEL_IDENTITY.json", "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "constructors": [{"effective_kwargs": {"attention_config": {"backend": "TRITON_ATTN"}, "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.4, "kv_cache_memory_bytes": 536870912, "max_model_len": 512, "max_num_seqs": 4, "model": "/home/chk/models/Qwen3-0.6B", "seed": 7, "tensor_parallel_size": 1}, "engine_config": {"attention_backend": "AttentionBackendEnum.TRITON_ATTN", "block_size": 16, "dtype": "torch.float32", "enable_prefix_caching": true, "enforce_eager": true, "seed": 7, "tp": 1}, "original_kwargs": {"gpu_memory_utilization": 0.4, "model": "facebook/opt-125m"}, "stage": "original_default"}, {"effective_kwargs": {"attention_config": {"backend": "TRITON_ATTN"}, "dtype": "float32", "enable_prefix_caching": true, "enforce_eager": true, "gpu_memory_utilization": 0.4, "kv_cache_memory_bytes": 536870912, "max_model_len": 512, "max_num_seqs": 4, "model": "/home/chk/models/Qwen3-0.6B", "seed": 7, "tensor_parallel_size": 1}, "engine_config": {"attention_backend": "AttentionBackendEnum.TRITON_ATTN", "block_size": 16, "dtype": "torch.float32", "enable_prefix_caching": true, "enforce_eager": true, "seed": 7, "tp": 1}, "original_kwargs": {"enable_prefix_caching": true, "gpu_memory_utilization": 0.4, "model": "facebook/opt-125m"}, "stage": "explicit_cached"}], "dtype": "float32", "enforce_eager": true, "input": "Original four shared-prefix prompts,baseline4,warmup1,cached4,originaldefault16 outputtokens", "sampling_seed": null, "sampling_temperature": 0, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same complete checkpoint/tokenizer,FP32,all original prompts andSamplingParams,public constructor config andsamephysicalGPU;actual first-step modelinputtokens/positions matched.", "run_id": "r62_native_apc_second"}; {"l2": "Descriptive FP32 compute_logits return statistics only;no bitwise or universal error threshold"} | 98dff2a / 0a23c24 / e702e87 | ["Declared Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN representative configuration only. Official LongChat-13B or OPT-125M defaults,default compilation,other dtypes/parallel layouts remain NOT_RUN/UNVERIFIED.", "Original source bytes,prompt strings,SamplingParams,call order and original assertions/prints preserved;model/dtype/eager/resource overrides are recorded explicitly. No timing or speedup acceptance.", "Only first scheduler-step FP32 Raw Logits of every original generate call collected. Later Raw,Processed Logits,Logprobs,KV bytes andgradients NOT_COLLECTED. Full Token IDs are audited separately;token equality is not Logitsbitwise equality.", "vLLM0.29 default enable_prefix_caching=True. The original regular constructor omits the flag,so both original engines actually enableAPC;do not claim original is a cache-disabled baseline. A separately labeled explicitFalse supplemental run verified zero cache hits versus real warm-cache hits and matching outputs on each backend. Supplemental raw receipts/vectors remain in SECOND_EXPLICIT_OFF_PAIR_AUDIT.json and are not relabeled as original-default executions."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py` / cuda | reason: Complete this original APC source,all original requests andcache behavior in a contract permitted explicit representativeconfiguration; target_level: L2; command: python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py jittor table table_jittor_03; reference_command: python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py native table table_native_01 | 通过; ["Declared Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN representative configuration only. Official LongChat-13B or OPT-125M defaults,default compilation,other dtypes/parallel layouts remain NOT_RUN/UNVERIFIED.", "Original source bytes,prompt strings,SamplingParams,call order and original assertions/prints preserved;model/dtype/eager/resource overrides are recorded explicitly. No timing or speedup acceptance.", "Only first scheduler-step FP32 Raw Logits of every original generate call collected. Later Raw,Processed Logits,Logprobs,KV bytes andgradients NOT_COLLECTED. Full Token IDs are audited separately;token equality is not Logitsbitwise equality.", "Original100-token limit intentionally reached for both requests,finish_reason=length on both backends. Repetitive generated age-answer text retained verbatim;this is cache/function validation,not model-answer quality or latency acceptance."]; All declared requirements for this official source are complete;other models/defaultcompile remainunverified. |
+| `example:examples/features/automatic_prefix_caching/prefix_caching_offline.py` / cuda | reason: Complete this original APC source,all original requests andcache behavior in a contract permitted explicit representativeconfiguration; target_level: L2; command: python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py jittor second second_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py native second second_native_01 | 通过; ["Declared Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN representative configuration only. Official LongChat-13B or OPT-125M defaults,default compilation,other dtypes/parallel layouts remain NOT_RUN/UNVERIFIED.", "Original source bytes,prompt strings,SamplingParams,call order and original assertions/prints preserved;model/dtype/eager/resource overrides are recorded explicitly. No timing or speedup acceptance.", "Only first scheduler-step FP32 Raw Logits of every original generate call collected. Later Raw,Processed Logits,Logprobs,KV bytes andgradients NOT_COLLECTED. Full Token IDs are audited separately;token equality is not Logitsbitwise equality.", "vLLM0.29 default enable_prefix_caching=True. The original regular constructor omits the flag,so both original engines actually enableAPC;do not claim original is a cache-disabled baseline. A separately labeled explicitFalse supplemental run verified zero cache hits versus real warm-cache hits and matching outputs on each backend. Supplemental raw receipts/vectors remain in SECOND_EXPLICIT_OFF_PAIR_AUDIT.json and are not relabeled as original-default executions."]; All declared requirements for this official source are complete;other models/defaultcompile remainunverified. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-features-speculative-decoding"></a>
 
@@ -2603,6 +2617,88 @@ Four original prompts/SamplingParams and call order,original max_model_len100,ex
 | grammar_first_position_raw_logits (FP32 compute_logits output before grammar mask/sampling;stored FP32) | 0.0042743682861328125 | 0.000760633131665595 | 0.0025516241788864098 | 0.0009645698601245643 | 0.020874288526596025 |
 
 离散输出：{"outputs": [{"constraint": "choice", "first_divergence_1based": null, "jittor": {"constraint": "choice", "constraint_valid": true, "finish_reason": "stop", "prompt": "Classify this sentiment: vLLM is wonderful!", "prompt_token_ids": [1957, 1437, 419, 25975, 25, 348, 4086, 44, 374, 11117, 0], "stop_reason": 151643, "text": "Negative", "token_ids": [38489, 151643]}, "native": {"constraint": "choice", "constraint_valid": true, "finish_reason": "stop", "prompt": "Classify this sentiment: vLLM is wonderful!", "prompt_token_ids": [1957, 1437, 419, 25975, 25, 348, 4086, 44, 374, 11117, 0], "stop_reason": 151643, "text": "Negative", "token_ids": [38489, 151643]}, "raw_top1_top2": {"jittor": {"gap": 0.2085123062133789, "selected_first_token": 38489, "top1_id": 358, "top2_id": 1084}, "native": {"gap": 0.2086811065673828, "selected_first_token": 38489, "top1_id": 358, "top2_id": 1084}}, "text_equal": true, "tokens_equal": true}, {"constraint": "regex", "first_divergence_1based": null, "jittor": {"constraint": "regex", "constraint_valid": true, "finish_reason": "stop", "prompt": "Generate an email address for Alan Turing, who works in Enigma.End in .com and new line. Example result:alan.turing@enigma.com\n", "prompt_token_ids": [31115, 458, 2551, 2621, 369, 25282, 94430, 11, 879, 4278, 304, 2925, 11491, 18569, 304, 659, 874, 323, 501, 1555, 13, 13383, 1102, 25, 32283, 734, 1677, 31, 268, 11491, 905, 198], "stop_reason": "\n", "text": "Answeriomkesruit@lletco.com", "token_ids": [16141, 33595, 12556, 2672, 275, 31, 75, 1149, 1015, 905, 198]}, "native": {"constraint": "regex", "constraint_valid": true, "finish_reason": "stop", "prompt": "Generate an email address for Alan Turing, who works in Enigma.End in .com and new line. Example result:alan.turing@enigma.com\n", "prompt_token_ids": [31115, 458, 2551, 2621, 369, 25282, 94430, 11, 879, 4278, 304, 2925, 11491, 18569, 304, 659, 874, 323, 501, 1555, 13, 13383, 1102, 25, 32283, 734, 1677, 31, 268, 11491, 905, 198], "stop_reason": "\n", "text": "Answeriomkesruit@lletco.com", "token_ids": [16141, 33595, 12556, 2672, 275, 31, 75, 1149, 1015, 905, 198]}, "raw_top1_top2": {"jittor": {"gap": 1.1127243041992188, "selected_first_token": 16141, "top1_id": 16141, "top2_id": 32313}, "native": {"gap": 1.111135482788086, "selected_first_token": 16141, "top1_id": 16141, "top2_id": 32313}}, "text_equal": true, "tokens_equal": true}, {"constraint": "json", "first_divergence_1based": null, "jittor": {"constraint": "json", "constraint_valid": true, "finish_reason": "stop", "prompt": "Generate a JSON with the brand, model and car_type of the most iconic car from the 90's", "prompt_token_ids": [31115, 264, 4718, 448, 279, 6741, 11, 1614, 323, 1803, 1819, 315, 279, 1429, 26277, 1803, 504, 279, 220, 24, 15, 594], "stop_reason": 151643, "text": "{\n\n    \"brand\": \"Tesla\",\n    \"model\": \"Model S\",\n    \"car_type\": \"SUV\"\n    }", "token_ids": [4257, 262, 330, 13473, 788, 330, 89441, 756, 262, 330, 2528, 788, 330, 1712, 328, 756, 262, 330, 6918, 1819, 788, 330, 50, 22246, 698, 262, 335, 151643]}, "native": {"constraint": "json", "constraint_valid": true, "finish_reason": "stop", "prompt": "Generate a JSON with the brand, model and car_type of the most iconic car from the 90's", "prompt_token_ids": [31115, 264, 4718, 448, 279, 6741, 11, 1614, 323, 1803, 1819, 315, 279, 1429, 26277, 1803, 504, 279, 220, 24, 15, 594], "stop_reason": 151643, "text": "{\n\n    \"brand\": \"Tesla\",\n    \"model\": \"Model S\",\n    \"car_type\": \"SUV\"\n    }", "token_ids": [4257, 262, 330, 13473, 788, 330, 89441, 756, 262, 330, 2528, 788, 330, 1712, 328, 756, 262, 330, 6918, 1819, 788, 330, 50, 22246, 698, 262, 335, 151643]}, "raw_top1_top2": {"jittor": {"gap": 0.11071395874023438, "selected_first_token": 4257, "top1_id": 624, "top2_id": 382}, "native": {"gap": 0.11075210571289062, "selected_first_token": 4257, "top1_id": 624, "top2_id": 382}}, "text_equal": true, "tokens_equal": true}, {"constraint": "grammar", "first_divergence_1based": null, "jittor": {"constraint": "grammar", "constraint_valid": true, "finish_reason": "stop", "prompt": "Generate an SQL query to show the 'username' and 'email' from the 'users' table.", "prompt_token_ids": [31115, 458, 7870, 3239, 311, 1473, 279, 364, 5113, 6, 323, 364, 2332, 6, 504, 279, 364, 4218, 6, 1965, 13], "stop_reason": null, "text": "SELECT col_1  from table_1  where col_2 = 1 ", "token_ids": [4858, 220, 1015, 75, 62, 16, 220, 504, 1965, 62, 16, 256, 2870, 220, 2074, 62, 17, 284, 220, 16, 220, 151645]}, "native": {"constraint": "grammar", "constraint_valid": true, "finish_reason": "stop", "prompt": "Generate an SQL query to show the 'username' and 'email' from the 'users' table.", "prompt_token_ids": [31115, 458, 7870, 3239, 311, 1473, 279, 364, 5113, 6, 323, 364, 2332, 6, 504, 279, 364, 4218, 6, 1965, 13], "stop_reason": null, "text": "SELECT col_1  from table_1  where col_2 = 1 ", "token_ids": [4858, 220, 1015, 75, 62, 16, 220, 504, 1965, 62, 16, 256, 2870, 220, 2074, 62, 17, 284, 220, 16, 220, 151645]}, "raw_top1_top2": {"jittor": {"gap": 0.4232521057128906, "selected_first_token": 4858, "top1_id": 7281, "top2_id": 4710}, "native": {"gap": 0.4232501983642578, "selected_first_token": 4858, "top1_id": 7281, "top2_id": 4710}}, "text_equal": true, "tokens_equal": true}], "sampling": "Original temperature1.0 and structured constraints;selected tokens need not equal unmasked Raw argmax"}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r62-native-apc-table"></a>
+
+### PyTorch：r62 native apc table
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+Original byte-preserved official main,original prompts,SamplingParams and call order. Explicit representative public constructor settings,actual CUDA parameters,prefix-cache counters and ownerOSexit0. No original-model/default-compile/speedup claim.
+
+
+<a id="execution-r62-jittor-apc-table"></a>
+
+### Jittor：r62 jittor apc table
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Original byte-preserved official main,original prompts,SamplingParams and call order. Explicit representative public constructor settings,actual CUDA parameters,prefix-cache counters and ownerOSexit0. No original-model/default-compile/speedup claim.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Full FP32 compute_logits output at first scheduler step of every generate call,with identical complete logical prompt and actual model input token/position arrays across Native/Jittor. Full output Token IDs and actual RequestOutput cache-hit counters for all original requests. Later Raw/Processed Logits,Logprobs and KV bytes NOT_COLLECTED. No backward or timing/speedup acceptance claim. Explicit-off is supplemental and never relabeled as original default.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| all_first_scheduler_step_raw_logits (FP32 compute_logits output before sampling;stored float32) | 0.008896827697753906 | 0.0012345216970304957 | 0.004519516229629504 | 0.001593840671502491 | 0.043734927741327444 |
+
+离散输出：{"cache_counts": {"jittor": [[0], [1600]], "native": [[0], [1600]]}, "requests": [{"call": 0, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 100, "native_finish_reason": "length", "native_tokens": 100, "num_cached_tokens": 0, "prompt_tokens": 1614, "request": 0, "text_equal": true, "token_ids_equal": true}, {"call": 1, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 100, "native_finish_reason": "length", "native_tokens": 100, "num_cached_tokens": 1600, "prompt_tokens": 1614, "request": 0, "text_equal": true, "token_ids_equal": true}]}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r62-native-apc-second"></a>
+
+### PyTorch：r62 native apc second
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+Original byte-preserved official main,original prompts,SamplingParams and call order. Explicit representative public constructor settings,actual CUDA parameters,prefix-cache counters and ownerOSexit0. No original-model/default-compile/speedup claim.
+
+
+<a id="execution-r62-jittor-apc-second"></a>
+
+### Jittor：r62 jittor apc second
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Original byte-preserved official main,original prompts,SamplingParams and call order. Explicit representative public constructor settings,actual CUDA parameters,prefix-cache counters and ownerOSexit0. No original-model/default-compile/speedup claim.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Full FP32 compute_logits output at first scheduler step of every generate call,with identical complete logical prompt and actual model input token/position arrays across Native/Jittor. Full output Token IDs and actual RequestOutput cache-hit counters for all original requests. Later Raw/Processed Logits,Logprobs and KV bytes NOT_COLLECTED. No backward or timing/speedup acceptance claim. Explicit-off is supplemental and never relabeled as original default.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| all_first_scheduler_step_raw_logits (FP32 compute_logits output before sampling;stored float32) | 0.012973785400390625 | 0.0012990963208038147 | 0.0052945065498352095 | 0.0017480266183081041 | 0.025087129646080637 |
+
+离散输出：{"cache_counts": {"jittor": [[0, 112, 112, 112], [0], [112, 112, 112, 112]], "native": [[0, 112, 112, 112], [0], [112, 112, 112, 112]]}, "requests": [{"call": 0, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 0, "prompt_tokens": 119, "request": 0, "text_equal": true, "token_ids_equal": true}, {"call": 0, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 112, "prompt_tokens": 121, "request": 1, "text_equal": true, "token_ids_equal": true}, {"call": 0, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 112, "prompt_tokens": 119, "request": 2, "text_equal": true, "token_ids_equal": true}, {"call": 0, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 112, "prompt_tokens": 119, "request": 3, "text_equal": true, "token_ids_equal": true}, {"call": 1, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 0, "prompt_tokens": 119, "request": 0, "text_equal": true, "token_ids_equal": true}, {"call": 2, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 112, "prompt_tokens": 119, "request": 0, "text_equal": true, "token_ids_equal": true}, {"call": 2, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 112, "prompt_tokens": 121, "request": 1, "text_equal": true, "token_ids_equal": true}, {"call": 2, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 112, "prompt_tokens": 119, "request": 2, "text_equal": true, "token_ids_equal": true}, {"call": 2, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "num_cached_tokens": 112, "prompt_tokens": 119, "request": 3, "text_equal": true, "token_ids_equal": true}]}
 非有限值：{"jittor": 0, "native": 0}
 
 
