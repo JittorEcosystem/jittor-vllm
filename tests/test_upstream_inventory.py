@@ -705,3 +705,49 @@ def test_historical_source_reuse_requires_bounded_current_regression(inventory, 
     monkeypatch.setattr(inventory, 'adapter_content_certificate', lambda: 'f' * 64)
     assert not inventory.adapter_record_matches(case, 'cuda', results)
     assert not inventory.adapter_record_matches(claim, 'cuda', historical)
+
+
+@pytest.mark.parametrize('dtype', ['float16', 'bfloat16'])
+def test_dtype_bound_source_review_requires_same_dtype_current_regression(inventory, dtype):
+    target, source = 'a' * 40, 'b' * 40
+    current = inventory.adapter_content_manifest()
+    previous = copy.deepcopy(current)
+    path = 'jittor_vllm/buffers.py'
+    previous['runtime_files'][path] = '0' * 64
+    latest, earlier = map(inventory.manifest_certificate, (current, previous))
+    case = dict(id='recorded-dtype', adapter_commit=source,
+                parameters=dict(dtype=dtype), official_examples=['example.py'])
+    regression = dict(source_adapter_commit=target, backend='jittor', hardware_backend='cuda',
+                      exit_code=0, failed=0, skipped=0, fallback_count=0,
+                      device_execution_verified=True,
+                      config_identity=dict(dtype=dtype, tp=1, attention_backend='TRITON_ATTN'))
+    results = dict(adapter_code_commit=target, runs={'current': regression},
+        adapter_source_validation=dict(current_commit=target,
+            sources={target: dict(content_sha256=latest), source: dict(content_sha256=earlier)},
+            content_manifests={latest: current, earlier: previous}, reviewed_changes={
+                source: dict(target_commit=target, changed_runtime_files=[path], case_reviews={
+                    case['id']: dict(scope='cuda-recorded-dtype', dtype=dtype,
+                        reason='Exact changed files and recorded dtype reviewed',
+                        regression_run_ids=['current'])})}))
+    assert inventory.adapter_record_matches(case, 'cuda', results)
+    for mutation in ('missing-dtype', 'wrong-case-dtype', 'wrong-run-dtype', 'unsupported-dtype',
+                     'wrong-device', 'failed', 'fallback', 'unknown-case', 'wrong-source',
+                     'missing-regression', 'wrong-delta', 'tampered-certificate'):
+        bad, claim, backend = copy.deepcopy(results), copy.deepcopy(case), 'cuda'
+        review = bad['adapter_source_validation']['reviewed_changes'][source]
+        bounded = review['case_reviews'][case['id']]
+        if mutation == 'missing-dtype': del bounded['dtype']
+        elif mutation == 'wrong-case-dtype': claim['parameters']['dtype'] = 'float32'
+        elif mutation == 'wrong-run-dtype': bad['runs']['current']['config_identity']['dtype'] = 'float32'
+        elif mutation == 'unsupported-dtype':
+            bounded['dtype'] = claim['parameters']['dtype'] = 'float64'
+            bad['runs']['current']['config_identity']['dtype'] = 'float64'
+        elif mutation == 'wrong-device': backend = 'cpu'
+        elif mutation == 'failed': bad['runs']['current']['exit_code'] = 1
+        elif mutation == 'fallback': bad['runs']['current']['fallback_count'] = 1
+        elif mutation == 'unknown-case': claim['id'] = 'unreviewed'
+        elif mutation == 'wrong-source': bad['runs']['current']['source_adapter_commit'] = source
+        elif mutation == 'missing-regression': bounded['regression_run_ids'] = []
+        elif mutation == 'wrong-delta': review['changed_runtime_files'] = []
+        else: bad['adapter_source_validation']['content_manifests'][earlier]['runtime_files'][path] = 'f' * 64
+        assert not inventory.adapter_record_matches(claim, backend, bad), mutation

@@ -25,7 +25,7 @@
 
 <a id="validation-template"></a>
 
-源码树等价复用必须保留每个 run 的实际提交。`source_equivalence` 保留历史同源证明；当前的 `adapter_source_validation` 登记各版本的完整实现文件、依赖和上游锁文件内容摘要，并重新核对当前源码。不同摘要不得称为源码树相同。复用已改变源码的旧证据时，必须逐场景登记精确文件差异、影响说明、适用范围及真实当前版本回归 run_id；本次仅审查记录的 FP32 CUDA 配置与未受影响的 API 契约，不能外推 FP16/BF16。未知提交、未审查场景、dtype 不符、失败回归、摘要变更或运行与场景提交不符均拒绝。历史原始证据不会被改写成新版本运行。 对源码已变而尚无受影响路径回归的旧成功配置，可使用 `historical-only` 保留原始证据；它必须为 `partial` 且 `coverage_complete=false`，不能贡献当前版本整组 PASS，仍须通过来源摘要和当前回归身份校验。
+源码树等价复用必须保留每个 run 的实际提交。`source_equivalence` 保留历史同源证明；当前的 `adapter_source_validation` 登记各版本的完整实现文件、依赖和上游锁文件内容摘要，并重新核对当前源码。不同摘要不得称为源码树相同。复用已改变源码的旧证据时，必须逐场景登记精确文件差异、影响说明、适用范围及真实当前版本回归 run_id；`cuda-fp32` 仅接受 FP32 CUDA 回归；`cuda-recorded-dtype` 必须显式记录 `float16` 或 `bfloat16`，且场景与真实当前版本回归的 dtype 完全相同。两者均须匹配 CUDA、TP1、TRITON_ATTN、零 fallback、成功退出及精确源码变更；不能跨 dtype 外推。未受影响的 API 契约仍单独审查。未知提交、未审查场景、dtype 不符、失败回归、摘要变更或运行与场景提交不符均拒绝。历史原始证据不会被改写成新版本运行。 对源码已变而尚无受影响路径回归的旧成功配置，可使用 `historical-only` 保留原始证据；它必须为 `partial` 且 `coverage_complete=false`，不能贡献当前版本整组 PASS，仍须通过来源摘要和当前回归身份校验。
 
 ## 验证模板约定
 
