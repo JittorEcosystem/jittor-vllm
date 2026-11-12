@@ -104,6 +104,42 @@ def patch_block_tables(module):
     return True
 
 
+def patch_model_runner(module):
+    """Skip an upload whose bytes did not change since the last one.
+
+    ``async_copy_to_gpu`` carries the scheduler's small host arrays to
+    persistent device buffers every step; they are rewritten only when the
+    batch changes, so an unchanged array is an upload the device already has.
+    """
+    from jittor.compat.transaction import set_attr
+
+    orig = getattr(module, "async_copy_to_gpu", None)
+    if orig is None or getattr(module, "_jittor_upload_skip", False):
+        return False
+    if os.environ.get("JITTOR_VLLM_SKIP_IDLE_UPLOAD", "1") == "0":
+        return False
+    cache = {}
+
+    def async_copy_to_gpu(x, out=None, device=None):
+        key = id(out)
+        try:
+            payload = x.tobytes()
+        except AttributeError:
+            payload = None
+        cached = cache.get(key)
+        if (payload is not None and out is not None and cached is not None
+                and cached[0] == payload):
+            return cached[1]
+        result = orig(x, out=out, device=device)
+        if payload is not None and out is not None:
+            cache[key] = (payload, result)
+        return result
+
+    set_attr(module, "async_copy_to_gpu", async_copy_to_gpu)
+    set_attr(module, "_jittor_upload_skip", True)
+    return True
+
+
 def patch_worker(module):
     """Skip the idle dummy pass when there is no other engine to sync with.
 
@@ -134,4 +170,5 @@ def patch_worker(module):
 
 PATCHES = {"vllm.v1.worker.gpu.sample.sampler": patch,
            "vllm.v1.worker.gpu.block_table": patch_block_tables,
+           "vllm.v1.worker.gpu.model_runner": patch_model_runner,
            "vllm.v1.worker.gpu_worker": patch_worker}

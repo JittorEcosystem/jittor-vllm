@@ -83,6 +83,49 @@ class IdleDummyTests(unittest.TestCase):
         hook.rollback()
 
 
+class UploadSkipTests(unittest.TestCase):
+    def _module(self):
+        uploads = []
+
+        class Array:
+            def __init__(self, payload):
+                self.payload = payload
+
+            def tobytes(self):
+                return self.payload
+
+        def async_copy_to_gpu(x, out=None, device=None):
+            uploads.append(x.payload)
+            return out if out is not None else ('fresh', x.payload)
+
+        return SimpleNamespace(async_copy_to_gpu=async_copy_to_gpu), uploads, Array
+
+    def test_an_unchanged_array_is_not_uploaded_again(self):
+        module, uploads, Array = self._module()
+        with tx.runtime_hook('upload-skip-' + uuid.uuid4().hex) as hook:
+            self.assertTrue(step_trim.patch_model_runner(module))
+            buffer = object()
+            first = module.async_copy_to_gpu(Array(b'ab'), out=buffer)
+            second = module.async_copy_to_gpu(Array(b'ab'), out=buffer)
+            module.async_copy_to_gpu(Array(b'cd'), out=buffer)
+            self.assertIs(first, buffer)
+            self.assertIs(second, buffer)
+            self.assertEqual(uploads, [b'ab', b'cd'])
+        hook.rollback()
+
+    def test_the_opt_out_always_uploads(self):
+        module, uploads, Array = self._module()
+        with tx.runtime_hook('upload-off-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ,
+                            {'JITTOR_VLLM_SKIP_IDLE_UPLOAD': '0'}):
+                step_trim.patch_model_runner(module)
+                buffer = object()
+                module.async_copy_to_gpu(Array(b'ab'), out=buffer)
+                module.async_copy_to_gpu(Array(b'ab'), out=buffer)
+            self.assertEqual(uploads, [b'ab', b'ab'])
+        hook.rollback()
+
+
 class BlockTableGatherTests(unittest.TestCase):
     def _module(self):
         calls = []
