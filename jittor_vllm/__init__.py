@@ -13,4 +13,4 @@ def register_acl_platform():
         raise RuntimeError("Explicit ACL platform requires JT_BACKEND=acl")
     from .acl_platform import _require_acl
     _require_acl()
-    return "jittor_vllm.acl_platform.AclPlatform"
+    return "jittor_vllm._acl_platform.AclPlatform"

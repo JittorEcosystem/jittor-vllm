@@ -12,6 +12,30 @@ import pytest
 from jittor_vllm import acl_worker
 
 
+@pytest.mark.parametrize("order", ["acl_first", "vllm_first"])
+@pytest.mark.parametrize("failure", [
+    "none", "stale_core", "no_devices", "capability", "owner", "backend",
+])
+def test_platform_registration_during_package_import(order, failure):
+    root = Path(__file__).resolve().parents[1]
+    script = root / "tests/_support/acl_import_chain.py"
+    process = subprocess.run(
+        [sys.executable, "-I", "-B", str(script), str(root), order, failure],
+        capture_output=True, text=True, timeout=10)
+    assert process.returncode == 0, process.stderr
+    result = json.loads(process.stdout)
+    if failure == "none":
+        assert result["exact_class"]
+        assert result["fields"] == dict(device_type="cuda", physical_backend="acl",
+                                        dist_backend="hccl")
+        assert result["errors"] == []
+    else:
+        assert not result["exact_class"]
+        assert len(result["errors"]) == 1
+        assert result["errors"][0].startswith("RuntimeError:")
+        assert "partially initialized" not in result["errors"][0]
+
+
 @pytest.fixture
 def acl_env(monkeypatch, tmp_path):
     for key in ("ASCEND_RT_VISIBLE_DEVICES", "JT_HCCL_WORLD_SIZE", "JT_HCCL_RANK"):
@@ -49,9 +73,11 @@ def platform(monkeypatch):
     interface.Platform = type("Platform", (), {})
     interface.PlatformEnum = NS(OOT=object())
     monkeypatch.setitem(sys.modules,"vllm.platforms.interface",interface)
+    sys.modules.pop("jittor_vllm._acl_platform",None)
     sys.modules.pop("jittor_vllm.acl_platform",None)
     module = importlib.import_module("jittor_vllm.acl_platform")
     yield module
+    sys.modules.pop("jittor_vllm._acl_platform",None)
     sys.modules.pop("jittor_vllm.acl_platform",None)
 
 

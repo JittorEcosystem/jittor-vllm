@@ -10,7 +10,6 @@ from pathlib import Path
 
 import jittor as jt
 import torch
-from vllm.platforms.interface import Platform, PlatformEnum
 
 
 def _require_acl():
@@ -133,130 +132,6 @@ def _current_memory(device=None):
     return free.value, total.value
 
 
-
-class AclPlatform(Platform):
-    _enum = PlatformEnum.OOT
-    device_name = "Ascend ACL"
-    physical_backend = "acl"
-    device_type = "cuda"  # Jittor's documented logical accelerator API.
-    dispatch_key = "CUDA"
-    dist_backend = "hccl"
-    device_control_env_var = "ASCEND_RT_VISIBLE_DEVICES"
-    simple_compile_backend = "eager"
-
-    def is_cuda_alike(self):
-        # API compatibility permits the existing eager worker, not CUDA kernels.
-        return True
-
-    @property
-    def supported_dtypes(self):
-        return [torch.bfloat16, torch.float32]
-
-    @classmethod
-    def device_count(cls):
-        return _require_acl()
-
-    @classmethod
-    def logical_device_id_to_visible_device_id(cls, device_id):
-        from .acl_worker import worker_device
-        physical = worker_device(device_id)
-        if physical >= _require_acl():
-            raise RuntimeError('Admitted ACL physical device is unavailable')
-        return physical
-
-    @classmethod
-    def device_id_to_physical_device_id(cls, device_id):
-        from .acl_worker import admitted_devices, worker_device
-        worker_device(device_id)  # validates local rank and visibility contract
-        return admitted_devices()[device_id]
-
-    @classmethod
-    def set_device(cls, device):
-        parsed = torch.device(device)
-        if parsed.type != "cuda" or parsed.index is None:
-            raise ValueError("ACL worker requires an explicit logical cuda index")
-        from .acl_worker import validate_user_device
-        validate_user_device(parsed.index)
-        if not 0 <= parsed.index < _require_acl():
-            raise ValueError("ACL device index is out of range")
-        jt.core.set_device(parsed.index)
-        device_identity(parsed.index)
-
-    @classmethod
-    def get_device_capability(cls, device_id=0):
-        return None  # Ascend has no NVIDIA SM capability.
-
-    @classmethod
-    def num_compute_units(cls, device_id=None):
-        # CANN 9.0.1 acl_base_rt.h: ACL_DEVICE_INFO_AI_CORE_NUM = 0.
-        # vLLM calls this with the already mapped physical device index.
-        _current_memory(device_id)
-        device_id = device_identity(device_id)["physical_device"]
-        count = ctypes.c_int64()
-        error = _runtime().aclGetDeviceCapability(device_id, 0,
-                                                  ctypes.byref(count))
-        if error != 0 or count.value <= 0:
-            raise RuntimeError("ACL AI Core count query failed: {} / {}".format(
-                error, count.value))
-        return count.value
-
-    @classmethod
-    def manual_seed_all(cls, seed):
-        _require_acl()
-        # Existing compat's native _set_seed64 owns CPU/accelerator callbacks.
-        torch.manual_seed(seed)
-
-    @classmethod
-    def get_current_memory_usage(cls, device=None):
-        _current_memory(device)
-        return int(torch.cuda.memory_allocated(device))
-
-    @classmethod
-    def is_pin_memory_available(cls):
-        return False
-
-    @classmethod
-    def get_device_name(cls, device_id=None):
-        _current_memory(device_id)  # Validate the actual current context first.
-        name = _runtime().aclrtGetSocName()
-        if not name:
-            raise RuntimeError("aclrtGetSocName returned no device model")
-        return name.decode("ascii", errors="strict")
-
-    @classmethod
-    def get_device_total_memory(cls, device_id=None):
-        return _current_memory(device_id)[1]
-
-    @classmethod
-    def check_if_supports_dtype(cls, dtype):
-        if dtype not in (torch.bfloat16, torch.float32):
-            raise ValueError("ACL operator candidate supports BF16 and float32 only")
-
-    @classmethod
-    def get_device_communicator_cls(cls):
-        # The normal base uses torch.distributed -> native HCCL ProcessGroup.
-        # CudaCommunicator would unconditionally construct PyNccl for TP>1.
-        return "vllm.distributed.device_communicators.base_device_communicator.DeviceCommunicatorBase"
-
-    @classmethod
-    def use_custom_allreduce(cls):
-        return False
-
-    @classmethod
-    def get_attn_backend_cls(cls, selected_backend, attn_selector_config,
-                             num_heads=None):
-        if getattr(selected_backend, "name", None) != "FLASH_ATTN":
-            raise ValueError("ACL product requires explicit FLASH_ATTN adapter")
-        return "vllm.v1.attention.backends.flash_attn.FlashAttentionBackend"
-
-    @classmethod
-    def check_and_update_config(cls, config):
-        # Fail before model construction. Do not skip sampler warmup, replace
-        # torch.Generator, or install a pseudo host view to make this pass.
-        from .acl_scope import reject_model_benchmark
-        reject_model_benchmark()
-
-
 def tensor_identity(tensor):
     """Check actual ACL residency before reading values for any benchmark."""
     if not isinstance(tensor, jt.Var):
@@ -268,3 +143,10 @@ def tensor_identity(tensor):
         raise RuntimeError("Tensor is not resident on the admitted ACL device")
     return dict(mapping, location="device", placement_backend=2,
                 tensor_device_id=int(tensor.device_id))
+
+
+# All helpers must exist before importing vLLM. Its package initialization can
+# immediately call register_acl_platform and select our class. That class lives
+# in a separate module so the selector never resolves an unfinished public alias.
+from vllm.platforms.interface import Platform, PlatformEnum  # noqa: E402,F401
+from ._acl_platform import AclPlatform  # noqa: E402,F401

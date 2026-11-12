@@ -69,6 +69,20 @@ Exact distribution/module0.29.0/0.29.0 remains accepted; only explicit ACL selec
 0.29.0+cpu/0.29.0. All three original source SHA/AST guards remain; CUDA model/attention paths
 are unchanged.
 
+## Platform initialization order
+
+The public `jittor_vllm.acl_platform` module may be imported before `vllm`.
+vLLM 0.29 selects and caches its platform during the package-level `PIN_MEMORY`
+query, so ACL identity helpers must already exist. The class is defined in the
+separate `jittor_vllm._acl_platform` module; the public `acl_platform.AclPlatform`
+alias refers to that same class object. Logical `cuda`, physical `acl`, `hccl`,
+and all Core/device ownership guards are preserved.
+
+Bind both the public helper source and the actual class-definition source by
+their full SHAs. A matching class-name string is insufficient. Do not clear or
+replace a cached vLLM platform. CPU import-order regressions do not establish
+official Count acceptance on a device.
+
 ## Model remains BLOCKED
 
 --case qwen3 reports BLOCKED. Even --execute rejects before framework import, as does the

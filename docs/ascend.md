@@ -60,6 +60,17 @@ vLLM 平台的内存查询直接使用已加载 CANN 的公开 `aclrtGetCurrentC
 vLLM distribution/module 版本必须精确为0.29.0/0.29.0；仅显式 ACL 选择接受
 0.29.0+cpu/0.29.0。三段原始源码 SHA/AST 检查不放宽，CUDA 模型/attention 路径不改变。
 
+## 平台初始化顺序
+
+公开的 `jittor_vllm.acl_platform` 可以先于 `vllm` 导入。vLLM 0.29 的包初始化
+会在 `PIN_MEMORY` 查询中选择并缓存平台，因此 ACL 身份检查函数必须先定义，
+平台类由独立的 `jittor_vllm._acl_platform` 提供。公开的
+`acl_platform.AclPlatform` 是该类的同一对象，逻辑 `cuda`、物理 `acl` 与
+`hccl` 声明及所有 Core/设备归属守卫保持不变。
+
+来源验收需同时绑定公开 helper 模块与实际类定义模块的完整 SHA，不能仅凭类名字符串。
+不清除或替换 vLLM 已缓存的平台；导入顺序 CPU 回归不等于官方 Count 设备验收。
+
 ## 模型仍然 BLOCKED
 
 `--case qwen3` 返回 BLOCKED；即使加 `--execute` 也在导入框架前拒绝。
