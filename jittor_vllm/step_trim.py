@@ -43,6 +43,55 @@ def patch(module):
     return True
 
 
+def patch_block_tables(module):
+    """Skip the per-step block-table gather while the tables cannot change.
+
+    ``gather_block_tables`` copies each request's block ids into the input
+    table every step, but those ids only change when a request is added or a
+    new block is allocated.  With the same batch in between, the input table
+    already holds this step's rows.
+    """
+    from jittor.compat.transaction import set_attr
+
+    cls = getattr(module, "BlockTables", None)
+    if cls is None or getattr(cls, "_jittor_gather_cache", False):
+        return False
+    if os.environ.get("JITTOR_VLLM_SKIP_IDLE_GATHER", "1") == "0":
+        return False
+    orig_append = cls.append_block_ids
+    orig_gather = cls.gather_block_tables
+
+    def append_block_ids(self, *args, **kwargs):
+        object.__setattr__(self, "_jittor_tables_dirty", True)
+        return orig_append(self, *args, **kwargs)
+
+    def gather_block_tables(self, idx_mapping, num_reqs_padded,
+                            out=None, out_ptrs=None):
+        state = getattr(self, "_jittor_gather_state", None)
+        if (out is None
+                and not getattr(self, "_jittor_tables_dirty", True)
+                and state is not None
+                and state[0] == int(num_reqs_padded)
+                and state[1] == int(idx_mapping.shape[0])):
+            return state[2]
+        try:
+            result = orig_gather(self, idx_mapping, num_reqs_padded, out,
+                                 out_ptrs)
+        except TypeError:
+            result = orig_gather(self, idx_mapping, num_reqs_padded)
+        if out is None:
+            object.__setattr__(self, "_jittor_tables_dirty", False)
+            object.__setattr__(self, "_jittor_gather_state",
+                               (int(num_reqs_padded),
+                                int(idx_mapping.shape[0]), result))
+        return result
+
+    set_attr(cls, "append_block_ids", append_block_ids)
+    set_attr(cls, "gather_block_tables", gather_block_tables)
+    set_attr(cls, "_jittor_gather_cache", True)
+    return True
+
+
 def patch_worker(module):
     """Skip the idle dummy pass when there is no other engine to sync with.
 
@@ -72,4 +121,5 @@ def patch_worker(module):
 
 
 PATCHES = {"vllm.v1.worker.gpu.sample.sampler": patch,
+           "vllm.v1.worker.gpu.block_table": patch_block_tables,
            "vllm.v1.worker.gpu_worker": patch_worker}

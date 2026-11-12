@@ -83,5 +83,54 @@ class IdleDummyTests(unittest.TestCase):
         hook.rollback()
 
 
+class BlockTableGatherTests(unittest.TestCase):
+    def _module(self):
+        calls = []
+
+        class BlockTables:
+            def append_block_ids(self, req_index, new_block_ids, overwrite):
+                calls.append(('append', req_index))
+
+            def gather_block_tables(self, idx_mapping, num_reqs_padded,
+                                    out=None, out_ptrs=None):
+                calls.append(('gather', num_reqs_padded))
+                return ('tables', num_reqs_padded)
+
+        return SimpleNamespace(BlockTables=BlockTables), calls
+
+    def _idx(self, n):
+        return SimpleNamespace(shape=(n,))
+
+    def test_a_step_without_new_blocks_reuses_the_rows(self):
+        module, calls = self._module()
+        with tx.runtime_hook('gather-cache-' + uuid.uuid4().hex) as hook:
+            self.assertTrue(step_trim.patch_block_tables(module))
+            tables = module.BlockTables()
+            first = tables.gather_block_tables(self._idx(8), 8)
+            second = tables.gather_block_tables(self._idx(8), 8)
+            self.assertIs(first, second)
+            self.assertEqual(calls, [('gather', 8)])
+            tables.append_block_ids(3, [], False)
+            third = tables.gather_block_tables(self._idx(8), 8)
+            self.assertIsNot(third, first)
+            self.assertEqual(calls, [('gather', 8), ('append', 3),
+                                     ('gather', 8)])
+            tables.gather_block_tables(self._idx(7), 7)
+            self.assertEqual(calls[-1], ('gather', 7))
+        hook.rollback()
+
+    def test_the_opt_out_always_gathers(self):
+        module, calls = self._module()
+        with tx.runtime_hook('gather-off-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ,
+                            {'JITTOR_VLLM_SKIP_IDLE_GATHER': '0'}):
+                step_trim.patch_block_tables(module)
+                tables = module.BlockTables()
+                tables.gather_block_tables(self._idx(8), 8)
+                tables.gather_block_tables(self._idx(8), 8)
+            self.assertEqual(calls, [('gather', 8), ('gather', 8)])
+        hook.rollback()
+
+
 if __name__ == '__main__':
     unittest.main()
