@@ -15446,10 +15446,413 @@
         },
         "scope": "Full FP32 compute_logits output at first scheduler step of every generate call,with identical complete logical prompt and actual model input token/position arrays across Native/Jittor. Full output Token IDs and actual RequestOutput cache-hit counters for all original requests. Later Raw/Processed Logits,Logprobs and KV bytes NOT_COLLECTED. No backward or timing/speedup acceptance claim. Explicit-off is supplemental and never relabeled as original default."
       }
+    },
+    "r63_native_async_streaming": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/async_llm_streaming.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/async_llm_streaming.py": "7d1a2b6aca3de0fd457c54d46de4aa1b079647a801de4dbe40d0400146b40e2a"
+      },
+      "source_adapter_commit": "12a76062ff179983e1496a6f3d8af4aecd073849",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "checkpoint_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_seed": 42,
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "output_kind": "DELTA",
+        "max_tokens": 100,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "effective_engine_args": {
+          "model": "/home/chk/models/Qwen3-0.6B",
+          "enforce_eager": true,
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "seed": 7,
+          "max_model_len": 1024,
+          "max_num_seqs": 4,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "attention_config": {
+            "backend": "TRITON_ATTN"
+          }
+        },
+        "actual_engine_config": {
+          "dtype": "torch.float32",
+          "seed": 7,
+          "enforce_eager": true,
+          "tp": 1,
+          "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+          "async_scheduling": true,
+          "enable_prefix_caching": true,
+          "enable_chunked_prefill": true,
+          "core_client_class": "AsyncMPClient"
+        },
+        "original_sampling_params": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.8, top_p=0.95, top_k=0, min_p=0.0, seed=42, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=100, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"
+      },
+      "execution_run_id": "native_01",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/observe_async.py"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/native_01/receipt.json",
+      "raw_sha256": "29f7f130a9a1fc626c63e3f4067f2bc35894c152ba1ff4e843e04b7c87fa2f66",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/native_01/observations.json",
+      "observations_sha256": "de852938f370b5bb7578a227f3358af1a9d0a9aa1709142cbf73edeb4f5b509e",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/native_01/stdout.log",
+      "stdout_sha256": "6416bd4eb3b738042b4ae8c3aec0a6f7970425426aa1bc62370378d5502984eb",
+      "passed_conditions": [
+        "byte_preserved_complete_official_main",
+        "all_three_original_prompts_and_request_ids",
+        "original_delta_sampling_temperature_top_p_seed_and_cap",
+        "multiple_real_delta_events_each_request",
+        "full_token_and_text_reconstruction_equals_tokenizer_decode",
+        "single_terminal_event_each_request",
+        "original_sequential_request_order",
+        "zero_remaining_requests_and_normal_generator_finalization",
+        "original_public_shutdown_and_actual_enginecore_exit0",
+        "actual_cuda_float32_parameters_and_zero_jittor_fallback",
+        "same_native_model_dtype_seed_config_physical_gpu",
+        "three_matching_first_position_full_raw_fp32_vectors",
+        "descriptive_metrics_discrete_nonfinite_and_artifact_hashes",
+        "original_exception_reraised_host_only_check"
+      ],
+      "placement_scope": "Unmodified official full main;transparent public AsyncEngineArgs representative model/dtype/resource settings. Original sequential requests and all SamplingParams retained. Actual separate EngineCore Process exits0 after original public shutdown;no forced cleanup replacement. Host error branch is separate from CUDA samples."
+    },
+    "r63_jittor_async_streaming": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/deployment/async_llm_streaming.py"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/async_llm_streaming.py": "7d1a2b6aca3de0fd457c54d46de4aa1b079647a801de4dbe40d0400146b40e2a"
+      },
+      "source_adapter_commit": "12a76062ff179983e1496a6f3d8af4aecd073849",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "checkpoint_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb",
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_seed": 42,
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "output_kind": "DELTA",
+        "max_tokens": 100,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "effective_engine_args": {
+          "model": "/home/chk/models/Qwen3-0.6B",
+          "enforce_eager": true,
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "seed": 7,
+          "max_model_len": 1024,
+          "max_num_seqs": 4,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "attention_config": {
+            "backend": "TRITON_ATTN"
+          }
+        },
+        "actual_engine_config": {
+          "dtype": "torch.float32",
+          "seed": 7,
+          "enforce_eager": true,
+          "tp": 1,
+          "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+          "async_scheduling": true,
+          "enable_prefix_caching": true,
+          "enable_chunked_prefill": true,
+          "core_client_class": "AsyncMPClient"
+        },
+        "original_sampling_params": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.8, top_p=0.95, top_k=0, min_p=0.0, seed=42, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=100, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"
+      },
+      "execution_run_id": "jittor_01",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/jittor_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/observe_async.py"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/jittor_01/receipt.json",
+      "raw_sha256": "7e17d3a9252e6ebcd773fe2fcb973a98e91456cb51cbfde1a4fb822c5eda2f86",
+      "observations_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/jittor_01/observations.json",
+      "observations_sha256": "cabd692052c5ed49514ca960f82eaa2562ea5e3aa3690cbf4dc34864ef38d4aa",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/jittor_01/stdout.log",
+      "stdout_sha256": "35a1faf7f27dc1a188e41561940720a502b387c40b6eafe714390be51b412f55",
+      "passed_conditions": [
+        "byte_preserved_complete_official_main",
+        "all_three_original_prompts_and_request_ids",
+        "original_delta_sampling_temperature_top_p_seed_and_cap",
+        "multiple_real_delta_events_each_request",
+        "full_token_and_text_reconstruction_equals_tokenizer_decode",
+        "single_terminal_event_each_request",
+        "original_sequential_request_order",
+        "zero_remaining_requests_and_normal_generator_finalization",
+        "original_public_shutdown_and_actual_enginecore_exit0",
+        "actual_cuda_float32_parameters_and_zero_jittor_fallback",
+        "same_native_model_dtype_seed_config_physical_gpu",
+        "three_matching_first_position_full_raw_fp32_vectors",
+        "descriptive_metrics_discrete_nonfinite_and_artifact_hashes",
+        "original_exception_reraised_host_only_check"
+      ],
+      "placement_scope": "Unmodified official full main;transparent public AsyncEngineArgs representative model/dtype/resource settings. Original sequential requests and all SamplingParams retained. Actual separate EngineCore Process exits0 after original public shutdown;no forced cleanup replacement. Host error branch is separate from CUDA samples.",
+      "l2_audit": {
+        "reference_run_id": "r63_native_async_streaming",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/ASYNC_COMPLETE_AUDIT.json",
+        "raw_sha256": "23b64beed1af3e7b4d641a7175bb73d8d9eda85a99eab737e35a16417723c3a3",
+        "outputs": {
+          "stream-example-1_first_raw_logits": {
+            "dtype": "FP32 compute_logits before sampling;storedfloat32",
+            "elements": 151936,
+            "max_abs": 0.006527423858642578,
+            "mean_abs": 0.0011436678745385485,
+            "p99_abs": 0.003749468922615051,
+            "rmse": 0.0014396593899346632,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 3640.3333333333335,
+              "mean": 0.02739310483449903,
+              "p99": 0.020616296099572353
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "stream-example-2_first_raw_logits": {
+            "dtype": "FP32 compute_logits before sampling;storedfloat32",
+            "elements": 151936,
+            "max_abs": 0.010609745979309082,
+            "mean_abs": 0.0020738009923005713,
+            "p99_abs": 0.006594491004943845,
+            "rmse": 0.0025802940650748387,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 52.71021542738013,
+              "mean": 0.006449993824229782,
+              "p99": 0.05823269957802516
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "stream-example-3_first_raw_logits": {
+            "dtype": "FP32 compute_logits before sampling;storedfloat32",
+            "elements": 151936,
+            "max_abs": 0.004086732864379883,
+            "mean_abs": 0.000693853267269125,
+            "p99_abs": 0.002269661426544188,
+            "rmse": 0.0008708562171998527,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 25.364025695931478,
+              "mean": 0.0018282222069385156,
+              "p99": 0.01734567981691697
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "all_three_first_position_raw_logits": {
+            "dtype": "FP32 compute_logits before sampling;storedfloat32",
+            "elements": 455808,
+            "max_abs": 0.010609745979309082,
+            "mean_abs": 0.0013037740447027484,
+            "p99_abs": 0.005569918155670164,
+            "rmse": 0.0017784756743086778,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 3640.3333333333335,
+              "mean": 0.011890440288555777,
+              "p99": 0.03151947302750796
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": [
+            {
+              "request_id": "stream-example-1",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_count": 100,
+              "jittor_token_count": 100,
+              "native_chunk_count": 98,
+              "jittor_chunk_count": 100,
+              "native_finish_reason": "length",
+              "jittor_finish_reason": "length",
+              "raw_top1_top2": {
+                "native": {
+                  "top1_id": 264,
+                  "top2_id": 537,
+                  "gap": 0.9749641418457031
+                },
+                "jittor": {
+                  "top1_id": 264,
+                  "top2_id": 537,
+                  "gap": 0.9773435592651367
+                }
+              }
+            },
+            {
+              "request_id": "stream-example-2",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_count": 100,
+              "jittor_token_count": 100,
+              "native_chunk_count": 62,
+              "jittor_chunk_count": 100,
+              "native_finish_reason": "length",
+              "jittor_finish_reason": "length",
+              "raw_top1_top2": {
+                "native": {
+                  "top1_id": 11,
+                  "top2_id": 1052,
+                  "gap": 6.773444175720215
+                },
+                "jittor": {
+                  "top1_id": 11,
+                  "top2_id": 1052,
+                  "gap": 6.7722673416137695
+                }
+              }
+            },
+            {
+              "request_id": "stream-example-3",
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_token_divergence_1based": null,
+              "native_token_count": 100,
+              "jittor_token_count": 100,
+              "native_chunk_count": 43,
+              "jittor_chunk_count": 100,
+              "native_finish_reason": "length",
+              "jittor_finish_reason": "length",
+              "raw_top1_top2": {
+                "native": {
+                  "top1_id": 311,
+                  "top2_id": 279,
+                  "gap": 2.134455680847168
+                },
+                "jittor": {
+                  "top1_id": 311,
+                  "top2_id": 279,
+                  "gap": 2.1342411041259766
+                }
+              }
+            }
+          ],
+          "sampling": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.8, top_p=0.95, top_k=0, min_p=0.0, seed=42, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=100, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "checkpoint_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb",
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "sampling_seed": 42,
+          "temperature": 0.8,
+          "top_p": 0.95,
+          "output_kind": "DELTA",
+          "max_tokens": 100,
+          "attention_backend": "TRITON_ATTN",
+          "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "effective_engine_args": {
+            "model": "/home/chk/models/Qwen3-0.6B",
+            "enforce_eager": true,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "seed": 7,
+            "max_model_len": 1024,
+            "max_num_seqs": 4,
+            "kv_cache_memory_bytes": 536870912,
+            "gpu_memory_utilization": 0.5,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            }
+          },
+          "actual_engine_config": {
+            "dtype": "torch.float32",
+            "seed": 7,
+            "enforce_eager": true,
+            "tp": 1,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "async_scheduling": true,
+            "enable_prefix_caching": true,
+            "enable_chunked_prefill": true,
+            "core_client_class": "AsyncMPClient"
+          },
+          "original_sampling_params": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.8, top_p=0.95, top_k=0, min_p=0.0, seed=42, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=False, max_tokens=100, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)"
+        },
+        "scope": "Three original sequential DELTA requests and all original SamplingParams. Complete per-event TokenIDs/text,terminal andfinalization states,full reconstructed text andrequest ordering checked. Full FP32 Raw vocab at first position of each independent original prompt;actual prompt andmodelinputtokens/positions match. Later Raw,Processed Logits,Logprobs andKVbytes NOT_COLLECTED. Temperature0.8 andtop_p0.95 remainunchanged;cross-backend sampled Token differences are descriptive,not anautomatic L1 failure. No concurrent,cancellation,backward orperformance claim. Original error propagation separately validated as Hostonly."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -15570,6 +15973,10 @@
         "runtime_tree": "68c3eba000bfba456b4fcf5ce6168d99efc3a66f"
       },
       "e702e8780ba16b823b1378eba1bab74c33cb366a": {
+        "content_sha256": "cab8ed06245cc0d4010b30e0937cd1a2945b36d99c89ec29383d1b781ed199b7",
+        "runtime_tree": "68c3eba000bfba456b4fcf5ce6168d99efc3a66f"
+      },
+      "12a76062ff179983e1496a6f3d8af4aecd073849": {
         "content_sha256": "cab8ed06245cc0d4010b30e0937cd1a2945b36d99c89ec29383d1b781ed199b7",
         "runtime_tree": "68c3eba000bfba456b4fcf5ce6168d99efc3a66f"
       }
@@ -16260,8 +16667,8 @@
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "8b17d0b70945fe9db2cbc144634240b731f6e0126c7c10f075dafa68aca91664"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/SOURCE_IMPACT_REVIEW.json",
+    "review_sha256": "6cfb39dca26ccb4f3cd8104b23fb26bcec295c5e00f3de1cc5191a963f9280c2"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
