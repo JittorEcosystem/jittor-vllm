@@ -1055,9 +1055,21 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r69 jittor opentelemetry](#execution-r69-jittor-opentelemetry) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/observability/opentelemetry/dummy_client.py` | {"models": [{"checkpoint": "facebook/opt-125m", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/MODEL_IDENTITY.json", "file_manifest_sha256": "f443003abed31de6f57aa68f37355e586405b7ed697d921c10bb3acfa1e742dc", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"attention_backend": "TRITON_ATTN", "collector": "Standard OTLP/gRPC TraceService protocol receiver,raw original protobuf retained", "dtype": "float32", "enforce_eager": true, "input": "Original prompt San Francisco is a;original Beam Search n=3,max_tokens=10,temperature=0.0,use_beam_search string true. No payload edits.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "otlp_client_service": "client-service", "otlp_server_service": "vllm-server", "otlp_traces_endpoint": "grpc://127.0.0.1:15317", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same original OPT weights/tokenizer, dtype, payload, Beam parameters and physical GPU. Actual first Raw input tokens/positions match. Original Trace/parent identities are checked within each run; full final Token/text differences and floating errors are retained.", "run_id": "r69_native_opentelemetry"}; {"l2": "Descriptive first beam-prefill Raw FP32 only;no universal threshold orbitwise requirement. Trace identity/parent linkage,metadata structure/counts,finitevalues,HTTP andoriginalworkflow conditions asserted independently."} | 98dff2a / 0a23c24 / 157c56c | ["Original OPT-125M FP32 TP1 eager TRITON_ATTN, one official client source and OTLP/gRPC declaration only. Default compilation and other model/dtype/TP configurations remain unverified.", "A real standard OTLP TraceService receiver was used. Jaeger UI/deployment, HTTP/protobuf transport and FastAPI automatic instrumentation were not tested. The client, exporter, server and protocol were not mocked or modified.", "Full 50,272-element first beam-prefill Raw FP32 output at identical five input tokens/positions only. Later Raw, Processed Logits, beam Logprobs and elementwise KV arrays are NOT_COLLECTED. All three final Token sequences, texts, finish reasons and trace messages are retained.", "The first Jittor attempt hit the B controller 180-second deadline and remains INCOMPLETE. A single bounded 600-second retry completed without changing the workflow. Native was not repeated. Observed client-span duration: Native 0.878773479 s, completed Jittor retry 40.883731877 s. These instrumented runs and legal warm-cache reuse are not a clean performance benchmark; the slow Beam path needs separate attribution.", "Both Native and Jittor log EngineDeadError from the asynchronous output handler after requested SIGINT shutdown. No request-stage ERROR occurred. Original HTTP output and all Trace exports completed before shutdown; Worker/Core shutdown returned normally, and server, EngineCore, client and collector exited 0. This common upstream shutdown log anomaly is preserved, not hidden.", "The launcher fixed the same physical GPU UUID through CUDA_VISIBLE_DEVICES before CUDA initialization; actual parameters on cuda:0 were verified. Native additionally exposes worker environment and PCI identity. The Jittor worker RPC does not itself expose a PCI/UUID field.", "The task has one official runnable source per tools/example_tasks.py. Its complete selected workflow is covered. This actual outer Beam request returns three 10-Token results and creates 28 internal one-Token requests; startup spans are kept separate. No bitwise or universal numeric threshold is applied.", "Both backends emit the upstream warning that disabling chunked prefill is not officially supported for this model. The selected five-token input completes; long inputs and alternate prefill/scheduling modes are not claimed."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/observability/opentelemetry/dummy_client.py` / cuda | reason: Complete byte-preserved official OTLP client workflow,not only HTTP200;allparent/trace metadata andlifecycle assertions audited.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-opentelemetry-b-r69/run_otel.py jittor jittor_opt_02; reference_command: python /home/chk/jittor-lab/_state/support-opentelemetry-b-r69/run_otel.py native native_opt_02 | Verified; ["Original OPT-125M FP32 TP1 eager TRITON_ATTN, one official client source and OTLP/gRPC declaration only. Default compilation and other model/dtype/TP configurations remain unverified.", "A real standard OTLP TraceService receiver was used. Jaeger UI/deployment, HTTP/protobuf transport and FastAPI automatic instrumentation were not tested. The client, exporter, server and protocol were not mocked or modified.", "Full 50,272-element first beam-prefill Raw FP32 output at identical five input tokens/positions only. Later Raw, Processed Logits, beam Logprobs and elementwise KV arrays are NOT_COLLECTED. All three final Token sequences, texts, finish reasons and trace messages are retained.", "The first Jittor attempt hit the B controller 180-second deadline and remains INCOMPLETE. A single bounded 600-second retry completed without changing the workflow. Native was not repeated. Observed client-span duration: Native 0.878773479 s, completed Jittor retry 40.883731877 s. These instrumented runs and legal warm-cache reuse are not a clean performance benchmark; the slow Beam path needs separate attribution.", "Both Native and Jittor log EngineDeadError from the asynchronous output handler after requested SIGINT shutdown. No request-stage ERROR occurred. Original HTTP output and all Trace exports completed before shutdown; Worker/Core shutdown returned normally, and server, EngineCore, client and collector exited 0. This common upstream shutdown log anomaly is preserved, not hidden.", "The launcher fixed the same physical GPU UUID through CUDA_VISIBLE_DEVICES before CUDA initialization; actual parameters on cuda:0 were verified. Native additionally exposes worker environment and PCI identity. The Jittor worker RPC does not itself expose a PCI/UUID field.", "The task has one official runnable source per tools/example_tasks.py. Its complete selected workflow is covered. This actual outer Beam request returns three 10-Token results and creates 28 internal one-Token requests; startup spans are kept separate. No bitwise or universal numeric threshold is applied.", "Both backends emit the upstream warning that disabling chunked prefill is not officially supported for this model. The selected five-token input completes; long inputs and alternate prefill/scheduling modes are not claimed."]; All required official source conditions complete for the declared original OPT FP32 gRPC configuration. Jaeger UI and default compilation are not claimed. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-rl-routed-experts-e2e-py"></a>
 
@@ -3249,6 +3261,47 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
 
 Three actual Jittor tensor tests were incorrectly classified as Host in PR44. Moved only their file to Runtime; all test bytes/assertions unchanged and all three executed on real CUDA with public Framework,zero fallback,owner exit0. These are Adapter contracts,not official vLLM task evidence or additional Support PASS. Product runtime source7c50d is unchanged; tested local policy hash recorded separately.
+
+
+<a id="execution-r69-native-opentelemetry"></a>
+
+### PyTorch — r69 native opentelemetry
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Unmodified official dummy_client.py with the original OPT-125M checkpoint and exact Beam Search payload. Real OTLP/gRPC client and server exporters send to a standard local TraceService receiver. All three final sequences and each internal beam-request span are retained in hashed external artifacts. Real CUDA parameters and owner/EngineCore/client/collector exit 0; Jittor fallback 0. A common post-SIGINT EngineDead log is preserved separately from successful request execution. No Jaeger UI or clean performance benchmark claim.
+
+
+<a id="execution-r69-jittor-opentelemetry"></a>
+
+### Jittor — r69 jittor opentelemetry
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API NOT_COLLECTED.
+
+Unmodified official dummy_client.py with the original OPT-125M checkpoint and exact Beam Search payload. Real OTLP/gRPC client and server exporters send to a standard local TraceService receiver. All three final sequences and each internal beam-request span are retained in hashed external artifacts. Real CUDA parameters and owner/EngineCore/client/collector exit 0; Jittor fallback 0. A common post-SIGINT EngineDead log is preserved separately from successful request execution. No Jaeger UI or clean performance benchmark claim.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Same original OPT-125M checkpoint, FP32 TP1 eager TRITON_ATTN, physical GPU, original client prompt and Beam Search configuration. Full 50,272-element Raw output at the first beam prefill with identical five input tokens/positions only. Later Raw, Processed Logits, beam Logprobs and elementwise KV outputs NOT_COLLECTED. Standard OTLP/gRPC receiver retains original protobuf messages and each actual server request linked to the original client span. Jaeger UI/deployment, HTTP/protobuf transport, FastAPI automatic instrumentation and default compilation remain unverified. No latency performance or bitwise claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_beam_prefill_raw_logits (FP32 compute_logits return before sampling;stored float32) | 0.00033664703369140625 | 6.148974666992033e-05 | 0.0002009868621826172 | 7.733506796853688e-05 | 0.0003342339841160822 |
+
+Discrete: {"choices": {"0": {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 45], "native_finish_reason": "length", "native_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 45], "text_equal": true, "tokens_equal": true}, "1": {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 67], "native_finish_reason": "length", "native_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 67], "text_equal": true, "tokens_equal": true}, "2": {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 10], "native_finish_reason": "length", "native_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 10], "text_equal": true, "tokens_equal": true}}, "generated_tokens_each_backend": {"jittor": 30, "native": 30}, "http_choices": 3, "raw_top1_top2": {"jittor": {"gap": 0.22619342803955078, "top1_id": 372, "top2_id": 343}, "native": {"gap": 0.22620582580566406, "top1_id": 372, "top2_id": 343}}}
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

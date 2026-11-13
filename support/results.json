@@ -20048,10 +20048,728 @@
       "stdout_artifact": "/home/chk/jittor-lab/_state/support-context-current-main-b-r68/runtime_replay_01/stdout.log",
       "stdout_sha256": "b03d022406f003265f6ed4534755525a9830dac9c263f4d87498bdd58151c191",
       "placement_scope": "Three actual Jittor tensor tests were incorrectly classified as Host in PR44. Moved only their file to Runtime; all test bytes/assertions unchanged and all three executed on real CUDA with public Framework,zero fallback,owner exit0. These are Adapter contracts,not official vLLM task evidence or additional Support PASS. Product runtime source7c50d is unchanged; tested local policy hash recorded separately."
+    },
+    "r69_native_opentelemetry": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/observability/opentelemetry/dummy_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/observability/opentelemetry/dummy_client.py": "4a3a68b469a6cea19b541d89718bb4446dd1de65cc22a2ff80eb8101134a755c"
+      },
+      "source_adapter_commit": "157c56ce23932cb5323dd16486226b6030769853",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "checkpoint_manifest_sha256": "f443003abed31de6f57aa68f37355e586405b7ed697d921c10bb3acfa1e742dc",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "seed": 7,
+        "enforce_eager": true,
+        "max_model_len": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "max_num_seqs": 2,
+        "async_scheduling": false,
+        "enable_chunked_prefill": false,
+        "enable_prefix_caching": false,
+        "otlp_protocol": "gRPC",
+        "model_client_payload": {
+          "model": "facebook/opt-125m",
+          "prompt": "San Francisco is a",
+          "n": 3,
+          "max_tokens": 10,
+          "use_beam_search": "true",
+          "temperature": 0.0
+        }
+      },
+      "execution_run_id": "native_opt_02",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-official-main-b-r43/native_cli_observer.py",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/manager_wait.json",
+        "serve",
+        "/home/chk/models/hf-official-cache/models--facebook--opt-125m/snapshots/27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "--served-model-name",
+        "facebook/opt-125m",
+        "--otlp-traces-endpoint",
+        "grpc://127.0.0.1:15317",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--pipeline-parallel-size",
+        "1",
+        "--data-parallel-size",
+        "1",
+        "--api-server-count",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "1024",
+        "--max-num-seqs",
+        "2",
+        "--max-num-batched-tokens",
+        "1024",
+        "--no-enable-chunked-prefill",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--disable-custom-all-reduce",
+        "--gpu-memory-utilization",
+        "0.5",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "online_extension_latest.OnlineEvidenceExtension",
+        "--shutdown-timeout",
+        "30"
+      ],
+      "official_client_command": [
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/observe_client.py",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/adapter/upstream/vllm/examples/observability/opentelemetry/dummy_client.py",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/client.json"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/receipt.json",
+      "raw_sha256": "8326ba1ce3409e26d3ecbcc8cb24539eb7ce26db51a0f5a084f07f95562ab48a",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/server.log",
+      "stdout_sha256": "91d513d9544491babce47400d9b58656a4c53dbae9ec9ed64486120c5f18af7b",
+      "client_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/client.json",
+      "client_sha256": "72c0d1f6b7d7e6e332f41f8e31b6d4b09546daefc845ace4216493b5bafa5e1d",
+      "passed_conditions": [
+        "byte_preserved_official_dummy_client",
+        "original_opt_checkpoint_tokenizer_and_payload",
+        "all_three_original_beam_results_complete_with_recorded_tokens_and_finish",
+        "valid_client_traceparent_and_real_otlp_export",
+        "server_request_spans_linked_to_same_client_trace_and_parent",
+        "correct_prompt_completion_counts_and_finite_trace_metadata",
+        "independent_native_matching_model_dtype_input_config_and_gpu",
+        "real_cuda_parameters_and_zero_jittor_fallback",
+        "client_server_enginecore_collector_normal_exit0",
+        "matched_first_beam_prefill_full_raw_fp32_descriptive_audit"
+      ],
+      "evidence": {
+        "receipt": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/receipt.json",
+        "receipt_sha256": "8326ba1ce3409e26d3ecbcc8cb24539eb7ce26db51a0f5a084f07f95562ab48a",
+        "client": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/client.json",
+        "client_sha256": "72c0d1f6b7d7e6e332f41f8e31b6d4b09546daefc845ace4216493b5bafa5e1d",
+        "server_log": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/server.log",
+        "server_log_sha256": "91d513d9544491babce47400d9b58656a4c53dbae9ec9ed64486120c5f18af7b",
+        "worker": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/state/worker-1491513.json",
+        "worker_sha256": "b4f2396c1434c9f26f9d1c1e674c7339d61ea83aabde4e6126073af41542ae2f",
+        "trace_exports": [
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-000.json",
+            "decoded_sha256": "522b608734c35842707c25325b1e48bba0d629886e999eaecbe4da56c8dfaa24",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-000.pb",
+            "protobuf_sha256": "d205c9bf5c55084f576d41ab420ae31e29e118706155c64997fa93cb4487b4c7"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-001.json",
+            "decoded_sha256": "5806fb4388d7a5f13865f8704f9d9a863c0373d2e8ee104a9289e91ee4de9d30",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-001.pb",
+            "protobuf_sha256": "84826ca768179f0685eba1d5cebbad3644d1afb2aa4de31429a8dac2372ad701"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-002.json",
+            "decoded_sha256": "e5bd05d5c04b98c71d9887ca1db41635a9688d2920efb789156fd4df4f3dd567",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-002.pb",
+            "protobuf_sha256": "1f338095570740901372c6826897388d1c10085ab1d98ed8a59a27dd50954438"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-003.json",
+            "decoded_sha256": "f564256b1bab94b3205048fbd42b0d4487dd636d12d9200e49c3d3661633fc2c",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-003.pb",
+            "protobuf_sha256": "0653c4e355214a492c3c8bb9f2fed60abf468ba09e91c098fe554638e82a70c5"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-004.json",
+            "decoded_sha256": "f9119171ee2d555b702b7d8c8067b8d77f49fabba3e5a1bbedf718be1f0ab6b4",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-004.pb",
+            "protobuf_sha256": "77e8089e7292905a27b883b6ce0c41c250a8dd289c960706d05ebf7815c18c04"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-005.json",
+            "decoded_sha256": "de81506b457dffe0e81c1ef07cccd55e5758c2470c95539e5f5f28d579d82958",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-005.pb",
+            "protobuf_sha256": "a2a9d8eecd888066dc91670ed97138b038da0422247fd34e0bd43de9a833ba6a"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-006.json",
+            "decoded_sha256": "6d3cf813f8660dc8e743d7ff327c92ea239d6b42723aa0a1c7e08203cc4e511e",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-006.pb",
+            "protobuf_sha256": "beeab49d090a19d7c9f3e2e114617f66d91c82b7579184f9db4dcb18617e3419"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-007.json",
+            "decoded_sha256": "49661117b86e89208ae3c590efd499c1e03254b2e0352a95fa6b69fd1cfe23a7",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-007.pb",
+            "protobuf_sha256": "ebe1d8b8dba64ba3f94b8eccd0f0434930c54dfb484aadae59b7d3a9e882d7eb"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-008.json",
+            "decoded_sha256": "cba29aed7a0fd1fa1799fd0ee883d5ff7689d65d02675ec5da4966a6baa3e090",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-008.pb",
+            "protobuf_sha256": "c074045881e658adca7bfe8907076370aca8c0d63e490467cc3b0a2be570d895"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-009.json",
+            "decoded_sha256": "a0497a6fc73c3faad53394318b062cf7af02a9bbc83d3663e597013ab7161bf5",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-009.pb",
+            "protobuf_sha256": "1dd57dc8917deb40e16e2ca739ce2f2b38259764c657f355394d0bdd68cbd694"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-010.json",
+            "decoded_sha256": "c8a5180f6b70fda54d30bc3532d7a20fd7d8b3fec62c4a18684783a573acdb4b",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-010.pb",
+            "protobuf_sha256": "798bf69129718ce80f4c80da1a241423167a27dd99dc1b4c487a246d9f6849ca"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-011.json",
+            "decoded_sha256": "69cf895ac17d970e86a6bf3bd7a2ea99932a125cd0437441ddf3d41e5eb8926d",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/collector/export-011.pb",
+            "protobuf_sha256": "a79020c17c0d3b6c197b8bb65557487c85902b5dbf890175355f24cbc666de69"
+          }
+        ],
+        "raw": {
+          "path": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/raw-1491513.npy",
+          "sha256": "670dd3f0ef63c5f22903daac454dd78bae6994ec0346c241f39c6e6d4e794a8c",
+          "shape": [
+            1,
+            50272
+          ],
+          "returned_dtype": "torch.float32",
+          "stored_dtype": "float32",
+          "input": {
+            "tokens": [
+              2,
+              16033,
+              2659,
+              16,
+              10
+            ],
+            "positions": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "stage": "compute_logits before sampling;first inference call after original client gate"
+        },
+        "token_artifacts": [
+          {
+            "path": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/tokens-1487469.jsonl",
+            "sha256": "74d6b920bff5d4054426b54aa7aeedaa46fcfe9587d93326a2023893bd894275"
+          }
+        ],
+        "collector_exit_code": 0,
+        "engine_core_exit_code": 0,
+        "server_exit_code": 0,
+        "original_client_exit_code": 0,
+        "post_sigint_shutdown_EngineDead_log": true,
+        "no_pre_shutdown_errors": true,
+        "shutdown_methods_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_opt_02/cleanup-1491513.json",
+        "shutdown_methods_sha256": "4020568a4a2cf777ee97539940a9ec33e2d2b7ffb68046e75ec2dbe705807096",
+        "gpu_identity_method": "Launcher fixed CUDA_VISIBLE_DEVICES to exact GPU UUID before all CUDA initialization;actual worker parameterscuda:0 verified. Native additionally returns workerenv andPCI;Jittor RPCdoesnot expose PCI/UUID itself.",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+      },
+      "placement_scope": "Unmodified official dummy_client.py with the original OPT-125M checkpoint and exact Beam Search payload. Real OTLP/gRPC client and server exporters send to a standard local TraceService receiver. All three final sequences and each internal beam-request span are retained in hashed external artifacts. Real CUDA parameters and owner/EngineCore/client/collector exit 0; Jittor fallback 0. A common post-SIGINT EngineDead log is preserved separately from successful request execution. No Jaeger UI or clean performance benchmark claim.",
+      "observed_client_span_seconds": 0.878773479
+    },
+    "r69_jittor_opentelemetry": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "NOT_COLLECTED",
+      "collected": [],
+      "official_examples": [
+        "examples/observability/opentelemetry/dummy_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/observability/opentelemetry/dummy_client.py": "4a3a68b469a6cea19b541d89718bb4446dd1de65cc22a2ff80eb8101134a755c"
+      },
+      "source_adapter_commit": "157c56ce23932cb5323dd16486226b6030769853",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "checkpoint_manifest_sha256": "f443003abed31de6f57aa68f37355e586405b7ed697d921c10bb3acfa1e742dc",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "seed": 7,
+        "enforce_eager": true,
+        "max_model_len": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "max_num_seqs": 2,
+        "async_scheduling": false,
+        "enable_chunked_prefill": false,
+        "enable_prefix_caching": false,
+        "otlp_protocol": "gRPC",
+        "model_client_payload": {
+          "model": "facebook/opt-125m",
+          "prompt": "San Francisco is a",
+          "n": 3,
+          "max_tokens": 10,
+          "use_beam_search": "true",
+          "temperature": 0.0
+        }
+      },
+      "execution_run_id": "jittor_opt_02",
+      "command": [
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/cuda-support-offline-029-20261104-r1/r3/support-lifecycle-r15/remote_cli_observer_r2.py",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/manager_wait.json",
+        "serve",
+        "/home/chk/models/hf-official-cache/models--facebook--opt-125m/snapshots/27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "--served-model-name",
+        "facebook/opt-125m",
+        "--otlp-traces-endpoint",
+        "grpc://127.0.0.1:15317",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--pipeline-parallel-size",
+        "1",
+        "--data-parallel-size",
+        "1",
+        "--api-server-count",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "1024",
+        "--max-num-seqs",
+        "2",
+        "--max-num-batched-tokens",
+        "1024",
+        "--no-enable-chunked-prefill",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--disable-custom-all-reduce",
+        "--gpu-memory-utilization",
+        "0.5",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "online_extension_latest.OnlineEvidenceExtension",
+        "--shutdown-timeout",
+        "30"
+      ],
+      "official_client_command": [
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/observe_client.py",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/adapter/upstream/vllm/examples/observability/opentelemetry/dummy_client.py",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/client.json"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/receipt.json",
+      "raw_sha256": "56b9db601b2317eb9e8e24a0e98c685f24c5e3a8daf8ecbfe21a08ad8c0a62de",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/server.log",
+      "stdout_sha256": "ea536fea00dd062d434f71d575df8d744e940582b68ebf7970af7b7a45505b31",
+      "client_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/client.json",
+      "client_sha256": "ea9547228f03cb05729ed28654711670ee1d1d640f4078301e68f6d6c87c972a",
+      "passed_conditions": [
+        "byte_preserved_official_dummy_client",
+        "original_opt_checkpoint_tokenizer_and_payload",
+        "all_three_original_beam_results_complete_with_recorded_tokens_and_finish",
+        "valid_client_traceparent_and_real_otlp_export",
+        "server_request_spans_linked_to_same_client_trace_and_parent",
+        "correct_prompt_completion_counts_and_finite_trace_metadata",
+        "independent_native_matching_model_dtype_input_config_and_gpu",
+        "real_cuda_parameters_and_zero_jittor_fallback",
+        "client_server_enginecore_collector_normal_exit0",
+        "matched_first_beam_prefill_full_raw_fp32_descriptive_audit"
+      ],
+      "evidence": {
+        "receipt": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/receipt.json",
+        "receipt_sha256": "56b9db601b2317eb9e8e24a0e98c685f24c5e3a8daf8ecbfe21a08ad8c0a62de",
+        "client": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/client.json",
+        "client_sha256": "ea9547228f03cb05729ed28654711670ee1d1d640f4078301e68f6d6c87c972a",
+        "server_log": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/server.log",
+        "server_log_sha256": "ea536fea00dd062d434f71d575df8d744e940582b68ebf7970af7b7a45505b31",
+        "worker": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/state/worker-1525060.json",
+        "worker_sha256": "0a001fa3ec880ff6be50e660b7e687497841a49d212cea32776add18d8fe436e",
+        "trace_exports": [
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-000.json",
+            "decoded_sha256": "b1eb5c30ab2b93aae3151612777e8a24808ad0eba0d0850acb6766891daac0b1",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-000.pb",
+            "protobuf_sha256": "1b5d1743f9ce834aace9cca6ad05ae5dfc672ba83c4e370e73de16f285330076"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-001.json",
+            "decoded_sha256": "e2137315b09a57cb8862469f1ae4f6d887f85d4cf5897d0b66f7da944cc1492a",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-001.pb",
+            "protobuf_sha256": "5afc1e64f22cf7230fb0e9abbf39bb2b1abbd99c50398554586ccbbd9f512d8c"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-002.json",
+            "decoded_sha256": "f2ef5321577ba0c04c6b7c44dce0a624b56b9dfa47cf1c2cd23c0b53f4ba733f",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-002.pb",
+            "protobuf_sha256": "5dc991a0bc8751597017757a521ebea2067ef9b850fd7dfe4e2fd186b7ea5441"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-003.json",
+            "decoded_sha256": "cc10b9f9cebcc9f16c6ecb877dd0c2084c4ce02019f2632fd80ced22b6ca12f8",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-003.pb",
+            "protobuf_sha256": "429534bcaea9c5ad55eecc14d38ca44bdc7acb07fc7f58e670bd728f1044558f"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-004.json",
+            "decoded_sha256": "9302e0661cb0ec44dce9716db1a3482277aea357a279ac190a5deac115c523e1",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-004.pb",
+            "protobuf_sha256": "6435a5083ae8f2d60576b1a23116f23ac6d4b16ad0d6607aea226d115818e5dd"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-005.json",
+            "decoded_sha256": "afb1f4c56093c7302cf359d686af8a9c909f14551e35b753df106abb0fb8251d",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-005.pb",
+            "protobuf_sha256": "ef2017f7d48904a73111d4895c608befe8772a98d44bfaaf7b14b10ae06c0daf"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-006.json",
+            "decoded_sha256": "729d32768a3fd586af21565354c262e3d82b4819e44135266ce8e9d3f4408016",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-006.pb",
+            "protobuf_sha256": "0aa2a192845d636d5a0e77e73ba0d8f723274a3c5c242985e24a1814b657c3a1"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-007.json",
+            "decoded_sha256": "6f214cb2ff1a8f401eb0c479027672815bc9bf1774d3c13eaa84db376b806808",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-007.pb",
+            "protobuf_sha256": "0efe41508a51a7edc04485fa67d4892a800596ab5fc2e095eeb34016149d0707"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-008.json",
+            "decoded_sha256": "d3d293ee2a70183b48b7a67ba9f3b1aca0ea0648a0df4d8f1443667bf49e7fa8",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-008.pb",
+            "protobuf_sha256": "752a73019ae58c622601a92b8d7b82171fce7ad131f9dc8fead00de224da2162"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-009.json",
+            "decoded_sha256": "b0925a08f3faf269112871ce0c5253a47a791121b6458f3ee5f0828f8f705660",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-009.pb",
+            "protobuf_sha256": "c5ec2eeb3de2c99bc871b694cd951f5f996d562e3348c875870ced8dd8e1b0be"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-010.json",
+            "decoded_sha256": "e59a8297ca4cd02c36ce18532cc1506dcab873699cf21addaab904d1606ea697",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-010.pb",
+            "protobuf_sha256": "4b6d485df5823dbfaac2eb3ee2d37bf7fb201ff9db538a6061e91722e6b3513a"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-011.json",
+            "decoded_sha256": "28f58a2fe30d613585f443670db455834e5b45ce306ffae165161e62b3316cd9",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-011.pb",
+            "protobuf_sha256": "4ad2c23daeb4a73b3d76a26068b5365442ebe449c7cef8b50ba3a2ba7e30be4e"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-012.json",
+            "decoded_sha256": "704de77c9543365a376c15262bb4a151e746877993797963f8c7094fb934d5d4",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-012.pb",
+            "protobuf_sha256": "f3e00eb491163cbdf8586f461fcdea7ad9dc7ded1fc7c0610595a75759bbdd61"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-013.json",
+            "decoded_sha256": "0c9aacd053cd6a1bd6acace30a9ba64721d20fda4c664a6d3ad074f8c698d402",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-013.pb",
+            "protobuf_sha256": "aa5e4734bd6c9d3ae7ce86a3d52871ffe3e710010bff58101b68cd8dbe61287e"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-014.json",
+            "decoded_sha256": "17c46ddc2642c5e69e2dd6b853690ab33e4eb8d274d87c9f20c3b5d373ce8347",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-014.pb",
+            "protobuf_sha256": "396ef3c868e53a4eba81e272301dc7fc016e929ae8dd795124b00bcfc8097ac0"
+          },
+          {
+            "decoded": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-015.json",
+            "decoded_sha256": "3fcdc9533627e9fba4f04b52d8483e015b0ec96959f51ca0d950319c29826379",
+            "protobuf": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/collector/export-015.pb",
+            "protobuf_sha256": "82033dd8749345318653bb721c2ad16cd358dcfcfecbbd1cc5f6d204a76d7abe"
+          }
+        ],
+        "raw": {
+          "path": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/raw-1525060.npy",
+          "sha256": "11f459eba064994309808d0a407c1b1e93edd2aad54558ba9c19357cbfa8cc12",
+          "shape": [
+            1,
+            50272
+          ],
+          "returned_dtype": "torch.float32",
+          "stored_dtype": "float32",
+          "input": {
+            "tokens": [
+              2,
+              16033,
+              2659,
+              16,
+              10
+            ],
+            "positions": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "stage": "compute_logits before sampling;first inference call after original client gate"
+        },
+        "token_artifacts": [
+          {
+            "path": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/tokens-1522203.jsonl",
+            "sha256": "a9062ccd35fd144da963d8e9d217fc51feb595e8ccf10c790aa4f6defb21abed"
+          }
+        ],
+        "collector_exit_code": 0,
+        "engine_core_exit_code": 0,
+        "server_exit_code": 0,
+        "original_client_exit_code": 0,
+        "post_sigint_shutdown_EngineDead_log": true,
+        "no_pre_shutdown_errors": true,
+        "shutdown_methods_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/jittor_opt_02/cleanup-1525060.json",
+        "shutdown_methods_sha256": "401c8e996765521939c777ee97a095fb15e191e8ee7427a411dd0b7218e20532",
+        "gpu_identity_method": "Launcher fixed CUDA_VISIBLE_DEVICES to exact GPU UUID before all CUDA initialization;actual worker parameterscuda:0 verified. Native additionally returns workerenv andPCI;Jittor RPCdoesnot expose PCI/UUID itself.",
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+      },
+      "placement_scope": "Unmodified official dummy_client.py with the original OPT-125M checkpoint and exact Beam Search payload. Real OTLP/gRPC client and server exporters send to a standard local TraceService receiver. All three final sequences and each internal beam-request span are retained in hashed external artifacts. Real CUDA parameters and owner/EngineCore/client/collector exit 0; Jittor fallback 0. A common post-SIGINT EngineDead log is preserved separately from successful request execution. No Jaeger UI or clean performance benchmark claim.",
+      "l2_audit": {
+        "reference_run_id": "r69_native_opentelemetry",
+        "raw_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/OPENTELEMETRY_COMPLETE_AUDIT.json",
+        "raw_sha256": "8520260322b313ef7d77f56e69939453c123ce9c6b4605d70adcb4bd3d3d0d9a",
+        "outputs": {
+          "first_beam_prefill_raw_logits": {
+            "dtype": "FP32 compute_logits return before sampling;stored float32",
+            "elements": 50272,
+            "max_abs": 0.00033664703369140625,
+            "mean_abs": 6.148974666992033e-05,
+            "p99_abs": 0.0002009868621826172,
+            "rmse": 7.733506796853688e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 49.38461538461539,
+              "mean": 0.0010470027238867834,
+              "p99": 0.0003342339841160822
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "choices": {
+            "0": {
+              "native_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                45
+              ],
+              "jittor_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                45
+              ],
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_1based": null,
+              "native_finish_reason": "length",
+              "jittor_finish_reason": "length"
+            },
+            "1": {
+              "native_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                67
+              ],
+              "jittor_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                67
+              ],
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_1based": null,
+              "native_finish_reason": "length",
+              "jittor_finish_reason": "length"
+            },
+            "2": {
+              "native_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                10
+              ],
+              "jittor_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                10
+              ],
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_1based": null,
+              "native_finish_reason": "length",
+              "jittor_finish_reason": "length"
+            }
+          },
+          "raw_top1_top2": {
+            "native": {
+              "top1_id": 372,
+              "top2_id": 343,
+              "gap": 0.22620582580566406
+            },
+            "jittor": {
+              "top1_id": 372,
+              "top2_id": 343,
+              "gap": 0.22619342803955078
+            }
+          },
+          "http_choices": 3,
+          "generated_tokens_each_backend": {
+            "native": 30,
+            "jittor": 30
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "facebook/opt-125m",
+          "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "checkpoint_manifest_sha256": "f443003abed31de6f57aa68f37355e586405b7ed697d921c10bb3acfa1e742dc",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "seed": 7,
+          "enforce_eager": true,
+          "max_model_len": 1024,
+          "kv_cache_memory_bytes": 536870912,
+          "max_num_seqs": 2,
+          "async_scheduling": false,
+          "enable_chunked_prefill": false,
+          "enable_prefix_caching": false,
+          "otlp_protocol": "gRPC",
+          "model_client_payload": {
+            "model": "facebook/opt-125m",
+            "prompt": "San Francisco is a",
+            "n": 3,
+            "max_tokens": 10,
+            "use_beam_search": "true",
+            "temperature": 0.0
+          }
+        },
+        "scope": "Same original OPT-125M checkpoint, FP32 TP1 eager TRITON_ATTN, physical GPU, original client prompt and Beam Search configuration. Full 50,272-element Raw output at the first beam prefill with identical five input tokens/positions only. Later Raw, Processed Logits, beam Logprobs and elementwise KV outputs NOT_COLLECTED. Standard OTLP/gRPC receiver retains original protobuf messages and each actual server request linked to the original client span. Jaeger UI/deployment, HTTP/protobuf transport, FastAPI automatic instrumentation and default compilation remain unverified. No latency performance or bitwise claim."
+      },
+      "observed_client_span_seconds": 40.883731877
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -20198,6 +20916,10 @@
       "382f38c5605992a1095a74892f5c1e28416e1dc1": {
         "content_sha256": "323e27a972e6f1444e3308fe6a74198998f81eeeece006480321addbcec7f4a1",
         "runtime_tree": "da68857d0bed5b3c2ad1e4db916bf5f54a713109"
+      },
+      "157c56ce23932cb5323dd16486226b6030769853": {
+        "content_sha256": "2a4e6b5bace3b6c06bdc39b60d78d64bec330b2f942b66264cb74881afbca27a",
+        "runtime_tree": "216c4bcf044d512f56c0387bf88209e0b4e93508"
       }
     },
     "content_manifests": {
@@ -21177,8 +21899,8 @@
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-context-current-main-b-r68/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "a9b4c35eb37a3f7c8125c2ae2f2aae5005e2f8fd10c779a855365137fa8e3184"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/SOURCE_IMPACT_REVIEW.json",
+    "review_sha256": "48bace0973b4b21ece1f655a2f456faabad3cdbeb0de7261750006abb49b9dd9"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
