@@ -1197,7 +1197,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`7c50d0d`](https://github.com/JittorEcosystem/jittor-vllm/commit/7c50d0dbf5eec6ccaa4071c3fddd7ffb6440c7c8)
+- vLLM 集成: [`cea32c9`](https://github.com/JittorEcosystem/jittor-vllm/commit/cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -3302,6 +3302,126 @@ Same original OPT-125M checkpoint, FP32 TP1 eager TRITON_ATTN, physical GPU, ori
 
 离散输出：{"choices": {"0": {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 45], "native_finish_reason": "length", "native_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 45], "text_equal": true, "tokens_equal": true}, "1": {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 67], "native_finish_reason": "length", "native_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 67], "text_equal": true, "tokens_equal": true}, "2": {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 10], "native_finish_reason": "length", "native_tokens": [372, 343, 7, 697, 11, 6, 53, 24, 18, 10], "text_equal": true, "tokens_equal": true}}, "generated_tokens_each_backend": {"jittor": 30, "native": 30}, "http_choices": 3, "raw_top1_top2": {"jittor": {"gap": 0.22619342803955078, "top1_id": 372, "top2_id": 343}, "native": {"gap": 0.22620582580566406, "top1_id": 372, "top2_id": 343}}}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r71-native-prompt-offline"></a>
+
+### PyTorch：r71 native prompt offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+Independent B exact-candidate real CUDA pair of byte-preserved official offline source;declared Qwen substitute/FP16 eager only. API payload BF16 inputs and FP16 Raw outputs captured separately. All original and labeled supplemental outputs retained.
+
+
+<a id="execution-r71-jittor-prompt-offline"></a>
+
+### Jittor：r71 jittor prompt offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Independent B exact-candidate real CUDA pair of byte-preserved official offline source;declared Qwen substitute/FP16 eager only. API payload BF16 inputs and FP16 Raw outputs captured separately. All original and labeled supplemental outputs retained.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All declared BF16 input embedding arrays and first scheduler-step full Raw FP16 arrays for each original offline generation call;later positions/Processed/Logprobs/KV NOT_COLLECTED. Online IDs from separate labeled deterministic supplemental requests. No numeric threshold or holdout.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| offline_0_raw (FP16 compute_logits return before sampling;stored float32) | 0.05859375 | 0.01090297560351128 | 0.033203125 | 0.013579229409507617 | 0.05792153422111113 |
+| offline_1_raw (FP16 compute_logits return before sampling;stored float32) | 0.06640625 | 0.011931344481513043 | 0.0390625 | 0.015036422990859891 | 0.06744661504395756 |
+| offline_input_embedding_0_0 (BF16 actual producer embedding;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| offline_input_embedding_1_0 (BF16 actual producer embedding;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| offline_input_embedding_1_1 (BF16 actual producer embedding;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| offline_input_embedding_1_2 (BF16 actual producer embedding;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"offline": [{"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [151667, 198, 32313, 11, 279, 1196, 4588, 911, 279, 6722, 315, 9625, 13, 6771, 752, 1191], "native_finish_reason": "length", "native_token_ids": [151667, 198, 32313, 11, 279, 1196, 4588, 911, 279, 6722, 315, 9625, 13, 6771, 752, 1191], "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [151667, 198, 32313, 11, 279, 1196, 374, 10161, 911, 279, 6722, 315, 9625, 13, 358, 1184], "native_finish_reason": "length", "native_token_ids": [151667, 198, 32313, 11, 279, 1196, 374, 10161, 911, 279, 6722, 315, 9625, 13, 358, 1184], "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [151667, 198, 32313, 11, 279, 1196, 374, 10161, 979, 279, 1899, 374, 279, 22032, 13, 358], "native_finish_reason": "length", "native_token_ids": [151667, 198, 32313, 11, 279, 1196, 374, 10161, 979, 279, 1899, 374, 279, 22032, 13, 358], "text_equal": true, "tokens_equal": true}, {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [151667, 198, 32313, 11, 279, 1196, 374, 10161, 3425, 279, 17788, 374, 11243, 1091, 279, 7015], "native_finish_reason": "length", "native_token_ids": [151667, 198, 32313, 11, 279, 1196, 374, 10161, 3425, 279, 17788, 374, 11243, 1091, 279, 7015], "text_equal": true, "tokens_equal": true}]}
+非有限值：{"offline_0_raw": {"jittor": 0, "native": 0}, "offline_1_raw": {"jittor": 0, "native": 0}, "offline_input_embedding_0_0": {"jittor": 0, "native": 0}, "offline_input_embedding_1_0": {"jittor": 0, "native": 0}, "offline_input_embedding_1_1": {"jittor": 0, "native": 0}, "offline_input_embedding_1_2": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r71-native-prompt-online"></a>
+
+### PyTorch：r71 native prompt online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+Independent B exact-candidate real CUDA pair of byte-preserved official online source;declared Qwen substitute/FP16 eager only. API payload BF16 inputs and FP16 Raw outputs captured separately. All original and labeled supplemental outputs retained.
+
+
+<a id="execution-r71-jittor-prompt-online"></a>
+
+### Jittor：r71 jittor prompt online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Independent B exact-candidate real CUDA pair of byte-preserved official online source;declared Qwen substitute/FP16 eager only. API payload BF16 inputs and FP16 Raw outputs captured separately. All original and labeled supplemental outputs retained.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All declared BF16 input embedding arrays and first scheduler-step full Raw FP16 arrays for each original online generation call;later positions/Processed/Logprobs/KV NOT_COLLECTED. Online IDs from separate labeled deterministic supplemental requests. No numeric threshold or holdout.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| online_chat_raw (FP16 compute_logits return before sampling;stored float32) | 0.05859375 | 0.01090297560351128 | 0.033203125 | 0.013579229409507617 | 0.05792153422111113 |
+| online_completion_raw (FP16 compute_logits return before sampling;stored float32) | 0.05859375 | 0.01090297560351128 | 0.033203125 | 0.013579229409507617 | 0.05792153422111113 |
+| online_input_embedding_0 (BF16 actual producer embedding;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| online_input_embedding_1 (BF16 actual producer embedding;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"online": [{"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [151667, 198, 32313, 11, 279, 1196], "native_finish_reason": "length", "native_token_ids": [151667, 198, 32313, 11, 279, 1196], "payload_sha256": "821cdf1ea52a692642a5c00e2c189c54ccb1979368fd9ca3addb59213b88828b", "text_equal": true, "token_id_scope": "separate supplemental deterministic requests", "tokens_equal": true}, {"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [151667, 198, 32313, 11, 279, 1196], "native_finish_reason": "length", "native_token_ids": [151667, 198, 32313, 11, 279, 1196], "payload_sha256": "59b07339ae0c708ad1ad47af5e1b2e039fe70b9d79ca396d6a2ab00b4f422011", "text_equal": true, "token_id_scope": "separate supplemental deterministic requests", "tokens_equal": true}]}
+非有限值：{"online_chat_raw": {"jittor": 0, "native": 0}, "online_completion_raw": {"jittor": 0, "native": 0}, "online_input_embedding_0": {"jittor": 0, "native": 0}, "online_input_embedding_1": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r71-float32-current-source-regression"></a>
+
+### Jittor：r71 float32 current source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Necessary same-dtype exact-source startup/serialization boundary regression for new bootstrap and Msgpack wrapper;not new task acceptance or L2 survey. No holdout vectors collected.
+
+
+<a id="execution-r71-bfloat16-current-source-regression"></a>
+
+### Jittor：r71 bfloat16 current source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Necessary same-dtype exact-source startup/serialization boundary regression for new bootstrap and Msgpack wrapper;not new task acceptance or L2 survey. No holdout vectors collected.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
