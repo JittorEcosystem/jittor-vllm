@@ -120,7 +120,8 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
     """
 
     def find_spec(self, fullname, path=None, target=None):
-        if (fullname == "transformers.distributed.parallel_utils"
+        if (fullname in ("transformers.distributed.parallel_utils",
+                         "transformers.distributed.tensor_parallel")
                 and _installed and acl_variant_selected()):
             # vLLM's optional distributed dependency, after owned activation.
             # No global torch API or ordinary Transformers/CUDA import changes.

@@ -67,7 +67,9 @@
       "constants": {
         "TARGET_MODULE": "transformers.distributed.parallel_utils",
         "TRANSFORMERS_VERSION": "5.22.1",
-        "SOURCE_SHA256": "855b13179c2fdb6f4262571615d8bb3029fee1bcf0db90637cba82f9f3738e2e"
+        "SOURCE_SHA256": "855b13179c2fdb6f4262571615d8bb3029fee1bcf0db90637cba82f9f3738e2e",
+        "TP_MODULE": "transformers.distributed.tensor_parallel",
+        "TP_SOURCE_SHA256": "5c4aa39079d3a61ad3e5d60c8d3515585d8328cb5489c065ca826f218bf57c4c"
       }
     },
     {

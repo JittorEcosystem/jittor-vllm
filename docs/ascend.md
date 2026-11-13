@@ -82,6 +82,12 @@ vLLM distribution/module 版本必须精确为0.29.0/0.29.0；仅显式 ACL 选�
 其它 Transformers 版本或源码在此 ACL 接入路径明确拒绝；普通 Transformers 导入与 CUDA
 路径不改变。完整官方测试仍需独立安装、设备准入及原 setup/call/teardown 证据。
 
+同一限定路径对 `tensor_parallel` 使用独立完整 SHA 与三个消费点的 AST 守卫，
+把 `_StridedShard` 导入延后到真正使用它的分支。早退、普通 `Shard` 与 `Replicate`
+分支保持原行为，不创建 `_StridedShard` 或替代类型；真实strided分支缺失API时仍报错。
+这不提供DTensor分片、expert-parallel functional collective或DCP能力。后续完整conftest
+仍可能被其它导入缺口阻断；不得把几个原文件的CPU导入通过当成完整收集或Count验收。
+
 ## 模型仍然 BLOCKED
 
 `--case qwen3` 返回 BLOCKED；即使加 `--execute` 也在导入框架前拒绝。

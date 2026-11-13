@@ -98,6 +98,15 @@ sources fail closed in this ACL integration path. Ordinary Transformers imports
 and CUDA paths are unchanged. Independent installation, device admission and
 original setup/call/teardown evidence remain necessary.
 
+The same scoped path guards the complete `tensor_parallel` source SHA and all
+three AST consumers. It defers `_StridedShard` imports to branches that actually
+use that type. Early returns, ordinary `Shard`, and `Replicate` branches retain
+their behavior. No replacement type is created; a real strided branch still
+fails if its API is missing. This supplies no DTensor sharding, expert-parallel
+functional collective, or DCP capability. Further conftest imports can remain
+blocked; CPU imports of individual original files do not prove complete
+collection or official Count acceptance.
+
 ## Model remains BLOCKED
 
 --case qwen3 reports BLOCKED. Even --execute rejects before framework import, as does the
