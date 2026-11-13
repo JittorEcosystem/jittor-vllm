@@ -190,4 +190,4 @@ def test_other_transformers_module_not_intercepted(active_acl, monkeypatch):
     def forbidden(*args):
         raise AssertionError("unrelated import touched the dependency loader")
     monkeypatch.setattr(adapter, "find_spec", forbidden)
-    assert bootstrap._ArmOnFirstImport().find_spec("transformers.distributed.expert_parallel", []) is None
+    assert bootstrap._ArmOnFirstImport().find_spec("transformers.distributed.pipeline_parallel", []) is None

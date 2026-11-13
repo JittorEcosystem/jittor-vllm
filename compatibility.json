@@ -69,7 +69,11 @@
         "TRANSFORMERS_VERSION": "5.22.1",
         "SOURCE_SHA256": "855b13179c2fdb6f4262571615d8bb3029fee1bcf0db90637cba82f9f3738e2e",
         "TP_MODULE": "transformers.distributed.tensor_parallel",
-        "TP_SOURCE_SHA256": "5c4aa39079d3a61ad3e5d60c8d3515585d8328cb5489c065ca826f218bf57c4c"
+        "TP_SOURCE_SHA256": "5c4aa39079d3a61ad3e5d60c8d3515585d8328cb5489c065ca826f218bf57c4c",
+        "EP_MODULE": "transformers.distributed.expert_parallel",
+        "EP_SOURCE_SHA256": "c2d24a2c5a269e2d6ef4e1ec3576003b4b2a7b84524d051b9bfca19e9ae27750",
+        "CHECKPOINT_MODULE": "transformers.distributed.checkpoint",
+        "CHECKPOINT_SOURCE_SHA256": "3600d157f61e1ffd31043a60af68ec0d3bc70401b0e7852ab179764bb248da31"
       }
     },
     {

@@ -10,6 +10,10 @@ Likewise, tensor_parallel's three _StridedShard consumers import the real type
 only on the branches that use it. Plain/bias and early-return branches retain
 their original behavior. This does not implement or substitute a placement.
 
+Expert dispatch and DCP storage imports are also deferred to their actual
+consumers. Communication, storage, availability checks and errors remain owned
+by the real dependency; this loader supplies none of those capabilities.
+
 Only the existing owned vLLM finder selects this loader, after vLLM activation
 and explicit ACL selection. Other Transformers versions/sources fail closed;
 ordinary Transformers and CUDA imports retain their original loader.
@@ -30,6 +34,10 @@ TRANSFORMERS_VERSION = "5.22.1"
 SOURCE_SHA256 = "855b13179c2fdb6f4262571615d8bb3029fee1bcf0db90637cba82f9f3738e2e"
 TP_MODULE = "transformers.distributed.tensor_parallel"
 TP_SOURCE_SHA256 = "5c4aa39079d3a61ad3e5d60c8d3515585d8328cb5489c065ca826f218bf57c4c"
+EP_MODULE = "transformers.distributed.expert_parallel"
+EP_SOURCE_SHA256 = "c2d24a2c5a269e2d6ef4e1ec3576003b4b2a7b84524d051b9bfca19e9ae27750"
+CHECKPOINT_MODULE = "transformers.distributed.checkpoint"
+CHECKPOINT_SOURCE_SHA256 = "3600d157f61e1ffd31043a60af68ec0d3bc70401b0e7852ab179764bb248da31"
 _FUNCTIONAL_MODULE = "torch.distributed._functional_collectives"
 
 
@@ -173,6 +181,109 @@ def _require_integration():
         raise UnsupportedDistributedImport("Unsupported exact Transformers module/distribution pair")
 
 
+def _guarded_tree(source, filename, version, digest):
+    if version != TRANSFORMERS_VERSION:
+        raise UnsupportedDistributedImport("Distributed import requires Transformers 5.22.1")
+    if hashlib.sha256(source).hexdigest() != digest:
+        raise UnsupportedDistributedImport("Transformers distributed dependency source SHA256 changed")
+    return ast.parse(source, filename=filename)
+
+
+def _consumer(tree, path):
+    scope = tree
+    for name in path:
+        matches = [node for node in scope.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+                   and node.name == name]
+        if len(matches) != 1:
+            raise UnsupportedDistributedImport("Transformers distributed consumer shape changed")
+        scope = matches[0]
+    if not isinstance(scope, ast.FunctionDef):
+        raise UnsupportedDistributedImport("Transformers distributed consumer must be a function")
+    return scope
+
+
+def _check_consumers(tree, name, paths):
+    all_uses = [node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == name]
+    functions = [_consumer(tree, path) for path in paths]
+    expected = []
+    for function in functions:
+        uses = [node for node in ast.walk(function) if isinstance(node, ast.Name) and node.id == name]
+        if len(uses) != 1 or not isinstance(uses[0].ctx, ast.Load):
+            raise UnsupportedDistributedImport("Transformers distributed consumer use changed")
+        expected.extend(uses)
+    if set(all_uses) != set(expected):
+        raise UnsupportedDistributedImport("Transformers distributed import has unexpected consumers")
+    return functions
+
+
+def _compile_expert_parallel_source(source, filename, version):
+    tree = _guarded_tree(source, filename, version, EP_SOURCE_SHA256)
+    expected = ast.parse("from torch.distributed._functional_collectives import all_to_all_single_autograd").body[0]
+    guard = ast.dump(ast.parse("is_torch_distributed_available()", mode="eval").body)
+    imports = [(block, node) for block in tree.body if isinstance(block, ast.If)
+               and ast.dump(block.test) == guard for node in block.body
+               if isinstance(node, ast.ImportFrom) and ast.dump(node) == ast.dump(expected)]
+    if len(imports) != 1:
+        raise UnsupportedDistributedImport("Transformers all-to-all import shape changed")
+    consumers = _check_consumers(tree, "all_to_all_single_autograd", [
+        ("EpDispatchExpertsParallel", "_dispatch_tokens"),
+        ("EpDispatchExpertsParallel", "_combine_tokens"),
+    ])
+    block, original = imports[0]
+    for function in consumers:
+        index = 1 if ast.get_docstring(function, clean=False) is not None else 0
+        function.body.insert(index, ast.copy_location(copy.deepcopy(original), function.body[index]))
+    block.body.remove(original)
+    if not block.body:
+        raise UnsupportedDistributedImport("Transformers expert guard unexpectedly empty")
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
+def _compile_checkpoint_source(source, filename, version):
+    tree = _guarded_tree(source, filename, version, CHECKPOINT_SOURCE_SHA256)
+    expected = ast.parse(
+        "if _check_distributed_checkpointing_available():\n"
+        " from torch.distributed.checkpoint.hf_storage import HuggingFaceStorageReader, HuggingFaceStorageWriter\n"
+        " from torch.distributed.tensor import Shard\n"
+        " from torch.distributed.tensor.placement_types import _StridedShard").body[0]
+    blocks = [node for node in tree.body if ast.dump(node) == ast.dump(expected)]
+    if len(blocks) != 1:
+        raise UnsupportedDistributedImport("Transformers checkpoint import guard changed")
+    block = blocks[0]
+    storage_import, shard_import, strided_import = block.body
+    readers = _check_consumers(tree, "HuggingFaceStorageReader", [
+        ("consolidate_distributed_checkpoint",), ("_load_model_checkpoint_distributed",)])
+    writers = _check_consumers(tree, "HuggingFaceStorageWriter", [("_save_model_checkpoint_distributed",)])
+    for function in readers + writers:
+        index = 1 if ast.get_docstring(function, clean=False) is not None else 0
+        availability = function.body[index]
+        test = "not _check_distributed_checkpointing_available()"
+        if function.name == "consolidate_distributed_checkpoint":
+            test += ' or not is_torch_greater_or_equal("2.9")'
+        if (not isinstance(availability, ast.If)
+                or ast.dump(availability.test) != ast.dump(ast.parse(test, mode="eval").body)
+                or availability.orelse or len(availability.body) != 1
+                or not isinstance(availability.body[0], ast.Raise)):
+            raise UnsupportedDistributedImport("Transformers checkpoint availability guard changed")
+        function.body.insert(index + 1, ast.copy_location(copy.deepcopy(storage_import), availability))
+
+    path = ("_redistribute_state_dict", "redistribute")
+    redistribute = _check_consumers(tree, "_StridedShard", [path])[0]
+    _check_consumers(tree, "Shard", [path])
+    branch = ast.parse("if reference is not None:\n placements = reference.placements\nelse:\n placements = tuple(Shard(p.dim) if isinstance(p, _StridedShard) else p for p in value.placements)").body[0]
+    matches = [node for node in redistribute.body if ast.dump(node) == ast.dump(branch)]
+    if len(matches) != 1:
+        raise UnsupportedDistributedImport("Transformers checkpoint placement branch changed")
+    target = matches[0].orelse
+    target[:0] = [ast.copy_location(copy.deepcopy(node), target[0]) for node in (shard_import, strided_import)]
+    # This exact block contained only the moved imports. The real availability
+    # predicates remain unchanged at each feature entry, ahead of the imports.
+    tree.body.remove(block)
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
 class _LazyWaitImport(importlib.abc.Loader):
     def __init__(self, delegate, filename, fullname=TARGET_MODULE):
         self.delegate = delegate
@@ -185,7 +296,9 @@ class _LazyWaitImport(importlib.abc.Loader):
     def exec_module(self, module):
         _require_integration()
         source = self.delegate.get_data(self.filename)
-        compiler = _compile_tensor_parallel_source if self.fullname == TP_MODULE else _compile_source
+        compiler = {TP_MODULE: _compile_tensor_parallel_source,
+                    EP_MODULE: _compile_expert_parallel_source,
+                    CHECKPOINT_MODULE: _compile_checkpoint_source}.get(self.fullname, _compile_source)
         exec(compiler(source, self.filename, TRANSFORMERS_VERSION), vars(module))
 
     def get_source(self, fullname):
@@ -196,7 +309,7 @@ class _LazyWaitImport(importlib.abc.Loader):
 
 
 def find_spec(fullname, path=None, target=None):
-    if fullname not in (TARGET_MODULE, TP_MODULE):
+    if fullname not in (TARGET_MODULE, TP_MODULE, EP_MODULE, CHECKPOINT_MODULE):
         return None
     _require_integration()
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)

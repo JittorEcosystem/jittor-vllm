@@ -107,6 +107,16 @@ functional collective, or DCP capability. Further conftest imports can remain
 blocked; CPU imports of individual original files do not prove complete
 collection or official Count acceptance.
 
+The pinned `expert_parallel` and `checkpoint` sources have separate complete SHA
+and AST consumer guards. All-to-all is imported at the two expert dispatch
+entries. HF DCP storage types are imported after the original availability
+checks at their feature entries. Checkpoint `Shard` / `_StridedShard` imports
+occur only in the actual DTensor placement branch; plain values and reference
+branches keep their logic. Missing APIs still fail, with no communication,
+storage or placement substitute. Importing these files does not prove complete
+Jittor-owned conftest collection. A Native Torch CPU collection control cannot
+replace independent frontend, ACL placement, zero-fallback and official tests.
+
 ## Model remains BLOCKED
 
 --case qwen3 reports BLOCKED. Even --execute rejects before framework import, as does the

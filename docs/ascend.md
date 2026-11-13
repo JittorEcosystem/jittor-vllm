@@ -88,6 +88,13 @@ vLLM distribution/module 版本必须精确为0.29.0/0.29.0；仅显式 ACL 选�
 这不提供DTensor分片、expert-parallel functional collective或DCP能力。后续完整conftest
 仍可能被其它导入缺口阻断；不得把几个原文件的CPU导入通过当成完整收集或Count验收。
 
+对固定 `expert_parallel` 和 `checkpoint` 原件也使用独立完整 SHA 及消费点 AST 守卫。
+all-to-all仅在两个专家调度函数入口导入；HF DCP读写类在原可用性检查之后、真实功能入口
+导入。checkpoint的 `Shard` / `_StridedShard` 仅在需要判断实际DTensor布局的分支导入，
+普通值和reference分支保持原逻辑。真正缺少接口时仍明确报错，不提供通信、DCP或布局替身。
+这些文件可导入不等于完整Jittor-owned conftest收集通过；Native Torch CPU收集对照也不能
+替代真实兼容前端、ACL归属、零回退及原官方测试的独立验收。
+
 ## 模型仍然 BLOCKED
 
 `--case qwen3` 返回 BLOCKED；即使加 `--execute` 也在导入框架前拒绝。
