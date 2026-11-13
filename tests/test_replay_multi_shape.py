@@ -1,0 +1,111 @@
+"""A decode replay is captured per batch size and reused afterwards."""
+
+import os
+import unittest
+from unittest.mock import patch
+import uuid
+
+import jittor as jt
+
+from jittor.compat import transaction as tx
+import jittor_vllm.triton_attn as ta
+
+
+class _Replay:
+    def __init__(self, captures):
+        self.captures = captures
+        self.stats = {'captured': 1, 'replayed': 0}
+        self._graph_refused = None
+        self.shapes = []
+
+    def __call__(self, ids, positions, *values):
+        self.shapes.append(int(ids.numel()))
+        self.stats['replayed'] += 1
+        return jt.zeros((int(ids.numel()), 4))
+
+    def invalidate(self):
+        self.invalidated = True
+
+
+class ReplayMultiShapeTests(unittest.TestCase):
+    def _run(self, shapes):
+        captures = []
+
+        def fake_graph_replay(fn, **kwargs):
+            replay = _Replay(captures)
+            captures.append(replay)
+            return replay
+
+        class Metadata:
+            pass
+
+        metadata = Metadata()
+        values = tuple(jt.zeros((8,)) for _ in range(4))
+
+        class Model:
+            def __call__(self, *args, **kwargs):
+                raise AssertionError('the eager model must not run')
+
+        model = ta._ReplayModel(Model())
+        results = []
+        env = {'JITTOR_VLLM_DECODE_REPLAY': '1',
+               'JITTOR_VLLM_REPLAY_SKIP': '1',
+               'JITTOR_VLLM_REPLAY_MULTI': '1'}
+        with tx.runtime_hook('replay-multi-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env), \
+                    patch.object(ta, '_decode_metadata_now',
+                                 return_value=metadata), \
+                    patch.object(ta, '_metadata_tensors',
+                                 return_value=values), \
+                    patch.object(ta, 'jt') as fake_jt:
+                fake_jt.graph_replay = fake_graph_replay
+                fake_jt.zeros = jt.zeros
+                for shape in shapes:
+                    results.append(model(
+                        input_ids=jt.array([2] * shape),
+                        positions=jt.array(list(range(shape))),
+                        inputs_embeds=None))
+            self.assertEqual(len(captures), 2)
+            self.assertEqual(captures[0].shapes, [8, 8])
+            self.assertEqual(captures[1].shapes, [7])
+        hook.rollback()
+        return results
+
+    def test_one_capture_per_batch_size_and_reuse(self):
+        self._run([8, 8, 7])
+
+
+class MirrorRefreshTests(unittest.TestCase):
+    def test_refresh_keeps_the_mirror_var_when_it_can(self):
+        cache = jt.zeros((2, 4))
+        mirror = jt.ones((2, 4))
+        entry = [cache, mirror, True, False]
+        ta._MIRRORS[id(cache)] = entry
+        try:
+            with patch.dict(os.environ,
+                            {'JITTOR_VLLM_MIRROR_INPLACE': '1'}):
+                ready = ta._mirror_ready(cache)
+            self.assertIs(ready, mirror)
+            self.assertIs(entry[1], mirror)
+            self.assertFalse(entry[2])
+            self.assertTrue(bool((ready == cache + 0).all()))
+        finally:
+            ta._MIRRORS.pop(id(cache), None)
+
+    def test_the_opt_out_still_rebuilds_the_mirror(self):
+        cache = jt.zeros((2, 4))
+        mirror = jt.ones((2, 4))
+        entry = [cache, mirror, True, False]
+        ta._MIRRORS[id(cache)] = entry
+        try:
+            with patch.dict(os.environ,
+                            {'JITTOR_VLLM_MIRROR_INPLACE': '0'}):
+                ready = ta._mirror_ready(cache)
+            self.assertIsNot(ready, mirror)
+            self.assertTrue(bool((ready == cache + 0).all()))
+        finally:
+            ta._MIRRORS.pop(id(cache), None)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -34,6 +34,8 @@ import types
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
 from .optional_imports import UPSTREAM_VERSION
+from . import async_output
+from . import step_trim
 
 
 # The compiled bundles vLLM tries to import. Being importable-but-empty is what
@@ -192,7 +194,8 @@ def arm(transaction=None, *, register_callback=None):
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, triton_attn.PATCHES,
                     model_loader.PATCHES, buffers.PATCHES,
-                    structured_output.PATCHES):
+                    structured_output.PATCHES, step_trim.PATCHES,
+                    async_output.PATCHES):
         for path, patch in patches.items():
             registrar(path, patch)
     return True
