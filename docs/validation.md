@@ -307,9 +307,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r67 jittor qwen1m prerequisite](#execution-r67-jittor-qwen1m-prerequisite)<br>[Jittor：r68 jittor context official](#execution-r68-jittor-context-official) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/features/context_extension/context_extension_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"actual_engine_config": {"attention_backend": "AttentionBackendEnum.TRITON_ATTN", "block_size": 16, "dtype": "torch.float16", "enforce_eager": true, "kv_cache_memory_bytes": 17179869184, "max_model_len": 131072, "num_gpu_blocks": 9362, "rope_parameters": {"factor": 4.0, "original_max_position_embeddings": 32768, "rope_theta": 1000000, "rope_type": "yarn"}, "seed": 7, "tp": 1}, "attention_backend": "TRITON_ATTN", "dtype": "float16", "effective_llm_kwargs": {"attention_config": {"backend": "TRITON_ATTN"}, "dtype": "float16", "enable_chunked_prefill": true, "enforce_eager": true, "gpu_memory_utilization": 0.8, "hf_overrides": {"max_model_len": 131072, "rope_parameters": {"factor": 4.0, "original_max_position_embeddings": 32768, "rope_theta": 1000000, "rope_type": "yarn"}}, "kv_cache_memory_bytes": 17179869184, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "model": "/home/chk/models/Qwen3-0.6B", "seed": 7, "tensor_parallel_size": 1}, "enforce_eager": true, "input": "Original 37-token three-message chat and SamplingParams. Separately identified 32,769 and 40,961 token probes are supplemental.", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Frozen Native source382f retained;adapter not imported inNative. Same10-filecheckpoint,23relevantupstreamwheelRECORDfiles,physicalGPU,inputs,dtype,YaRN,constructor andSamplingParams. NewJittor source7c50d.", "run_id": "r67_native_context_official"}; {"l2": "Descriptive Raw FP16 first generated position audit only;no bitwise or universal numerical threshold."} | 98dff2a / 0a23c24 / 7c50d0d | ["This official source is complete for the original Qwen3-0.6B FP16 TP1 eager TRITON_ATTN declaration. The whole Context group remains PARTIAL because the separate official qwen_1m_offline.py is blocked.", "The official input is 37 tokens. max_model_len=131072 and actual KV capacity=149792 do not prove a full-length input. The 32769-token probe exceeds the YaRN original value 32768; only the separate 40961-token probe exceeds the checkpoint native limit 40960. Both probes are supplemental; neither replaces the official original or 1M workflow.", "Full-vocabulary Raw FP16 at the first generated position only. Later 11 Raw positions, Processed Logits, Logprobs, Attention intermediate outputs and elementwise KV outputs are NOT_COLLECTED. Token equality does not imply bitwise tensor equality.", "Default compilation, other dtypes/models and full 131K/1M inputs remain unverified. Qwen3-0.6B is the original model for this source.", "The complete frozen pair at 382f38c is retained separately from the latest 7c50d0d regression. Old run SHAs and raw outputs are preserved."] |
+| `example:examples/generate/qwen_1m_offline.py` | {"models": [{"cached": false, "checkpoint": "Qwen/Qwen2.5-7B-Instruct-1M", "revision": "e28526f7bb80e2a9c8af03b831a9af3812f18fba", "weights_bytes": 15231233024}], "parameters": {"dtype": "bfloat16", "enforce_eager": true, "input": "Official600Ktext;max_model_len1048576,TP4. Notexecutedbeyondmissingcheckpoint.", "max_model_len": 1048576, "max_num_batched_tokens": 131072, "tensor_parallel_size": 4}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both stoppedatuncachedcheckpointbeforemodelexecution;no numericpair.", "run_id": "r67_native_qwen1m_prerequisite"}; {"l2": "NOT_COLLECTED;no modeloutput"} | 98dff2a / 0a23c24 / 382f38c | ["The original 7B1M weights/tokenizer snapshot is absent. Public remote metadata returns HTTP 200; indexed weights total 15,231,233,024 bytes. The official 600K input was downloaded and hashed, but not executed. No smaller checkpoint or truncated prompt was substituted.", "The same public TP4 executor requires a real Gloo CPU coordination group. The separate latest RL diagnosis passes NCCL initialization, but public Framework new_group(backend=gloo) returns NCCL and the original assertion fails. The Qwen1M run stopped earlier at the missing model; it did not observe the Gloo stack itself. Framework edits are not authorized.", "No 1M model CUDA execution, final fallback count, Token or floating output was collected. Missing data is not an L1 product failure or performance result. The whole Context group is PARTIAL."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/features/context_extension/context_extension_offline.py` / cuda | reason: Completefirstofficialsource;secondgroupmemberblocked,so no whole-taskPASS.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-context-current-main-b-r68/run_case.py jittor jittor_official_03; reference_command: python /home/chk/jittor-lab/_state/support-context-extension-b-r67/run_case.py native native_official_02 | 通过; ["This official source is complete for the original Qwen3-0.6B FP16 TP1 eager TRITON_ATTN declaration. The whole Context group remains PARTIAL because the separate official qwen_1m_offline.py is blocked.", "The official input is 37 tokens. max_model_len=131072 and actual KV capacity=149792 do not prove a full-length input. The 32769-token probe exceeds the YaRN original value 32768; only the separate 40961-token probe exceeds the checkpoint native limit 40960. Both probes are supplemental; neither replaces the official original or 1M workflow.", "Full-vocabulary Raw FP16 at the first generated position only. Later 11 Raw positions, Processed Logits, Logprobs, Attention intermediate outputs and elementwise KV outputs are NOT_COLLECTED. Token equality does not imply bitwise tensor equality.", "Default compilation, other dtypes/models and full 131K/1M inputs remain unverified. Qwen3-0.6B is the original model for this source.", "The complete frozen pair at 382f38c is retained separately from the latest 7c50d0d regression. Old run SHAs and raw outputs are preserved."]; Only this byte-preserved official source selected configuration complete. Whole Context Extension task isPARTIAL,not17/69. |
+| `example:examples/generate/qwen_1m_offline.py` / cuda | reason: Secondmandatoryofficialsourcecannotbe replacedby firstsource orsupplementalprobe.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-context-extension-b-r67/run_case.py jittor jittor_qwen1m_preconditions_01; reference_command: python /home/chk/jittor-lab/_state/support-context-extension-b-r67/run_case.py native native_qwen1m_preconditions_01 | 阻塞; ["The original 7B1M weights/tokenizer snapshot is absent. Public remote metadata returns HTTP 200; indexed weights total 15,231,233,024 bytes. The official 600K input was downloaded and hashed, but not executed. No smaller checkpoint or truncated prompt was substituted.", "The same public TP4 executor requires a real Gloo CPU coordination group. The separate latest RL diagnosis passes NCCL initialization, but public Framework new_group(backend=gloo) returns NCCL and the original assertion fails. The Qwen1M run stopped earlier at the missing model; it did not observe the Gloo stack itself. Framework edits are not authorized.", "No 1M model CUDA execution, final fallback count, Token or floating output was collected. Missing data is not an L1 product failure or performance result. The whole Context group is PARTIAL."]; Missingoriginalcheckpoint andseparatelyconfirmedpublicFrameworkGlooCPUcoordinationdependency.No repeatRLinitialization. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-applications-chatbot"></a>
 
@@ -1065,9 +1079,21 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 阻塞 | [Jittor：a rl jittor tp4 diagnosis](#execution-a-rl-jittor-tp4-diagnosis) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/rl/skip_loading_weights_in_engine_init.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "bfloat16", "enforce_eager": true, "input": "Original4prompts,dummyinit,update_configand reload_weights RPC,realweightgeneration;Jittorblockedbeforeconstructor", "seed": 7, "tensor_parallel_size": 4}} | {"backend": "independentNativePyTorch-vLLM", "comparison": "AgentArealTP4Native successversusJittorframeworksemanticfailure;Bhashauditonly.", "run_id": "a_rl_native_tp4_diagnosis"}; {"l2": "NOT_COLLECTED;Jittorblockedbeforemodel"} | 98dff2a / 0a23c24 / 382f38c | ["NCCL initialization passes with public AUTO_INIT and NCCL enabled. Public Framework _new_group ignores backend=gloo and returns NCCL. vLLM asserts: in_the_same_node_as should be tested with a non-NCCL group. Real CPU group semantics are required.", "L1 fails before the model constructor. Jittor dummy/real generation and weight reload did not execute. Final fallback count and L2 are NOT_COLLECTED. There is no Adapter patch or PR; Framework changes are forbidden.", "Initial missing-bootstrap and NCCL-disabled attempts remain configuration errors. B did not repeat RL initialization. Agent A owns KV failure recovery; Agent B owns Context Extension."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/rl/skip_loading_weights_in_engine_init.py` / cuda | reason: ExactlatestApublicFrameworkTP4diagnosisrecordedwithoutrepeatingknowninitialization.; target_level: L1; command: python /home/chk/jittor-lab/_state/cuda-deferred-weights-a-r1/run_case.py jittor jittor-nccl-r1; reference_command: python /home/chk/jittor-lab/_state/cuda-deferred-weights-a-r1/run_case.py native native-r1 | 阻塞; ["NCCL initialization passes with public AUTO_INIT and NCCL enabled. Public Framework _new_group ignores backend=gloo and returns NCCL. vLLM asserts: in_the_same_node_as should be tested with a non-NCCL group. Real CPU group semantics are required.", "L1 fails before the model constructor. Jittor dummy/real generation and weight reload did not execute. Final fallback count and L2 are NOT_COLLECTED. There is no Adapter patch or PR; Framework changes are forbidden.", "Initial missing-bootstrap and NCCL-disabled attempts remain configuration errors. B did not repeat RL initialization. Agent A owns KV failure recovery; Agent B owns Context Extension."]; DependencyBLOCKEDwithrealL1failure;noAdapterrepairdelivered. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-disaggregated-kv-load-failure-recovery-offline"></a>
 
@@ -1159,7 +1185,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`9974a77`](https://github.com/JittorEcosystem/jittor-vllm/commit/9974a77d9142ff9c0c480bf66047ccee572ab281)
+- vLLM 集成: [`7c50d0d`](https://github.com/JittorEcosystem/jittor-vllm/commit/7c50d0dbf5eec6ccaa4071c3fddd7ffb6440c7c8)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -2943,6 +2969,286 @@ Necessary actual same-dtype current-source startup boundary after bootstrap regi
 实测版本：vLLM 0.29.0, PyTorch 未记录.
 
 Independent Native FP16 official original and fixed-seed crossbatch pairing on same GPU;not a new floating L2 audit.
+
+
+<a id="execution-r67-native-context-official"></a>
+
+### PyTorch：r67 native context official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Unmodified official source with public constructor resource/FP16/eager configuration;original model,YaRN,chat andSamplingParams preserved. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+
+<a id="execution-r67-jittor-context-official"></a>
+
+### Jittor：r67 jittor context official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Unmodified official source with public constructor resource/FP16/eager configuration;original model,YaRN,chat andSamplingParams preserved. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Official37-token chat orseparatelyidentified32769/40961-token supplementalinput asmodeindicates. Full Raw FP16 vocabulary atfirst generated position only. Actualcomplete input histories0..N-1 matched. Later Raw,Processed Logits,Logprobs,Attention intermediate andKVelementwiseoutputs NOT_COLLECTED. No131Kfulllength,1Mworkflow,quality,performance,bitwise orapprovedthreshold claim. Native actual source382f retained;current Jittor source7c50d only forR68 runs;oldR67 runs are not relabeled.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_generated_position_raw_logits (FP16 compute_logits return before sampling;stored float16;not FP32 Raw orFP16 Attention intermediate) | 0.076171875 | 0.012315628034076022 | 0.041015625 | 0.01576584041725171 | 0.11002635610491478 |
+
+离散输出：{"first_divergence_1based": null, "jittor_finish_reason": "stop", "jittor_token_ids": [151667, 2303, 9707, 11, 1246, 646, 358, 7789, 498, 3351, 30, 151645], "native_finish_reason": "stop", "native_token_ids": [151667, 2303, 9707, 11, 1246, 646, 358, 7789, 498, 3351, 30, 151645], "prompt_tokens": 37, "raw_top1_top2": {"jittor": {"gap": 7.0625, "top1_id": 151667, "top2_id": 126472}, "native": {"gap": 7.078125, "top1_id": 151667, "top2_id": 126472}}, "text_equal": true, "tokens_equal": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r67-native-context-long"></a>
+
+### PyTorch：r67 native context long
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Separate long-input probe,not execution of official source;does not replace Qwen1M workflow. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+
+<a id="execution-r67-jittor-context-long"></a>
+
+### Jittor：r67 jittor context long
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Separate long-input probe,not execution of official source;does not replace Qwen1M workflow. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Official37-token chat orseparatelyidentified32769/40961-token supplementalinput asmodeindicates. Full Raw FP16 vocabulary atfirst generated position only. Actualcomplete input histories0..N-1 matched. Later Raw,Processed Logits,Logprobs,Attention intermediate andKVelementwiseoutputs NOT_COLLECTED. No131Kfulllength,1Mworkflow,quality,performance,bitwise orapprovedthreshold claim. Native actual source382f retained;current Jittor source7c50d only forR68 runs;oldR67 runs are not relabeled.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_generated_position_raw_logits (FP16 compute_logits return before sampling;stored float16;not FP32 Raw orFP16 Attention intermediate) | 0.0390625 | 0.007593419089389254 | 0.01953125 | 0.009028406006041666 | 0.1213640456618348 |
+
+离散输出：{"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [21806], "native_finish_reason": "length", "native_token_ids": [21806], "prompt_tokens": 32769, "raw_top1_top2": {"jittor": {"gap": 0.046875, "top1_id": 21806, "top2_id": 14582}, "native": {"gap": 0.046875, "top1_id": 21806, "top2_id": 14582}}, "text_equal": true, "tokens_equal": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r67-native-context-checkpoint-cap"></a>
+
+### PyTorch：r67 native context checkpoint cap
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Separate long-input probe,not execution of official source;does not replace Qwen1M workflow. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+
+<a id="execution-r67-jittor-context-checkpoint-cap"></a>
+
+### Jittor：r67 jittor context checkpoint cap
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Separate long-input probe,not execution of official source;does not replace Qwen1M workflow. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Official37-token chat orseparatelyidentified32769/40961-token supplementalinput asmodeindicates. Full Raw FP16 vocabulary atfirst generated position only. Actualcomplete input histories0..N-1 matched. Later Raw,Processed Logits,Logprobs,Attention intermediate andKVelementwiseoutputs NOT_COLLECTED. No131Kfulllength,1Mworkflow,quality,performance,bitwise orapprovedthreshold claim. Native actual source382f retained;current Jittor source7c50d only forR68 runs;oldR67 runs are not relabeled.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_generated_position_raw_logits (FP16 compute_logits return before sampling;stored float16;not FP32 Raw orFP16 Attention intermediate) | 0.0234375 | 0.005452722380849475 | 0.013671875 | 0.006400485799949748 | 0.13061211501389097 |
+
+离散输出：{"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [21806], "native_finish_reason": "length", "native_token_ids": [21806], "prompt_tokens": 40961, "raw_top1_top2": {"jittor": {"gap": 0.046875, "top1_id": 21806, "top2_id": 14582}, "native": {"gap": 0.046875, "top1_id": 21806, "top2_id": 14582}}, "text_equal": true, "tokens_equal": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r68-jittor-context-official"></a>
+
+### Jittor：r68 jittor context official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Unmodified official source with public constructor resource/FP16/eager configuration;original model,YaRN,chat andSamplingParams preserved. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Official37-token chat orseparatelyidentified32769/40961-token supplementalinput asmodeindicates. Full Raw FP16 vocabulary atfirst generated position only. Actualcomplete input histories0..N-1 matched. Later Raw,Processed Logits,Logprobs,Attention intermediate andKVelementwiseoutputs NOT_COLLECTED. No131Kfulllength,1Mworkflow,quality,performance,bitwise orapprovedthreshold claim. Native actual source382f retained;current Jittor source7c50d only forR68 runs;oldR67 runs are not relabeled.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_generated_position_raw_logits (FP16 compute_logits return before sampling;stored float16;not FP32 Raw orFP16 Attention intermediate) | 0.076171875 | 0.012315628034076022 | 0.041015625 | 0.01576584041725171 | 0.11002635610491478 |
+
+离散输出：{"first_divergence_1based": null, "jittor_finish_reason": "stop", "jittor_token_ids": [151667, 2303, 9707, 11, 1246, 646, 358, 7789, 498, 3351, 30, 151645], "native_finish_reason": "stop", "native_token_ids": [151667, 2303, 9707, 11, 1246, 646, 358, 7789, 498, 3351, 30, 151645], "prompt_tokens": 37, "raw_top1_top2": {"jittor": {"gap": 7.0625, "top1_id": 151667, "top2_id": 126472}, "native": {"gap": 7.078125, "top1_id": 151667, "top2_id": 126472}}, "text_equal": true, "tokens_equal": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r68-jittor-context-checkpoint-cap"></a>
+
+### Jittor：r68 jittor context checkpoint cap
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Separate long-input probe,not execution of official source;does not replace Qwen1M workflow. Actual raw output is FP16 compute_logits before sampling,not FP32 orAttention intermediate. Actual run SHA retained.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Official37-token chat orseparatelyidentified32769/40961-token supplementalinput asmodeindicates. Full Raw FP16 vocabulary atfirst generated position only. Actualcomplete input histories0..N-1 matched. Later Raw,Processed Logits,Logprobs,Attention intermediate andKVelementwiseoutputs NOT_COLLECTED. No131Kfulllength,1Mworkflow,quality,performance,bitwise orapprovedthreshold claim. Native actual source382f retained;current Jittor source7c50d only forR68 runs;oldR67 runs are not relabeled.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_generated_position_raw_logits (FP16 compute_logits return before sampling;stored float16;not FP32 Raw orFP16 Attention intermediate) | 0.0234375 | 0.005452722380849475 | 0.013671875 | 0.006400485799949748 | 0.13061211501389097 |
+
+离散输出：{"first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_token_ids": [21806], "native_finish_reason": "length", "native_token_ids": [21806], "prompt_tokens": 40961, "raw_top1_top2": {"jittor": {"gap": 0.046875, "top1_id": 21806, "top2_id": 14582}, "native": {"gap": 0.046875, "top1_id": 21806, "top2_id": 14582}}, "text_equal": true, "tokens_equal": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r68-float32-current-source-regression"></a>
+
+### Jittor：r68 float32 current source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Necessary actual current-source same-dtype regression for PR44 default async-output and staged-transfer/block-table changes. Full original workflow and ownerexit0,zero fallback. FP32 original LLMEngine4 outputs orBF16 original Trace8+8 assertion. No new full-task numerical acceptance or rewriting of historical L2.
+
+
+<a id="execution-r68-bfloat16-current-source-regression"></a>
+
+### Jittor：r68 bfloat16 current source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Necessary actual current-source same-dtype regression for PR44 default async-output and staged-transfer/block-table changes. Full original workflow and ownerexit0,zero fallback. FP32 original LLMEngine4 outputs orBF16 original Trace8+8 assertion. No new full-task numerical acceptance or rewriting of historical L2.
+
+
+<a id="execution-r67-native-qwen1m-prerequisite"></a>
+
+### PyTorch：r67 native qwen1m prerequisite
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 0 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+BLOCKED modelprecondition:uncachedoriginalQwen2.5-7B-Instruct-1M underfrozenofflineenv. No modelconstruction/input/generation,no productFAILorL2sample. Publicmetadataand600kinputHTTP200;not an accessdenial. SeparateTP4GloopublicFrameworkblocker audited fromRL,not falsely attributedtothisrun.
+
+
+<a id="execution-r67-jittor-qwen1m-prerequisite"></a>
+
+### Jittor：r67 jittor qwen1m prerequisite
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 0 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+BLOCKED modelprecondition:uncachedoriginalQwen2.5-7B-Instruct-1M underfrozenofflineenv. No modelconstruction/input/generation,no productFAILorL2sample. Publicmetadataand600kinputHTTP200;not an accessdenial. SeparateTP4GloopublicFrameworkblocker audited fromRL,not falsely attributedtothisrun.
+
+
+<a id="execution-a-rl-native-tp4-diagnosis"></a>
+
+### PyTorch：a rl native tp4 diagnosis
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+AgentAactualTP4diagnosis,independentlyreadandhashedbyB;not rerun. NativecompletesdummyandrealweightgenerationsandbothRPCs. JittorNCCLinitializes,butCPUgrouprequestedGlooisNCCLandoriginalnonNCCLassertionfailsbeforemodel;no finalfallback/modelCUDAclaim.
+
+
+<a id="execution-a-rl-jittor-tp4-diagnosis"></a>
+
+### Jittor：a rl jittor tp4 diagnosis
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+AgentAactualTP4diagnosis,independentlyreadandhashedbyB;not rerun. NativecompletesdummyandrealweightgenerationsandbothRPCs. JittorNCCLinitializes,butCPUgrouprequestedGlooisNCCLandoriginalnonNCCLassertionfailsbeforemodel;no finalfallback/modelCUDAclaim.
+
+
+<a id="execution-r68-adapter-replay-runtime-contracts"></a>
+
+### Jittor：r68 adapter replay runtime contracts
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Three actual Jittor tensor tests were incorrectly classified as Host in PR44. Moved only their file to Runtime; all test bytes/assertions unchanged and all three executed on real CUDA with public Framework,zero fallback,owner exit0. These are Adapter contracts,not official vLLM task evidence or additional Support PASS. Product runtime source7c50d is unchanged; tested local policy hash recorded separately.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
