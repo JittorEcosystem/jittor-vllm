@@ -73323,25 +73323,84 @@
       "catalog_refs": [
         "example:examples/observability/opentelemetry/dummy_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "157c56ce23932cb5323dd16486226b6030769853",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "facebook/opt-125m",
+          "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "f443003abed31de6f57aa68f37355e586405b7ed697d921c10bb3acfa1e742dc"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Original prompt San Francisco is a;original Beam Search n=3,max_tokens=10,temperature=0.0,use_beam_search string true. No payload edits.",
+        "tensor_parallel_size": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "max_num_seqs": 2,
+        "otlp_traces_endpoint": "grpc://127.0.0.1:15317",
+        "otlp_client_service": "client-service",
+        "otlp_server_service": "vllm-server",
+        "collector": "Standard OTLP/gRPC TraceService protocol receiver,raw original protobuf retained"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/opentelemetry/dummy_client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
-      "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r69_native_opentelemetry",
+        "comparison": "Same original OPT weights/tokenizer, dtype, payload, Beam parameters and physical GPU. Actual first Raw input tokens/positions match. Original Trace/parent identities are checked within each run; full final Token/text differences and floating errors are retained."
+      },
+      "tolerances": {
+        "l2": "Descriptive first beam-prefill Raw FP32 only;no universal threshold orbitwise requirement. Trace identity/parent linkage,metadata structure/counts,finitevalues,HTTP andoriginalworkflow conditions asserted independently."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
+      "performance": {
+        "metric": "OTLP original client-span duration",
+        "native_seconds": 0.878773479,
+        "jittor_seconds": 40.883731877,
+        "scope": "One instrumented request each; Jittor after an incomplete180-second attempt andlegalcache reuse. Not a clean benchmark.",
+        "followup_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/AGENT_A_BEAM_AND_SHUTDOWN_FOLLOWUP.json"
+      },
+      "evidence": [
+        "r69_native_opentelemetry",
+        "r69_jittor_opentelemetry",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/OPENTELEMETRY_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/OPENTELEMETRY_CONTRACT_REVIEW.json",
+        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/FIRST_JITTOR_TIMEOUT.json"
+      ],
+      "limitations": [
+        "Original OPT-125M FP32 TP1 eager TRITON_ATTN, one official client source and OTLP/gRPC declaration only. Default compilation and other model/dtype/TP configurations remain unverified.",
+        "A real standard OTLP TraceService receiver was used. Jaeger UI/deployment, HTTP/protobuf transport and FastAPI automatic instrumentation were not tested. The client, exporter, server and protocol were not mocked or modified.",
+        "Full 50,272-element first beam-prefill Raw FP32 output at identical five input tokens/positions only. Later Raw, Processed Logits, beam Logprobs and elementwise KV arrays are NOT_COLLECTED. All three final Token sequences, texts, finish reasons and trace messages are retained.",
+        "The first Jittor attempt hit the B controller 180-second deadline and remains INCOMPLETE. A single bounded 600-second retry completed without changing the workflow. Native was not repeated. Observed client-span duration: Native 0.878773479 s, completed Jittor retry 40.883731877 s. These instrumented runs and legal warm-cache reuse are not a clean performance benchmark; the slow Beam path needs separate attribution.",
+        "Both Native and Jittor log EngineDeadError from the asynchronous output handler after requested SIGINT shutdown. No request-stage ERROR occurred. Original HTTP output and all Trace exports completed before shutdown; Worker/Core shutdown returned normally, and server, EngineCore, client and collector exited 0. This common upstream shutdown log anomaly is preserved, not hidden.",
+        "The launcher fixed the same physical GPU UUID through CUDA_VISIBLE_DEVICES before CUDA initialization; actual parameters on cuda:0 were verified. Native additionally exposes worker environment and PCI identity. The Jittor worker RPC does not itself expose a PCI/UUID field.",
+        "The task has one official runnable source per tools/example_tasks.py. Its complete selected workflow is covered. This actual outer Beam request returns three 10-Token results and creates 28 internal one-Token requests; startup spans are kept separate. No bitwise or universal numeric threshold is applied.",
+        "Both backends emit the upstream warning that disabling chunked prefill is not officially supported for this model. The selected five-token input completes; long inputs and alternate prefill/scheduling modes are not claimed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-14",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -73350,7 +73409,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r69_jittor_opentelemetry",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Same original OPT-125M checkpoint, FP32 TP1 eager TRITON_ATTN, physical GPU, original client prompt and Beam Search configuration. Full 50,272-element Raw output at the first beam prefill with identical five input tokens/positions only. Later Raw, Processed Logits, beam Logprobs and elementwise KV outputs NOT_COLLECTED. Standard OTLP/gRPC receiver retains original protobuf messages and each actual server request linked to the original client span. Jaeger UI/deployment, HTTP/protobuf transport, FastAPI automatic instrumentation and default compilation remain unverified. No latency performance or bitwise claim."
+          },
+          "selection": {
+            "reason": "Complete byte-preserved official OTLP client workflow,not only HTTP200;allparent/trace metadata andlifecycle assertions audited.",
+            "target_level": "L2",
+            "command": "python /home/chk/jittor-lab/_state/support-opentelemetry-b-r69/run_otel.py jittor jittor_opt_02",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-opentelemetry-b-r69/run_otel.py native native_opt_02"
+          },
+          "scope": "All required official source conditions complete for the declared original OPT FP32 gRPC configuration. Jaeger UI and default compilation are not claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -73358,7 +73434,19 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "byte_preserved_official_dummy_client",
+        "original_opt_checkpoint_tokenizer_and_payload",
+        "all_three_original_beam_results_complete_with_recorded_tokens_and_finish",
+        "valid_client_traceparent_and_real_otlp_export",
+        "server_request_spans_linked_to_same_client_trace_and_parent",
+        "correct_prompt_completion_counts_and_finite_trace_metadata",
+        "independent_native_matching_model_dtype_input_config_and_gpu",
+        "real_cuda_parameters_and_zero_jittor_fallback",
+        "client_server_enginecore_collector_normal_exit0",
+        "matched_first_beam_prefill_full_raw_fp32_descriptive_audit"
+      ]
     },
     {
       "id": "example:examples/ray_serving/batch_llm_inference.py",
