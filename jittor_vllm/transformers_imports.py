@@ -14,6 +14,10 @@ Expert dispatch and DCP storage imports are also deferred to their actual
 consumers. Communication, storage, availability checks and errors remain owned
 by the real dependency; this loader supplies none of those capabilities.
 
+Continuous-batching stream/graph return annotations are quoted in the exact
+reviewed source. Their function bodies and real device-provider calls remain
+unchanged; no stream, graph, or context-manager API is installed by this loader.
+
 Only the existing owned vLLM finder selects this loader, after vLLM activation
 and explicit ACL selection. Other Transformers versions/sources fail closed;
 ordinary Transformers and CUDA imports retain their original loader.
@@ -38,6 +42,8 @@ EP_MODULE = "transformers.distributed.expert_parallel"
 EP_SOURCE_SHA256 = "c2d24a2c5a269e2d6ef4e1ec3576003b4b2a7b84524d051b9bfca19e9ae27750"
 CHECKPOINT_MODULE = "transformers.distributed.checkpoint"
 CHECKPOINT_SOURCE_SHA256 = "3600d157f61e1ffd31043a60af68ec0d3bc70401b0e7852ab179764bb248da31"
+CB_UTILS_MODULE = "transformers.generation.continuous_batching.utils"
+CB_UTILS_SOURCE_SHA256 = "de179ac7299b73e14601d53fc41e96408878f3dced571c7f5d6dd87e62bb8f01"
 _FUNCTIONAL_MODULE = "torch.distributed._functional_collectives"
 
 
@@ -284,6 +290,37 @@ def _compile_checkpoint_source(source, filename, version):
     return compile(tree, filename, "exec", dont_inherit=True)
 
 
+def _compile_continuous_batching_utils_source(source, filename, version):
+    tree = _guarded_tree(source, filename, version, CB_UTILS_SOURCE_SHA256)
+    # Only these two return annotations need deferred evaluation. Do not enable
+    # future annotations module-wide or change any argument, default, or body.
+    expected = {
+        "stream_context": ast.parse(
+            "def stream_context(stream: torch.cuda.Stream | None) -> torch.cuda.StreamContext:"
+            "\n pass").body[0],
+        "accelerator_graph_capture_context": ast.parse(
+            "def accelerator_graph_capture_context("
+            "graph: torch.cuda.CUDAGraph, stream: torch.cuda.Stream | None, pool: int"
+            ") -> torch.cuda.graph:\n pass").body[0],
+    }
+    for name, shape in expected.items():
+        function = _consumer(tree, (name,))
+        if (ast.dump(function.args) != ast.dump(shape.args)
+                or function.decorator_list
+                or function.returns is None
+                or ast.dump(function.returns) != ast.dump(shape.returns)):
+            raise UnsupportedDistributedImport("Transformers stream/graph annotation shape changed")
+        uses = [node for node in ast.walk(tree)
+                if isinstance(node, ast.Attribute)
+                and ast.dump(node) == ast.dump(shape.returns)]
+        if len(uses) != 1 or uses[0] is not function.returns:
+            raise UnsupportedDistributedImport("Transformers stream/graph annotation has unexpected consumers")
+        function.returns = ast.copy_location(
+            ast.Constant(value=ast.unparse(shape.returns)), function.returns)
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
 class _LazyWaitImport(importlib.abc.Loader):
     def __init__(self, delegate, filename, fullname=TARGET_MODULE):
         self.delegate = delegate
@@ -298,7 +335,8 @@ class _LazyWaitImport(importlib.abc.Loader):
         source = self.delegate.get_data(self.filename)
         compiler = {TP_MODULE: _compile_tensor_parallel_source,
                     EP_MODULE: _compile_expert_parallel_source,
-                    CHECKPOINT_MODULE: _compile_checkpoint_source}.get(self.fullname, _compile_source)
+                    CHECKPOINT_MODULE: _compile_checkpoint_source,
+                    CB_UTILS_MODULE: _compile_continuous_batching_utils_source}.get(self.fullname, _compile_source)
         exec(compiler(source, self.filename, TRANSFORMERS_VERSION), vars(module))
 
     def get_source(self, fullname):
@@ -309,7 +347,7 @@ class _LazyWaitImport(importlib.abc.Loader):
 
 
 def find_spec(fullname, path=None, target=None):
-    if fullname not in (TARGET_MODULE, TP_MODULE, EP_MODULE, CHECKPOINT_MODULE):
+    if fullname not in (TARGET_MODULE, TP_MODULE, EP_MODULE, CHECKPOINT_MODULE, CB_UTILS_MODULE):
         return None
     _require_integration()
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)

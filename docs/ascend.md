@@ -95,6 +95,16 @@ all-to-all仅在两个专家调度函数入口导入；HF DCP读写类在原可�
 这些文件可导入不等于完整Jittor-owned conftest收集通过；Native Torch CPU收集对照也不能
 替代真实兼容前端、ACL归属、零回退及原官方测试的独立验收。
 
+## 连续批处理导入注解
+
+固定 Transformers 5.22.1 的 continuous-batching `utils` 在定义函数时求值
+`torch.cuda.StreamContext` 与 `torch.cuda.graph` 返回注解。相同的 owned ACL
+加载器以独立完整 SHA 和签名/消费点 AST 守卫，仅将这两个返回注解改成字符串。
+参数注解、默认值、函数体及设备接口调用保持原样，不发布任何 Torch 流或图 API。
+非空 stream 仍调用 `torch.get_device_module().stream(stream)`；图捕获仍调用原设备
+`graph` 接口。缺少实际接口时继续明确报错，类型提示解析也不会伪装存在缺失类型。
+这只解决导入期注解求值，不代表连续批处理、异步流或图捕获已受支持。
+
 ## 模型仍然 BLOCKED
 
 `--case qwen3` 返回 BLOCKED；即使加 `--execute` 也在导入框架前拒绝。

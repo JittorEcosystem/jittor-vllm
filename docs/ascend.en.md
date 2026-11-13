@@ -117,6 +117,20 @@ storage or placement substitute. Importing these files does not prove complete
 Jittor-owned conftest collection. A Native Torch CPU collection control cannot
 replace independent frontend, ACL placement, zero-fallback and official tests.
 
+## Continuous-batching annotations
+
+The pinned Transformers 5.22.1 continuous-batching `utils` evaluates the
+`torch.cuda.StreamContext` and `torch.cuda.graph` return annotations while
+defining functions. The same owned ACL loader checks its complete source SHA
+and signature/consumer AST, then quotes only these two return annotations.
+Argument annotations, defaults, function bodies and device-provider calls stay
+unchanged. No Torch stream or graph API is published: non-null streams still
+call `torch.get_device_module().stream(stream)`, and capture still calls the
+original device's `graph` interface. Missing interfaces fail explicitly at use;
+type-hint resolution does not pretend missing types exist. This import-only
+change does not establish continuous-batching, asynchronous-stream or graph
+capture support.
+
 ## Model remains BLOCKED
 
 --case qwen3 reports BLOCKED. Even --execute rejects before framework import, as does the

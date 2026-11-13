@@ -73,7 +73,9 @@
         "EP_MODULE": "transformers.distributed.expert_parallel",
         "EP_SOURCE_SHA256": "c2d24a2c5a269e2d6ef4e1ec3576003b4b2a7b84524d051b9bfca19e9ae27750",
         "CHECKPOINT_MODULE": "transformers.distributed.checkpoint",
-        "CHECKPOINT_SOURCE_SHA256": "3600d157f61e1ffd31043a60af68ec0d3bc70401b0e7852ab179764bb248da31"
+        "CHECKPOINT_SOURCE_SHA256": "3600d157f61e1ffd31043a60af68ec0d3bc70401b0e7852ab179764bb248da31",
+        "CB_UTILS_MODULE": "transformers.generation.continuous_batching.utils",
+        "CB_UTILS_SOURCE_SHA256": "de179ac7299b73e14601d53fc41e96408878f3dced571c7f5d6dd87e62bb8f01"
       }
     },
     {

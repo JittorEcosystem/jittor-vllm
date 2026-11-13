@@ -123,7 +123,8 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
         if (fullname in ("transformers.distributed.parallel_utils",
                          "transformers.distributed.tensor_parallel",
                          "transformers.distributed.expert_parallel",
-                         "transformers.distributed.checkpoint")
+                         "transformers.distributed.checkpoint",
+                         "transformers.generation.continuous_batching.utils")
                 and _installed and acl_variant_selected()):
             # vLLM's optional distributed dependency, after owned activation.
             # No global torch API or ordinary Transformers/CUDA import changes.

@@ -22,6 +22,7 @@ HOST_FILES = frozenset((
     'tests/test_transformers_imports.py',
     'tests/test_transformers_strided_imports.py',
     'tests/test_transformers_distributed_imports.py',
+    'tests/test_transformers_stream_annotations.py',
     'tests/test_cli.py',
     'tests/test_standalone_support.py',
     'tests/test_accelerator_capability.py',
