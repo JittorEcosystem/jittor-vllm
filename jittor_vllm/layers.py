@@ -25,6 +25,33 @@ from .buffers import _acl_active, _native_cuda_active
 _PATCHED = "_jittor_fused_forward"
 
 
+def patch_bert_token_type_decode(module):
+    """Decode packed BERT input ids without a self-referential in-place graph."""
+    embedding = getattr(module, "BertEmbedding", None)
+    marker = "_jittor_bert_token_type_decode"
+    if embedding is None or getattr(module, marker, False):
+        return False
+
+    original = embedding.forward
+
+    def forward(self, input_ids, position_ids, inputs_embeds=None):
+        if hasattr(input_ids, "bitwise_and_"):
+            return original(self, input_ids, position_ids, inputs_embeds)
+        shift = module.TOKEN_TYPE_SHIFT
+        ids_mask = 1 << shift
+        token_type_ids = (input_ids & ids_mask) >> shift
+        if inputs_embeds is None:
+            inputs_embeds = self.word_embeddings(input_ids & ~ids_mask)
+        position_embeddings = self.position_embeddings(position_ids)
+        token_type_embeddings = self.token_type_embeddings(token_type_ids)
+        return self.LayerNorm(
+            inputs_embeds + token_type_embeddings + position_embeddings)
+
+    set_attr(embedding, "forward", forward)
+    set_attr(module, marker, True)
+    return True
+
+
 def patch_rms_norm(module):
     """Route RMSNorm, with and without the residual, through jt.nn."""
 
@@ -471,6 +498,7 @@ def patch_greedy_sampler(module):
 
 
 PATCHES = {
+    "vllm.model_executor.models.bert": patch_bert_token_type_decode,
     "vllm.model_executor.layers.layernorm": patch_rms_norm,
     "vllm.model_executor.layers.rotary_embedding.base": patch_rotary_embedding,
     "vllm.model_executor.layers.activation": patch_activations,

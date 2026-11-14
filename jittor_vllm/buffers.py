@@ -1110,6 +1110,14 @@ def patch_block_table_metadata(module):
     @wraps(original_slots)
     def compute_slot_mappings(self, idx_mapping, query_start_loc, positions,
                               num_tokens_padded):
+        # Pooling models have no KV cache groups (and thus no block tables).
+        # Preserve vLLM's empty-group slot mapping instead of entering the
+        # Adapter's CUDA block-table path, which requires group zero.
+        if self.num_kv_cache_groups == 0:
+            return original_slots(
+                self, idx_mapping, query_start_loc, positions,
+                num_tokens_padded)
+
         import jittor as jt
 
         if _acl_active(jt):
