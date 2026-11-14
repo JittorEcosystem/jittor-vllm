@@ -1209,9 +1209,21 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未支持 | [Jittor：r75 jittor tensorize serialize](#execution-r75-jittor-tensorize-serialize) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/features/tensorize_vllm_model.py` | {"models": [{"checkpoint": "/home/chk/models/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Official local unencrypted serialize command. No model inference input; deserialize and generated output NOT_RUN after Jittor save failure.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same Qwen checkpoint, FP32, TP1,eager,TRITON_ATTN,physicalGPU. Native completed save and CPU verified341stored tensors. Jittor save fails and pre-save state omits112private Attention scale buffers.", "run_id": "r75_native_tensorize_serialize"}; 未记录 | 98dff2a / 0a23c24 / 556b63d | ["L1 FAIL: Tensorizer2.10.1 iter(queue.get,None) compares a Jittor Tensor with None and raises __richcmp__ type error; official process exits1, EngineCore exits0, fallback remains0.", "Independent CUDA tiny Module/sentinel probe reproduces Native success and Jittor failure without vLLM model generation. No Framework/private patch used.", "Separate persistent-state blocker:112private Attention scale buffers omitted from public Framework traversal. Native pre-marker model state339 versus Jittor227. Fixing the sentinel alone cannot establish persistence correctness.", "Native341stored tensors include serializer marker, nonpersistent traversal and a module-level tied alias; this is distinct from339pre-marker state entries. File hash verification is not model reload or generation.", "Deserialize, restored generation, paired Logits/Logprobs and L2 statistics NOT_COLLECTED because Jittor save is incomplete. No invalid checkpoint used.", "Official deserialize function does not forward dtype/eager/budget CLI values into LLM; a future run must record actual configuration. S3,encryption,LoRA,other dtype/TP and default compile NOT_RUN.", "Initial Native absolute-path artifact metadata failure retained separately; explicit served-model-name and fixed revision resolve it using public CLI without modifying official source."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/features/tensorize_vllm_model.py` / cuda | reason: Complete selected local save/restore contract; actual first required operation fails, so record exact first error rather than assume restore succeeds.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-tensorize-b-r75/run_tensorize.py jittor serialize jittor_serialize_01; reference_command: python /home/chk/jittor-lab/_state/support-tensorize-b-r75/run_tensorize.py native serialize native_serialize_02 | 运行失败; ["L1 FAIL: Tensorizer2.10.1 iter(queue.get,None) compares a Jittor Tensor with None and raises __richcmp__ type error; official process exits1, EngineCore exits0, fallback remains0.", "Independent CUDA tiny Module/sentinel probe reproduces Native success and Jittor failure without vLLM model generation. No Framework/private patch used.", "Separate persistent-state blocker:112private Attention scale buffers omitted from public Framework traversal. Native pre-marker model state339 versus Jittor227. Fixing the sentinel alone cannot establish persistence correctness.", "Native341stored tensors include serializer marker, nonpersistent traversal and a module-level tied alias; this is distinct from339pre-marker state entries. File hash verification is not model reload or generation.", "Deserialize, restored generation, paired Logits/Logprobs and L2 statistics NOT_COLLECTED because Jittor save is incomplete. No invalid checkpoint used.", "Official deserialize function does not forward dtype/eager/budget CLI values into LLM; a future run must record actual configuration. S3,encryption,LoRA,other dtype/TP and default compile NOT_RUN.", "Initial Native absolute-path artifact metadata failure retained separately; explicit served-model-name and fixed revision resolve it using public CLI without modifying official source."]; FAIL selected FP32 local serialization. Restore and full L2 blocked; no full-task PASS. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-pooling-plugin"></a>
 
@@ -3632,6 +3644,36 @@ Complete selected streamlit_openai_chatbot_webserver.py workflow. Full first-pre
 
 离散输出：{"requests": [{"actual_input_history_matches": true, "first_divergence_1based": null, "jittor_finish_reason": "stop", "jittor_text": "Hello! How can I assist you today?", "jittor_token_ids": [9707, 0, 2585, 646, 358, 7789, 498, 3351, 30, 151645], "native_finish_reason": "stop", "native_text": "Hello! How can I assist you today?", "native_token_ids": [9707, 0, 2585, 646, 358, 7789, 498, 3351, 30, 151645], "phase": "streamlit_initial_probe", "raw_top1_top2": {"jittor": {"gap": 2.2032737731933594, "top1_id": 9707, "top2_id": 13048}, "native": {"gap": 2.2000732421875, "top1_id": 9707, "top2_id": 13048}}, "text_equal": true, "tokens_equal": true}, {"actual_input_history_matches": true, "first_divergence_1based": null, "jittor_finish_reason": "stop", "jittor_text": "My favorite color is cobalt.", "jittor_token_ids": [5050, 6930, 1894, 374, 33828, 3145, 13, 151645], "native_finish_reason": "stop", "native_text": "My favorite color is cobalt.", "native_token_ids": [5050, 6930, 1894, 374, 33828, 3145, 13, 151645], "phase": "streamlit_turn1", "raw_top1_top2": {"jittor": {"gap": 2.125886917114258, "top1_id": 5050, "top2_id": 40}, "native": {"gap": 2.1287269592285156, "top1_id": 5050, "top2_id": 40}}, "text_equal": true, "tokens_equal": true}, {"actual_input_history_matches": true, "first_divergence_1based": null, "jittor_finish_reason": "stop", "jittor_text": "cobalt", "jittor_token_ids": [85556, 3145, 151645], "native_finish_reason": "stop", "native_text": "cobalt", "native_token_ids": [85556, 3145, 151645], "phase": "streamlit_turn2", "raw_top1_top2": {"jittor": {"gap": 6.789466857910156, "top1_id": 85556, "top2_id": 1015}, "native": {"gap": 6.787315368652344, "top1_id": 85556, "top2_id": 1015}}, "text_equal": true, "tokens_equal": true}], "summary": {"full_text_matches": 3, "full_token_matches": 3, "generated_tokens_each_backend": {"jittor": 21, "native": 21}, "requests": 3}}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r75-native-tensorize-serialize"></a>
+
+### PyTorch：r75 native tensorize serialize
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Actual Qwen3 FP32 CUDA official serialize. Native saves successfully; Jittor exits1 in Tensorizer queue sentinel Tensor/None comparison. A preallocated .tensors file is not a valid completed checkpoint. No restore or generated-output claim.
+
+
+<a id="execution-r75-jittor-tensorize-serialize"></a>
+
+### Jittor：r75 jittor tensorize serialize
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Actual Qwen3 FP32 CUDA official serialize. Native saves successfully; Jittor exits1 in Tensorizer queue sentinel Tensor/None comparison. A preallocated .tensors file is not a valid completed checkpoint. No restore or generated-output claim.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
