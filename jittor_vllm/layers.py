@@ -26,22 +26,28 @@ _PATCHED = "_jittor_fused_forward"
 
 
 def patch_bert_token_type_decode(module):
-    """Clear BERT's packed token-type bits using Jittor's in-place assign."""
-    original = getattr(module, "_decode_token_type_ids", None)
+    """Decode packed BERT input ids without a self-referential in-place graph."""
+    embedding = getattr(module, "BertEmbedding", None)
     marker = "_jittor_bert_token_type_decode"
-    if original is None or getattr(module, marker, False):
+    if embedding is None or getattr(module, marker, False):
         return False
 
-    def decode(input_ids):
+    original = embedding.forward
+
+    def forward(self, input_ids, position_ids, inputs_embeds=None):
         if hasattr(input_ids, "bitwise_and_"):
-            return original(input_ids)
+            return original(self, input_ids, position_ids, inputs_embeds)
         shift = module.TOKEN_TYPE_SHIFT
         ids_mask = 1 << shift
         token_type_ids = (input_ids & ids_mask) >> shift
-        input_ids.assign(input_ids & ~ids_mask)
-        return token_type_ids
+        if inputs_embeds is None:
+            inputs_embeds = self.word_embeddings(input_ids & ~ids_mask)
+        position_embeddings = self.position_embeddings(position_ids)
+        token_type_embeddings = self.token_type_embeddings(token_type_ids)
+        return self.LayerNorm(
+            inputs_embeds + token_type_embeddings + position_embeddings)
 
-    set_attr(module, "_decode_token_type_ids", decode)
+    set_attr(embedding, "forward", forward)
     set_attr(module, marker, True)
     return True
 

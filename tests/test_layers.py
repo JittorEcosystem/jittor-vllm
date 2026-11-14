@@ -12,21 +12,40 @@ from jittor_vllm import layers
 
 
 class TestBertTokenTypeDecode(unittest.TestCase):
-    def test_packed_type_bits_are_cleared_in_place(self):
+    def test_packed_type_bits_are_decoded_without_mutating_input(self):
         module = types.ModuleType("vllm.model_executor.models.bert")
         module.TOKEN_TYPE_SHIFT = 30
+        captured = {}
 
-        def original(input_ids):
-            input_ids.bitwise_and_(~(1 << module.TOKEN_TYPE_SHIFT))
+        class BertEmbedding:
+            def forward(self, input_ids, position_ids, inputs_embeds=None):
+                raise AssertionError("Jittor must use the safe decode path")
 
-        module._decode_token_type_ids = original
+            def word_embeddings(self, ids):
+                captured["word_ids"] = ids.numpy()
+                return jt.array([1.0, 2.0])
+
+            def position_embeddings(self, ids):
+                captured["position_ids"] = ids.numpy()
+                return jt.array([0.0, 0.0])
+
+            def token_type_embeddings(self, ids):
+                captured["token_types"] = ids.numpy()
+                return jt.array([0.0, 0.0])
+
+            def LayerNorm(self, value):
+                return value
+
+        module.BertEmbedding = BertEmbedding
         self.assertTrue(layers.patch_bert_token_type_decode(module))
         self.assertFalse(layers.patch_bert_token_type_decode(module))
         input_ids = jt.array([1 | (1 << 30), 5], dtype=jt.int32)
-        alias = input_ids
-        token_types = module._decode_token_type_ids(input_ids)
-        np.testing.assert_array_equal(token_types.numpy(), [1, 0])
-        np.testing.assert_array_equal(alias.numpy(), [1, 5])
+        output = BertEmbedding().forward(input_ids, jt.array([0, 1]))
+        np.testing.assert_array_equal(captured["word_ids"], [1, 5])
+        np.testing.assert_array_equal(captured["token_types"], [1, 0])
+        np.testing.assert_array_equal(captured["position_ids"], [0, 1])
+        np.testing.assert_array_equal(input_ids.numpy(), [1 | (1 << 30), 5])
+        np.testing.assert_array_equal(output.numpy(), [1.0, 2.0])
 
 
 def _rotary_module(returns_cache):
