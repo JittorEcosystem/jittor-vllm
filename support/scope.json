@@ -1946,25 +1946,67 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/classify.py"
       ],
-      "status": "unverified",
+      "status": "unsupported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0"
+      },
+      "models": [
+        {
+          "checkpoint": "philschmid/tiny-bert-sst2-distilled",
+          "revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+          "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Original four classification prompts,trained TinyBERT SST2 two-class checkpoint,FP32 TP1 eager pooling;Online original string/Token-ID client NOT_RUN.",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 128,
+        "max_num_seqs": 2
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/basic/offline_inference/classify.py"
       ],
-      "oracle": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r76_native_classification_offline",
+        "comparison": "Same frozen model/tokenizer and GPU4. Native four requests and two-class probabilities complete. Jittor has no probability outputs due engine initialization failure; no numerical equality or L2 completion claim."
+      },
       "tolerances": {},
-      "device_execution": null,
+      "device_execution": {
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0,
+        "fallback_scope": "Last worker observation before failing call; post-exit RPC not collected."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r76_native_classification_offline",
+        "r76_jittor_classification_offline",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/CLASSIFICATION_FAILURE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/AGENT_A_NO_KV_POOLING_HANDOFF.json"
+      ],
+      "limitations": [
+        "L1 FAIL in Adapter buffers.py combined CUDA slot mapping:valid encoder-only pooling has num_kv_cache_groups0 and empty block tables,but wrapper indexes block_tables[0]. Native original explicitly handles zero groups.",
+        "Native original four FP32 classification results,full input Token IDs,model parameter hashes and successful cleanup retained. Jittor33parameters are on CUDA,fallback0beforefailure;owner and EngineCore exit1.",
+        "Official Online classification client is NOT_RUN because shared pooling EngineCore initialization fails. It is not recorded as an executed Online FAIL. No whole-task PASS.",
+        "Jittor class probabilities and paired numerical differences NOT_COLLECTED;L2 NOT_EVALUATED. Classification outputs are probabilities/labels,not generated language Tokens.",
+        "Native first run produced actual four outputs but B collector then failed; interrupted Jittor first supervisor lacks a final exit receipt. These attempts remain intact and are not used as successful official runs.",
+        "Selected tiny trained SST2 checkpoint scope only;defaultQwen2.5-1.5B-apeach,othermodels/dtypes,visionclassification and performance not covered. No Framework or product fix included."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-14",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -1973,7 +2015,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "unsupported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r76_jittor_classification_offline",
+          "coverage_complete": false,
+          "l1_status": "FAIL",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor probabilities produced;enginefailsbeforemodelrequests. Native outputs exist,but cannot fabricate paired error statistics."
+          },
+          "selection": {
+            "reason": "Execute complete selected offline original before online;actual Adapter no-KV bug blocks engine initialization.",
+            "target_level": "L2",
+            "command": "python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py jittor offline jittor_offline_02",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py native offline native_offline_02"
+          },
+          "scope": "Offline L1 FAIL on actual CUDA. Online NOT_RUN and whole group not accepted."
         },
         "rocm": {
           "status": "unverified"
@@ -1981,7 +2040,13 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "official_offline_four_classifications",
+        "actual_cuda_model_execution",
+        "native_paired_class_probabilities",
+        "zero_fallback_and_successful_exit"
+      ]
     },
     {
       "id": "example:examples/basic/offline_inference/embed.py",
