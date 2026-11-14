@@ -10257,25 +10257,82 @@
       "catalog_refs": [
         "example:examples/speech_to_text/openai/openai_transcription_client.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "71f102fa09eba525ac5b53d621b4323e203f03c4",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "audio_extras": "R77isolatedownvenvs:av18.1.0,soundfile0.14.0,librosa0.11.0,soxr1.1.0",
+        "openai_client": "3.31.0"
+      },
+      "models": [
+        {
+          "checkpoint": "openai/whisper-tiny",
+          "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+          "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged original transcription main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 448,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "seed": 7,
+        "audio_assets": [
+          "mary_had_lamb",
+          "winning_call",
+          "azacinto_foscolo"
+        ]
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/speech_to_text/openai/openai_transcription_client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r77_native_speech_transcription",
+        "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "model_parameters": 139,
+        "fallback_before": 0,
+        "fallback_final": null,
+        "fallback_scope": "Observed0atmodel_load;finalRPCnotavailableafterenginefailure."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r77_native_speech_transcription",
+        "r77_jittor_whisper_service_prerequisite",
+        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/AGENT_A_SPEECH_HANDOFF.json"
+      ],
+      "limitations": [
+        "Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.",
+        "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.",
+        "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.",
+        "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.",
+        "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.",
+        "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.",
+        "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-14",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -10284,7 +10341,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r77_jittor_whisper_service_prerequisite",
+          "coverage_complete": false,
+          "l1_status": "FAIL_SHARED_ENCODER_INITIALIZATION;CLIENT_NOT_RUN",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Jittorservicefailsbeforeofficialclientrequests;noJittoroutputsforpairedstatistics."
+          },
+          "selection": {
+            "reason": "Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.",
+            "target_level": "L2",
+            "command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02",
+            "reference_command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02"
+          },
+          "scope": "DependencyBLOCKEDafterrealsharedserviceL1failure;bothJittorclientsNOT_RUN. No whole-taskPASS."
         },
         "rocm": {
           "status": "unverified"
@@ -10292,7 +10366,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_sync_and_stream_audio_requests_complete",
+        "actual_audio_payload_and_valid_response_structure",
+        "model_cuda_execution",
+        "native_paired_outputs",
+        "zero_fallback_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/speech_to_text/openai/openai_translation_client.py",
@@ -10300,25 +10381,82 @@
       "catalog_refs": [
         "example:examples/speech_to_text/openai/openai_translation_client.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "71f102fa09eba525ac5b53d621b4323e203f03c4",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "audio_extras": "R77isolatedownvenvs:av18.1.0,soundfile0.14.0,librosa0.11.0,soxr1.1.0",
+        "openai_client": "3.31.0"
+      },
+      "models": [
+        {
+          "checkpoint": "openai/whisper-tiny",
+          "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+          "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged original translation main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 448,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "seed": 7,
+        "audio_assets": [
+          "mary_had_lamb",
+          "winning_call",
+          "azacinto_foscolo"
+        ]
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/speech_to_text/openai/openai_translation_client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r77_native_speech_translation",
+        "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "model_parameters": 139,
+        "fallback_before": 0,
+        "fallback_final": null,
+        "fallback_scope": "Observed0atmodel_load;finalRPCnotavailableafterenginefailure."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r77_native_speech_translation",
+        "r77_jittor_whisper_service_prerequisite",
+        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/AGENT_A_SPEECH_HANDOFF.json"
+      ],
+      "limitations": [
+        "Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.",
+        "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.",
+        "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.",
+        "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.",
+        "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.",
+        "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.",
+        "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-14",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -10327,7 +10465,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r77_jittor_whisper_service_prerequisite",
+          "coverage_complete": false,
+          "l1_status": "FAIL_SHARED_ENCODER_INITIALIZATION;CLIENT_NOT_RUN",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Jittorservicefailsbeforeofficialclientrequests;noJittoroutputsforpairedstatistics."
+          },
+          "selection": {
+            "reason": "Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.",
+            "target_level": "L2",
+            "command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02",
+            "reference_command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02"
+          },
+          "scope": "DependencyBLOCKEDafterrealsharedserviceL1failure;bothJittorclientsNOT_RUN. No whole-taskPASS."
         },
         "rocm": {
           "status": "unverified"
@@ -10335,7 +10490,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_sync_and_stream_audio_requests_complete",
+        "actual_audio_payload_and_valid_response_structure",
+        "model_cuda_execution",
+        "native_paired_outputs",
+        "zero_fallback_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/speech_to_text/realtime/openai_realtime_client.py",
