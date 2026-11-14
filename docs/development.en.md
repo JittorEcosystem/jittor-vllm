@@ -73,3 +73,18 @@ python tools/check_artifacts.py "$ARTIFACT_DIR"
 Wheels contain runtime implementation only; sdists retain tests, documentation and support configuration. Adding a backend requires evidence schemas, tables, execution probes and negative tests.
 
 The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
+
+
+## Serving comparison against torch cudagraph, and its limits
+
+Measured 2026-11, Qwen3-0.6B, 64-token generations, 10-rep medians, same job, same prompts, torch in `FULL_DECODE_ONLY` cudagraph mode:
+
+| tok/s | fp32 | bf16 |
+|---|---|---|
+| batch 1 | Jittor 144 / torch 238 | Jittor 184 / torch 360 |
+| batch 8 | Jittor 809 / torch 1483 | Jittor 1253 / torch 2436 |
+| batch 16 | Jittor 1176 / torch 3040 | Jittor 1324 / torch 4247 |
+
+The model graph itself is faster here (captured forward 1.16-1.27x), so the gap is the V2 runner's per-step host path under the shim. At batch 8 fp32 the median step is 6.5-6.8 ms: device 4.4 ms (2.4 GB of weights at ~1 TB/s is the floor, lm_head 0.7), `execute_model` 1.9-2.2, `sample_tokens` 4.2 (3.3 of it waiting for the device tail), scheduler 0.09; the replay call itself is 0.15 ms. A 40-token prefill costs ~54 ms per generate and dominates short generations.
+
+Things that were measured and did not help: native jt.code versions of the six prep kernels (0.266 vs 0.142 ms a launch), async scheduling alone (+2-3%, the engine cannot overlap with one batch in flight because 8 requests fill `max_num_seqs`), capturing the prefill (~22 GiB retained, OOM on 24 GiB), and a per-row KV write replacing the prompt's advanced-index assignment (bit-identical in isolation, but the transposes it removes overlap other device work and the wall time does not move; the batch-8 A/B was 806.8 to 731.6 tok/s, so it stays opt-in and off). A C `cuLaunchKernel` path is worth +1.3% (Jittor PR #18154); closing the rest needs engine-level pipelining or a C++ API binder.
