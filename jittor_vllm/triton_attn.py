@@ -126,6 +126,114 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
     return kv_cache
 
 
+_PREFILL_ATTN_SRC = """
+__global__ static void prefill_attn(@ARGS_DEF) {
+    @PRECALC
+    extern __shared__ float sh[];
+    const int D = __D__;
+    const int H = __H__;
+    const int KH = __KH__;
+    const int S = __S__;
+    const int tok = blockIdx.x;
+    const int h = blockIdx.y;
+    const int d = threadIdx.x;
+    const int R = in3_shape0;
+    int r = 0;
+    for (int i = 0; i < R; ++i) {
+        if (tok < (int)@in4(i + 1)) {
+            r = i;
+            break;
+        }
+    }
+    const int a = (int)@in4(r);
+    const int b = (int)@in4(r + 1);
+    const int qlen = b - a;
+    const int L = (int)@in3(r);
+    const int qpos = L - qlen + (tok - a);
+    const int kh = h / (H / KH);
+    const float qv = (float)@in0(tok, h, d);
+    float acc = 0.0f;
+    float m = -1e30f;
+    float l = 0.0f;
+    for (int k = 0; k <= qpos; ++k) {
+        const int pb = (int)@in2(r, k / S);
+        const int off = k % S;
+        const float kv = (float)@in1(pb, kh, off, d);
+        const float vv = (float)@in1(pb, kh, off, D + d);
+        sh[d] = qv * kv;
+        __syncthreads();
+        for (int st = D >> 1; st > 0; st >>= 1) {
+            if (d < st) {
+                sh[d] += sh[d + st];
+            }
+            __syncthreads();
+        }
+        const float sc = sh[0] * __SCALE__;
+        __syncthreads();
+        const float nm = fmaxf(m, sc);
+        const float al = __expf(m - nm);
+        const float w = __expf(sc - nm);
+        acc = acc * al + w * vv;
+        l = l * al + w;
+        m = nm;
+        __syncthreads();
+    }
+    const float denom = l > 0.0f ? l : 1.0f;
+    @out0(tok, h, d) = (out0_type)(acc / denom);
+}
+prefill_attn<<<dim3(in0_shape0, __H__), __D__, __D__ * sizeof(float)>>>(@ARGS);
+"""
+
+
+def _prefill_shapes(attn_metadata, query, kv_cache):
+    """Whether this call is a plain causal prefill these operations answer."""
+    if kv_cache.ndim != 4 or getattr(attn_metadata, "use_cascade", False):
+        return False
+    if getattr(attn_metadata, "rswa_window", None) is not None:
+        return False
+    if int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0:
+        return False
+    tokens, heads, _ = (int(s) for s in query.shape)
+    kv_heads = int(kv_cache.shape[1])
+    return (tokens > 0 and tokens == int(attn_metadata.num_actual_tokens)
+            and int(attn_metadata.seq_lens.numel()) >= 1
+            and int(attn_metadata.query_start_loc.numel())
+            == int(attn_metadata.seq_lens.numel()) + 1
+            and kv_heads > 0 and heads % kv_heads == 0)
+
+
+def _prefill_attention(query, kv_cache, block_table, seq_lens,
+                       query_start_loc, scale):
+    """Causal paged prefill attention as one jt.code kernel.
+
+    Opt-in: ``JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1``.  It gives the same
+    numbers as vLLM's Triton prefill without a host-side kernel launch, which
+    is what a later step capture would need; on its own it did not move the
+    decode benchmark (the prefill is dispatch-bound across the whole layer).
+    """
+    if os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "0") != "1":
+        return None
+    if not jt.flags.use_cuda or not _is_float_dtype(query.dtype):
+        return None
+    tokens, heads, head_dim = (int(s) for s in query.shape)
+    _, kv_heads, block_size, width = (int(s) for s in kv_cache.shape)
+    if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
+        return None
+    if tokens > 4096 or width < 2 * head_dim:
+        return None
+    source = (_PREFILL_ATTN_SRC
+              .replace("__D__", str(head_dim))
+              .replace("__H__", str(heads))
+              .replace("__KH__", str(kv_heads))
+              .replace("__S__", str(block_size))
+              .replace("__SCALE__", repr(float(scale))))
+    attended = jt.empty((tokens, heads, head_dim),
+                        dtype=_out_dtype(query.dtype))
+    jt.code([query, kv_cache, block_table, seq_lens, query_start_loc],
+            [attended], cuda_src=source)
+    return attended
+
+
 def _decode_invariants(seq_lens, block_table, block_size):
     """The block table and position mask, which every layer of a step shares."""
     requests = int(seq_lens.numel())
@@ -684,6 +792,28 @@ def patch_triton_attention_impl(module):
                 else:
                     output[:tokens] = reshaped
                 return output
+            if _prefill_shapes(attn_metadata, query, kv_cache):
+                tokens = int(attn_metadata.num_actual_tokens)
+                attended = _prefill_attention(
+                    query[:tokens], kv_cache, attn_metadata.block_table,
+                    attn_metadata.seq_lens, attn_metadata.query_start_loc,
+                    self.scale)
+                if attended is not None:
+                    if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
+                            and tuple(attended.shape) == tuple(output.shape)):
+                        output.swap(attended)
+                        return output
+                    if tuple(attended.shape) == tuple(output.shape):
+                        reshaped = attended
+                    else:
+                        reshaped = attended.reshape(
+                            (tokens,) + tuple(output.shape[1:]))
+                    if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
+                            and int(output.shape[0]) == tokens):
+                        output.assign(reshaped)
+                    else:
+                        output[:tokens] = reshaped
+                    return output
         return original(self, layer, query, key, value, kv_cache,
                         attn_metadata, output, output_scale,
                         output_block_scale)
