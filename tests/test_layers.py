@@ -11,6 +11,24 @@ import jittor as jt
 from jittor_vllm import layers
 
 
+class TestBertTokenTypeDecode(unittest.TestCase):
+    def test_packed_type_bits_are_cleared_in_place(self):
+        module = types.ModuleType("vllm.model_executor.models.bert")
+        module.TOKEN_TYPE_SHIFT = 30
+
+        def original(input_ids):
+            input_ids.bitwise_and_(~(1 << module.TOKEN_TYPE_SHIFT))
+
+        module._decode_token_type_ids = original
+        self.assertTrue(layers.patch_bert_token_type_decode(module))
+        self.assertFalse(layers.patch_bert_token_type_decode(module))
+        input_ids = jt.array([1 | (1 << 30), 5], dtype=jt.int32)
+        alias = input_ids
+        token_types = module._decode_token_type_ids(input_ids)
+        np.testing.assert_array_equal(token_types.numpy(), [1, 0])
+        np.testing.assert_array_equal(alias.numpy(), [1, 5])
+
+
 def _rotary_module(returns_cache):
     """A stand-in for vLLM's rotary module, in either calling convention.
 

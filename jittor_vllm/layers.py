@@ -25,6 +25,27 @@ from .buffers import _acl_active, _native_cuda_active
 _PATCHED = "_jittor_fused_forward"
 
 
+def patch_bert_token_type_decode(module):
+    """Clear BERT's packed token-type bits using Jittor's in-place assign."""
+    original = getattr(module, "_decode_token_type_ids", None)
+    marker = "_jittor_bert_token_type_decode"
+    if original is None or getattr(module, marker, False):
+        return False
+
+    def decode(input_ids):
+        if hasattr(input_ids, "bitwise_and_"):
+            return original(input_ids)
+        shift = module.TOKEN_TYPE_SHIFT
+        ids_mask = 1 << shift
+        token_type_ids = (input_ids & ids_mask) >> shift
+        input_ids.assign(input_ids & ~ids_mask)
+        return token_type_ids
+
+    set_attr(module, "_decode_token_type_ids", decode)
+    set_attr(module, marker, True)
+    return True
+
+
 def patch_rms_norm(module):
     """Route RMSNorm, with and without the residual, through jt.nn."""
 
@@ -471,6 +492,7 @@ def patch_greedy_sampler(module):
 
 
 PATCHES = {
+    "vllm.model_executor.models.bert": patch_bert_token_type_decode,
     "vllm.model_executor.layers.layernorm": patch_rms_norm,
     "vllm.model_executor.layers.rotary_embedding.base": patch_rotary_embedding,
     "vllm.model_executor.layers.activation": patch_activations,

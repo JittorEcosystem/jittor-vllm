@@ -46,6 +46,7 @@ def test_native_cuda_guard_rejects_acl_alias():
 def test_batch_four_fuses_but_padded_and_other_shapes_fall_back(monkeypatch):
     monkeypatch.setenv("JITTOR_VLLM_FUSED_BLOCK_METADATA", "1")
     calls = types.SimpleNamespace(code=0, sync=0, gather=0, slots=0)
+    real_jittor = sys.modules["jittor"]
 
     class Var:
         def __init__(self, shape):
@@ -115,4 +116,41 @@ def test_batch_four_fuses_but_padded_and_other_shapes_fall_back(monkeypatch):
         table.gather_block_tables(idx2, 2)
         table.compute_slot_mappings(idx2, query, positions, 2)
         assert (calls.code, calls.gather, calls.slots) == (1, 2, 2)
+    monkeypatch.setitem(sys.modules, "jittor", real_jittor)
+    hook.rollback()
+
+
+def test_zero_kv_groups_delegate_slot_mapping_to_vllm(monkeypatch):
+    """Pooling has no block table; vLLM returns its empty-group slot view."""
+    calls = []
+    real_jittor = sys.modules["jittor"]
+    jt = types.ModuleType("jittor")
+    jt.flags = types.SimpleNamespace(use_cuda=1)
+    jt.compiler = types.SimpleNamespace(has_cuda=1, has_acl=0)
+    monkeypatch.setitem(sys.modules, "jittor", jt)
+
+    expected = object()
+
+    class BlockTables:
+        num_kv_cache_groups = 0
+        block_tables = []
+        input_block_tables = []
+
+        def compute_slot_mappings(self, idx_mapping, query_start_loc,
+                                  positions, num_tokens_padded):
+            calls.append((idx_mapping, query_start_loc, positions,
+                          num_tokens_padded))
+            return expected
+
+        def gather_block_tables(self, idx_mapping, num_reqs_padded):
+            return ()
+
+    module = types.SimpleNamespace(BlockTables=BlockTables, PAD_SLOT_ID=-1)
+    with tx.runtime_hook("zero-kv-slot-mapping-" + uuid.uuid4().hex) as hook:
+        assert patch_block_table_metadata(module)
+        table = BlockTables()
+        args = (object(), object(), object(), 4)
+        assert table.compute_slot_mappings(*args) is expected
+        assert calls == [args]
+    monkeypatch.setitem(sys.modules, "jittor", real_jittor)
     hook.rollback()
