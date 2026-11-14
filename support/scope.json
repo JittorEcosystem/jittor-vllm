@@ -74273,25 +74273,77 @@
       "catalog_refs": [
         "example:examples/observability/prometheus_grafana/README.md"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "7d3517ac7fde6ffa8a5395e9458a21aadad2d4fa",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "prometheus": "3.16.0",
+        "grafana": "13.3.1",
+        "grafana_prometheus_plugin": "13.2.6"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Four original ShareGPT completion prompts, selected by the official sampler with seed 7 from 32 complete original records at a fixed revision. Output cap 32 Tokens, request rate 3.0/s, temperature 0. Actual totals: 496 input and 128 generated Tokens per backend. The CLI defaults to ready_check_timeout_sec=0, so no preliminary inference was executed.",
+        "tensor_parallel_size": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "max_num_seqs": 4,
+        "monitoring": "Original 5-second scrape and 30-second evaluation intervals. Original grafana.json imported with datasource/model variable selection. All 27 original PromQL expressions queried through real Prometheus and Grafana datasource APIs. Dedicated loopback ports: vLLM 18070, Prometheus 19070, Grafana 13070.",
+        "dataset_provenance_artifact": "/home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/standalone/DATASET_PROVENANCE.json",
+        "dataset_provenance_sha256": "1bda50af9a41598578e5dff4d091b9da0140aef6a7c946356334209b8ed56656"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/prometheus_grafana/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r70_native_prometheus_grafana",
+        "comparison": "Same Qwen weights/tokenizer, dtype, greedy sampling, seed, inputs, source and physical GPU. Complete original stream DELTA Token sequences/text compared by exact prompt identity. First full Raw tensor uses identical actual input tokens/positions. Metrics were observed independently; latency values are not expected to match."
+      },
+      "tolerances": {
+        "l2": "Descriptive first-prefill Raw FP32 audit only. Max/Mean/P99/RMSE, relative error, nonfinite counts and discrete differences are retained. No universal threshold or bitwise requirement. Protocol, query data, exact metric counts, device placement and lifecycle assertions are checked separately."
+      },
+      "device_execution": {
+        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r70_native_prometheus_grafana",
+        "r70_jittor_prometheus_grafana",
+        "/home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/MONITORING_COMPLETE_AUDIT.json",
+        "/home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/MONITORING_CONTRACT_REVIEW.json"
+      ],
+      "limitations": [
+        "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN workflow only. The README Mistral-7B default, default compilation, other dtypes/models/TP, Docker/Compose and remote deployments remain unverified. The README explicitly permits other installation methods; real standalone services were used.",
+        "A bounded subset of 32 exact original ShareGPT records was prepared from a pinned revision and the official sampler selected four requests. Each generated 32 Tokens and ended with length. This validates monitoring behavior, not answer quality, full-dataset accuracy or clean performance.",
+        "All 27 original dashboard expressions were queried through the real Prometheus and Grafana datasource APIs. Datasource Save-and-Test health and original dashboard import were verified. Browser rendering, manual GUI interaction, alerts, persistence across restart and production availability are not claimed.",
+        "Full first actual scored-request prefill Raw FP32 at identical input tokens/positions only. Later Raw, Processed Logits, Logprobs and elementwise KV bytes are NOT_COLLECTED. All four original complete streaming Token sequences, text and finish reasons are retained. Backward is not applicable to this inference/monitoring declaration.",
+        "Previous rootless Podman uidmap permission failure and standalone preparation/controller errors remain outside the checkout. Native incomplete attempt stopped before official load; its real server1/EngineCore-15 exits remain preserved and do not contribute PASS. Grafana asynchronous Prometheus plugin installation errors were resolved by actual plugin readiness, not ignored.",
+        "Any common upstream post-SIGINT asynchronous EngineDeadError is preserved in raw logs and is not hidden. All accepted requests and queries completed before requested shutdown; server, EngineCore, Prometheus and Grafana actual exits were checked. Agent A retains the independent shutdown followup."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-14",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -74301,8 +74353,24 @@
           "selection": null
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r70_jittor_prometheus_grafana",
+          "coverage_complete": true,
+          "l1_status": "PASS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full original documented Prometheus/Grafana workflow on declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN sameGPU. Original ShareGPT records with bounded4-request official CLI load ;officialreadycheckdefault0,noinitialinferenceprobe. First actual request first-prefill fullRaw at identical input tokens/positions only. LaterRaw,Processed,Logprobs,KVbytes NOT_COLLECTED. Metric latencies are real observed values,not required equal or interpreted as clean performance results."
+          },
+          "selection": {
+            "reason": "Complete documented monitoring workflow with real metric collection, datasource health, original dashboard import and all 27 panel queries.",
+            "target_level": "L2",
+            "command": "python /home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/run_monitoring.py jittor jittor_monitoring_01",
+            "reference_command": "python /home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/run_monitoring.py native native_monitoring_04"
+          },
+          "scope": "All official documented source conditions complete for declared bounded Qwen FP32 standalone monitoring workflow."
         },
         "rocm": {
           "status": "unverified",
@@ -74312,7 +74380,20 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "official_documented_vllm_serve_and_bench_serve_workflow",
+        "real_CUDA_and_zero_jittor_fallback",
+        "same_checkpoint_dtype_sampling_physical_GPU_native_reference",
+        "Prometheus_real_5s_vllm_scrape_target_up",
+        "real_counter_histogram_observations_after_original_load",
+        "Grafana_datasource_save_and_test_OK",
+        "original_dashboard_import_success",
+        "all_original_panel_expressions_return_real_query_data",
+        "original_bounded_requests_complete_and_full_outputs_retained",
+        "server_EngineCore_Prometheus_Grafana_exit_verified",
+        "descriptive_first_actual_request_raw_tensor_audit"
+      ]
     },
     {
       "id": "profiling-one-batch-none",
