@@ -51,3 +51,18 @@ python tools/check_artifacts.py "$ARTIFACT_DIR"
 wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新增 backend 时同时更新证据格式、表格、设备执行器和负向测试。
 
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
+
+
+## 与 torch cudagraph 的服务级对比及其边界
+
+2026-11 实测，Qwen3-0.6B、64 token 生成、10 次中位数、同作业同 prompts，torch 使用 `FULL_DECODE_ONLY` cudagraph：
+
+| tok/s | fp32 | bf16 |
+|---|---|---|
+| batch 1 | Jittor 144 / torch 238 | Jittor 184 / torch 360 |
+| batch 8 | Jittor 809 / torch 1483 | Jittor 1253 / torch 2436 |
+| batch 16 | Jittor 1176 / torch 3040 | Jittor 1324 / torch 4247 |
+
+模型图本身在 Jittor 更快（抓取前向 1.16–1.27×），差距来自 V2 runner 在 shim 下的每步 host 路径。batch8 fp32 的中位步为 6.5–6.8 ms：设备 4.4 ms（2.4 GB 权重在 ~1 TB/s 已是下限，lm_head 0.7）、`execute_model` 1.9–2.2、`sample_tokens` 4.2（其中 3.3 是等设备尾部）、调度 0.09；重放调用本身 0.15 ms。40 token 的 prefill 每次约 54 ms，主导短生成。
+
+已实测但无收益的方向：六个 prep kernel 的 jt.code 原生版（每次发射 0.266 vs 0.142 ms）、单独开启 async scheduling（+2–3%；8 请求占满 `max_num_seqs`，引擎没有第二批次可重叠）、prefill 捕获（保留约 22 GiB，24 GiB 卡上 OOM）、以及用逐行内核替换 prompt 的高级索引写入（隔离测试逐位一致，但它省掉的转置与其它设备工作重叠、墙钟不变；batch8 A/B 为 806.8→731.6 tok/s，因此保持可选项且默认关闭）。C 的 `cuLaunchKernel` 路径值 +1.3%（Jittor PR #18154）；其余差距需要引擎级流水或 C++ API binder。
