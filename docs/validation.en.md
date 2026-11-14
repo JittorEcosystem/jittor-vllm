@@ -423,9 +423,21 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r76 jittor classification offline](#execution-r76-jittor-classification-offline) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/basic/offline_inference/classify.py` | {"models": [{"checkpoint": "philschmid/tiny-bert-sst2-distilled", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/MODEL_IDENTITY.json", "file_manifest_sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc", "revision": "874eb28543ea7a7df80b6158bbf772d203efcab6", "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original four classification prompts,trained TinyBERT SST2 two-class checkpoint,FP32 TP1 eager pooling;Online original string/Token-ID client NOT_RUN.", "max_model_len": 128, "max_num_seqs": 2, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same frozen model/tokenizer and GPU4. Native four requests and two-class probabilities complete. Jittor has no probability outputs due engine initialization failure; no numerical equality or L2 completion claim.", "run_id": "r76_native_classification_offline"}; Not recorded | 98dff2a / 0a23c24 / 556b63d | ["L1 FAIL in Adapter buffers.py combined CUDA slot mapping:valid encoder-only pooling has num_kv_cache_groups0 and empty block tables,but wrapper indexes block_tables[0]. Native original explicitly handles zero groups.", "Native original four FP32 classification results,full input Token IDs,model parameter hashes and successful cleanup retained. Jittor33parameters are on CUDA,fallback0beforefailure;owner and EngineCore exit1.", "Official Online classification client is NOT_RUN because shared pooling EngineCore initialization fails. It is not recorded as an executed Online FAIL. No whole-task PASS.", "Jittor class probabilities and paired numerical differences NOT_COLLECTED;L2 NOT_EVALUATED. Classification outputs are probabilities/labels,not generated language Tokens.", "Native first run produced actual four outputs but B collector then failed; interrupted Jittor first supervisor lacks a final exit receipt. These attempts remain intact and are not used as successful official runs.", "Selected tiny trained SST2 checkpoint scope only;defaultQwen2.5-1.5B-apeach,othermodels/dtypes,visionclassification and performance not covered. No Framework or product fix included."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/basic/offline_inference/classify.py` / cuda | reason: Execute complete selected offline original before online;actual Adapter no-KV bug blocks engine initialization.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py jittor offline jittor_offline_02; reference_command: python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py native offline native_offline_02 | Failed run; ["L1 FAIL in Adapter buffers.py combined CUDA slot mapping:valid encoder-only pooling has num_kv_cache_groups0 and empty block tables,but wrapper indexes block_tables[0]. Native original explicitly handles zero groups.", "Native original four FP32 classification results,full input Token IDs,model parameter hashes and successful cleanup retained. Jittor33parameters are on CUDA,fallback0beforefailure;owner and EngineCore exit1.", "Official Online classification client is NOT_RUN because shared pooling EngineCore initialization fails. It is not recorded as an executed Online FAIL. No whole-task PASS.", "Jittor class probabilities and paired numerical differences NOT_COLLECTED;L2 NOT_EVALUATED. Classification outputs are probabilities/labels,not generated language Tokens.", "Native first run produced actual four outputs but B collector then failed; interrupted Jittor first supervisor lacks a final exit receipt. These attempts remain intact and are not used as successful official runs.", "Selected tiny trained SST2 checkpoint scope only;defaultQwen2.5-1.5B-apeach,othermodels/dtypes,visionclassification and performance not covered. No Framework or product fix included."]; Offline L1 FAIL on actual CUDA. Online NOT_RUN and whole group not accepted. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-pooling-classify-vision-classification-online-py"></a>
 
@@ -3674,6 +3686,36 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API 2.11.0.
 
 Actual Qwen3 FP32 CUDA official serialize. Native saves successfully; Jittor exits1 in Tensorizer queue sentinel Tensor/None comparison. A preallocated .tensors file is not a valid completed checkpoint. No restore or generated-output claim.
+
+
+<a id="execution-r76-native-classification-offline"></a>
+
+### PyTorch — r76 native classification offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Actual trained TinyBERT FP32 pooling model parameters on CUDA. Native original four probability outputs complete with exit0; Jittor engine warmup fails before requests at Adapter zero-KV indexing, owner/EngineCoreexit1. No Jittor numerical completion claim.
+
+
+<a id="execution-r76-jittor-classification-offline"></a>
+
+### Jittor — r76 jittor classification offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Actual trained TinyBERT FP32 pooling model parameters on CUDA. Native original four probability outputs complete with exit0; Jittor engine warmup fails before requests at Adapter zero-KV indexing, owner/EngineCoreexit1. No Jittor numerical completion claim.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

@@ -30398,10 +30398,552 @@
         "model.layers.9.self_attn.attn._q_scale",
         "model.layers.9.self_attn.attn._v_scale"
       ]
+    },
+    "r76_native_classification_offline": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/classify.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/classify.py": "15021e8519c997b2b5745e3b717ebc1a52936888d2a4796dfcb1c05f55225003"
+      },
+      "source_adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "max_model_len": 128,
+        "max_num_seqs": 2,
+        "runner": "pooling"
+      },
+      "command": [
+        "/tmp/agent-b-tensorize-r75-py311-_us2q1_r/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/offline_entry.py",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/adapter/upstream/vllm/examples/basic/offline_inference/classify.py",
+        "--model",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/model",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--runner",
+        "pooling",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "128",
+        "--max-num-seqs",
+        "2",
+        "--max-num-batched-tokens",
+        "256",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "classification_extension.ClassificationEvidenceExtension"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/CLASSIFICATION_FAILURE_AUDIT.json",
+      "raw_sha256": "8e3147cd56829a3c9d80bf85c622553e135b4755a5dc4988f7392d35612bb415",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/native_offline_02/run.log",
+      "stdout_sha256": "cf44e2af300eb218606236d05722accf4fb41b93218a4a1471f6b177212194a6",
+      "placement_scope": "Actual trained TinyBERT FP32 pooling model parameters on CUDA. Native original four probability outputs complete with exit0; Jittor engine warmup fails before requests at Adapter zero-KV indexing, owner/EngineCoreexit1. No Jittor numerical completion claim.",
+      "evidence": {
+        "receipt": "/home/chk/jittor-lab/_state/support-classification-b-r76/native_offline_02/receipt.json",
+        "receipt_sha256": "b0dd5bcfe6da4b66db8019b07233ce9b36f5a46a0c794a75a123169be2d816e4",
+        "owner_processes": [
+          {
+            "pid": 944914,
+            "name": "EngineCore",
+            "exitcode": 0,
+            "alive": false
+          }
+        ],
+        "result_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/native_offline_02/result.json",
+        "result_sha256": "b523a1a5fe94c37d09d2b6acd8af01d5135b05d1c32f8e0ba521b7f8c8ef396c",
+        "outputs": [
+          {
+            "prompt": "Hello, my name is",
+            "prompt_token_ids": [
+              101,
+              7592,
+              1010,
+              2026,
+              2171,
+              2003,
+              102
+            ],
+            "probabilities": [
+              0.09741848707199097,
+              0.902581512928009
+            ],
+            "finished": true
+          },
+          {
+            "prompt": "The president of the United States is",
+            "prompt_token_ids": [
+              101,
+              1996,
+              2343,
+              1997,
+              1996,
+              2142,
+              2163,
+              2003,
+              102
+            ],
+            "probabilities": [
+              0.008800549432635307,
+              0.9911994338035583
+            ],
+            "finished": true
+          },
+          {
+            "prompt": "The capital of France is",
+            "prompt_token_ids": [
+              101,
+              1996,
+              3007,
+              1997,
+              2605,
+              2003,
+              102
+            ],
+            "probabilities": [
+              0.9130794405937195,
+              0.08692053705453873
+            ],
+            "finished": true
+          },
+          {
+            "prompt": "The future of AI is",
+            "prompt_token_ids": [
+              101,
+              1996,
+              2925,
+              1997,
+              9932,
+              2003,
+              102
+            ],
+            "probabilities": [
+              0.0025579105131328106,
+              0.9974421262741089
+            ],
+            "finished": true
+          }
+        ]
+      }
+    },
+    "r76_jittor_classification_offline": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/classify.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/classify.py": "15021e8519c997b2b5745e3b717ebc1a52936888d2a4796dfcb1c05f55225003"
+      },
+      "source_adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
+        "max_model_len": 128,
+        "max_num_seqs": 2,
+        "runner": "pooling"
+      },
+      "command": [
+        "/tmp/agent-b-tensorize-r75-py311-_us2q1_r/jittor_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/offline_entry.py",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/adapter/upstream/vllm/examples/basic/offline_inference/classify.py",
+        "--model",
+        "/home/chk/jittor-lab/_state/support-classification-b-r76/model",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--runner",
+        "pooling",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "128",
+        "--max-num-seqs",
+        "2",
+        "--max-num-batched-tokens",
+        "256",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "classification_extension.ClassificationEvidenceExtension"
+      ],
+      "raw_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/CLASSIFICATION_FAILURE_AUDIT.json",
+      "raw_sha256": "8e3147cd56829a3c9d80bf85c622553e135b4755a5dc4988f7392d35612bb415",
+      "stdout_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/jittor_offline_02/run.log",
+      "stdout_sha256": "4cbd4986a73d4bbcd06bc8cb0dc5f53e3605730c45462ce5e1ac48735a8b85cd",
+      "placement_scope": "Actual trained TinyBERT FP32 pooling model parameters on CUDA. Native original four probability outputs complete with exit0; Jittor engine warmup fails before requests at Adapter zero-KV indexing, owner/EngineCoreexit1. No Jittor numerical completion claim.",
+      "evidence": {
+        "receipt": "/home/chk/jittor-lab/_state/support-classification-b-r76/jittor_offline_02/receipt.json",
+        "receipt_sha256": "f4157a9f1a608e2a919db2e1ee23542d190f16c92e3f76d1c1d812db6cf9a06f",
+        "owner_processes": [
+          {
+            "pid": 950361,
+            "name": "EngineCore",
+            "exitcode": 1,
+            "alive": false
+          }
+        ],
+        "result_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/jittor_offline_02/result.json",
+        "result_sha256": "ac86545567dea3ef843ceb4fed28559b72505e629cfa5ae967f5518fb7b8c3d8",
+        "failure_device_observation": {
+          "pid": 950361,
+          "stage": "before original slot mapping call; read-only observation",
+          "num_kv_cache_groups": 0,
+          "block_tables_length": 0,
+          "input_block_tables_length": 0,
+          "fallback_count": 0,
+          "adapter_file": "/home/chk/jittor-lab/_state/support-classification-b-r76/adapter/jittor_vllm/buffers.py",
+          "adapter_file_sha256": "eec0eda2ccd698a385e5b5d836f2a7dd90502d118ed65c8d7d47d346ad1233c7",
+          "core_file": "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/jittor_home/.cache/jittor/jt2.0/g++11.5.0/py3.11.17/Linux-6.1.188-xcc/arch3291d09583/d9db6e87a432/default/cfgaf545236/cu13.0.88_sm_89/jittor_core.cpython-311-x86_64-linux-gnu.so",
+          "model_type": "BertForSequenceClassification",
+          "parameters": [
+            {
+              "name": "bert.embeddings.word_embeddings.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                30528,
+                128
+              ]
+            },
+            {
+              "name": "bert.embeddings.position_embeddings.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                512,
+                128
+              ]
+            },
+            {
+              "name": "bert.embeddings.token_type_embeddings.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                64,
+                128
+              ]
+            },
+            {
+              "name": "bert.embeddings.LayerNorm.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.embeddings.LayerNorm.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.attention.self.qkv_proj.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                384,
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.attention.self.qkv_proj.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                384
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.attention.output.dense.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128,
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.attention.output.dense.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.attention.output.LayerNorm.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.attention.output.LayerNorm.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.intermediate.dense.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                512,
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.intermediate.dense.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                512
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.output.dense.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128,
+                512
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.output.dense.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.output.LayerNorm.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.0.output.LayerNorm.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.attention.self.qkv_proj.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                384,
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.attention.self.qkv_proj.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                384
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.attention.output.dense.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128,
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.attention.output.dense.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.attention.output.LayerNorm.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.attention.output.LayerNorm.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.intermediate.dense.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                512,
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.intermediate.dense.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                512
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.output.dense.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128,
+                512
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.output.dense.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.output.LayerNorm.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.encoder.layer.1.output.LayerNorm.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "bert.pooler.dense.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128,
+                128
+              ]
+            },
+            {
+              "name": "bert.pooler.dense.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                128
+              ]
+            },
+            {
+              "name": "classifier.weight",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                2,
+                128
+              ]
+            },
+            {
+              "name": "classifier.bias",
+              "device": "cuda:0",
+              "dtype": "torch.float32",
+              "shape": [
+                2
+              ]
+            }
+          ]
+        },
+        "fallback_scope": "0atentryoffailingslotmapping;postexitRPCNOT_COLLECTED"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -31634,8 +32176,8 @@
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "/home/chk/jittor-lab/_state/support-tensorize-b-r75/SOURCE_IMPACT_REVIEW.json",
-    "review_sha256": "04f348c7c57b644155f78880fe7e43b713d904fe5798e0be305d90deafcf6b4d"
+    "review_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/SOURCE_IMPACT_REVIEW.json",
+    "review_sha256": "75ea11a1bef4a91b4d5e0c3b05e4be41da83c6150cffe814c555b1ac225d9d73"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
