@@ -796,6 +796,7 @@ class _ReplayModel:
         object.__setattr__(self, "_template", None)
         object.__setattr__(self, "_calls", 0)
         object.__setattr__(self, "_real", False)
+        object.__setattr__(self, "_initial_shape", None)
         object.__setattr__(self, "_replays", {})
         object.__setattr__(self, "_templates", {})
 
@@ -872,12 +873,29 @@ class _ReplayModel:
                         object.__setattr__(self, "_template", metadata)
                     multi = os.environ.get(
                         "JITTOR_VLLM_REPLAY_MULTI") == "1"
+                    shape = int(ids.numel())
+                    initial = object.__getattribute__(self, "_initial_shape")
+                    if initial is None:
+                        object.__setattr__(self, "_initial_shape", shape)
+                        initial = shape
+                    if (shape < initial
+                            and os.environ.get(
+                                "JITTOR_VLLM_REPLAY_SMALLER_SHAPES",
+                                "0") != "1"):
+                        # A replay is recorded at one batch size, and one taken
+                        # after the batch has already shrunk does not reproduce
+                        # the eager step: with batch 8 -> 1 the remaining
+                        # request's decode diverged from eager from that step
+                        # on.  Smaller batches keep the eager path, which is
+                        # text-identical to torch; the full batch still
+                        # replays.
+                        return object.__getattribute__(self, "_model")(
+                            *args, **kwargs)
                     if multi:
                         # One capture per batch size: the decode batch shrinks
                         # as requests finish, and a replay cannot change
                         # shape.  A fresh shape costs one eager step and is
                         # then reused for as long as the engine lives.
-                        shape = int(ids.numel())
                         replays = object.__getattribute__(self, "_replays")
                         templates = object.__getattribute__(
                             self, "_templates")

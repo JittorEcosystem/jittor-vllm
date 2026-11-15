@@ -67,4 +67,4 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 
 已实测但无收益的方向：六个 prep kernel 的 jt.code 原生版（每次发射 0.266 vs 0.142 ms）、单独开启 async scheduling（+2–3%；8 请求占满 `max_num_seqs`，引擎没有第二批次可重叠）、prefill 捕获（保留约 22 GiB，24 GiB 卡上 OOM）、以及用逐行内核替换 prompt 的高级索引写入（隔离测试逐位一致，但它省掉的转置与其它设备工作重叠、墙钟不变；batch8 A/B 为 806.8→731.6 tok/s，因此保持可选项且默认关闭）。C 的 `cuLaunchKernel` 路径值 +1.3%（Jittor PR #18154）；其余差距需要引擎级流水或 C++ API binder。
 
-**解码重放的已知限制：** 捕获只会用录制时的 prompt 作答，同一引擎换 prompt 会拿旧缓存解码（issue #59）。以 torch 为参照的同作业对照显示，重放即便在固定基准上也不与 torch 文本一致：torch 1464.5 tok/s md5 `ff26cbb431`，eager 460.3 md5 `ff26cbb431`（一致），drop 重放 682.9 md5 `9324732607`（不同），mirror-IO 重放 549.9 md5 `fc60574561`（退化）。在修复前，`JITTOR_VLLM_DECODE_REPLAY=1` 的正确性未经验证，其吞吐数字不可与等输出对比；eager 是已验证路径。
+**解码重放的正确性：** 使用按尺寸缓存的重放后，重放只用于引擎启动时的 batch 尺寸；更小的 batch（有请求结束）保持 eager 路径。该配置下与 torch cudagraph 的同作业对照文本一致：torch 1464.5 tok/s md5 `ff26cbb431`，eager 460.3 md5 `ff26cbb431`，重放 732.4 md5 `ff26cbb431`（比 eager 快 59%）。在 batch 缩小后再重放会从该步起偏离 eager（`JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1` 恢复旧行为），因此默认使用该门控。仍未解决：同一引擎换成另一组 prompt 时会用捕获时的上下文解码（issue #59）。
