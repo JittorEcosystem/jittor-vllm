@@ -55,15 +55,7 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 
 ## 与 torch cudagraph 的服务级对比及其边界
 
-2026-11 实测，Qwen3-0.6B、64 token 生成、10 次中位数、同作业同 prompts，torch 使用 `FULL_DECODE_ONLY` cudagraph：
-
-| tok/s | fp32 | bf16 |
-|---|---|---|
-| batch 1 | Jittor 144 / torch 238 | Jittor 184 / torch 360 |
-| batch 8 | Jittor 809 / torch 1483 | Jittor 1253 / torch 2436 |
-| batch 16 | Jittor 1176 / torch 3040 | Jittor 1324 / torch 4247 |
-
-模型图本身在 Jittor 更快（抓取前向 1.16–1.27×），差距来自 V2 runner 在 shim 下的每步 host 路径。batch8 fp32 的中位步为 6.5–6.8 ms：设备 4.4 ms（2.4 GB 权重在 ~1 TB/s 已是下限，lm_head 0.7）、`execute_model` 1.9–2.2、`sample_tokens` 4.2（其中 3.3 是等设备尾部）、调度 0.09；重放调用本身 0.15 ms。40 token 的 prefill 每次约 54 ms，主导短生成。
+已核验对比（2026-11）：Qwen3-0.6B fp32、batch 8、64 token、greedy、同作业，torch 使用 `FULL_DECODE_ONLY` cudagraph。只有标注“文本一致”的行可直接比较：加入按尺寸门控（#64）后，fp32 重放文本 md5 与 torch/eager 相同（`ff26cbb431`）。`ignore_eos`（无缩小 batch 尾部）下吞吐：torch 1478.2 tok/s、Jittor eager 437.9、Jittor replay 768.9 —— 落后 torch 1.92×、领先 eager 1.76×；不开启时（提前 EOS）：torch 1464.5、eager 460.3、replay 732.4。重放的固定/稳态拆分为每次 generate 103.9 ms、每解码步 8.81 ms（其中设备侧约 4.4 ms：2.4 GB 权重按 ~1 TB/s 读取加 lm_head）。bf16 下 eager 仍与 torch 一致（`ff26cbb431`，483.9 tok/s 对 torch 2315.1），但重放不一致（`2c821d8a2f`，1144.0 tok/s），故 bf16 重放未验证。此前 809/1253 tok/s 的表格来自与 torch 文本不同的重放配置，已作废。
 
 已实测但无收益的方向：六个 prep kernel 的 jt.code 原生版（每次发射 0.266 vs 0.142 ms）、单独开启 async scheduling（+2–3%；8 请求占满 `max_num_seqs`，引擎没有第二批次可重叠）、prefill 捕获（保留约 22 GiB，24 GiB 卡上 OOM）、以及用逐行内核替换 prompt 的高级索引写入（隔离测试逐位一致，但它省掉的转置与其它设备工作重叠、墙钟不变；batch8 A/B 为 806.8→731.6 tok/s，因此保持可选项且默认关闭）。C 的 `cuLaunchKernel` 路径值 +1.3%（Jittor PR #18154）；其余差距需要引擎级流水或 C++ API binder。
 
