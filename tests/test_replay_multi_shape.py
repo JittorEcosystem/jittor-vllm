@@ -50,7 +50,10 @@ class ReplayMultiShapeTests(unittest.TestCase):
         results = []
         env = {'JITTOR_VLLM_DECODE_REPLAY': '1',
                'JITTOR_VLLM_REPLAY_SKIP': '1',
-               'JITTOR_VLLM_REPLAY_MULTI': '1'}
+               'JITTOR_VLLM_REPLAY_MULTI': '1',
+               # This case is about the per-size cache itself; the smaller
+               # batch is on the eager path by default (see the gate tests).
+               'JITTOR_VLLM_REPLAY_SMALLER_SHAPES': '1'}
         with tx.runtime_hook('replay-multi-' + uuid.uuid4().hex) as hook:
             with patch.dict(os.environ, env), \
                     patch.object(ta, '_decode_metadata_now',
