@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-  "adapter_code_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+  "adapter_code_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -32491,10 +32491,307 @@
           "cuda:0"
         ]
       }
+    },
+    "r82_float32_nonzero_kv_source_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "source_adapter_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "max_model_len": 128,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 256,
+        "physical_gpu_pair": "Verified privately;GPU UUID withheld"
+      },
+      "execution_run_id": "jittor_generate_float32_01",
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-state>/generation_entry.py",
+        "<private-state>/generate.py",
+        "--model",
+        "<private-checkpoint>/Qwen3-0.6B",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--gpu-memory-utilization",
+        "0.5",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--max-model-len",
+        "128",
+        "--max-num-seqs",
+        "2",
+        "--max-num-batched-tokens",
+        "256",
+        "--seed",
+        "7",
+        "--temperature",
+        "0",
+        "--max-tokens",
+        "4",
+        "--worker-extension-cls",
+        "generation_extension.GenerationEvidenceExtension"
+      ],
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r82/jittor_generate_float32_01/receipt.json",
+      "raw_sha256": "550c82777bd976c27d3618d38d1ebe38255ba4b7767df5e69fae078cdb8aeb1d",
+      "stdout_artifact": "private-evidence:r82/jittor_generate_float32_01/run.log",
+      "stdout_sha256": "06ed0dc9b0bcb024402452ae90f28bb623c8c79e03acbc30d8ed499829753bbd",
+      "observations_artifact": "private-evidence:r82/jittor_generate_float32_01/result.json",
+      "observations_sha256": "17479790892d3e34e08f1da240a6cfaab0448c48858763fc6c8ae0a08e1eb74e",
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "expected_cuda_dtype",
+        "nonzero_kv_generation_path",
+        "zero_fallback_and_owner_core_exit0"
+      ],
+      "placement_scope": "Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.",
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 16,
+        "owner_exit0": true,
+        "engine_core_exit0": true,
+        "parameter_dtype": "torch.float32",
+        "parameter_devices": [
+          "cuda:0"
+        ]
+      }
+    },
+    "r82_float16_nonzero_kv_source_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "source_adapter_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "max_model_len": 128,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 256,
+        "physical_gpu_pair": "Verified privately;GPU UUID withheld"
+      },
+      "execution_run_id": "jittor_generate_float16_01",
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-state>/generation_entry.py",
+        "<private-state>/generate.py",
+        "--model",
+        "<private-checkpoint>/Qwen3-0.6B",
+        "--dtype",
+        "float16",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--gpu-memory-utilization",
+        "0.5",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--max-model-len",
+        "128",
+        "--max-num-seqs",
+        "2",
+        "--max-num-batched-tokens",
+        "256",
+        "--seed",
+        "7",
+        "--temperature",
+        "0",
+        "--max-tokens",
+        "4",
+        "--worker-extension-cls",
+        "generation_extension.GenerationEvidenceExtension"
+      ],
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r82/jittor_generate_float16_01/receipt.json",
+      "raw_sha256": "d08906b00390f23bb80245c8c0910386dea51d4dab2e0d80d10ba3caff996acc",
+      "stdout_artifact": "private-evidence:r82/jittor_generate_float16_01/run.log",
+      "stdout_sha256": "25d67a45de6d1c35bc51581006c6969f1417a37a5504405a79b9f007b2e33ae5",
+      "observations_artifact": "private-evidence:r82/jittor_generate_float16_01/result.json",
+      "observations_sha256": "b227f8f7fcdfc8c1e7863f7e92b625991cffb5e9f838fd62e5d85a8eaac6139d",
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "expected_cuda_dtype",
+        "nonzero_kv_generation_path",
+        "zero_fallback_and_owner_core_exit0"
+      ],
+      "placement_scope": "Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.",
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 16,
+        "owner_exit0": true,
+        "engine_core_exit0": true,
+        "parameter_dtype": "torch.float16",
+        "parameter_devices": [
+          "cuda:0"
+        ]
+      }
+    },
+    "r82_bfloat16_nonzero_kv_source_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "source_adapter_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "max_model_len": 128,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 256,
+        "physical_gpu_pair": "Verified privately;GPU UUID withheld"
+      },
+      "execution_run_id": "jittor_generate_bfloat16_01",
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-state>/generation_entry.py",
+        "<private-state>/generate.py",
+        "--model",
+        "<private-checkpoint>/Qwen3-0.6B",
+        "--dtype",
+        "bfloat16",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--gpu-memory-utilization",
+        "0.5",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--max-model-len",
+        "128",
+        "--max-num-seqs",
+        "2",
+        "--max-num-batched-tokens",
+        "256",
+        "--seed",
+        "7",
+        "--temperature",
+        "0",
+        "--max-tokens",
+        "4",
+        "--worker-extension-cls",
+        "generation_extension.GenerationEvidenceExtension"
+      ],
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r82/jittor_generate_bfloat16_01/receipt.json",
+      "raw_sha256": "cade3445bea8df7d2244fdd2872a08f1dbded3647448c81444d4fc61a229ab8d",
+      "stdout_artifact": "private-evidence:r82/jittor_generate_bfloat16_01/run.log",
+      "stdout_sha256": "0881eead273501f8465c750bdba848c3570b0dc8bdc367fd9ff87cd49e312964",
+      "observations_artifact": "private-evidence:r82/jittor_generate_bfloat16_01/result.json",
+      "observations_sha256": "a645ae8cbe6d8dee39acef6cf8edfd8ad20b2b796c1dfabb056a0edf1ed631cc",
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "expected_cuda_dtype",
+        "nonzero_kv_generation_path",
+        "zero_fallback_and_owner_core_exit0"
+      ],
+      "placement_scope": "Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.",
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 16,
+        "owner_exit0": true,
+        "engine_core_exit0": true,
+        "parameter_dtype": "torch.bfloat16",
+        "parameter_devices": [
+          "cuda:0"
+        ]
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. PR56 source identity reviewed using exact-candidate FP32/FP16/BF16 nonzero-KV regressions. Historical 137 run objects unchanged; Classification stability review remains separate and no task is promoted. New environment evidence is private; public references retain source and artifact hashes.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. PR56 source identity reviewed using exact-candidate FP32/FP16/BF16 nonzero-KV regressions. Historical 137 run objects unchanged; Classification stability review remains separate and no task is promoted. New environment evidence is private; public references retain source and artifact hashes. PR56 source identity reviewed using exact-candidate FP32/FP16/BF16 nonzero-KV regressions. Historical 140 run objects unchanged; Classification stability review remains separate and no task is promoted. New environment evidence is private; public references retain source and artifact hashes.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -32544,7 +32841,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+    "current_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -32669,6 +32966,10 @@
       "72b58e2f6d49fbb6ccda9d74585661cc5e81c577": {
         "content_sha256": "2a4dbfe4852580c07b42afd95c7a021aee6258afa9ac6b274414200f24233542",
         "runtime_tree": "2a33d52ea735d2b761c40889b8a018b2a4b1522d"
+      },
+      "3868eb0b2835ad67a662f189767a7b022de026c2": {
+        "content_sha256": "70ab0b701b490dac1de82046faff3b2e0efec6553f6010b5c06e2d4713990505",
+        "runtime_tree": "ab3ea87789503b571ad2b1ca82b2f75210766567"
       }
     },
     "content_manifests": {
@@ -33082,11 +33383,42 @@
           "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "70ab0b701b490dac1de82046faff3b2e0efec6553f6010b5c06e2d4713990505": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/bootstrap.py": "844d534e68e8037c8f197e7b529bc115bac6ed347977680ac4d91beca9e858a2",
+          "jittor_vllm/buffers.py": "cdc8638c1f710204fa6e5a7e20fdc835214941ddc903fcca8609f9b39baa71bf",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/flash_attn.py": "db83a471030376ad833499e4f77098333742a07b5291e4194ca7df99a858110f",
+          "jittor_vllm/layers.py": "91130ec3a21170535bc6b09af7d0c5b136f701264e5fe330d866b73c941d5a48",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/step_trim.py": "6c8f73d48e5a3721a6c0fadc8b1948b11d67fda13e15b431c2ca5707e2658193",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/triton_attn.py": "a93e31298c71804fff403f43e8baa2c5ec8570ba8622cab926cbc9993645f967",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33103,92 +33435,92 @@
         "case_reviews": {
           "offline-generation": {
             "scope": "historical-only",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/test_sampling_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/test_logprobs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/v1/sample/test_trace_replay_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/test_request_input_bounds.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/test_scalartype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/test_attention_backend_registry.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/v1/sample/test_batched_count_greater_than.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "official:tests/v1/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "example:examples/features/profiling/run_one_batch_offline.py": {
             "scope": "historical-only",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "example:examples/features/logging_configuration.md": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33205,36 +33537,36 @@
         "case_reviews": {
           "offline-chat": {
             "scope": "historical-only",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "profiling-one-batch-none": {
             "scope": "historical-only",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "profiling-one-batch-prefill": {
             "scope": "historical-only",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "profiling-one-batch-decode": {
             "scope": "historical-only",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33251,15 +33583,15 @@
         "case_reviews": {
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33276,22 +33608,22 @@
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "e90cdfd086227243a17ac31a7e728794141ce70b": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33308,7 +33640,7 @@
         "case_reviews": {}
       },
       "d44304800adcb12b10907ca27f6382093e959fc2": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33325,7 +33657,7 @@
         "case_reviews": {}
       },
       "2e0871bb4ddae80fb40aa2aada504526c8b58991": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33342,7 +33674,7 @@
         "case_reviews": {}
       },
       "3c37850acc3029d351c5c936080f1d0a356f71c2": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33358,7 +33690,7 @@
         "case_reviews": {}
       },
       "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -33374,15 +33706,15 @@
         "case_reviews": {
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "4290f5de84f84053bc09da6544b7969efe261705": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33397,15 +33729,15 @@
         "case_reviews": {
           "example:examples/deployment/llm_engine_example.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "a4a0c8d7129446ad467605a80400be8175339dac": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33421,15 +33753,15 @@
         "case_reviews": {
           "example:examples/features/kv_events/kv_events_subscriber.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "88e2c05f87764c51a2d3ab5c48d5579129291e1d": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33444,15 +33776,15 @@
         "case_reviews": {
           "example:examples/deployment/sagemaker-entrypoint.sh": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "37fe8022f84e6578da4abfa0ba755b247473f58c": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33466,32 +33798,32 @@
         "case_reviews": {
           "example:examples/features/pause_resume/data_parallel_pause_resume.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/features/pause_resume/pause_resume_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/trace_replay_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_bfloat16_nonzero_kv_source_regression"
+              "r82_bfloat16_nonzero_kv_source_regression"
             ],
             "dtype": "bfloat16"
           }
         }
       },
       "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33505,15 +33837,15 @@
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "da138408beaedae8251047d667c07d7f53e8c0c7": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33527,16 +33859,16 @@
         "case_reviews": {
           "example:examples/features/speculative_decoding/spec_decode_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_bfloat16_nonzero_kv_source_regression"
+              "r82_bfloat16_nonzero_kv_source_regression"
             ],
             "dtype": "bfloat16"
           }
         }
       },
       "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33550,40 +33882,40 @@
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           }
         }
       },
       "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33597,23 +33929,23 @@
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_bfloat16_nonzero_kv_source_regression"
+              "r82_bfloat16_nonzero_kv_source_regression"
             ],
             "dtype": "bfloat16"
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "e702e8780ba16b823b1378eba1bab74c33cb366a": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33627,22 +33959,22 @@
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "12a76062ff179983e1496a6f3d8af4aecd073849": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33656,15 +33988,15 @@
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "468226b372a3294ad35810a4f1e62baa5b091cce": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33678,15 +34010,15 @@
         "case_reviews": {
           "example:examples/observability/metrics/offline.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "45c0fbce48953ec4a13b34f03ba0c902ad76b5e2": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33700,29 +34032,29 @@
         "case_reviews": {
           "example:examples/disaggregated/example_connector/decode_example.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "example:examples/disaggregated/example_connector/prefill_example.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "example:examples/disaggregated/example_connector/run.sh": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "9974a77d9142ff9c0c480bf66047ccee572ab281": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33735,35 +34067,36 @@
         "case_reviews": {
           "example:examples/features/batch_invariance/reproducibility_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           }
         }
       },
       "7c50d0dbf5eec6ccaa4071c3fddd7ffb6440c7c8": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/layers.py",
-          "jittor_vllm/prompt_embeds.py"
+          "jittor_vllm/prompt_embeds.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/features/context_extension/context_extension_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           }
         }
       },
       "382f38c5605992a1095a74892f5c1e28416e1dc1": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -33776,114 +34109,127 @@
         "case_reviews": {}
       },
       "157c56ce23932cb5323dd16486226b6030769853": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/layers.py",
-          "jittor_vllm/prompt_embeds.py"
+          "jittor_vllm/prompt_embeds.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/observability/opentelemetry/dummy_client.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/buffers.py",
-          "jittor_vllm/layers.py"
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/features/prompt_embed/prompt_embed_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float16_nonzero_kv_source_regression"
+              "r82_float16_nonzero_kv_source_regression"
             ],
             "dtype": "float16"
           }
         }
       },
       "7d3517ac7fde6ffa8a5395e9458a21aadad2d4fa": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/buffers.py",
-          "jittor_vllm/layers.py"
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/observability/prometheus_grafana/README.md": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "186515c4ec1f87e257bdf263afebb01d9ed2894b": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/buffers.py",
-          "jittor_vllm/layers.py"
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 137 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
+            "reason": "The target main subsequently changed only triton_attn.py KEEP_REPLAY_ON_REFRESH default1to0 within the opt-in replay path;main itself had a source-certificate CI failure. This review freezes main7e4269f plus PR56 in exact integration3868eb0. New FP32/FP16/BF16 regressions run that integration with decode replay explicitly disabled, as in the historical declared scopes. BERT pooling does not use decoder replay;original Classification vectors remain bound to72b58e2,not relabelled as integration runs. No full task replay acceptance is claimed. PR56 adds only zero-KV delegation to the original slot-mapping method and functional packed token-type decoding limited to BERT tensors without the original in-place API. Existing nonzero-KV branch and non-BERT layer implementations are byte unchanged; no Attention, sampling, checkpoint or dependency pin changes. Existing positive example configurations use the separately recorded FP32/FP16/BF16 nonzero-KV paths, each independently executed on the exact candidate with CUDA TP1 TRITON_ATTN, zero fallback and successful owner/EngineCore exits. Previous source-delta reviews remain in the chained private audit; each exact cumulative runtime-file difference is retained below. These are bounded change-impact regressions, not reruns of all historical tasks. All 140 historical raw run objects and actual source SHAs remain unchanged. Classification acceptance, including two retained state-observation crashes, remains separate; no new task PASS is claimed by this certificate update.",
             "regression_run_ids": [
-              "r81_float32_nonzero_kv_source_regression"
+              "r82_float32_nonzero_kv_source_regression"
             ]
           }
         }
       },
       "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/buffers.py",
-          "jittor_vllm/layers.py"
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {}
       },
       "71f102fa09eba525ac5b53d621b4323e203f03c4": {
-        "target_commit": "72b58e2f6d49fbb6ccda9d74585661cc5e81c577",
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
         "changed_runtime_files": [
           "jittor_vllm/buffers.py",
-          "jittor_vllm/layers.py"
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
+        ],
+        "case_reviews": {}
+      },
+      "72b58e2f6d49fbb6ccda9d74585661cc5e81c577": {
+        "target_commit": "3868eb0b2835ad67a662f189767a7b022de026c2",
+        "changed_runtime_files": [
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {}
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "private-evidence:r81/SOURCE_IMPACT_REVIEW_PRIVATE.json",
-    "review_sha256": "d73a058ab7a499bcaaaca6644a39b28b119a47e312d72bfb8a64f0163c2ca13f"
+    "review_artifact": "private-evidence:r82/SOURCE_IMPACT_REVIEW_PRIVATE.json",
+    "review_sha256": "45d0eac97439b40229d2229cbe8979eb422eb5c141476a2a4fee4891ec3ddab4"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",

@@ -1277,7 +1277,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`72b58e2`](https://github.com/JittorEcosystem/jittor-vllm/commit/72b58e2f6d49fbb6ccda9d74585661cc5e81c577)
+- vLLM 集成: [`3868eb0`](https://github.com/JittorEcosystem/jittor-vllm/commit/3868eb0b2835ad67a662f189767a7b022de026c2)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -3810,6 +3810,51 @@ Exact candidate minimal nonzero-KV source-certificate regression, four original 
 <a id="execution-r81-bfloat16-nonzero-kv-source-regression"></a>
 
 ### Jittor：r81 bfloat16 nonzero kv source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.
+
+
+<a id="execution-r82-float32-nonzero-kv-source-regression"></a>
+
+### Jittor：r82 float32 nonzero kv source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.
+
+
+<a id="execution-r82-float16-nonzero-kv-source-regression"></a>
+
+### Jittor：r82 float16 nonzero kv source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.
+
+
+<a id="execution-r82-bfloat16-nonzero-kv-source-regression"></a>
+
+### Jittor：r82 bfloat16 nonzero kv source regression
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
