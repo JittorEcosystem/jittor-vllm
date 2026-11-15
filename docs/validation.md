@@ -361,9 +361,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 阻塞 | [Jittor：r85 jittor rag embedding prerequisite](#execution-r85-jittor-rag-embedding-prerequisite) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "embedding_convert": "embed", "enforce_eager": true, "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus", "max_model_len": 4096, "pooler": "LAST", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run.", "run_id": "r85_native_rag_langchain"}; {"l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"} | 98dff2a / 0a23c24 / b688c30 | ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."] |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "embedding_convert": "embed", "enforce_eager": true, "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus", "max_model_len": 4096, "pooler": "LAST", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run.", "run_id": "r85_native_rag_llamaindex"}; {"l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"} | 98dff2a / 0a23c24 / b688c30 | ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` / cuda | reason: Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.; target_level: L2; command: Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record; reference_command: Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained | 阻塞; ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."]; Framework compatibility BLOCKED for selected conversion path; no whole-task PASS and no assertion that an Adapter-local solution is impossible. |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` / cuda | reason: Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.; target_level: L2; command: Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record; reference_command: Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained | 阻塞; ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."]; Framework compatibility BLOCKED for selected conversion path; no whole-task PASS and no assertion that an Adapter-local solution is impossible. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-applications-api-server"></a>
 
@@ -459,9 +473,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 阻塞 | [Jittor：r87 jittor sequence reward offline](#execution-r87-jittor-sequence-reward-offline) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/pooling/reward/sequence_reward_offline.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling", "max_model_len": 1024, "max_num_seqs": 2, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores.", "run_id": "r87_native_sequence_reward_offline"}; {"l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"} | 98dff2a / 0a23c24 / 81f5876 | ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."] |
+| `example:examples/pooling/reward/sequence_reward_online.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling", "max_model_len": 1024, "max_num_seqs": 2, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores.", "run_id": "r87_native_sequence_reward_online"}; {"l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"} | 98dff2a / 0a23c24 / 81f5876 | ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/pooling/reward/sequence_reward_offline.py` / cuda | reason: Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.; target_level: L2; command: Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure; reference_command: Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records | 阻塞; ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."]; Framework compatibility BLOCKED; no whole-task PASS, no Adapter impossibility claim. |
+| `example:examples/pooling/reward/sequence_reward_online.py` / cuda | reason: Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.; target_level: L2; command: Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure; reference_command: Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records | 阻塞; ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."]; Framework compatibility BLOCKED; no whole-task PASS, no Adapter impossibility claim. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-pooling-reward-token-reward-offline-py"></a>
 
@@ -803,9 +831,21 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 阻塞 | — | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/ray_serving/batch_llm_inference.py` | {"parameters": {"dtype": "float32", "input": "Original anonymous S3 source,preprocess,batch64,take10 planned but stopped at original import; no data/model processing sample", "tensor_parallel_size": 1}} | {"backend": "Native PyTorch-vLLM", "comparison": "Native original API import fails; Jittor NOT_RUN without valid functional control", "run_id": "r86_native_ray_batch_api_prerequisite"}; {"l2": "NOT_EVALUATED; no Native/Jittor model outputs"} | 98dff2a / 0a23c24 / 81f5876 | ["Installed Ray2.60 no longer exports original build_llm_processor API. Unchanged official file actually raises ImportError before creating processor/model. This is dependency/environment BLOCKED,not an evaluated Jittor L1 FAIL.", "Local Ray admitted one GPU resource and shut down; GPU allocation alone does not prove model CUDA execution. No model weights loaded, fallback measured or numerical outputs collected.", "Official S3 HTTPS preflight reads276900bytes/5800lines;this is input availability evidence only,not a claim that original Ray dataset workflow completed.", "Jittor NOT_RUN; no source rewrite, alias injection,dependency-version sweep or repeated identical failing configuration. A separately reviewed compatible Ray version may be considered later."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/ray_serving/batch_llm_inference.py` / cuda | reason: Single-source original selected with existing Qwen model and local GPU; installed Ray API fails in Native before processor construction.; target_level: L2; command: Jittor NOT_RUN; requires valid Native official workflow first; reference_command: python -B &lt;private-state>/official_entry.py;executes unchanged official batch_llm_inference.py; exact commands retained privately | 阻塞; ["Installed Ray2.60 no longer exports original build_llm_processor API. Unchanged official file actually raises ImportError before creating processor/model. This is dependency/environment BLOCKED,not an evaluated Jittor L1 FAIL.", "Local Ray admitted one GPU resource and shut down; GPU allocation alone does not prove model CUDA execution. No model weights loaded, fallback measured or numerical outputs collected.", "Official S3 HTTPS preflight reads276900bytes/5800lines;this is input availability evidence only,not a claim that original Ray dataset workflow completed.", "Jittor NOT_RUN; no source rewrite, alias injection,dependency-version sweep or repeated identical failing configuration. A separately reviewed compatible Ray version may be considered later."]; Native dependency API BLOCKED, not Jittor product FAIL or whole-task PASS. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-ray-serving"></a>
 
@@ -1277,7 +1317,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`cea32c9`](https://github.com/JittorEcosystem/jittor-vllm/commit/cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914)
+- vLLM 集成: [`81f5876`](https://github.com/JittorEcosystem/jittor-vllm/commit/81f587659c4e952ebd9bd9555a564820454c2fd0)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -3775,6 +3815,152 @@ Unmodified original client main with both sync/stream audio requests on real Nat
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
 
 Unmodified original client main with both sync/stream audio requests on real Native CUDA Whisper. One shared model server,two distinct official client executions. Translation stream length cap retained;noqualityclaim.
+
+
+<a id="execution-r85-native-rag-langchain"></a>
+
+### PyTorch：r85 native rag langchain
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Both unchanged official modes run against actual Native CUDA Qwen embedding/generation services; actual Milvus persisted counts and retrieved context verified. Not a quality benchmark.
+
+
+<a id="execution-r85-native-rag-llamaindex"></a>
+
+### PyTorch：r85 native rag llamaindex
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Both unchanged official modes run against actual Native CUDA Qwen embedding/generation services; actual Milvus persisted counts and retrieved context verified. Not a quality benchmark.
+
+
+<a id="execution-r85-jittor-rag-embedding-prerequisite"></a>
+
+### Jittor：r85 jittor rag embedding prerequisite
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+GPU selected, but converted embedding model was not constructed; no successful model placement or request execution claimed.
+
+
+<a id="execution-r86-float32-replay-off-source-regression"></a>
+
+### Jittor：r86 float32 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r86-float16-replay-off-source-regression"></a>
+
+### Jittor：r86 float16 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r86-bfloat16-replay-off-source-regression"></a>
+
+### Jittor：r86 bfloat16 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r86-native-ray-batch-api-prerequisite"></a>
+
+### PyTorch：r86 native ray batch api prerequisite
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 0 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+One local Ray GPU resource admitted; no actual model placement or forward execution verified. Jittor NOT_RUN; no L2 arrays.
+
+
+<a id="execution-r87-native-sequence-reward-offline"></a>
+
+### PyTorch：r87 native sequence reward offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r87-native-sequence-reward-online"></a>
+
+### PyTorch：r87 native sequence reward online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r87-jittor-sequence-reward-offline"></a>
+
+### Jittor：r87 jittor sequence reward offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Real CUDA selected and EngineCore initialization attempted, but model construction did not complete; not a successful device-executed request.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
