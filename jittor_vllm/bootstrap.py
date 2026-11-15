@@ -160,6 +160,7 @@ def arm(transaction=None, *, register_callback=None):
     """
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
+                   pooling_conversion,
                    buffers, runner_policy, structured_output, prompt_embeds)
     registrar = register_module_patch if register_callback is None else register_callback
 
@@ -193,7 +194,8 @@ def arm(transaction=None, *, register_callback=None):
             transaction.record_undo(restore_finder)
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, triton_attn.PATCHES,
-                    model_loader.PATCHES, buffers.PATCHES,
+                    model_loader.PATCHES, pooling_conversion.PATCHES,
+                    buffers.PATCHES,
                     structured_output.PATCHES, prompt_embeds.PATCHES,
                     step_trim.PATCHES,
                     async_output.PATCHES):
