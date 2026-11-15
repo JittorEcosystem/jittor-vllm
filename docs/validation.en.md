@@ -1035,9 +1035,23 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Blocked | [Jittor — r89 jittor ner offline prerequisite](#execution-r89-jittor-ner-offline-prerequisite) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/pooling/token_classify/ner_offline.py` | {"models": [{"checkpoint": "boltuix/NeuroBERT-NER", "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unchanged official Barack Obama/Microsoft/Seattle/January2025 sentence,14 input tokens including special tokens", "max_model_len": 512, "max_num_seqs": 1, "pooling_task": "token_classify", "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete and return full14x37FP32 finite matrices/labels;Jittor has no returned matrix.", "run_id": "r89_native_ner_offline"}; {"l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."} | 98dff2a / 0a23c24 / 8b1e7a8 | ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."] |
+| `example:examples/pooling/token_classify/ner_online.py` | {"models": [{"checkpoint": "boltuix/NeuroBERT-NER", "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unchanged official Barack Obama/Microsoft/Seattle/January2025 sentence,14 input tokens including special tokens", "max_model_len": 512, "max_num_seqs": 1, "pooling_task": "token_classify", "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete and return full14x37FP32 finite matrices/labels;Jittor has no returned matrix.", "run_id": "r89_native_ner_online"}; {"l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."} | 98dff2a / 0a23c24 / 8b1e7a8 | ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/pooling/token_classify/ner_offline.py` / cuda | reason: Complete official NER Offline/Online task selected with exact default checkpoint;Native control complete,shared Jittor zero-KV startup product error bounded and retained.; target_level: L2; command: Unmodified official ner_offline.py with original CLI;ner_online.py NOT_RUN after same failed model startup;exact redacted argv in runs; reference_command: Unmodified official ner_offline.py plus ner_online.py against Native CUDA service,original model mapped to local identical checkpoint | Blocked; ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."]; Whole group BLOCKED by actual Adapter L1 startup failure;Online unexecuted,not a client FAIL;no paired L2 or fullPASS. |
+| `example:examples/pooling/token_classify/ner_online.py` / cuda | reason: Complete official NER Offline/Online task selected with exact default checkpoint;Native control complete,shared Jittor zero-KV startup product error bounded and retained.; target_level: L2; command: Unmodified official ner_offline.py with original CLI;ner_online.py NOT_RUN after same failed model startup;exact redacted argv in runs; reference_command: Unmodified official ner_offline.py plus ner_online.py against Native CUDA service,original model mapped to local identical checkpoint | Blocked; ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."]; Whole group BLOCKED by actual Adapter L1 startup failure;Online unexecuted,not a client FAIL;no paired L2 or fullPASS. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-pooling-token-classify-forced-alignment-offline-py"></a>
 
@@ -3961,6 +3975,47 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
 
 Real CUDA selected and EngineCore initialization attempted, but model construction did not complete; not a successful device-executed request.
+
+
+<a id="execution-r89-native-ner-offline"></a>
+
+### PyTorch — r89 native ner offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r89-native-ner-online"></a>
+
+### PyTorch — r89 native ner online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r89-jittor-ner-offline-prerequisite"></a>
+
+### Jittor — r89 jittor ner offline prerequisite
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+GPU selected and real CUDA initialization/model loading logged,but parameter-placement metadata RPC was not reached;do not claim a verified successful model request.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
