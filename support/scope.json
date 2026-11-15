@@ -1837,7 +1837,11 @@
         "r85_native_rag_langchain",
         "r85_jittor_rag_embedding_prerequisite",
         "private-evidence:r85/FINAL_RAG_ACCEPTANCE.json",
-        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json"
+        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json",
+        "r90_native_candidate_rag_langchain",
+        "r90_native_candidate_rag_llamaindex",
+        "r90_jittor_candidate_rag_core_sigsegv",
+        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json"
       ],
       "limitations": [
         "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
@@ -1845,7 +1849,11 @@
         "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
         "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
         "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
-        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."
+        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.",
+        "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.",
+        "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.",
+        "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.",
+        "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-15",
@@ -1947,7 +1955,11 @@
         "r85_native_rag_llamaindex",
         "r85_jittor_rag_embedding_prerequisite",
         "private-evidence:r85/FINAL_RAG_ACCEPTANCE.json",
-        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json"
+        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json",
+        "r90_native_candidate_rag_langchain",
+        "r90_native_candidate_rag_llamaindex",
+        "r90_jittor_candidate_rag_core_sigsegv",
+        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json"
       ],
       "limitations": [
         "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
@@ -1955,7 +1967,11 @@
         "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
         "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
         "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
-        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."
+        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.",
+        "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.",
+        "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.",
+        "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.",
+        "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-15",
