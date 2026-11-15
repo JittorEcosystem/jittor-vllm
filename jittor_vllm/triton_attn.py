@@ -852,10 +852,16 @@ class _ReplayModel:
                             *args, **kwargs)
                     dirty = [entry for entry in _MIRRORS.values() if entry[2]]
                     if dirty:
-                        # An in-place refresh keeps every mirror Var, so the
-                        # captures that read them stay valid.
+                        # Dropped by default. A kept capture reads the mirror
+                        # buffer it recorded at capture time; a later prompt's
+                        # rows never reach that buffer, so keeping it serves
+                        # the first prompt's context (issue #59). An in-place
+                        # refresh keeps the mirror Var, which is what
+                        # JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1 relies on, but
+                        # that only holds while the served prompt does not
+                        # change.
                         if not (os.environ.get("JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH",
-                                               "1") != "0"
+                                               "0") != "0"
                                 and os.environ.get(
                                     "JITTOR_VLLM_MIRROR_INPLACE", "1") != "0"):
                             self._drop()
