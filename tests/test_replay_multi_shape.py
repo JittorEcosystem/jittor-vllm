@@ -75,6 +75,90 @@ class ReplayMultiShapeTests(unittest.TestCase):
         self._run([8, 8, 7])
 
 
+class InitialShapeGateTests(unittest.TestCase):
+    def _run(self, shapes):
+        captures = []
+        eager = []
+
+        def fake_graph_replay(fn, **kwargs):
+            replay = _Replay(captures)
+            captures.append(replay)
+            return replay
+
+        class Metadata:
+            pass
+
+        metadata = Metadata()
+        values = tuple(jt.zeros((8,)) for _ in range(4))
+
+        class Model:
+            def __call__(self, *args, **kwargs):
+                eager.append(int(kwargs["input_ids"].numel()))
+                return jt.zeros((int(kwargs["input_ids"].numel()), 4))
+
+        model = ta._ReplayModel(Model())
+        env = {'JITTOR_VLLM_DECODE_REPLAY': '1',
+               'JITTOR_VLLM_REPLAY_SKIP': '1',
+               'JITTOR_VLLM_REPLAY_MULTI': '1'}
+        with tx.runtime_hook('replay-gate-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env), \
+                    patch.object(ta, '_decode_metadata_now',
+                                 return_value=metadata), \
+                    patch.object(ta, '_metadata_tensors',
+                                 return_value=values), \
+                    patch.object(ta, 'jt') as fake_jt:
+                fake_jt.graph_replay = fake_graph_replay
+                for shape in shapes:
+                    model(input_ids=jt.array([2] * shape),
+                          positions=jt.array(list(range(shape))),
+                          inputs_embeds=None)
+            self.assertEqual(len(captures), 1)
+            self.assertEqual(captures[0].shapes, [8, 8])
+        hook.rollback()
+        return eager
+
+    def test_a_smaller_batch_keeps_the_eager_path(self):
+        eager = self._run([8, 8, 7])
+        self.assertEqual(eager, [7])
+
+    def test_the_opt_out_replays_smaller_batches_too(self):
+        captures = []
+
+        def fake_graph_replay(fn, **kwargs):
+            replay = _Replay(captures)
+            captures.append(replay)
+            return replay
+
+        class Metadata:
+            pass
+        metadata = Metadata()
+        values = tuple(jt.zeros((8,)) for _ in range(4))
+
+        class Model:
+            def __call__(self, *args, **kwargs):
+                return jt.zeros((int(kwargs["input_ids"].numel()), 4))
+
+        model = ta._ReplayModel(Model())
+        env = {'JITTOR_VLLM_DECODE_REPLAY': '1',
+               'JITTOR_VLLM_REPLAY_SKIP': '1',
+               'JITTOR_VLLM_REPLAY_MULTI': '1',
+               'JITTOR_VLLM_REPLAY_SMALLER_SHAPES': '1'}
+        with tx.runtime_hook('replay-gate-off-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env), \
+                    patch.object(ta, '_decode_metadata_now',
+                                 return_value=metadata), \
+                    patch.object(ta, '_metadata_tensors',
+                                 return_value=values), \
+                    patch.object(ta, 'jt') as fake_jt:
+                fake_jt.graph_replay = fake_graph_replay
+                for shape in (8, 7):
+                    model(input_ids=jt.array([2] * shape),
+                          positions=jt.array(list(range(shape))),
+                          inputs_embeds=None)
+            self.assertEqual(len(captures), 2)
+        hook.rollback()
+
+
 class MirrorRefreshTests(unittest.TestCase):
     def test_refresh_keeps_the_mirror_var_when_it_can(self):
         cache = jt.zeros((2, 4))
