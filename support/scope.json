@@ -75286,36 +75286,96 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "Grafana": "13.3.1",
+        "Prometheus": "3.16.0",
+        "Perses": "0.55.1"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "scope": "historical real CUDA metric producer only; no new model execution"
+        }
+      ],
+      "parameters": {
+        "dtype": "not_applicable_to_dashboard_protocol",
+        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
+        "deployment": "loopback standalone services; Kubernetes operators untested"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
+        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+      },
+      "tolerances": {
+        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+      },
+      "device_execution": {
+        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
+        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r91_grafana_native_metric_snapshot",
+        "r91_grafana_jittor_metric_snapshot",
+        "r74_perses_original_import_prerequisite",
+        "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
+        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
+        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
+        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
+        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "Host",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim.",
+          "run_id": "r91_grafana_jittor_metric_snapshot",
+          "hardware": [
+            "Host-only monitoring services"
+          ]
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "hardware": [
+            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+          ],
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+          },
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "L1",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
         },
         "rocm": {
           "status": "unverified",
@@ -75325,7 +75385,12 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "both_Grafana_original_dashboards_import_and_query",
+        "both_Perses_original_dashboards_import_and_query",
+        "real_metrics_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/observability/dashboards/grafana/README.md",
@@ -75333,36 +75398,96 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/grafana/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "Grafana": "13.3.1",
+        "Prometheus": "3.16.0",
+        "Perses": "0.55.1"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "scope": "historical real CUDA metric producer only; no new model execution"
+        }
+      ],
+      "parameters": {
+        "dtype": "not_applicable_to_dashboard_protocol",
+        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
+        "deployment": "loopback standalone services; Kubernetes operators untested"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/grafana/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
+        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+      },
+      "tolerances": {
+        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+      },
+      "device_execution": {
+        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
+        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r91_grafana_native_metric_snapshot",
+        "r91_grafana_jittor_metric_snapshot",
+        "r74_perses_original_import_prerequisite",
+        "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
+        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
+        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
+        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
+        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "Host",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim.",
+          "run_id": "r91_grafana_jittor_metric_snapshot",
+          "hardware": [
+            "Host-only monitoring services"
+          ]
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "hardware": [
+            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+          ],
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+          },
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "L1",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
         },
         "rocm": {
           "status": "unverified",
@@ -75372,7 +75497,12 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "both_Grafana_original_dashboards_import_and_query",
+        "both_Perses_original_dashboards_import_and_query",
+        "real_metrics_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/observability/dashboards/perses/README.md",
@@ -75380,36 +75510,92 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/perses/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "Grafana": "13.3.1",
+        "Prometheus": "3.16.0",
+        "Perses": "0.55.1"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "scope": "historical real CUDA metric producer only; no new model execution"
+        }
+      ],
+      "parameters": {
+        "dtype": "not_applicable_to_dashboard_protocol",
+        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
+        "deployment": "loopback standalone services; Kubernetes operators untested"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/perses/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
+        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+      },
+      "tolerances": {
+        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+      },
+      "device_execution": {
+        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
+        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r91_grafana_native_metric_snapshot",
+        "r91_grafana_jittor_metric_snapshot",
+        "r74_perses_original_import_prerequisite",
+        "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
+        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
+        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
+        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
+        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "Host",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim."
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "hardware": [
+            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+          ],
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+          },
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "L1",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
         },
         "rocm": {
           "status": "unverified",
@@ -75419,7 +75605,12 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "both_Grafana_original_dashboards_import_and_query",
+        "both_Perses_original_dashboards_import_and_query",
+        "real_metrics_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/observability/prometheus_grafana/README.md",

@@ -33566,10 +33566,180 @@
         "related_PR56": "Existing zero-group guard matches this access by read-only diff;candidateNERNOT_TESTED;PR56 separate unresolved SIGSEGV risk remains Draft"
       },
       "placement_scope": "GPU selected and real CUDA initialization/model loading logged,but parameter-placement metadata RPC was not reached;do not claim a verified successful model request."
+    },
+    "r91_grafana_native_metric_snapshot": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Host-only Grafana/Prometheus protocol; historical CUDA metric snapshots"
+      ],
+      "execution_kind": "host_monitoring_protocol_not_model_inference",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "actual_input_checkout": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "source_identity_scope": "All dashboard original bytes are identical on public main and candidate; no candidate product module imported in this workflow. Original model metrics retain their own historical source.",
+      "source_framework_commit": null,
+      "collected": [],
+      "official_examples": [
+        "examples/observability/dashboards/README.md",
+        "examples/observability/dashboards/grafana/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/observability/dashboards/README.md": "30aa418fb587af757ecefa368a7f470a1f54686bc0408b60ada3aa18274f87bb",
+        "examples/observability/dashboards/grafana/README.md": "ad7e466fcb9212db2b07ea532c447944d37ee2107be9bd7e1d6d9a546798911b"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "fallback_scope": "Not applicable to host-only dashboard processes; no new Jittor model fallback observation. Historical model fallback is retained in the original model receipt.",
+      "device_execution_verified": false,
+      "raw_artifact": "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+      "raw_sha256": "3ce78aa96efbfa2d40e36ee07504937a85481262923861957572343a94b50a28",
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-state>/run_grafana.py"
+      ],
+      "command_redacted": true,
+      "observations": {
+        "dashboard_imports": 2,
+        "original_expressions_queried": 35,
+        "all_queries_finite": true,
+        "all_Grafana_frames_nonempty": true,
+        "all_processes_exit0": true,
+        "dashboard_expression_bytes_unchanged": true,
+        "literal_root_README_raw_API_body_HTTP": [
+          400,
+          400
+        ],
+        "manual_import_equivalent_wrapper_HTTP": [
+          200,
+          200
+        ]
+      },
+      "model_metrics_actual_source": "7d3517ac7fde6ffa8a5395e9458a21aadad2d4fa",
+      "model_metrics_actual_run_id": "native_monitoring_04",
+      "model_receipt_sha256": "f4237776c5b0923be6fa54e32ece8b2e38d7a1f020e81b731f5fe60afcf466ad",
+      "metrics_after_sha256": "3f6c3a8db542c84e95511bbcbe422603ae891f17f0e0d70103f94b5863567d0f",
+      "passed_conditions": [
+        "two_unchanged_Grafana_dashboard_configs_imported",
+        "all35_original_PromQL_queries_finite",
+        "Grafana_frames_present",
+        "monitoring_processes_exit0"
+      ],
+      "placement_scope": "Protocol validation against copied genuine historical Native/Jittor TSDB; zero new CUDA inference samples, no current-source model placement claim. UI-import-equivalent API wrapper, dashboard IDs reset only; queries unchanged. Root README raw JSON POST returns HTTP400 and is retained, not silently counted as success."
+    },
+    "r91_grafana_jittor_metric_snapshot": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Host-only Grafana/Prometheus protocol; historical CUDA metric snapshots"
+      ],
+      "execution_kind": "host_monitoring_protocol_not_model_inference",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "actual_input_checkout": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "source_identity_scope": "All dashboard original bytes are identical on public main and candidate; no candidate product module imported in this workflow. Original model metrics retain their own historical source.",
+      "source_framework_commit": null,
+      "collected": [],
+      "official_examples": [
+        "examples/observability/dashboards/README.md",
+        "examples/observability/dashboards/grafana/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/observability/dashboards/README.md": "30aa418fb587af757ecefa368a7f470a1f54686bc0408b60ada3aa18274f87bb",
+        "examples/observability/dashboards/grafana/README.md": "ad7e466fcb9212db2b07ea532c447944d37ee2107be9bd7e1d6d9a546798911b"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "fallback_scope": "Not applicable to host-only dashboard processes; no new Jittor model fallback observation. Historical model fallback is retained in the original model receipt.",
+      "device_execution_verified": false,
+      "raw_artifact": "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+      "raw_sha256": "3ce78aa96efbfa2d40e36ee07504937a85481262923861957572343a94b50a28",
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-state>/run_grafana.py"
+      ],
+      "command_redacted": true,
+      "observations": {
+        "dashboard_imports": 2,
+        "original_expressions_queried": 35,
+        "all_queries_finite": true,
+        "all_Grafana_frames_nonempty": true,
+        "all_processes_exit0": true,
+        "dashboard_expression_bytes_unchanged": true,
+        "literal_root_README_raw_API_body_HTTP": [
+          400,
+          400
+        ],
+        "manual_import_equivalent_wrapper_HTTP": [
+          200,
+          200
+        ]
+      },
+      "model_metrics_actual_source": "7d3517ac7fde6ffa8a5395e9458a21aadad2d4fa",
+      "model_metrics_actual_run_id": "jittor_monitoring_01",
+      "model_receipt_sha256": "1b6cedc9b7e8ed45a0d6e8ea2369f8128a3f2dc5b052076693a0e29107a8ea3e",
+      "metrics_after_sha256": "aef6ac90b447bb126f6071683504463a858345db22f37cd7f947c02ddf908431",
+      "passed_conditions": [
+        "two_unchanged_Grafana_dashboard_configs_imported",
+        "all35_original_PromQL_queries_finite",
+        "Grafana_frames_present",
+        "monitoring_processes_exit0"
+      ],
+      "placement_scope": "Protocol validation against copied genuine historical Native/Jittor TSDB; zero new CUDA inference samples, no current-source model placement claim. UI-import-equivalent API wrapper, dashboard IDs reset only; queries unchanged. Root README raw JSON POST returns HTTP400 and is retained, not silently counted as success."
+    },
+    "r74_perses_original_import_prerequisite": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Host-only Perses/percli 0.55.1"
+      ],
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
+      "source_framework_commit": null,
+      "collected": [],
+      "official_examples": [
+        "examples/observability/dashboards/README.md",
+        "examples/observability/dashboards/perses/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/observability/dashboards/README.md": "30aa418fb587af757ecefa368a7f470a1f54686bc0408b60ada3aa18274f87bb",
+        "examples/observability/dashboards/perses/README.md": "280a59cef6a0a05212b0dc16acea2e6fa1d35298ff7b5a3323fc735b7482611f"
+      },
+      "passed": 0,
+      "failed": 4,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": null,
+      "device_execution_verified": false,
+      "raw_artifact": "private-evidence:r74/PERSES_NATIVE_IMPORT_PREFLIGHT.json",
+      "raw_sha256": "c2971022a2e3553c6c55fbb724c1666585027454a64ccf381b72a93f41ded830",
+      "command": [
+        "percli",
+        "apply",
+        "-f",
+        "examples/observability/dashboards/perses/performance_statistics.yaml"
+      ],
+      "evidence": {
+        "login_exit0": true,
+        "both_original_yaml_kind": "PersesDashboard",
+        "supported_tool_kind": "Dashboard",
+        "both_lint_and_apply_exit1": true,
+        "historical_evidence_reused": true,
+        "no_rerun": true
+      },
+      "placement_scope": "Native monitoring file/tool format prerequisite. No Jittor or CUDA model execution and no Adapter product-failure attribution."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency. R91 officialDashboards:Grafana two original configurations imported and70 real historical-metric queries finite;original raw-JSON API400 retained;Perses original0.55.1 format prerequisite still blocked. Monitoring host-only,no new CUDA inference or PASS. PR65/69 review dependency retained.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
