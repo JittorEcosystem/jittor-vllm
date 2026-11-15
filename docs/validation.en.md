@@ -1277,7 +1277,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM integration: [`cea32c9`](https://github.com/JittorEcosystem/jittor-vllm/commit/cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914)
+- vLLM integration: [`72b58e2`](https://github.com/JittorEcosystem/jittor-vllm/commit/72b58e2f6d49fbb6ccda9d74585661cc5e81c577)
 <a id="execution-jittor-host"></a>
 
 ### Jittor — Parameters and data structures
@@ -3775,6 +3775,51 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 
 Unmodified original client main with both sync/stream audio requests on real Native CUDA Whisper. One shared model server,two distinct official client executions. Translation stream length cap retained;noqualityclaim.
+
+
+<a id="execution-r81-float32-nonzero-kv-source-regression"></a>
+
+### Jittor — r81 float32 nonzero kv source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.
+
+
+<a id="execution-r81-float16-nonzero-kv-source-regression"></a>
+
+### Jittor — r81 float16 nonzero kv source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.
+
+
+<a id="execution-r81-bfloat16-nonzero-kv-source-regression"></a>
+
+### Jittor — r81 bfloat16 nonzero kv source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Exact candidate minimal nonzero-KV source-certificate regression, four original prompts x4 generated Tokens. No new whole Offline Inference support or numerical-tolerance claim. Complete commands, GPU identity and raw evidence retained privately.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
