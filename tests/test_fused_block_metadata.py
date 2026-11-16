@@ -136,6 +136,13 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
         table.gather_block_tables(idx2, 2)
         table.compute_slot_mappings(idx2, query, positions, 2)
         assert (calls.code, calls.gather, calls.slots) == (1, 3, 3)
+
+        # Eligibility must also reject these layouts inside the runner scope;
+        # direct calls above alone cannot exercise the scoped fusion guard.
+        Runner(table).prepare_attn(idx4, query, positions, 8)
+        assert (calls.code, calls.gather, calls.slots) == (1, 4, 4)
+        Runner(table).prepare_attn(idx2, query, positions, 2)
+        assert (calls.code, calls.gather, calls.slots) == (1, 5, 5)
     # Rollback clears Framework resolution caches and needs the real module.
     monkeypatch.setitem(sys.modules, "jittor", real_jittor)
     hook.rollback()
