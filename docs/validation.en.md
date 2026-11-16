@@ -470,9 +470,23 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Blocked | [Jittor — r99 jittor vision embedding offline](#execution-r99-jittor-vision-embedding-offline) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/pooling/embed/vision_embedding_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "file_manifest_artifact": "private-evidence:r99/MODEL_IDENTITY.json", "file_manifest_sha256": "1dcb3fbb8db91bc64eabb1bf1266d093f09985f6a79f6face0d991b142960556", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Three original qwen3_vl branch text/image/image+text embedding calls; original cat_snow image and original prompts unchanged.", "max_model_len": 8192, "max_num_seqs": 1, "mm_encoder_attn_backend": "TORCH_SDPA", "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Same checkpoint, original image, inputs, BF16/TP1/eager, seed, attention backends and physical GPU; Native complete, Jittor construction fails.", "run_id": "r99_native_vision_embedding_offline"}; {"l2": "NOT_EVALUATED; all paired errors NOT_COLLECTED because no Jittor embedding outputs. No bitwise or new numerical threshold."} | 98dff2a / 0a23c24 / 5ae6632 | ["Actual Jittor L1 FAIL during converted Qwen3VL model construction: upstream submodule registration hook calls torch.nn.Module.to('meta'), rejected by public Framework. Owner and EngineCore exit 1; no embedding request completes.", "Native original qwen3_vl branch completes text, original cat_snow image, and image+text requests; three finite 2048-element vectors, CUDA BF16, owner/Core exit 0. Both backends used identical constructor settings and decoded original-image hash.", "Sibling vision_embedding_online.py is NOT_RUN because its converted pooling server has the same failed constructor prerequisite. Do not count unexecuted HTTP requests as additional client failures or assume they passed.", "L2 NOT_EVALUATED/NOT_COLLECTED: no Jittor embeddings, so Max/Mean/P99/RMSE/relative errors and cross-backend numerical/Token agreement are unavailable. Native vectors alone are not paired numerical evidence. Jittor fallback and post-load parameter placement were not captured.", "Representative Qwen3-VL-2B-Instruct with explicit convert=embed only; not the dedicated trained Qwen3-VL-Embedding-2B, VLM2Vec, CLIP, SigLIP or E5 checkpoints. No embedding-quality equivalence, default compilation, other dtype, or universal model claim.", "Known meta-conversion root in a newly affected workflow; safe Adapter-only alternative NOT_EVALUATED, not proven impossible. No draft PR #56/#68, stub opt-in, Framework edit or assertion change used."] |
+| `example:examples/pooling/embed/vision_embedding_online.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "convert": "embed", "scope": "Planned same checkpoint as Offline, not the dedicated trained embedding model."}], "parameters": {"attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "input": "Planned original qwen3_vl Online text/image/image+text messages; no Online HTTP request executed.", "runner": "pooling", "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM", "status": "NOT_RUN_FOR_ONLINE; Offline Native success is separate evidence."}; {"l2": "NOT_EVALUATED; both Online outputs NOT_COLLECTED."} | 98dff2a / 0a23c24 / 5ae6632 | ["No Online server or client run is claimed. The same selected Qwen3VL convert=embed constructor fails in actual Offline Jittor at Module.to('meta'); this is prerequisite evidence only, not an independently observed HTTP failure.", "Original Online qwen3_vl branch still requires model listing and all three text/image/image+text embedding requests. All are NOT_RUN; no Online fallback, device, exit or numerical observations are available.", "The original dedicated Qwen3-VL-Embedding-2B and alternative trained embedding checkpoints remain untested; no claim that every model or possible Adapter workaround is blocked."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/pooling/embed/vision_embedding_offline.py` / cuda | reason: Native completed all three selected original Offline calls; public Jittor converted-model constructor fails. Sibling Online remains prerequisite-blocked, not executed.; target_level: L2; command: python &lt;private-runner>/run_official.py jittor jittor_official_01; reference_command: python &lt;private-runner>/run_official.py native native_official_01 | Blocked; ["Actual Jittor L1 FAIL during converted Qwen3VL model construction: upstream submodule registration hook calls torch.nn.Module.to('meta'), rejected by public Framework. Owner and EngineCore exit 1; no embedding request completes.", "Native original qwen3_vl branch completes text, original cat_snow image, and image+text requests; three finite 2048-element vectors, CUDA BF16, owner/Core exit 0. Both backends used identical constructor settings and decoded original-image hash.", "Sibling vision_embedding_online.py is NOT_RUN because its converted pooling server has the same failed constructor prerequisite. Do not count unexecuted HTTP requests as additional client failures or assume they passed.", "L2 NOT_EVALUATED/NOT_COLLECTED: no Jittor embeddings, so Max/Mean/P99/RMSE/relative errors and cross-backend numerical/Token agreement are unavailable. Native vectors alone are not paired numerical evidence. Jittor fallback and post-load parameter placement were not captured.", "Representative Qwen3-VL-2B-Instruct with explicit convert=embed only; not the dedicated trained Qwen3-VL-Embedding-2B, VLM2Vec, CLIP, SigLIP or E5 checkpoints. No embedding-quality equivalence, default compilation, other dtype, or universal model claim.", "Known meta-conversion root in a newly affected workflow; safe Adapter-only alternative NOT_EVALUATED, not proven impossible. No draft PR #56/#68, stub opt-in, Framework edit or assertion change used."]; Actual Offline L1 failure preserved; sibling Online NOT_RUN and full group not accepted. |
+| `example:examples/pooling/embed/vision_embedding_online.py` / cuda | reason: Same declared BF16 converted-checkpoint pooling constructor already fails in Offline. Avoid repeating known initialization failure; retain exact Online requirements.; target_level: L2; command: python vision_embedding_online.py --model qwen3_vl; prerequisite: same declared Jittor pooling server, not launched; reference_command: python vision_embedding_online.py --model qwen3_vl; prerequisite: same declared Native pooling server, not launched | Blocked; ["No Online server or client run is claimed. The same selected Qwen3VL convert=embed constructor fails in actual Offline Jittor at Module.to('meta'); this is prerequisite evidence only, not an independently observed HTTP failure.", "Original Online qwen3_vl branch still requires model listing and all three text/image/image+text embedding requests. All are NOT_RUN; no Online fallback, device, exit or numerical observations are available.", "The original dedicated Qwen3-VL-Embedding-2B and alternative trained embedding checkpoints remain untested; no claim that every model or possible Adapter workaround is blocked."]; Prerequisite BLOCKED only; no run_id and no fabricated Online result. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-pooling-embed-openai-embedding-long-text"></a>
 
@@ -4954,5 +4968,35 @@ Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 | Original test file | Selected nodes |
 |---|---|
 | [tests/v1/worker/test_gpu_sampler_flags.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_sampler_flags.py) | 13 |
+
+<a id="execution-r99-native-vision-embedding-offline"></a>
+
+### PyTorch — r99 native vision embedding offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+Every Native embedding call verified CUDA BF16 parameters before/after; three 2048-element vectors and actual owner/Core exit 0.
+
+
+<a id="execution-r99-jittor-vision-embedding-offline"></a>
+
+### Jittor — r99 jittor vision embedding offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+CUDA initialization and worker setup logged; converted-model construction fails before weight loading completes, any embedding output, or post-load parameter/fallback probe.
+
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
