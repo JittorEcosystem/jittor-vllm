@@ -10,6 +10,27 @@ torch = jt
 from jittor_vllm import flash_attn
 
 
+class TestVisionRotary(unittest.TestCase):
+    def test_dense_rotary_returns_tensor_with_correct_values(self):
+        x = np.arange(2 * 3 * 1 * 4, dtype=np.float32).reshape(2, 3, 1, 4) / 10
+        angles = np.array([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]], dtype=np.float32)
+        cos, sin = np.cos(angles), np.sin(angles)
+        got = flash_attn.apply_rotary_emb(
+            jt.array(x), jt.array(cos), jt.array(sin)).numpy()
+        first, second = np.split(x, 2, axis=-1)
+        expected = np.concatenate((
+            first * cos[None, :, None, :] - second * sin[None, :, None, :],
+            second * cos[None, :, None, :] + first * sin[None, :, None, :]),
+            axis=-1)
+        np.testing.assert_allclose(got, expected, rtol=1e-5, atol=1e-5)
+
+    def test_unsupported_offset_fails_explicitly(self):
+        with self.assertRaises(NotImplementedError):
+            flash_attn.apply_rotary_emb(
+                jt.zeros((1, 2, 1, 4)), jt.ones((2, 2)),
+                jt.ones((2, 2)), seqlen_offsets=1)
+
+
 def _softmax(values, axis=-1):
     shifted = values - values.max(axis=axis, keepdims=True)
     exponentiated = np.exp(shifted)

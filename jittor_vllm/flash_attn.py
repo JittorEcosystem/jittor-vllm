@@ -1,16 +1,15 @@
 """vLLM's flash-attention bundle, answered from Jittor's paged attention.
 
 vLLM's FlashAttention backend imports ``vllm.vllm_flash_attn`` -- a compiled
-wheel that a source checkout does not carry. What it wants from it is three
-entry points: packed variable-length attention for a prefill, single-token
-attention against a paged cache for a decode, and the cache write between them.
-All three are shapes :mod:`jittor.nn` already implements; the code here is the
-vLLM-shaped signature around them.
+wheel that a source checkout does not carry. It uses packed variable-length
+attention for prefill, single-token attention against a paged cache for
+decode, cache writes, and rotary embedding in the vision encoder. The code
+here provides those vLLM-shaped signatures.
 
-The bundle also carries pieces this backend never reaches -- an FA3 scheduler,
-CUTE kernels, fused rotary layers -- which vLLM imports while deciding what to
-use. Those resolve permissively, so a version that reaches for one more of them
-does not fail at import.
+The bundle also carries pieces this backend never reaches -- an FA3 scheduler
+and CUTE kernels -- which vLLM imports while deciding what to use. Those
+resolve permissively, so a version that reaches for one more of them does not
+fail at import.
 """
 
 import os
@@ -29,6 +28,38 @@ from jittor.compat.transaction import owned_runtime_hook, active_transaction, se
 
 _BUNDLE = "vllm.vllm_flash_attn"
 _INTERFACE = _BUNDLE + ".flash_attn_interface"
+
+
+def apply_rotary_emb(x, cos, sin, interleaved=False, inplace=False,
+                     seqlen_offsets=0, cu_seqlens=None, max_seqlen=None):
+    """FlashAttention rotary's non-mutating dense inference form.
+
+    The vision encoder passes ``[batch, seq, heads, dim]`` with one cosine and
+    sine row per sequence position.  Reject the packed, offset, and in-place
+    forms until they have an implementation; a permissive module used to return
+    an object for this call instead of a tensor.
+    """
+    if (inplace or cu_seqlens is not None or max_seqlen is not None or
+            not isinstance(seqlen_offsets, int) or seqlen_offsets != 0):
+        raise NotImplementedError("unsupported FlashAttention rotary form")
+    if (len(x.shape) != 4 or len(cos.shape) != 2 or cos.shape != sin.shape or
+            x.shape[1] != cos.shape[0] or 2 * cos.shape[1] > x.shape[-1]):
+        raise ValueError("invalid FlashAttention rotary input shapes")
+
+    import torch
+    rotary_dim = 2 * cos.shape[-1]
+    rotated, tail = x[..., :rotary_dim], x[..., rotary_dim:]
+    cos = cos.to(x.dtype).unsqueeze(0).unsqueeze(2)
+    sin = sin.to(x.dtype).unsqueeze(0).unsqueeze(2)
+    if interleaved:
+        first, second = rotated[..., ::2], rotated[..., 1::2]
+        rotated = torch.stack((first * cos - second * sin,
+                               second * cos + first * sin), dim=-1).flatten(-2)
+    else:
+        first, second = rotated.chunk(2, dim=-1)
+        rotated = torch.cat((first * cos - second * sin,
+                             second * cos + first * sin), dim=-1)
+    return torch.cat((rotated, tail), dim=-1) if tail.shape[-1] else rotated
 
 
 def host_lengths(tensor):
@@ -187,10 +218,13 @@ def _no_scheduler_metadata(*args, **kwargs):
 @owned_runtime_hook("vllm.flash_attention")
 def install():
     """Publish ``vllm.vllm_flash_attn`` and return the module names it owns."""
+    from types import ModuleType
+    layers_name = _BUNDLE + ".layers"
+    rotary_name = layers_name + ".rotary"
 
     if all(runtime_owns_module("vllm.flash_attention", sys.modules, name)
-           for name in (_BUNDLE, _INTERFACE)):
-        return (_BUNDLE, _INTERFACE)
+           for name in (_BUNDLE, _INTERFACE, layers_name, rotary_name)):
+        return (_BUNDLE, _INTERFACE, layers_name, rotary_name)
     published = []
     bundle = PermissiveModule(_BUNDLE)
     bundle.flash_attn_varlen_func = flash_attn_varlen_func
@@ -206,14 +240,24 @@ def install():
     interface.get_scheduler_metadata = _no_scheduler_metadata
     active_transaction().replace_module(sys.modules, _INTERFACE, interface)
     published.append(_INTERFACE)
+    layers = PermissiveModule(layers_name)
+    layers.__path__ = []
+    rotary = ModuleType(rotary_name)
+    rotary.apply_rotary_emb = apply_rotary_emb
+    rotary.apply_rotary_emb_func = apply_rotary_emb
+    active_transaction().replace_module(sys.modules, layers_name, layers)
+    active_transaction().replace_module(sys.modules, rotary_name, rotary)
+    set_attr(bundle, "layers", layers)
+    set_attr(layers, "rotary", rotary)
+    published.extend((layers_name, rotary_name))
     # The whole subtree, unlike torch.fx's named list: `vllm.vllm_flash_attn`
     # is a compiled wheel a source checkout does not carry, so absence is the
     # expected state for every name under it and there is no real analysis
-    # underneath that a stub could silently stand in for. The three entry
-    # points this module implements are published above and keep their real
-    # implementation -- the import machinery consults the module table before
-    # any finder. Without this the pieces the docstring calls permissive (the
-    # FA3 scheduler, the CUTE kernels, the fused rotary layers) raise
+    # underneath that a stub could silently stand in for. The implemented
+    # entry points are published above and keep their real implementation --
+    # the import machinery consults the module table before any finder.
+    # Without this the pieces the docstring calls permissive (the FA3
+    # scheduler and CUTE kernels) raise
     # ImportError at vLLM's module scope, which is what the allowlist added in
     # 36c88b7a did to this caller.
     install_permissive_package(_BUNDLE, sys.meta_path, allow=(_BUNDLE + ".*",),

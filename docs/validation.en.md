@@ -1365,7 +1365,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM integration: [`81f5876`](https://github.com/JittorEcosystem/jittor-vllm/commit/81f587659c4e952ebd9bd9555a564820454c2fd0)
+- vLLM integration: [`41a7057`](https://github.com/JittorEcosystem/jittor-vllm/commit/41a7057bae4a0b1c524288dc1ee8ebe0954fe42a)
 <a id="execution-jittor-host"></a>
 
 ### Jittor — Parameters and data structures
@@ -4203,6 +4203,51 @@ Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-r94-float32-replay-off-source-regression"></a>
+
+### Jittor — r94 float32 replay off source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r94-float16-replay-off-source-regression"></a>
+
+### Jittor — r94 float16 replay off source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r94-bfloat16-replay-off-source-regression"></a>
+
+### Jittor — r94 bfloat16 replay off source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

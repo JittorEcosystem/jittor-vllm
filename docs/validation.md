@@ -1365,7 +1365,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`81f5876`](https://github.com/JittorEcosystem/jittor-vllm/commit/81f587659c4e952ebd9bd9555a564820454c2fd0)
+- vLLM 集成: [`41a7057`](https://github.com/JittorEcosystem/jittor-vllm/commit/41a7057bae4a0b1c524288dc1ee8ebe0954fe42a)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -4203,6 +4203,51 @@ Descriptive full vocab at first generation step only,matching original user inpu
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-r94-float32-replay-off-source-regression"></a>
+
+### Jittor：r94 float32 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r94-float16-replay-off-source-regression"></a>
+
+### Jittor：r94 float16 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r94-bfloat16-replay-off-source-regression"></a>
+
+### Jittor：r94 bfloat16 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

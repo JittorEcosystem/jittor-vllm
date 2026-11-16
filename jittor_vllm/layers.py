@@ -301,6 +301,11 @@ def patch_qwen3_attention(module):
     )
 
     def forward(self, positions, hidden_states):
+        # Qwen3-VL supplies three M-RoPE position channels.  The fused CUDA
+        # path below indexes one scalar position per token; retain vLLM's
+        # original attention path for this different position layout.
+        if len(positions.shape) != 1:
+            return original(self, positions, hidden_states)
         state = (self.__dict__.get("_jittor_qk_static_state")
                  if static_cache_enabled else None)
         if state is None:
