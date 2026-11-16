@@ -1109,8 +1109,11 @@ def patch_block_table_metadata(module):
             and isinstance(idx_mapping, jt.Var)
             and self.num_kv_cache_groups == 1
             and self.cp_size == 1
-            # These are the fixed, real-engine-validated decode buckets.
-            and num_reqs in (1, 4)
+            # The same size gate as the other native metadata kernels: n=1 by
+            # default, n=4 behind its own opt-in, every size with
+            # JITTOR_VLLM_NATIVE_METADATA_ANY=1. This one also unlocks the
+            # fused slot-mapping kernel, which reads the deferred gather.
+            and _native_metadata_batch_eligible(num_reqs)
             and int(num_reqs_padded) == num_reqs
         )
         if not eligible:
