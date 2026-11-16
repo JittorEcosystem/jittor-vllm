@@ -34964,10 +34964,1209 @@
         "owner_and_Core_exit0": true,
         "parameter_dtype": "torch.bfloat16"
       }
+    },
+    "r94_native_scale_out_mm": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/scale_out/example_mm_serve.py"
+      ],
+      "official_source_sha256": {
+        "examples/scale_out/example_mm_serve.py": "b9c9b9eebb74f193c5aee8dd33b019e0594d3527c47552093f467036f20ffdf7"
+      },
+      "source_adapter_commit": "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "native_mm_01",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "compilation_mode": 0,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.35,
+        "decode_replay": false,
+        "runtime_library_preload": [
+          "CUDA13.0.88 libnvrtc.so.13",
+          "CUDA13.0.88 libcudart.so.13"
+        ],
+        "physical_gpu_identity": "Same physical RTX4090;exact identity privately verified",
+        "input": "Original224x224solid-redimage and one-word color question",
+        "sampling": {
+          "max_tokens": 20,
+          "temperature": 0.0
+        },
+        "limit_mm_per_prompt": {
+          "image": 1,
+          "video": 0
+        },
+        "kv_cache_memory_bytes": 536870912,
+        "enable_prefix_caching": false,
+        "async_scheduling": false
+      },
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-evidence>/native_cli_observer.py",
+        "<private-evidence>/manager_wait.json",
+        "serve",
+        "<private-checkpoint>/Qwen3-VL-2B-Instruct",
+        "--served-model-name",
+        "Qwen/Qwen3-VL-2B-Instruct",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--shutdown-timeout",
+        "30",
+        "--dtype",
+        "bfloat16",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--mm-encoder-attn-backend",
+        "TORCH_SDPA",
+        "--limit-mm-per-prompt",
+        "{\"image\":1,\"video\":0}",
+        "--max-model-len",
+        "4096",
+        "--max-num-seqs",
+        "1",
+        "--max-num-batched-tokens",
+        "4096",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--disable-custom-all-reduce",
+        "--gpu-memory-utilization",
+        "0.35",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "mm_generation_extension.GenerationEvidenceExtension"
+      ],
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r94/native_mm_01/receipt.json",
+      "raw_sha256": "916f5c17d9a5857b5f677e869a0c7e4eec14f9143c5a498a193e519e1526a068",
+      "stdout_artifact": "private-evidence:r94/native_mm_01/server.log",
+      "stdout_sha256": "582b1fc2ca79b34a39d4f41eacddc1ee7f228a510c4d08e02820775a4c3bc38b",
+      "passed_conditions": [
+        "original_main_complete",
+        "render_HTTP200_with_image_features",
+        "render_response_directly_passed_to_generate",
+        "generate_HTTP200_and_red_color_expected_output",
+        "full_returned_token_ids_and_decoded_text",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "client_API_EngineCore_exit0"
+      ],
+      "discrete": {
+        "native_tokens": [
+          2518,
+          151645
+        ],
+        "jittor_tokens": [
+          2518,
+          151645
+        ],
+        "full_tokens_equal": true,
+        "native_text": " red",
+        "jittor_text": " red",
+        "text_equal": true,
+        "first_divergence_1based": null,
+        "top1_top2": {
+          "native": {
+            "top1": 2518,
+            "top2": 3731,
+            "gap": 4.25
+          },
+          "jittor": {
+            "top1": 2518,
+            "top2": 3731,
+            "gap": 4.0
+          }
+        },
+        "finish_reason": {
+          "native": "stop",
+          "jittor": "stop"
+        }
+      },
+      "owner_and_Core_exit0_verified": true,
+      "evidence": {
+        "actual_vision_output": {
+          "shape": [
+            64,
+            8192
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        "matrix_weight_dtypes": [
+          "torch.bfloat16"
+        ],
+        "parameter_dtypes": [
+          "torch.bfloat16"
+        ],
+        "float32_parameter_count": 0,
+        "normalization_dtype_note": "Jittor visual LayerNorm parameters are retained FP32;main matrix/embedding compute and vision output use declared model dtype. Native uses declared parameter dtype. Both load the same checkpoint."
+      },
+      "client_command": [
+        "<private-python>",
+        "-B",
+        "<private-evidence>/mm_client_entry.py",
+        "<private-evidence>/native_mm_01"
+      ],
+      "client_artifact": "private-evidence:r94/native_mm_01/client_result.json",
+      "client_sha256": "0f81218bdc031be6ce98e570b255d0aeb0b99eea7ceaac691e5f04519519adf6"
+    },
+    "r94_jittor_scale_out_mm": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/scale_out/example_mm_serve.py"
+      ],
+      "official_source_sha256": {
+        "examples/scale_out/example_mm_serve.py": "b9c9b9eebb74f193c5aee8dd33b019e0594d3527c47552093f467036f20ffdf7"
+      },
+      "source_adapter_commit": "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_mm_04",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "compilation_mode": 0,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.35,
+        "decode_replay": false,
+        "runtime_library_preload": [
+          "CUDA13.0.88 libnvrtc.so.13",
+          "CUDA13.0.88 libcudart.so.13"
+        ],
+        "physical_gpu_identity": "Same physical RTX4090;exact identity privately verified",
+        "input": "Original224x224solid-redimage and one-word color question",
+        "sampling": {
+          "max_tokens": 20,
+          "temperature": 0.0
+        },
+        "limit_mm_per_prompt": {
+          "image": 1,
+          "video": 0
+        },
+        "kv_cache_memory_bytes": 536870912,
+        "enable_prefix_caching": false,
+        "async_scheduling": false
+      },
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-evidence>/remote_cli_observer_r2.py",
+        "<private-evidence>/manager_wait.json",
+        "serve",
+        "<private-checkpoint>/Qwen3-VL-2B-Instruct",
+        "--served-model-name",
+        "Qwen/Qwen3-VL-2B-Instruct",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--shutdown-timeout",
+        "30",
+        "--dtype",
+        "bfloat16",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--compilation-config",
+        "{\"mode\":0}",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--mm-encoder-attn-backend",
+        "TORCH_SDPA",
+        "--limit-mm-per-prompt",
+        "{\"image\":1,\"video\":0}",
+        "--max-model-len",
+        "4096",
+        "--max-num-seqs",
+        "1",
+        "--max-num-batched-tokens",
+        "4096",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--disable-custom-all-reduce",
+        "--gpu-memory-utilization",
+        "0.35",
+        "--kv-cache-memory-bytes",
+        "536870912",
+        "--seed",
+        "7",
+        "--worker-extension-cls",
+        "mm_generation_extension.GenerationEvidenceExtension"
+      ],
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r94/jittor_mm_04/receipt.json",
+      "raw_sha256": "d444e9a3152f78227e35050534abe09bad00d4547c24ffb575ee75b57ff5bc24",
+      "stdout_artifact": "private-evidence:r94/jittor_mm_04/server.log",
+      "stdout_sha256": "cb58e2fb2313687d29821960e67d8fe35347ba98f52fc64cb8ef218464ca026c",
+      "passed_conditions": [
+        "original_main_complete",
+        "render_HTTP200_with_image_features",
+        "render_response_directly_passed_to_generate",
+        "generate_HTTP200_and_red_color_expected_output",
+        "full_returned_token_ids_and_decoded_text",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "client_API_EngineCore_exit0"
+      ],
+      "discrete": {
+        "native_tokens": [
+          2518,
+          151645
+        ],
+        "jittor_tokens": [
+          2518,
+          151645
+        ],
+        "full_tokens_equal": true,
+        "native_text": " red",
+        "jittor_text": " red",
+        "text_equal": true,
+        "first_divergence_1based": null,
+        "top1_top2": {
+          "native": {
+            "top1": 2518,
+            "top2": 3731,
+            "gap": 4.25
+          },
+          "jittor": {
+            "top1": 2518,
+            "top2": 3731,
+            "gap": 4.0
+          }
+        },
+        "finish_reason": {
+          "native": "stop",
+          "jittor": "stop"
+        }
+      },
+      "owner_and_Core_exit0_verified": true,
+      "evidence": {
+        "actual_vision_output": {
+          "shape": [
+            64,
+            8192
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        "matrix_weight_dtypes": [
+          "torch.bfloat16"
+        ],
+        "parameter_dtypes": [
+          "torch.bfloat16",
+          "torch.float32"
+        ],
+        "float32_parameter_count": 104,
+        "normalization_dtype_note": "Jittor visual LayerNorm parameters are retained FP32;main matrix/embedding compute and vision output use declared model dtype. Native uses declared parameter dtype. Both load the same checkpoint."
+      },
+      "client_command": [
+        "<private-python>",
+        "-B",
+        "<private-evidence>/mm_client_entry.py",
+        "<private-evidence>/jittor_mm_04"
+      ],
+      "client_artifact": "private-evidence:r94/jittor_mm_04/client_result.json",
+      "client_sha256": "548943a56049c946222c8a8ad4f8f0c308e308744ab1a871858cc3744f73162c",
+      "l2_audit": {
+        "reference_run_id": "r94_native_scale_out_mm",
+        "raw_artifact": "private-evidence:r94/MM_PAIR_COMPLETE_AUDIT.json",
+        "raw_sha256": "91bc7d4e47c89973412d50970db27fe801df006612d9b769673afb040ce24e95",
+        "outputs": {
+          "first_step_raw_logits": {
+            "elements": 151936,
+            "max_abs": 0.59375,
+            "mean_abs": 0.1432270074801452,
+            "p99_abs": 0.375,
+            "rmse": 0.16970814216095134,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 1893.9885057471265,
+              "mean": 0.1847454671840487,
+              "p99": 1.515728828096774
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "dtype": "Model bfloat16;compute_logits returns bfloat16 before sampling;stored float32"
+          }
+        },
+        "discrete": {
+          "native_tokens": [
+            2518,
+            151645
+          ],
+          "jittor_tokens": [
+            2518,
+            151645
+          ],
+          "full_tokens_equal": true,
+          "native_text": " red",
+          "jittor_text": " red",
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "top1_top2": {
+            "native": {
+              "top1": 2518,
+              "top2": 3731,
+              "gap": 4.25
+            },
+            "jittor": {
+              "top1": 2518,
+              "top2": 3731,
+              "gap": 4.0
+            }
+          },
+          "finish_reason": {
+            "native": "stop",
+            "jittor": "stop"
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "compilation_mode": 0,
+          "attention_backend": "TRITON_ATTN",
+          "vision_attention_backend": "TORCH_SDPA",
+          "max_model_len": 4096,
+          "max_num_seqs": 1,
+          "gpu_memory_utilization": 0.35,
+          "decode_replay": false,
+          "runtime_library_preload": [
+            "CUDA13.0.88 libnvrtc.so.13",
+            "CUDA13.0.88 libcudart.so.13"
+          ],
+          "physical_gpu_identity": "Same physical RTX4090;exact identity privately verified",
+          "input": "Original224x224solid-redimage and one-word color question",
+          "sampling": {
+            "max_tokens": 20,
+            "temperature": 0.0
+          },
+          "limit_mm_per_prompt": {
+            "image": 1,
+            "video": 0
+          },
+          "kv_cache_memory_bytes": 536870912,
+          "enable_prefix_caching": false,
+          "async_scheduling": false
+        },
+        "scope": "Complete first-generation-step vocab only,matching original prompt/image and model positions. Returned Raw is bfloat16,stored float32. Later Raw,ProcessedLogits,Logprobs,vision intermediate full tensors and KV bytes NOT_COLLECTED. No numeric-threshold or bitwise verdict."
+      }
+    },
+    "r94_native_vl_fp16_offline": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/vision_language_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/vision_language_offline.py": "3bf35f7e39f845648693c933e22e22071be74a5f646023a5cdbebdc0f4a8c1b4"
+      },
+      "source_adapter_commit": "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a",
+      "source_framework_commit": null,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "native_offline_03",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "compilation_mode": 0,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.45,
+        "decode_replay": false,
+        "runtime_library_preload": [
+          "CUDA13.0.88 libnvrtc.so.13",
+          "CUDA13.0.88 libcudart.so.13"
+        ],
+        "physical_gpu_identity": "Same physical RTX4090;exact identity privately verified",
+        "input": "Original1770x1180cherry-blossom image and original descriptive question;one CLI prompt",
+        "sampling": {
+          "max_tokens": 64,
+          "temperature": 0.2
+        },
+        "limit_mm_per_prompt": {
+          "image": 1,
+          "video": 0
+        },
+        "mm_processor_cache_gb": 0,
+        "mm_processor_kwargs": {
+          "min_pixels": 784,
+          "max_pixels": 1003520,
+          "fps": 1
+        },
+        "original_default_model": "Qwen/Qwen3-VL-4B-Instruct",
+        "declared_model_substitution": true
+      },
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-evidence>/offline_child.py"
+      ],
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r94/native_offline_03/receipt.json",
+      "raw_sha256": "88595e3e95b07ca86572d04e2d3b088f0227d5fb83fdc2748dc0969727594f2a",
+      "stdout_artifact": "private-evidence:r94/native_offline_03/run.log",
+      "stdout_sha256": "9c48c83a1b50c2b3191904a28f37aff619315dfe09a8030b2fdab458fc18ac15",
+      "passed_conditions": [
+        "original_main_complete",
+        "original_image_question_and_sampling_preserved",
+        "real_vision_output_on_CUDA",
+        "complete_generated_tokens_text_and_finish_reason",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "parent_and_EngineCore_exit0"
+      ],
+      "discrete": {
+        "native_tokens": [
+          28715,
+          389,
+          279,
+          2168,
+          3897,
+          11,
+          1588,
+          374,
+          264,
+          11682,
+          4008,
+          315,
+          1181,
+          2213,
+          1447,
+          785,
+          2168,
+          40155,
+          264,
+          60981,
+          1651,
+          315,
+          264,
+          16217,
+          11,
+          6481,
+          21271,
+          11,
+          3881,
+          438,
+          279,
+          3070,
+          45948,
+          9344,
+          97219,
+          7407,
+          304,
+          3070,
+          52854,
+          16032,
+          11,
+          6323,
+          334,
+          13,
+          576,
+          10300,
+          374,
+          4429,
+          504,
+          264,
+          3347,
+          9210,
+          11,
+          3330,
+          705,
+          1526,
+          264,
+          27950,
+          62971,
+          315,
+          40880,
+          88758,
+          12408,
+          304
+        ],
+        "jittor_tokens": [
+          28715,
+          389,
+          279,
+          2168,
+          3897,
+          11,
+          1588,
+          374,
+          264,
+          11682,
+          4008,
+          315,
+          1181,
+          2213,
+          1447,
+          785,
+          2168,
+          40155,
+          264,
+          60981,
+          1651,
+          315,
+          264,
+          16217,
+          11,
+          6481,
+          21271,
+          11,
+          3881,
+          438,
+          279,
+          3070,
+          45948,
+          21938,
+          334,
+          320,
+          269,
+          3070,
+          45948,
+          21938,
+          315,
+          26194,
+          334,
+          701,
+          3884,
+          1526,
+          264,
+          39305,
+          315,
+          32976,
+          40880,
+          49723,
+          6940,
+          13,
+          576,
+          10300,
+          374,
+          4429,
+          504,
+          264,
+          3347,
+          9210,
+          11,
+          3330
+        ],
+        "full_tokens_equal": false,
+        "native_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Skytree**, located in **Tokyo, Japan**. The photograph is taken from a low angle, looking up through a dense canopy of cherry blossom trees in",
+        "jittor_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Sky Tower** (or **Sky Tower of Tokyo**), seen through a foreground of vibrant cherry blossoms. The photograph is taken from a low angle, looking",
+        "text_equal": false,
+        "first_divergence_1based": 34,
+        "top1_top2": {
+          "native": {
+            "top1": 28715,
+            "top2": 1986,
+            "gap": 0.46875
+          },
+          "jittor": {
+            "top1": 28715,
+            "top2": 1986,
+            "gap": 0.21875
+          }
+        },
+        "finish_reason": {
+          "native": "length",
+          "jittor": "length"
+        }
+      },
+      "owner_and_Core_exit0_verified": true,
+      "evidence": {
+        "actual_vision_output": {
+          "shape": [
+            950,
+            8192
+          ],
+          "dtype": "torch.float16",
+          "device": "cuda:0"
+        },
+        "matrix_weight_dtypes": [
+          "torch.float16"
+        ],
+        "parameter_dtypes": [
+          "torch.float16"
+        ],
+        "float32_parameter_count": 0,
+        "normalization_dtype_note": "Jittor visual LayerNorm parameters are retained FP32;main matrix/embedding compute and vision output use declared model dtype. Native uses declared parameter dtype. Both load the same checkpoint."
+      }
+    },
+    "r94_jittor_vl_fp16_offline": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/vision_language_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/vision_language_offline.py": "3bf35f7e39f845648693c933e22e22071be74a5f646023a5cdbebdc0f4a8c1b4"
+      },
+      "source_adapter_commit": "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_offline_01",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "compilation_mode": 0,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.45,
+        "decode_replay": false,
+        "runtime_library_preload": [
+          "CUDA13.0.88 libnvrtc.so.13",
+          "CUDA13.0.88 libcudart.so.13"
+        ],
+        "physical_gpu_identity": "Same physical RTX4090;exact identity privately verified",
+        "input": "Original1770x1180cherry-blossom image and original descriptive question;one CLI prompt",
+        "sampling": {
+          "max_tokens": 64,
+          "temperature": 0.2
+        },
+        "limit_mm_per_prompt": {
+          "image": 1,
+          "video": 0
+        },
+        "mm_processor_cache_gb": 0,
+        "mm_processor_kwargs": {
+          "min_pixels": 784,
+          "max_pixels": 1003520,
+          "fps": 1
+        },
+        "original_default_model": "Qwen/Qwen3-VL-4B-Instruct",
+        "declared_model_substitution": true
+      },
+      "command": [
+        "<private-python>",
+        "-B",
+        "<private-evidence>/offline_child.py"
+      ],
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r94/jittor_offline_01/receipt.json",
+      "raw_sha256": "03a7d8bc618570ea5429d03fb75504064c22385106ddf279b7857363b26d2ec2",
+      "stdout_artifact": "private-evidence:r94/jittor_offline_01/run.log",
+      "stdout_sha256": "89aeedba5f8a0d4b647e3d28369d30fa3e8d1e7aaf9b57fd18820ad0703264ea",
+      "passed_conditions": [
+        "original_main_complete",
+        "original_image_question_and_sampling_preserved",
+        "real_vision_output_on_CUDA",
+        "complete_generated_tokens_text_and_finish_reason",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "parent_and_EngineCore_exit0"
+      ],
+      "discrete": {
+        "native_tokens": [
+          28715,
+          389,
+          279,
+          2168,
+          3897,
+          11,
+          1588,
+          374,
+          264,
+          11682,
+          4008,
+          315,
+          1181,
+          2213,
+          1447,
+          785,
+          2168,
+          40155,
+          264,
+          60981,
+          1651,
+          315,
+          264,
+          16217,
+          11,
+          6481,
+          21271,
+          11,
+          3881,
+          438,
+          279,
+          3070,
+          45948,
+          9344,
+          97219,
+          7407,
+          304,
+          3070,
+          52854,
+          16032,
+          11,
+          6323,
+          334,
+          13,
+          576,
+          10300,
+          374,
+          4429,
+          504,
+          264,
+          3347,
+          9210,
+          11,
+          3330,
+          705,
+          1526,
+          264,
+          27950,
+          62971,
+          315,
+          40880,
+          88758,
+          12408,
+          304
+        ],
+        "jittor_tokens": [
+          28715,
+          389,
+          279,
+          2168,
+          3897,
+          11,
+          1588,
+          374,
+          264,
+          11682,
+          4008,
+          315,
+          1181,
+          2213,
+          1447,
+          785,
+          2168,
+          40155,
+          264,
+          60981,
+          1651,
+          315,
+          264,
+          16217,
+          11,
+          6481,
+          21271,
+          11,
+          3881,
+          438,
+          279,
+          3070,
+          45948,
+          21938,
+          334,
+          320,
+          269,
+          3070,
+          45948,
+          21938,
+          315,
+          26194,
+          334,
+          701,
+          3884,
+          1526,
+          264,
+          39305,
+          315,
+          32976,
+          40880,
+          49723,
+          6940,
+          13,
+          576,
+          10300,
+          374,
+          4429,
+          504,
+          264,
+          3347,
+          9210,
+          11,
+          3330
+        ],
+        "full_tokens_equal": false,
+        "native_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Skytree**, located in **Tokyo, Japan**. The photograph is taken from a low angle, looking up through a dense canopy of cherry blossom trees in",
+        "jittor_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Sky Tower** (or **Sky Tower of Tokyo**), seen through a foreground of vibrant cherry blossoms. The photograph is taken from a low angle, looking",
+        "text_equal": false,
+        "first_divergence_1based": 34,
+        "top1_top2": {
+          "native": {
+            "top1": 28715,
+            "top2": 1986,
+            "gap": 0.46875
+          },
+          "jittor": {
+            "top1": 28715,
+            "top2": 1986,
+            "gap": 0.21875
+          }
+        },
+        "finish_reason": {
+          "native": "length",
+          "jittor": "length"
+        }
+      },
+      "owner_and_Core_exit0_verified": true,
+      "evidence": {
+        "actual_vision_output": {
+          "shape": [
+            950,
+            8192
+          ],
+          "dtype": "torch.float16",
+          "device": "cuda:0"
+        },
+        "matrix_weight_dtypes": [
+          "torch.float16"
+        ],
+        "parameter_dtypes": [
+          "torch.float16",
+          "torch.float32"
+        ],
+        "float32_parameter_count": 104,
+        "normalization_dtype_note": "Jittor visual LayerNorm parameters are retained FP32;main matrix/embedding compute and vision output use declared model dtype. Native uses declared parameter dtype. Both load the same checkpoint."
+      },
+      "l2_audit": {
+        "reference_run_id": "r94_native_vl_fp16_offline",
+        "raw_artifact": "private-evidence:r94/OFFLINE_PAIR_COMPLETE_AUDIT.json",
+        "raw_sha256": "205b3d5f8ed43ba67058db3c0f447332d71da872a16d49658776998695719e38",
+        "outputs": {
+          "first_step_raw_logits": {
+            "elements": 151936,
+            "max_abs": 1.0546875,
+            "mean_abs": 0.0991910996026161,
+            "p99_abs": 0.33988342285156214,
+            "rmse": 0.12662207371115727,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 8544.28,
+              "mean": 0.35923284173411724,
+              "p99": 2.1484040071640846
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "dtype": "Model float16;compute_logits returns float16 before sampling;stored float32"
+          }
+        },
+        "discrete": {
+          "native_tokens": [
+            28715,
+            389,
+            279,
+            2168,
+            3897,
+            11,
+            1588,
+            374,
+            264,
+            11682,
+            4008,
+            315,
+            1181,
+            2213,
+            1447,
+            785,
+            2168,
+            40155,
+            264,
+            60981,
+            1651,
+            315,
+            264,
+            16217,
+            11,
+            6481,
+            21271,
+            11,
+            3881,
+            438,
+            279,
+            3070,
+            45948,
+            9344,
+            97219,
+            7407,
+            304,
+            3070,
+            52854,
+            16032,
+            11,
+            6323,
+            334,
+            13,
+            576,
+            10300,
+            374,
+            4429,
+            504,
+            264,
+            3347,
+            9210,
+            11,
+            3330,
+            705,
+            1526,
+            264,
+            27950,
+            62971,
+            315,
+            40880,
+            88758,
+            12408,
+            304
+          ],
+          "jittor_tokens": [
+            28715,
+            389,
+            279,
+            2168,
+            3897,
+            11,
+            1588,
+            374,
+            264,
+            11682,
+            4008,
+            315,
+            1181,
+            2213,
+            1447,
+            785,
+            2168,
+            40155,
+            264,
+            60981,
+            1651,
+            315,
+            264,
+            16217,
+            11,
+            6481,
+            21271,
+            11,
+            3881,
+            438,
+            279,
+            3070,
+            45948,
+            21938,
+            334,
+            320,
+            269,
+            3070,
+            45948,
+            21938,
+            315,
+            26194,
+            334,
+            701,
+            3884,
+            1526,
+            264,
+            39305,
+            315,
+            32976,
+            40880,
+            49723,
+            6940,
+            13,
+            576,
+            10300,
+            374,
+            4429,
+            504,
+            264,
+            3347,
+            9210,
+            11,
+            3330
+          ],
+          "full_tokens_equal": false,
+          "native_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Skytree**, located in **Tokyo, Japan**. The photograph is taken from a low angle, looking up through a dense canopy of cherry blossom trees in",
+          "jittor_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Sky Tower** (or **Sky Tower of Tokyo**), seen through a foreground of vibrant cherry blossoms. The photograph is taken from a low angle, looking",
+          "text_equal": false,
+          "first_divergence_1based": 34,
+          "top1_top2": {
+            "native": {
+              "top1": 28715,
+              "top2": 1986,
+              "gap": 0.46875
+            },
+            "jittor": {
+              "top1": 28715,
+              "top2": 1986,
+              "gap": 0.21875
+            }
+          },
+          "finish_reason": {
+            "native": "length",
+            "jittor": "length"
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "dtype": "float16",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "compilation_mode": 0,
+          "attention_backend": "TRITON_ATTN",
+          "vision_attention_backend": "TORCH_SDPA",
+          "max_model_len": 4096,
+          "max_num_seqs": 1,
+          "gpu_memory_utilization": 0.45,
+          "decode_replay": false,
+          "runtime_library_preload": [
+            "CUDA13.0.88 libnvrtc.so.13",
+            "CUDA13.0.88 libcudart.so.13"
+          ],
+          "physical_gpu_identity": "Same physical RTX4090;exact identity privately verified",
+          "input": "Original1770x1180cherry-blossom image and original descriptive question;one CLI prompt",
+          "sampling": {
+            "max_tokens": 64,
+            "temperature": 0.2
+          },
+          "limit_mm_per_prompt": {
+            "image": 1,
+            "video": 0
+          },
+          "mm_processor_cache_gb": 0,
+          "mm_processor_kwargs": {
+            "min_pixels": 784,
+            "max_pixels": 1003520,
+            "fps": 1
+          },
+          "original_default_model": "Qwen/Qwen3-VL-4B-Instruct",
+          "declared_model_substitution": true
+        },
+        "scope": "Complete first-generation-step vocab only,matching original prompt/image and model positions. Returned Raw is float16,stored float32. Later Raw,ProcessedLogits,Logprobs,vision intermediate full tensors and KV bytes NOT_COLLECTED. No numeric-threshold or bitwise verdict."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency. R91 officialDashboards:Grafana two original configurations imported and70 real historical-metric queries finite;original raw-JSON API400 retained;Perses original0.55.1 format prerequisite still blocked. Monitoring host-only,no new CUDA inference or PASS. PR65/69 review dependency retained. R90 independent unmergedPR68 exacte2candidate:Native4RAGmodescomplete;Jittor first42documentembedding Core-11,HTTP500,finalfallbackNOTCOLLECTED,noBpairedL2;keptseparatefrommainmeta blocker. NoPASS,Frameworkedit,repeatReward/Classificationorcertificategatebypass. R93 Scale Out at actual9d900976:text original Native/Jittor CUDA and first-step FP32 descriptive audit complete;image Native original succeeds but Jittor service startup fails in vision rotary provider before client,API/Core exit1;no image pairedL2. Whole taskPARTIAL,notPASS.All156 prior run objects and actual sourceSHAs preserved. Candidate vision-rotary and multidimensional-position delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency. R91 officialDashboards:Grafana two original configurations imported and70 real historical-metric queries finite;original raw-JSON API400 retained;Perses original0.55.1 format prerequisite still blocked. Monitoring host-only,no new CUDA inference or PASS. PR65/69 review dependency retained. R90 independent unmergedPR68 exacte2candidate:Native4RAGmodescomplete;Jittor first42documentembedding Core-11,HTTP500,finalfallbackNOTCOLLECTED,noBpairedL2;keptseparatefrommainmeta blocker. NoPASS,Frameworkedit,repeatReward/Classificationorcertificategatebypass. R93 Scale Out at actual9d900976:text original Native/Jittor CUDA and first-step FP32 descriptive audit complete;image Native original succeeds but Jittor service startup fails in vision rotary provider before client,API/Core exit1;no image pairedL2. Whole taskPARTIAL,notPASS.All156 prior run objects and actual sourceSHAs preserved. Candidate vision-rotary and multidimensional-position delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R94 exactPR71candidate BF16 ScaleOutimage original paired and audited;oldFP32text evidence retained withdtype-matched current-source review. FP16Multimodal single-image source supported,butothersevenofficialmembers unverified;wholegroupPARTIAL. Historical160originalruns unchanged.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"

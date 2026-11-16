@@ -221,9 +221,21 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r94 jittor vl fp16 offline](#execution-r94-jittor-vl-fp16-offline) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/generate/multimodal/vision_language_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float16", "enforce_eager": true, "gpu_memory_utilization": 0.45, "input": "Original1770x1180cherry-blossom image and original descriptive question;one CLI prompt", "max_model_len": 4096, "sampling": {"max_tokens": 64, "temperature": 0.2}, "seed": 7, "tensor_parallel_size": 1, "vision_attention_backend": "TORCH_SDPA"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same checkpoint/tokenizer/image/prompt/model dtype and declared comparable execution config,all numeric and discrete differences preserved.", "run_id": "r94_native_vl_fp16_offline"}; {"L2": "Approved descriptive actual error audit only;no universal Max threshold/bitwise claim."} | 98dff2a / 0a23c24 / 41a7057 | ["Selected float16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Original 4B/four-prompt defaults replaced by declared2B/one-prompt representative;0.45GPUbudget used onboth backends because0.5failedNative admission. Originalimage/question/temperature0.2/max64 unchanged.", "Both hit original64-token limit;token sequences diverge at34,not a bitwise or quality-equivalence claim.", "Only one of eight official Multimodal source members covered;whole Multimodal task remains PARTIAL."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/generate/multimodal/vision_language_offline.py` / cuda | reason: One declared Qwen3-VL FP16 single-image representative of this source;other seven source members remain unverified,wholegroupPARTIAL.; target_level: L2; command: Unmodified official vision_language_offline.py via recorded externalconfiguration;commands redacted inrun.; reference_command: Same original input and configuration on independent Native environment. | 通过; ["Selected float16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Original 4B/four-prompt defaults replaced by declared2B/one-prompt representative;0.45GPUbudget used onboth backends because0.5failedNative admission. Originalimage/question/temperature0.2/max64 unchanged.", "Both hit original64-token limit;token sequences diverge at34,not a bitwise or quality-equivalence claim.", "Only one of eight official Multimodal source members covered;whole Multimodal task remains PARTIAL."]; Selected complete original FP16 single-image workflow only,not whole Multimodal group. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-pooling-embed"></a>
 
@@ -887,7 +899,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r93 jittor scale out mm prerequisite](#execution-r93-jittor-scale-out-mm-prerequisite)<br>[Jittor：r93 jittor scale out text](#execution-r93-jittor-scale-out-text) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r93 jittor scale out text](#execution-r93-jittor-scale-out-text)<br>[Jittor：r94 jittor scale out mm](#execution-r94-jittor-scale-out-mm) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -895,12 +907,12 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/scale_out/example_mm_serve.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "bfloat16", "enforce_eager": true, "input": "Original224x224solid-redimage and one-word color question", "limit_mm_per_prompt": {"image": 1, "video": 0}, "max_model_len": 4096, "seed": 7, "tensor_parallel_size": 1, "vision_attention_backend": "TORCH_SDPA"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Exact original red image render/generate client succeeds on Native;Jittor service startup fails before client can run.", "run_id": "r93_native_scale_out_mm"}; {"L2": "NOT_EVALUATED:no returned Jittor image-model outputs;FP32 text statistics cannot substitute for BF16 image-model audit."} | 98dff2a / 0a23c24 / 9d90097 | ["New actual Adapter integration failure:vision ApplyRotaryEmb.forward_cuda obtains a permissive apply_rotary_emb stub object,then .view() raises AttributeError. No mathematical kernel modification or repeated failure run.", "Jittor actual API parent and EngineCore exit1,notSIGSEGV;official client NOT_RUN after shared startup prerequisite failed. Metadata RPC/final fallback and BF16 outputs NOT_COLLECTED.", "Native unchanged original completed render HTTP200 with actual image features,then directly composed generate HTTP200 and decoded red. First-step Raw was not collected because initial observer required non-null input_ids. No redundant Native supplement after Jittor failure.", "Exact original model was obtained legally and weight SHA verified;this is not a missing-model blocker. Eager TP1 BF16/TRITON_ATTN/TORCH_SDPA vision scope only;other settings/default compilation/video/distributed clusters not claimed.", "The group cannot be fullPASS:one source supported,one actual L1 prerequisite blocked. Formal aggregate remains PARTIAL;do not promote based on text success."] |
+| `example:examples/scale_out/example_mm_serve.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Original224x224solid-redimage and one-word color question", "max_model_len": 4096, "sampling": {"max_tokens": 20, "temperature": 0.0}, "seed": 7, "tensor_parallel_size": 1, "vision_attention_backend": "TORCH_SDPA"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same checkpoint/tokenizer/image/prompt/model dtype and declared comparable execution config,all numeric and discrete differences preserved.", "run_id": "r94_native_scale_out_mm"}; {"L2": "Approved descriptive actual error audit only;no universal Max threshold/bitwise claim."} | 98dff2a / 0a23c24 / 41a7057 | ["Selected bfloat16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Historical R93 original placeholder/view failure retained unchanged;resolved only by exact PR71 candidate,not relabeled as old-run success.", "Common Native Python protocol client for both independent services;direct client underJittor Python not claimed."] |
 | `example:examples/scale_out/token_generation_client.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original31-token non-thinking EU question", "max_model_len": 2048, "sampling": {"detokenize": false, "max_tokens": 24, "temperature": 0.2}, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same exact official model,weights,tokenizer,input,configuration and GPU;preserve all actual numeric and discrete differences.", "run_id": "r93_native_scale_out_text"}; {"L2": "Descriptive actual first-step full-vocab errors,no universal numeric threshold;exact original API/composition/output/lifecycle checks retained."} | 98dff2a / 0a23c24 / 9d90097 | ["Selected original FP32 Qwen3-0.6B text token-generation workflow,original stochastic temperature0.2.", "Eager TP1 TRITON_ATTN;default compilation,other dtypes/models,distributed cluster/throughput/scaling claims NOT_TESTED.", "First-step complete Raw Logits only;later Raw,ProcessedLogits,Logprobs,KV bytes and vision intermediate tensors NOT_COLLECTED. Raw returned dtype recorded separately from stored float32 and model dtype.", "The common Native Python client constructs payloads for both servers. Jittor server/frontend/model execution is tested;direct client execution under Jittor Python NOT_RUN.", "Native and Jittor may log EngineDeadError during requested SIGINT shutdown;all requests finish first,actual owner/Core exits remain explicitly checked."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/scale_out/example_mm_serve.py` / cuda | reason: Both official group sources selected with exact original models;Native control completes but Jittor image service fails before client,minimum reproduction retained.; target_level: L2; command: Original BF16 Qwen3-VL2B eager service startup fails in vision RoPE;example_mm_serve.py client NOT_RUN. Exact redacted server argv in run.; reference_command: Unchanged official example_mm_serve.py original client against exact Qwen3-VL2B Native BF16 CUDA service. | 阻塞; ["New actual Adapter integration failure:vision ApplyRotaryEmb.forward_cuda obtains a permissive apply_rotary_emb stub object,then .view() raises AttributeError. No mathematical kernel modification or repeated failure run.", "Jittor actual API parent and EngineCore exit1,notSIGSEGV;official client NOT_RUN after shared startup prerequisite failed. Metadata RPC/final fallback and BF16 outputs NOT_COLLECTED.", "Native unchanged original completed render HTTP200 with actual image features,then directly composed generate HTTP200 and decoded red. First-step Raw was not collected because initial observer required non-null input_ids. No redundant Native supplement after Jittor failure.", "Exact original model was obtained legally and weight SHA verified;this is not a missing-model blocker. Eager TP1 BF16/TRITON_ATTN/TORCH_SDPA vision scope only;other settings/default compilation/video/distributed clusters not claimed.", "The group cannot be fullPASS:one source supported,one actual L1 prerequisite blocked. Formal aggregate remains PARTIAL;do not promote based on text success."]; BLOCKED by actual vision rotary provider type error before client;not a second executed client FAIL;no paired image L2 or groupPASS. |
+| `example:examples/scale_out/example_mm_serve.py` / cuda | reason: Both exact ScaleOut source members required and nowcomplete within declared representatives.; target_level: L2; command: Unmodified official example_mm_serve.py via recorded externalconfiguration;commands redacted inrun.; reference_command: Same original input and configuration on independent Native environment. | 通过; ["Selected bfloat16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Historical R93 original placeholder/view failure retained unchanged;resolved only by exact PR71 candidate,not relabeled as old-run success.", "Common Native Python protocol client for both independent services;direct client underJittor Python not claimed."]; Selected complete original BF16 render/generate workflow. |
 | `example:examples/scale_out/token_generation_client.py` / cuda | reason: Both exact official group originals required;all selected original model/workflow conditions complete,not one representative source alone.; target_level: L2; command: Original token_generation_client.py on Jittor CUDA service;redacted complete server/client commands and immutable hashes in matched run.; reference_command: Same unmodified original token_generation_client.py and configuration on independent Native CUDA service. | 通过; ["Selected original FP32 Qwen3-0.6B text token-generation workflow,original stochastic temperature0.2.", "Eager TP1 TRITON_ATTN;default compilation,other dtypes/models,distributed cluster/throughput/scaling claims NOT_TESTED.", "First-step complete Raw Logits only;later Raw,ProcessedLogits,Logprobs,KV bytes and vision intermediate tensors NOT_COLLECTED. Raw returned dtype recorded separately from stored float32 and model dtype.", "The common Native Python client constructs payloads for both servers. Jittor server/frontend/model execution is tested;direct client execution under Jittor Python NOT_RUN.", "Native and Jittor may log EngineDeadError during requested SIGINT shutdown;all requests finish first,actual owner/Core exits remain explicitly checked."]; Complete declared official text workflow;paired first-step descriptive audit,not untested cluster/default-compile acceptance. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
@@ -4248,6 +4260,80 @@ Minimal dtype-bound current-source certificate regression: four original prompts
 实测版本：vLLM 0.29.0, torch API 未记录.
 
 Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r94-native-scale-out-mm"></a>
+
+### PyTorch：r94 native scale out mm
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r94-jittor-scale-out-mm"></a>
+
+### Jittor：r94 jittor scale out mm
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete first-generation-step vocab only,matching original prompt/image and model positions. Returned Raw is bfloat16,stored float32. Later Raw,ProcessedLogits,Logprobs,vision intermediate full tensors and KV bytes NOT_COLLECTED. No numeric-threshold or bitwise verdict.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_step_raw_logits (Model bfloat16;compute_logits returns bfloat16 before sampling;stored float32) | 0.59375 | 0.1432270074801452 | 0.375 | 0.16970814216095134 | 1.515728828096774 |
+
+离散输出：{"finish_reason": {"jittor": "stop", "native": "stop"}, "first_divergence_1based": null, "full_tokens_equal": true, "jittor_text": " red", "jittor_tokens": [2518, 151645], "native_text": " red", "native_tokens": [2518, 151645], "text_equal": true, "top1_top2": {"jittor": {"gap": 4.0, "top1": 2518, "top2": 3731}, "native": {"gap": 4.25, "top1": 2518, "top2": 3731}}}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r94-native-vl-fp16-offline"></a>
+
+### PyTorch：r94 native vl fp16 offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r94-jittor-vl-fp16-offline"></a>
+
+### Jittor：r94 jittor vl fp16 offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete first-generation-step vocab only,matching original prompt/image and model positions. Returned Raw is float16,stored float32. Later Raw,ProcessedLogits,Logprobs,vision intermediate full tensors and KV bytes NOT_COLLECTED. No numeric-threshold or bitwise verdict.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_step_raw_logits (Model float16;compute_logits returns float16 before sampling;stored float32) | 1.0546875 | 0.0991910996026161 | 0.33988342285156214 | 0.12662207371115727 | 2.1484040071640846 |
+
+离散输出：{"finish_reason": {"jittor": "length", "native": "length"}, "first_divergence_1based": 34, "full_tokens_equal": false, "jittor_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Sky Tower** (or **Sky Tower of Tokyo**), seen through a foreground of vibrant cherry blossoms. The photograph is taken from a low angle, looking", "jittor_tokens": [28715, 389, 279, 2168, 3897, 11, 1588, 374, 264, 11682, 4008, 315, 1181, 2213, 1447, 785, 2168, 40155, 264, 60981, 1651, 315, 264, 16217, 11, 6481, 21271, 11, 3881, 438, 279, 3070, 45948, 21938, 334, 320, 269, 3070, 45948, 21938, 315, 26194, 334, 701, 3884, 1526, 264, 39305, 315, 32976, 40880, 49723, 6940, 13, 576, 10300, 374, 4429, 504, 264, 3347, 9210, 11, 3330], "native_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Skytree**, located in **Tokyo, Japan**. The photograph is taken from a low angle, looking up through a dense canopy of cherry blossom trees in", "native_tokens": [28715, 389, 279, 2168, 3897, 11, 1588, 374, 264, 11682, 4008, 315, 1181, 2213, 1447, 785, 2168, 40155, 264, 60981, 1651, 315, 264, 16217, 11, 6481, 21271, 11, 3881, 438, 279, 3070, 45948, 9344, 97219, 7407, 304, 3070, 52854, 16032, 11, 6323, 334, 13, 576, 10300, 374, 4429, 504, 264, 3347, 9210, 11, 3330, 705, 1526, 264, 27950, 62971, 315, 40880, 88758, 12408, 304], "text_equal": false, "top1_top2": {"jittor": {"gap": 0.21875, "top1": 28715, "top2": 1986}, "native": {"gap": 0.46875, "top1": 28715, "top2": 1986}}}
+非有限值：{"jittor": 0, "native": 0}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
