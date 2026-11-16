@@ -264,7 +264,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 8 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r100 jittor multi image generate](#execution-r100-jittor-multi-image-generate)<br>[Jittor：r94 jittor vl fp16 offline](#execution-r94-jittor-vl-fp16-offline)<br>[Jittor：r96 jittor vl online url base64](#execution-r96-jittor-vl-online-url-base64) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 8 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r103 jittor multi image generate chat](#execution-r103-jittor-multi-image-generate-chat)<br>[Jittor：r94 jittor vl fp16 offline](#execution-r94-jittor-vl-fp16-offline)<br>[Jittor：r96 jittor vl online url base64](#execution-r96-jittor-vl-online-url-base64) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -278,7 +278,7 @@
 | `example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "chat_type": "single-image", "dtype": "bfloat16", "enforce_eager": true, "input": "Original single-image URL and base64 requests;identical original boardwalk image and4176 prompt tokens.", "max_completion_tokens": 32, "max_model_len": 4600, "seed": 7, "tensor_parallel_size": 1, "vision_attention_backend": "TORCH_SDPA"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Same original image,prompt/tokenizer/template,checkpoint,requestedmodeldtype and comparable config;actual intermediate dtype differences,Rawerrors and Token divergences retained.", "run_id": "r96_native_vl_online_url_base64"}; {"L2": "Approved descriptive actual-error audit;no universal threshold/bitwise verdict."} | 98dff2a / 0a23c24 / 1ce8bae | ["Selected Qwen3-VL2B BF16TP1 eager single-image URL/base64;not originalLlava/default compile or otherchattypes.", "Other six official Multimodal source files remain unverified with specific local checkpoint gaps recorded privately. Whole task remains PARTIAL;no new whole-task PASS.", "Optional local image branch skipped by original source because hardcoded file absent;not claimed.", "Both original32-token caps hit finish_reason=length;full capped outputs retained. Native URL/base64 outputs also differ;no independent reproducibility claim.", "Jittor visual LayerNorm parameters retainedFP32 versusNativeBF16;allmatrix/vision/Raw outputs BF16. Not identical intermediate dtype.", "HTTP status/wire payload NOT_COLLECTED because optional transport observer did not fire;actual SDK completions,API-generated sequences and vision computation verified.", "First-prefill Raw only;laterRaw/Processed/Logprobs/fullvisionintermediates/KVbytes NOT_COLLECTED.", "Shared Native Python original client against separate Native/Jittor CUDA services;direct Jittor Python client not claimed."] |
 | `example:examples/generate/multimodal/qwen2_5_omni/only_thinker.py` | 未记录 | 未记录; 未记录 | 98dff2a / 未记录 / 未记录 | ["NOT_RUN in this round: BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen2.5-Omni-7B, four original query types (mixed,video-audio,multi-audio,multi-image). / No Omni/audio-capable checkpoint in inventoried roots. Qwen3-VL image/text model cannot substitute for auditory/mixed capabilities.", "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.", "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."] |
 | `example:examples/generate/multimodal/qwen3_omni/only_thinker.py` | 未记录 | 未记录; 未记录 | 98dff2a / 未记录 / 未记录 | ["NOT_RUN in this round: BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen3-Omni-30B-A3B-Instruct or genuinely compatible Omni checkpoint; four original query types. / No Omni checkpoint in inventoried roots. Local Qwen3-30B-A3B-FP8 is text-only Qwen3Moe, not an Omni model.", "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.", "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."] |
-| `example:examples/generate/multimodal/vision_language_multi_image_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float16", "enforce_eager": true, "gpu_memory_utilization": 0.4, "input": "Original duck and lion images plus original question; two selected methods generate/chat.", "input_images": "Original unchanged duck/lion assets via upstream opt-in media cache; hashes verified privately", "kv_cache_memory_bytes": 536870912, "max_model_len": 4096, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "max_tokens": 256, "mm_encoder_attn_backend": "TORCH_SDPA", "mm_processor_kwargs": {"max_pixels": 524288, "min_pixels": 1024}, "model": "Qwen/Qwen3-VL-2B-Instruct", "num_images": 2, "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "seed": 7, "temperature": 0, "tp": 1, "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}} | {"backend": "Independent Native PyTorch-vLLM", "chat_run_id": "r100_native_multi_image_chat", "comparison": "Same original image bytes, model, processor, dtype and constructor settings. No paired Jittor output exists.", "run_id": "r100_native_multi_image_generate"}; {"L2": "NOT_COLLECTED_NO_JITTOR_OUTPUTS; no threshold or bitwise requirement."} | 98dff2a / 0a23c24 / f1e9d1b | ["Selected original two-image generate and chat on Native complete; Jittor generate fails before request at Qwen3VL rot_pos_emb torch.cat(pos_ids,dim=0,out=pinned), then concatenation setitem rejects mixed backend/device tensors. Owner/Core exit1; no Jittor generation.", "Jittor chat is NOT_RUN because the identical model constructor and two-image encoder warmup already failed; this is a dependent unexecuted configuration, not an additional observed client failure.", "Raw paired L2 NOT_COLLECTED: Native first-step FP16 returned Logits (stored FP32) retained, but no Jittor Logits. Max/Mean/P99/RMSE/relative error, paired Token agreement and first divergence are unavailable, not zero. Final Jittor fallback NOT_COLLECTED.", "Qwen3-VL-2B explicitly substitutes original Qwen2.5-VL-3B model and processor. FP16 TP1 eager, vision TORCH_SDPA, original duck/lion bytes, declared processor pixel budget and fixed512MiB KV. Not default model/compile or arbitrary image-count acceptance.", "Earlier Native chat attempt generated output and Core exited0 but private observer missed chat return, causing owner exit1; retained as observer error. Corrected observer repeat captured full output. No official source/assertion changed.", "New concatenation failure is distinct from earlier Agent A automatic KV memory-budget failure; no claim of same configuration or unique underlying cause. Repro saved for A after current Block Table priority."] |
+| `example:examples/generate/multimodal/vision_language_multi_image_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float16", "enforce_eager": true, "gpu_memory_utilization": 0.4, "input": "Original duck and lion images plus original question; two selected methods generate/chat.", "input_images": "Original unchanged duck/lion assets via upstream opt-in media cache; hashes verified privately", "kv_cache_memory_bytes": 536870912, "max_model_len": 4096, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "max_tokens": 256, "mm_encoder_attn_backend": "TORCH_SDPA", "mm_processor_kwargs": {"max_pixels": 524288, "min_pixels": 1024}, "model": "Qwen/Qwen3-VL-2B-Instruct", "num_images": 2, "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "seed": 7, "temperature": 0, "tp": 1, "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}} | {"actual_reference_source": "f1e9d1b85d5f57266ccf80d11d7f7f213acf3059", "backend": "Independent Native PyTorch-vLLM", "comparison": "Immutable R100 reference reused after exact original source/runner,input,prompt IDs,sampling,checkpoint/GPU and first-model-history checks. Old source SHA retained.", "run_id": "r103_native_multi_image_frozen_reference"}; {"L2": "Approved descriptive numerical audit;no bitwise or numeric PASS threshold."} | 98dff2a / 0a23c24 / 2c689cd | ["Selected Qwen3-VL-2B model+processor substitute for original Qwen2.5-VL-3B,FP16 TP1 eager,original duck/lion bytes and fixed pixel/KV budgets. Default model/default compilation,other image counts and video remain unverified.", "First Raw FP16 prefill only;large actual errors retained. Generate Native/Jittor127/119Tokens firstdiff4;Chat147/97Tokens firstdiff20;both natural stop. Complete raw values and outputs retained privately. Token differences after first divergence are not independent arithmetic errors.", "Historical R100 encoder CPU/CUDA cat failure,unexecuted dependent Chat and original final-fallback absence retained in unchanged original run objects. These are not relabeled as candidate tests.", "Other five official Multimodal source prerequisites remain blocked by missing audio/Omni/Mistral checkpoints or known Whisper prerequisite. Whole group remains PARTIAL despite this source representative completion."] |
 | `example:examples/generate/multimodal/vision_language_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float16", "enforce_eager": true, "gpu_memory_utilization": 0.45, "input": "Original1770x1180cherry-blossom image and original descriptive question;one CLI prompt", "max_model_len": 4096, "sampling": {"max_tokens": 64, "temperature": 0.2}, "seed": 7, "tensor_parallel_size": 1, "vision_attention_backend": "TORCH_SDPA"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same checkpoint/tokenizer/image/prompt/model dtype and declared comparable execution config,all numeric and discrete differences preserved.", "run_id": "r94_native_vl_fp16_offline"}; {"L2": "Approved descriptive actual error audit only;no universal Max threshold/bitwise claim."} | 98dff2a / 0a23c24 / 41a7057 | ["Selected float16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Original 4B/four-prompt defaults replaced by declared2B/one-prompt representative;0.45GPUbudget used onboth backends because0.5failedNative admission. Originalimage/question/temperature0.2/max64 unchanged.", "Both hit original64-token limit;token sequences diverge at34,not a bitwise or quality-equivalence claim.", "Only one of eight official Multimodal source members covered;whole Multimodal task remains PARTIAL."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
@@ -289,7 +289,7 @@
 | `example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py` / cuda | reason: Original CLI single-image selector exercises bothURL/base64;otheroptionalchattypes,localpath andotherofficialfiles outside this declared representative. WholeMultimodal staysPARTIAL.; target_level: L2; command: Original openai_chat_completion_client_for_multimodal.py --chat-type single-image --max-completion-tokens32;declared2Bserver/model and local endpoint mapping;exact commands redacted in run.; reference_command: Same unchanged original client and matching Native CUDA service. | 通过; ["Selected Qwen3-VL2B BF16TP1 eager single-image URL/base64;not originalLlava/default compile or otherchattypes.", "Other six official Multimodal source files remain unverified with specific local checkpoint gaps recorded privately. Whole task remains PARTIAL;no new whole-task PASS.", "Optional local image branch skipped by original source because hardcoded file absent;not claimed.", "Both original32-token caps hit finish_reason=length;full capped outputs retained. Native URL/base64 outputs also differ;no independent reproducibility claim.", "Jittor visual LayerNorm parameters retainedFP32 versusNativeBF16;allmatrix/vision/Raw outputs BF16. Not identical intermediate dtype.", "HTTP status/wire payload NOT_COLLECTED because optional transport observer did not fire;actual SDK completions,API-generated sequences and vision computation verified.", "First-prefill Raw only;laterRaw/Processed/Logprobs/fullvisionintermediates/KVbytes NOT_COLLECTED.", "Shared Native Python original client against separate Native/Jittor CUDA services;direct Jittor Python client not claimed."]; Complete selected original URL/base64 representative only;not whole Multimodal task. |
 | `example:examples/generate/multimodal/qwen2_5_omni/only_thinker.py` / cuda | — | 阻塞; ["NOT_RUN in this round: BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen2.5-Omni-7B, four original query types (mixed,video-audio,multi-audio,multi-image). / No Omni/audio-capable checkpoint in inventoried roots. Qwen3-VL image/text model cannot substitute for auditory/mixed capabilities.", "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.", "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."]; BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen2.5-Omni-7B, four original query types (mixed,video-audio,multi-audio,multi-image). / No Omni/audio-capable checkpoint in inventoried roots. Qwen3-VL image/text model cannot substitute for auditory/mixed capabilities. |
 | `example:examples/generate/multimodal/qwen3_omni/only_thinker.py` / cuda | — | 阻塞; ["NOT_RUN in this round: BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen3-Omni-30B-A3B-Instruct or genuinely compatible Omni checkpoint; four original query types. / No Omni checkpoint in inventoried roots. Local Qwen3-30B-A3B-FP8 is text-only Qwen3Moe, not an Omni model.", "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.", "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."]; BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen3-Omni-30B-A3B-Instruct or genuinely compatible Omni checkpoint; four original query types. / No Omni checkpoint in inventoried roots. Local Qwen3-30B-A3B-FP8 is text-only Qwen3Moe, not an Omni model. |
-| `example:examples/generate/multimodal/vision_language_multi_image_offline.py` / cuda | reason: Native completes both original selected methods; Jittor common encoder prerequisite fails. Whole task remains PARTIAL.; target_level: L2; command: python &lt;private-runner>/run_multi_image.py jittor generate jittor_generate_01; reference_command: python &lt;private-runner>/run_multi_image.py native generate native_generate_01 | 阻塞; ["Selected original two-image generate and chat on Native complete; Jittor generate fails before request at Qwen3VL rot_pos_emb torch.cat(pos_ids,dim=0,out=pinned), then concatenation setitem rejects mixed backend/device tensors. Owner/Core exit1; no Jittor generation.", "Jittor chat is NOT_RUN because the identical model constructor and two-image encoder warmup already failed; this is a dependent unexecuted configuration, not an additional observed client failure.", "Raw paired L2 NOT_COLLECTED: Native first-step FP16 returned Logits (stored FP32) retained, but no Jittor Logits. Max/Mean/P99/RMSE/relative error, paired Token agreement and first divergence are unavailable, not zero. Final Jittor fallback NOT_COLLECTED.", "Qwen3-VL-2B explicitly substitutes original Qwen2.5-VL-3B model and processor. FP16 TP1 eager, vision TORCH_SDPA, original duck/lion bytes, declared processor pixel budget and fixed512MiB KV. Not default model/compile or arbitrary image-count acceptance.", "Earlier Native chat attempt generated output and Core exited0 but private observer missed chat return, causing owner exit1; retained as observer error. Corrected observer repeat captured full output. No official source/assertion changed.", "New concatenation failure is distinct from earlier Agent A automatic KV memory-budget failure; no claim of same configuration or unique underlying cause. Repro saved for A after current Block Table priority."] |
+| `example:examples/generate/multimodal/vision_language_multi_image_offline.py` / cuda | reason: Both declared official Generate and Chat methods independently complete;other task-group sources still missing so whole task PARTIAL.; target_level: L2; command: python &lt;private-runner>/run_multi_image.py jittor generate jittor_generate_01; python &lt;private-runner>/run_multi_image.py jittor chat jittor_chat_01; reference_command: Aggregate immutable R100 Native original Generate and Chat receipts;no rerun or current-candidate source identity claimed. | 通过; ["Selected Qwen3-VL-2B model+processor substitute for original Qwen2.5-VL-3B,FP16 TP1 eager,original duck/lion bytes and fixed pixel/KV budgets. Default model/default compilation,other image counts and video remain unverified.", "First Raw FP16 prefill only;large actual errors retained. Generate Native/Jittor127/119Tokens firstdiff4;Chat147/97Tokens firstdiff20;both natural stop. Complete raw values and outputs retained privately. Token differences after first divergence are not independent arithmetic errors.", "Historical R100 encoder CPU/CUDA cat failure,unexecuted dependent Chat and original final-fallback absence retained in unchanged original run objects. These are not relabeled as candidate tests.", "Other five official Multimodal source prerequisites remain blocked by missing audio/Omni/Mistral checkpoints or known Whisper prerequisite. Whole group remains PARTIAL despite this source representative completion."] |
 | `example:examples/generate/multimodal/vision_language_offline.py` / cuda | reason: One declared Qwen3-VL FP16 single-image representative of this source;other seven source members remain unverified,wholegroupPARTIAL.; target_level: L2; command: Unmodified official vision_language_offline.py via recorded externalconfiguration;commands redacted inrun.; reference_command: Same original input and configuration on independent Native environment. | 通过; ["Selected float16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Original 4B/four-prompt defaults replaced by declared2B/one-prompt representative;0.45GPUbudget used onboth backends because0.5failedNative admission. Originalimage/question/temperature0.2/max64 unchanged.", "Both hit original64-token limit;token sequences diverge at34,not a bitwise or quality-equivalence claim.", "Only one of eight official Multimodal source members covered;whole Multimodal task remains PARTIAL."]; Selected complete original FP16 single-image workflow only,not whole Multimodal group. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
@@ -1448,7 +1448,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`43e19f1`](https://github.com/JittorEcosystem/jittor-vllm/commit/43e19f1a844217e07788a60d0682b5df5918ce7d)
+- vLLM 集成: [`2c689cd`](https://github.com/JittorEcosystem/jittor-vllm/commit/2c689cd6a971119ce948ed6e779508bcc62cd6e3)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -5131,6 +5131,93 @@ Each original generation call observed CUDA FP16 matrix parameters; actual visio
 实测版本：vLLM 0.29.0, torch API 未记录.
 
 CUDA worker/model load proceeds to two-image encoder warmup; no successful request or final parameter/fallback probe. Do not infer fallback=0 from missing data.
+
+
+<a id="execution-r103-float32-replay-off-source-regression"></a>
+
+### Jittor：r103 float32 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r103-float16-replay-off-source-regression"></a>
+
+### Jittor：r103 float16 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r103-bfloat16-replay-off-source-regression"></a>
+
+### Jittor：r103 bfloat16 replay off source regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Minimal dtype-bound current-source certificate regression: four original prompts x4 tokens, replay explicitly disabled. No new Offline whole-task PASS, Raw L2 or performance claim.
+
+
+<a id="execution-r103-native-multi-image-frozen-reference"></a>
+
+### PyTorch：r103 native multi image frozen reference
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+Declared original two-image Generate+Chat,FP16 TP1 eager;both real CUDA vision/model paths and clean exits. No default Qwen2.5-VL-3B,compilation,video or arbitrary image-count claim.
+
+
+<a id="execution-r103-jittor-multi-image-generate-chat"></a>
+
+### Jittor：r103 jittor multi image generate chat
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Declared original two-image Generate+Chat,FP16 TP1 eager;both real CUDA vision/model paths and clean exits. No default Qwen2.5-VL-3B,compilation,video or arbitrary image-count claim.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Two separate first-prefill FP16 Raw compute_logits vectors,151936 elements each,stored float32;full Token/text/finish comparisons at original caps. Matching prompt/image/model position history at measured prefill. LaterRaw,Processed,Logprobs,fullvision intermediates,KV bytes NOT_COLLECTED. Nonzero errors incl Max2.763671875/2.671875 and first Token divergence4/20 retained;no bitwise,numericalthreshold or quality parity verdict.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| generate_first_prefill_raw_logits (FP16 compute_logits return;stored float32) | 2.763671875 | 0.35174080824029097 | 1.2109375 | 0.4482018797709484 | 7.899439200549416 |
+| chat_first_prefill_raw_logits (FP16 compute_logits return;stored float32) | 2.671875 | 0.3771804562587803 | 1.245849609375 | 0.47694060773918684 | 8.09089477335246 |
+
+离散输出：{"chat": {"both_outputs_describe_duck_and_lion": true, "first_divergence_1based": 20, "jittor_finish_reason": "stop", "jittor_token_count": 97, "native_finish_reason": "stop", "native_token_count": 147, "text_equal": false, "tokens_equal": false, "top1_top2": {"jittor": {"gap": 1.65625, "top1": 785, "top2": 12}, "native": {"gap": 1.5625, "top1": 785, "top2": 12}}}, "generate": {"both_outputs_describe_duck_and_lion": true, "first_divergence_1based": 4, "jittor_finish_reason": "stop", "jittor_token_count": 119, "native_finish_reason": "stop", "native_token_count": 127, "text_equal": false, "tokens_equal": false, "top1_top2": {"jittor": {"gap": 1.1875, "top1": 785, "top2": 12}, "native": {"gap": 0.875, "top1": 785, "top2": 12}}}}
+非有限值：{"chat": {"jittor": 0, "native": 0}, "generate": {"jittor": 0, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
