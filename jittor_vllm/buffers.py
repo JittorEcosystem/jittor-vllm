@@ -517,8 +517,16 @@ def patch_async_copy_to_np(module):
     def async_copy_to_np(*args, **kwargs):
         # Keep the original single-argument keyword spelling (upstream uses
         # `x`, older consumers also expose `value`) and its binding errors.
-        bound = copy_signature.bind(*args, **kwargs)
-        value = bound.arguments[copy_parameters[0].name]
+        # ``Signature.bind`` builds a BoundArguments with a fresh ordered
+        # mapping and runs twice per decode step; the engine's own call is a
+        # single positional operand, which the signature check above already
+        # proved is the only accepted shape. Take it directly and leave the
+        # general binding to the spellings that need it.
+        if len(args) == 1 and not kwargs:
+            value = args[0]
+        else:
+            bound = copy_signature.bind(*args, **kwargs)
+            value = bound.arguments[copy_parameters[0].name]
         snapshot = getattr(value, _STATIC_NUMPY, None)
         if snapshot is not None:
             return snapshot
