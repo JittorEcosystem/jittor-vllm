@@ -6630,7 +6630,7 @@
       "catalog_refs": [
         "example:examples/generate/multimodal/audio_language_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -6645,10 +6645,17 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r100/GROUP_CONTRACT_AND_GAPS.json",
+        "private-evidence:r100/LOCAL_MODEL_RESOURCE_INVENTORY.json"
+      ],
+      "limitations": [
+        "NOT_RUN in this round: BLOCKED_MODEL_OR_KNOWN_WHISPER_PREREQUISITE | A real audio-capable checkpoint for selected official branch (e.g. Ultravox, Qwen2-Audio/Qwen-Omni/Whisper). | Whisper-tiny checkpoint exists; public Framework unbatched Conv1d encoder initialization failure already independently recorded in R77. Audio original not run here; source-specific failure not fabricated. | support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json",
+        "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.",
+        "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6657,7 +6664,14 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_PREREQUISITE_BLOCKED",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No paired execution for this source."
+          },
+          "scope": "BLOCKED_MODEL_OR_KNOWN_WHISPER_PREREQUISITE | A real audio-capable checkpoint for selected official branch (e.g. Ultravox, Qwen2-Audio/Qwen-Omni/Whisper). | Whisper-tiny checkpoint exists; public Framework unbatched Conv1d encoder initialization failure already independently recorded in R77. Audio original not run here; source-specific failure not fabricated. | support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json"
         },
         "rocm": {
           "status": "unverified"
@@ -6673,7 +6687,7 @@
       "catalog_refs": [
         "example:examples/generate/multimodal/encoder_decoder_multimodal_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -6688,10 +6702,17 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r100/GROUP_CONTRACT_AND_GAPS.json",
+        "private-evidence:r100/LOCAL_MODEL_RESOURCE_INVENTORY.json"
+      ],
+      "limitations": [
+        "NOT_RUN in this round: BLOCKED_MODEL_OR_KNOWN_WHISPER_PREREQUISITE | Whisper-large-v3-turbo or FireRedASR2-LLM-vllm for original branch. | Whisper-tiny is a declared possible representative, not the original turbo; its shared Conv1d prerequisite fails on current public Framework. Original implicit/explicit requests NOT_RUN here. | support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json",
+        "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.",
+        "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6700,7 +6721,14 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_PREREQUISITE_BLOCKED",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No paired execution for this source."
+          },
+          "scope": "BLOCKED_MODEL_OR_KNOWN_WHISPER_PREREQUISITE | Whisper-large-v3-turbo or FireRedASR2-LLM-vllm for original branch. | Whisper-tiny is a declared possible representative, not the original turbo; its shared Conv1d prerequisite fails on current public Framework. Original implicit/explicit requests NOT_RUN here. | support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json"
         },
         "rocm": {
           "status": "unverified"
@@ -6716,7 +6744,7 @@
       "catalog_refs": [
         "example:examples/generate/multimodal/mistral-small_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -6731,10 +6759,17 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r100/GROUP_CONTRACT_AND_GAPS.json",
+        "private-evidence:r100/LOCAL_MODEL_RESOURCE_INVENTORY.json"
+      ],
+      "limitations": [
+        "NOT_RUN in this round: BLOCKED_MISSING_SPECIALIZED_MODEL | mistralai/Mistral-Small-3.1-24B-Instruct-2503; simple+advanced and HF/Mistral formats need this architecture and weights. | No such checkpoint in inventoried roots; existing Qwen-VL cannot validate Mistral tokenizer/config/load formats. Original TP2 24B FP16 resource demand also exceeds available per-GPU headroom.",
+        "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.",
+        "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6743,7 +6778,14 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_PREREQUISITE_BLOCKED",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No paired execution for this source."
+          },
+          "scope": "BLOCKED_MISSING_SPECIALIZED_MODEL | mistralai/Mistral-Small-3.1-24B-Instruct-2503; simple+advanced and HF/Mistral formats need this architecture and weights. | No such checkpoint in inventoried roots; existing Qwen-VL cannot validate Mistral tokenizer/config/load formats. Original TP2 24B FP16 resource demand also exceeds available per-GPU headroom."
         },
         "rocm": {
           "status": "unverified"
@@ -6887,7 +6929,7 @@
       "catalog_refs": [
         "example:examples/generate/multimodal/qwen2_5_omni/only_thinker.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -6902,10 +6944,17 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r100/GROUP_CONTRACT_AND_GAPS.json",
+        "private-evidence:r100/LOCAL_MODEL_RESOURCE_INVENTORY.json"
+      ],
+      "limitations": [
+        "NOT_RUN in this round: BLOCKED_MISSING_SPECIALIZED_MODEL | Qwen/Qwen2.5-Omni-7B, four original query types (mixed,video-audio,multi-audio,multi-image). | No Omni/audio-capable checkpoint in inventoried roots. Qwen3-VL image/text model cannot substitute for auditory/mixed capabilities.",
+        "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.",
+        "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6914,7 +6963,14 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_PREREQUISITE_BLOCKED",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No paired execution for this source."
+          },
+          "scope": "BLOCKED_MISSING_SPECIALIZED_MODEL | Qwen/Qwen2.5-Omni-7B, four original query types (mixed,video-audio,multi-audio,multi-image). | No Omni/audio-capable checkpoint in inventoried roots. Qwen3-VL image/text model cannot substitute for auditory/mixed capabilities."
         },
         "rocm": {
           "status": "unverified"
@@ -6930,7 +6986,7 @@
       "catalog_refs": [
         "example:examples/generate/multimodal/qwen3_omni/only_thinker.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -6945,10 +7001,17 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r100/GROUP_CONTRACT_AND_GAPS.json",
+        "private-evidence:r100/LOCAL_MODEL_RESOURCE_INVENTORY.json"
+      ],
+      "limitations": [
+        "NOT_RUN in this round: BLOCKED_MISSING_SPECIALIZED_MODEL | Qwen/Qwen3-Omni-30B-A3B-Instruct or genuinely compatible Omni checkpoint; four original query types. | No Omni checkpoint in inventoried roots. Local Qwen3-30B-A3B-FP8 is text-only Qwen3Moe, not an Omni model.",
+        "Bounded local model/dependency inventory only; no source-specific product failure fabricated. Existing Qwen-VL cannot validate audio/Omni/Mistral architecture.",
+        "Whole Multimodal remains PARTIAL. No new L2 or PASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6957,7 +7020,14 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_PREREQUISITE_BLOCKED",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No paired execution for this source."
+          },
+          "scope": "BLOCKED_MISSING_SPECIALIZED_MODEL | Qwen/Qwen3-Omni-30B-A3B-Instruct or genuinely compatible Omni checkpoint; four original query types. | No Omni checkpoint in inventoried roots. Local Qwen3-30B-A3B-FP8 is text-only Qwen3Moe, not an Omni model."
         },
         "rocm": {
           "status": "unverified"
@@ -6973,25 +7043,84 @@
       "catalog_refs": [
         "example:examples/generate/multimodal/vision_language_multi_image_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "f1e9d1b85d5f57266ccf80d11d7f7f213acf3059",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Independent Native/Jittor environments; same physical GPU serial pair"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-VL-2B-Instruct",
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"
+        }
+      ],
+      "parameters": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "mm_encoder_attn_backend": "TORCH_SDPA",
+        "seed": 7,
+        "max_tokens": 256,
+        "temperature": 0,
+        "num_images": 2,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.4,
+        "mm_processor_kwargs": {
+          "min_pixels": 1024,
+          "max_pixels": 524288
+        },
+        "input_images": "Original unchanged duck/lion assets via upstream opt-in media cache; hashes verified privately",
+        "input": "Original duck and lion images plus original question; two selected methods generate/chat."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/generate/multimodal/vision_language_multi_image_offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r100_native_multi_image_generate",
+        "chat_run_id": "r100_native_multi_image_chat",
+        "comparison": "Same original image bytes, model, processor, dtype and constructor settings. No paired Jittor output exists."
+      },
+      "tolerances": {
+        "L2": "NOT_COLLECTED_NO_JITTOR_OUTPUTS; no threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "native": "Actual CUDA FP16 vision/model execution verified",
+        "jittor": "Encoder warmup fails before request; final placement/fallback RPC unavailable",
+        "jittor_fallback": null
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r100_native_multi_image_generate",
+        "r100_native_multi_image_chat",
+        "r100_jittor_multi_image_generate",
+        "private-evidence:r100/MULTIMODAL_GROUP_ACCEPTANCE.json",
+        "private-evidence:r100/AGENT_A_MULTI_IMAGE_CAT_DEVICE_HANDOFF.json"
+      ],
+      "limitations": [
+        "Selected original two-image generate and chat on Native complete; Jittor generate fails before request at Qwen3VL rot_pos_emb torch.cat(pos_ids,dim=0,out=pinned), then concatenation setitem rejects mixed backend/device tensors. Owner/Core exit1; no Jittor generation.",
+        "Jittor chat is NOT_RUN because the identical model constructor and two-image encoder warmup already failed; this is a dependent unexecuted configuration, not an additional observed client failure.",
+        "Raw paired L2 NOT_COLLECTED: Native first-step FP16 returned Logits (stored FP32) retained, but no Jittor Logits. Max/Mean/P99/RMSE/relative error, paired Token agreement and first divergence are unavailable, not zero. Final Jittor fallback NOT_COLLECTED.",
+        "Qwen3-VL-2B explicitly substitutes original Qwen2.5-VL-3B model and processor. FP16 TP1 eager, vision TORCH_SDPA, original duck/lion bytes, declared processor pixel budget and fixed512MiB KV. Not default model/compile or arbitrary image-count acceptance.",
+        "Earlier Native chat attempt generated output and Core exited0 but private observer missed chat return, causing owner exit1; retained as observer error. Corrected observer repeat captured full output. No official source/assertion changed.",
+        "New concatenation failure is distinct from earlier Agent A automatic KV memory-budget failure; no claim of same configuration or unique underlying cause. Repro saved for A after current Block Table priority."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -7000,7 +7129,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "run_id": "r100_jittor_multi_image_generate",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": false,
+          "l1_status": "FAIL_TWO_IMAGE_ENCODER_WARMUP",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor numerical output or final fallback probe."
+          },
+          "selection": {
+            "reason": "Native completes both original selected methods; Jittor common encoder prerequisite fails. Whole task remains PARTIAL.",
+            "target_level": "L2",
+            "command": "python <private-runner>/run_multi_image.py jittor generate jittor_generate_01",
+            "reference_command": "python <private-runner>/run_multi_image.py native generate native_generate_01"
+          }
         },
         "rocm": {
           "status": "unverified"
