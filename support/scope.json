@@ -59136,31 +59136,77 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_cache.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "os": "Linux x86_64",
+        "execution": "Independent Native/Jittor CPU official test processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Original complete parameterized file,unchanged assertions",
+        "selection_scope": "CPU complete file only;not aggregate"
+      },
       "test_nodes": [
-        "tests/utils_/test_cache.py"
+        "tests/utils_/test_cache.py::test_lru_cache",
+        "tests/utils_/test_cache.py::test_lru_cache_put_if_fits"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r97_native_test_cache_01",
+        "assertions": "Same original file and assertions"
+      },
+      "tolerances": {
+        "policy": "No model floating output;L2not_applicable for these Host contracts. No tolerance changed."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r97_jittor_test_cache_02",
+        "r97_native_test_cache_01",
+        "private-evidence:r97/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.",
+        "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.",
+        "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r97_jittor_test_cache_02",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "scope": "Exact original file onCPU;not fullunit-testsPASS.",
+          "selection": {
+            "reason": "Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <new-private-json> -- tests/utils_/test_cache.py -q",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <new-private-json> -- tests/utils_/test_cache.py -q"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original Host cache/hash/import/GC type assertions;no model numerical output declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -59171,7 +59217,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/utils_/test_collection_utils.py",
@@ -59403,31 +59456,78 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_gc_utils.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "os": "Linux x86_64",
+        "execution": "Independent Native/Jittor CPU official test processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Original complete parameterized file,unchanged assertions",
+        "selection_scope": "CPU complete file only;not aggregate"
+      },
       "test_nodes": [
-        "tests/utils_/test_gc_utils.py"
+        "tests/utils_/test_gc_utils.py::test_compute_detailed_type",
+        "tests/utils_/test_gc_utils.py::test_compute_top_gc_collected_objects",
+        "tests/utils_/test_gc_utils.py::test_gc_debug_config"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r97_native_test_gc_utils_01",
+        "assertions": "Same original file and assertions"
+      },
+      "tolerances": {
+        "policy": "No model floating output;L2not_applicable for these Host contracts. No tolerance changed."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r97_jittor_test_gc_utils_01",
+        "r97_native_test_gc_utils_01",
+        "private-evidence:r97/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.",
+        "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.",
+        "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r97_jittor_test_gc_utils_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "scope": "Exact original file onCPU;not fullunit-testsPASS.",
+          "selection": {
+            "reason": "Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <new-private-json> -- tests/utils_/test_gc_utils.py -q",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <new-private-json> -- tests/utils_/test_gc_utils.py -q"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original Host cache/hash/import/GC type assertions;no model numerical output declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -59438,7 +59538,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/utils_/test_gpu_sync_debug.py",
@@ -59489,31 +59596,79 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_hashing.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "os": "Linux x86_64",
+        "execution": "Independent Native/Jittor CPU official test processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Original complete parameterized file,unchanged assertions",
+        "selection_scope": "CPU complete file only;not aggregate"
+      },
       "test_nodes": [
-        "tests/utils_/test_hashing.py"
+        "tests/utils_/test_hashing.py::test_sha256[input0]",
+        "tests/utils_/test_hashing.py::test_sha256[input1]",
+        "tests/utils_/test_hashing.py::test_sha256[input2]",
+        "tests/utils_/test_hashing.py::test_sha256[input3]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r97_native_test_hashing_01",
+        "assertions": "Same original file and assertions"
+      },
+      "tolerances": {
+        "policy": "No model floating output;L2not_applicable for these Host contracts. No tolerance changed."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r97_jittor_test_hashing_02",
+        "r97_native_test_hashing_01",
+        "private-evidence:r97/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.",
+        "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.",
+        "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r97_jittor_test_hashing_02",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "scope": "Exact original file onCPU;not fullunit-testsPASS.",
+          "selection": {
+            "reason": "Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <new-private-json> -- tests/utils_/test_hashing.py -q",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <new-private-json> -- tests/utils_/test_hashing.py -q"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original Host cache/hash/import/GC type assertions;no model numerical output declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -59524,7 +59679,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/utils_/test_import_utils.py",
@@ -59532,31 +59694,81 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_import_utils.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "os": "Linux x86_64",
+        "execution": "Independent Native/Jittor CPU official test processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Original complete parameterized file,unchanged assertions",
+        "selection_scope": "CPU complete file only;not aggregate"
+      },
       "test_nodes": [
-        "tests/utils_/test_import_utils.py"
+        "tests/utils_/test_import_utils.py::test_placeholder_module_error_handling",
+        "tests/utils_/test_import_utils.py::TestHasModule::test_returns_true_for_importable_stdlib_module",
+        "tests/utils_/test_import_utils.py::TestHasModule::test_returns_false_for_nonexistent_module",
+        "tests/utils_/test_import_utils.py::TestHasModule::test_returns_false_when_find_spec_succeeds_but_import_fails",
+        "tests/utils_/test_import_utils.py::TestHasModule::test_returns_false_when_find_spec_raises",
+        "tests/utils_/test_import_utils.py::TestHasModule::test_result_is_cached"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r97_native_test_import_utils_01",
+        "assertions": "Same original file and assertions"
+      },
+      "tolerances": {
+        "policy": "No model floating output;L2not_applicable for these Host contracts. No tolerance changed."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r97_jittor_test_import_utils_02",
+        "r97_native_test_import_utils_01",
+        "private-evidence:r97/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.",
+        "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.",
+        "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r97_jittor_test_import_utils_02",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "scope": "Exact original file onCPU;not fullunit-testsPASS.",
+          "selection": {
+            "reason": "Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <new-private-json> -- tests/utils_/test_import_utils.py -q",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <new-private-json> -- tests/utils_/test_import_utils.py -q"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original Host cache/hash/import/GC type assertions;no model numerical output declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -59567,7 +59779,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/utils_/test_jsontree.py",
@@ -59936,31 +60155,76 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_system_utils.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "os": "Linux x86_64",
+        "execution": "Independent Native/Jittor CPU official test processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Original complete parameterized file,unchanged assertions",
+        "selection_scope": "CPU complete file only;not aggregate"
+      },
       "test_nodes": [
-        "tests/utils_/test_system_utils.py"
+        "tests/utils_/test_system_utils.py::test_unique_filepath",
+        "tests/utils_/test_system_utils.py::test_numa_bind_forces_spawn"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r97_native_test_system_utils_01",
+        "assertions": "Same original file and assertions"
+      },
+      "tolerances": {
+        "policy": "No model floating output;L2not_applicable for these Host contracts. No tolerance changed."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r97_jittor_test_system_utils_01",
+        "r97_native_test_system_utils_01",
+        "private-evidence:r97/UNIT_TEST_COVERAGE_AUDIT.json",
+        "private-evidence:r97/AGENT_A_XPU_CAPABILITY_HANDOFF.json"
+      ],
+      "limitations": [
+        "Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.",
+        "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.",
+        "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total.",
+        "RealJittor-only original test_numa_bind_forces_spawn FAIL:torch.xpu._is_compiled missing in public compat namespace;Native samefile2/2PASS. OneotherJittornodePASS butactualrunexit1;not promoted to completefilePASS.",
+        "Adapter-local safe remediation not yet proven;minimal original-node trace handed toAgentA asP2,without interrupting Multimodal work. Framework andofficial assertions unchanged."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r97_jittor_test_system_utils_01",
+          "coverage_complete": false,
+          "l1_status": "JITTOR_ONLY_COMPATIBILITY_API_MISSING_XPU_IS_COMPILED",
+          "scope": "Exact original file onCPU;not fullunit-testsPASS.",
+          "selection": {
+            "reason": "Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <new-private-json> -- tests/utils_/test_system_utils.py -q",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <new-private-json> -- tests/utils_/test_system_utils.py -q"
+          }
         },
         "cuda": {
           "status": "unverified"
