@@ -13,7 +13,7 @@ Ordered by recommended implementation priority, matching the support matrix.
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 187 nodes; Linux x86_64 | Partially verified | [Jittor — Parameters and data structures](#execution-jittor-host)<br>[Jittor — r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor — r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor — r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor — r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor — r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor — r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor — r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | Other nodes, models and devices |
-| NVIDIA / CUDA | 38 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01) | Other nodes, models and devices |
+| NVIDIA / CUDA | 68 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu block table 01](#execution-r98-jittor-test-gpu-block-table-01)<br>[Jittor — r98 jittor test gpu input batch v2 01](#execution-r98-jittor-test-gpu-input-batch-v2-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -41,7 +41,11 @@ Ordered by recommended implementation priority, matching the support matrix.
 | tests/utils_/test_system_utils.py | 2 | CPU |
 | tests/v1/sample/test_thinking_budget_state.py | 2 | CPU |
 | tests/v1/test_kv_cache_spec_registry.py | 43 | CPU |
+| tests/v1/worker/test_gpu_bad_words.py | 4 | NVIDIA / CUDA |
+| tests/v1/worker/test_gpu_block_table.py | 9 | NVIDIA / CUDA |
+| tests/v1/worker/test_gpu_input_batch_v2.py | 4 | NVIDIA / CUDA |
 | tests/v1/worker/test_gpu_logit_bias.py | 4 | NVIDIA / CUDA |
+| tests/v1/worker/test_gpu_sampler_flags.py | 13 | NVIDIA / CUDA |
 | tests/v1/worker/test_gpu_thinking_budget.py | 13 | NVIDIA / CUDA |
 | tests/v1/worker/test_gpu_trace_replay.py | 7 | NVIDIA / CUDA |
 
@@ -60,7 +64,11 @@ Ordered by recommended implementation priority, matching the support matrix.
 | `test_file:tests/utils_/test_system_utils.py` / cpu | reason: Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;new-private-json> -- tests/utils_/test_system_utils.py -q; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;new-private-json> -- tests/utils_/test_system_utils.py -q | Blocked; ["Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.", "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.", "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total.", "RealJittor-only original test_numa_bind_forces_spawn FAIL:torch.xpu._is_compiled missing in public compat namespace;Native samefile2/2PASS. OneotherJittornodePASS butactualrunexit1;not promoted to completefilePASS.", "Adapter-local safe remediation not yet proven;minimal original-node trace handed toAgentA asP2,without interrupting Multimodal work. Framework andofficial assertions unchanged."]; Exact original file onCPU;not fullunit-testsPASS. |
 | `test_file:tests/v1/sample/test_thinking_budget_state.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | Verified; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
 | `test_file:tests/v1/test_kv_cache_spec_registry.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | Verified; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/v1/worker/test_gpu_bad_words.py` / cuda | reason: Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.; target_level: L2; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_bad_words.py -q --tb=short -p official_numeric_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_bad_words.py -q --tb=short -p official_numeric_observer | Verified; ["Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.", "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.", "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.", "All225 previouslyexecuted official nodes retained without rerun.", "Only four original synthetic FP32 mask outputs;not modelRawLogits/Logprobs/KV. Intentional3negative-infinity entries retained and compared exactly;all1533finite referencevalueszero,relativeerrorNOT_APPLICABLE rather than fabricatedzero."]; Original selected complete file;no fullunit-testsPASS. |
+| `test_file:tests/v1/worker/test_gpu_block_table.py` / cuda | reason: Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_block_table.py -q --tb=short -p official_numeric_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_block_table.py -q --tb=short -p official_numeric_observer | Blocked; ["Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.", "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.", "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.", "All225 previouslyexecuted official nodes retained without rerun.", "RealJittor-only originaltest_get_dummy_block_tables_returns_zeroed_rows FAIL atgather visibility precondition:expectedpersistentinput_block_tables[0][0,0]==1,actual0 after gather+synchronize. get_dummy callnotreached. Native9/9PASS,Jittor8PASS1FAIL/exit1;8passingnodes notpromoted tofullfilePASS.", "Static source review points to Adapter deferredgather pending untilcompute_slot_mappings;exacttrace andminimaloriginalnode preparedforAgentA. No repair tested or applied byB. Not a floatingtolerance issue."]; Original selected complete file;no fullunit-testsPASS. |
+| `test_file:tests/v1/worker/test_gpu_input_batch_v2.py` / cuda | reason: Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_input_batch_v2.py -q --tb=short -p official_numeric_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_input_batch_v2.py -q --tb=short -p official_numeric_observer | Verified; ["Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.", "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.", "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.", "All225 previouslyexecuted official nodes retained without rerun.", "Boolean/integer metadata andcacheflags exactassertions;no model floating outputs declared,so numericalL2not_applicable."]; Original selected complete file;no fullunit-testsPASS. |
 | `test_file:tests/v1/worker/test_gpu_logit_bias.py` / cuda | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: L2; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer | Verified; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Processed isolated test-helper FP32 outputs only;model Raw Logits,full Logprobs and KV bytes NOT_COLLECTED.", "Intentional negative-infinity masks required by original tests are counted separately from finite error metrics;no unexpected NaN."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/v1/worker/test_gpu_sampler_flags.py` / cuda | reason: Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_sampler_flags.py -q --tb=short -p official_numeric_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;new-private-json> -- tests/v1/worker/test_gpu_sampler_flags.py -q --tb=short -p official_numeric_observer | Verified; ["Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.", "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.", "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.", "All225 previouslyexecuted official nodes retained without rerun.", "Boolean/integer metadata andcacheflags exactassertions;no model floating outputs declared,so numericalL2not_applicable."]; Original selected complete file;no fullunit-testsPASS. |
 | `test_file:tests/v1/worker/test_gpu_thinking_budget.py` / cuda | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer | Blocked; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Native13/13 passes;Jittor8 pass,5 fail at Tensor==pytest.approx comparison TypeError. Original numeric outputs preserved separately;numeric equality does not override failed original assertions.", "Generic compat scalar-comparison path;Framework changes prohibited this round. No failing node hidden or reclassified as pass.", "BLOCKED_FRAMEWORK_TENSOR_COMPARISON: Agent A reproduced allfive complete Native/Jittor helper output arrays byte-identical;original Tensor==pytest.approx(1e9) returnsTrueNative butraisesJittor __richcmp__ TypeError. Allfive officialnodes remainFAIL. No safe Adapter-only candidate;Framework/assertions unchanged."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
 | `test_file:tests/v1/worker/test_gpu_trace_replay.py` / cuda | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer | Verified; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Processed isolated test-helper FP32 outputs only;model Raw Logits,full Logprobs and KV bytes NOT_COLLECTED.", "Intentional negative-infinity masks required by original tests are counted separately from finite error metrics;no unexpected NaN."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
 
@@ -4807,5 +4815,144 @@ Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 | Original test file | Selected nodes |
 |---|---|
 | [tests/utils_/test_system_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_system_utils.py) | 2 |
+
+<a id="execution-r98-jittor-test-gpu-bad-words-01"></a>
+
+### Jittor — r98 jittor test gpu bad words 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Four complete original384-element FP32 synthetic bad-word logits mask returns afterCUDA computation,1536elements total;1533finite errors and3intentionalnegative-infinity locations audited separately. Allfinite referenceszero,relativeerrorundefined reportednull. Not modelRawLogits or generation;no new threshold. No gradients declared.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| synthetic_bad_words_processed_logits (FP32 synthetic processed bad-word mask logits after CUDA application,returnedCPU;not modelRawLogits) | 0.0 | 0.0 | 0.0 | 0.0 | None |
+
+Discrete: {"Token_generation": "NOT_APPLICABLE;isolatedmaskhelper", "all_actual_output_elements_equal_observation": true, "intentional_negative_infinity_locations_equal": true, "original_4_assertions_pass": true}
+Nonfinite: {"jittor": {"nan": 0, "neginf": 3, "posinf": 0}, "native": {"nan": 0, "neginf": 3, "posinf": 0}}
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_bad_words.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_bad_words.py) | 4 |
+
+<a id="execution-r98-jittor-test-gpu-block-table-01"></a>
+
+### Jittor — r98 jittor test gpu block table 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_block_table.py) | 9 |
+
+<a id="execution-r98-jittor-test-gpu-input-batch-v2-01"></a>
+
+### Jittor — r98 jittor test gpu input batch v2 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_input_batch_v2.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_input_batch_v2.py) | 4 |
+
+<a id="execution-r98-jittor-test-gpu-sampler-flags-01"></a>
+
+### Jittor — r98 jittor test gpu sampler flags 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 13 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_sampler_flags.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_sampler_flags.py) | 13 |
+
+<a id="execution-r98-native-test-gpu-bad-words-01"></a>
+
+### PyTorch — r98 native test gpu bad words 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_bad_words.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_bad_words.py) | 4 |
+
+<a id="execution-r98-native-test-gpu-block-table-01"></a>
+
+### PyTorch — r98 native test gpu block table 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_block_table.py) | 9 |
+
+<a id="execution-r98-native-test-gpu-input-batch-v2-01"></a>
+
+### PyTorch — r98 native test gpu input batch v2 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_input_batch_v2.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_input_batch_v2.py) | 4 |
+
+<a id="execution-r98-native-test-gpu-sampler-flags-01"></a>
+
+### PyTorch — r98 native test gpu sampler flags 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 13 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/worker/test_gpu_sampler_flags.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_sampler_flags.py) | 13 |
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

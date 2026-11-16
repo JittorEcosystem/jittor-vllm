@@ -73521,25 +73521,59 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_bad_words.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "SeparateNative/Jittor processes;serialsameGPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged original complete file fixtures and assertions",
+        "selection_scope": "Full named file underCUDA;individual CPUmetadata assertions labeled"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_bad_words.py"
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_prefix_inside_draft_tokens",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_prefix_spanning_committed_and_draft_tokens",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_no_spurious_match_from_last_committed_token",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_committed_prefix"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r98_native_test_gpu_bad_words_01",
+        "assertions": "Same original complete file and assertion bytes"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual numerical audit where applicable;original exact assertions preserved,no new threshold."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_delta": 0,
+        "scope": "ActualTensor placements recorded pernode;originalmixedCPUmetadata assertions explicitlyretained."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r98_jittor_test_gpu_bad_words_01",
+        "r98_native_test_gpu_bad_words_01",
+        "private-evidence:r98/UNIT_TEST_COVERAGE_AUDIT.json",
+        "private-evidence:r98/BAD_WORDS_DESCRIPTIVE_L2_AUDIT.json"
+      ],
+      "limitations": [
+        "Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.",
+        "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.",
+        "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.",
+        "All225 previouslyexecuted official nodes retained without rerun.",
+        "Only four original synthetic FP32 mask outputs;not modelRawLogits/Logprobs/KV. Intentional3negative-infinity entries retained and compared exactly;all1533finite referencevalueszero,relativeerrorNOT_APPLICABLE rather than fabricatedzero."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -73548,7 +73582,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r98_jittor_test_gpu_bad_words_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "scope": "Original selected complete file;no fullunit-testsPASS.",
+          "selection": {
+            "reason": "Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_bad_words.py -q --tb=short -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_bad_words.py -q --tb=short -p official_numeric_observer"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Four complete original384-element FP32 synthetic bad-word logits mask returns afterCUDA computation,1536elements total;1533finite errors and3intentionalnegative-infinity locations audited separately. Allfinite referenceszero,relativeerrorundefined reportednull. Not modelRawLogits or generation;no new threshold. No gradients declared."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -73556,7 +73607,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_batch_ordering.py",
@@ -73650,25 +73709,65 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_block_table.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "SeparateNative/Jittor processes;serialsameGPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "original boolean/integer state dtypes",
+        "input": "Unchanged original complete file fixtures and assertions",
+        "selection_scope": "Full named file underCUDA;individual CPUmetadata assertions labeled"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_block_table.py"
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_apply_staged_writes_fuses_kv_groups",
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_apply_staged_writes_single_group",
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_skip_custom_slot_mapping_groups",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[0]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[1]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[2]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[3]",
+        "tests/v1/worker/test_gpu_block_table.py::test_v1_block_table_move_row_clears_vacated_row",
+        "tests/v1/worker/test_gpu_block_table.py::test_get_dummy_block_tables_returns_zeroed_rows"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r98_native_test_gpu_block_table_01",
+        "assertions": "Same original complete file and assertion bytes"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual numerical audit where applicable;original exact assertions preserved,no new threshold."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_delta": 0,
+        "scope": "ActualTensor placements recorded pernode;originalmixedCPUmetadata assertions explicitlyretained."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r98_jittor_test_gpu_block_table_01",
+        "r98_native_test_gpu_block_table_01",
+        "private-evidence:r98/UNIT_TEST_COVERAGE_AUDIT.json",
+        "private-evidence:r98/AGENT_A_BLOCK_TABLE_VISIBILITY_HANDOFF.json"
+      ],
+      "limitations": [
+        "Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.",
+        "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.",
+        "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.",
+        "All225 previouslyexecuted official nodes retained without rerun.",
+        "RealJittor-only originaltest_get_dummy_block_tables_returns_zeroed_rows FAIL atgather visibility precondition:expectedpersistentinput_block_tables[0][0,0]==1,actual0 after gather+synchronize. get_dummy callnotreached. Native9/9PASS,Jittor8PASS1FAIL/exit1;8passingnodes notpromoted tofullfilePASS.",
+        "Static source review points to Adapter deferredgather pending untilcompute_slot_mappings;exacttrace andminimaloriginalnode preparedforAgentA. No repair tested or applied byB. Not a floatingtolerance issue."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -73677,7 +73776,20 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r98_jittor_test_gpu_block_table_01",
+          "coverage_complete": false,
+          "l1_status": "FAIL_ADAPTER_BLOCK_TABLE_GATHER_VISIBILITY",
+          "scope": "Original selected complete file;no fullunit-testsPASS.",
+          "selection": {
+            "reason": "Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.",
+            "target_level": "L1",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_block_table.py -q --tb=short -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_block_table.py -q --tb=short -p official_numeric_observer"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -73822,25 +73934,58 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_input_batch_v2.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "SeparateNative/Jittor processes;serialsameGPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "original boolean/integer state dtypes",
+        "input": "Unchanged original complete file fixtures and assertions",
+        "selection_scope": "Full named file underCUDA;individual CPUmetadata assertions labeled"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_input_batch_v2.py"
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[256-496]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[128-512]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[3-8]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[1-7]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r98_native_test_gpu_input_batch_v2_01",
+        "assertions": "Same original complete file and assertion bytes"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual numerical audit where applicable;original exact assertions preserved,no new threshold."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_delta": 0,
+        "scope": "ActualTensor placements recorded pernode;originalmixedCPUmetadata assertions explicitlyretained."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r98_jittor_test_gpu_input_batch_v2_01",
+        "r98_native_test_gpu_input_batch_v2_01",
+        "private-evidence:r98/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.",
+        "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.",
+        "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.",
+        "All225 previouslyexecuted official nodes retained without rerun.",
+        "Boolean/integer metadata andcacheflags exactassertions;no model floating outputs declared,so numericalL2not_applicable."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -73849,7 +73994,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r98_jittor_test_gpu_input_batch_v2_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "scope": "Original selected complete file;no fullunit-testsPASS.",
+          "selection": {
+            "reason": "Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.",
+            "target_level": "L1",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_input_batch_v2.py -q --tb=short -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_input_batch_v2.py -q --tb=short -p official_numeric_observer"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalexactboolean/integer metadata/cacheflag assertions;no modelfloating outputs or gradientsdeclared."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -73857,7 +74019,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_kv_connector.py",
@@ -74402,25 +74572,67 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_sampler_flags.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "SeparateNative/Jittor processes;serialsameGPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "original boolean/integer state dtypes",
+        "input": "Unchanged original complete file fixtures and assertions",
+        "selection_scope": "Full named file underCUDA;individual CPUmetadata assertions labeled"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_sampler_flags.py"
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[defaults]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[greedy]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[thinking-budget]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[logit-bias]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[penalty]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[bad-words]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[temperature]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[min-p]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[top-k]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[top-p]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[all-logits-processors]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_is_overwritten_when_slot_is_reused",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_only_checks_active_requests"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r98_native_test_gpu_sampler_flags_01",
+        "assertions": "Same original complete file and assertion bytes"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual numerical audit where applicable;original exact assertions preserved,no new threshold."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_delta": 0,
+        "scope": "ActualTensor placements recorded pernode;originalmixedCPUmetadata assertions explicitlyretained."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r98_jittor_test_gpu_sampler_flags_01",
+        "r98_native_test_gpu_sampler_flags_01",
+        "private-evidence:r98/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Complete named original file in declaredCUDA environment;not full1468-file unit-testsPASS.",
+        "Same physicalRTX4090 in independent Native/Jittor environments;no model/checkpoint or training/performance claim.",
+        "Original assertions can mixCPUmetadata/flags withCUDAstate;per-node placements recorded. OneV1move_row original check is CPUmetadata,not a CUDAkernel assertion.",
+        "All225 previouslyexecuted official nodes retained without rerun.",
+        "Boolean/integer metadata andcacheflags exactassertions;no model floating outputs declared,so numericalL2not_applicable."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -74429,7 +74641,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r98_jittor_test_gpu_sampler_flags_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "scope": "Original selected complete file;no fullunit-testsPASS.",
+          "selection": {
+            "reason": "Complete previouslyNOT_RUN smallGPUstate/helper files;no modeldownload,knownfullgraph/Gloo requirement or225oldnodereruns. Allfailure/skip/collectionoutcomes retained.",
+            "target_level": "L1",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_sampler_flags.py -q --tb=short -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_sampler_flags.py -q --tb=short -p official_numeric_observer"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalexactboolean/integer metadata/cacheflag assertions;no modelfloating outputs or gradientsdeclared."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -74437,7 +74666,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_thinking_budget.py",
