@@ -9,7 +9,7 @@ from unittest.mock import patch
 from jittor.compat import transaction as tx
 from jittor_vllm.buffers import (
     _native_cuda_active, _native_metadata_batch_eligible,
-    patch_block_table_metadata)
+    patch_block_table_metadata, patch_v2_model_runner_block_metadata_scope)
 
 
 class NativeMetadataPolicyTests(unittest.TestCase):
@@ -43,7 +43,7 @@ def test_native_cuda_guard_rejects_acl_alias():
     assert not _native_cuda_active(fake)
 
 
-def test_batch_four_fuses_but_padded_and_other_shapes_fall_back(monkeypatch):
+def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
     monkeypatch.setenv("JITTOR_VLLM_FUSED_BLOCK_METADATA", "1")
     calls = types.SimpleNamespace(code=0, sync=0, gather=0, slots=0)
 
@@ -72,6 +72,7 @@ def test_batch_four_fuses_but_padded_and_other_shapes_fall_back(monkeypatch):
 
     jt.code = code
     jt.sync = sync
+    real_jittor = sys.modules["jittor"]
     monkeypatch.setitem(sys.modules, "jittor", jt)
 
     class BlockTables:
@@ -96,23 +97,52 @@ def test_batch_four_fuses_but_padded_and_other_shapes_fall_back(monkeypatch):
             return self.slot_mappings
 
     module = types.SimpleNamespace(BlockTables=BlockTables, PAD_SLOT_ID=-1)
+
+    class Runner:
+        pcp_manager = None
+
+        def __init__(self, table):
+            self.block_tables = table
+
+        def prepare_attn(self, idx, query, pos, num_reqs):
+            gathered = self.block_tables.gather_block_tables(idx, num_reqs)
+            slots = self.block_tables.compute_slot_mappings(
+                idx, query, pos, num_reqs)
+            return gathered, slots
+
     with tx.runtime_hook("fused-block-metadata-" + uuid.uuid4().hex) as hook:
         assert patch_block_table_metadata(module)
+        assert patch_v2_model_runner_block_metadata_scope(
+            types.SimpleNamespace(GPUModelRunner=Runner))
         table = BlockTables()
         idx4 = Var((4,))
         query = Var((5,))
         positions = Var((4,))
 
+        # A standalone gather is observable before any slot call.
         table.gather_block_tables(idx4, 4)
+        assert (calls.code, calls.gather) == (0, 1)
         table.compute_slot_mappings(idx4, query, positions, 4)
-        assert (calls.code, calls.sync, calls.gather, calls.slots) == (1, 1, 0, 0)
+        assert (calls.code, calls.sync, calls.gather, calls.slots) == (0, 0, 1, 1)
+
+        Runner(table).prepare_attn(idx4, query, positions, 4)
+        assert (calls.code, calls.sync, calls.gather, calls.slots) == (1, 1, 1, 1)
 
         table.gather_block_tables(idx4, 8)
         table.compute_slot_mappings(idx4, query, positions, 4)
-        assert (calls.code, calls.gather, calls.slots) == (1, 1, 1)
+        assert (calls.code, calls.gather, calls.slots) == (1, 2, 2)
 
         idx2 = Var((2,))
         table.gather_block_tables(idx2, 2)
         table.compute_slot_mappings(idx2, query, positions, 2)
-        assert (calls.code, calls.gather, calls.slots) == (1, 2, 2)
+        assert (calls.code, calls.gather, calls.slots) == (1, 3, 3)
+
+        # Eligibility must also reject these layouts inside the runner scope;
+        # direct calls above alone cannot exercise the scoped fusion guard.
+        Runner(table).prepare_attn(idx4, query, positions, 8)
+        assert (calls.code, calls.gather, calls.slots) == (1, 4, 4)
+        Runner(table).prepare_attn(idx2, query, positions, 2)
+        assert (calls.code, calls.gather, calls.slots) == (1, 5, 5)
+    # Rollback clears Framework resolution caches and needs the real module.
+    monkeypatch.setitem(sys.modules, "jittor", real_jittor)
     hook.rollback()

@@ -12,6 +12,7 @@ from jittor.compat.transaction import set_attr
 _READONLY_SAMPLE_META = '_jittor_readonly_sample_meta'
 _SAMPLE_META_SNAPSHOT = '_jittor_sample_meta_snapshot'
 _H2D_SYNC_BATCH = local()
+_FUSED_BLOCK_METADATA_SCOPE = local()
 
 
 class _PendingHostCopy:
@@ -1044,9 +1045,9 @@ def patch_block_table_metadata(module):
     """Fuse the steady decode block-table and slot-mapping submission.
 
     ``gather_block_tables`` and ``compute_slot_mappings`` are consecutive tiny
-    Triton launches.  On the compatibility runtime, their Python/argument
-    bridge costs more than their GPU work.  Defer the gather until slot mapping
-    is requested and publish both persistent outputs with one native Jittor op.
+    Triton launches in ``GPUModelRunner.prepare_attn``. Defer the gather only
+    within that paired call; standalone gather must publish its output before
+    returning, as required by the persistent block-table contract.
 
     Keep the optimization deliberately narrow: a single KV-cache group,
     context parallelism disabled, and an unpadded request bucket.  All other
@@ -1094,6 +1095,7 @@ def patch_block_table_metadata(module):
         eligible = (
             enabled
             and _native_cuda_active(jt)
+            and getattr(_FUSED_BLOCK_METADATA_SCOPE, 'block_tables', None) is self
             and isinstance(idx_mapping, jt.Var)
             and self.num_kv_cache_groups == 1
             and self.cp_size == 1
@@ -1855,10 +1857,35 @@ def patch_v2_model_runner_graph_teardown(module):
     return True
 
 
+def patch_v2_model_runner_block_metadata_scope(module):
+    """Limit deferred block metadata writes to the paired runner operation."""
+    cls = module.GPUModelRunner
+    marker = '_jittor_block_metadata_scope'
+    if getattr(cls, marker, False):
+        return False
+    original = cls.prepare_attn
+
+    @wraps(original)
+    def prepare_attn(self, *args, **kwargs):
+        if self.pcp_manager is not None:
+            return original(self, *args, **kwargs)
+        previous = getattr(_FUSED_BLOCK_METADATA_SCOPE, 'block_tables', None)
+        _FUSED_BLOCK_METADATA_SCOPE.block_tables = self.block_tables
+        try:
+            return original(self, *args, **kwargs)
+        finally:
+            _FUSED_BLOCK_METADATA_SCOPE.block_tables = previous
+
+    set_attr(cls, 'prepare_attn', prepare_attn)
+    set_attr(cls, marker, True)
+    return True
+
+
 def patch_v2_model_runner(module):
     teardown = patch_v2_model_runner_graph_teardown(module)
     h2d_batch = patch_model_runner_h2d_batch(module)
-    return teardown or h2d_batch
+    metadata_scope = patch_v2_model_runner_block_metadata_scope(module)
+    return teardown or h2d_batch or metadata_scope
 
 
 PATCHES = {
