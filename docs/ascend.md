@@ -126,3 +126,11 @@ ACL 平台模型配置入口同样拒绝。原因：
 
 历史 Worker 原5秒自然退出 FAIL/根因 UNKNOWN 保持独立，不续做专项。
 训练、serve、随机采样、其它模型/拓扑与完整 Support 仍未验证。
+
+## 单卡 Engine 的共同前置
+
+独立模型准备分支恢复了 source/code 守卫下的 `MemorySnapshot.measure` ACL 接入：
+真实 SDK free/total 与当前 user ordinal 的原生 pool used/reserved/peak 分别记录，
+不使用 CPU、全局计数或零值估算。该接入仍仅有 CPU 接口证据，不解除模型入口拒绝。
+单卡也需要 InputBatch 可写共享主存和 warmup 私有 Generator；greedy 请求不跳过这些前置。
+Engine 初始化、首个 token、自然关闭及各下游工作流必须独立验收。

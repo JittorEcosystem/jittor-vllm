@@ -156,3 +156,13 @@ offline fixtures are not runtime capabilities.
 
 The historical5s Worker-exit FAIL/root cause UNKNOWN is independent and not reinvestigated.
 Training, serving, stochastic sampling, other models/topologies and complete Support are unverified.
+
+## Shared prerequisites for a single-card Engine
+
+The independent model-preparation branch restores the source/code-guarded ACL
+`MemorySnapshot.measure` integration. SDK free/total and native pool used/reserved/peak
+for the current user ordinal remain separate; no host, aggregate or zero estimates
+substitute for them. This has CPU interface evidence only and keeps model admission
+blocked. Single-card execution still needs writable shared InputBatch host storage
+and a private Generator during warmup, even for greedy requests. Engine initialization,
+the first token, natural shutdown and downstream workflows require separate acceptance.

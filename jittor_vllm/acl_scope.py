@@ -4,7 +4,7 @@ FRAMEWORK_COMMIT = "0a23c2410cf3571e15200466b4caf4019f90d8cf"
 MODEL_BLOCKERS = (
     "ACL_PRIVATE_GENERATOR_UNAVAILABLE: stock Core has no ACL private seed/offset stream; normal sampler warmup creates one",
     "WRITABLE_HOST_VIEW_UNAVAILABLE: stock public Tensor API does not expose allocation-retaining writable NumPy views under the shim",
-    "MODEL_MEMORY_SNAPSHOT_NOT_ADAPTED: platform memory queries are migrated; original model snapshot still uses generic accelerator memory APIs",
+    "ACL_MODEL_MEMORY_SNAPSHOT_DEVICE_UNVERIFIED: source-guarded snapshot adapter is CPU-tested; real device validation remains required",
 )
 
 
