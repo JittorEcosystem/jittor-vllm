@@ -1837,7 +1837,11 @@
         "r85_native_rag_langchain",
         "r85_jittor_rag_embedding_prerequisite",
         "private-evidence:r85/FINAL_RAG_ACCEPTANCE.json",
-        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json"
+        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json",
+        "r90_native_candidate_rag_langchain",
+        "r90_native_candidate_rag_llamaindex",
+        "r90_jittor_candidate_rag_core_sigsegv",
+        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json"
       ],
       "limitations": [
         "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
@@ -1845,7 +1849,11 @@
         "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
         "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
         "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
-        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."
+        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.",
+        "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.",
+        "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.",
+        "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.",
+        "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-15",
@@ -1947,7 +1955,11 @@
         "r85_native_rag_llamaindex",
         "r85_jittor_rag_embedding_prerequisite",
         "private-evidence:r85/FINAL_RAG_ACCEPTANCE.json",
-        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json"
+        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json",
+        "r90_native_candidate_rag_langchain",
+        "r90_native_candidate_rag_llamaindex",
+        "r90_jittor_candidate_rag_core_sigsegv",
+        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json"
       ],
       "limitations": [
         "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
@@ -1955,7 +1967,11 @@
         "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
         "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
         "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
-        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."
+        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.",
+        "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.",
+        "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.",
+        "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.",
+        "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."
       ],
       "owner": "Agent B",
       "reviewed_at": "2026-11-15",
@@ -9056,25 +9072,68 @@
       "catalog_refs": [
         "example:examples/pooling/token_classify/ner_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "8b1e7a87bedd124edeb3fbf617fd94cafdf1f162",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "model_download": "Public original default checkpoint,anonymous download,frozen revision and weights/tokenizer hashes"
+      },
+      "models": [
+        {
+          "checkpoint": "boltuix/NeuroBERT-NER",
+          "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+          "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 1,
+        "input": "Unchanged official Barack Obama/Microsoft/Seattle/January2025 sentence,14 input tokens including special tokens",
+        "runner": "pooling",
+        "pooling_task": "token_classify"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/token_classify/ner_offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r89_native_ner_offline",
+        "comparison": "Both Native originals complete and return full14x37FP32 finite matrices/labels;Jittor has no returned matrix."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."
+      },
+      "device_execution": {
+        "Native": "CUDA FP32 parameters verified and all owner/Core/client/server exits0",
+        "Jittor": "constructor fails before metadata RPC;parameter placement/final fallback NOT_COLLECTED"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r89_native_ner_offline",
+        "r89_jittor_ner_offline_prerequisite",
+        "private-evidence:r89/FINAL_NER_ACCEPTANCE.json",
+        "private-evidence:r89/AGENT_A_NER_ZERO_KV_HANDOFF.json"
+      ],
+      "limitations": [
+        "Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.",
+        "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.",
+        "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.",
+        "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.",
+        "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.",
+        "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-15",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -9083,7 +9142,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r89_jittor_ner_offline_prerequisite",
+          "coverage_complete": false,
+          "l1_status": "FAIL_ADAPTER_ZERO_KV_WARMUP",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor scores or labels;Native-only matrices cannot establish Max/Mean/P99/RMSE cross-end errors."
+          },
+          "selection": {
+            "reason": "Complete official NER Offline/Online task selected with exact default checkpoint;Native control complete,shared Jittor zero-KV startup product error bounded and retained.",
+            "target_level": "L2",
+            "command": "Unmodified official ner_offline.py with original CLI;ner_online.py NOT_RUN after same failed model startup;exact redacted argv in runs",
+            "reference_command": "Unmodified official ner_offline.py plus ner_online.py against Native CUDA service,original model mapped to local identical checkpoint"
+          },
+          "scope": "Whole group BLOCKED by actual Adapter L1 startup failure;Online unexecuted,not a client FAIL;no paired L2 or fullPASS."
         },
         "rocm": {
           "status": "unverified"
@@ -9091,7 +9167,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_original_mains_complete",
+        "finite_full_per_token_scores_and_label_mapping",
+        "online_original_token_prediction_length_assertion",
+        "same_model_inputs_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/pooling/token_classify/ner_online.py",
@@ -9099,25 +9182,68 @@
       "catalog_refs": [
         "example:examples/pooling/token_classify/ner_online.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "8b1e7a87bedd124edeb3fbf617fd94cafdf1f162",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "model_download": "Public original default checkpoint,anonymous download,frozen revision and weights/tokenizer hashes"
+      },
+      "models": [
+        {
+          "checkpoint": "boltuix/NeuroBERT-NER",
+          "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+          "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 1,
+        "input": "Unchanged official Barack Obama/Microsoft/Seattle/January2025 sentence,14 input tokens including special tokens",
+        "runner": "pooling",
+        "pooling_task": "token_classify"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/token_classify/ner_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r89_native_ner_online",
+        "comparison": "Both Native originals complete and return full14x37FP32 finite matrices/labels;Jittor has no returned matrix."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."
+      },
+      "device_execution": {
+        "Native": "CUDA FP32 parameters verified and all owner/Core/client/server exits0",
+        "Jittor": "constructor fails before metadata RPC;parameter placement/final fallback NOT_COLLECTED"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r89_native_ner_online",
+        "r89_jittor_ner_offline_prerequisite",
+        "private-evidence:r89/FINAL_NER_ACCEPTANCE.json",
+        "private-evidence:r89/AGENT_A_NER_ZERO_KV_HANDOFF.json"
+      ],
+      "limitations": [
+        "Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.",
+        "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.",
+        "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.",
+        "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.",
+        "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.",
+        "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-15",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -9126,7 +9252,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r89_jittor_ner_offline_prerequisite",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_SHARED_ADAPTER_INITIALIZATION_PREREQUISITE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor scores or labels;Native-only matrices cannot establish Max/Mean/P99/RMSE cross-end errors."
+          },
+          "selection": {
+            "reason": "Complete official NER Offline/Online task selected with exact default checkpoint;Native control complete,shared Jittor zero-KV startup product error bounded and retained.",
+            "target_level": "L2",
+            "command": "Unmodified official ner_offline.py with original CLI;ner_online.py NOT_RUN after same failed model startup;exact redacted argv in runs",
+            "reference_command": "Unmodified official ner_offline.py plus ner_online.py against Native CUDA service,original model mapped to local identical checkpoint"
+          },
+          "scope": "Whole group BLOCKED by actual Adapter L1 startup failure;Online unexecuted,not a client FAIL;no paired L2 or fullPASS."
         },
         "rocm": {
           "status": "unverified"
@@ -9134,7 +9277,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_original_mains_complete",
+        "finite_full_per_token_scores_and_label_mapping",
+        "online_original_token_prediction_length_assertion",
+        "same_model_inputs_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/pooling/token_embed/colqwen3_token_embed_online.py",
@@ -75152,36 +75302,96 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "Grafana": "13.3.1",
+        "Prometheus": "3.16.0",
+        "Perses": "0.55.1"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "scope": "historical real CUDA metric producer only; no new model execution"
+        }
+      ],
+      "parameters": {
+        "dtype": "not_applicable_to_dashboard_protocol",
+        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
+        "deployment": "loopback standalone services; Kubernetes operators untested"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
+        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+      },
+      "tolerances": {
+        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+      },
+      "device_execution": {
+        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
+        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r91_grafana_native_metric_snapshot",
+        "r91_grafana_jittor_metric_snapshot",
+        "r74_perses_original_import_prerequisite",
+        "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
+        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
+        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
+        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
+        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "Host",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim.",
+          "run_id": "r91_grafana_jittor_metric_snapshot",
+          "hardware": [
+            "Host-only monitoring services"
+          ]
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "hardware": [
+            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+          ],
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+          },
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "L1",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
         },
         "rocm": {
           "status": "unverified",
@@ -75191,7 +75401,12 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "both_Grafana_original_dashboards_import_and_query",
+        "both_Perses_original_dashboards_import_and_query",
+        "real_metrics_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/observability/dashboards/grafana/README.md",
@@ -75199,36 +75414,96 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/grafana/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "Grafana": "13.3.1",
+        "Prometheus": "3.16.0",
+        "Perses": "0.55.1"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "scope": "historical real CUDA metric producer only; no new model execution"
+        }
+      ],
+      "parameters": {
+        "dtype": "not_applicable_to_dashboard_protocol",
+        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
+        "deployment": "loopback standalone services; Kubernetes operators untested"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/grafana/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
+        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+      },
+      "tolerances": {
+        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+      },
+      "device_execution": {
+        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
+        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r91_grafana_native_metric_snapshot",
+        "r91_grafana_jittor_metric_snapshot",
+        "r74_perses_original_import_prerequisite",
+        "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
+        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
+        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
+        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
+        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "Host",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim.",
+          "run_id": "r91_grafana_jittor_metric_snapshot",
+          "hardware": [
+            "Host-only monitoring services"
+          ]
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "hardware": [
+            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+          ],
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+          },
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "L1",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
         },
         "rocm": {
           "status": "unverified",
@@ -75238,7 +75513,12 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "both_Grafana_original_dashboards_import_and_query",
+        "both_Perses_original_dashboards_import_and_query",
+        "real_metrics_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/observability/dashboards/perses/README.md",
@@ -75246,36 +75526,92 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/perses/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "Grafana": "13.3.1",
+        "Prometheus": "3.16.0",
+        "Perses": "0.55.1"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "scope": "historical real CUDA metric producer only; no new model execution"
+        }
+      ],
+      "parameters": {
+        "dtype": "not_applicable_to_dashboard_protocol",
+        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
+        "deployment": "loopback standalone services; Kubernetes operators untested"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/perses/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
+        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+      },
+      "tolerances": {
+        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+      },
+      "device_execution": {
+        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
+        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r91_grafana_native_metric_snapshot",
+        "r91_grafana_jittor_metric_snapshot",
+        "r74_perses_original_import_prerequisite",
+        "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
+        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
+        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
+        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
+        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "Host",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim."
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "hardware": [
+            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+          ],
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+          },
+          "selection": {
+            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "target_level": "L1",
+            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
+            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+          },
+          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
         },
         "rocm": {
           "status": "unverified",
@@ -75285,7 +75621,12 @@
           "status": "unverified",
           "selection": null
         }
-      }
+      },
+      "required_conditions": [
+        "both_Grafana_original_dashboards_import_and_query",
+        "both_Perses_original_dashboards_import_and_query",
+        "real_metrics_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/observability/prometheus_grafana/README.md",
