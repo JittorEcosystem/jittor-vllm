@@ -54722,31 +54722,94 @@
       "catalog_refs": [
         "test_file:tests/test_access_log_filter.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/test_access_log_filter.py"
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_allows_all_when_no_excluded_paths",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_allows_all_when_excluded_paths_is_none",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_excludes_health_endpoint",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_excludes_metrics_endpoint",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_allows_non_excluded_endpoints",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_excludes_multiple_endpoints",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_with_query_parameters",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_different_http_methods",
+        "tests/test_access_log_filter.py::TestUvicornAccessLogFilter::test_filter_with_different_status_codes",
+        "tests/test_access_log_filter.py::TestCreateUvicornLogConfig::test_creates_valid_config_structure",
+        "tests/test_access_log_filter.py::TestCreateUvicornLogConfig::test_config_includes_access_log_filter",
+        "tests/test_access_log_filter.py::TestCreateUvicornLogConfig::test_config_applies_filter_to_access_handler",
+        "tests/test_access_log_filter.py::TestCreateUvicornLogConfig::test_config_with_custom_log_level",
+        "tests/test_access_log_filter.py::TestCreateUvicornLogConfig::test_config_with_empty_excluded_paths",
+        "tests/test_access_log_filter.py::TestCreateUvicornLogConfig::test_config_with_none_excluded_paths",
+        "tests/test_access_log_filter.py::TestIntegration::test_filter_with_real_logger",
+        "tests/test_access_log_filter.py::TestIntegration::test_filter_allows_non_uvicorn_access_logs",
+        "tests/test_access_log_filter.py::TestIntegration::test_filter_handles_malformed_args",
+        "tests/test_access_log_filter.py::TestIntegration::test_filter_handles_non_tuple_args"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_admissible_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_admissible_01",
+        "r95_native_official_host_admissible_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -54757,7 +54820,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/test_audio_media_size_precheck.py",
@@ -55367,31 +55437,76 @@
       "catalog_refs": [
         "test_file:tests/test_sequence.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/test_sequence.py"
+        "tests/test_sequence.py::test_sequence_intermediate_tensors_equal"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_admissible_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_admissible_01",
+        "r95_native_official_host_admissible_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -55402,7 +55517,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/test_tensorizer_revision_pin.py",
@@ -55496,31 +55618,85 @@
       "catalog_refs": [
         "test_file:tests/test_version.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/test_version.py"
+        "tests/test_version.py::test_version_is_defined",
+        "tests/test_version.py::test_version_tuple",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple0-0.0-True]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple1-foobar-True]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple2-0.6-True]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple3-0.5-False]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple4-0.7-False]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple5-1.1-True]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple6-1.0-False]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple7-1.2-False]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple8-1.-1-True]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple9-0.9-False]",
+        "tests/test_version.py::test_prev_minor_version_was[version_tuple10-0.17-False]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_extra_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_extra_01",
+        "r95_native_official_host_extra_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Six original nodes fail on BOTH Native and Jittor: pinned snapshot expects major1 version helper behavior,admitted0.29.0 wheel helper asserts major0. Seven other nodes pass but the actual run exits1;not a Jittor-only product failure.",
+        "Exact failed parameterized node IDs and both original traces preserved privately. No wheel/upstream/Framework/assertion changes."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_extra_01",
+          "coverage_complete": false,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "BLOCKED_ORIGINAL_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/test_version.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/test_version.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -58893,31 +59069,85 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_collection_utils.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/utils_/test_collection_utils.py"
+        "tests/utils_/test_collection_utils.py::test_common_prefix[inputs0-]",
+        "tests/utils_/test_collection_utils.py::test_common_prefix[inputs1-a]",
+        "tests/utils_/test_collection_utils.py::test_common_prefix[inputs2-]",
+        "tests/utils_/test_collection_utils.py::test_common_prefix[inputs3-a]",
+        "tests/utils_/test_collection_utils.py::test_common_prefix[inputs4-]",
+        "tests/utils_/test_collection_utils.py::test_common_prefix[inputs5-a]",
+        "tests/utils_/test_collection_utils.py::test_common_prefix[inputs6-ab]",
+        "tests/utils_/test_collection_utils.py::test_swap_dict_values[obj0-1-2]",
+        "tests/utils_/test_collection_utils.py::test_swap_dict_values[obj1-1-3]",
+        "tests/utils_/test_collection_utils.py::test_swap_dict_values[obj2-3-4]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_admissible_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_admissible_01",
+        "r95_native_official_host_admissible_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -58928,7 +59158,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/utils_/test_func_utils.py",
@@ -58936,31 +59173,85 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_func_utils.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/utils_/test_func_utils.py"
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-foo-True-True-False0]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-foo-False-True-True0]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-foo-True-True-False1]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-foo-False-True-True1]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-args-False-True-False]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-kwargs-False-True-False]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-something_else-False-True-False]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-something_else-False-True-True]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-kwargs-True-True-False]",
+        "tests/utils_/test_func_utils.py::test_supports_kw[<lambda>-foo-True-True-False2]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_admissible_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_admissible_01",
+        "r95_native_official_host_admissible_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -58971,7 +59262,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/utils_/test_gc_utils.py",
@@ -59151,31 +59449,76 @@
       "catalog_refs": [
         "test_file:tests/utils_/test_jsontree.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/utils_/test_jsontree.py"
+        "tests/utils_/test_jsontree.py::test_json_count_leaves"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_admissible_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_admissible_01",
+        "r95_native_official_host_admissible_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -59186,7 +59529,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/utils_/test_mem_utils.py",
@@ -70073,31 +70423,77 @@
       "catalog_refs": [
         "test_file:tests/v1/sample/test_thinking_budget_state.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/v1/sample/test_thinking_budget_state.py"
+        "tests/v1/sample/test_thinking_budget_state.py::test_swap_budgeted_with_unbudgeted_clears_empty_side",
+        "tests/v1/sample/test_thinking_budget_state.py::test_swap_exchanges_two_budgeted_states"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_admissible_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_admissible_01",
+        "r95_native_official_host_admissible_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -70108,7 +70504,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/v1/sample/test_topk_topp_sampler.py",
@@ -72137,31 +72540,118 @@
       "catalog_refs": [
         "test_file:tests/v1/test_kv_cache_spec_registry.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged Host tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "not_applicable",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/v1/test_kv_cache_spec_registry.py"
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_kvcache_specs_registered",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[FullAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[MLAAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[HiddenStateCacheSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[SlidingWindowSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[SlidingWindowMLASpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[ChunkedLocalAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[MambaSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[CrossAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register[SinkFullAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_custom_spec_register_requires_manager",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_unregistered_spec_no_registered_parent_raises",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_unregistered_subclass_inherits_parent_manager",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[FullAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[MLAAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[HiddenStateCacheSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[SlidingWindowSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[SlidingWindowMLASpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[ChunkedLocalAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[MambaSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[CrossAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_builtin_specs_are_uniform_with_same_spec_type[SinkFullAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_full_attention_family_specs_are_uniform",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_specs_with_type_specific_uniform_fields[SlidingWindowSpec-sliding_window-256]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_specs_with_type_specific_uniform_fields[SlidingWindowMLASpec-sliding_window-256]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_specs_with_type_specific_uniform_fields[ChunkedLocalAttentionSpec-attention_chunk_size-8]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_specs_with_type_specific_uniform_fields[MambaSpec-num_speculative_blocks-4]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_uniform_groups_are_not_uniform[FullAttentionSpec-CrossAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_uniform_groups_are_not_uniform[FullAttentionSpec-SlidingWindowSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_uniform_groups_are_not_uniform[FullAttentionSpec-ChunkedLocalAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_uniform_groups_are_not_uniform[FullAttentionSpec-MambaSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_uniform_groups_are_not_uniform[SlidingWindowMLASpec-SlidingWindowSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_uniform_groups_are_not_uniform[ChunkedLocalAttentionSpec-SlidingWindowSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_uniform_groups_are_not_uniform[MambaSpec-CrossAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_different_block_sizes_are_not_uniform",
+        "tests/v1/test_kv_cache_spec_registry.py::TestKVCacheSpecRegistry::test_registered_custom_spec_uses_base_uniform_rule",
+        "tests/v1/test_kv_cache_spec_registry.py::TestGetKVCacheSpecKind::test_homogeneous_group_keeps_member_kind[FullAttentionSpec-full_attention]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestGetKVCacheSpecKind::test_homogeneous_group_keeps_member_kind[MLAAttentionSpec-mla_attention]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestGetKVCacheSpecKind::test_homogeneous_group_keeps_member_kind[SlidingWindowSpec-sliding_window]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestGetKVCacheSpecKind::test_mixed_kinds_sharing_full_attention_base[MLAAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestGetKVCacheSpecKind::test_mixed_kinds_sharing_full_attention_base[SinkFullAttentionSpec]",
+        "tests/v1/test_kv_cache_spec_registry.py::TestGetKVCacheSpecKind::test_mixed_base_specs_report_unknown",
+        "tests/v1/test_kv_cache_spec_registry.py::TestGetKVCacheSpecKind::test_uniform_non_full_attention_base_reports_unknown"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_official_host_admissible_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_official_host_admissible_01",
+        "r95_native_official_host_admissible_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "r95_jittor_official_host_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "Host",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -72172,7 +72662,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/v1/test_oracle.py",
@@ -72997,25 +73494,57 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_logit_bias.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged CUDA Runtime tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_logit_bias.py"
+        "tests/v1/worker/test_gpu_logit_bias.py::test_v2_min_tokens_restores_stop_token_when_row_would_be_empty",
+        "tests/v1/worker/test_gpu_logit_bias.py::test_v2_min_tokens_keeps_empty_row_without_structured_output",
+        "tests/v1/worker/test_gpu_logit_bias.py::test_v2_min_tokens_keeps_masking_when_other_candidates_remain",
+        "tests/v1/worker/test_gpu_logit_bias.py::test_v2_min_tokens_mixed_batch_gates_restore_per_request"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_gpu_states_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_gpu_admissible_01",
+        "r95_native_gpu_states_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Processed isolated test-helper FP32 outputs only;model Raw Logits,full Logprobs and KV bytes NOT_COLLECTED.",
+        "Intentional negative-infinity masks required by original tests are counted separately from finite error metrics;no unexpected NaN."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -73024,7 +73553,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r95_jittor_gpu_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Four exact official logit-bias helper returns (640 FP32 elements);finite errors and intentional -Inf masks audited separately. No model Raw/Logprobs/KV or generation claim."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -73032,7 +73578,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_model_runner.py",
@@ -73470,25 +74023,66 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_thinking_budget.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged CUDA Runtime tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_thinking_budget.py"
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_forces_end_after_budget_reached",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_restores_masked_end_token",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_allows_tokens_before_budget",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_continues_multi_token_end_marker",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_uses_distinct_forced_end_marker",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_stops_after_natural_end_marker",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_ignores_plain_request",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_greedy_sampling_applies_thinking_budget",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_latest_prefill_end_disables_forcing",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_uses_latest_prefill_start_boundary",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_incrementally_scans_long_generation",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_clamps_oversized_budget",
+        "tests/v1/worker/test_gpu_thinking_budget.py::test_v2_thinking_budget_continues_end_prefix_from_prompt"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_gpu_states_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_gpu_states_01",
+        "r95_native_gpu_states_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Native13/13 passes;Jittor8 pass,5 fail at Tensor==pytest.approx comparison TypeError. Original numeric outputs preserved separately;numeric equality does not override failed original assertions.",
+        "Generic compat scalar-comparison path;Framework changes prohibited this round. No failing node hidden or reclassified as pass."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -73497,7 +74091,20 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r95_jittor_gpu_states_01",
+          "coverage_complete": false,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "BLOCKED_ORIGINAL_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "L1",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -73513,25 +74120,60 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_trace_replay.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "febf0c93f6c9268b57e75958c218bb7851e77d37",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "os": "Linux x86_64",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "suite": "official unchanged CUDA Runtime tests"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unmodified original parameterized test fixtures and assertions.",
+        "selection_scope": "Complete named file on declared device;not1468-file aggregate."
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_trace_replay.py"
+        "tests/v1/worker/test_gpu_trace_replay.py::test_replay_overwrites_sampled_at_each_step",
+        "tests/v1/worker/test_gpu_trace_replay.py::test_past_end_of_trace_leaves_sampled_untouched",
+        "tests/v1/worker/test_gpu_trace_replay.py::test_non_trace_request_untouched",
+        "tests/v1/worker/test_gpu_trace_replay.py::test_idx_mapping_indirection_and_negative_skip",
+        "tests/v1/worker/test_gpu_trace_replay.py::test_state_end_to_end",
+        "tests/v1/worker/test_gpu_trace_replay.py::test_state_leaves_non_trace_batch_unchanged",
+        "tests/v1/worker/test_gpu_trace_replay.py::test_slot_reuse_clears_trace"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "r95_native_gpu_states_01",
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "assertions": "Same unmodified official nodes"
+      },
+      "tolerances": {
+        "policy": "Descriptive numerical audit where applicable;no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parent_fallback_delta": 0,
+        "scope": "Probe and parent-process fallback counters only; inspect each test and workers separately."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r95_jittor_gpu_admissible_01",
+        "r95_native_gpu_states_01",
+        "private-evidence:r95/UNIT_TEST_COVERAGE_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.",
+        "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.",
+        "Processed isolated test-helper FP32 outputs only;model Raw Logits,full Logprobs and KV bytes NOT_COLLECTED.",
+        "Intentional negative-infinity masks required by original tests are counted separately from finite error metrics;no unexpected NaN."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-16",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -73540,7 +74182,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r95_jittor_gpu_admissible_01",
+          "coverage_complete": true,
+          "scope": "Exact original file assertions on declared device only;no whole unit-tests PASS.",
+          "l1_status": "PASS_ALL_SELECTED_FILE_ASSERTIONS",
+          "selection": {
+            "reason": "Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.",
+            "target_level": "L1",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer"
+          },
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original file tests API,data structures or exact integer/discrete trace state;no model floating outputs are declared."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -73548,7 +74207,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "all_selected_file_nodes_pass",
+        "explicit_backend_and_device_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_warmup_blocks.py",

@@ -12,8 +12,8 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | 71 个节点; Linux x86_64 | 部分验证 | [Jittor：参数与数据结构](#execution-jittor-host) | 其他节点、模型及芯片 |
-| NVIDIA / CUDA | 14 个节点; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：输出契约与比较计数](#execution-jittor-outputs) | 其他节点、模型及芯片 |
+| CPU | 170 个节点; Linux x86_64 | 部分验证 | [Jittor：参数与数据结构](#execution-jittor-host)<br>[Jittor：r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor：r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 38 个节点; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -28,6 +28,31 @@
 | 注意力后端注册 | 4 | CPU |
 | CUDA 比较计数 | 1 | NVIDIA / CUDA |
 | 输出转换与采样掩码 | 13 | NVIDIA / CUDA |
+| tests/test_access_log_filter.py | 19 | CPU |
+| tests/test_sequence.py | 1 | CPU |
+| tests/test_version.py | 13 | CPU |
+| tests/utils_/test_collection_utils.py | 10 | CPU |
+| tests/utils_/test_func_utils.py | 10 | CPU |
+| tests/utils_/test_jsontree.py | 1 | CPU |
+| tests/v1/sample/test_thinking_budget_state.py | 2 | CPU |
+| tests/v1/test_kv_cache_spec_registry.py | 43 | CPU |
+| tests/v1/worker/test_gpu_logit_bias.py | 4 | NVIDIA / CUDA |
+| tests/v1/worker/test_gpu_thinking_budget.py | 13 | NVIDIA / CUDA |
+| tests/v1/worker/test_gpu_trace_replay.py | 7 | NVIDIA / CUDA |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `test_file:tests/test_access_log_filter.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/test_sequence.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/test_version.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/test_version.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/test_version.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 阻塞; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Six original nodes fail on BOTH Native and Jittor: pinned snapshot expects major1 version helper behavior,admitted0.29.0 wheel helper asserts major0. Seven other nodes pass but the actual run exits1;not a Jittor-only product failure.", "Exact failed parameterized node IDs and both original traces preserved privately. No wheel/upstream/Framework/assertion changes."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/utils_/test_collection_utils.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/utils_/test_func_utils.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/utils_/test_jsontree.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/v1/sample/test_thinking_budget_state.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/v1/test_kv_cache_spec_registry.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/v1/worker/test_gpu_logit_bias.py` / cuda | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: L2; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Processed isolated test-helper FP32 outputs only;model Raw Logits,full Logprobs and KV bytes NOT_COLLECTED.", "Intentional negative-infinity masks required by original tests are counted separately from finite error metrics;no unexpected NaN."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/v1/worker/test_gpu_thinking_budget.py` / cuda | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer | 阻塞; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Native13/13 passes;Jittor8 pass,5 fail at Tensor==pytest.approx comparison TypeError. Original numeric outputs preserved separately;numeric equality does not override failed original assertions.", "Generic compat scalar-comparison path;Framework changes prohibited this round. No failing node hidden or reclassified as pass."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
+| `test_file:tests/v1/worker/test_gpu_trace_replay.py` / cuda | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-new-json> -- tests/v1/worker/test_gpu_logit_bias.py tests/v1/worker/test_gpu_thinking_budget.py tests/v1/worker/test_gpu_trace_replay.py -q --tb=short -p official_array_observer | 通过; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Processed isolated test-helper FP32 outputs only;model Raw Logits,full Logprobs and KV bytes NOT_COLLECTED.", "Intentional negative-infinity masks required by original tests are counted separately from finite error metrics;no unexpected NaN."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -4335,5 +4360,159 @@ Complete first-generation-step vocab only,matching original prompt/image and mod
 离散输出：{"finish_reason": {"jittor": "length", "native": "length"}, "first_divergence_1based": 34, "full_tokens_equal": false, "jittor_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Sky Tower** (or **Sky Tower of Tokyo**), seen through a foreground of vibrant cherry blossoms. The photograph is taken from a low angle, looking", "jittor_tokens": [28715, 389, 279, 2168, 3897, 11, 1588, 374, 264, 11682, 4008, 315, 1181, 2213, 1447, 785, 2168, 40155, 264, 60981, 1651, 315, 264, 16217, 11, 6481, 21271, 11, 3881, 438, 279, 3070, 45948, 21938, 334, 320, 269, 3070, 45948, 21938, 315, 26194, 334, 701, 3884, 1526, 264, 39305, 315, 32976, 40880, 49723, 6940, 13, 576, 10300, 374, 4429, 504, 264, 3347, 9210, 11, 3330], "native_text": "Based on the image provided, here is a detailed description of its content:\n\nThe image captures a scenic view of a tall, modern tower, known as the **Skytree**, located in **Tokyo, Japan**. The photograph is taken from a low angle, looking up through a dense canopy of cherry blossom trees in", "native_tokens": [28715, 389, 279, 2168, 3897, 11, 1588, 374, 264, 11682, 4008, 315, 1181, 2213, 1447, 785, 2168, 40155, 264, 60981, 1651, 315, 264, 16217, 11, 6481, 21271, 11, 3881, 438, 279, 3070, 45948, 9344, 97219, 7407, 304, 3070, 52854, 16032, 11, 6323, 334, 13, 576, 10300, 374, 4429, 504, 264, 3347, 9210, 11, 3330, 705, 1526, 264, 27950, 62971, 315, 40880, 88758, 12408, 304], "text_equal": false, "top1_top2": {"jittor": {"gap": 0.21875, "top1": 28715, "top2": 1986}, "native": {"gap": 0.46875, "top1": 28715, "top2": 1986}}}
 非有限值：{"jittor": 0, "native": 0}
 
+
+<a id="execution-r95-native-official-host-admissible-01"></a>
+
+### PyTorch：r95 native official host admissible 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 86 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/test_access_log_filter.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_access_log_filter.py) | 19 |
+| [tests/test_sequence.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sequence.py) | 1 |
+| [tests/utils_/test_collection_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_collection_utils.py) | 10 |
+| [tests/utils_/test_func_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_func_utils.py) | 10 |
+| [tests/utils_/test_jsontree.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_jsontree.py) | 1 |
+| [tests/v1/sample/test_thinking_budget_state.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_thinking_budget_state.py) | 2 |
+| [tests/v1/test_kv_cache_spec_registry.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_kv_cache_spec_registry.py) | 43 |
+
+<a id="execution-r95-jittor-official-host-admissible-01"></a>
+
+### Jittor：r95 jittor official host admissible 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 86 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/test_access_log_filter.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_access_log_filter.py) | 19 |
+| [tests/test_sequence.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sequence.py) | 1 |
+| [tests/utils_/test_collection_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_collection_utils.py) | 10 |
+| [tests/utils_/test_func_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_func_utils.py) | 10 |
+| [tests/utils_/test_jsontree.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_jsontree.py) | 1 |
+| [tests/v1/sample/test_thinking_budget_state.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_thinking_budget_state.py) | 2 |
+| [tests/v1/test_kv_cache_spec_registry.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_kv_cache_spec_registry.py) | 43 |
+
+<a id="execution-r95-native-gpu-states-01"></a>
+
+### PyTorch：r95 native gpu states 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 24 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/worker/test_gpu_logit_bias.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_logit_bias.py) | 4 |
+| [tests/v1/worker/test_gpu_thinking_budget.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_thinking_budget.py) | 13 |
+| [tests/v1/worker/test_gpu_trace_replay.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_trace_replay.py) | 7 |
+
+<a id="execution-r95-jittor-gpu-admissible-01"></a>
+
+### Jittor：r95 jittor gpu admissible 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 11 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Four exact official logit-bias helper returns (640 FP32 elements);finite errors and intentional -Inf masks audited separately. No model Raw/Logprobs/KV or generation claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| logit_bias_helper_returns (FP32 processed isolated test-helper logits before sampler;not model Raw Logits) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"all_original_selected_assertions_pass": true, "intentional_infinity_masks_equal": true, "token_generation": "NOT_APPLICABLE;no model generation in these isolated tests"}
+非有限值：{"jittor": {"nan": 0, "neginf": 637, "posinf": 0}, "native": {"nan": 0, "neginf": 637, "posinf": 0}}
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/worker/test_gpu_logit_bias.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_logit_bias.py) | 4 |
+| [tests/v1/worker/test_gpu_trace_replay.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_trace_replay.py) | 7 |
+
+<a id="execution-r95-jittor-gpu-states-01"></a>
+
+### Jittor：r95 jittor gpu states 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 19 | 5 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/worker/test_gpu_logit_bias.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_logit_bias.py) | 4 |
+| [tests/v1/worker/test_gpu_thinking_budget.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_thinking_budget.py) | 13 |
+| [tests/v1/worker/test_gpu_trace_replay.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_trace_replay.py) | 7 |
+
+<a id="execution-r95-native-official-host-extra-01"></a>
+
+### PyTorch：r95 native official host extra 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 93 | 6 | 0 | 1 |
+
+设备记录：Linux x86_64; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/test_access_log_filter.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_access_log_filter.py) | 19 |
+| [tests/test_sequence.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sequence.py) | 1 |
+| [tests/test_version.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_version.py) | 13 |
+| [tests/utils_/test_collection_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_collection_utils.py) | 10 |
+| [tests/utils_/test_func_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_func_utils.py) | 10 |
+| [tests/utils_/test_jsontree.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_jsontree.py) | 1 |
+| [tests/v1/sample/test_thinking_budget_state.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_thinking_budget_state.py) | 2 |
+| [tests/v1/test_kv_cache_spec_registry.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_kv_cache_spec_registry.py) | 43 |
+
+<a id="execution-r95-jittor-official-host-extra-01"></a>
+
+### Jittor：r95 jittor official host extra 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 93 | 6 | 0 | 1 |
+
+设备记录：Linux x86_64; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/test_access_log_filter.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_access_log_filter.py) | 19 |
+| [tests/test_sequence.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_sequence.py) | 1 |
+| [tests/test_version.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/test_version.py) | 13 |
+| [tests/utils_/test_collection_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_collection_utils.py) | 10 |
+| [tests/utils_/test_func_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_func_utils.py) | 10 |
+| [tests/utils_/test_jsontree.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/utils_/test_jsontree.py) | 1 |
+| [tests/v1/sample/test_thinking_budget_state.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_thinking_budget_state.py) | 2 |
+| [tests/v1/test_kv_cache_spec_registry.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/test_kv_cache_spec_registry.py) | 43 |
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
