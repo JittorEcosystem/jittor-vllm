@@ -25,6 +25,21 @@ class NativeMetadataPolicyTests(unittest.TestCase):
             self.assertFalse(_native_metadata_batch_eligible(2))
             self.assertFalse(_native_metadata_batch_eligible(8))
 
+    def test_every_batch_size_is_opt_in_through_one_switch(self):
+        from os import environ
+        with patch.dict("os.environ", {}, clear=False):
+            environ.pop("JITTOR_VLLM_NATIVE_METADATA_BATCH4", None)
+            environ.pop("JITTOR_VLLM_NATIVE_METADATA_ANY", None)
+            self.assertFalse(_native_metadata_batch_eligible(8))
+            environ["JITTOR_VLLM_NATIVE_METADATA_ANY"] = "1"
+            for num_reqs in (1, 2, 4, 8, 16):
+                self.assertTrue(_native_metadata_batch_eligible(num_reqs))
+            # An empty batch is never eligible: the kernel indexes request 0.
+            self.assertFalse(_native_metadata_batch_eligible(0))
+            environ.pop("JITTOR_VLLM_NATIVE_METADATA_ANY")
+            self.assertTrue(_native_metadata_batch_eligible(1))
+            self.assertFalse(_native_metadata_batch_eligible(8))
+
 
 def test_native_cuda_guard_rejects_acl_alias():
     fake = types.SimpleNamespace(

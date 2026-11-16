@@ -438,7 +438,17 @@ def _native_cuda_active(jt):
 
 
 def _native_metadata_batch_eligible(num_reqs):
-    """Keep the newly widened batch-4 decode kernels experimental."""
+    """Which decode batch sizes may use the native metadata kernels.
+
+    ``num_reqs`` is baked into the kernel source, so a new batch size costs one
+    JIT compilation (~3 s, then cached on disk). n=1 is the request-free of that
+    and stays unconditional; n=4 is opt-in; ``JITTOR_VLLM_NATIVE_METADATA_ANY=1``
+    admits every size, which is what a batch-8 decode wants (+3.4% end to end).
+    """
+    if num_reqs <= 0:
+        return False
+    if os.environ.get('JITTOR_VLLM_NATIVE_METADATA_ANY') == '1':
+        return True
     return (num_reqs == 1 or
             (num_reqs == 4 and
              os.environ.get('JITTOR_VLLM_NATIVE_METADATA_BATCH4') == '1'))
