@@ -259,6 +259,57 @@ attn_copy<<<in0_shape0 * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
+_ATTN_TAIL_WARP = r'''
+    const int lane = d & 31;
+    const int warp = d >> 5;
+    const int warps = (D + 31) / 32;
+    float qv = (float)@in0(r, h, d);
+    float acc = 0.0f;
+    float m = -1e30f;
+    float l = 0.0f;
+    long len = (long)@in5(r);
+    for (long p = 0; p < len; ++p) {
+        float kv;
+        float vv;
+        if (p == len - 1) {
+            kv = (float)@in1(r, kh, d);
+            vv = (float)@in2(r, kh, d);
+        } else {
+            int pb = (int)@in4(r, p / S);
+            int off = (int)(p % S);
+            kv = (float)@in3(pb, kh, off, d);
+            vv = (float)@in3(pb, kh, off, D + d);
+        }
+        // One dot-product step per key. The tree reduction this replaces ran
+        // log2(D) __syncthreads per key; a warp shuffle needs none, and the
+        // block-level combine reads the per-warp partials once.
+        float partial = qv * kv;
+        for (int off = 16; off > 0; off >>= 1) {
+            partial += __shfl_down_sync(0xffffffffu, partial, off);
+        }
+        if (lane == 0) {
+            red[warp] = partial;
+        }
+        __syncthreads();
+        float score = 0.0f;
+        for (int w = 0; w < warps; ++w) {
+            score += red[w];
+        }
+        score *= __SCALE__;
+        float nm = fmaxf(m, score);
+        float a = __expf(m - nm);
+        float wgt = __expf(score - nm);
+        acc = acc * a + wgt * vv;
+        l = l * a + wgt;
+        m = nm;
+        // The next iteration overwrites red[warp]; everyone has read it.
+        __syncthreads();
+    }
+    float denom = l > 0.0f ? l : 1.0f;
+    @out0(r, h, d) = (out0_type)(acc / denom);
+'''
+
+
 _ATTN_UPDATE_SRC = """
 __global__ static void attn_update(@ARGS_DEF) {
     @PRECALC
@@ -318,13 +369,17 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         return None
     if requests != int(key.shape[0]) or requests != int(value.shape[0]):
         return None
+    tail = _ATTN_TAIL
+    if (head_dim % 32 == 0
+            and os.environ.get("JITTOR_VLLM_ATTN_WARP_TAIL", "1") != "0"):
+        tail = _ATTN_TAIL_WARP
     source = (_ATTN_UPDATE_SRC
               .replace("__D__", str(head_dim))
               .replace("__H__", str(heads))
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size))
               .replace("__W__", str(width))
-              .replace("__TAIL__", _ATTN_TAIL)
+              .replace("__TAIL__", tail)
               .replace("__SCALE__", repr(float(scale))))
     attended = jt.empty((requests, heads, head_dim),
                         dtype=_out_dtype(query.dtype))
