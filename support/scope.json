@@ -90,11 +90,11 @@
           },
           "scope": "Bounded L1 representative only",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           },
           "historical_validation": {
@@ -195,11 +195,11 @@
             "reference_command": "python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01"
           },
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           },
           "historical_validation": {
@@ -316,11 +316,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -430,11 +430,11 @@
             "reference_command": "Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json"
           },
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -563,11 +563,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -636,11 +636,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -715,11 +715,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -799,11 +799,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -895,11 +895,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -979,11 +979,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -1055,11 +1055,11 @@
           "run_id": "jittor_host",
           "scope": "Host-side API contracts; no model execution",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -1131,11 +1131,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -1216,11 +1216,11 @@
           "run_id": "jittor_outputs",
           "scope": "Listed assertions only; mixed CPU structures and explicit CUDA operations",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -1582,7 +1582,15 @@
             "command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py jittor openai jittor_openai_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py native openai native_openai_01"
           },
-          "scope": "Complete selected gradio_openai_chatbot_webserver.py workflow. Full first-prefill Raw FP32 at matched actual input tokens/positions for chat_turn1, chat_turn2. Later Raw, Processed Logits, Logprobs and KV bytes NOT_COLLECTED. Original parse_args/build_gradio_interface/predict, real Gradio queue HTTP API and one persistent client session. CLI-selected temperature 0 and default empty stop IDs. Two turns forward actual system/user/assistant/user history."
+          "scope": "Complete selected gradio_openai_chatbot_webserver.py workflow. Full first-prefill Raw FP32 at matched actual input tokens/positions for chat_turn1, chat_turn2. Later Raw, Processed Logits, Logprobs and KV bytes NOT_COLLECTED. Original parse_args/build_gradio_interface/predict, real Gradio queue HTTP API and one persistent client session. CLI-selected temperature 0 and default empty stop IDs. Two turns forward actual system/user/assistant/user history.",
+          "version_review": {
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r86_float32_replay_off_source_regression"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -1747,7 +1755,15 @@
             "command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py jittor legacy jittor_legacy_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py native legacy native_legacy_02"
           },
-          "scope": "Complete selected gradio_webserver.py workflow. Full first-prefill Raw FP32 at matched actual input tokens/positions for legacy_turn1, legacy_turn2. Later Raw, Processed Logits, Logprobs and KV bytes NOT_COLLECTED. Original build_demo/http_bot, real Gradio queue HTTP API, two independent original stream=True/max_tokens=128 inputs. This source has no conversation history feature. Actual original SamplingParams temperature=1.0 is retained."
+          "scope": "Complete selected gradio_webserver.py workflow. Full first-prefill Raw FP32 at matched actual input tokens/positions for legacy_turn1, legacy_turn2. Later Raw, Processed Logits, Logprobs and KV bytes NOT_COLLECTED. Original build_demo/http_bot, real Gradio queue HTTP API, two independent original stream=True/max_tokens=128 inputs. This source has no conversation history feature. Actual original SamplingParams temperature=1.0 is retained.",
+          "version_review": {
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r86_float32_replay_off_source_regression"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -1771,25 +1787,68 @@
       "catalog_refs": [
         "example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "b688c30ad98ab1604d0be628cb27f9ec4165f754",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "client_dependencies": "Separate pinned client environments; PyMilvus2.6.7 LangChain,2.6.18 LlamaIndex; full hash manifests retained privately"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus",
+        "embedding_convert": "embed",
+        "pooler": "LAST",
+        "max_model_len": 4096
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/applications/rag/retrieval_augmented_generation_with_langchain.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r85_native_rag_langchain",
+        "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"
+      },
+      "device_execution": {
+        "selected_hardware": "RTX4090; identity verified privately",
+        "jittor_embedding_model_placement": "NOT_COLLECTED_BEFORE_CONSTRUCTION_FAILED",
+        "fallback_count": null
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r85_native_rag_langchain",
+        "r85_jittor_rag_embedding_prerequisite",
+        "private-evidence:r85/FINAL_RAG_ACCEPTANCE.json",
+        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
+        "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.",
+        "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
+        "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
+        "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
+        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-15",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -1798,7 +1857,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r85_jittor_rag_embedding_prerequisite",
+          "coverage_complete": false,
+          "l1_status": "FAIL_SHARED_MODEL_CONVERSION_PREREQUISITE;CLIENT_NOT_RUN",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor embedding or QA numerical outputs; Native arrays alone are not a paired audit."
+          },
+          "selection": {
+            "reason": "Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.",
+            "target_level": "L2",
+            "command": "Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record",
+            "reference_command": "Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained"
+          },
+          "scope": "Framework compatibility BLOCKED for selected conversion path; no whole-task PASS and no assertion that an Adapter-local solution is impossible."
         },
         "rocm": {
           "status": "unverified"
@@ -1806,7 +1882,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_original_workflows_complete",
+        "actual_embedding_document_storage_and_retrieval",
+        "actual_generation_uses_retrieved_context",
+        "same_configuration_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py",
@@ -1814,25 +1897,68 @@
       "catalog_refs": [
         "example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "b688c30ad98ab1604d0be628cb27f9ec4165f754",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "client_dependencies": "Separate pinned client environments; PyMilvus2.6.7 LangChain,2.6.18 LlamaIndex; full hash manifests retained privately"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus",
+        "embedding_convert": "embed",
+        "pooler": "LAST",
+        "max_model_len": 4096
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r85_native_rag_llamaindex",
+        "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"
+      },
+      "device_execution": {
+        "selected_hardware": "RTX4090; identity verified privately",
+        "jittor_embedding_model_placement": "NOT_COLLECTED_BEFORE_CONSTRUCTION_FAILED",
+        "fallback_count": null
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r85_native_rag_llamaindex",
+        "r85_jittor_rag_embedding_prerequisite",
+        "private-evidence:r85/FINAL_RAG_ACCEPTANCE.json",
+        "private-evidence:r85/FAILING_PATH_SOURCE_AUDIT.json"
+      ],
+      "limitations": [
+        "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
+        "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.",
+        "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
+        "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
+        "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
+        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-15",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -1841,7 +1967,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r85_jittor_rag_embedding_prerequisite",
+          "coverage_complete": false,
+          "l1_status": "FAIL_SHARED_MODEL_CONVERSION_PREREQUISITE;CLIENT_NOT_RUN",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor embedding or QA numerical outputs; Native arrays alone are not a paired audit."
+          },
+          "selection": {
+            "reason": "Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.",
+            "target_level": "L2",
+            "command": "Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record",
+            "reference_command": "Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained"
+          },
+          "scope": "Framework compatibility BLOCKED for selected conversion path; no whole-task PASS and no assertion that an Adapter-local solution is impossible."
         },
         "rocm": {
           "status": "unverified"
@@ -1849,7 +1992,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_original_workflows_complete",
+        "actual_embedding_document_storage_and_retrieval",
+        "actual_generation_uses_retrieved_context",
+        "same_configuration_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_and_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/basic/offline_inference/basic.py",
@@ -2257,11 +2407,11 @@
           },
           "scope": "All declared official workflow conditions complete;concurrent/cancellation configurations not present in this example and not claimed.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -2390,11 +2540,11 @@
           "scope": "Complete original Engine at actual PR30/current-main integration. Four Token/text outputs and all returned numerical metrics unchanged; verifies new bootstrap import/registration without structured-output requests.",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -2957,11 +3107,11 @@
           },
           "scope": "All selected official source requirements in the declared model/configuration complete;unverified alternatives remain explicit.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -3138,11 +3288,11 @@
           },
           "scope": "All selected official source requirements in the declared model/configuration complete;unverified alternatives remain explicit.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -3767,11 +3917,11 @@
           },
           "scope": "All declared requirements for this official source are complete;other models/defaultcompile remainunverified.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -3957,11 +4107,11 @@
           },
           "scope": "All declared requirements for this official source are complete;other models/defaultcompile remainunverified.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -4089,11 +4239,11 @@
           },
           "scope": "Bounded Qwen FP16 original and crossbatch L1 only;cannot promote whole task.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -4252,11 +4402,11 @@
           },
           "scope": "Only this byte-preserved official source selected configuration complete. Whole Context Extension task isPARTIAL,not17/69.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -4419,11 +4569,11 @@
           },
           "scope": "Complete declared live-event lifecycle at FP32/TP1: all3 event variants,7 requests,real cache-hit/eviction/reset,matched replay endpoint and normal client/server/Core exits. Automatic transport-loss recovery excluded with explicit upstream source limitation.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -4758,11 +4908,11 @@
           },
           "scope": "Complete selected DP4/TP1 official keep/resume HTTP workflow at public0.5 memory budget. Default0.92 failure andcold resumed-output delay explicitly retained.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -4875,11 +5025,11 @@
           },
           "scope": "Complete selected single-GPU30-token original keep/resume with originaldefault KV profiling andactual worker0 fallback.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -4988,11 +5138,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           },
           "historical_validation": {
@@ -5206,7 +5356,16 @@
             "command": "python /home/chk/jittor-lab/_state/support-prompt-embed-b-r71/run_online_pair.py jittor jittor-online-r1",
             "reference_command": "python /home/chk/jittor-lab/_state/support-prompt-embed-b-r71/run_online_pair.py native native-online-r1"
           },
-          "scope": "Complete declared original online workflow;gated Llama/default compilation not claimed."
+          "scope": "Complete declared original online workflow;gated Llama/default compilation not claimed.",
+          "version_review": {
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+            "kind": "cuda-recorded-dtype",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r86_float16_replay_off_source_regression"
+            ],
+            "dtype": "float16"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -5327,7 +5486,16 @@
             "command": "python /home/chk/jittor-lab/_state/support-prompt-embed-b-r71/run_pair.py jittor",
             "reference_command": "python /home/chk/jittor-lab/_state/support-prompt-embed-b-r71/run_pair.py native"
           },
-          "scope": "Complete declared original offline workflow;gated Llama/default compilation not claimed."
+          "scope": "Complete declared original offline workflow;gated Llama/default compilation not claimed.",
+          "version_review": {
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+            "kind": "cuda-recorded-dtype",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r86_float16_replay_off_source_regression"
+            ],
+            "dtype": "float16"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -5437,11 +5605,11 @@
           "scope": "Original full declared workflow completed on current e86157d; previous raw evidence kept under its actual SHA",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -5779,11 +5947,11 @@
           },
           "scope": "Complete declared Ngram configuration L1 plus bounded firstprefill+actualposition49 numerical audit;three-source whole task remains incomplete.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_bfloat16_current_source_regression"
+              "r86_bfloat16_replay_off_source_regression"
             ],
             "dtype": "bfloat16"
           }
@@ -5888,11 +6056,11 @@
           },
           "scope": "Complete declared Client configuration only; Offline is separately blocked and the official task group remains PARTIAL.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_bfloat16_current_source_regression"
+              "r86_bfloat16_replay_off_source_regression"
             ],
             "dtype": "bfloat16"
           }
@@ -6032,11 +6200,11 @@
           },
           "scope": "Complete declared representative Offline configuration;all original workload constraints retained. Default model anddefault compile unverified.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -6373,11 +6541,11 @@
           },
           "scope": "Complete official batched-chat workflow for the declared effective512 service configuration, with unchanged original client and strict original schemas. No floating model-accuracy claim.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -6973,11 +7141,11 @@
           },
           "scope": "Original BF168-token normal+8-token replay on actual37fe802,sole dtype-specific source-boundary regression after worker bootstrap policy change. All returned numerical statistics and discrete outputs unchanged from R55; matching independent Native original identity retained.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_bfloat16_current_source_regression"
+              "r86_bfloat16_replay_off_source_regression"
             ],
             "dtype": "bfloat16"
           }
@@ -7171,11 +7339,11 @@
           },
           "scope": "All declared requirements for the single official Metrics source complete;other configurations and separate deployment tasks unverified.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -7853,25 +8021,68 @@
       "catalog_refs": [
         "example:examples/pooling/reward/sequence_reward_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "model_download": "Anonymous public official checkpoint, frozen revision and complete file hashes retained privately"
+      },
+      "models": [
+        {
+          "checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B",
+          "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886",
+          "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "runner": "pooling",
+        "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/reward/sequence_reward_offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r87_native_sequence_reward_offline",
+        "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"
+      },
+      "device_execution": {
+        "selected_hardware": "RTX4090; identity retained privately",
+        "Jittor_model_placement": "NOT_COLLECTED_DURING_FAILED_CONSTRUCTION",
+        "fallback_count": null
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r87_native_sequence_reward_offline",
+        "r87_jittor_sequence_reward_offline",
+        "private-evidence:r87/FINAL_SEQUENCE_REWARD_ACCEPTANCE.json",
+        "private-evidence:r87/AGENT_A_REWARD_META_HANDOFF.json"
+      ],
+      "limitations": [
+        "Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.",
+        "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.",
+        "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.",
+        "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.",
+        "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.",
+        "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-15",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -7880,7 +8091,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r87_jittor_sequence_reward_offline",
+          "coverage_complete": false,
+          "l1_status": "FAIL_OFFICIAL_MODEL_CONSTRUCTION",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor reward outputs; six real Native scalar scores alone cannot establish a paired audit."
+          },
+          "selection": {
+            "reason": "Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.",
+            "target_level": "L2",
+            "command": "Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure",
+            "reference_command": "Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records"
+          },
+          "scope": "Framework compatibility BLOCKED; no whole-task PASS, no Adapter impossibility claim."
         },
         "rocm": {
           "status": "unverified"
@@ -7888,7 +8116,13 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_original_mains_complete",
+        "all_expected_finite_reward_scores",
+        "same_configuration_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/pooling/reward/sequence_reward_online.py",
@@ -7896,25 +8130,68 @@
       "catalog_refs": [
         "example:examples/pooling/reward/sequence_reward_online.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "model_download": "Anonymous public official checkpoint, frozen revision and complete file hashes retained privately"
+      },
+      "models": [
+        {
+          "checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B",
+          "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886",
+          "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "runner": "pooling",
+        "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/reward/sequence_reward_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "independent Native PyTorch-vLLM",
+        "run_id": "r87_native_sequence_reward_online",
+        "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores."
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"
+      },
+      "device_execution": {
+        "selected_hardware": "RTX4090; identity retained privately",
+        "Jittor_model_placement": "NOT_COLLECTED_DURING_FAILED_CONSTRUCTION",
+        "fallback_count": null
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r87_native_sequence_reward_online",
+        "r87_jittor_sequence_reward_offline",
+        "private-evidence:r87/FINAL_SEQUENCE_REWARD_ACCEPTANCE.json",
+        "private-evidence:r87/AGENT_A_REWARD_META_HANDOFF.json"
+      ],
+      "limitations": [
+        "Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.",
+        "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.",
+        "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.",
+        "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.",
+        "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.",
+        "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-15",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -7923,7 +8200,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r87_jittor_sequence_reward_offline",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_SHARED_MODEL_PREREQUISITE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No Jittor reward outputs; six real Native scalar scores alone cannot establish a paired audit."
+          },
+          "selection": {
+            "reason": "Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.",
+            "target_level": "L2",
+            "command": "Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure",
+            "reference_command": "Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records"
+          },
+          "scope": "Framework compatibility BLOCKED; no whole-task PASS, no Adapter impossibility claim."
         },
         "rocm": {
           "status": "unverified"
@@ -7931,7 +8225,13 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_original_mains_complete",
+        "all_expected_finite_reward_scores",
+        "same_configuration_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/pooling/reward/token_reward_offline.py",
@@ -9363,11 +9663,11 @@
           },
           "scope": "All original requests for openai_chat_completion_tool_calls_with_reasoning.py completed and response semantics checked; not HTTP200-only acceptance.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -9489,11 +9789,11 @@
           },
           "scope": "All original requests for openai_chat_completion_with_reasoning.py completed and response semantics checked; not HTTP200-only acceptance.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -9615,11 +9915,11 @@
           },
           "scope": "All original requests for openai_chat_completion_with_reasoning_streaming.py completed and response semantics checked; not HTTP200-only acceptance.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -9741,11 +10041,11 @@
           },
           "scope": "All original requests for openai_responses_client.py completed and response semantics checked; not HTTP200-only acceptance.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_jittor_prompt_online"
+              "r86_float16_replay_off_source_regression"
             ],
             "dtype": "float16"
           }
@@ -73718,11 +74018,11 @@
           },
           "scope": "Complete declared local deployment configuration. Four invocation protocols, scalar/flag/JSON argument mapping, independent Native returned Logprob audit and normal actual supervisor/API/Core exits.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -73900,11 +74200,11 @@
           },
           "scope": "All selected official source requirements in the declared model/configuration complete;unverified alternatives remain explicit.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -74125,11 +74425,11 @@
           },
           "scope": "All required official source conditions complete for the declared original OPT FP32 gRPC configuration. Jaeger UI and default compilation are not claimed.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -74159,25 +74459,47 @@
       "catalog_refs": [
         "example:examples/ray_serving/batch_llm_inference.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "vllm": "0.29.0",
+        "ray": "2.60.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Original anonymous S3 source,preprocess,batch64,take10 planned but stopped at original import; no data/model processing sample",
+        "tensor_parallel_size": 1
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/ray_serving/batch_llm_inference.py"
       ],
-      "oracle": null,
-      "tolerances": {},
+      "oracle": {
+        "backend": "Native PyTorch-vLLM",
+        "run_id": "r86_native_ray_batch_api_prerequisite",
+        "comparison": "Native original API import fails; Jittor NOT_RUN without valid functional control"
+      },
+      "tolerances": {
+        "l2": "NOT_EVALUATED; no Native/Jittor model outputs"
+      },
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r86_native_ray_batch_api_prerequisite",
+        "private-evidence:r86/native_official_01/result.json"
+      ],
+      "limitations": [
+        "Installed Ray2.60 no longer exports original build_llm_processor API. Unchanged official file actually raises ImportError before creating processor/model. This is dependency/environment BLOCKED,not an evaluated Jittor L1 FAIL.",
+        "Local Ray admitted one GPU resource and shut down; GPU allocation alone does not prove model CUDA execution. No model weights loaded, fallback measured or numerical outputs collected.",
+        "Official S3 HTTPS preflight reads276900bytes/5800lines;this is input availability evidence only,not a claim that original Ray dataset workflow completed.",
+        "Jittor NOT_RUN; no source rewrite, alias injection,dependency-version sweep or repeated identical failing configuration. A separately reviewed compatible Ray version may be considered later."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-15",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -74186,7 +74508,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": false,
+          "l1_status": "NOT_EVALUATED_NATIVE_DEPENDENCY_API_IMPORT_BLOCKED",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Native original import fails before model; no paired outputs"
+          },
+          "selection": {
+            "reason": "Single-source original selected with existing Qwen model and local GPU; installed Ray API fails in Native before processor construction.",
+            "target_level": "L2",
+            "command": "Jittor NOT_RUN; requires valid Native official workflow first",
+            "reference_command": "python -B <private-state>/official_entry.py;executes unchanged official batch_llm_inference.py; exact commands retained privately"
+          },
+          "scope": "Native dependency API BLOCKED, not Jittor product FAIL or whole-task PASS."
         },
         "rocm": {
           "status": "unverified"
@@ -74487,7 +74825,15 @@
             "command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py jittor openai jittor_openai_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py native openai native_openai_01"
           },
-          "scope": "Complete selected streamlit_openai_chatbot_webserver.py workflow. Full first-prefill Raw FP32 at matched actual input tokens/positions for streamlit_initial_probe, streamlit_turn1, streamlit_turn2. Later Raw, Processed Logits, Logprobs and KV bytes NOT_COLLECTED. Original streamlit run HTTP service plus the official public AppTest executing the unchanged file with live model HTTP calls. Automatic model/reasoning probe, two streaming turns, New Session, switch back and API URL rerun. HTTP service and AppTest are distinct actual sessions, not a claimed browser connection."
+          "scope": "Complete selected streamlit_openai_chatbot_webserver.py workflow. Full first-prefill Raw FP32 at matched actual input tokens/positions for streamlit_initial_probe, streamlit_turn1, streamlit_turn2. Later Raw, Processed Logits, Logprobs and KV bytes NOT_COLLECTED. Original streamlit run HTTP service plus the official public AppTest executing the unchanged file with live model HTTP calls. Automatic model/reasoning probe, two streaming turns, New Session, switch back and API URL rerun. HTTP service and AppTest are distinct actual sessions, not a claimed browser connection.",
+          "version_review": {
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r86_float32_replay_off_source_regression"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -74642,11 +74988,11 @@
           },
           "scope": "All four official documented modes, Qwen3-0.6B FP32 TP1 on one RTX4090",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -74770,11 +75116,11 @@
           },
           "scope": "Complete selected Qwen3-0.6B FP32 TP1 Batch file workflow, all four transport modes. Other endpoint models and cloud credentials are not claimed.",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           }
         },
@@ -75044,7 +75390,15 @@
             "command": "python /home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/run_monitoring.py jittor jittor_monitoring_01",
             "reference_command": "python /home/chk/jittor-lab/_state/support-prometheus-grafana-b-r70/run_monitoring.py native native_monitoring_04"
           },
-          "scope": "All official documented source conditions complete for declared bounded Qwen FP32 standalone monitoring workflow."
+          "scope": "All official documented source conditions complete for declared bounded Qwen FP32 standalone monitoring workflow.",
+          "version_review": {
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "r86_float32_replay_off_source_regression"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified",
@@ -75155,11 +75509,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           },
           "historical_validation": {
@@ -75271,11 +75625,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           },
           "historical_validation": {
@@ -75387,11 +75741,11 @@
           "coverage_complete": false,
           "scope": "Complete recorded profiling mode; other modes have separate real records",
           "version_review": {
-            "current_adapter_commit": "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914",
+            "current_adapter_commit": "81f587659c4e952ebd9bd9555a564820454c2fd0",
             "kind": "historical-only",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "r71_float32_current_source_regression"
+              "r86_float32_replay_off_source_regression"
             ]
           },
           "historical_validation": {
