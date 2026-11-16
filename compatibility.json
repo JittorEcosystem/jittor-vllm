@@ -113,6 +113,16 @@
         "TARGET_MODULE": "vllm.utils.mem_utils",
         "MEM_UTILS_SOURCE_SHA256": "c56776468121f217e205df157289bc90a2ea3719d3ce3d63c597efe3cfd66919"
       }
+    },
+    {
+      "module": "jittor_vllm/acl_host_storage.py",
+      "constants": {
+        "SOURCE_GUARDS": {
+          "src/core/var_holder.cc": "233f8b3ca16b05bf51a64ba71c2fddab5d9e16cb46fb61e5660a2a200073ce08",
+          "src/core/var_holder.h": "02387951801e1b027ce4f9e54cc3b37c7d31c9bdd3c53df3b7c43fb29c5a2a97",
+          "src/bindings/pyjt/py_converter.h": "ab4de908dd80cc9fa6ccb5abc60e6bc7507601e424a2006356f3c690fbbe16df"
+        }
+      }
     }
   ],
   "framework_prerequisites": {

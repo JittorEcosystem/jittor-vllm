@@ -203,6 +203,6 @@ def test_model_admission_stays_blocked_after_snapshot_preparation():
     from jittor_vllm.acl_scope import reject_model_benchmark
     with pytest.raises(RuntimeError, match='ACL_MODEL_BLOCKED_IN_STOCK_FRAMEWORK') as error:
         reject_model_benchmark()
-    for text in ('ACL_PRIVATE_GENERATOR_UNAVAILABLE', 'WRITABLE_HOST_VIEW_UNAVAILABLE',
+    for text in ('ACL_PRIVATE_GENERATOR_UNAVAILABLE', 'ACL_WRITABLE_HOST_VIEW_NATIVE_UNVERIFIED',
                  'ACL_MODEL_MEMORY_SNAPSHOT_DEVICE_UNVERIFIED'):
         assert text in str(error.value)

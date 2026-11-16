@@ -41,7 +41,7 @@ def test_compatibility_rejects_declaration_drift(tmp_path):
     for file in ("pyproject.toml", "compatibility.json"):
         shutil.copyfile(root / file, tmp_path / file)
     shutil.copytree(root / "jittor_vllm", tmp_path / "jittor_vllm")
-    assert checker.validate(tmp_path) == (1, 6)
+    assert checker.validate(tmp_path) == (1, 7)
     p = tmp_path / "compatibility.json"
     matrix = json.loads(p.read_text())
     matrix["adapters"][0]["version_guard"]["accepted_distribution_module_pairs"][1]["distribution"] = "0.29.0+cuda"

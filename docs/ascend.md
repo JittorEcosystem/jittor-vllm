@@ -113,12 +113,14 @@ ACL 平台模型配置入口同样拒绝。原因：
 1. 原 GPUModelRunner 的 sampler warmup 显式构造设备 `torch.Generator`，并非只有随机请求才需要。
    固定 Core/compat 不具备原生 ACL 私有 seed/offset stream。Python 分流或公开 kernel 注册
    不能单独补出这条既有 ABI；不能以 CPU RNG、全局重置 seed、关闭 warmup/检查来绕过。
-2. Torch shim 下现有 Tensor 的公开 API 没有经验证的、持有 allocation 的可写 NumPy view。
-   `numpy()` 是副本；保留 Tensor 再用裸指针不能保证 allocation 重绑定后的寿命。
-   NumPy-owner→公开 `jt.from_dlpack` 可用于重新设计 adapter 自有缓冲，但不自动解决现有
-   CpuGpuBuffer/InputBatch 的 Tensor→NumPy 别名合同，本轮未强行移植。
-3. 原模型 MemorySnapshot 仍调用通用 accelerator memory API；将来可在 vLLM 私有入口迁移，
-   不是必须修改 Core 的问题。本轮模型已被前两项阻断，不通过全局 monkey patch 处理。
+2. 原生 `jt.Var.data` 是公开的 allocation-owning DataView；官方独立 Torch Tensor
+   子类只覆盖自己的 `.data`，不修改原生基类。本候选通过公开基类 descriptor 为
+   InputBatch、CpuGpuBuffer 及 prompt helper 取得可写共享 ndarray；不用保存的私有
+   descriptor、裸指针或 NumPy 副本。检查固定原生租约源码/Core、namespace/类型、
+   显式 CPU 驻留，以及同一指针、dtype/shape/stride 和可写非 owning view。
+   此桥接有源码/Host 合同证据，真实原生 Tensor 的别名/寿命及 Engine 路径仍未验收。
+3. `MemorySnapshot.measure` 已有固定源码/代码守卫的 ACL 接入及 CPU 接口证据，
+   原生 SDK/pool 语义仍需真实设备验证。模型入口继续拒绝，不通过全局 monkey patch 放行。
 
 公开 `jt.compile_custom_op(s)` 可支持另行设计的 vLLM 私有 RNG 扩展，但这不是已验证的
 通用 Generator 等价实现，需要单独的源合同和目标设备验收。本轮未编译扩展。

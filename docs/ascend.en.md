@@ -140,14 +140,16 @@ ACL platform model configuration entry.
    requests will be greedy. The stock Core/compat lacks its ACL private seed/offset stream.
    Python routing or kernel registration alone cannot add this existing ABI. Do not substitute
    CPU RNG, reset global seeds or skip warmup/checks.
-2. Existing shim Tensors have no verified public allocation-retaining writable NumPy view.
-   numpy() copies; retaining a Tensor plus a raw pointer does not retain a rebound allocation.
-   NumPy-owned storage imported through public jt.from_dlpack can support redesigned adapter-owned
-   buffers, but does not automatically satisfy existing CpuGpuBuffer/InputBatch reverse-aliasing.
-   This stage does not force that migration.
-3. Original model MemorySnapshot still calls generic accelerator memory APIs. A future vLLM-private
-   adaptation is possible without a Core change. The first two gaps already block this model;
-   no global monkey patch is installed.
+2. Native `jt.Var.data` is a public allocation-owning DataView. The independent Torch
+   Tensor subclass shadows its own `.data` without modifying the native base. This candidate
+   uses the public base descriptor for writable InputBatch, CpuGpuBuffer and prompt-helper
+   ndarrays: no saved private descriptor, raw-pointer wrapper or NumPy copy. It verifies the
+   pinned native lease source/Core, namespace/types, explicit CPU residency, matching pointer,
+   dtype/shape/stride and a writable non-owning view. Source/Host contracts are available;
+   actual native Tensor alias/lifetime behavior and the Engine path remain unverified.
+3. `MemorySnapshot.measure` now has source/code-guarded ACL integration and CPU interface
+   evidence. Real SDK/pool behavior still needs device validation. Model admission remains
+   blocked; no global monkey patch relaxes it.
 
 Public jt.compile_custom_op(s) could host a separately designed vLLM-private RNG extension;
 it is not an already validated replacement for the general Generator contract and requires

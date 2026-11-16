@@ -1639,6 +1639,14 @@ def patch_v2_runner_async_output_fetch(module):
     return True
 
 
+def _host_storage_array(tensor):
+    from .version_contract import acl_variant_selected
+    if acl_variant_selected():
+        from .acl_host_storage import host_array
+        return host_array(tensor)
+    return tensor.data
+
+
 def patch_cpu_gpu_buffer(module):
     """Expose the current CPU allocation through Jittor's writable data view.
 
@@ -1655,7 +1663,7 @@ def patch_cpu_gpu_buffer(module):
     def get_numpy(self):
         if not getattr(self, '_jittor_has_numpy', False):
             raise AttributeError('CpuGpuBuffer was created with with_numpy=False')
-        return self.cpu.data
+        return _host_storage_array(self.cpu)
 
     def enable_numpy(self, value):
         # The upstream constructor assigns cpu.numpy() once, after rejecting
@@ -1687,7 +1695,7 @@ def _host_array_property(tensor_name):
     import jittor as jt
 
     def read(self):
-        return getattr(self, tensor_name).data
+        return _host_storage_array(getattr(self, tensor_name))
 
     def write(self, value):
         read(self)[...] = value
@@ -1716,7 +1724,7 @@ def patch_input_batch_host_arrays(module):
         # This helper's local array has the same alias requirement as the
         # persistent fields above. Populate the returned tensor's storage,
         # not a detached numpy() snapshot; vocab_size is the padding sentinel.
-        prompt_tokens = result.data
+        prompt_tokens = _host_storage_array(result)
         prompt_tokens[:] = self.token_ids_cpu[:num_reqs, :max_prompt_len]
         for i in range(num_reqs):
             prompt_tokens[i, self.num_prompt_tokens[i]:] = self.vocab_size
