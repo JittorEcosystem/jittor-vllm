@@ -408,6 +408,56 @@ class TestInPlaceCacheUpdate(unittest.TestCase):
             del os.environ["JITTOR_VLLM_INPLACE_UPDATE"]
 
 
+class TestAttentionTailReduction(unittest.TestCase):
+    def test_head_dims_below_a_warp_keep_the_tree_reduction(self):
+        import types as _types
+        from unittest.mock import patch
+
+        import jittor_vllm.triton_attn as ta
+
+        class Var:
+            def __init__(self, shape, dtype="float32"):
+                self.shape = shape
+                self.dtype = dtype
+
+        captured = {}
+
+        def code(*args, cuda_src=None, **kwargs):
+            captured["src"] = cuda_src
+
+        fake = _types.ModuleType("jittor")
+        fake.flags = _types.SimpleNamespace(use_cuda=1)
+        fake.Var = Var
+        fake.float32 = "float32"
+        fake.float16 = "float16"
+        fake.bfloat16 = "bfloat16"
+        fake.code = code
+        fake.empty = lambda shape, dtype=None: Var(shape)
+
+        def run(head_dim):
+            query = Var((2, 4, head_dim))
+            key = Var((2, 2, head_dim))
+            value = Var((2, 2, head_dim))
+            cache = Var((6, 2, 4, 2 * head_dim))
+            table = Var((2, 6), "int32")
+            lengths = Var((2,), "int32")
+            slots = Var((2,), "int64")
+            attended = ta._attn_update_inplace(
+                query, key, value, cache, table, lengths, slots, 0.25)
+            self.assertIsNotNone(attended)
+            return captured["src"]
+
+        with patch.object(ta, "jt", fake), patch.dict(
+                os.environ, {"JITTOR_VLLM_ATTN_WARP_TAIL": "1"}):
+            warp_src = run(128)
+            tree_src = run(16)
+        # One lane per dimension needs at least a warp; a narrower head keeps
+        # the shared-memory tree so the kernel stays correct.
+        self.assertIn("__shfl_down_sync", warp_src)
+        self.assertNotIn("__shfl_down_sync", tree_src)
+        self.assertIn("st >>= 1", tree_src)
+
+
 class TestKernelShapesAreRuntime(unittest.TestCase):
     """Request counts must come from the inputs, not from the source text.
 
