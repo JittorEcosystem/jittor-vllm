@@ -38619,10 +38619,672 @@
         "zero_jittor_fallback",
         "actual_process_exit0"
       ]
+    },
+    "r98_jittor_test_gpu_bad_words_01": {
+      "backend": "jittor",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_prefix_inside_draft_tokens",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_prefix_spanning_committed_and_draft_tokens",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_no_spurious_match_from_last_committed_token",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_committed_prefix"
+      ],
+      "exit_code": 0,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_test_gpu_bad_words_01",
+      "raw_artifact": "private-evidence:r98/jittor_test_gpu_bad_words_01/evidence.json",
+      "raw_sha256": "0a46da44c91aacc5164a2da1cbc60e0778dc80333825beeb54478e6827d5a4be",
+      "receipt_artifact": "private-evidence:r98/jittor_test_gpu_bad_words_01/receipt.json",
+      "receipt_sha256": "fb6488f7bac1258e8a3e68ddf0ed439fb819930afc0b230888324932acf64388",
+      "stdout_artifact": "private-evidence:r98/jittor_test_gpu_bad_words_01/run.log",
+      "stdout_sha256": "e857adfba30569f9c8b12869e00ab6c4c7e988ec5095aea103432fdaac954a30",
+      "observer_artifact": "private-evidence:r98/jittor_test_gpu_bad_words_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "ed35e0d794916af4552eb0ad61a462ef3bac92219c54c6ff115ac422ea6d6649",
+      "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_bad_words.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process",
+      "passed_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ],
+      "config_identity": {
+        "vllm": "0.29.0",
+        "upstream_snapshot": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "dtype": "float32",
+        "device": "cuda",
+        "model": "NOT_APPLICABLE;original isolated BadWordsState/RequestState helper,no modelweights",
+        "input": {
+          "vocab_size": 128,
+          "max_num_reqs": 4,
+          "max_model_len": 64,
+          "max_num_batched_tokens": 16,
+          "num_speculative_steps": 4,
+          "prompt_length": 1,
+          "committed_tokens": [
+            5,
+            10,
+            11
+          ],
+          "input_ids": [
+            11,
+            12,
+            13
+          ],
+          "local_positions": [
+            0,
+            1,
+            2
+          ],
+          "bad_words_cases": [
+            [
+              [
+                12,
+                13,
+                40
+              ]
+            ],
+            [
+              [
+                11,
+                12,
+                30
+              ]
+            ],
+            [
+              [
+                11,
+                11,
+                50
+              ]
+            ],
+            [
+              [
+                10,
+                11,
+                60
+              ]
+            ]
+          ]
+        },
+        "seed": "NOT_APPLICABLE;fixedzero logits and exactfixture arrays,no randomgeneration",
+        "original_assertions_unchanged": true,
+        "physical_gpu_identity": "Same physical RTX4090 verified privately",
+        "actual_computation": "Original CUDA bad-word masking;returnedCPU FP32 output arrays captured passively"
+      },
+      "l2_audit": {
+        "reference_run_id": "r98_native_test_gpu_bad_words_01",
+        "raw_artifact": "private-evidence:r98/BAD_WORDS_DESCRIPTIVE_L2_AUDIT.json",
+        "raw_sha256": "e21cc3f7c4b5598f45e9b7eddc8ff4c1b63879c40892115797168559108f0ef5",
+        "outputs": {
+          "synthetic_bad_words_processed_logits": {
+            "dtype": "FP32 synthetic processed bad-word mask logits after CUDA application,returnedCPU;not modelRawLogits",
+            "elements": 1536,
+            "finite_elements": 1533,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) forfiniteNative!=0,no floor",
+              "nonzero_reference_count": 0,
+              "zero_reference_count": 1533,
+              "max": null,
+              "mean": null,
+              "p99": null,
+              "status": "NOT_APPLICABLE_ALL_FINITE_REFERENCE_VALUES_ZERO"
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 3
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 3
+              }
+            }
+          }
+        },
+        "discrete": {
+          "original_4_assertions_pass": true,
+          "intentional_negative_infinity_locations_equal": true,
+          "all_actual_output_elements_equal_observation": true,
+          "Token_generation": "NOT_APPLICABLE;isolatedmaskhelper"
+        },
+        "nonfinite": {
+          "native": {
+            "nan": 0,
+            "posinf": 0,
+            "neginf": 3
+          },
+          "jittor": {
+            "nan": 0,
+            "posinf": 0,
+            "neginf": 3
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "vllm": "0.29.0",
+          "upstream_snapshot": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+          "dtype": "float32",
+          "device": "cuda",
+          "model": "NOT_APPLICABLE;original isolated BadWordsState/RequestState helper,no modelweights",
+          "input": {
+            "vocab_size": 128,
+            "max_num_reqs": 4,
+            "max_model_len": 64,
+            "max_num_batched_tokens": 16,
+            "num_speculative_steps": 4,
+            "prompt_length": 1,
+            "committed_tokens": [
+              5,
+              10,
+              11
+            ],
+            "input_ids": [
+              11,
+              12,
+              13
+            ],
+            "local_positions": [
+              0,
+              1,
+              2
+            ],
+            "bad_words_cases": [
+              [
+                [
+                  12,
+                  13,
+                  40
+                ]
+              ],
+              [
+                [
+                  11,
+                  12,
+                  30
+                ]
+              ],
+              [
+                [
+                  11,
+                  11,
+                  50
+                ]
+              ],
+              [
+                [
+                  10,
+                  11,
+                  60
+                ]
+              ]
+            ]
+          },
+          "seed": "NOT_APPLICABLE;fixedzero logits and exactfixture arrays,no randomgeneration",
+          "original_assertions_unchanged": true,
+          "physical_gpu_identity": "Same physical RTX4090 verified privately",
+          "actual_computation": "Original CUDA bad-word masking;returnedCPU FP32 output arrays captured passively"
+        },
+        "scope": "Four complete original384-element FP32 synthetic bad-word logits mask returns afterCUDA computation,1536elements total;1533finite errors and3intentionalnegative-infinity locations audited separately. Allfinite referenceszero,relativeerrorundefined reportednull. Not modelRawLogits or generation;no new threshold. No gradients declared."
+      }
+    },
+    "r98_jittor_test_gpu_block_table_01": {
+      "backend": "jittor",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_apply_staged_writes_fuses_kv_groups",
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_apply_staged_writes_single_group",
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_skip_custom_slot_mapping_groups",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[0]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[1]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[2]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[3]",
+        "tests/v1/worker/test_gpu_block_table.py::test_v1_block_table_move_row_clears_vacated_row",
+        "tests/v1/worker/test_gpu_block_table.py::test_get_dummy_block_tables_returns_zeroed_rows"
+      ],
+      "exit_code": 1,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 8,
+      "failed": 1,
+      "skipped": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_test_gpu_block_table_01",
+      "raw_artifact": "private-evidence:r98/jittor_test_gpu_block_table_01/evidence.json",
+      "raw_sha256": "c59583d5b670657b1cb121dee3fd3280b005c23725cca13b14a75160ad27d921",
+      "receipt_artifact": "private-evidence:r98/jittor_test_gpu_block_table_01/receipt.json",
+      "receipt_sha256": "d9991ad8b974b3d7e9916a819c0dffb06819e7a20dccfe06b59171a4e88b80e1",
+      "stdout_artifact": "private-evidence:r98/jittor_test_gpu_block_table_01/run.log",
+      "stdout_sha256": "e5dd29adf7c31fa728d57e9538400f6c09ff8e009dde5d27375908a855f197df",
+      "observer_artifact": "private-evidence:r98/jittor_test_gpu_block_table_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "4443c80afce069f2c5a7a2d9b4ee3f897a03d42d24aca104b90d3741e1dabafa",
+      "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_block_table.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process"
+    },
+    "r98_jittor_test_gpu_input_batch_v2_01": {
+      "backend": "jittor",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[256-496]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[128-512]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[3-8]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[1-7]"
+      ],
+      "exit_code": 0,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_test_gpu_input_batch_v2_01",
+      "raw_artifact": "private-evidence:r98/jittor_test_gpu_input_batch_v2_01/evidence.json",
+      "raw_sha256": "4f2cf678e59d9d37dfb1229742c0a7fad4317389a6e510ddba1f60b90b8973e9",
+      "receipt_artifact": "private-evidence:r98/jittor_test_gpu_input_batch_v2_01/receipt.json",
+      "receipt_sha256": "53b61dc2aa6155f9cce61f0296ed22ba0a70060f4282c5ef9064954ab023926a",
+      "stdout_artifact": "private-evidence:r98/jittor_test_gpu_input_batch_v2_01/run.log",
+      "stdout_sha256": "5fc5a302ac8ca9ce65fa5567a94f6ed15b340e7a5b07d9521541115e15ba3013",
+      "observer_artifact": "private-evidence:r98/jittor_test_gpu_input_batch_v2_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "9d4bd28cfa5a39763ceca5e8284b185869767a4422797cb3bfeb89068d9bb011",
+      "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_input_batch_v2.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process",
+      "passed_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
+    },
+    "r98_jittor_test_gpu_sampler_flags_01": {
+      "backend": "jittor",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[defaults]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[greedy]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[thinking-budget]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[logit-bias]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[penalty]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[bad-words]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[temperature]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[min-p]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[top-k]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[top-p]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[all-logits-processors]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_is_overwritten_when_slot_is_reused",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_only_checks_active_requests"
+      ],
+      "exit_code": 0,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_test_gpu_sampler_flags_01",
+      "raw_artifact": "private-evidence:r98/jittor_test_gpu_sampler_flags_01/evidence.json",
+      "raw_sha256": "fa9741c095828aa07261a6825ec0ce4bbc6cc0c4d4632ff63cc6eb9f867006d9",
+      "receipt_artifact": "private-evidence:r98/jittor_test_gpu_sampler_flags_01/receipt.json",
+      "receipt_sha256": "81c3830171c8d3cc5fb0e41f1f2c2e198d38d364ffd76e77cde396efce64beaa",
+      "stdout_artifact": "private-evidence:r98/jittor_test_gpu_sampler_flags_01/run.log",
+      "stdout_sha256": "4e1dc83f1b6954ffcfdd6f655f4fb02ad0d14bf9a045927d361e9622bbd19a00",
+      "observer_artifact": "private-evidence:r98/jittor_test_gpu_sampler_flags_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "282e9b7e89c2560c981205ea15bde99b31e9313b60ec4aa141527ab85f59bac7",
+      "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_sampler_flags.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process",
+      "passed_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
+    },
+    "r98_native_test_gpu_bad_words_01": {
+      "backend": "torch",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_prefix_inside_draft_tokens",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_prefix_spanning_committed_and_draft_tokens",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_no_spurious_match_from_last_committed_token",
+        "tests/v1/worker/test_gpu_bad_words.py::test_v2_bad_words_committed_prefix"
+      ],
+      "exit_code": 0,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": null,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_test_gpu_bad_words_01",
+      "raw_artifact": "private-evidence:r98/native_test_gpu_bad_words_01/evidence.json",
+      "raw_sha256": "6331a62c499d96506cf68ae61f9e2748bcc4c5b9d6880a4736b46c68d6cc1ac9",
+      "receipt_artifact": "private-evidence:r98/native_test_gpu_bad_words_01/receipt.json",
+      "receipt_sha256": "c2e712287d45801cc6c0688cf84f7d426fd70e0bc4c35604ac2c8f78670707cd",
+      "stdout_artifact": "private-evidence:r98/native_test_gpu_bad_words_01/run.log",
+      "stdout_sha256": "88875314211edb773f89c7760cb258b92cea96f84d10a642f27e5179bc6fd432",
+      "observer_artifact": "private-evidence:r98/native_test_gpu_bad_words_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "8e705faf89839608e03a0cb87bb118db5086d7bd245c172558845a9bec807087",
+      "command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_bad_words.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process",
+      "passed_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ],
+      "config_identity": {
+        "vllm": "0.29.0",
+        "upstream_snapshot": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "dtype": "float32",
+        "device": "cuda",
+        "model": "NOT_APPLICABLE;original isolated BadWordsState/RequestState helper,no modelweights",
+        "input": {
+          "vocab_size": 128,
+          "max_num_reqs": 4,
+          "max_model_len": 64,
+          "max_num_batched_tokens": 16,
+          "num_speculative_steps": 4,
+          "prompt_length": 1,
+          "committed_tokens": [
+            5,
+            10,
+            11
+          ],
+          "input_ids": [
+            11,
+            12,
+            13
+          ],
+          "local_positions": [
+            0,
+            1,
+            2
+          ],
+          "bad_words_cases": [
+            [
+              [
+                12,
+                13,
+                40
+              ]
+            ],
+            [
+              [
+                11,
+                12,
+                30
+              ]
+            ],
+            [
+              [
+                11,
+                11,
+                50
+              ]
+            ],
+            [
+              [
+                10,
+                11,
+                60
+              ]
+            ]
+          ]
+        },
+        "seed": "NOT_APPLICABLE;fixedzero logits and exactfixture arrays,no randomgeneration",
+        "original_assertions_unchanged": true,
+        "physical_gpu_identity": "Same physical RTX4090 verified privately",
+        "actual_computation": "Original CUDA bad-word masking;returnedCPU FP32 output arrays captured passively"
+      }
+    },
+    "r98_native_test_gpu_block_table_01": {
+      "backend": "torch",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_apply_staged_writes_fuses_kv_groups",
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_apply_staged_writes_single_group",
+        "tests/v1/worker/test_gpu_block_table.py::test_block_tables_skip_custom_slot_mapping_groups",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[0]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[1]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[2]",
+        "tests/v1/worker/test_gpu_block_table.py::test_dcp_slot_mapping_with_smaller_kernel_blocks[3]",
+        "tests/v1/worker/test_gpu_block_table.py::test_v1_block_table_move_row_clears_vacated_row",
+        "tests/v1/worker/test_gpu_block_table.py::test_get_dummy_block_tables_returns_zeroed_rows"
+      ],
+      "exit_code": 0,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": null,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_test_gpu_block_table_01",
+      "raw_artifact": "private-evidence:r98/native_test_gpu_block_table_01/evidence.json",
+      "raw_sha256": "52e4063bc410fbe0dded0c02281c1e451e6d4e5912c915d7358d8f99e84564d7",
+      "receipt_artifact": "private-evidence:r98/native_test_gpu_block_table_01/receipt.json",
+      "receipt_sha256": "f6f36223172a5549b63993a7fb14bb9b93dbc8b66d2cf0e64b52ae65e56e5b82",
+      "stdout_artifact": "private-evidence:r98/native_test_gpu_block_table_01/run.log",
+      "stdout_sha256": "aa939b55c6e921124982b266e3c85c3b13f8a0b3c4565717272edc7b3cc4757b",
+      "observer_artifact": "private-evidence:r98/native_test_gpu_block_table_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "f3732b150ec68a1c86c9ebeebb7eab743dfb0ae3b194ecfcf2266a8118d20428",
+      "command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_block_table.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process",
+      "passed_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
+    },
+    "r98_native_test_gpu_input_batch_v2_01": {
+      "backend": "torch",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[256-496]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[128-512]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[3-8]",
+        "tests/v1/worker/test_gpu_input_batch_v2.py::test_make_dummy_distributes_remainder[1-7]"
+      ],
+      "exit_code": 0,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": null,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_test_gpu_input_batch_v2_01",
+      "raw_artifact": "private-evidence:r98/native_test_gpu_input_batch_v2_01/evidence.json",
+      "raw_sha256": "f36ae01a8e4c33d7717d47b48e60c4c18e98479424aff7c5e9522b6e80667ec5",
+      "receipt_artifact": "private-evidence:r98/native_test_gpu_input_batch_v2_01/receipt.json",
+      "receipt_sha256": "9c668ef2988c5ddcd8a1bb710c92ab5450a8204facf77bb1cbb50d23ac3d79eb",
+      "stdout_artifact": "private-evidence:r98/native_test_gpu_input_batch_v2_01/run.log",
+      "stdout_sha256": "543c76b2e7f8135e7247776a23d9ff6f9b54990015961d264b1b1d76d0710c2f",
+      "observer_artifact": "private-evidence:r98/native_test_gpu_input_batch_v2_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "9d4bd28cfa5a39763ceca5e8284b185869767a4422797cb3bfeb89068d9bb011",
+      "command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_input_batch_v2.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process",
+      "passed_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
+    },
+    "r98_native_test_gpu_sampler_flags_01": {
+      "backend": "torch",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "placement_scope": "Probe and parent-process fallback counters only; inspect each test and workers separately.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[defaults]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[greedy]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[thinking-budget]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[logit-bias]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[penalty]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[bad-words]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[temperature]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[min-p]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[top-k]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[top-p]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_matches_request_features[all-logits-processors]",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_is_overwritten_when_slot_is_reused",
+        "tests/v1/worker/test_gpu_sampler_flags.py::test_logits_processing_cache_only_checks_active_requests"
+      ],
+      "exit_code": 0,
+      "phase": "complete",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5ae6632478d0282981d7235768c9aa5b5535328d",
+      "source_framework_commit": null,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_test_gpu_sampler_flags_01",
+      "raw_artifact": "private-evidence:r98/native_test_gpu_sampler_flags_01/evidence.json",
+      "raw_sha256": "62bc12960a5eb58a0cac0fa11a31e374d3b8a8ab6abfe249286bf40aa1462139",
+      "receipt_artifact": "private-evidence:r98/native_test_gpu_sampler_flags_01/receipt.json",
+      "receipt_sha256": "f4cc77e996086252d68d63cb1e2d0e08ca109450e397abbd4491f29f7ebe5263",
+      "stdout_artifact": "private-evidence:r98/native_test_gpu_sampler_flags_01/run.log",
+      "stdout_sha256": "1ebbddd6ac318188fea65d27313e878b2d46cf48ee998af30a1ccdf044b71190",
+      "observer_artifact": "private-evidence:r98/native_test_gpu_sampler_flags_01/NUMERIC_AND_PLACEMENT.json",
+      "observer_sha256": "282e9b7e89c2560c981205ea15bde99b31e9313b60ec4aa141527ab85f59bac7",
+      "command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <new-private-json> -- tests/v1/worker/test_gpu_sampler_flags.py -q --tb=short -p official_numeric_observer",
+      "command_redacted": true,
+      "physical_gpu_identity": "Same physical RTX4090;exactUUID privately verified for each process",
+      "passed_conditions": [
+        "unchanged_original_assertions",
+        "all_original_file_nodes_pass",
+        "explicit_cuda_and_backend_probe",
+        "recorded_actual_tensor_placement",
+        "zero_jittor_fallback",
+        "actual_process_exit0"
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency. R91 officialDashboards:Grafana two original configurations imported and70 real historical-metric queries finite;original raw-JSON API400 retained;Perses original0.55.1 format prerequisite still blocked. Monitoring host-only,no new CUDA inference or PASS. PR65/69 review dependency retained. R90 independent unmergedPR68 exacte2candidate:Native4RAGmodescomplete;Jittor first42documentembedding Core-11,HTTP500,finalfallbackNOTCOLLECTED,noBpairedL2;keptseparatefrommainmeta blocker. NoPASS,Frameworkedit,repeatReward/Classificationorcertificategatebypass. R93 Scale Out at actual9d900976:text original Native/Jittor CUDA and first-step FP32 descriptive audit complete;image Native original succeeds but Jittor service startup fails in vision rotary provider before client,API/Core exit1;no image pairedL2. Whole taskPARTIAL,notPASS.All156 prior run objects and actual sourceSHAs preserved. Candidate vision-rotary and multidimensional-position delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R94 exactPR71candidate BF16 ScaleOutimage original paired and audited;oldFP32text evidence retained withdtype-matched current-source review. FP16Multimodal single-image source supported,butothersevenofficialmembers unverified;wholegroupPARTIAL. Historical160originalruns unchanged. R95 unit-tests专项:85 exact historical nodes retained,123 new unique official nodes executed. CPU164pass/6fail,CUDA33pass/5fail;Native164/6 and38/0. Register9 complete additional file/device records and2 blockers;whole1468-file task staysPARTIAL. Adapter404Host and157Runtime tracked separately. FullNativecollection67664nodes/116errors/72module-skips is discovery only,not execution or full denominator. All167 old runs unchanged. Candidate Qwen3-VL visual embedding merge delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R96 PR74 exact-candidate onlineURL/base64 supported within declaredBF16 scope;wholeMultimodalPARTIAL2of8sources. Actual RawMax0.5 and completeToken differences retained. A five thinking-budget assertions stillFAIL,BLOCKED_FRAMEWORK_TENSOR_COMPARISON;outputequality notoverride. Previous174historicruns and3newcertificate runs unchanged. R97 actualpostPR74main96b0f2c:17new uniqueofficialCPU nodes;Native17PASS,Jittor16PASS1FAIL. Cumulative225officialnodes;4new completefileCPUrecords,1blockedfile. NewJittorXPUcapabilityqueryfailure retained. SixcommonversionFAIL andfiveBLOCKED_FRAMEWORK_TENSOR_COMPARISONFAIL unchanged. Threeimport-only environmentfirsterrors preserved,notnodefailures;no208oldnode reruns. Wholeunit-testsPARTIAL,formalCUDA21/69.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency. R91 officialDashboards:Grafana two original configurations imported and70 real historical-metric queries finite;original raw-JSON API400 retained;Perses original0.55.1 format prerequisite still blocked. Monitoring host-only,no new CUDA inference or PASS. PR65/69 review dependency retained. R90 independent unmergedPR68 exacte2candidate:Native4RAGmodescomplete;Jittor first42documentembedding Core-11,HTTP500,finalfallbackNOTCOLLECTED,noBpairedL2;keptseparatefrommainmeta blocker. NoPASS,Frameworkedit,repeatReward/Classificationorcertificategatebypass. R93 Scale Out at actual9d900976:text original Native/Jittor CUDA and first-step FP32 descriptive audit complete;image Native original succeeds but Jittor service startup fails in vision rotary provider before client,API/Core exit1;no image pairedL2. Whole taskPARTIAL,notPASS.All156 prior run objects and actual sourceSHAs preserved. Candidate vision-rotary and multidimensional-position delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R94 exactPR71candidate BF16 ScaleOutimage original paired and audited;oldFP32text evidence retained withdtype-matched current-source review. FP16Multimodal single-image source supported,butothersevenofficialmembers unverified;wholegroupPARTIAL. Historical160originalruns unchanged. R95 unit-tests专项:85 exact historical nodes retained,123 new unique official nodes executed. CPU164pass/6fail,CUDA33pass/5fail;Native164/6 and38/0. Register9 complete additional file/device records and2 blockers;whole1468-file task staysPARTIAL. Adapter404Host and157Runtime tracked separately. FullNativecollection67664nodes/116errors/72module-skips is discovery only,not execution or full denominator. All167 old runs unchanged. Candidate Qwen3-VL visual embedding merge delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R96 PR74 exact-candidate onlineURL/base64 supported within declaredBF16 scope;wholeMultimodalPARTIAL2of8sources. Actual RawMax0.5 and completeToken differences retained. A five thinking-budget assertions stillFAIL,BLOCKED_FRAMEWORK_TENSOR_COMPARISON;outputequality notoverride. Previous174historicruns and3newcertificate runs unchanged. R97 actualpostPR74main96b0f2c:17new uniqueofficialCPU nodes;Native17PASS,Jittor16PASS1FAIL. Cumulative225officialnodes;4new completefileCPUrecords,1blockedfile. NewJittorXPUcapabilityqueryfailure retained. SixcommonversionFAIL andfiveBLOCKED_FRAMEWORK_TENSOR_COMPARISONFAIL unchanged. Threeimport-only environmentfirsterrors preserved,notnodefailures;no208oldnode reruns. Wholeunit-testsPARTIAL,formalCUDA21/69. R98 actualmain5ae6632:30new uniqueofficialCUDA nodes;Native30PASS,Jittor29PASS1FAIL,no skips/resource/collectionfailures. Cumulative255officialnodes,3new completeCUDAfile records,1blockedfile;8passing assertions infailedfile notpromoted. SyntheticbadwordFP32 L2:1533finite errorszero,3intentional-Infmasks exact;allfiniteNativevalueszero so relativeerrorundefined. NewAdaptergathervisibilityfailure preserved;225oldnodes notrerun;192oldrawruns unchanged. unit-testsPARTIAL,formalCUDA21/69.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -38819,6 +39481,10 @@
         "runtime_tree": "1ea9f839adca535e5bb5afda96210531250aac36"
       },
       "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a": {
+        "content_sha256": "fe9aac792f5adff9beaaaa830d8a897ceb845b6c4080d008ecaba747b1171902",
+        "runtime_tree": "1ea9f839adca535e5bb5afda96210531250aac36"
+      },
+      "5ae6632478d0282981d7235768c9aa5b5535328d": {
         "content_sha256": "fe9aac792f5adff9beaaaa830d8a897ceb845b6c4080d008ecaba747b1171902",
         "runtime_tree": "1ea9f839adca535e5bb5afda96210531250aac36"
       }

@@ -252,7 +252,7 @@ def test_tests_are_one_peer_of_examples(english):
     assert ('[Partially verified]' if english else '[部分验证]') in rendered
     assert 'validation'+('.en' if english else '')+'.md#unit-tests' in rendered
     # Snapshot count follows the reviewed real CUDA registrations, not acceptance criteria.
-    assert ('25 selected nodes' if english else '25 个选定节点') in rendered
+    assert ('46 selected nodes' if english else '46 个选定节点') in rendered
 
 
 def test_selected_passes_do_not_certify_whole_test_suite():
