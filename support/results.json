@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "date": "2026-11-12",
+  "date": "2026-11-17",
   "status": "bounded_pass",
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-  "adapter_code_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+  "adapter_code_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -40046,6 +40046,213 @@
       "passed_conditions": [],
       "l2_status": "NOT_COLLECTED_NO_JITTOR_OUTPUTS",
       "placement_scope": "CUDA worker/model load proceeds to two-image encoder warmup; no successful request or final parameter/fallback probe. Do not infer fallback=0 from missing data."
+    },
+    "gather_order_float32_source_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "source_adapter_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
+      "source_framework_commit": "125b207d78e9385852e1b38be8a945d896da9cbd",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "temperature": 0,
+        "enforce_eager": true,
+        "max_model_len": 128,
+        "max_num_seqs": 8,
+        "max_num_batched_tokens": 256,
+        "kv_cache_memory_bytes": 134217728,
+        "decode_replay": false,
+        "generated_tokens_per_request": 4
+      },
+      "raw_artifact": "private-evidence:vllm-graph-performance/20261117/results/original-generation-main-fp32.json",
+      "raw_sha256": "758a6b736a4217101b09c5b88ddbcbeef6ad04d54e35e55ab0494ca3f1c10eab",
+      "stdout_artifact": "private-evidence:vllm-graph-performance/20261117/logs/original-generation-main-fp32.log",
+      "stdout_sha256": "d52a1ecfd44bc8fd042547983f86bdcec0765a174b279795e42a624b677ff764",
+      "command": [
+        "<python>",
+        "<lab>/run_original_generation.py",
+        "--dtype",
+        "float32",
+        "--output",
+        "<new-receipt>"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "expected_cuda_dtype",
+        "physical_device_parameter_storage",
+        "zero_backend_fallback"
+      ],
+      "placement_scope": "Original four-prompt x four-token eager generation; metadata regression only; no full model numerical or performance claim.",
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 16,
+        "parameter_dtype": "torch.float32",
+        "fallback_policy": "error",
+        "physical_residency": "device",
+        "observation": "Original main/LLM/generate source executed unchanged; observer reads returned locals and checks the actual worker afterwards."
+      }
+    },
+    "gather_order_float16_source_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "source_adapter_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
+      "source_framework_commit": "125b207d78e9385852e1b38be8a945d896da9cbd",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "temperature": 0,
+        "enforce_eager": true,
+        "max_model_len": 128,
+        "max_num_seqs": 8,
+        "max_num_batched_tokens": 256,
+        "kv_cache_memory_bytes": 134217728,
+        "decode_replay": false,
+        "generated_tokens_per_request": 4
+      },
+      "raw_artifact": "private-evidence:vllm-graph-performance/20261117/results/original-generation-main-float16.json",
+      "raw_sha256": "82b0f6fe1e0706344e9f84bf8481aa7929d3f4e9a27e11ba5032f190e83e694d",
+      "stdout_artifact": "private-evidence:vllm-graph-performance/20261117/logs/original-generation-main-float16.log",
+      "stdout_sha256": "f4981821d019753dbfd0a6229abc65502b6615592e1332652216a2070ed34895",
+      "command": [
+        "<python>",
+        "<lab>/run_original_generation.py",
+        "--dtype",
+        "float16",
+        "--output",
+        "<new-receipt>"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "expected_cuda_dtype",
+        "physical_device_parameter_storage",
+        "zero_backend_fallback"
+      ],
+      "placement_scope": "Original four-prompt x four-token eager generation; metadata regression only; no full model numerical or performance claim.",
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 16,
+        "parameter_dtype": "torch.float16",
+        "fallback_policy": "error",
+        "physical_residency": "device",
+        "observation": "Original main/LLM/generate source executed unchanged; observer reads returned locals and checks the actual worker afterwards."
+      }
+    },
+    "gather_order_bfloat16_source_regression": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "source_adapter_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
+      "source_framework_commit": "125b207d78e9385852e1b38be8a945d896da9cbd",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "temperature": 0,
+        "enforce_eager": true,
+        "max_model_len": 128,
+        "max_num_seqs": 8,
+        "max_num_batched_tokens": 256,
+        "kv_cache_memory_bytes": 134217728,
+        "decode_replay": false,
+        "generated_tokens_per_request": 4
+      },
+      "raw_artifact": "private-evidence:vllm-graph-performance/20261117/results/original-generation-main-bfloat16.json",
+      "raw_sha256": "be4799425835c77d68a3d43a62bedbd65ce526f295af4d1738adc843531850ff",
+      "stdout_artifact": "private-evidence:vllm-graph-performance/20261117/logs/original-generation-main-bfloat16.log",
+      "stdout_sha256": "851725aa9642f42ddd7151cbfb5e7f42661f063b072ddd127220104f917ec41d",
+      "command": [
+        "<python>",
+        "<lab>/run_original_generation.py",
+        "--dtype",
+        "bfloat16",
+        "--output",
+        "<new-receipt>"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "expected_cuda_dtype",
+        "physical_device_parameter_storage",
+        "zero_backend_fallback"
+      ],
+      "placement_scope": "Original four-prompt x four-token eager generation; metadata regression only; no full model numerical or performance claim.",
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 16,
+        "parameter_dtype": "torch.bfloat16",
+        "fallback_policy": "error",
+        "physical_residency": "device",
+        "observation": "Original main/LLM/generate source executed unchanged; observer reads returned locals and checks the actual worker afterwards."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -40103,7 +40310,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+    "current_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -40256,6 +40463,10 @@
       "43e19f1a844217e07788a60d0682b5df5918ce7d": {
         "content_sha256": "b3c549cce976145f13b5fbfa2bed359433f47ff7bf3b4b20af7350e3bef3d8df",
         "runtime_tree": "06f0dad1cee04c4d1198893cddf21073e5d247ba"
+      },
+      "b5ce2f476b22a135f31378493fffa1aab7d6fc63": {
+        "content_sha256": "97881d5c20e0187576743ec3d2e8e79c5c7a883f7bfdab869da6d7eb583b0e7b",
+        "runtime_tree": "efdce09a44c793b37293554ceab55e82eb255e16"
       }
     },
     "content_manifests": {
@@ -40764,11 +40975,43 @@
           "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "97881d5c20e0187576743ec3d2e8e79c5c7a883f7bfdab869da6d7eb583b0e7b": {
+        "runtime_files": {
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/multimodal.py": "fa5acd4c470153dbb123319fc9a53f1e84b3ec3e6d379ae29025ff671040951c",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/triton_attn.py": "f2a877070bc42c934fd60f2429abddd312b30c37182aa3b99256687da742a9ca",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/step_trim.py": "488db3352523e7e8110d0f008d3d17ed14b86d1475cc3c79ca4541439eadfce7",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/layers.py": "9055f85192cb514c41b34842e96d2814a330ab6cea5f29cc01840a0a290d5d08",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/bootstrap.py": "5c7022073946cc00e019d6b35c2acc8eb171258639a699cdc3b1f88c0c4977e5",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/buffers.py": "f2bb06d609dfbc3559c703053189cf87de295daa1fb530d8039f92ce49a3986c",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -40787,92 +41030,93 @@
         "case_reviews": {
           "offline-generation": {
             "scope": "historical-only",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/test_sampling_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/test_logprobs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/v1/sample/test_trace_replay_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/test_request_input_bounds.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/test_scalartype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/test_attention_backend_registry.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/v1/sample/test_batched_count_greater_than.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "official:tests/v1/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "example:examples/features/profiling/run_one_batch_offline.py": {
             "scope": "historical-only",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "example:examples/features/logging_configuration.md": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -40891,36 +41135,37 @@
         "case_reviews": {
           "offline-chat": {
             "scope": "historical-only",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "profiling-one-batch-none": {
             "scope": "historical-only",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "profiling-one-batch-prefill": {
             "scope": "historical-only",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "profiling-one-batch-decode": {
             "scope": "historical-only",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -40939,15 +41184,16 @@
         "case_reviews": {
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -40966,22 +41212,23 @@
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "e90cdfd086227243a17ac31a7e728794141ce70b": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -40997,10 +41244,11 @@
           "jittor_vllm/triton_attn.py",
           "jittor_vllm/worker.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "d44304800adcb12b10907ca27f6382093e959fc2": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -41016,10 +41264,11 @@
           "jittor_vllm/triton_attn.py",
           "jittor_vllm/worker.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "2e0871bb4ddae80fb40aa2aada504526c8b58991": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -41035,10 +41284,11 @@
           "jittor_vllm/triton_attn.py",
           "jittor_vllm/worker.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "3c37850acc3029d351c5c936080f1d0a356f71c2": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41053,10 +41303,11 @@
           "jittor_vllm/triton_attn.py",
           "jittor_vllm/worker.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
@@ -41074,15 +41325,16 @@
         "case_reviews": {
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "4290f5de84f84053bc09da6544b7969efe261705": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41099,15 +41351,16 @@
         "case_reviews": {
           "example:examples/deployment/llm_engine_example.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "a4a0c8d7129446ad467605a80400be8175339dac": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41125,15 +41378,16 @@
         "case_reviews": {
           "example:examples/features/kv_events/kv_events_subscriber.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "88e2c05f87764c51a2d3ab5c48d5579129291e1d": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41150,15 +41404,16 @@
         "case_reviews": {
           "example:examples/deployment/sagemaker-entrypoint.sh": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "37fe8022f84e6578da4abfa0ba755b247473f58c": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41174,32 +41429,33 @@
         "case_reviews": {
           "example:examples/features/pause_resume/data_parallel_pause_resume.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/features/pause_resume/pause_resume_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/trace_replay_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "gather_order_bfloat16_source_regression"
             ],
             "dtype": "bfloat16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41215,15 +41471,16 @@
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "da138408beaedae8251047d667c07d7f53e8c0c7": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41239,16 +41496,17 @@
         "case_reviews": {
           "example:examples/features/speculative_decoding/spec_decode_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "gather_order_bfloat16_source_regression"
             ],
             "dtype": "bfloat16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41264,40 +41522,41 @@
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41313,23 +41572,24 @@
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "gather_order_bfloat16_source_regression"
             ],
             "dtype": "bfloat16"
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "e702e8780ba16b823b1378eba1bab74c33cb366a": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41345,22 +41605,23 @@
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "12a76062ff179983e1496a6f3d8af4aecd073849": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41376,15 +41637,16 @@
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "468226b372a3294ad35810a4f1e62baa5b091cce": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41400,15 +41662,16 @@
         "case_reviews": {
           "example:examples/observability/metrics/offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "45c0fbce48953ec4a13b34f03ba0c902ad76b5e2": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41424,29 +41687,30 @@
         "case_reviews": {
           "example:examples/disaggregated/example_connector/decode_example.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "example:examples/disaggregated/example_connector/prefill_example.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "example:examples/disaggregated/example_connector/run.sh": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "9974a77d9142ff9c0c480bf66047ccee572ab281": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41461,16 +41725,17 @@
         "case_reviews": {
           "example:examples/features/batch_invariance/reproducibility_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "7c50d0dbf5eec6ccaa4071c3fddd7ffb6440c7c8": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
@@ -41478,21 +41743,23 @@
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
           "jittor_vllm/prompt_embeds.py",
+          "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/features/context_extension/context_extension_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "382f38c5605992a1095a74892f5c1e28416e1dc1": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
@@ -41504,10 +41771,11 @@
           "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "157c56ce23932cb5323dd16486226b6030769853": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
@@ -41515,317 +41783,342 @@
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
           "jittor_vllm/prompt_embeds.py",
+          "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/observability/opentelemetry/dummy_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/features/prompt_embed/prompt_embed_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "7d3517ac7fde6ffa8a5395e9458a21aadad2d4fa": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/observability/prometheus_grafana/README.md": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "186515c4ec1f87e257bdf263afebb01d9ed2894b": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "71f102fa09eba525ac5b53d621b4323e203f03c4": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py",
           "jittor_vllm/triton_attn.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "81f587659c4e952ebd9bd9555a564820454c2fd0": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
-          "jittor_vllm/multimodal.py"
+          "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py"
         ],
-        "case_reviews": {}
+        "case_reviews": {},
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "9d90097690413753afaa28a0d25cc6686a871d6e": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
-          "jittor_vllm/multimodal.py"
+          "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py"
         ],
         "case_reviews": {
           "example:examples/scale_out/token_generation_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
-          "jittor_vllm/multimodal.py"
+          "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py"
         ],
         "case_reviews": {
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "gather_order_float16_source_regression"
             ],
             "dtype": "float16"
           },
           "example:examples/scale_out/example_mm_serve.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "gather_order_bfloat16_source_regression"
             ],
             "dtype": "bfloat16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "febf0c93f6c9268b57e75958c218bb7851e77d37": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
-          "jittor_vllm/multimodal.py"
+          "jittor_vllm/multimodal.py",
+          "jittor_vllm/step_trim.py"
         ],
         "case_reviews": {
           "test_file:tests/test_access_log_filter.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/test_sequence.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/utils_/test_collection_utils.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/utils_/test_func_utils.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/utils_/test_jsontree.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/v1/sample/test_thinking_budget_state.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/v1/test_kv_cache_spec_registry.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/v1/worker/test_gpu_logit_bias.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/v1/worker/test_gpu_trace_replay.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "1ce8bae9cdec88478c87daa26cde438ea7609b64": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
-          "jittor_vllm/buffers.py"
+          "jittor_vllm/buffers.py",
+          "jittor_vllm/step_trim.py"
         ],
         "case_reviews": {
           "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "gather_order_bfloat16_source_regression"
             ],
             "dtype": "bfloat16"
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
-          "jittor_vllm/buffers.py"
+          "jittor_vllm/buffers.py",
+          "jittor_vllm/step_trim.py"
         ],
         "case_reviews": {
           "test_file:tests/utils_/test_cache.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/utils_/test_gc_utils.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/utils_/test_hashing.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/utils_/test_import_utils.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "5ae6632478d0282981d7235768c9aa5b5535328d": {
-        "target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
         "changed_runtime_files": [
-          "jittor_vllm/buffers.py"
+          "jittor_vllm/buffers.py",
+          "jittor_vllm/step_trim.py"
         ],
         "case_reviews": {
           "test_file:tests/v1/worker/test_gpu_bad_words.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           },
           "test_file:tests/v1/worker/test_gpu_input_batch_v2.py": {
@@ -41837,17 +42130,41 @@
           },
           "test_file:tests/v1/worker/test_gpu_sampler_flags.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL.",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
             "regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "gather_order_float32_source_regression"
             ]
           }
-        }
+        },
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
+      },
+      "43e19f1a844217e07788a60d0682b5df5918ce7d": {
+        "case_reviews": {
+          "test_file:tests/v1/worker/test_gpu_block_table.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
+            "regression_run_ids": [
+              "gather_order_float32_source_regression"
+            ]
+          },
+          "test_file:tests/v1/worker/test_gpu_input_batch_v2.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Carry the previously accepted cumulative source/API review forward. The new delta is only step_trim.py: gather reuse now requires the actual runner host request order, table identity and matching GPU argument; unscoped/unknown orders and external outputs gather normally. Failed gathers invalidate the cache and native TypeErrors propagate. No numerical kernel, dtype, dependency pin or official source changes. Current-source original four-prompt/four-token generation verifies the recorded dtype, physical CUDA parameter storage and zero fallback. This bounds a source-maintenance regression; it does not rerun all historical workflows, establish a new whole-task numerical PASS or certify graph replay.",
+            "regression_run_ids": [
+              "gather_order_float32_source_regression"
+            ]
+          }
+        },
+        "target_commit": "b5ce2f476b22a135f31378493fffa1aab7d6fc63",
+        "changed_runtime_files": [
+          "jittor_vllm/step_trim.py"
+        ],
+        "previous_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
-    "review_artifact": "private-evidence:r101/SOURCE_IMPACT_REVIEW_PRIVATE.json",
-    "review_sha256": "9a8ddc4500fcffee10ced5b8aae3ccd5a9c09bdef31d38ae4324bdc08615dae9"
+    "review_artifact": "private-evidence:vllm-graph-performance/20261117/source-impact-review.json",
+    "review_sha256": "74863b76421efb504f3b1309eda112abb1ef357da05868c1939367cdf4f89534"
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",

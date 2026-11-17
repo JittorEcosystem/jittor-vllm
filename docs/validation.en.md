@@ -1448,7 +1448,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM integration: [`43e19f1`](https://github.com/JittorEcosystem/jittor-vllm/commit/43e19f1a844217e07788a60d0682b5df5918ce7d)
+- vLLM integration: [`b5ce2f4`](https://github.com/JittorEcosystem/jittor-vllm/commit/b5ce2f476b22a135f31378493fffa1aab7d6fc63)
 <a id="execution-jittor-host"></a>
 
 ### Jittor — Parameters and data structures
@@ -5131,6 +5131,51 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
 
 CUDA worker/model load proceeds to two-image encoder warmup; no successful request or final parameter/fallback probe. Do not infer fallback=0 from missing data.
+
+
+<a id="execution-gather-order-float32-source-regression"></a>
+
+### Jittor — gather order float32 source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Original four-prompt x four-token eager generation; metadata regression only; no full model numerical or performance claim.
+
+
+<a id="execution-gather-order-float16-source-regression"></a>
+
+### Jittor — gather order float16 source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Original four-prompt x four-token eager generation; metadata regression only; no full model numerical or performance claim.
+
+
+<a id="execution-gather-order-bfloat16-source-regression"></a>
+
+### Jittor — gather order bfloat16 source regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Original four-prompt x four-token eager generation; metadata regression only; no full model numerical or performance claim.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
