@@ -2933,25 +2933,103 @@
       "catalog_refs": [
         "example:examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor serial paired sameGPU official shell plus explicitcoldcache supplemental publicAPI"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "selection": "Official MODEL env override,declared Qwen3-VL2B representative;not defaultQwen2.5VL3B"
+        }
+      ],
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "KV_bytes": 536870912,
+        "pixels": {
+          "min": 1024,
+          "max": 65536
+        },
+        "dataset": "lmarena-ai/VisionArena-Chat",
+        "dataset_revision": "1394b4f59ab6f1f2e5aff6bc15b448e15960e170",
+        "input": "8 original streamed VisionArena seed0 single-image prompts;2 separate identical-input cold-cache public API requests",
+        "official_sampling": "Unchanged vllm bench original max128,server checkpoint defaults temperature0.7 top_p0.8 top_k20;not greedy",
+        "supplemental_sampling": {
+          "max_tokens": 16,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "seed": 7
+        },
+        "encoder_cache_scope": "8 original FP16 caches;4 original merger stages separated",
+        "Raw_scope": "151936 full-vocab first cold-reload RawFP16 values,storedFP32;not laterpositions,ProcessedLogits orLogprobs",
+        "declared_scope": "All one official source in task plusnecessaryrealcacheload checks;8prompts config permitted by originalNUM_PROMPTSenv"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r106_native_ec_both_complete",
+        "assertions": "Same original shell8requests and explicitsameinput2coldcache APIrequests"
+      },
+      "tolerances": {
+        "policy": "Approved descriptive L2 only;no bitwise,atol,rtol orRawMax threshold. Preserve larger19encodererror andactualToken divergence."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_before": 0,
+        "fallback_after": 0,
+        "Core_exit0": true,
+        "scope": "Officialscript exit0/Core0;independent supplemental APIowner/Core directOSexit0.OriginalsuppressedAPIwait is not independentlyasserted."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r106_native_official_02",
+        "r106_jittor_official_01",
+        "r106_native_cache_reload_02",
+        "r106_jittor_cache_reload_01",
+        "r106_native_ec_both_complete",
+        "r106_jittor_ec_both_complete",
+        "private-evidence:r106/EC_BOTH_COMPLETE_AUDIT.json",
+        "private-evidence:r106/ENCODER_CACHE_LARGEST_ERROR.json",
+        "private-evidence:r106/BOUNDED_OBSERVATION_EXTENSION.json"
+      ],
+      "limitations": [
+        "Declared Qwen3-VL2B FP16 TP1 eager representative;originalMODEL andNUM_PROMPTS overrides permitted by unchanged script. DefaultQwen2.5VL3B and200prompt performance are unverified.",
+        "Numerical values are descriptive,no commonatol/rtol or bitwise acceptance threshold.",
+        "Original8request generated texts and API token counts captured,fullTokenIDs/finish reasons NOT_COLLECTED by original benchmarktransport. Do not infer token equality from text. Two supplement requests have exactfullTokenIDs and finishreasons.",
+        "Cold reload actually loads two unmodified saved caches on eachbackend,skips visionforward and preserves all8copiedcache hashes. Both independent API/Core OSexits0,fallback0.",
+        "Reported encoder errorincludesmainanddeepstack concatenation;component stats separate. LargestFP16 difference18.99609375 preserved with originalvalues21.953125 vs2.95703125;no qualityequivalence claim.",
+        "Originalscript internally suppresses API wait status;normalCLI return and Core0 observed. Independent supplement directly observes APIowner0 and Core0.",
+        "One-time bounded observerextension preserved;official eightrequests not restarted. Initial missingclientdependency and initial preparationRPCshutdownrace plus supplementalportTIME_WAIT preserved as preparationerrors,not acceptedL1samples."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2960,7 +3038,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r106_jittor_ec_both_complete",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_ORIGINAL_WORKFLOW_AND_REAL_COLD_RELOAD",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Actual8 original FP16 encoder caches,3563520elements,mainand3deepstack stages separate;first coldreloadRawFP16 fullvocab151936storedFP32 under exactmatching fullpromptTokenIDs. Original8fulltokens/finishreasons andpixelarrays NOT_COLLECTED;two supplementfullTokenIDs/finishreasons captured. LaterRaw,ProcessedLogits,Logprobs notcollected. Erroroutliers and actualgreedyposition9 divergence retained;no quantitative tolerance introduced."
+          },
+          "selection": {
+            "reason": "One-source unverified official task,existing localvisionmodel/GPU,officialMODEL/NUM_PROMPTS overrides. No knownfullgraph/Gloo prerequisite.",
+            "target_level": "L2",
+            "command": "MODEL=<same-local-Qwen3-VL2B> GPU=<same-physicalGPU> PORT=<isolated> NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH=<private> bash examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --dtype float16 --tensor-parallel-size 1 --compilation-config <mode0> --attention-config <TRITON_ATTN> --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt <image1,video0> --mm-processor-kwargs <min1024,max65536> --max-model-len4096 --max-num-seqs1 --kv-cache-memory-bytes536870912 --seed7",
+            "reference_command": "MODEL=<same-local-Qwen3-VL2B> GPU=<same-physicalGPU> PORT=<isolated> NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH=<private> bash examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --dtype float16 --tensor-parallel-size 1 --compilation-config <mode0> --attention-config <TRITON_ATTN> --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt <image1,video0> --mm-processor-kwargs <min1024,max65536> --max-model-len4096 --max-num-seqs1 --kv-cache-memory-bytes536870912 --seed7"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2968,7 +3062,20 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_ec_both_shell_complete",
+        "all8_official_benchmark_requests_success",
+        "eight_actual_encoder_cache_stores",
+        "two_actual_cold_encoder_cache_disk_loads",
+        "two_matching_public_API_requests_complete",
+        "actual_vision_execution_and_cuda_parameters",
+        "same_model_and_original_image_dataset_inputs",
+        "zero_jittor_fallback",
+        "normal_original_script_and_Core_exit",
+        "independent_supplement_API_and_Core_exit0",
+        "declared_descriptive_encoder_and_Raw_audit"
+      ]
     },
     {
       "id": "example:examples/disaggregated/example_connector/decode_example.py",
