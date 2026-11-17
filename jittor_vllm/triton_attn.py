@@ -544,7 +544,7 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
     key_warps = int(os.environ.get("JITTOR_VLLM_ATTN_KEY_WARPS", "0"))
     if key_warps not in (0, 4, 8, 16):
         raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
-    parallel_keys = (head_dim == 128 and _out_dtype(query.dtype) == "float32"
+    parallel_keys = (head_dim == 128 and str(query.dtype).split('.')[-1] == "float32"
                      and key_warps != 0)
     source = ((_ATTN_KEY_WARPS_SRC if parallel_keys else _ATTN_UPDATE_SRC)
               .replace("__NW__", str(key_warps))

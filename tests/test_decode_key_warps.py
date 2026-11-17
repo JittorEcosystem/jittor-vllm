@@ -39,8 +39,10 @@ def test_paged_attention_and_all_cache_bytes(warps,requests,length):
             probabilities=np.exp(scores-np.max(scores));probabilities/=probabilities.sum()
             expected[request,head]=probabilities@values
     operands=[jt.array(x).cuda() for x in [query,key,value,cache,table,lengths,slots]]
-    with patch.dict(os.environ,{'JITTOR_VLLM_ATTN_KEY_WARPS':str(warps)}):
+    with patch.dict(os.environ,{'JITTOR_VLLM_ATTN_KEY_WARPS':str(warps)}), \
+            patch.object(jt,'code',wraps=jt.code) as submitted:
         result=_attn_update_inplace(*operands,1/np.sqrt(dim))
+    assert 'attn_key_warps<<<' in submitted.call_args.kwargs['cuda_src']
     assert result is not None
     result.sync(True)
     assert result.location()=='device'
