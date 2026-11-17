@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import uuid
 import numpy as np
+from functools import wraps
 
 from jittor.compat import transaction as tx
 from jittor_vllm import step_trim
@@ -291,6 +292,29 @@ class BlockTableGatherTests(unittest.TestCase):
             batch = self._batch(np.arange(4, dtype=np.int32))
             self.assertEqual(runner.prepare_attn(batch), (0, 1, 2, 3))
             self.assertEqual(runner.prepare_attn(batch), (0, 1, 2, 3))
+            self.assertEqual(calls, ['gather'])
+        hook.rollback()
+
+    def test_wrapped_three_argument_gather_uses_its_actual_signature(self):
+        calls = []
+
+        def upstream(self, idx_mapping, num_reqs_padded, out=None, out_ptrs=None):
+            return None
+
+        class BlockTables:
+            append_block_ids = lambda *args: None
+            apply_staged_writes = lambda *args: None
+
+            @wraps(upstream)
+            def gather_block_tables(self, idx_mapping, num_reqs_padded):
+                calls.append('gather')
+                return tuple(idx_mapping.rows)
+
+        with tx.runtime_hook('gather-wrapper-' + uuid.uuid4().hex) as hook:
+            step_trim.patch_block_tables(SimpleNamespace(BlockTables=BlockTables))
+            runner = self._runner(BlockTables())
+            result = runner.prepare_attn(self._batch(np.arange(4, dtype=np.int32)))
+            self.assertEqual(result, (0, 1, 2, 3))
             self.assertEqual(calls, ['gather'])
         hook.rollback()
 
