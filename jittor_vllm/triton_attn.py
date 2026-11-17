@@ -418,6 +418,66 @@ _ATTN_TAIL_WARP = r'''
 '''
 
 
+_ATTN_KEY_WARPS_SRC = r'''
+__global__ static void attn_key_warps(@ARGS_DEF) {
+    @PRECALC
+    const int D=128, H=__H__, KH=__KH__, S=__S__, W=__W__, NW=__NW__;
+    const int tid=threadIdx.x, lane=tid&31, warp=tid>>5;
+    const int bid=blockIdx.x, r=bid/H, h=bid%H, kh=h/(H/KH);
+    for (int u=bid; u<in0_shape0; u+=gridDim.x) {
+        int slot=(int)@in6(u), b=slot/S, off=slot%S;
+        for (int hh=0; hh<KH; ++hh) {
+            for(int x=tid; x<W; x+=NW*32) {
+                @out1(b,hh,off,x)=(out1_type)(x<D ?
+                    (float)@in1(u,hh,x) : (float)@in2(u,hh,x-D));
+            }
+        }
+    }
+    float q[4], acc[4]={0.f,0.f,0.f,0.f};
+    #pragma unroll
+    for(int c=0;c<4;++c) q[c]=(float)@in0(r,h,lane+32*c);
+    float m=-1e30f, l=0.f;
+    int len=(int)@in5(r);
+    for(int p=warp; p<len; p+=NW) {
+        int pb=(int)@in4(r,p/S), off=p%S;
+        float vv[4], dot=0.f;
+        #pragma unroll
+        for(int c=0;c<4;++c) {
+            int d=lane+32*c;
+            float k=p==len-1 ? (float)@in1(r,kh,d) : (float)@in3(pb,kh,off,d);
+            vv[c]=p==len-1 ? (float)@in2(r,kh,d) : (float)@in3(pb,kh,off,D+d);
+            dot+=q[c]*k;
+        }
+        for(int o=16;o>0;o>>=1) dot+=__shfl_down_sync(0xffffffffu,dot,o);
+        float sc=__shfl_sync(0xffffffffu,dot,0)*__SCALE__;
+        float nm=fmaxf(m,sc), a=__expf(m-nm), w=__expf(sc-nm);
+        #pragma unroll
+        for(int c=0;c<4;++c) acc[c]=acc[c]*a+w*vv[c];
+        l=l*a+w; m=nm;
+    }
+    __shared__ float maxima[NW], sums[NW], partial[NW*128];
+    if(lane==0) {maxima[warp]=m; sums[warp]=l;}
+    #pragma unroll
+    for(int c=0;c<4;++c) partial[warp*128+lane+32*c]=acc[c];
+    __syncthreads();
+    if(tid<128) {
+        float mx=-1e30f;
+        #pragma unroll
+        for(int w=0;w<NW;++w) mx=fmaxf(mx,maxima[w]);
+        float den=0.f, num=0.f;
+        #pragma unroll
+        for(int w=0;w<NW;++w) {
+            float weight=__expf(maxima[w]-mx);
+            den+=sums[w]*weight;
+            num+=partial[w*128+tid]*weight;
+        }
+        @out0(r,h,tid)=(out0_type)(num/(den>0.f ? den : 1.f));
+    }
+}
+attn_key_warps<<<in0_shape0*__H__,__NW__*32>>>(@ARGS);
+'''
+
+
 _ATTN_UPDATE_SRC = """
 __global__ static void attn_update(@ARGS_DEF) {
     @PRECALC
@@ -481,7 +541,13 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
     if (head_dim % 32 == 0
             and os.environ.get("JITTOR_VLLM_ATTN_WARP_TAIL", "1") != "0"):
         tail = _ATTN_TAIL_WARP
-    source = (_ATTN_UPDATE_SRC
+    key_warps = int(os.environ.get("JITTOR_VLLM_ATTN_KEY_WARPS", "0"))
+    if key_warps not in (0, 4, 8, 16):
+        raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
+    parallel_keys = (head_dim == 128 and _out_dtype(query.dtype) == "float32"
+                     and key_warps != 0)
+    source = ((_ATTN_KEY_WARPS_SRC if parallel_keys else _ATTN_UPDATE_SRC)
+              .replace("__NW__", str(key_warps))
               .replace("__D__", str(head_dim))
               .replace("__H__", str(heads))
               .replace("__KH__", str(kv_heads))
@@ -990,16 +1056,11 @@ class _ReplayModel:
 
     def _capture(self, metadata):
         object.__setattr__(self, "_template", metadata)
-        try:
-            replay = jt.graph_replay(self._step, allow_state=True)
-        except TypeError:
-            # A core without the explicit state opt-in: the capture is taken
-            # at a step boundary the caller chose, which is what that opt-in
-            # asserts.
-            replay = jt.graph_replay(self._step)
-        if os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") == "1":
-            replay._record_cuda_graph = lambda cap: False
-        return replay
+        # KV mirrors are mutable state. The public step API records their
+        # writes and preserves readers when those buffers are refreshed.
+        return jt.capture_step(
+            self._step,
+            record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
 
     def _drop(self):
         replay = object.__getattribute__(self, "_replay")
@@ -1010,8 +1071,6 @@ class _ReplayModel:
         object.__getattribute__(self, "_replays").clear()
         object.__getattribute__(self, "_templates").clear()
         if replay is not None:
-            # The capture's pending nodes run once while it is released; do
-            # that before the mirrors are refreshed.
             replay.invalidate()
 
     def __call__(self, *args, **kwargs):
