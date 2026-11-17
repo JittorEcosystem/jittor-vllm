@@ -46,6 +46,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_async_output_cuda.py',
     'tests/test_decode_key_warps.py',
     'tests/test_prefill_attention.py',
     'tests/test_replay_multi_shape.py',
