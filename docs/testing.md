@@ -98,3 +98,43 @@ CI 执行 host 与打包检查；远端 GPU nightly 尚未配置。
 | 未支持 | 已确认缺少能力，需有原因或复现。 |
 | 阻塞 / 运行失败 | 单独记录环境前置或失败断言。 |
 | 不适用 | 该检查不适用于所声明功能，需解释原因。 |
+
+<a id="ngram-audit"></a>
+
+## N-gram 独立复现与测速
+
+本轮使用 Qwen3-0.6B、BF16、单张 RTX 4090、TP1、eager 和 2 个候选 token。原始官方示例在两个独立环境中均完成了 4 条输入、共 256 个输出 token。另有 15 条冻结请求，各执行两轮，覆盖自然文本、混合输出长度、EOS、batch 缩小和更换上下文。[配置与执行记录](validation.md#examples-features-speculative-decoding)
+
+原始依赖下，Jittor 的候选数量、接受数量及输出复现了历史记录。补验修复了普通 V1 解码的 NumPy 元数据写入，并在独立 compat 补丁中补齐 logprobs 所需的 `torch._dynamo.decorators.mark_unbacked` eager 标记。Jittor 核心仍为 `0a23c24`，adapter 运行代码为 `e247e4e`，最终 compat 为 `0616074`。补丁源码、原始和修复后的 wheel 均随证据包保存。
+
+逐步检查通过了目标 logits 对应的贪心接受／拒绝、下一步 token 历史、终止条件、重复运行与零回退。BF16 开关 N-gram 的完整序列一致率为 Native 28/30、Jittor 22/30。首次分歧位置及对应 logits 已记录，严格逐 token 无损尚未达成。受控数值对照核对了全部 226 个参数和 113 个已注册 buffer，显式使用相同初始 buffer 值。原始 buffer 运行也完整保留。
+
+性能采用 A/B/A/B 四个进程窗口，每个窗口完整预热一次、测量五次。各版本合计十次，预先设定的目标为总耗时中位数至少下降 5%，同时优化前后输出完全一致。
+
+| 负载 | 优化前中位数 / 秒 | 优化后中位数 / 秒 | 耗时下降 |
+|---|---:|---:|---:|
+| 官方随机输入 | 3.2532 | 2.9230 | 10.15% |
+| 自然文本 | 2.8710 | 2.5729 | 10.38% |
+| 混合输出长度 | 0.5217 | 0.4702 | 9.87% |
+| 更换上下文 | 1.9752 | 1.7696 | 10.41% |
+| 每轮完整负载 | 8.6159 | 7.7352 | 10.22% |
+
+优化复用了 Triton `JITFunction` 已保存的函数签名。优化前后 1,324 个验证位置、201,163,264 个 Raw logits 和返回的 logprobs 逐值一致，所有输出 token 一致。50 ms 间隔采样的进程显存峰值均为 2,613,051,392 字节。逐元素 KV 内容、随机采样及其他模型仍未覆盖。
+
+### 证据与重跑
+
+仓外 `ngram-audit-kit` 包含原始日志、退出码、每步 logits 数组、token 历史、完整输出、环境版本、源码与权重哈希、补丁、wheel、冻结输入及采集脚本。具体文件及 SHA256 由 `support/results.json` 的 `ngram_*` 记录定位。模型和已安装环境保留在实验机器的状态目录，证据包以模型文件哈希标识权重。
+
+在保留的状态目录中选择可用 GPU，并使用新的输出名称重跑。`launch.py` 会保存命令、日志和退出码，已有结果目录会拒绝覆盖。
+
+```bash
+export NGRAM_GPU=<allocated-gpu>
+cd "$NGRAM_STATE"
+native/bin/python launch.py jittor recheck-ngram -- python run_case.py \
+  --backend jittor --model models/Qwen3-0.6B \
+  --output evidence/recheck-ngram --workload frozen-correctness.json \
+  --mode ngram --audit --logprobs 5 --repetitions 2 \
+  --buffer-snapshot evidence/native-buffer-export-001/buffers
+```
+
+测速去掉 `--audit --logprobs 5 --buffer-snapshot ...`，使用 `--warmup 1 --repetitions 5`。原生参考选择 `launch.py native` 和 `--backend native`。普通解码选择 `--mode baseline`。原始官方入口及全部实际命令保存在每个 `*-receipt.json` 中。

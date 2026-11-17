@@ -98,3 +98,43 @@ Before a new claim, specify the target level, official examples or exact nodes, 
 | Unsupported | A confirmed missing capability, with a reason/reproducer. |
 | Blocked / failed run | Record the prerequisite or failing assertion separately. |
 | Not applicable | This check does not apply to the declared feature; explain why.  |
+
+<a id="ngram-audit"></a>
+
+## Independent N-gram reproduction and timing
+
+This audit uses Qwen3-0.6B, BF16, one RTX 4090, TP1, eager execution and two draft tokens. The original official example completed four inputs and 256 output tokens in each independent environment. A separate frozen workload contains 15 requests repeated twice, covering natural text, mixed output limits, EOS, shrinking batches and changed contexts. [Configurations and execution records](validation.en.md#examples-features-speculative-decoding)
+
+With the original dependencies, Jittor reproduced the historical draft counts, acceptance counts and outputs. The follow-up fixed NumPy metadata writes in ordinary V1 decoding. A separate compat patch added the eager `torch._dynamo.decorators.mark_unbacked` annotation required by logprob collection. Jittor core remains at `0a23c24`, adapter runtime code is `e247e4e`, and final compat is `0616074`. The evidence kit retains patch sources and original and patched wheels.
+
+Step-level checks passed for greedy acceptance/rejection against target logits, next-step token histories, termination, repeatability and zero fallback. Complete sequence equality with N-gram enabled/disabled was 28/30 for Native and 22/30 for Jittor under BF16. First divergences and their logits are recorded. Strict token-by-token losslessness remains unmet. The controlled numerical pair verifies all 226 parameter and 113 registered buffer values and explicitly starts with identical buffer values. Original-buffer runs are also retained.
+
+Performance uses four A/B/A/B process windows. Each window runs one complete warmup and five measured repetitions, giving ten measured repetitions per version. The prospectively declared goal was at least 5% lower median total latency with exactly equal pre/post-optimization outputs.
+
+| Workload | Before median / seconds | After median / seconds | Latency reduction |
+|---|---:|---:|---:|
+| Official random inputs | 3.2532 | 2.9230 | 10.15% |
+| Natural text | 2.8710 | 2.5729 | 10.38% |
+| Mixed output limits | 0.5217 | 0.4702 | 9.87% |
+| Changed context | 1.9752 | 1.7696 | 10.41% |
+| Complete workload per repetition | 8.6159 | 7.7352 | 10.22% |
+
+The optimization reuses the function signature already stored by Triton `JITFunction`. All 1,324 verification positions, 201,163,264 raw logits and returned logprobs match exactly before and after optimization, as do all output tokens. The process-memory peak sampled every 50 ms was 2,613,051,392 bytes in both versions. Elementwise KV contents, stochastic sampling and other models remain untested.
+
+### Evidence and rerunning
+
+The external `ngram-audit-kit` contains raw logs, exit codes, per-step logits arrays, token histories, complete outputs, environment versions, source and weight hashes, patches, wheels, frozen inputs and observation scripts. The `ngram_*` records in `support/results.json` identify individual artifacts and SHA256 values. Model files and installed environments remain in the experiment machine's state directory. The kit identifies weights by their file hashes.
+
+Choose an available GPU and a new output name in the retained state directory. `launch.py` records the command, log and exit status and refuses to overwrite existing results.
+
+```bash
+export NGRAM_GPU=<allocated-gpu>
+cd "$NGRAM_STATE"
+native/bin/python launch.py jittor recheck-ngram -- python run_case.py \
+  --backend jittor --model models/Qwen3-0.6B \
+  --output evidence/recheck-ngram --workload frozen-correctness.json \
+  --mode ngram --audit --logprobs 5 --repetitions 2 \
+  --buffer-snapshot evidence/native-buffer-export-001/buffers
+```
+
+For timing, remove `--audit --logprobs 5 --buffer-snapshot ...` and use `--warmup 1 --repetitions 5`. Select `launch.py native` and `--backend native` for the independent reference, or `--mode baseline` for ordinary decoding. Each `*-receipt.json` retains the actual command, including the original official entry point.

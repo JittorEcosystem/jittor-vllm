@@ -352,7 +352,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r59 jittor ngram](#execution-r59-jittor-ngram) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：ngram jittor numerical](#execution-ngram-jittor-numerical)<br>[Jittor：r59 jittor ngram](#execution-r59-jittor-ngram) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -361,10 +361,12 @@
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
 | `example:examples/features/speculative_decoding/spec_decode_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"actual_engine_seed": 0, "dataset_seed": 7, "dtype": "bfloat16", "input": "Four official random128-token prompts,64 generated tokens each;ngram2,prompt lookup1..4,maxlen512,TP1,eager", "num_speculative_tokens": 2, "prompt_lookup_max": 4, "prompt_lookup_min": 1, "sampling_seed": null, "temperature": 0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same official source/checkpoint/BF16/input/sampling/physicalGPU;actual default Attention implementation difference explicitly retained.", "run_id": "r59_native_ngram"}; {"l2": "Descriptive numerical completion;no bitwise or universal Max Abs threshold"} | 98dff2a / 0a23c24 / da13840 | ["Whole speculative_decoding task also contains extract_hidden_states_offline.py and mlpspeculator_offline.py;both NOT_RUN by B. No whole-task PASS or source omission.", "Only Qwen3-0.6B/BF16/TP1/eager/ngram2,four128prompt+64output configuration;other methods,EAGLE tests,models and dtypes not covered.", "3/4 complete output sequences match;logicalrequest3 first differs atgeneratedtoken49. Same inputhistory:Native selects389(logit18.375),Jittor selects25 in18.25 tie with389;bothrank1 under own logits. Native selfrepeat is identical. Jittor selfrepeat NOT_RUN.", "First-prefill BF16 Raw Max0.5078125 occurs atlogicalrequest0,generatedposition1,vocab133108;actualrequest3position49 Max0.2421875 is separately audited. NotFP32R34 orposition49 Max0.5078125.", "Processed Logits,Logprobs,remainingRawpositions,KVbytes andsame-backend non-speculative losslessness comparison NOT_COLLECTED;post-divergence mismatch is not independent arithmetic-error count.", "--seed7 is datasetseed;actual engine seed0,SamplingParams seedNone andtemperature0. Native FLASH_ATTN/Jittor TRITON_ATTN implementation difference recorded.", "Earlier b38 duplicatehook defect and four exact-da138 source-certificate failures preserved in raw evidence;current hook install/repeat/rollback/reinstall passes."] |
+| `example:examples/features/speculative_decoding/spec_decode_offline.py:ngram-independent-audit` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"actual_engine_seed": 0, "compat_source": "0616074a5dfe7130b1674783d4506a7a6134a7e7", "dtype": "bfloat16", "input": "Original four random128+64 requests plus a frozen 15-request, two-repeat numerical workload; 2 draft tokens, lookup1..4, TP1, eager", "max_model_len": 512, "num_speculative_tokens": 2, "numerical_attention_backend": "TRITON_ATTN", "performance_repeats_per_version": 10, "performance_warmups": 1, "tensor_parallel_size": 1}} | {"backend": "independent native PyTorch-vLLM", "run_id": "ngram_native_numerical"}; {"l2": "Descriptive numerical audit; no cross-backend numerical PASS threshold", "optimization": "Exact pre/post-optimization logits, logprobs and greedy outputs; prospectively declared warm median latency reduction >=5%"} | 98dff2a / 0a23c24 / e247e4e | ["N-gram Qwen3-0.6B BF16 TP1 only. EAGLE, MTP, draft models, hidden-state extraction, MLP speculator, other hardware and stochastic sampling remain outside this audit.", "Same-backend speculative/ordinary greedy output equality is 28/30 for Native and 22/30 for Jittor. The task remains partial. Every captured greedy decision agrees with its target logits; initial divergences and full outputs are retained.", "The controlled numerical pair explicitly restores independent Native buffer values and verifies all 226 parameters plus 113 buffers. Original-buffer runs remain archived. The first used 192 RoPE rows were already equal; the first difference below position512 is at position459.", "Default dependency pins remain the original 0a23 source. The supplemental logprob audit and speed result use separately supplied compat0616074; the evidence bundle includes original and patched wheels, source patches and Git bundles.", "ABAB windows each include one unmeasured warmup and five measured repeats. Total warm median decreased from 8.615926694s to 7.735150028s (10.222657%); all four workloads and all output tokens agree before/after. These measurements are eager small-model inference, not production serving throughput.", "Optimization regression compared 201163264 raw logits and returned common logprobs with zero difference. Sampled process memory peak is 2613051392 bytes before/after at50ms sampling; this sampling can miss shorter transients.", "Elementwise KV contents were not collected. Request history after rejection, EOS, token limits, batch shrinkage and changed prompts were checked. Cross-backend errors are compared only under identical histories."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
 | `example:examples/features/speculative_decoding/spec_decode_offline.py` / cuda | reason: Independently verify exact PR38 N-gram candidate and realdraft/accept path without promoting other unexecuted workflows; target_level: L2; command: python /home/chk/jittor-lab/_state/support-ngram-followup-b-r59/run_ngram.py jittor jittor_window_01; reference_command: python /home/chk/jittor-lab/_state/support-ngram-followup-b-r59/run_ngram.py native native_window_02 | 部分验证; ["Whole speculative_decoding task also contains extract_hidden_states_offline.py and mlpspeculator_offline.py;both NOT_RUN by B. No whole-task PASS or source omission.", "Only Qwen3-0.6B/BF16/TP1/eager/ngram2,four128prompt+64output configuration;other methods,EAGLE tests,models and dtypes not covered.", "3/4 complete output sequences match;logicalrequest3 first differs atgeneratedtoken49. Same inputhistory:Native selects389(logit18.375),Jittor selects25 in18.25 tie with389;bothrank1 under own logits. Native selfrepeat is identical. Jittor selfrepeat NOT_RUN.", "First-prefill BF16 Raw Max0.5078125 occurs atlogicalrequest0,generatedposition1,vocab133108;actualrequest3position49 Max0.2421875 is separately audited. NotFP32R34 orposition49 Max0.5078125.", "Processed Logits,Logprobs,remainingRawpositions,KVbytes andsame-backend non-speculative losslessness comparison NOT_COLLECTED;post-divergence mismatch is not independent arithmetic-error count.", "--seed7 is datasetseed;actual engine seed0,SamplingParams seedNone andtemperature0. Native FLASH_ATTN/Jittor TRITON_ATTN implementation difference recorded.", "Earlier b38 duplicatehook defect and four exact-da138 source-certificate failures preserved in raw evidence;current hook install/repeat/rollback/reinstall passes."]; Complete declared Ngram configuration L1 plus bounded firstprefill+actualposition49 numerical audit;three-source whole task remains incomplete. |
+| `example:examples/features/speculative_decoding/spec_decode_offline.py:ngram-independent-audit` / cuda | reason: Independent reproduction, complete bounded numerical and sampler checks, and exact-output speed optimization; target_level: L4; command: python launch.py jittor audit -- python run_case.py --backend jittor --model models/Qwen3-0.6B --output evidence/audit --workload frozen-correctness.json --mode ngram --audit --logprobs 5 --repetitions 2 --buffer-snapshot evidence/native-buffer-export-001/buffers; reference_command: python launch.py native reference -- python run_case.py --backend native --model models/Qwen3-0.6B --output evidence/reference --workload frozen-correctness.json --mode ngram --audit --logprobs 5 --repetitions 2 | 部分验证; ["N-gram Qwen3-0.6B BF16 TP1 only. EAGLE, MTP, draft models, hidden-state extraction, MLP speculator, other hardware and stochastic sampling remain outside this audit.", "Same-backend speculative/ordinary greedy output equality is 28/30 for Native and 22/30 for Jittor. The task remains partial. Every captured greedy decision agrees with its target logits; initial divergences and full outputs are retained.", "The controlled numerical pair explicitly restores independent Native buffer values and verifies all 226 parameters plus 113 buffers. Original-buffer runs remain archived. The first used 192 RoPE rows were already equal; the first difference below position512 is at position459.", "Default dependency pins remain the original 0a23 source. The supplemental logprob audit and speed result use separately supplied compat0616074; the evidence bundle includes original and patched wheels, source patches and Git bundles.", "ABAB windows each include one unmeasured warmup and five measured repeats. Total warm median decreased from 8.615926694s to 7.735150028s (10.222657%); all four workloads and all output tokens agree before/after. These measurements are eager small-model inference, not production serving throughput.", "Optimization regression compared 201163264 raw logits and returned common logprobs with zero difference. Sampled process memory peak is 2613051392 bytes before/after at50ms sampling; this sampling can miss shorter transients.", "Elementwise KV contents were not collected. Request history after rejection, EOS, token limits, batch shrinkage and changed prompts were checked. Cross-backend errors are compared only under identical histories."]; Bounded N-gram audit completed with recorded negative losslessness results; whole speculative-decoding task remains partial. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1448,7 +1450,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`43e19f1`](https://github.com/JittorEcosystem/jittor-vllm/commit/43e19f1a844217e07788a60d0682b5df5918ce7d)
+- vLLM 集成: [`e247e4e`](https://github.com/JittorEcosystem/jittor-vllm/commit/e247e4e675da2bde7d8bfefd90cbf480564912fc)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -5131,6 +5133,166 @@ Each original generation call observed CUDA FP16 matrix parameters; actual visio
 实测版本：vLLM 0.29.0, torch API 未记录.
 
 CUDA worker/model load proceeds to two-image encoder warmup; no successful request or final parameter/fallback probe. Do not infer fallback=0 from missing data.
+
+
+<a id="execution-ngram-native-official"></a>
+
+### PyTorch：ngram native official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Unmodified official N-gram example, Qwen3-0.6B BF16 TP1 eager, four 128-token inputs and 64 outputs each. Native default FLASH_ATTN and Jittor TRITON_ATTN are recorded separately. Both baseline counts and outputs reproduced the historical record. Core source is 0a23c24. This run's compat source is recorded explicitly in source_compat_commit; final compat is supplied in the evidence bundle.
+
+
+<a id="execution-ngram-jittor-original"></a>
+
+### Jittor：ngram jittor original
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Unmodified official N-gram example, Qwen3-0.6B BF16 TP1 eager, four 128-token inputs and 64 outputs each. Native default FLASH_ATTN and Jittor TRITON_ATTN are recorded separately. Both baseline counts and outputs reproduced the historical record. Core source is 0a23c24. This run's compat source is recorded explicitly in source_compat_commit; final compat is supplied in the evidence bundle.
+
+
+<a id="execution-ngram-jittor-official-final"></a>
+
+### Jittor：ngram jittor official final
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Unmodified official N-gram example, Qwen3-0.6B BF16 TP1 eager, four 128-token inputs and 64 outputs each. Native default FLASH_ATTN and Jittor TRITON_ATTN are recorded separately. Both baseline counts and outputs reproduced the historical record. Core source is 0a23c24. This run's compat source is recorded explicitly in source_compat_commit; final compat is supplied in the evidence bundle.
+
+
+<a id="execution-ngram-native-numerical"></a>
+
+### PyTorch：ngram native numerical
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-ngram-jittor-numerical"></a>
+
+### Jittor：ngram jittor numerical
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Final adapter e247e4e with original Jittor core 0a23c24 and separately packaged compat 0616074. The compat patch provides mark_unbacked eager annotations and reuses Triton JITFunction.signature. The official-script run is ngram_jittor_official_final; this supplemental run deliberately matches every initial registered buffer value.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Frozen 15-request workload repeated twice, same RTX 4090, vLLM source, weights, BF16 and TRITON_ATTN. All initial 226 parameter and 113 registered buffer value hashes match in the controlled pair. Full-vocabulary Raw logits at all 1,098 matching request/history verification rows and common returned top-5 logprobs are compared. Rows after input-history divergence are retained but excluded from paired arithmetic errors. All target-greedy acceptance/rejection decisions, next-step token histories, EOS/length limits and repeat outputs were checked. Private buffer names were read from registration records because baseline named_buffers omits them. Elementwise KV cache contents and stochastic decoding were not collected. No universal numerical tolerance is declared.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| raw_logits (BF16 logits, losslessly stored as float32) | 0.9375 | 0.05600682675732521 | 0.234375 | 0.07599949255811188 | 0.8278985507246377 |
+| common_returned_logprobs (API logprobs from BF16 model) | 0.5 | 0.06217210674258606 | 0.37424038887023936 | 0.098543039956125 | 0.20382112698950192 |
+
+离散输出：{"cross_backend_equal_sequences": 20, "first_divergences": [{"batch": "official_random", "finish_equal": true, "first_divergence_1based": 1, "index": 0, "lengths": [64, 64], "repeat": 0, "text_equal": false, "tokens_equal": false}, {"batch": "official_random", "finish_equal": true, "first_divergence_1based": 49, "index": 3, "lengths": [64, 64], "repeat": 0, "text_equal": false, "tokens_equal": false}, {"batch": "natural", "finish_equal": true, "first_divergence_1based": 53, "index": 1, "lengths": [54, 57], "repeat": 0, "text_equal": false, "tokens_equal": false}, {"batch": "changed_context", "finish_equal": true, "first_divergence_1based": 43, "index": 1, "lengths": [48, 48], "repeat": 0, "text_equal": false, "tokens_equal": false}, {"batch": "changed_context", "finish_equal": true, "first_divergence_1based": 24, "index": 2, "lengths": [32, 32], "repeat": 0, "text_equal": false, "tokens_equal": false}], "optimization_logprobs_max_abs": 0, "optimization_raw_elements_equal": 201163264, "repeat_matches_per_configuration": 15, "same_backend_ngram_on_off": {"jittor_equal": 22, "native_equal": 28, "sequences": 30}, "sequences": 30}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-ngram-metadata-float32"></a>
+
+### Jittor：ngram metadata float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Bounded current-source V1 ordinary-decoding regression after extending NumPy metadata mirrors to speculative_config=None. The N-gram branch and V2 runner are unchanged. Historical task outputs retain their original source and scope; this is a dtype-bound metadata regression.
+
+
+<a id="execution-ngram-metadata-float16"></a>
+
+### Jittor：ngram metadata float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Bounded current-source V1 ordinary-decoding regression after extending NumPy metadata mirrors to speculative_config=None. The N-gram branch and V2 runner are unchanged. Historical task outputs retain their original source and scope; this is a dtype-bound metadata regression.
+
+
+<a id="execution-ngram-metadata-bfloat16"></a>
+
+### Jittor：ngram metadata bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Bounded current-source V1 ordinary-decoding regression after extending NumPy metadata mirrors to speculative_config=None. The N-gram branch and V2 runner are unchanged. Historical task outputs retain their original source and scope; this is a dtype-bound metadata regression.
+
+
+<a id="execution-ngram-logprobs-missing-decorators"></a>
+
+### Jittor：ngram logprobs missing decorators
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Preserved negative evidence. Public logprob gathering failed at missing torch._dynamo.decorators; fixed in compat 302f9d5.
+
+
+<a id="execution-ngram-plain-metadata-failure"></a>
+
+### Jittor：ngram plain metadata failure
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0 API.
+
+Preserved negative evidence. V1 ordinary decoding failed at NumPy subtract(out=Var); a targeted test reproduced failure before e247e4e and all 24 metadata runtime tests passed after it.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
