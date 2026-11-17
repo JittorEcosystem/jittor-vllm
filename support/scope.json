@@ -2718,25 +2718,97 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "framework": "2.0.2",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor modelenvironments;unchangedCPUHTTPproxy in commonNative environment;sameGPUserial pair"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "selection": "Officialproxy CLI permits modelselection;declaredQwen0.6B,notothermodels"
+        }
+      ],
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "KV_bytes_each_service": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "connector": "ExampleConnector original disk transport kv_both",
+        "topology": "onePrefill+oneDecode separate processes on same physicalGPU",
+        "input": "Four fixed requests:completions/chat nonstream/stream;repeatlongcontext;fullpayload in private receipts",
+        "sampling": {
+          "temperature": 0,
+          "max_tokens": 16,
+          "seed": 7,
+          "return_token_ids": true,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "Raw_scope": "First actual compute_logits separatelyPrefill/Decode,each1x151936 FP32;firstactual modeltokenIDs/positions match acrossbackends"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r107_native_02"
+      },
+      "tolerances": {
+        "policy": "Existing descriptiveL2 only;noatol/rtol/bitwise orRawMax cutoff"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_before": 0,
+        "fallback_after": 0,
+        "model_API_Core_exit0": true,
+        "proxy_OS_exit_code": -2,
+        "proxy_expected_SIGINT_separate": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r107_native_02",
+        "r107_jittor_01",
+        "private-evidence:r107/DISAGG_PROXY_COMPLETE_AUDIT.json",
+        "private-evidence:r107/AGENT_A_DISAGG_HANDOFF_ACK.json"
+      ],
+      "limitations": [
+        "One original proxy accepted;four other task originals awaiting Agent A delivery,wholegroup PARTIAL.",
+        "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN onePrefill+oneDecode on samephysicalGPU only;not2P2D/multihost/otherdtype/defaultcompile.",
+        "FullToken IDs/text/finishreasons preserved for four actual original-proxy requests;APIresponses are not evidence of rawtensor equality.",
+        "Raw audit covers firstactual prefill/decode compute_logits only,each151936values,under matching firstforward tokenIDs/positions. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED.",
+        "Original CPU HTTP proxy in common Native environment;modelworkers independent Native/Jittor. Proxy intentionalSIGINT OSexit -2 unchanged;all modelAPI/Core exits0.",
+        "Common upstream postSIGINT output_handler EngineDeadError retained with successful preceding requests and actualOS/Coreexit0;no shutdownfix claimed.",
+        "FirstNative attempt blockedbeforeDecode modelbyGPUmemoryadmission;notJittor productFAIL. Owncache publicCore bootstrap restart is environment preparation,notmodel test.",
+        "Dynamicregistration,APIauth,concurrentloadbalancing andfaultrecovery notclaimed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2745,7 +2817,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r107_jittor_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_FOUR_MODE_PROXY_WORKFLOW",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Firstactual Prefill/Decode FP32 compute_logits,each151936values;actual modeltokenIDs andpositions matchedperrole. FourfullgeneratedTokenIDs/text/finishreasons anddirectKVmetadata audited. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED. ModelAPI/CoreOSexits0;original CPUproxySIGINT-2 retained. No quantitative threshold."
+          },
+          "selection": {
+            "reason": "One of five required official sources;existinglocalmodel/GPU/diskconnector. Otherfourremainunverified;wholegroupPARTIAL.",
+            "target_level": "L2",
+            "command": "'<STATE>/native_venv/bin/python' -B '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py' --model Qwen3-0.6B --prefill 127.0.0.1:40233 --decode 127.0.0.1:37017 --port 42489",
+            "reference_command": "'<STATE>/native_venv/bin/python' -B '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py' --model Qwen3-0.6B --prefill 127.0.0.1:48247 --decode 127.0.0.1:32851 --port 59489"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2753,7 +2841,18 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_proxy_four_request_modes",
+        "all_full_output_IDs_text_finish_reasons_and_stream_DONE",
+        "real_four_external_KV_hits_and_112_layer_injections",
+        "all112_real_KV_files_hashed",
+        "actual_CUDA_parameters_both_model_roles",
+        "zero_Jittor_fallback_before_and_after",
+        "model_API_and_Core_owner_exits0",
+        "original_proxy_expected_SIGINT_exit_minus2_preserved",
+        "matched_actual_firstforward_inputs_and_descriptive_Raw_audit"
+      ]
     },
     {
       "id": "example:examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py",

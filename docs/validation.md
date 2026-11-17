@@ -1020,9 +1020,21 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r107 jittor 01](#execution-r107-jittor-01) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py` | {"models": [{"model": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "selection": "Officialproxy CLI permits modelselection;declaredQwen0.6B,notothermodels", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"KV_bytes_each_service": 536870912, "Raw_scope": "First actual compute_logits separatelyPrefill/Decode,each1x151936 FP32;firstactual modeltokenIDs/positions match acrossbackends", "async_scheduling": false, "attention_backend": "TRITON_ATTN", "connector": "ExampleConnector original disk transport kv_both", "device": "cuda", "dtype": "float32", "eager": true, "enable_prefix_caching": false, "gpu_memory_utilization": 0.25, "input": "Four fixed requests:completions/chat nonstream/stream;repeatlongcontext;fullpayload in private receipts", "max_model_len": 2048, "max_num_batched_tokens": 2048, "max_num_seqs": 2, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "sampling": {"chat_template_kwargs": {"enable_thinking": false}, "max_tokens": 16, "return_token_ids": true, "seed": 7, "temperature": 0}, "seed": 7, "topology": "onePrefill+oneDecode separate processes on same physicalGPU", "tp": 1, "vllm": "0.29.0", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r107_native_02"}; {"policy": "Existing descriptiveL2 only;noatol/rtol/bitwise orRawMax cutoff"} | 98dff2a / 0a23c24 / 46efe7a | ["One original proxy accepted;four other task originals awaiting Agent A delivery,wholegroup PARTIAL.", "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN onePrefill+oneDecode on samephysicalGPU only;not2P2D/multihost/otherdtype/defaultcompile.", "FullToken IDs/text/finishreasons preserved for four actual original-proxy requests;APIresponses are not evidence of rawtensor equality.", "Raw audit covers firstactual prefill/decode compute_logits only,each151936values,under matching firstforward tokenIDs/positions. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED.", "Original CPU HTTP proxy in common Native environment;modelworkers independent Native/Jittor. Proxy intentionalSIGINT OSexit -2 unchanged;all modelAPI/Core exits0.", "Common upstream postSIGINT output_handler EngineDeadError retained with successful preceding requests and actualOS/Coreexit0;no shutdownfix claimed.", "FirstNative attempt blockedbeforeDecode modelbyGPUmemoryadmission;notJittor productFAIL. Owncache publicCore bootstrap restart is environment preparation,notmodel test.", "Dynamicregistration,APIauth,concurrentloadbalancing andfaultrecovery notclaimed."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py` / cuda | reason: One of five required official sources;existinglocalmodel/GPU/diskconnector. Otherfourremainunverified;wholegroupPARTIAL.; target_level: L2; command: '&lt;STATE>/native_venv/bin/python' -B '&lt;ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py' --model Qwen3-0.6B --prefill 127.0.0.1:40233 --decode 127.0.0.1:37017 --port 42489; reference_command: '&lt;STATE>/native_venv/bin/python' -B '&lt;ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py' --model Qwen3-0.6B --prefill 127.0.0.1:48247 --decode 127.0.0.1:32851 --port 59489 | 通过; ["One original proxy accepted;four other task originals awaiting Agent A delivery,wholegroup PARTIAL.", "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN onePrefill+oneDecode on samephysicalGPU only;not2P2D/multihost/otherdtype/defaultcompile.", "FullToken IDs/text/finishreasons preserved for four actual original-proxy requests;APIresponses are not evidence of rawtensor equality.", "Raw audit covers firstactual prefill/decode compute_logits only,each151936values,under matching firstforward tokenIDs/positions. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED.", "Original CPU HTTP proxy in common Native environment;modelworkers independent Native/Jittor. Proxy intentionalSIGINT OSexit -2 unchanged;all modelAPI/Core exits0.", "Common upstream postSIGINT output_handler EngineDeadError retained with successful preceding requests and actualOS/Coreexit0;no shutdownfix claimed.", "FirstNative attempt blockedbeforeDecode modelbyGPUmemoryadmission;notJittor productFAIL. Owncache publicCore bootstrap restart is environment preparation,notmodel test.", "Dynamicregistration,APIauth,concurrentloadbalancing andfaultrecovery notclaimed."] |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-disaggregated-disaggregated-encoder"></a>
 
@@ -5131,6 +5143,44 @@ Each original generation call observed CUDA FP16 matrix parameters; actual visio
 实测版本：vLLM 0.29.0, torch API 未记录.
 
 CUDA worker/model load proceeds to two-image encoder warmup; no successful request or final parameter/fallback probe. Do not infer fallback=0 from missing data.
+
+
+<a id="execution-r107-native-02"></a>
+
+### PyTorch：r107 native 02
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-r107-jittor-01"></a>
+
+### Jittor：r107 jittor 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Firstactual Prefill/Decode FP32 compute_logits,each151936values;actual modeltokenIDs andpositions matchedperrole. FourfullgeneratedTokenIDs/text/finishreasons anddirectKVmetadata audited. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED. ModelAPI/CoreOSexits0;original CPUproxySIGINT-2 retained. No quantitative threshold.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| prefill (FP32 compute_logits before sampler;storedfloat32) | 0.0062808990478515625 | 0.0010449893693050794 | 0.003414070606231688 | 0.0013102881127451326 | 0.0369607762556109 |
+| decode (FP32 compute_logits before sampler;storedfloat32) | 0.0045740604400634766 | 0.0007991297083600638 | 0.0026832401752471917 | 0.001014666921667375 | 0.02839244499231721 |
+
+离散输出：{"direct_layer_injections": 112, "direct_real_external_KV_hits": 4, "four_requests": [{"first_token_divergence_1based": null, "jittor_generated_tokens": 16, "native_generated_tokens": 16, "payload_equal": true, "text_equal": true, "token_ids_equal": true}, {"first_token_divergence_1based": null, "jittor_generated_tokens": 16, "native_generated_tokens": 16, "payload_equal": true, "text_equal": true, "token_ids_equal": true}, {"first_token_divergence_1based": null, "jittor_generated_tokens": 9, "native_generated_tokens": 9, "payload_equal": true, "text_equal": true, "token_ids_equal": true}, {"first_token_divergence_1based": null, "jittor_generated_tokens": 9, "native_generated_tokens": 9, "payload_equal": true, "text_equal": true, "token_ids_equal": true}], "original_proxy_OS_exit_code": -2}
+非有限值：{"jittor": 0, "native": 0}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
