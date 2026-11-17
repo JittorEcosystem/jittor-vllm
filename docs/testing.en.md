@@ -105,7 +105,7 @@ Before a new claim, specify the target level, official examples or exact nodes, 
 
 This audit uses Qwen3-0.6B, BF16, one RTX 4090, TP1, eager execution and two draft tokens. The original official example completed four inputs and 256 output tokens in each independent environment. A separate frozen workload contains 15 requests repeated twice, covering natural text, mixed output limits, EOS, shrinking batches and changed contexts. [Configurations and execution records](validation.en.md#examples-features-speculative-decoding)
 
-With the original dependencies, Jittor reproduced the historical draft counts, acceptance counts and outputs. The follow-up fixed NumPy metadata writes in ordinary V1 decoding. A separate compat patch added the eager `torch._dynamo.decorators.mark_unbacked` annotation required by logprob collection. Jittor core remains at `0a23c24`, adapter runtime code is `e247e4e`, and final compat is `0616074`. The evidence kit retains patch sources and original and patched wheels.
+With the original dependencies, Jittor reproduced the historical draft counts, acceptance counts and outputs. The follow-up fixed NumPy metadata writes in ordinary V1 decoding. A separate compat patch added the eager `torch._dynamo.decorators.mark_unbacked` annotation required by logprob collection. That round uses Jittor core at `0a23c24`, adapter runtime code is `e247e4e`, and final compat is `0616074`. The evidence kit retains patch sources and original and patched wheels.
 
 Step-level checks passed for greedy acceptance/rejection against target logits, next-step token histories, termination, repeatability and zero fallback. Complete sequence equality with N-gram enabled/disabled was 28/30 for Native and 22/30 for Jittor under BF16. First divergences and their logits are recorded. Strict token-by-token losslessness remains unmet. The controlled numerical pair verifies all 226 parameter and 113 registered buffer values and explicitly starts with identical buffer values. Original-buffer runs are also retained.
 
@@ -120,6 +120,40 @@ Performance uses four A/B/A/B process windows. Each window runs one complete war
 | Complete workload per repetition | 8.6159 | 7.7352 | 10.22% |
 
 The optimization reuses the function signature already stored by Triton `JITFunction`. All 1,324 verification positions, 201,163,264 raw logits and returned logprobs match exactly before and after optimization, as do all output tokens. The process-memory peak sampled every 50 ms was 2,613,051,392 bytes in both versions. Elementwise KV contents, stochastic sampling and other models remain untested.
+
+### Eager comparison after updating the core
+
+A separate environment updates core and compat to upstream `648e6484e`, retains the adapter's V1 metadata repair, and first measures unmodified upstream. Qwen3-0.6B, BF16, TP1, N-gram k=2, the physical RTX 4090, inputs and eager configuration stay fixed. Retiming the previous environment gives a 7.7942 s median; latest upstream gives 7.8851 s. Updating dependencies alone did not improve speed. Upstream still lacks the eager annotation used by logprobs, so subsequent comparisons retain the two earlier compat fixes.
+
+Further investigation reproduced a compile-cache correctness defect: entries used `id(jitfn)` without owning the corresponding object. After Python recycled an address, a different kernel could receive the old cubin. In a real CUDA loop, call 38 should have added two but ran the previous add-one kernel. `90557b3fd` retains callable ownership for the cache entry, with a regression confirming that clearing the cache releases ownership. New CPU/CUDA regressions fail before the repair and pass afterwards; 64 consecutive real CUDA calls then produce correct results. Performance changes are in `21389f631`, final compat is `90557b3fd`, and core has no custom changes.
+
+Final timing applies this correctness repair to both baseline and optimized versions, separating it from performance changes. The earlier 6.62% result is retained as historical evidence; the final result uses the measurements below.
+
+| Configuration | Whole-workload median / s | Actual output tokens / repetition | Throughput / tokens/s | Measured repetitions |
+|---|---:|---:|---:|---:|
+| Latest upstream, no new patches (initial retest) | 7.8851 | 536 | 68.0 | 10 |
+| Latest upstream plus earlier compat fixes and cache repair | 7.8638 | 536 | 68.2 | 10 |
+| Same correctness baseline plus binding and launch-check optimizations | 7.4473 | 536 | 72.0 | 10 |
+| Independent native PyTorch, final retest | 3.4384 | 533 | 155.0 | 5 |
+
+The optimization uses Python's argument parser for fixed signatures and reuses tensor classification and sync policy within one launch. Current tensors, pointers, devices and types are read on every call; kernels, dtype and eager mode are preserved. A/B/A/B windows provide ten repetitions per version, reducing median whole-workload latency by **5.30%**. Optimized times range from 7.4216 to 7.4805 s. All slow samples and failed attempts are retained. Jittor still takes approximately **2.17 times** the native latency. Output lengths differ across backends, so this is not a universal framework ratio.
+
+Across two controlled audit repetitions, all 30 requests, complete returned logprob dictionaries (including token sets and ranks), 201,163,264 raw logits at 1,324 positions, input histories and sampled tokens are identical before and after optimization. The cache repair also preserves these model outputs. Both updated environments rerun the unmodified official example, each generating 256 tokens with outputs identical to its earlier record. Model parameters are on CUDA and recorded fallback_count is zero.
+
+FP32 is tested separately and is not included in the BF16 speed comparison. Both backends match 30/30 complete sequences with N-gram enabled/disabled, and cross-backend sequences also match 30/30. Its numerical audit verifies equal initial values for all 226 parameters and 113 buffers, comparing only rows with identical token histories:
+
+| dtype | Equal cross-backend sequences | Matched history rows | Logit MaxAbs | MeanAbs | P99Abs | RMSE |
+|---|---:|---:|---:|---:|---:|---:|
+| BF16 | 20/30 | 1,098 | 0.9375 | 0.0560068 | 0.234375 | 0.0759995 |
+| FP32 | 30/30 | 1,336 | 0.0252056 | 0.00139407 | 0.00604153 | 0.00190193 |
+
+No NaN/Inf is observed. FP32 logits are still not bitwise equal across backends; no new numerical acceptance tolerance is declared, so these are descriptive audits. BF16 ordinary versus N-gram Jittor decoding still matches 22/30 sequences. Strict token-level losslessness is unmet and support remains partial.
+
+Device profiling identifies host overhead as the main limit: the instrumented official-random workload takes about 3.466 s while the GPU is busy for about 0.140 s; Python graph construction and executor submission dominate. Ten additional repetitions record process CPU time, GC and GPU clocks. GC takes milliseconds, and the earlier approximately 0.65 s tail event was not reproduced or causally explained. Instrumented profile times do not replace the timing table. Three numerically matching experiments are rejected: native Triton scheduling with output copy-back is 10.25% slower, fresh-output rebinding is 4.98% slower, and removing unused scale operands has no benefit (0.21% slower).
+
+Validation includes 23 binding/sync/cache-ownership contracts, 46 dual-GPU CUDA checks with no skips, 329 CPU core tests (plus 45 classified skips and one xfail), and 404 adapter host checks. Full structure checking reports 1,664 passed, four skipped and one failed. The remaining failure is the server's Git 2.34.1 directory-trust assertion; the same unchanged assertion passes locally with Git 2.54.0. The server's full structure gate is not entirely green. Final wheel/sdist payloads are checked, including equality between installed runtime files and wheel contents.
+
+Raw logs, negative results, step-level numerics, versioned wheels, source bundles/patches, frozen inputs and scripts are retained in `ngram-latest-eager-kit`. Summaries and file SHA256 values are under `ngram_latest_eager` in `support/results.json`. Default dependency pins are unchanged and this experimental combination does not replace validation of the original combination. Coverage is not extended to other models, stochastic sampling, other accelerators or the whole library.
 
 ### Evidence and rerunning
 
