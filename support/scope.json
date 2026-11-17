@@ -2860,25 +2860,72 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "nixl": "1.3.2",
+        "provenance": "Agent A original paired service attempts;B R109 independent evidence/source/hash/backtrace audit only;no B NIXL rerun"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Two original chat requests on Native;Jittor fails prefill startup before proxy/request execution",
+        "tp": 1,
+        "eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "kv_bytes_per_role": 536870912,
+        "UCX_TLS": "tcp,sm,cuda_copy,cuda_ipc"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native PyTorch-vLLM0.29.0",
+        "run_id": "r109_A_original_native_multiturn_r2",
+        "scope": "Reference also fails Core lifecycle;not a valid end-to-end PASS oracle"
+      },
+      "tolerances": {
+        "policy": "Descriptive L2;no matched Jittor generated/numeric outputs available;no threshold or bitwise rule added"
+      },
+      "device_execution": {
+        "scope": "Original A evidence;B source/hash review,not B model execution",
+        "fallback": "NOT_COLLECTED in original failed model run",
+        "prefill_owner_exit_code": 1,
+        "prefill_Core_exit_code": -11
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r109_A_original_native_multiturn_r2",
+        "r109_A_original_jittor_multiturn_r1",
+        "private-evidence:r109/NIXL_INDEPENDENT_EVIDENCE_AUDIT.json",
+        "private-evidence:a-nixl-r3/NIXL_AGENT_A_HANDOFF.json"
+      ],
+      "limitations": [
+        "Actual original Jittor prefill startup fails NIXL_ERR_BACKEND before proxy or valid model generation;OS owner1 and EngineCore-11 retained. No valid paired L2 model outputs or original fallback count.",
+        "B verified A raw receipt/log hashes,exact46efe7 source,28-layer metadata,96-byte controls and four SIGSEGV stacks;not an independent B model re-execution.",
+        "Public Framework Storage.data_ptr returns Python object identity. Native 96-byte Storage/Tensor registration succeeds;Jittor Storage fails,actual Tensor pointer control succeeds. Small control is not a full KV fix.",
+        "Twenty-eight KV views share one backing;per-view pointer,storage offset,allocation size,dedup,owner lifetime and transfer/Attention semantics requirejoint validation. No safe verified candidate;Adapter-local alternatives have not been ruled out.",
+        "Separate Native/Jittor diagnostic finalization SIGSEGV in bundled libnl-route callee from system libnl-route destructor. Exact original Native Push Prefill Core matches;exact corrupt object/list mechanism unproven.",
+        "Original spawned Jittor Core dumps unavailable;do not retroactively assign diagnostic native PCs to original Jittor exits. GDB controller0 doesnot imply target0.",
+        "Native original Core exits are not hidden behind API owner0:Push Prefill andDecode-11;Multiturn Prefill-11,Decode stillalive/exitnull at capture.",
+        "Native Multiturn .29 streaming response lacks kv_transfer_params;reverse D-to-P reuse wasnot observed. Separate from Jittor registration and dependency teardown.",
+        "Original model source46efe7 retained;A investigation has no product patch,commit or PR. RepairBLOCKED;no request for further NIXL experiments."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2887,7 +2934,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r109_A_original_jittor_multiturn_r1",
+          "coverage_complete": false,
+          "l1_status": "FAIL_INIT_NIXL_REGISTRATION_REPAIR_BLOCKED",
+          "evidence_origin": "Agent A execution;B verified artifacts,not B replay",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No valid Jittor model outputs;no paired Raw/Processed Logits,Logprobs or generatedTokenIDs. Small pointer probes are not modelL2."
+          },
+          "selection": {
+            "reason": "Original NIXL startup FAIL retained separately from Native-common teardown;no safe repair candidate;B read-only evidence audit only.",
+            "target_level": "L1",
+            "command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B '<PRIVATE_STATE>/remote_cli_observer_r2.py' '<PRIVATE_STATE>/manager_wait.json' serve '<QWEN_CHECKPOINT>' --served-model-name Qwen3-0.6B --host 127.0.0.1 --port 57597 --dtype float32 --tensor-parallel-size 1 --enforce-eager --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --max-model-len 2048 --max-num-seqs 2 --max-num-batched-tokens 2048 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .25 --no-enable-prefix-caching --no-async-scheduling --seed 7 --shutdown-timeout 30 --kv-transfer-config '{\"kv_connector\": \"NixlConnector\", \"kv_role\": \"kv_producer\", \"engine_id\": \"prefill-agent-a-jittor-multiturn-r1\", \"kv_load_failure_policy\": \"fail\", \"kv_connector_extra_config\": {\"num_threads\": 1, \"bidirectional_kv_xfer\": true}}' --worker-extension-cls group_worker.GroupEvidence",
+            "reference_command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py --port 39493 --host 127.0.0.1 --prefiller-host 127.0.0.1 --prefiller-port 48779 --decoder-host 127.0.0.1 --decoder-port 50353"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2903,25 +2967,72 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "nixl": "1.3.2",
+        "provenance": "Agent A original paired service attempts;B R109 independent evidence/source/hash/backtrace audit only;no B NIXL rerun"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Two original chat requests on Native;Jittor fails prefill startup before proxy/request execution",
+        "tp": 1,
+        "eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "kv_bytes_per_role": 536870912,
+        "UCX_TLS": "tcp,sm,cuda_copy,cuda_ipc"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native PyTorch-vLLM0.29.0",
+        "run_id": "r109_A_original_native_push_r1",
+        "scope": "Reference also fails Core lifecycle;not a valid end-to-end PASS oracle"
+      },
+      "tolerances": {
+        "policy": "Descriptive L2;no matched Jittor generated/numeric outputs available;no threshold or bitwise rule added"
+      },
+      "device_execution": {
+        "scope": "Original A evidence;B source/hash review,not B model execution",
+        "fallback": "NOT_COLLECTED in original failed model run",
+        "prefill_owner_exit_code": 1,
+        "prefill_Core_exit_code": -11
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r109_A_original_native_push_r1",
+        "r109_A_original_jittor_push_r1",
+        "private-evidence:r109/NIXL_INDEPENDENT_EVIDENCE_AUDIT.json",
+        "private-evidence:a-nixl-r3/NIXL_AGENT_A_HANDOFF.json"
+      ],
+      "limitations": [
+        "Actual original Jittor prefill startup fails NIXL_ERR_BACKEND before proxy or valid model generation;OS owner1 and EngineCore-11 retained. No valid paired L2 model outputs or original fallback count.",
+        "B verified A raw receipt/log hashes,exact46efe7 source,28-layer metadata,96-byte controls and four SIGSEGV stacks;not an independent B model re-execution.",
+        "Public Framework Storage.data_ptr returns Python object identity. Native 96-byte Storage/Tensor registration succeeds;Jittor Storage fails,actual Tensor pointer control succeeds. Small control is not a full KV fix.",
+        "Twenty-eight KV views share one backing;per-view pointer,storage offset,allocation size,dedup,owner lifetime and transfer/Attention semantics requirejoint validation. No safe verified candidate;Adapter-local alternatives have not been ruled out.",
+        "Separate Native/Jittor diagnostic finalization SIGSEGV in bundled libnl-route callee from system libnl-route destructor. Exact original Native Push Prefill Core matches;exact corrupt object/list mechanism unproven.",
+        "Original spawned Jittor Core dumps unavailable;do not retroactively assign diagnostic native PCs to original Jittor exits. GDB controller0 doesnot imply target0.",
+        "Native original Core exits are not hidden behind API owner0:Push Prefill andDecode-11;Multiturn Prefill-11,Decode stillalive/exitnull at capture.",
+        "Native Multiturn .29 streaming response lacks kv_transfer_params;reverse D-to-P reuse wasnot observed. Separate from Jittor registration and dependency teardown.",
+        "Original model source46efe7 retained;A investigation has no product patch,commit or PR. RepairBLOCKED;no request for further NIXL experiments."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2930,7 +3041,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r109_A_original_jittor_push_r1",
+          "coverage_complete": false,
+          "l1_status": "FAIL_INIT_NIXL_REGISTRATION_REPAIR_BLOCKED",
+          "evidence_origin": "Agent A execution;B verified artifacts,not B replay",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No valid Jittor model outputs;no paired Raw/Processed Logits,Logprobs or generatedTokenIDs. Small pointer probes are not modelL2."
+          },
+          "selection": {
+            "reason": "Original NIXL startup FAIL retained separately from Native-common teardown;no safe repair candidate;B read-only evidence audit only.",
+            "target_level": "L1",
+            "command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B '<PRIVATE_STATE>/remote_cli_observer_r2.py' '<PRIVATE_STATE>/manager_wait.json' serve '<QWEN_CHECKPOINT>' --served-model-name Qwen3-0.6B --host 127.0.0.1 --port 36363 --dtype float32 --tensor-parallel-size 1 --enforce-eager --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --max-model-len 2048 --max-num-seqs 2 --max-num-batched-tokens 2048 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .25 --no-enable-prefix-caching --no-async-scheduling --seed 7 --shutdown-timeout 30 --kv-transfer-config '{\"kv_connector\": \"NixlPushConnector\", \"kv_role\": \"kv_producer\", \"engine_id\": \"prefill-agent-a-jittor-push-r1\", \"kv_load_failure_policy\": \"fail\", \"kv_connector_extra_config\": {\"num_threads\": 1}}' --worker-extension-cls group_worker.GroupEvidence",
+            "reference_command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py --port 52347 --model Qwen3-0.6B --prefill 127.0.0.1:49291 --decode 127.0.0.1:50467 --prefill-engine-id prefill-agent-a-native-push-r1 --prefill-kv-host 127.0.0.1 --prefill-side-channel-port 52117 --prefill-tp-size 1 --prefill-pp-size 1"
+          }
         },
         "rocm": {
           "status": "unverified"
