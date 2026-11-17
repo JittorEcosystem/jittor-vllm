@@ -82,6 +82,34 @@ def test_cpu_gpu_buffer_numpy_updates_reach_gpu(n):
     assert buffer.cpu.device.type == 'cpu'
 
 
+@pytest.mark.parametrize('method', [None, 'ngram'])
+def test_runner_numpy_out_updates_reach_cuda(method):
+    import torch
+    from vllm.v1.utils import CpuGpuBuffer
+    from jittor_vllm.buffers import patch_model_runner_host_lengths
+
+    class GPUModelRunner:
+        def __init__(self):
+            self.speculative_config = (
+                None if method is None else SimpleNamespace(method=method))
+            self.optimistic_seq_lens_cpu = torch.zeros(
+                4, dtype=torch.int32, device='cpu')
+            self.query_pos = CpuGpuBuffer(
+                4, dtype=torch.int32, device=torch.device('cuda'))
+
+    module = SimpleNamespace(GPUModelRunner=GPUModelRunner)
+    patch_model_runner_host_lengths(module)
+    runner = module.GPUModelRunner()
+    for values in ([8, 9, 7, 3], [4, 8, 10, 9]):
+        expected = np.asarray(values, dtype=np.int32) - [1, 4, 5, 3]
+        np.subtract(np.asarray(values, dtype=np.int32),
+                    np.asarray([1, 4, 5, 3], dtype=np.int32),
+                    out=runner.query_pos.np)
+        runner.query_pos.copy_to_gpu()
+        np.testing.assert_array_equal(runner.query_pos.cpu.numpy(), expected)
+        np.testing.assert_array_equal(runner.query_pos.gpu.cpu().numpy(), expected)
+
+
 def test_cpu_gpu_buffer_alternating_writers_and_download():
     import torch
     from vllm.v1.utils import CpuGpuBuffer

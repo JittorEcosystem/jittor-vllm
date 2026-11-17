@@ -1463,11 +1463,13 @@ def patch_model_runner_host_lengths(module):
     def initialize(self, *args, **kwargs):
         original_init(self, *args, **kwargs)
         self.optimistic_seq_lens_cpu = self.optimistic_seq_lens_cpu.to(device='cpu')
-        # N-gram uses the V1 runner.  Its NumPy-written metadata must be real
-        # ndarrays: under the Torch facade, Var.data is a Tensor rather than a
-        # writable NumPy view.  Do not mirror input_ids or is_token_ids: vLLM
+        # Plain decoding and N-gram share the V1 runner. NumPy-written metadata
+        # must be real ndarrays for NumPy ufunc out= arguments. Under the Torch
+        # facade, Var.data is a Tensor. Do not mirror input_ids or is_token_ids: vLLM
         # writes those buffers through their CPU Tensors directly.
-        if getattr(getattr(self, 'speculative_config', None), 'method', None) == 'ngram':
+        speculative_config = getattr(self, 'speculative_config', None)
+        if (speculative_config is None
+                or getattr(speculative_config, 'method', None) == 'ngram'):
             import numpy as np
             from vllm.v1.utils import CpuGpuBuffer
             numpy_written = (
