@@ -64,3 +64,14 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 显式解码使用公共 `jt.capture_step` 接口记录 KV 镜像的可变状态，捕获错误直接抛出。默认在 prompt 刷新时丢弃捕获。`JITTOR_VLLM_ATTN_KEY_WARPS=8` 可为 FP32、head_dim=128 的原地解码注意力启用按 key 分片的多 warp 归约；可选 4、8、16，默认 0 保留原路径。其他 dtype 和维度继续使用既有实现。参数控制执行布局，不改变注意力定义；支持验收仍以实际版本、形状和设备记录为准。
 
 `JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1` 为 vLLM 0.29 的现代 `AsyncOutput` 提供 CUDA 异步输出：在构造时将 token ID 和实际采样数量一起提交给 `jt.fetch`，回调复制为自有 NumPy 数组，`get_output` 等待对应副本。配合 `VLLM_ASYNC_SCHED=1` 时可与下一步模型执行重叠。默认关闭；需要核心支持通过非阻塞 `jt.sync_all(False)` 派发已完成回调，见 [Jittor #18172](https://github.com/Jittor/jittor/issues/18172)。保留临时 H2D 源的同步保护；额外的 logprobs、NaN 诊断、采样 mask、路由专家和 EP 故障检查继续走既有路径。未知构造签名不安装该补丁，运行或回调错误直接传播。此开关不扩大功能或芯片支持声明。
+
+
+## Prefill 显式捕获
+
+`JITTOR_VLLM_PREFILL_REPLAY=1` 为适用的 prompt 前向保留公共 `jt.capture_step` 捕获。配合 `JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1`、`JITTOR_VLLM_DECODE_REPLAY=1`，并保持 `JT_AUTO_GRAPH_REPLAY=0`。索引存储写入能力随安装约束所指定的 Jittor 核心构建；集成层只负责 vLLM 的元数据和调度接入。
+
+当前捕获范围为未量化 FP32、CUDA、TP1/PP1/DP1，关闭 prefix caching、chunked prefill、LoRA、speculative decoding 和 DBO。只有当本次调度的所有请求都是新请求时才捕获；混合新旧请求及带额外模型输入的调用使用既有执行路径。输入 token、position 和四份注意力元数据均为每次更新的显式输入。
+
+缓存键包括输入规模、注意力边界及 KV 对象身份。最多保留八份捕获，同时保留它们的 KV 对象，避免存储替换后对象身份复用造成误命中。每次 prefill 回放结束后，标记这些层所拥有的 KV 镜像需要刷新。解码随后通过已刷新的镜像继续执行。
+
+正确性验证须实际进入 CUDA 图回放，并覆盖相同形状的不同 prompt、混合长度、返回旧形状和缓存替换。对比参考、误差标准和当前设备范围以[测试说明](testing.md)及[验证记录](validation.md)为准；执行结果在 [Jittor #18167](https://github.com/Jittor/jittor/issues/18167) 记录。
