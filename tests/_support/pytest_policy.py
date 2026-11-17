@@ -43,6 +43,7 @@ HOST_FILES = frozenset((
     'tests/test_structure.py',
     'tests/test_targeted_output_sync.py',
     'tests/test_weak_graph_alias.py',
+    'tests/test_prefill_replay_policy.py',
 ))
 
 RUNTIME_FILES = frozenset((

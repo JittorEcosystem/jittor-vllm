@@ -1041,7 +1041,7 @@ def _decode_metadata_now():
 class _ReplayModel:
     """Call the decoder through one explicit replay per decode step."""
 
-    def __init__(self, model):
+    def __init__(self, model, *, prefill_scope=False):
         object.__setattr__(self, "_model", model)
         object.__setattr__(self, "_replay", None)
         object.__setattr__(self, "_template", None)
@@ -1050,6 +1050,11 @@ class _ReplayModel:
         object.__setattr__(self, "_initial_shape", None)
         object.__setattr__(self, "_replays", {})
         object.__setattr__(self, "_templates", {})
+        object.__setattr__(self, "_prefill_scope", prefill_scope)
+        object.__setattr__(self, "_prefill_new_requests", False)
+        object.__setattr__(self, "_prefill_steps", {})
+        object.__setattr__(self, "_prefill_templates", {})
+        object.__setattr__(self, "_prefill_cache_owners", {})
 
     def __getattr__(self, name):
         return getattr(object.__getattribute__(self, "_model"), name)
@@ -1074,6 +1079,9 @@ class _ReplayModel:
             replay.invalidate()
 
     def __call__(self, *args, **kwargs):
+        prefill = self._prefill_call(args, kwargs)
+        if prefill is not None:
+            return prefill
         if (not args and os.environ.get("JITTOR_VLLM_DECODE_REPLAY") == "1"
                 and kwargs.get("input_ids") is not None
                 and kwargs.get("inputs_embeds") is None):
@@ -1164,6 +1172,69 @@ class _ReplayModel:
                     return result
         return object.__getattribute__(self, "_model")(*args, **kwargs)
 
+    def _prefill_call(self, args, kwargs):
+        if (args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY") != "1"
+                or not object.__getattribute__(self, "_prefill_scope")
+                or not object.__getattribute__(self, "_prefill_new_requests")
+                or kwargs.get("input_ids") is None or kwargs.get("positions") is None
+                or kwargs.get("inputs_embeds") is not None
+                or kwargs.get("intermediate_tensors") is not None
+                or any(name not in {"input_ids", "positions", "inputs_embeds", "intermediate_tensors"}
+                       and value is not None for name, value in kwargs.items())):
+            return None
+        from vllm.forward_context import get_forward_context
+        context = get_forward_context()
+        metadata = context.attn_metadata
+        if not isinstance(metadata, dict) or not metadata:
+            return None
+        ids, positions = kwargs["input_ids"], kwargs["positions"]
+        tokens = int(ids.numel())
+        caches = []
+        for name, meta in metadata.items():
+            if (int(getattr(meta, "max_query_len", 0)) <= 1
+                    or int(getattr(meta, "max_seq_len", 0)) != int(meta.max_query_len)
+                    or int(getattr(meta, "num_actual_tokens", tokens)) != tokens):
+                return None
+            layer = context.no_compile_layers.get(name)
+            cache = getattr(layer, "kv_cache", None)
+            if (not isinstance(cache, jt.Var) or cache.ndim != 4
+                    or str(cache.dtype) not in ("float32", "torch.float32")
+                    or cache.device.type != "cuda"):
+                return None
+            caches.append(cache)
+        values = _metadata_tensors(metadata)
+        if len(values) != 4:
+            return None
+        key = (tokens, tuple((int(meta.max_query_len), int(meta.max_seq_len))
+                             for meta in metadata.values()), tuple(id(cache) for cache in caches))
+        steps = object.__getattribute__(self, "_prefill_steps")
+        templates = object.__getattribute__(self, "_prefill_templates")
+        owners = object.__getattribute__(self, "_prefill_cache_owners")
+        if key not in steps:
+            if len(steps) >= 8:
+                oldest = next(iter(steps))
+                steps.pop(oldest).invalidate()
+                templates.pop(oldest)
+                owners.pop(oldest)
+            templates[key] = metadata
+            steps[key] = jt.capture_step(
+                self._step,
+                record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
+            owners[key] = tuple(caches)
+        previous = object.__getattribute__(self, "_template")
+        object.__setattr__(self, "_template", templates[key])
+        try:
+            result = steps[key](ids, positions, *values)
+        finally:
+            object.__setattr__(self, "_template", previous)
+        # Python KV-update hooks do not run on a replay. Refresh the mirrors
+        # owned by these layers before decode consumes the new prompt.
+        for cache in caches:
+            entry = _MIRRORS.get(id(cache))
+            if entry is not None and entry[0] is cache:
+                entry[2] = True
+        return result
+
     def _step(self, input_ids, positions, seq_lens, block_table,
               slot_mapping, query_start_loc):
         import sys as _sys
@@ -1217,7 +1288,30 @@ def _install_decode_replay():
     def execute_model(self, *a, **k):
         model = getattr(self, "model", None)
         if model is not None and not isinstance(model, _ReplayModel):
-            object.__setattr__(self, "model", _ReplayModel(model))
+            prefill_scope = False
+            if os.environ.get("JITTOR_VLLM_PREFILL_REPLAY") == "1":
+                config = self.vllm_config
+                parallel = config.parallel_config
+                prefill_scope = (
+                    not config.cache_config.enable_prefix_caching
+                    and not config.scheduler_config.enable_chunked_prefill
+                    and parallel.tensor_parallel_size == 1
+                    and parallel.pipeline_parallel_size == 1
+                    and parallel.data_parallel_size == 1
+                    and not getattr(parallel, "enable_dbo", False)
+                    and config.speculative_config is None and config.lora_config is None
+                    and not config.model_config.is_encoder_decoder
+                    and config.model_config.quantization is None
+                    and str(config.model_config.dtype) in ("float32", "torch.float32")
+                )
+            object.__setattr__(self, "model", _ReplayModel(model, prefill_scope=prefill_scope))
+        wrapped = getattr(self, "model", None)
+        if isinstance(wrapped, _ReplayModel):
+            scheduled = a[0] if a else k.get("scheduler_output")
+            new = getattr(scheduled, "scheduled_new_reqs", ())
+            pure_new = bool(new) and {request.req_id for request in new} == set(
+                scheduled.num_scheduled_tokens)
+            object.__setattr__(wrapped, "_prefill_new_requests", pure_new)
         return original_execute(self, *a, **k)
 
     _set(runner, "execute_model", execute_model)
