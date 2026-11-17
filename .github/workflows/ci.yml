@@ -20,8 +20,13 @@ jobs:
         run: |
           source_sha=$(python -c 'import json; print(json.load(open("compatibility.json"))["framework_source"]["commit"])')
           source_dir="$RUNNER_TEMP/jittor-frontend-source"
-          git clone --filter=blob:none --no-checkout https://github.com/Jittor/jittor.git "$source_dir"
-          git -C "$source_dir" checkout --detach "$source_sha"
+          # Unmerged development pins may be absent from advertised branches.
+          # Fetch the same exact official archive used by installation metadata.
+          curl --fail --location --retry 3 \
+            "https://codeload.github.com/Jittor/jittor/tar.gz/$source_sha" \
+            --output "$RUNNER_TEMP/jittor-source.tar.gz"
+          mkdir -p "$source_dir"
+          tar -xzf "$RUNNER_TEMP/jittor-source.tar.gz" --strip-components=1 -C "$source_dir"
           python -m build --no-isolation --wheel --outdir "$RUNNER_TEMP/frontend-wheels" "$source_dir/compat"
           python -m pip install --no-deps "$RUNNER_TEMP"/frontend-wheels/*.whl
           # Host contracts read the installed frontend's public mechanism code.

@@ -156,6 +156,15 @@ def execution_sections(results, english):
         lines += ['<a id="execution-'+anchor(run_id)+'"></a>', '', '### '+run_title(run_id, run, english), '',
                   '| '+('Passed | Failed | Skipped | Exit code' if english else '通过 | 失败 | 跳过 | 退出码')+' |', '|---|---|---|---|',
                   '| '+' | '.join(str(run.get(key, missing)) for key in ('passed','failed','skipped','exit_code'))+' |', '']
+        if run_id in results.get('baseline_transition', {}).get('historical_run_ids', []):
+            lines += [('Historical execution at its recorded versions; not current-version acceptance.' if english else
+                       '历史执行：仅适用于原记录版本，不计入当前版本验收。'), '']
+        for key, label, repository in (
+                ('source_framework_commit', 'Jittor', 'Jittor/jittor'),
+                ('source_adapter_commit', 'Integration' if english else '集成', 'JittorEcosystem/jittor-vllm')):
+            commit = run.get(key)
+            if commit:
+                lines += [label + ': [`' + commit[:7] + '`](https://github.com/' + repository + '/commit/' + commit + ')', '']
         hardware = ', '.join(run.get('hardware', [])) or missing
         backend = run.get('hardware_backend', missing)
         lines += [('Device record: ' if english else '设备记录：')+hardware+'; '+backend+'.', '',
@@ -177,10 +186,13 @@ def execution_sections(results, english):
             lines += [('Scope: CPU data structures and CUDA operations.' if english else '范围：CPU 数据结构与 CUDA 运算。'), '']
         files = Counter(node.split('::',1)[0] for node in set(run.get('collected', [])))
         if files:
-            lines += ['| '+('Original test file | Selected nodes' if english else '官方测试文件 | 选定节点数')+' |', '|---|---|']
+            integration = run.get('test_repository') == 'https://github.com/JittorEcosystem/jittor-vllm'
+            title = ('Integration test file' if english else '集成测试文件') if integration else ('Original test file' if english else '官方测试文件')
+            lines += ['| ' + title + ' | ' + ('Selected nodes' if english else '选定节点数') + ' |', '|---|---|']
             for source, count in sorted(files.items()):
-                commit = results.get('upstream_commit')
-                label = '['+source+'](https://github.com/vllm-project/vllm/blob/'+commit+'/'+source+')' if commit else source
+                commit = run.get('source_adapter_commit') if integration else results.get('upstream_commit')
+                repository = 'JittorEcosystem/jittor-vllm' if integration else 'vllm-project/vllm'
+                label = '['+source+'](https://github.com/'+repository+'/blob/'+commit+'/'+source+')' if commit else source
                 lines.append('| '+label+' | '+str(count)+' |')
         lines.append('')
     lines += [('Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).' if english else '复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。'), '']

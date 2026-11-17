@@ -12,7 +12,9 @@
 | Jittor / jittor-compat | 2.0.2 |
 | 本 adapter | 2.0.0.dev6（开发版） |
 
-已记录的验证覆盖 **85 项官方测试**，涵盖 host 参数与数据结构契约、部分 CUDA 运算。实测平台为 Linux x86_64 与 NVIDIA RTX 4090；其他芯片、完整模型推理及生产性能需分别验收。详见[功能与芯片支持](docs/support.md)。
+当前图模式回归覆盖 **Qwen3-0.6B FP32、单卡 NVIDIA RTX 4090** 的 prefill 与 decode 图重放，包括相同形状更换输入、混合长度及 batch 变化；与独立原生 PyTorch 对比完整生成 token 和选定步骤的全词表 logits。其他模型、精度、芯片和服务并发分别验收，详见[功能与芯片支持](docs/support.md)。
+
+本开发版固定的核心源码包含尚待合入的修复，安装会自动取得配套提交。既有 85 项官方测试及其他旧版结果保留原始身份；升级核心后不自动计入新版通过状态，见[验证记录](docs/validation.md)。
 
 ## 开始使用
 

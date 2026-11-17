@@ -2,64 +2,72 @@
 
 [中文](development.md) · [Documentation](index.en.md)
 
-## Code ownership
+## Code and version boundaries
 
-Each downstream library has an independently released adapter. General operators, storage and devices belong in Jittor; public Torch APIs and semantics belong in compat. This repository owns vLLM-specific integration.
+This repository owns vLLM-specific integration. General computation, storage, device and capture capabilities belong in Jittor; public Torch semantics belong in compat. The integration calls public interfaces without modifying framework namespaces or requiring manual core patches.
 
-`jittor.module_patches` supplies before-import / after-import registration through public ownership/rollback transactions. `vllm.general_plugins` supplies worker runtime checks. Do not mutate framework namespaces to simulate support.
+`jittor.module_patches` registers before-import / after-import integration, with transactions owning rollback; `vllm.general_plugins` registers worker checks. Unknown private signatures must not receive an old patch. Runtime and compilation errors cannot count as success.
 
-## Attention backend and graph replay
+`pyproject.toml` and `compatibility.json` own installation versions and fixed sources, checked together in CI. This development version requires pending core fixes for async fetch progress, storage reader ordering, array placement and captured state: [core work](https://github.com/Jittor/jittor/issues/18167), [state aliases](https://github.com/Jittor/jittor/pull/18177), and [captured indexed writes](https://github.com/Jittor/jittor/pull/18178). Installation constraints fetch the matching source. Version admission does not certify the whole library or every device.
 
-vLLM 0.29's FlashAttention backend stores the KV cache as
-`[blocks, kv_heads, block_size, 2*head_dim]`, while this adapter's paged
-attention reads `[blocks, 2, block_size, kv_heads, head_dim]`. The two are not
-the same memory order, so the default backend is `TRITON_ATTN`. Triton kernels
-are opaque to Jittor's automatic graph replay (a trace containing a Triton
-launch is refused), so every decode step rebuilds the model graph. That is the
-current limit on offline generation performance.
+## Explicit graph replay
 
-Do not enable automatic graph replay for vLLM serving. The attention metadata
-(block table, slot mapping, sequence lengths) lives in the forward context
-rather than in the module call's arguments, so a replay freezes the first
-captured metadata and then decodes from stale cache positions; the measured
-output degrades to repeated phrases. The experimental Jittor decode path
-(`JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1`) likewise requires
-`JT_AUTO_GRAPH_REPLAY=0` at launch; it refuses to install while replay is on.
-Once prompt processing is over, that path keeps one contiguous mirror of the
-per-layer cache: the cache vLLM hands over is a strided view, and Jittor's
-advanced-index write and gather transpose the whole page table around it; the
-mirror turns both into ordinary copies (offline generation batch1 19.3 to
-26.1 tok/s and batch8 136.1 to 175.3 tok/s, with token ids identical to the
-path without it). `JITTOR_VLLM_DECODE_MIRROR=0` disables the mirror. Decode attention is likewise one CUDA kernel per layer now (the paged
-gather, layout change, masked softmax and both matmuls in a single launch;
-`JITTOR_VLLM_FUSED_ATTN=0` disables it): offline generation batch1 30.0 to
-33.5 and batch8 195.9 to 220.6 tok/s, with token ids identical to the
-unfused path. Qwen3's q/k RMSNorm and RoPE likewise fuse into one CUDA kernel per half (`JITTOR_VLLM_QK_FUSED=0` disables it; the KV write reuses one block/offset split per step's slot mapping (`JITTOR_VLLM_SPLIT_CACHE=0` disables it), worth about 3% in a same-job A/B): batch1 33.5 to 42.9 and batch8 220.6 to 275.6 tok/s, ids unchanged. When the attention result already has the output buffer's shape the identity reshape is skipped (alternating A/B: about 7% less wall time at batch1 and 2.5% at batch8). When the shapes match the result buffer is swapped in instead (`output.swap`, `JITTOR_VLLM_OUT_SWAP=0` disables it), a further 3.4% at batch1 and 3% at batch8 in alternating A/B. Since this copies the whole per-layer mirror, it is only taken when that mirror is at most 16 MiB and float32 (tunable via `JITTOR_VLLM_COPY_SCATTER_MAX_BYTES`); larger caches keep the in-place write and its sync. The attention result is written back by rebinding the buffer instead of assigning through a slice (`JITTOR_VLLM_OUT_ASSIGN=0` disables it): about 3% less wall time at both batches in an alternating same-process A/B. Decode KV writes are a functional copy-scatter (the kernel returns the updated mirror, so the graph tracks the dependency and the per-layer setitem + assign + sync disappear; `JITTOR_VLLM_COPY_SCATTER=0` disables it): alternating same-process A/B gives batch1 1.288 to 1.064 s (+17%) and batch8 1.562 to 1.280 s (+18%), ids unchanged. That copy-scatter and the decode attention now run as one two-output kernel: a single launch returns both the updated mirror and the step's attention result (the current position's K/V come straight from the kernel inputs), saving one launch per layer; alternating A/B gives batch1 1.096 to 1.059 s and batch8 1.295 to 1.270 s (+2.0%), ids unchanged. `JITTOR_VLLM_FUSED_ATTN_COPY=0` disables it and restores the two-launch copy-scatter followed by attention. Later decode steps write that cache in place by passing it as an explicit `jt.code` output (the first step per layer still materializes a native mirror through the copy path; after that only the step's R rows are written; `JITTOR_VLLM_INPLACE_UPDATE=0` disables it): alternating A/B gives batch8 1.2895 to 1.2726 s (+1.3%), ids unchanged. The decode kernels no longer bake request or token counts into their source; the counts come from the input shapes at run time. The JIT cache is keyed by source and shapes, so an inlined count compiled a fresh kernel for every batch size the server saw (about 3.3 s each); with `in0_shape0` one kernel serves every count (3.3 s on the first call, under 1 ms afterwards), ids unchanged. Prefill attention has the same single-`jt.code`-kernel option (`JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1`): causal paged attention over the same block table. Qwen3-0.6B fp32, 32-token generations, alternating A/B: batch 8 850.9 to 860.2 tok/s (+1.1%), batch 16 1033.7 to 1052.9 (+1.9%), text identical. Off by default, because on a 64-token generation that is only 1-2%; most of what it removes is the Triton bridge's ~1 ms per launch. The decode kernels now also take float16 and bfloat16: they read and write in the model dtype and accumulate in float32. On Qwen3-0.6B in bf16 the batch-1 and batch-8 rates are 61.7 and 444.2 tok/s, +8.9% and +1.8% against torch bf16, and batch-8 is +10.7% over the same path in fp32. The batch-8 first request's first 16 tokens match torch bit for bit; batch 1 differs only at one near tie of 0.125 nats, which happens with the fused kernels disabled too and is bf16 rounding across batch shapes. Plain greedy decode now samples with one argmax when no penalty, top-k, top-p, min-p or logprob processing is active (`JITTOR_VLLM_GREEDY_SAMPLER=0` disables it), skipping the per-step gumbel launch; alternating A/B: batch 1 0.500 to 0.492 s, batch 8 level, ids unchanged. Serving turns off Jittor's Triton bridge bounce guard by default (vLLM's Triton kernels are bounds-correct by construction; `JITTOR_VLLM_TRITON_GUARD=1` restores it), taking Qwen3-0.6B fp32 decode from 6.25/15.07 ms to **5.86/12.89 ms per step** at batch 1/8 with ids unchanged.The decode step also has an optional device-graph replay (`JITTOR_VLLM_DECODE_REPLAY=1`): after engine warm-up, at the `JITTOR_VLLM_REPLAY_SKIP`-th real decode step (default 6), it captures `jt.capture_step(...)` and replays the whole graph from then on; a prompt-driven mirror refresh drops and retakes the capture. On Qwen3-0.6B in fp32, 48-token greedy ids match eager exactly, a 64-token single-request generation goes 1.075 to 0.499 s (2.15x), and batch 8 about 1.29 to 1.02 s (1.25x). It is off by default: the capture point, mirror refresh and shape changes are the adapter's judgement, so the path is experimental. With replay on, `JITTOR_VLLM_REPLAY_MULTI=1` keeps one capture per decode batch size, so requests finishing (batch 8 -> 7 -> ...) no longer drop the graph: Qwen3-0.6B fp32 batch-8 64-token generation goes from 0.93-0.95 s to 0.83-0.86 s in a same-job A/B, ids unchanged. The sampler's staged-write copy is skipped on a decode step that scheduled no new request (`JITTOR_VLLM_SKIP_IDLE_STAGED_WRITES=0` restores the per-step copy): same-job A/B batch-8 throughput 610 to 632 tok/s, generated text identical. Keeping the captures across a prompt became opt-in (`JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1` with `JITTOR_VLLM_MIRROR_INPLACE=1`): it only holds while the served prompt does not change, because the capture reads the mirror buffer it recorded and a later prompt's rows never reach it (issue #59). The default drops and recaptures. Qwen3-0.6B fp32 batch-8 64-token generation: 0.795 to 0.658 s (+20%), text unchanged. With one engine the idle transition no longer runs the dummy forward that only feeds the DP collective (`JITTOR_VLLM_SKIP_IDLE_DUMMY=0` restores it): batch-8 762 to 776 tok/s, text unchanged. The block-table gather is skipped while no block id changed (`JITTOR_VLLM_SKIP_IDLE_GATHER=0` restores it): 775 to 787 tok/s, text unchanged. The block table's staged write is applied only after an append staged one (`JITTOR_VLLM_SKIP_IDLE_APPLY=0` restores it): 783 to 795 tok/s, text unchanged. The sampled ids are read back in `get_output` rather than the constructor (`JITTOR_VLLM_DEFER_OUTPUT=0` copies inline), so the engine can hand the next step to the GPU first; with `async_scheduling=True`: 795 to 819 tok/s, text unchanged. A host array whose bytes did not change is not uploaded again (`JITTOR_VLLM_SKIP_IDLE_UPLOAD=0` restores it): 805 to 814 tok/s, text unchanged. The packed-qkv split and the q/k norm+rope now run as one three-output kernel (`JITTOR_VLLM_QKV_FUSED=0` disables it): batch1 46.7 to 49.0 and batch8 301.5 to 323.8 tok/s, ids unchanged.
+Automatic graph replay cannot see all vLLM attention state in ordinary model-call arguments. This path therefore requires `JT_AUTO_GRAPH_REPLAY=0`. The integration uses public `jt.capture_step` with token IDs, positions, sequence lengths, block tables, slot mappings and query start locations as updated inputs.
 
-## Using this repository as a template
+| Flag | Behavior |
+|---|---|
+| `JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1` | Jittor CUDA decode attention and KV mirrors |
+| `JITTOR_VLLM_DECODE_REPLAY=1` | Explicit decode capture |
+| `JITTOR_VLLM_REPLAY_MULTI=1` | Separate captures per decode batch size |
+| `JITTOR_VLLM_MIRROR_INPLACE=1` | Update KV in model-owned mirror storage |
+| `JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1` | Keep applicable explicit decode captures across mirror refresh |
+| `JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1` | Jittor CUDA prefill attention |
+| `JITTOR_VLLM_PREFILL_REPLAY=1` | Capture eligible new-request prefills |
+| `JITTOR_VLLM_NATIVE_METADATA_ANY=1` | Native metadata path for applicable batches |
+| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | Sharded reduction for FP32, head_dim=128; default 0 retains the existing layout |
+| `JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1` | Async copies for eligible modern `AsyncOutput` |
 
-Reuse directory responsibilities, test layers, record schemas and checks. Replace package names, entry points and pinned upstream versions, and generate the support table from the new project’s test results.
+These experimental flags do not broaden support claims. Recorded configurations and limits belong in [support](support.en.md) and [validation](validation.en.md); reproduction is in [testing](testing.en.md).
+
+### Prefill scope and state ownership
+
+Capture is restricted to unquantized FP32 CUDA, TP1/PP1/DP1, with prefix caching, chunked prefill, LoRA, speculative decoding and DBO disabled. Every request in that scheduled call must be new. Mixed existing/new requests, encoder-decoder models and additional model inputs use the existing execution path.
+
+The cache key includes input geometry, attention bounds and actual KV object identity. At most eight captures are retained. Each capture also holds its KV objects to prevent identity reuse; eviction invalidates the capture. Metadata is explicit on each invocation. The decode template is restored afterward, and this model's owned KV mirrors are marked for refresh. Other models' mirrors are untouched.
+
+The core owns recovery through one valid state root for physical views sharing an allocation, and eligible indexed writes inside capture. The integration does not duplicate that general logic. Host tests check routing, ownership, eviction and template restoration; real CUDA tests check writes and numerics and require actual graph replay.
+
+### Async output and array allocation
+
+Modern `AsyncOutput` submits token IDs and actual sampling counts to `jt.fetch` during construction. The callback copies independent NumPy arrays, and `get_output` waits for the matching copy. With `VLLM_ASYNC_SCHED=1`, it can overlap subsequent model work. Temporary H2D sources retain synchronization protection. Additional logprobs, diagnostics, sampling masks, routed experts and EP checks use the existing path.
+
+Native array construction and CPU staging memory policy affect this workload. The validation collector sets public `jt.flags.use_cuda_host_allocator=0` before creating the engine. This is an explicit runtime configuration, not a replacement operator. To reproduce that configuration, set it before engine construction:
+
+```python
+import jittor as jt
+jt.flags.use_cuda_host_allocator = 0
+```
+
+A workload-specific measurement does not change allocator defaults for other applications.
+
+## Template and maintenance workflow
+
+Reuse directory ownership, test layers and evidence formats. A new repository replaces package names, entry points, upstream versions and commits, and runs its own tests.
 
 | Content | Maintained location |
 |---|---|
-| Installation versions and source constraints | `pyproject.toml`, `compatibility.json` (checked by CI) |
-| Original upstream files and identity | `upstream/vllm/`, `upstream/lock.json` |
-| Discovered capabilities | `upstream/catalog.json` |
-| Feature × hardware claims | `support/scope.json` |
-| Current accepted nodes and versions | `support/results.json` |
-| Readable support table | Generated `docs/support.md` / `support.en.md` |
-| Logs, caches, models and benchmark output | External run directories |
+| Installation versions and sources | `pyproject.toml`, `compatibility.json` |
+| Original upstream files and provenance | `upstream/vllm/`, `upstream/lock.json`, `upstream/catalog.json` |
+| Feature/device claims and original execution identities | `support/scope.json`, `support/results.json` |
+| Generated readable pages | `docs/support*.md`, `docs/validation*.md` |
+| Raw logs, models, caches and benchmark data | External run directories; conclusions in issues/PRs |
 
-Record fields: [support guide](../support/README.en.md).
-
-## Updating
-
-1. Synchronize the remote while preserving local work and record the baseline.
-2. Pin the upstream version/commit. Preserve original assertions, fixtures and licenses when refreshing the snapshot; verify per-file hashes.
-3. Reproduce minimally and fix the responsible repository. Separate caches across backends and serialize initial JIT compilation.
-4. Run real tests on the target chip with an independent native reference. Record the hardware and actual device placement.
-5. Update current results and matching backend claims with hardware, versions and nodes.
-6. Run the checks below and commit; Git retains historical results.
+1. Sync upstream, preserve local work and record full source SHAs.
+2. Pin original upstream files, preserving assertions, fixtures and licenses, and verify their bytes by hash.
+3. Reproduce minimally and fix the owning repository. Serialize first JIT compilation and separate test/benchmark caches.
+4. Execute on the target device, compare with an independent native framework, and pass correctness before speed measurements.
+5. Record actual runs, devices, models and scope. A core or installation-pin change retains old PASS records as history, without granting new-version acceptance.
+6. Generate docs and complete checks. Wheels contain implementation only; sdists include tests, documentation and support records.
 
 ```bash
 python tools/support_matrix.py --update
@@ -70,30 +78,4 @@ python -m build --outdir "$ARTIFACT_DIR"
 python tools/check_artifacts.py "$ARTIFACT_DIR"
 ```
 
-Wheels contain runtime implementation only; sdists retain tests, documentation and support configuration. Adding a backend requires evidence schemas, tables, execution probes and negative tests.
-
-The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
-
-
-## Serving comparison against torch cudagraph, and its limits
-
-Validated comparison (2026-11), Qwen3-0.6B fp32, batch 8, 64-token generations, greedy, same job, torch in `FULL_DECODE_ONLY` cudagraph mode. Only rows marked identical are comparable: the replay's text md5 is identical to torch/eager in fp32 (`ff26cbb431`) once the per-size gate (#64) is in place. Throughput with `ignore_eos` (no shrunken-batch tail): torch cudagraph 1478.2 tok/s, Jittor eager 437.9, Jittor replay 768.9 -- 1.92x behind torch and 1.76x over eager. Without the flag (early EOS): torch 1464.5, eager 460.3, replay 732.4. Fixed/steady for the replay: 103.9 ms per generate and 8.81 ms per decode step (device side is ~4.4 ms of that: 2.4 GB of weights at ~1 TB/s plus the lm_head). In bf16 the eager path still matches torch (`ff26cbb431`, 483.9 tok/s vs torch 2315.1) but the replay does not (`2c821d8a2f`, 1144.0 tok/s), so bf16 replay is unvalidated. Earlier tables with 809/1253 tok/s came from a replay configuration whose text differed from torch and are superseded.
-
-Things that were measured and did not help: native jt.code versions of the six prep kernels (0.266 vs 0.142 ms a launch), async scheduling alone (+2-3%, the engine cannot overlap with one batch in flight because 8 requests fill `max_num_seqs`), capturing the prefill (~22 GiB retained, OOM on 24 GiB), and a per-row KV write replacing the prompt's advanced-index assignment (bit-identical in isolation, but the transposes it removes overlap other device work and the wall time does not move; the batch-8 A/B was 806.8 to 731.6 tok/s, so it stays opt-in and off). A C `cuLaunchKernel` path is worth +1.3% (Jittor PR #18154); closing the rest needs engine-level pipelining or a C++ API binder.
-
-**Decode replay correctness:** with the per-size replay cache, a replay is only used for the batch size the engine started with; smaller batches (requests finished) keep the eager path. In that configuration a same-job comparison with torch cudagraph is text-identical: torch 1464.5 tok/s md5 `ff26cbb431`, eager 460.3 md5 `ff26cbb431`, replay 732.4 md5 `ff26cbb431` (+59% over eager, fp32). In bf16 the eager path still matches torch but the replay does not (torch 2315.1 md5 `ff26cbb431`, eager 483.9 md5 `ff26cbb431`, replay 1144.0 md5 `2c821d8a2f`), so bf16 replay is unvalidated (issue #59). Replaying a *smaller* batch after it shrank diverged from eager from that step on (`JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1` restores the old behaviour), which is why the gate is the default. Still open: a *different* prompt set on the same engine decodes from the capture's context (issue #59).
-
-Explicit decode uses the public `jt.capture_step` API to record mutable KV mirrors, and capture errors propagate. Prompt refresh drops the capture by default. `JITTOR_VLLM_ATTN_KEY_WARPS=8` enables key-sharded warp reduction for in-place FP32 decode attention with head_dim=128; accepted values are 4, 8 and 16, with 0 retaining the original path by default. Other dtypes and head dimensions retain their existing implementation. This controls execution layout without changing the attention definition; acceptance remains specific to measured versions, shapes and devices.
-
-`JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1` provides CUDA asynchronous output for vLLM 0.29's modern `AsyncOutput`: its constructor submits token IDs and actual sampled counts together through `jt.fetch`, the callback copies them into owned NumPy arrays, and `get_output` waits for those copies. With `VLLM_ASYNC_SCHED=1`, this can overlap the next model step. It is off by default and requires core support for delivering completed callbacks through nonblocking `jt.sync_all(False)`; see [Jittor #18172](https://github.com/Jittor/jittor/issues/18172). Temporary H2D sources retain their synchronization protection. Additional logprobs, NaN diagnostics, sampling masks, routed experts and EP fault checks retain their existing paths. Unknown constructor signatures are not patched, and runtime or callback errors propagate. This switch does not expand feature or device support claims.
-
-
-## Explicit prefill capture
-
-`JITTOR_VLLM_PREFILL_REPLAY=1` retains a public `jt.capture_step` capture for eligible prompt forwards. Enable `JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1` and `JITTOR_VLLM_DECODE_REPLAY=1`, and keep `JT_AUTO_GRAPH_REPLAY=0`. Indexed storage writes are built with the Jittor core selected by the installation constraints; this integration handles vLLM metadata and scheduling.
-
-The current scope is unquantized FP32 on CUDA with TP1/PP1/DP1, with prefix caching, chunked prefill, LoRA, speculative decoding, and DBO disabled. Capture is eligible only when every scheduled request is new. Mixed new/existing requests and calls with extra model inputs use the existing execution path. Tokens, positions, and four attention metadata tensors are explicit inputs refreshed on every call.
-
-Cache keys include input size, attention bounds, and KV object identity. At most eight captures retain their KV objects, preventing false cache hits if storage is replaced and object identities are reused. After every prefill replay, only the KV mirrors owned by those layers are marked for refresh. Decode then continues through the refreshed mirrors.
-
-Correctness validation must enter actual CUDA graph replay and cover different prompts with the same shape, mixed lengths, returning to an earlier shape, and cache replacement. See [testing](testing.en.md) and [validation](validation.en.md) for the oracle, error policy, and current device scope. Execution results are recorded in [Jittor #18167](https://github.com/Jittor/jittor/issues/18167).
+[Record format](../support/README.en.md) · [Numerical regression and acceptance](testing.en.md)

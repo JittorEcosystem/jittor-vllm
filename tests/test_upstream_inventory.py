@@ -27,6 +27,8 @@ def inventory(tmp_path):
     shutil.copytree(ROOT / 'jittor_vllm', tmp_path / 'jittor_vllm',
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     shutil.copy(ROOT / 'pyproject.toml', tmp_path / 'pyproject.toml')
+    shutil.copytree(ROOT / 'tests', tmp_path / 'tests',
+                    ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     module.ROOT = tmp_path
     module.UPSTREAM = tmp_path / 'upstream'
     module.SNAPSHOT = module.UPSTREAM / 'vllm'
@@ -153,7 +155,7 @@ def test_runner_retains_failed_identity_evidence(monkeypatch, tmp_path):
 def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
     results = json.loads((inventory.ROOT / 'support/results.json').read_text())
-    case = next(c for c in scope['cases'] if c['backends']['cuda']['status'] == 'supported')
+    case = next(c for c in scope['cases'] if c['backends']['cuda']['status'] in ('supported', 'partial'))
     if fault == 'backend':
         case['backends']['ascend'] = dict(case['backends']['cuda'])
     elif fault == 'hardware':
@@ -164,6 +166,38 @@ def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
         case['framework_commit'] = '0' * 40
     with pytest.raises(ValueError):
         inventory.validate_device_claims(scope, results)
+
+
+@pytest.mark.parametrize('fault', ['file-hash', 'test-repository', 'adapter', 'framework'])
+def test_integration_evidence_keeps_its_own_test_source(inventory, fault):
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    case = next(c for c in scope['cases'] if c['id'] == 'qwen3-fp32-prefill-decode-graphs')
+    run = results['runs'][case['backends']['cuda']['run_id']]
+    if fault == 'file-hash':
+        run['test_source_sha256']['tests/test_graph_generation.py'] = '0' * 64
+    elif fault == 'test-repository':
+        run['test_repository'] = 'https://github.com/vllm-project/vllm'
+    elif fault == 'adapter':
+        run['source_adapter_commit'] = '0' * 40
+    else:
+        run['source_framework_commit'] = '0' * 40
+    with pytest.raises(ValueError, match='integration test source'):
+        inventory.validate_device_claims(scope, results)
+
+
+def test_previous_baseline_is_retained_without_current_acceptance(inventory):
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    previous = [claim for case in scope['cases'] for claim in case['backends'].values()
+                if claim.get('previous_baseline')]
+    assert previous
+    for claim in previous:
+        original = claim['previous_baseline']['claim']
+        assert claim['status'] == 'unverified' and claim['coverage_complete'] is False
+        assert original['status'] in ('supported', 'partial')
+        assert original['run_id'] == claim['run_id']
+        assert claim['run_id'] in results['runs']
 
 
 def test_support_discovery_excludes_docs_models_and_nonrunnable_examples():
@@ -251,8 +285,18 @@ def test_tests_are_one_peer_of_examples(english):
     assert rendered.index(label) < rendered.index('/examples/basic/offline_inference)')
     assert ('[Partially verified]' if english else '[部分验证]') in rendered
     assert 'validation'+('.en' if english else '')+'.md#unit-tests' in rendered
-    # Snapshot count follows the reviewed real CUDA registrations, not acceptance criteria.
-    assert ('55 selected nodes' if english else '55 个选定节点') in rendered
+    # Count only acceptance on the current pins; historical passing run counts
+    # remain in the ledger and cannot inflate this number after an upgrade.
+    entries = {row['id']: row for row in catalog['entries']}
+    nodes = {node for case in scope['cases']
+             if all(entries[ref]['kind'] == 'test_file' for ref in case['catalog_refs'])
+             and case['backends']['cuda']['status'] in ('supported', 'partial')
+             for node in case['test_nodes']}
+    row = next(line for line in rendered.splitlines() if line.startswith('| ' + label))
+    if nodes:
+        assert (f'{len(nodes)} selected nodes' if english else f'{len(nodes)} 个选定节点') in row
+    else:
+        assert '<br>' not in row
 
 
 def test_selected_passes_do_not_certify_whole_test_suite():
@@ -270,7 +314,9 @@ def test_example_task_groups_preserve_all_variants():
     scope = json.loads((ROOT / 'support/scope.json').read_text())
     examples = [c for c in scope['cases'] if entries[c['catalog_refs'][0]]['kind'] == 'example']
     groups = dict(module.example_groups(examples, entries))
-    assert len(groups['examples/basic/offline_inference']) == 3
+    assert {case['id'] for case in groups['examples/basic/offline_inference']} == {
+        'offline-generation', 'offline-chat', 'qwen3-fp32-prefill-decode-graphs',
+        'example:examples/basic/offline_inference/basic.py'}
     assert len(groups['examples/features/lora']) == 2
     assert sum(map(len, groups.values())) == len(examples)
     assert 'examples/generate/multimodal' in groups
@@ -455,7 +501,9 @@ def test_public_matrix_omits_cpu_but_keeps_cpu_validation(english):
     assert report.DEVICES==('cpu','cuda','rocm','ascend')
     assert '| CPU |' not in matrix
     assert '| CPU |' in ledger
-    assert report.cell(tasks[0],'cpu',english).split('<br>')[0].startswith('[Partially verified' if english else '[部分验证')
+    cpu_accepted = report.selected(tasks[0]['cases'], 'cpu')
+    expected = ('Partially verified' if english else '部分验证') if cpu_accepted else ('Unverified' if english else '未验证')
+    assert report.cell(tasks[0],'cpu',english).split('<br>')[0].startswith('[' + expected)
     broken=copy.deepcopy(tasks)
     broken[0]['cases'][0]['backends']['cpu']={'status':'supported','run_id':'missing-cpu-evidence'}
     with pytest.raises(ValueError):report.validate_records(broken,results)

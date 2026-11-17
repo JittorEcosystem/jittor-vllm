@@ -229,6 +229,19 @@ def validate_device_claims(scope, results):
                 raise ValueError('support claim has no official test or example')
             if nodes and not nodes.issubset(run.get('collected', [])):
                 raise ValueError('test nodes exceed recorded execution')
+            test_repository = run.get('test_repository')
+            if nodes and test_repository:
+                if (test_repository != 'https://github.com/JittorEcosystem/jittor-vllm'
+                        or run.get('source_adapter_commit') != case['adapter_commit']
+                        or run.get('source_framework_commit') != case['framework_commit']):
+                    raise ValueError('integration test source identity differs from evidence')
+                hashes = run.get('test_source_sha256', {})
+                for node in nodes:
+                    filename = node.split('::', 1)[0]
+                    path = ROOT / filename
+                    if (not filename.startswith('tests/') or '..' in PurePosixPath(filename).parts
+                            or not path.is_file() or hashes.get(filename) != digest(path.read_bytes())):
+                        raise ValueError('integration test source hash differs from executed source')
             if examples:
                 if (run.get('source_adapter_commit') != case['adapter_commit']
                         or run.get('source_framework_commit') != case['framework_commit']):

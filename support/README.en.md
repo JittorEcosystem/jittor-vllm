@@ -15,6 +15,10 @@ Users need not edit JSON. This directory stores current state; Git retains previ
 
 `results.json` stores executed groups in `runs`, and installation versions/source commits/hashes in `installation`. `raw_artifact`/`raw_sha256` identify external raw evidence.
 
+After upgrading the core or adapter installation constraints, do not carry an old PASS into the new version. Reset affected backends to `unverified`, preserve the original claim in `previous_baseline`, and keep original runs, source identities and certificates unchanged. Reruns receive new records. `baseline_transition.historical_run_ids` marks historical executions: documentation retains their original counts without granting current support.
+
+Integration-repository tests explicitly record `test_repository`, `source_adapter_commit` and `test_source_sha256`. Tools verify the actual test bytes and link to the integration repository. These runs cannot masquerade as original upstream tests or example execution. The current graph check uses an independent native process and frozen elementwise tolerances; descriptive error metrics supplement that gate. Source certificates still bind runtime code and installation constraints; no relaxed validation transfers old acceptance.
+
 For descriptive L2, `backends.<device>.l2_audit.status` is `not_evaluated`, `not_applicable` with a reason, or `descriptive_complete`. The last state applies only to the stated outputs, positions, and configuration. Its `results.runs[run_id].l2_audit` must include an independent Native run ID, matching configuration identity, raw-artifact hash, Max/Mean/P99/RMSE and relative error per output, discrete and nonfinite results, fallback, and exit code. Preserve uncollected outputs and positions in `scope`/`limitations`; a partial L2 audit cannot certify the whole task.
 
 After edits, run `python tools/support_matrix.py --update` and `python tools/upstream_inventory.py`. Split scenarios by chip/model/precision as needed; unlisted combinations remain unverified.

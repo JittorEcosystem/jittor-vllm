@@ -12,7 +12,9 @@ Run a pinned **vLLM** release through **Jittor + jittor.compat**. After installi
 | Jittor / jittor-compat | 2.0.2 |
 | Adapter | 2.0.0.dev6 (development release) |
 
-Recorded validation covers **85 official tests**: host parameter/data-structure contracts and selected CUDA operations. Tested platforms are Linux x86_64 and NVIDIA RTX 4090. Other chips, complete model inference and production performance require separate acceptance. See [feature and hardware support](docs/support.en.md).
+The current graph regression covers **Qwen3-0.6B FP32 on a single NVIDIA RTX 4090**, including prefill/decode replay, changed inputs with the same shape, mixed lengths and changing batches. It compares complete generated tokens and full-vocabulary logits at selected steps against independent native PyTorch. Other models, precisions, devices and serving concurrency require separate acceptance; see [feature and hardware support](docs/support.en.md).
+
+This development release pins core source containing fixes pending upstream integration; installation fetches the matching commit automatically. The existing 85 official tests and other older results retain their original identities and do not automatically certify the upgraded core. See [validation records](docs/validation.en.md).
 
 ## Getting started
 
