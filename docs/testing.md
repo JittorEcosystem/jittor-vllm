@@ -6,9 +6,35 @@
 
 公开支持表面向 CUDA、ROCm 和 Ascend。CPU 契约与数值回归用于内部检查，已有 CPU 结果保留在[验证记录](validation.md)，仅在有配置或结果时显示 CPU 项。每个示例可直接在目标加速卡上验收，无需先完成该示例的 CPU 验收；仍须与同设备的独立原生后端对拍，检查相关数值、梯度及零回退。
 
-## 验证基线
+## 图模式数值回归
 
-vLLM 0.29.0 的 85 个选定官方节点在 Jittor 与独立 PyTorch 环境中均通过，零失败、零跳过。验收绑定以下源码基线；安装版本见首页。
+`tools/validate_graph_generation.py` 在真实 CUDA 上运行本地 Qwen3 FP32 检查点，覆盖相同形状更换 prompt、混合长度、batch 8/4/1 和返回旧形状。保存 8 个场景、56 份完整词表 logits；按请求序号和序列状态对齐，逐元素检查 `atol=1e-4, rtol=1e-5`、非有限值和完整生成 token。Jittor 端必须实际进入 prefill、decode CUDA 图重放且零 fallback。
+
+先在独立原生 PyTorch 环境收集参考，再用已配置的 Jittor 环境运行测试。`MODEL_DIR` 必须指向同一份本地权重，`STATE` 指向仓库外的新目录；两侧使用不同的编译缓存。原生环境清除 shim，验证工具也会检查原生扩展身份。两侧数值对照均设置 `TRITON_F32_DEFAULT=ieee`；性能对照仍使用原生默认精度与 FULL CUDA Graph，另行预热和交替测速，不使用 logits 观测进程计时。
+
+```bash
+env -u JITTOR_TORCH_SHIM -u PYTHONPATH VLLM_PLUGINS='' \
+  TRITON_F32_DEFAULT=ieee "$NATIVE_PYTHON" tools/validate_graph_generation.py \
+  --backend torch --model "$MODEL_DIR" --output "$STATE/reference.json"
+
+export JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1
+export JITTOR_VLLM_NATIVE_METADATA_ANY=1 JITTOR_VLLM_ATTN_KEY_WARPS=16
+export JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1 JITTOR_VLLM_PREFILL_REPLAY=1
+export JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1
+export VLLM_MOE_SKIP_PADDING=0 TRITON_F32_DEFAULT=ieee
+export JITTOR_SOURCE_ROOT JITTOR_VLLM_ADAPTER_ROOT
+JITTOR_VLLM_TEST_MODEL="$MODEL_DIR" \
+JITTOR_VLLM_GRAPH_REFERENCE="$STATE/reference.json" \
+JITTOR_VLLM_GRAPH_OUTPUT="$STATE/candidate.json" \
+python -m pytest --adapter-suite runtime -q \
+  tests/test_graph_generation.py::test_prefill_and_decode_match_native_full_logits
+```
+
+`JITTOR_SOURCE_ROOT` 与 `JITTOR_VLLM_ADAPTER_ROOT` 指向实际运行的源码 checkout，用于记录提交身份。其余引擎与解码开关按[开发说明](development.md)配置。这是集成仓库的回归测试，未声明执行了官方示例原件；也不代表其他模型、精度、芯片或服务并发已经验收。
+
+## 历史验证基线
+
+以下 85 个选定官方节点曾在 Jittor 与独立 PyTorch 环境中均通过，零失败、零跳过。记录绑定原始源码基线，不能自动授予当前安装版本通过状态。升级核心或运行时后，旧记录保留原始身份，受影响的当前状态回到未验证，直到重新执行。
 
 | 组件 | 验证提交 |
 |---|---|

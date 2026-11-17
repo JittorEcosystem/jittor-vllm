@@ -15,6 +15,7 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_graph_comparison.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
     'tests/test_serve.py',
@@ -47,6 +48,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_graph_generation.py',
     'tests/test_async_output_cuda.py',
     'tests/test_decode_key_warps.py',
     'tests/test_prefill_attention.py',

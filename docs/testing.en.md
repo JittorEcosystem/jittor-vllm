@@ -6,9 +6,35 @@
 
 The public support matrix targets CUDA, ROCm and Ascend. Keep CPU contracts and numerical regressions for internal checks; existing CPU results remain in [validation records](validation.en.md). CPU rows appear only when a configuration or result is recorded. Each example can be accepted directly on its target accelerator without first completing CPU acceptance. Compare against an independent native backend on the same device, check relevant numerical outputs and gradients, and confirm zero fallback.
 
-## Validation baseline
+## Graph numerical regression
 
-Jittor and independent PyTorch environments each passed 85 selected vLLM 0.29.0 nodes with no failures or skips. Acceptance is tied to the source baselines below; installation versions are listed in the README.
+`tools/validate_graph_generation.py` runs a local Qwen3 FP32 checkpoint on real CUDA, covering changed prompts with the same shape, mixed lengths, batches 8/4/1, and returning to an earlier shape. It saves 8 cases and 56 full-vocabulary logit snapshots. Comparison aligns request ordinals and sequence state, checks every element with `atol=1e-4, rtol=1e-5`, rejects nonfinite values, and compares complete generated tokens. Jittor must actually replay prefill and decode CUDA graphs with zero fallback.
+
+Collect the reference in an independent native PyTorch environment, then run the test in the configured Jittor environment. `MODEL_DIR` must identify the same local weights and `STATE` a fresh directory outside the checkout. Use separate compilation caches. Clear the shim in the native environment; the collector also checks native extension identity. Both numerical processes use `TRITON_F32_DEFAULT=ieee`. Performance measurements use native default precision and FULL CUDA Graph, with separate warmup and alternating runs, without logit observation.
+
+```bash
+env -u JITTOR_TORCH_SHIM -u PYTHONPATH VLLM_PLUGINS='' \
+  TRITON_F32_DEFAULT=ieee "$NATIVE_PYTHON" tools/validate_graph_generation.py \
+  --backend torch --model "$MODEL_DIR" --output "$STATE/reference.json"
+
+export JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1
+export JITTOR_VLLM_NATIVE_METADATA_ANY=1 JITTOR_VLLM_ATTN_KEY_WARPS=16
+export JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1 JITTOR_VLLM_PREFILL_REPLAY=1
+export JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1
+export VLLM_MOE_SKIP_PADDING=0 TRITON_F32_DEFAULT=ieee
+export JITTOR_SOURCE_ROOT JITTOR_VLLM_ADAPTER_ROOT
+JITTOR_VLLM_TEST_MODEL="$MODEL_DIR" \
+JITTOR_VLLM_GRAPH_REFERENCE="$STATE/reference.json" \
+JITTOR_VLLM_GRAPH_OUTPUT="$STATE/candidate.json" \
+python -m pytest --adapter-suite runtime -q \
+  tests/test_graph_generation.py::test_prefill_and_decode_match_native_full_logits
+```
+
+`JITTOR_SOURCE_ROOT` and `JITTOR_VLLM_ADAPTER_ROOT` point to the source checkouts actually executed, for commit identity. Configure the remaining engine/decode flags as described in [development](development.en.md). This is an integration-repository regression, not execution of an original upstream example. It does not certify other models, precisions, devices, or serving concurrency.
+
+## Historical validation baseline
+
+The following 85 selected upstream nodes previously passed in Jittor and independent PyTorch environments with no failures or skips. Records retain their original source baselines and do not automatically certify the current installation. After a core or runtime upgrade, preserve the original evidence and reset affected current claims to unverified until rerun.
 
 | Component | Validated commit |
 |---|---|
