@@ -2946,25 +2946,80 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/kv_events.sh"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor CUDA services;unmodifiedshell/newPIDnamespace;explicit pinnedsubscriber dependencyfixture"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 100,
+        "gpu_memory_utilization": 0.8,
+        "KV_bytes": 536870912,
+        "max_num_seqs": 2,
+        "input": "Both original quantumcomputing prompts;each80greedy Tokens;payload unchanged exceptofficialHF_MODEL_NAMEenv selection",
+        "kv_events": "Original ZMQpublisher topic kv-events;byteidentical pinnedsubscriber explicitlysupplied because referencedrelativepath absent",
+        "isolation": "Verified separatePIDnamespace;originalpkill retained andtransparentobserver returnsactual0/1",
+        "Raw_scope": "Firstactualprefill1x151936 FP32 under matchingTokenIDs/positions;laterRaw/Processed/Logprobs/fulloutputTokenIDs notcollected"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/kv_events.sh"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r108_native_events_01"
+      },
+      "tolerances": {
+        "policy": "Descriptive realmetrics preserved;nonzero originalOSexit remainsfailedL1;no thresholdintroduced"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_before": 0,
+        "fallback_after_requests": 0,
+        "script_exit_code": 1,
+        "model_API_exit_code": -9,
+        "subscriber_exit_code": -9,
+        "Core_exit_code": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r108_native_events_01",
+        "r108_jittor_events_01",
+        "private-evidence:r108/EVENTS_MORI_INDEPENDENT_AUDIT.json"
+      ],
+      "limitations": [
+        "Pristine fixedlayout references a missing same-directory kv_events_subscriber.py. Explicit samepinned features/kv_events subscriber is an externaldependencyfixture,notpristine layoutPASS.",
+        "Bothbackends actualoriginalshell exits1:pkillpython0 thenpkillvllm1 triggersset-e beforefinalsuccessbanner. APIand subscriberareSIGKILL-9;Core0 followsnamespacecleanup,notfullnaturalshutdown.",
+        "Tworequests160Tokenseachbackend and10decodedBlockStoredbatchescomplete;fulltextsandall10eventcontentsmatch. ThisdoesnotmakewholelauncherL1PASS.",
+        "FirstprefillFP32Raw151936elements descriptiveMax0.006323814392089844 retained. LaterRaw/Processed/Logprobs/fullgeneratedTokenIDs andfirstToken divergence NOT_COLLECTED.",
+        "NoJittor-specificproductfailure provenatthisboundary;commonoriginalscript/environmentlifecycle blocker."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2973,7 +3028,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r108_jittor_events_01",
+          "coverage_complete": false,
+          "l1_status": "FAIL_COMMON_ORIGINAL_CLEANUP_AND_FORCED_CHILD_LIFECYCLE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "RealfirstRawmetricscollected,butoriginalworkflowfailedexit1 andfullgeneratedTokenIDs absent;no completeacceptance claim"
+          },
+          "selection": {
+            "reason": "Bothoriginalrequests andactualeventsubscriptiontested;commonoriginalcleanupFAIL retained. Noassertion,pkillreturn orsourcebyteschanged.",
+            "target_level": "L2",
+            "command": "/usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '<STATE>/ns_reaper' '<STATE>/jittor_events_01/source/kv_events.sh' '<STATE>/jittor_events_01/namespace_waits.jsonl'",
+            "reference_command": "/usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '<STATE>/ns_reaper' '<STATE>/native_events_01/source/kv_events.sh' '<STATE>/native_events_01/namespace_waits.jsonl'"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2989,34 +3060,75 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "scope": "Independent Native/activatedJittor Hostadmission;no realMoRI model/CUDAworkload started"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "NOT_RUN",
+        "input": "Officialproxy --help afterisolated msgpack1.1.0 Quart0.20.0 install;actualmori.io dependencyimports fail"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py"
       ],
-      "oracle": null,
-      "tolerances": {},
+      "oracle": {
+        "backend": "Independent Native andactivatedJittor environments",
+        "scope": "Hostadmission only;modelreferenceNOT_RUN"
+      },
+      "tolerances": {
+        "policy": "No modelnumericaloutputs collected"
+      },
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r108_native_mori_help",
+        "r108_jittor_mori_help",
+        "r108_native_mori_connector_dependency",
+        "r108_jittor_mori_connector_dependency",
+        "private-evidence:r108/ISOLATED_DEPENDENCY_RECORD.json",
+        "private-evidence:r108/amd_mori_package_admission.log"
+      ],
+      "limitations": [
+        "Missingmsgpack resolvedby normalisolatedinstall;both unchangedofficial--help exit0. ThisisHostadmission,not functionalMoRItransfer or CUDA PASS.",
+        "BothactualvLLMMoRIconnector imports reportIOEngineunavailable;frommori.io failsNo module named mori.",
+        "Pinnedofficialguide specifiesROCmMoRI-IO andamd_mori. CurrentPython3.11/Linux PyPIbinaryadmission findsno matchingamd_mori distribution. NoFramework/Torch/ROCm/globalreplacement attempted.",
+        "Actualmodel/connectorCUDAworkflowandL2outputs NOT_RUN/NOT_COLLECTED becauseexternalruntimeisabsent;no JittorproductFAIL inferred."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 host"
+          ],
+          "run_id": "r108_jittor_mori_connector_dependency",
+          "scope": "Hostdependencyimport failsmori afterofficialCLIhelp0;notmodeltest"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "scope": "BLOCKED_EXTERNAL_MORI_IO_RUNTIME beforeactualCUDAmodel/connector;GPUmodelNOT_RUN",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No matchingNative/Jittor modeloutputs;externalmori.io unavailable"
+          },
+          "selection": {
+            "reason": "Officialproxy dependencieschecked;msgpackfixed,realMoRIIO runtimeunavailable. Do not fabricate connectoror modelresults.",
+            "target_level": "L1",
+            "command": "'<STATE>/jittor_venv/bin/python' -B '<STATE>/mori_entry.py' jittor help '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'",
+            "reference_command": "'<STATE>/native_venv/bin/python' -B '<STATE>/mori_entry.py' native help '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'"
+          }
         },
         "rocm": {
           "status": "unverified"

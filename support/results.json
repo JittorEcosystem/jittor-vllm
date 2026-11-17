@@ -40585,10 +40585,500 @@
         },
         "scope": "Firstactual Prefill/Decode FP32 compute_logits,each151936values;actual modeltokenIDs andpositions matchedperrole. FourfullgeneratedTokenIDs/text/finishreasons anddirectKVmetadata audited. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED. ModelAPI/CoreOSexits0;original CPUproxySIGINT-2 retained. No quantitative threshold."
       }
+    },
+    "r108_native_events_01": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "source_framework_commit": null,
+      "exit_code": 1,
+      "exit_code_scope": "Actual original shell andPIDnamespace controller exits1;notmasked. OriginalcleanupSIGKILL API/subscriber-9;Core0 onlyafter namespace reaper cleanup.",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "count_scope": "One officialshellworkflow lifecycleFAIL,notpytestnodes;twoHTTPrequests themselves succeed",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "official_examples": [
+        "examples/disaggregated/disaggregated_serving/kv_events.sh"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_serving/kv_events.sh": "f7a150edd6793efd255137eba94f9eedc3a7f5ecf06dc1e1adc4bde5481276f2"
+      },
+      "collected": [],
+      "execution_run_id": "native_events_01",
+      "config_identity": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 100,
+        "gpu_memory_utilization": 0.8,
+        "KV_bytes": 536870912,
+        "max_num_seqs": 2,
+        "input": "Both original quantumcomputing prompts;each80greedy Tokens;payload unchanged exceptofficialHF_MODEL_NAMEenv selection",
+        "kv_events": "Original ZMQpublisher topic kv-events;byteidentical pinnedsubscriber explicitlysupplied because referencedrelativepath absent",
+        "isolation": "Verified separatePIDnamespace;originalpkill retained andtransparentobserver returnsactual0/1",
+        "Raw_scope": "Firstactualprefill1x151936 FP32 under matchingTokenIDs/positions;laterRaw/Processed/Logprobs/fulloutputTokenIDs notcollected"
+      },
+      "successful_HTTP_requests": 2,
+      "generated_tokens": 160,
+      "received_BlockStored_batches": 10,
+      "original_pkill_exit_codes": [
+        0,
+        1
+      ],
+      "model_API_exit_code": -9,
+      "subscriber_exit_code": -9,
+      "Core_exit_code": 0,
+      "failure_classification": "COMMON_ORIGINAL_SCRIPT_CLEANUP_IN_DECLARED_ENVIRONMENT_NOT_JITTOR_SPECIFIC",
+      "raw_artifact": "private-evidence:r108/native_events_01/receipt.json",
+      "raw_sha256": "c83be2153f3aa03fc1bdfe7cac2d25298cab553b499a38f58f0017288b57a288",
+      "lifecycle_artifact": "private-evidence:r108/native_events_01/namespace_waits.jsonl",
+      "lifecycle_sha256": "161c2399ed2056f2895f90339a02219c631462400b29cbf3df3f6469404ceee8",
+      "pkill_artifact": "private-evidence:r108/native_events_01/pkill_calls.jsonl",
+      "pkill_sha256": "6dc8d5d1d45734ce36f1b1f2ba8d09c42250b26ee5ccf54fec671e8a512e0da8",
+      "commands": {
+        "actual_execution": [
+          "/usr/bin/unshare",
+          "--user",
+          "--map-root-user",
+          "--pid",
+          "--fork",
+          "--mount-proc",
+          "<STATE>/ns_reaper",
+          "<STATE>/native_events_01/source/kv_events.sh",
+          "<STATE>/native_events_01/namespace_waits.jsonl"
+        ],
+        "actual_server": [
+          "<STATE>/native_venv/bin/python",
+          "-B",
+          "<STATE_ROOT>/support-official-main-b-r43/native_cli_observer.py",
+          "<STATE>/native_events_01/server/manager_wait.json",
+          "serve",
+          "<QWEN_CHECKPOINT>",
+          "--port",
+          "8100",
+          "--max-model-len",
+          "100",
+          "--enforce-eager",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--kv-events-config",
+          "{\"enable_kv_cache_events\": true, \"publisher\": \"zmq\", \"topic\": \"kv-events\"}",
+          "--dtype",
+          "float32",
+          "--tensor-parallel-size",
+          "1",
+          "--seed",
+          "7",
+          "--compilation-config",
+          "{\"mode\":0}",
+          "--attention-config",
+          "{\"backend\":\"TRITON_ATTN\"}",
+          "--kv-cache-memory-bytes",
+          "536870912",
+          "--max-num-seqs",
+          "2",
+          "--max-num-batched-tokens",
+          "2048",
+          "--no-async-scheduling",
+          "--shutdown-timeout",
+          "30",
+          "--worker-extension-cls",
+          "group_worker.GroupEvidence"
+        ]
+      },
+      "command": "/usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '<STATE>/ns_reaper' '<STATE>/native_events_01/source/kv_events.sh' '<STATE>/native_events_01/namespace_waits.jsonl'",
+      "command_redacted": true,
+      "discrete_outputs": [
+        {
+          "index": 0,
+          "text_equal": true,
+          "native_finish_reason": "length",
+          "jittor_finish_reason": "length",
+          "native_completion_tokens": 80,
+          "jittor_completion_tokens": 80,
+          "full_token_IDs": "NOT_COLLECTED",
+          "first_token_divergence": "NOT_COLLECTED"
+        },
+        {
+          "index": 1,
+          "text_equal": true,
+          "native_finish_reason": "length",
+          "jittor_finish_reason": "length",
+          "native_completion_tokens": 80,
+          "jittor_completion_tokens": 80,
+          "full_token_IDs": "NOT_COLLECTED",
+          "first_token_divergence": "NOT_COLLECTED"
+        }
+      ],
+      "l2_measurements": {
+        "status": "METRICS_COLLECTED_NOT_COMPLETED_ACCEPTANCE_FAILED_LIFECYCLE",
+        "reference_run_id": "r108_native_events_01",
+        "outputs": {
+          "first_prefill_raw_logits": {
+            "dtype": "FP32 first actual prefill compute_logits,storedfloat32",
+            "elements": 151936,
+            "max_abs": 0.006323814392089844,
+            "mean_abs": 0.0010481811582743212,
+            "p99_abs": 0.003540587425231931,
+            "rmse": 0.0013319544034862542,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 90.51162790697674,
+              "mean": 0.004394247578831376,
+              "p99": 0.030736619132282737
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "native_top2": {
+              "ids": [
+                10696,
+                7281
+              ],
+              "gap": 0.30995941162109375
+            },
+            "jittor_top2": {
+              "ids": [
+                10696,
+                7281
+              ],
+              "gap": 0.30857372283935547
+            }
+          }
+        },
+        "raw_artifact": "private-evidence:r108/EVENTS_MORI_INDEPENDENT_AUDIT.json",
+        "raw_sha256": "e9a2e8ea29a676a17e53c9aff807114c949176aff65b559149b247c381b1c5d6",
+        "scope": "Firstactualprefill1x151936 FP32 under matchingTokenIDs/positions;laterRaw/Processed/Logprobs/fulloutputTokenIDs notcollected",
+        "full_output_TokenIDs": "NOT_COLLECTED;notreconstructed"
+      }
+    },
+    "r108_jittor_events_01": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "exit_code": 1,
+      "exit_code_scope": "Actual original shell andPIDnamespace controller exits1;notmasked. OriginalcleanupSIGKILL API/subscriber-9;Core0 onlyafter namespace reaper cleanup.",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "count_scope": "One officialshellworkflow lifecycleFAIL,notpytestnodes;twoHTTPrequests themselves succeed",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "official_examples": [
+        "examples/disaggregated/disaggregated_serving/kv_events.sh"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_serving/kv_events.sh": "f7a150edd6793efd255137eba94f9eedc3a7f5ecf06dc1e1adc4bde5481276f2"
+      },
+      "collected": [],
+      "execution_run_id": "jittor_events_01",
+      "config_identity": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 100,
+        "gpu_memory_utilization": 0.8,
+        "KV_bytes": 536870912,
+        "max_num_seqs": 2,
+        "input": "Both original quantumcomputing prompts;each80greedy Tokens;payload unchanged exceptofficialHF_MODEL_NAMEenv selection",
+        "kv_events": "Original ZMQpublisher topic kv-events;byteidentical pinnedsubscriber explicitlysupplied because referencedrelativepath absent",
+        "isolation": "Verified separatePIDnamespace;originalpkill retained andtransparentobserver returnsactual0/1",
+        "Raw_scope": "Firstactualprefill1x151936 FP32 under matchingTokenIDs/positions;laterRaw/Processed/Logprobs/fulloutputTokenIDs notcollected"
+      },
+      "successful_HTTP_requests": 2,
+      "generated_tokens": 160,
+      "received_BlockStored_batches": 10,
+      "original_pkill_exit_codes": [
+        0,
+        1
+      ],
+      "model_API_exit_code": -9,
+      "subscriber_exit_code": -9,
+      "Core_exit_code": 0,
+      "failure_classification": "COMMON_ORIGINAL_SCRIPT_CLEANUP_IN_DECLARED_ENVIRONMENT_NOT_JITTOR_SPECIFIC",
+      "raw_artifact": "private-evidence:r108/jittor_events_01/receipt.json",
+      "raw_sha256": "5f571ea2dc86d96b2c84f177f84534046bc585d7fb627cc81cf000de155181fe",
+      "lifecycle_artifact": "private-evidence:r108/jittor_events_01/namespace_waits.jsonl",
+      "lifecycle_sha256": "cb15129d53fab1b3ad4a14b859f48c389167bd7907c65864f07e76253a4ac236",
+      "pkill_artifact": "private-evidence:r108/jittor_events_01/pkill_calls.jsonl",
+      "pkill_sha256": "3edb7c04a7452afbcdd749a37db5a1e661ca0fb5337f094ee2db121199723952",
+      "commands": {
+        "actual_execution": [
+          "/usr/bin/unshare",
+          "--user",
+          "--map-root-user",
+          "--pid",
+          "--fork",
+          "--mount-proc",
+          "<STATE>/ns_reaper",
+          "<STATE>/jittor_events_01/source/kv_events.sh",
+          "<STATE>/jittor_events_01/namespace_waits.jsonl"
+        ],
+        "actual_server": [
+          "<STATE>/jittor_venv/bin/python",
+          "-B",
+          "<STATE_ROOT>/cuda-support-offline-029-20261104-r1/r3/support-lifecycle-r15/remote_cli_observer_r2.py",
+          "<STATE>/jittor_events_01/server/manager_wait.json",
+          "serve",
+          "<QWEN_CHECKPOINT>",
+          "--port",
+          "8100",
+          "--max-model-len",
+          "100",
+          "--enforce-eager",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--kv-events-config",
+          "{\"enable_kv_cache_events\": true, \"publisher\": \"zmq\", \"topic\": \"kv-events\"}",
+          "--dtype",
+          "float32",
+          "--tensor-parallel-size",
+          "1",
+          "--seed",
+          "7",
+          "--compilation-config",
+          "{\"mode\":0}",
+          "--attention-config",
+          "{\"backend\":\"TRITON_ATTN\"}",
+          "--kv-cache-memory-bytes",
+          "536870912",
+          "--max-num-seqs",
+          "2",
+          "--max-num-batched-tokens",
+          "2048",
+          "--no-async-scheduling",
+          "--shutdown-timeout",
+          "30",
+          "--worker-extension-cls",
+          "group_worker.GroupEvidence"
+        ]
+      },
+      "command": "/usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '<STATE>/ns_reaper' '<STATE>/jittor_events_01/source/kv_events.sh' '<STATE>/jittor_events_01/namespace_waits.jsonl'",
+      "command_redacted": true,
+      "discrete_outputs": [
+        {
+          "index": 0,
+          "text_equal": true,
+          "native_finish_reason": "length",
+          "jittor_finish_reason": "length",
+          "native_completion_tokens": 80,
+          "jittor_completion_tokens": 80,
+          "full_token_IDs": "NOT_COLLECTED",
+          "first_token_divergence": "NOT_COLLECTED"
+        },
+        {
+          "index": 1,
+          "text_equal": true,
+          "native_finish_reason": "length",
+          "jittor_finish_reason": "length",
+          "native_completion_tokens": 80,
+          "jittor_completion_tokens": 80,
+          "full_token_IDs": "NOT_COLLECTED",
+          "first_token_divergence": "NOT_COLLECTED"
+        }
+      ],
+      "l2_measurements": {
+        "status": "METRICS_COLLECTED_NOT_COMPLETED_ACCEPTANCE_FAILED_LIFECYCLE",
+        "reference_run_id": "r108_native_events_01",
+        "outputs": {
+          "first_prefill_raw_logits": {
+            "dtype": "FP32 first actual prefill compute_logits,storedfloat32",
+            "elements": 151936,
+            "max_abs": 0.006323814392089844,
+            "mean_abs": 0.0010481811582743212,
+            "p99_abs": 0.003540587425231931,
+            "rmse": 0.0013319544034862542,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 90.51162790697674,
+              "mean": 0.004394247578831376,
+              "p99": 0.030736619132282737
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "native_top2": {
+              "ids": [
+                10696,
+                7281
+              ],
+              "gap": 0.30995941162109375
+            },
+            "jittor_top2": {
+              "ids": [
+                10696,
+                7281
+              ],
+              "gap": 0.30857372283935547
+            }
+          }
+        },
+        "raw_artifact": "private-evidence:r108/EVENTS_MORI_INDEPENDENT_AUDIT.json",
+        "raw_sha256": "e9a2e8ea29a676a17e53c9aff807114c949176aff65b559149b247c381b1c5d6",
+        "scope": "Firstactualprefill1x151936 FP32 under matchingTokenIDs/positions;laterRaw/Processed/Logprobs/fulloutputTokenIDs notcollected",
+        "full_output_TokenIDs": "NOT_COLLECTED;notreconstructed"
+      }
+    },
+    "r108_native_mori_help": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 host"
+      ],
+      "requested_device": "cpu",
+      "probe_device": null,
+      "source_adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "source_framework_commit": null,
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Host CLIhelp oractualmori.io dependencyadmission only;notpytestnodes,CUDAmodelorfunctionalL1",
+      "device_execution_verified": false,
+      "model_started": false,
+      "official_examples": [
+        "examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py": "e8ad050138778cf316eee3f778a15f7409d655f19e47449cf6e68485e28c1f86"
+      },
+      "collected": [],
+      "command": "'<STATE>/native_venv/bin/python' -B '<STATE>/mori_entry.py' native help '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'",
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r108/native_mori_help/receipt.json",
+      "raw_sha256": "9d89d6c32ae332895b22f02a5d807bfafed70b9bf6dd1d0ed907c7b03ea36632",
+      "stdout_artifact": "private-evidence:r108/native_mori_help/run.log",
+      "stdout_sha256": "698cc60b8c588dc079d28af4cf4f93d7710f051db7f7dc3ff573f8a22d797c13",
+      "status": "HOST_HELP_OK_NOT_L1_PASS",
+      "l2_status": "NOT_COLLECTED_NO_MODEL_OUTPUTS"
+    },
+    "r108_native_mori_connector_dependency": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 host"
+      ],
+      "requested_device": "cpu",
+      "probe_device": null,
+      "source_adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "source_framework_commit": null,
+      "exit_code": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "count_scope": "Host CLIhelp oractualmori.io dependencyadmission only;notpytestnodes,CUDAmodelorfunctionalL1",
+      "device_execution_verified": false,
+      "model_started": false,
+      "official_examples": [],
+      "official_source_sha256": {},
+      "collected": [],
+      "command": "'<STATE>/native_venv/bin/python' -B '<STATE>/mori_entry.py' native connector_dependency '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'",
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r108/native_mori_connector_dependency/receipt.json",
+      "raw_sha256": "5f0b8405fa7bfac53d3907c5a8ba5a5fbbdf63acb89aa329f922774bdcb4565a",
+      "stdout_artifact": "private-evidence:r108/native_mori_connector_dependency/run.log",
+      "stdout_sha256": "a5f14fce1202b524a74d23cfb5a0aaec91e140fdead48f2790250c5094e5f5e3",
+      "status": "BLOCKED_MISSING_EXTERNAL_MORI_IO",
+      "l2_status": "NOT_COLLECTED_NO_MODEL_OUTPUTS"
+    },
+    "r108_jittor_mori_help": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 host"
+      ],
+      "requested_device": "cpu",
+      "probe_device": null,
+      "source_adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Host CLIhelp oractualmori.io dependencyadmission only;notpytestnodes,CUDAmodelorfunctionalL1",
+      "device_execution_verified": false,
+      "model_started": false,
+      "official_examples": [
+        "examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py": "e8ad050138778cf316eee3f778a15f7409d655f19e47449cf6e68485e28c1f86"
+      },
+      "collected": [],
+      "command": "'<STATE>/jittor_venv/bin/python' -B '<STATE>/mori_entry.py' jittor help '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'",
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r108/jittor_mori_help/receipt.json",
+      "raw_sha256": "18d5a1772a1ea346b7659f8a30b9ae5abe17c9e657637e48faf2fc728c322f6d",
+      "stdout_artifact": "private-evidence:r108/jittor_mori_help/run.log",
+      "stdout_sha256": "fd090b27626acd93768fcf0840125fc0a19af46769f5aa8d5c27c980f0002516",
+      "status": "HOST_HELP_OK_NOT_L1_PASS",
+      "l2_status": "NOT_COLLECTED_NO_MODEL_OUTPUTS"
+    },
+    "r108_jittor_mori_connector_dependency": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 host"
+      ],
+      "requested_device": "cpu",
+      "probe_device": null,
+      "source_adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "exit_code": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "count_scope": "Host CLIhelp oractualmori.io dependencyadmission only;notpytestnodes,CUDAmodelorfunctionalL1",
+      "device_execution_verified": false,
+      "model_started": false,
+      "official_examples": [],
+      "official_source_sha256": {},
+      "collected": [],
+      "command": "'<STATE>/jittor_venv/bin/python' -B '<STATE>/mori_entry.py' jittor connector_dependency '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'",
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:r108/jittor_mori_connector_dependency/receipt.json",
+      "raw_sha256": "0a123bdf7b0fbfff00575dc7f152a62593d2b76c44326342c36393bb85261adf",
+      "stdout_artifact": "private-evidence:r108/jittor_mori_connector_dependency/run.log",
+      "stdout_sha256": "7e3e7f2c9aa3be6220de4bc38c62c0ea48a2785fb5cd3d36349a2527fa9ab7f0",
+      "status": "BLOCKED_MISSING_EXTERNAL_MORI_IO",
+      "l2_status": "NOT_COLLECTED_NO_MODEL_OUTPUTS"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency. R91 officialDashboards:Grafana two original configurations imported and70 real historical-metric queries finite;original raw-JSON API400 retained;Perses original0.55.1 format prerequisite still blocked. Monitoring host-only,no new CUDA inference or PASS. PR65/69 review dependency retained. R90 independent unmergedPR68 exacte2candidate:Native4RAGmodescomplete;Jittor first42documentembedding Core-11,HTTP500,finalfallbackNOTCOLLECTED,noBpairedL2;keptseparatefrommainmeta blocker. NoPASS,Frameworkedit,repeatReward/Classificationorcertificategatebypass. R93 Scale Out at actual9d900976:text original Native/Jittor CUDA and first-step FP32 descriptive audit complete;image Native original succeeds but Jittor service startup fails in vision rotary provider before client,API/Core exit1;no image pairedL2. Whole taskPARTIAL,notPASS.All156 prior run objects and actual sourceSHAs preserved. Candidate vision-rotary and multidimensional-position delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R94 exactPR71candidate BF16 ScaleOutimage original paired and audited;oldFP32text evidence retained withdtype-matched current-source review. FP16Multimodal single-image source supported,butothersevenofficialmembers unverified;wholegroupPARTIAL. Historical160originalruns unchanged. R95 unit-tests专项:85 exact historical nodes retained,123 new unique official nodes executed. CPU164pass/6fail,CUDA33pass/5fail;Native164/6 and38/0. Register9 complete additional file/device records and2 blockers;whole1468-file task staysPARTIAL. Adapter404Host and157Runtime tracked separately. FullNativecollection67664nodes/116errors/72module-skips is discovery only,not execution or full denominator. All167 old runs unchanged. Candidate Qwen3-VL visual embedding merge delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R96 PR74 exact-candidate onlineURL/base64 supported within declaredBF16 scope;wholeMultimodalPARTIAL2of8sources. Actual RawMax0.5 and completeToken differences retained. A five thinking-budget assertions stillFAIL,BLOCKED_FRAMEWORK_TENSOR_COMPARISON;outputequality notoverride. Previous174historicruns and3newcertificate runs unchanged. R97 actualpostPR74main96b0f2c:17new uniqueofficialCPU nodes;Native17PASS,Jittor16PASS1FAIL. Cumulative225officialnodes;4new completefileCPUrecords,1blockedfile. NewJittorXPUcapabilityqueryfailure retained. SixcommonversionFAIL andfiveBLOCKED_FRAMEWORK_TENSOR_COMPARISONFAIL unchanged. Threeimport-only environmentfirsterrors preserved,notnodefailures;no208oldnode reruns. Wholeunit-testsPARTIAL,formalCUDA21/69. R98 actualmain5ae6632:30new uniqueofficialCUDA nodes;Native30PASS,Jittor29PASS1FAIL,no skips/resource/collectionfailures. Cumulative255officialnodes,3new completeCUDAfile records,1blockedfile;8passing assertions infailedfile notpromoted. SyntheticbadwordFP32 L2:1533finite errorszero,3intentional-Infmasks exact;allfiniteNativevalueszero so relativeerrorundefined. NewAdaptergathervisibilityfailure preserved;225oldnodes notrerun;192oldrawruns unchanged. unit-testsPARTIAL,formalCUDA21/69. R99: official vision embedding Offline qwen3_vl branch completed Native three 2048-dimensional BF16 CUDA outputs; Jittor converted-model construction fails at public Module.to(meta), owner/Core exit1. Sibling Online NOT_RUN due to common server prerequisite. L2 paired outputs NOT_COLLECTED; all200 previous run objects and real SHAs preserved. No new Support PASS. PR80 scoped BlockTable gather delta reviewed against actual current-source FP32/FP16/BF16 minimal official normal-generation regressions. Existing source manifests, pins and historical run identities retained. No whole-task PASS from certificate refresh. PR80 independent B regression:9originalBlockTable+4InputBatch nodes allPASS on actual43e19f1, fallback0 andexit0. Original R98 failure preserved; one prior Jittor-only failure repaired. Zero new unique nodes:255 remains unchanged;unit-testsPARTIAL. FP32/FP16/BF16 minimal normalgeneration also pass;not new floatingL2 or wholeOfflinePASS. R100: original multi-image Native generate/chat complete at actual f1e9d1b; Jittor fails two-image encoder metadata concatenation before request. Paired L2/fallback NOT_COLLECTED. Five other source prerequisites explicitly blocked without pretending execution; two previous accepted source records and all202 old run objects unchanged. Multimodal PARTIAL, no new whole-task PASS. R107 independently accepts one of five DisaggregatedServing originals:unchanged disagg_proxy_demo.py,Native/Jittor sameQwen3-0.6B FP32 TP1 eager fourCompletion/Chat stream/nonstream requests,4directExternalKVhits and112actualKVlayerinjections perbackend. Firstactual Prefill/Decode Rawdescriptiveaudit andfullTokens preserved. OriginalCPUproxySIGINT OSexit-2 isnotchangedto0;APIownersandCoreexit0. Otherfouroriginals awaitingA,wholetaskPARTIAL;formal21/69and255publicunitnodes unchanged.",
+  "scope": "Ten complete declared CUDA tasks retained through explicit case/dtype-bound source review of PR38 buffers.py. Historical raw runs, source commits, descriptive numerical data, task conditions and restrictions are unchanged. Three actual candidate official-workflow regressions cover FP32/FP16/BF16 boundaries; they do not create new whole tasks or new L2 comparisons. Strict dtype-bound provenance validation adds negative tests. N-gram whole task is not promoted: the speculative_decoding group has other unexecuted original sources. No Framework, approved L2 policy or holdout changes. Complete declared four-source Reasoning task: all nine original requests per endpoint, scoped public first-Chat numerical sample, explicit Tool/Responses protocol assertions, retained initial1024 truncations and actual cb56 run identity under bounded FP16 review. Structured Outputs Client has complete declared five-constraint evidence in both transports and five matched numerical probes. Its initial Offline cache precheck remains historical; current Offline acceptance is recorded separately below. Offline now has independently complete declared Qwen3/FP32/eager original-workload evidence andfour first-position Raw Logit audits. Together withcomplete Client this coversboth sources ofStructured Outputs underthe representative-configuration contract. Earlier3B cacheprecheck remains historical;default3B/defaultcompile stayunverified. Both official Automatic Prefix Caching sources now have complete independent declared Qwen3/FP32/eager workflow evidence,real cachehitcounters andmatching firstschedulerstep Raw Logits audits. Original0.29 default APCon behavior isexplicit;separate explicitOFF comparison retained without relabeling originalruns. Defaultmodels/defaultcompile/otherconfigurations remainunverified. Async Streaming now has complete independent original-main declared Qwen3/FP32/eager DELTA workflow evidence,all three requests andreal EngineCore exits,and three matched first-position Raw Logits audits. Original sampling preserved;concurrency/cancellation/default Llama not claimed. Historical R15 candidate remains unchanged. Offline Metrics now has complete independent declared Qwen3/FP32/eager original-workflow evidence,actual typed metric counter/histogram checks,and four matched first-step Raw Logits audits. Duration observations are not performance acceptance;speculative Vector/default OPT/default compilation not claimed. Local ExampleConnector all3 official sources now have complete declared Qwen3 FP32 paired disk KV save/load evidence and8 matching first-position Raw vocab audits. Original gated model and later numerical stages unverified. Original shell owner OS0 and both child public cleanup are recorded without fabricating separate first-child OS status. PR42 source review adds exact public-framework FP32/FP16/BF16 startup boundary evidence for transaction-owned CUDA attribute query registration. All95 previous raw run objects remain unchanged. New Batch Invariance staysPARTIAL withdefault OPT compile blocker andno new floatingL2;no existing wholePASS is invented or removed. Context firstofficialQwen3 FP16sourceandseparatelylabeled32769/40961probesaudited;wholegroupPARTIALdueoriginalQwen1Mprerequisites. LatestRLTP4NCCLsuccess/GlooCPUcoordinationfailurepreservedasdependencyBLOCKED,noB rerun. PR44actualdefaultoutput/stagedtransferdelta reviewedwithnecessarycurrentFP32/FP16/BF16boundaries;all99oldrunobjectsunchanged,noFrameworkorvalidatorchange. Original OpenTelemetry client withactualOPT125M FP32sameGPU Native/Jittorpair nowcompletes fullselected OTLP/gRPC workflow andfirstbeam-prefillRawaudit. All114oldrawrunsunchanged;ContextandRLblockersretained,KVrecoveryNativefailurepreservedoutsidecheckoutandAcontinuesitsfix. No Framework,productruntime,threshold orvalidatorchange. PR48 exact candidate dense Prompt Embedding and shared Msgpack shape boundary independently accepted with dtype-matched source-certificate regressions. All116 historical raw records and formal17 task statuses preserved;new Prompt group registration remains separate. Both official Prompt Embedding sources nowcomplete declared Qwen3 FP16 dense Offline(single+batch)andOnline(Chat+Completion)Native/JittorCUDAacceptance and stage-separated descriptive audit. Exact candidate CEA runtime retained;no raw identities or116 previous original run objects changed. Complete selected official Prometheus/Grafana workflow now audited with actual paired CUDA services,all 27 original dashboard queries and matched first-prefill Raw tensors. Previous raw runs and source identities are unchanged. No Framework, product, validator, threshold or holdout change. All three selected official Chatbot sources now complete local UI/API, history/session and per-request first-prefill Raw FP32 audits. Four actual model executions yield six source/backend records; one formal task. All 124 previous run objects retain their actual source identities. No product, Framework, validator, tolerance or holdout change. Tensorizer local FP32 official serialize tested on current public runtime: Native success, Jittor failure in Tensor/None queue sentinel, plus112missing private buffers. No restored-output or L2 completion claim. All prior run objects remain unchanged. Official TinyBERT Offline classification Native succeeds;Jittor Adapter zero-KV slot mapping fails before requests. Online remainsNOT_RUN,noL2comparison,noPASSincrease.All prior132runobjects preserved. Speech OpenAI Nativeoriginal two mains/fourrequests complete;JittorsharedWhisperservicefailsatpublicConv1dunbatchedinput. BothJittorclientsNOT_RUN andsourcesdependencyBLOCKED,noL2comparison,noPASSincrease.All prior134runobjects preserved. R85 RAG Native both originals/single+interactive complete at actual b688c30;Jittor shared convert=embed prerequisite fails on public meta-device API,clientsNOT_RUN,L2notcollected. Framework compatibility BLOCKED;safeAdapteralternative not ruled out. Historical raw objects unchanged and no new PASS. Current-source triton-only replay delta reviewed against exact-source FP32/FP16/BF16 small replay-off regressions; all older run objects and their real source identities unchanged. No full old-task reruns or new PASS from certificate refresh. Ray batch original Native import API blocker recorded on actual81f5876;JittorNOT_RUN,no model/device/L2 claim. Original run objects unchanged. R87 exact official sequence reward checkpoint: Native Offline4/Online2 scores valid;Jittor Offline construct fails on meta;OnlineNOT_RUN;pairedL2NOT_COLLECTED;noPASS. R89 officialNER at actual8b1e7a8:Native both originals complete14x37scores;Jittor warmup AdapterzeroKV IndexError,parent/Core1;OnlineNOT_RUN;pairedL2NOTCOLLECTED;noPASS. PR65 remains separate unapproved dependency. R91 officialDashboards:Grafana two original configurations imported and70 real historical-metric queries finite;original raw-JSON API400 retained;Perses original0.55.1 format prerequisite still blocked. Monitoring host-only,no new CUDA inference or PASS. PR65/69 review dependency retained. R90 independent unmergedPR68 exacte2candidate:Native4RAGmodescomplete;Jittor first42documentembedding Core-11,HTTP500,finalfallbackNOTCOLLECTED,noBpairedL2;keptseparatefrommainmeta blocker. NoPASS,Frameworkedit,repeatReward/Classificationorcertificategatebypass. R93 Scale Out at actual9d900976:text original Native/Jittor CUDA and first-step FP32 descriptive audit complete;image Native original succeeds but Jittor service startup fails in vision rotary provider before client,API/Core exit1;no image pairedL2. Whole taskPARTIAL,notPASS.All156 prior run objects and actual sourceSHAs preserved. Candidate vision-rotary and multidimensional-position delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R94 exactPR71candidate BF16 ScaleOutimage original paired and audited;oldFP32text evidence retained withdtype-matched current-source review. FP16Multimodal single-image source supported,butothersevenofficialmembers unverified;wholegroupPARTIAL. Historical160originalruns unchanged. R95 unit-tests专项:85 exact historical nodes retained,123 new unique official nodes executed. CPU164pass/6fail,CUDA33pass/5fail;Native164/6 and38/0. Register9 complete additional file/device records and2 blockers;whole1468-file task staysPARTIAL. Adapter404Host and157Runtime tracked separately. FullNativecollection67664nodes/116errors/72module-skips is discovery only,not execution or full denominator. All167 old runs unchanged. Candidate Qwen3-VL visual embedding merge delta independently reviewed against exact-source FP16/BF16 image workflows and minimal FP32/FP16/BF16 normal-generation regressions. Original run objects and source identities preserved. No whole-task PASS from certificate refresh. R96 PR74 exact-candidate onlineURL/base64 supported within declaredBF16 scope;wholeMultimodalPARTIAL2of8sources. Actual RawMax0.5 and completeToken differences retained. A five thinking-budget assertions stillFAIL,BLOCKED_FRAMEWORK_TENSOR_COMPARISON;outputequality notoverride. Previous174historicruns and3newcertificate runs unchanged. R97 actualpostPR74main96b0f2c:17new uniqueofficialCPU nodes;Native17PASS,Jittor16PASS1FAIL. Cumulative225officialnodes;4new completefileCPUrecords,1blockedfile. NewJittorXPUcapabilityqueryfailure retained. SixcommonversionFAIL andfiveBLOCKED_FRAMEWORK_TENSOR_COMPARISONFAIL unchanged. Threeimport-only environmentfirsterrors preserved,notnodefailures;no208oldnode reruns. Wholeunit-testsPARTIAL,formalCUDA21/69. R98 actualmain5ae6632:30new uniqueofficialCUDA nodes;Native30PASS,Jittor29PASS1FAIL,no skips/resource/collectionfailures. Cumulative255officialnodes,3new completeCUDAfile records,1blockedfile;8passing assertions infailedfile notpromoted. SyntheticbadwordFP32 L2:1533finite errorszero,3intentional-Infmasks exact;allfiniteNativevalueszero so relativeerrorundefined. NewAdaptergathervisibilityfailure preserved;225oldnodes notrerun;192oldrawruns unchanged. unit-testsPARTIAL,formalCUDA21/69. R99: official vision embedding Offline qwen3_vl branch completed Native three 2048-dimensional BF16 CUDA outputs; Jittor converted-model construction fails at public Module.to(meta), owner/Core exit1. Sibling Online NOT_RUN due to common server prerequisite. L2 paired outputs NOT_COLLECTED; all200 previous run objects and real SHAs preserved. No new Support PASS. PR80 scoped BlockTable gather delta reviewed against actual current-source FP32/FP16/BF16 minimal official normal-generation regressions. Existing source manifests, pins and historical run identities retained. No whole-task PASS from certificate refresh. PR80 independent B regression:9originalBlockTable+4InputBatch nodes allPASS on actual43e19f1, fallback0 andexit0. Original R98 failure preserved; one prior Jittor-only failure repaired. Zero new unique nodes:255 remains unchanged;unit-testsPARTIAL. FP32/FP16/BF16 minimal normalgeneration also pass;not new floatingL2 or wholeOfflinePASS. R100: original multi-image Native generate/chat complete at actual f1e9d1b; Jittor fails two-image encoder metadata concatenation before request. Paired L2/fallback NOT_COLLECTED. Five other source prerequisites explicitly blocked without pretending execution; two previous accepted source records and all202 old run objects unchanged. Multimodal PARTIAL, no new whole-task PASS. R107 independently accepts one of five DisaggregatedServing originals:unchanged disagg_proxy_demo.py,Native/Jittor sameQwen3-0.6B FP32 TP1 eager fourCompletion/Chat stream/nonstream requests,4directExternalKVhits and112actualKVlayerinjections perbackend. Firstactual Prefill/Decode Rawdescriptiveaudit andfullTokens preserved. OriginalCPUproxySIGINT OSexit-2 isnotchangedto0;APIownersandCoreexit0. Otherfouroriginals awaitingA,wholetaskPARTIAL;formal21/69and255publicunitnodes unchanged. R108 independently confirms kv_events.sh commonoriginalcleanupFAIL:actualpkillreturns0,1;set-e shell1,API/subscriberSIGKILL-9;10decodedBlockStoredbatchesand2requests160Tokenseachbackendcomplete,zeroJittorfallback. FirstprefillRawFP32Max0.006323814392089844 retainedwithout numericalPASS;fulloutputTokenIDs NOT_COLLECTED. MoRIoriginalHosthelp0afterisolatedmsgpack/Quartinstall;realMoRIIOexternalruntimeabsent,bothimportchecks1;CUDAmodelNOT_RUN. GroupremainsPARTIAL,public21/69/255registeredunitnodes and303actualnodesunchanged. InheritsunchangedPR90evidence;noFramework/product/validator/toleranceedit.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
