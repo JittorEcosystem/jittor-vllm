@@ -110,7 +110,9 @@ def patch_block_tables(module):
     orig_append = cls.append_block_ids
     orig_gather = cls.gather_block_tables
     orig_apply = cls.apply_staged_writes
-    gather_parameters = inspect.signature(orig_gather).parameters
+    # An adapter wrapper can accept fewer arguments than the upstream method
+    # advertised by functools.wraps. Inspect the callable we actually invoke.
+    gather_parameters = inspect.signature(orig_gather, follow_wrapped=False).parameters
     accepts_outputs = 'out' in gather_parameters and 'out_ptrs' in gather_parameters
 
     def append_block_ids(self, *args, **kwargs):
