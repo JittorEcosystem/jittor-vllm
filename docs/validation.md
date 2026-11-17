@@ -996,9 +996,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| CPU | 1 个配置;  | 未验证 | — | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置;  | 阻塞 | — | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/deployment/chart-helm/README.md` | {"parameters": {"dtype": "NOT_APPLICABLE_HOST_TEMPLATES", "input": "All5 original YAML test suites and10 assertions;originalchart values/templates unchanged"}} | {"backend": "Official helm-unittest expected YAML values;not a Native model comparison"}; {"policy": "Exact official Host assertions;no numericalmodelacceptance"} | 98dff2a / 0a23c24 / 46efe7a | ["All five original testfiles and ten helm-unittest assertions pass unchanged,plus lint andrender exit0. Hosttool execution is not Native/Jittor model or CUDA L1.", "No usable isolated Kubernetes/CUDA deployment environment was established;currenthost has no kubectl,docker orkind executables. No externalcluster orusercredentials accessed. Real Native/Jittor deployment,requests,device placement,fallback andshutdown NOT_RUN.", "Helm3.19.0 andhelm-unittest1.2.1 release assets are isolated andchecksumverified. Modelweights,Framework,officialtemplates,testsandassertions unchanged.", "No modelnumericoutputs,generatedTokenIDs or errorstatistics collected;L2not applicable to Hosttemplate assertions,CUDAmodelL2 remainsnot_evaluated.", "Hosttenassertions do notaddtenpytestnodes:existing303actual and255publicunique officialnodes unchanged. No wholeCUDASupportPASS claimed."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/deployment/chart-helm/README.md` / cpu | reason: Runall officialHelm YAMLassertions unmodified;Hosttoolsonly,no model/deviceinference; target_level: Host; command: helm unittest . --output-type JUnit --output-file &lt;PRIVATE_STATE>/junit.xml; reference_command: Original YAMLexpectedvalues evaluatedby helm-unittest;no Native/Jittor modelpair | 未验证; ["All five original testfiles and ten helm-unittest assertions pass unchanged,plus lint andrender exit0. Hosttool execution is not Native/Jittor model or CUDA L1.", "No usable isolated Kubernetes/CUDA deployment environment was established;currenthost has no kubectl,docker orkind executables. No externalcluster orusercredentials accessed. Real Native/Jittor deployment,requests,device placement,fallback andshutdown NOT_RUN.", "Helm3.19.0 andhelm-unittest1.2.1 release assets are isolated andchecksumverified. Modelweights,Framework,officialtemplates,testsandassertions unchanged.", "No modelnumericoutputs,generatedTokenIDs or errorstatistics collected;L2not applicable to Hosttemplate assertions,CUDAmodelL2 remainsnot_evaluated.", "Hosttenassertions do notaddtenpytestnodes:existing303actual and255publicunique officialnodes unchanged. No wholeCUDASupportPASS claimed."]; Official Hosttool contractPASS10/10,not Jittor CPUmodelacceptance |
+| `example:examples/deployment/chart-helm/README.md` / cuda | reason: CompleteofficialHostworkflow executed;CUDAdeploymentprerequisite absent,do notfabricateGPUrun_id; target_level: L1; command: NOT_RUN:requiresactualisolatedKubernetes/CUDAdeployment andNative/Jittor image/environments; reference_command: NOT_RUN:sameactualdeploymentwithNativevLLM0.29.0 | 阻塞; ["All five original testfiles and ten helm-unittest assertions pass unchanged,plus lint andrender exit0. Hosttool execution is not Native/Jittor model or CUDA L1.", "No usable isolated Kubernetes/CUDA deployment environment was established;currenthost has no kubectl,docker orkind executables. No externalcluster orusercredentials accessed. Real Native/Jittor deployment,requests,device placement,fallback andshutdown NOT_RUN.", "Helm3.19.0 andhelm-unittest1.2.1 release assets are isolated andchecksumverified. Modelweights,Framework,officialtemplates,testsandassertions unchanged.", "No modelnumericoutputs,generatedTokenIDs or errorstatistics collected;L2not applicable to Hosttemplate assertions,CUDAmodelL2 remainsnot_evaluated.", "Hosttenassertions do notaddtenpytestnodes:existing303actual and255publicunique officialnodes unchanged. No wholeCUDASupportPASS claimed."]; No real isolatedKubernetes CUDAdeployment orNative/Jittor modelpair;Hostresult cannotpromoteCUDA |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-rl"></a>
 
@@ -5321,6 +5335,19 @@ Firstactual Prefill/Decode FP32 compute_logits,each151936values;actual modeltoke
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-r110-helm-official-host-01"></a>
+
+### PyTorch：r110 helm official host 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 10 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 host; cpu.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

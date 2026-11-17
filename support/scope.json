@@ -77265,36 +77265,76 @@
       "catalog_refs": [
         "example:examples/deployment/chart-helm/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "execution": "Official helm-unittest Host execution only",
+        "Helm": "3.19.0",
+        "helm-unittest_release": "1.2.1",
+        "public_framework_pin": "0a23c241;notexecuted by Helm"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "NOT_APPLICABLE_HOST_TEMPLATES",
+        "input": "All5 original YAML test suites and10 assertions;originalchart values/templates unchanged"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/deployment/chart-helm/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Official helm-unittest expected YAML values;not a Native model comparison"
+      },
+      "tolerances": {
+        "policy": "Exact official Host assertions;no numericalmodelacceptance"
+      },
+      "device_execution": {
+        "scope": "Host template/assertion process only;no CUDA orTensorplacement claim"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r110_helm_official_host_01",
+        "private-evidence:r110/OFFICIAL_HOST_ASSERTION_RESULTS.json"
+      ],
+      "limitations": [
+        "All five original testfiles and ten helm-unittest assertions pass unchanged,plus lint andrender exit0. Hosttool execution is not Native/Jittor model or CUDA L1.",
+        "No usable isolated Kubernetes/CUDA deployment environment was established;currenthost has no kubectl,docker orkind executables. No externalcluster orusercredentials accessed. Real Native/Jittor deployment,requests,device placement,fallback andshutdown NOT_RUN.",
+        "Helm3.19.0 andhelm-unittest1.2.1 release assets are isolated andchecksumverified. Modelweights,Framework,officialtemplates,testsandassertions unchanged.",
+        "No modelnumericoutputs,generatedTokenIDs or errorstatistics collected;L2not applicable to Hosttemplate assertions,CUDAmodelL2 remainsnot_evaluated.",
+        "Hosttenassertions do notaddtenpytestnodes:existing303actual and255publicunique officialnodes unchanged. No wholeCUDASupportPASS claimed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
           "status": "unverified",
-          "selection": null
+          "scope": "Official Hosttool contractPASS10/10,not Jittor CPUmodelacceptance",
+          "selection": {
+            "reason": "Runall officialHelm YAMLassertions unmodified;Hosttoolsonly,no model/deviceinference",
+            "target_level": "Host",
+            "command": "helm unittest . --output-type JUnit --output-file <PRIVATE_STATE>/junit.xml",
+            "reference_command": "Original YAMLexpectedvalues evaluatedby helm-unittest;no Native/Jittor modelpair"
+          }
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "scope": "No real isolatedKubernetes CUDAdeployment orNative/Jittor modelpair;Hostresult cannotpromoteCUDA",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No actualCUDAdeployment/modeloutputs;Hosttemplate assertionshaveno floatingnumericL2"
+          },
+          "selection": {
+            "reason": "CompleteofficialHostworkflow executed;CUDAdeploymentprerequisite absent,do notfabricateGPUrun_id",
+            "target_level": "L1",
+            "command": "NOT_RUN:requiresactualisolatedKubernetes/CUDAdeployment andNative/Jittor image/environments",
+            "reference_command": "NOT_RUN:sameactualdeploymentwithNativevLLM0.29.0"
+          }
         },
         "rocm": {
           "status": "unverified",
