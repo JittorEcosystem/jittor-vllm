@@ -1,16 +1,66 @@
 {
   "schema_version": 1,
-  "date": "2026-11-12",
-  "status": "pending_installed_validation",
+  "date": "2026-11-18",
+  "status": "bounded_ngram_pass",
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
   "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
   "installation": {
+    "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-    "status": "pending"
+    "mode": "Fresh isolated installation of the integration with its declared default dependency URLs. No source overlay, manual tensor injection or replaced model buffers.",
+    "torch-reference": {
+      "pip_report_sha256": "723c444c4b67c64c1dce89328ea6701fae984ad3e5ab97405f8c066a1f209b5c",
+      "pip_check": "No broken requirements found.",
+      "selected_versions": {
+        "vllm": "0.29.0",
+        "torch": "2.13.0",
+        "triton": "3.7.1"
+      },
+      "core_archives": {}
+    },
+    "jt-installed": {
+      "pip_report_sha256": "758aef4d8ff74a3535d786e61ec2efc4621d22168c2c566ef52691a539ba4994",
+      "pip_check": "No broken requirements found.",
+      "selected_versions": {
+        "jittor-vllm": "2.0.0.dev6",
+        "jittor": "2.0.2",
+        "jittor-compat": "2.0.2",
+        "vllm": "0.29.0",
+        "torch": "2.13.0",
+        "triton": "3.7.1"
+      },
+      "core_archives": {
+        "jittor": {
+          "url": "https://codeload.github.com/Jittor/jittor/tar.gz/2e46cfc373953940817450afa7354f696419bef2",
+          "archive_info": {
+            "hashes": {
+              "sha256": "1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+            },
+            "hash": "sha256=1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+          }
+        },
+        "jittor-compat": {
+          "url": "https://codeload.github.com/Jittor/jittor/tar.gz/2e46cfc373953940817450afa7354f696419bef2",
+          "archive_info": {
+            "hashes": {
+              "sha256": "1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+            },
+            "hash": "sha256=1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+          },
+          "subdirectory": "compat"
+        }
+      }
+    }
   },
-  "environment": {},
+  "environment": {
+    "python": "3.11.17",
+    "os": "Linux x86_64",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "driver": "580.178.04",
+    "cuda_toolkit": "13.0.88"
+  },
   "runs": {
     "jittor_host": {
       "backend": "jittor",
@@ -49067,10 +49117,199 @@
       "raw_artifact": "fp32-logprob-evidence/legacy-bfloat16-regression.json",
       "raw_sha256": "748261dfdf8b35f4793a53a88f1df68d57fc1f66e8e6489a301e1e3c0b4766ea",
       "placement_scope": "Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied."
+    },
+    "ngram_merged_official_native": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "source_adapter_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "official_examples": [
+        "examples/features/speculative_decoding/spec_decode_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/speculative_decoding/spec_decode_offline.py": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "device_execution_verified": true,
+      "fallback_count": 0,
+      "raw_artifact": "ngram-default-install/gpu-evidence/official-native.receipt.json",
+      "raw_sha256": "f9ec2af1f7370ede9191a8b5218a33870bd3c40b53354b0f085feb78166524f1",
+      "observations_sha256": "f7c592eacd3d1b0c12ee69a22446a10d559a66907a3044d61954cb999cbc57cb",
+      "stdout_sha256": "336be01818f8e4f6a4282a254fe8a0a72c06299e9810414e7f4ee8ab70dff4e4",
+      "placement_scope": "Executed the pinned official script, four requests, greedy N-gram, 256 emitted tokens. Separate matched-history audits in maintenance_regressions.ngram_merged_default.",
+      "command": [
+        "${NGRAM_STATE}/torch-reference/bin/python",
+        "${NGRAM_STATE}/checks_slurm/observe_official.py",
+        "${NGRAM_STATE}/gpu-evidence/official-native",
+        "${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py",
+        "--method",
+        "ngram",
+        "--model-dir",
+        "${NGRAM_STATE}/verified-model",
+        "--dataset-name",
+        "random",
+        "--random-input-len",
+        "128",
+        "--random-output-len",
+        "64",
+        "--num-prompts",
+        "4",
+        "--output-len",
+        "64",
+        "--num-spec-tokens",
+        "2",
+        "--prompt-lookup-min",
+        "1",
+        "--prompt-lookup-max",
+        "4",
+        "--max-model-len",
+        "512",
+        "--tp",
+        "1",
+        "--seed",
+        "7",
+        "--enforce-eager",
+        "--print-output"
+      ]
+    },
+    "ngram_merged_official_jittor": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0 API",
+      "source_adapter_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "official_examples": [
+        "examples/features/speculative_decoding/spec_decode_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/speculative_decoding/spec_decode_offline.py": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "device_execution_verified": true,
+      "fallback_count": 0,
+      "raw_artifact": "ngram-default-install/gpu-evidence/official-jittor.receipt.json",
+      "raw_sha256": "ddd24ca5c0479ed99d28ae45f9c8c3883e2457d2f1cb83a2db4e21416272c643",
+      "observations_sha256": "a7d5f77fcc2e8734a4ea235ae91632e4fda90eee51dd13112f026dc45aca4c86",
+      "stdout_sha256": "0241ada97cf12e0fc078da7d6c345b239d1b299d72bffcfea92425a594d48210",
+      "placement_scope": "Executed the pinned official script, four requests, greedy N-gram, 256 emitted tokens. Separate matched-history audits in maintenance_regressions.ngram_merged_default.",
+      "command": [
+        "${NGRAM_STATE}/jt-installed/bin/python",
+        "${NGRAM_STATE}/checks_slurm/observe_official.py",
+        "${NGRAM_STATE}/gpu-evidence/official-jittor",
+        "${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py",
+        "--method",
+        "ngram",
+        "--model-dir",
+        "${NGRAM_STATE}/verified-model",
+        "--dataset-name",
+        "random",
+        "--random-input-len",
+        "128",
+        "--random-output-len",
+        "64",
+        "--num-prompts",
+        "4",
+        "--output-len",
+        "64",
+        "--num-spec-tokens",
+        "2",
+        "--prompt-lookup-min",
+        "1",
+        "--prompt-lookup-max",
+        "4",
+        "--max-model-len",
+        "512",
+        "--tp",
+        "1",
+        "--seed",
+        "7",
+        "--enforce-eager",
+        "--print-output"
+      ]
+    },
+    "ngram_merged_official_native_triton": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "source_adapter_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "official_examples": [
+        "examples/features/speculative_decoding/spec_decode_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/speculative_decoding/spec_decode_offline.py": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "device_execution_verified": true,
+      "fallback_count": 0,
+      "raw_artifact": "ngram-default-install/gpu-evidence/official-native-triton.receipt.json",
+      "raw_sha256": "89bdf86baaf7e209ebbeba64988135e27249fe577682fe831be3a6a86c7b7c8f",
+      "observations_sha256": "a7d5f77fcc2e8734a4ea235ae91632e4fda90eee51dd13112f026dc45aca4c86",
+      "stdout_sha256": "c17b4f7c571321433c88b1462ba796afeef5b9670b642d0998e4c0d0619ffbe9",
+      "placement_scope": "Executed the pinned official script, four requests, greedy N-gram, 256 emitted tokens. Separate matched-history audits in maintenance_regressions.ngram_merged_default.",
+      "command": [
+        "${NGRAM_STATE}/torch-reference/bin/python",
+        "${NGRAM_STATE}/checks_slurm/official_control.py",
+        "${NGRAM_STATE}/gpu-evidence/official-native-triton",
+        "${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py",
+        "--method",
+        "ngram",
+        "--model-dir",
+        "${NGRAM_STATE}/verified-model",
+        "--dataset-name",
+        "random",
+        "--random-input-len",
+        "128",
+        "--random-output-len",
+        "64",
+        "--num-prompts",
+        "4",
+        "--output-len",
+        "64",
+        "--num-spec-tokens",
+        "2",
+        "--prompt-lookup-min",
+        "1",
+        "--prompt-lookup-max",
+        "4",
+        "--max-model-len",
+        "512",
+        "--tp",
+        "1",
+        "--seed",
+        "7",
+        "--enforce-eager",
+        "--print-output"
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
-  "scope": "Prior run records are historical on this dependency pin until rerun.",
+  "scope": "CUDA Qwen3-0.6B eager TP1 N-gram on the current pins. Other workflows retain historical evidence only.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
@@ -52604,6 +52843,510 @@
         "archive_bytes": 2580301207,
         "sha256": "76dbc37a139150c2def764cfc54606f36e4dc1a3942d17c6d266b61cc4515e87",
         "method": "Full member verification on the GPU host and again after transfer."
+      }
+    },
+    "ngram_merged_default": {
+      "onoff": {
+        "bfloat16-native": [
+          30,
+          30
+        ],
+        "bfloat16-jittor": [
+          30,
+          30
+        ],
+        "float32-native": [
+          30,
+          30
+        ],
+        "float32-jittor": [
+          30,
+          30
+        ]
+      },
+      "official": {
+        "native": [
+          2,
+          4
+        ],
+        "native-triton": [
+          4,
+          4
+        ]
+      },
+      "adapter": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+      "core": "2e46cfc373953940817450afa7354f696419bef2",
+      "pairs": {
+        "bf16": {
+          "raw": {
+            "elements": 201467136,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 30,
+            "sequences_equal": 30,
+            "stops_equal": 30,
+            "emitted": 1066,
+            "verified_distributions": 1066,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              1.7260291777926318e-06,
+              1.7260291777926318e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 30,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        },
+        "fp32": {
+          "raw": {
+            "elements": 202986496,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 30,
+            "sequences_equal": 30,
+            "stops_equal": 30,
+            "emitted": 1072,
+            "verified_distributions": 1072,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              2.0194110730287207e-06,
+              2.0194110730287207e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 30,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        },
+        "strict-bfloat16-ngram": {
+          "raw": {
+            "elements": 202378752,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 30,
+            "sequences_equal": 30,
+            "stops_equal": 30,
+            "emitted": 1072,
+            "verified_distributions": 1072,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              2.005960205053725e-06,
+              2.005960205053725e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 30,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        },
+        "strict-bfloat16-baseline": {
+          "raw": {
+            "elements": 162875392,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 30,
+            "sequences_equal": 30,
+            "stops_equal": 30,
+            "emitted": 1072,
+            "verified_distributions": 1072,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              2.005960205053725e-06,
+              2.005960205053725e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 30,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        },
+        "strict-float32-ngram": {
+          "raw": {
+            "elements": 202986496,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 30,
+            "sequences_equal": 30,
+            "stops_equal": 30,
+            "emitted": 1072,
+            "verified_distributions": 1072,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              1.8715035636773791e-06,
+              1.8715035636773791e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 30,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        },
+        "strict-float32-baseline": {
+          "raw": {
+            "elements": 162875392,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 30,
+            "sequences_equal": 30,
+            "stops_equal": 30,
+            "emitted": 1072,
+            "verified_distributions": 1072,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              1.8715035636773791e-06,
+              1.8715035636773791e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 30,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        },
+        "long-bfloat16": {
+          "raw": {
+            "elements": 17624576,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 4,
+            "sequences_equal": 4,
+            "stops_equal": 4,
+            "emitted": 104,
+            "verified_distributions": 104,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              1.6414678731813126e-06,
+              1.6414678731813126e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 4,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        },
+        "long-float32": {
+          "raw": {
+            "elements": 17624576,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0
+          },
+          "api": {
+            "requests": 4,
+            "sequences_equal": 4,
+            "stops_equal": 4,
+            "emitted": 104,
+            "verified_distributions": 104,
+            "key_set_differences": 0,
+            "rank_differences": 0,
+            "rank_outside_tie_interval": [
+              0,
+              0
+            ],
+            "rank_differences_outside_ties": 0,
+            "max_api_difference": 0.0,
+            "max_error_vs_fp64": [
+              1.794348661210421e-06,
+              1.794348661210421e-06
+            ]
+          },
+          "raw_files_equal": true,
+          "complete_records_equal": true,
+          "ordered_candidates_equal": true,
+          "fallback_count": 0,
+          "jittor_vars": true,
+          "requests": 4,
+          "nonfinite": [
+            0,
+            0
+          ],
+          "parameters": {
+            "count": 226,
+            "independent_match": true
+          },
+          "buffers": {
+            "count": 113,
+            "independent_match": true
+          }
+        }
+      },
+      "device": {
+        "index": "0",
+        "name": "NVIDIA GeForce RTX 4090",
+        "uuid": "GPU-864081fb-3c8c-b18a-1792-84da9c8b5af8",
+        "driver_version": "580.178.04",
+        "memory.used [MiB]": "1 MiB"
+      },
+      "official_records": {
+        "native": {
+          "source_sha256": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7",
+          "outputs_sha256": "f7c592eacd3d1b0c12ee69a22446a10d559a66907a3044d61954cb999cbc57cb",
+          "stdout_sha256": "336be01818f8e4f6a4282a254fe8a0a72c06299e9810414e7f4ee8ab70dff4e4",
+          "receipt_sha256": "f9ec2af1f7370ede9191a8b5218a33870bd3c40b53354b0f085feb78166524f1",
+          "requests": 4,
+          "tokens": 256
+        },
+        "jittor": {
+          "source_sha256": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7",
+          "outputs_sha256": "a7d5f77fcc2e8734a4ea235ae91632e4fda90eee51dd13112f026dc45aca4c86",
+          "stdout_sha256": "0241ada97cf12e0fc078da7d6c345b239d1b299d72bffcfea92425a594d48210",
+          "receipt_sha256": "ddd24ca5c0479ed99d28ae45f9c8c3883e2457d2f1cb83a2db4e21416272c643",
+          "requests": 4,
+          "tokens": 256,
+          "fallback_count": 0
+        },
+        "native-triton": {
+          "source_sha256": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7",
+          "outputs_sha256": "a7d5f77fcc2e8734a4ea235ae91632e4fda90eee51dd13112f026dc45aca4c86",
+          "stdout_sha256": "c17b4f7c571321433c88b1462ba796afeef5b9670b642d0998e4c0d0619ffbe9",
+          "receipt_sha256": "89bdf86baaf7e209ebbeba64988135e27249fe577682fe831be3a6a86c7b7c8f",
+          "requests": 4,
+          "tokens": 256
+        }
+      },
+      "installation": {
+        "torch-reference": {
+          "pip_report_sha256": "723c444c4b67c64c1dce89328ea6701fae984ad3e5ab97405f8c066a1f209b5c",
+          "pip_check": "No broken requirements found.",
+          "selected_versions": {
+            "vllm": "0.29.0",
+            "torch": "2.13.0",
+            "triton": "3.7.1"
+          },
+          "core_archives": {}
+        },
+        "jt-installed": {
+          "pip_report_sha256": "758aef4d8ff74a3535d786e61ec2efc4621d22168c2c566ef52691a539ba4994",
+          "pip_check": "No broken requirements found.",
+          "selected_versions": {
+            "jittor-vllm": "2.0.0.dev6",
+            "jittor": "2.0.2",
+            "jittor-compat": "2.0.2",
+            "vllm": "0.29.0",
+            "torch": "2.13.0",
+            "triton": "3.7.1"
+          },
+          "core_archives": {
+            "jittor": {
+              "url": "https://codeload.github.com/Jittor/jittor/tar.gz/2e46cfc373953940817450afa7354f696419bef2",
+              "archive_info": {
+                "hashes": {
+                  "sha256": "1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+                },
+                "hash": "sha256=1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+              }
+            },
+            "jittor-compat": {
+              "url": "https://codeload.github.com/Jittor/jittor/tar.gz/2e46cfc373953940817450afa7354f696419bef2",
+              "archive_info": {
+                "hashes": {
+                  "sha256": "1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+                },
+                "hash": "sha256=1b17458a6423993d94a9f24e9c8539bee43c796f1ac51275c89343c73ea76c04"
+              },
+              "subdirectory": "compat"
+            }
+          }
+        }
+      },
+      "python": "3.11.17",
+      "toolkit": [
+        "Cuda compilation tools, release 13.0, V13.0.88",
+        "Build cuda_13.0.r13.0/compiler.36424714_0"
+      ],
+      "cpu_smoke": {
+        "host": "q34",
+        "core": "2e46cfc373953940817450afa7354f696419bef2",
+        "status": "pending_full_gate",
+        "first_native_session": {
+          "failed": 2,
+          "passed": 4667,
+          "skipped": 3443,
+          "xfailed": 5
+        },
+        "note": "Separate from the installed GPU evidence."
+      },
+      "archive_verification": {
+        "files": 11487,
+        "uncompressed_bytes": 10580546008,
+        "bytes": 1679940026,
+        "sha256": "5d7cef5b003e1e043eb368456c26673e559cdef24bcfb4a8c128bfa69c11a85e"
       }
     }
   },

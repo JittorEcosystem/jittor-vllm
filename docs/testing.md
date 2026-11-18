@@ -213,3 +213,11 @@ FP32 的首个偏差可以在相同的输入上复现。第一层 RMSNorm 原有
 在真实词表 logits 上同步测量 log-softmax 加 top-k=5，一次调用的中位数从 1.132 ms 降至 0.173 ms，原生为 0.108 ms。CUDA 核心专项 10 项、adapter 精度专项 6 项均通过。CPU 核心回归 329 通过，结构回归 1,665 通过、4 跳过。CPU 检查使用仅含当前 checkout 的私有 Git 配置，在 q1 的 Git 2.34.1 和本机 Git 2.54 上均执行了隔离断言。
 
 复核这组结果时，从[已验证的核心提交](https://github.com/Mo-ZheHan/jittor/commit/83d94e547fd5136629b191327a6b722106e4e33f) 构建 `jittor` 和 `jittor-compat`，并使用本节记录的 adapter。此处报告对应之前的安装组合；当前默认核心与兼容层固定为已合并的 `2e46cfc37`。证据包 `fp32-logprob-evidence.tar.gz` 含 21,244 个文件；下载后可对照 `support/results.json` 中的 `archive_verification.sha256`，再用包内的 `seal.py verify` 核对逐文件清单。验收记录命令中的 `${NGRAM_STATE}` 表示实验根目录。
+
+### 默认依赖安装复验
+
+从合并后的 adapter 源码 `2ce116ab0` 在空环境中安装，pip 直接解析核心与 compat 的上游归档 `2e46cfc37`。候选端与独立原生 vLLM 0.29.0 的 `pip check` 均通过。两端各自初始化 Qwen3-0.6B 的 226 个参数与 113 个缓存，未复制参考端的运行状态。
+
+同一张 RTX 4090、TRITON_ATTN、TP1、eager 贪心：常规 BF16、FP32 的 N-gram 各 30/30 条完整记录一致。严格模式下两个精度、两个引擎开关 N-gram 均为 30/30；另选四条长短输入，两种精度均为 4/4。八个跨框架对照合计 1,170,818,816 个原始 logits，逐文件相同，公开 logprobs、并列排名和停止原因全部对齐，候选端回退次数为零。原始官方示例按各自默认注意力后端是 2/4，显式统一 TRITON_ATTN 为 4/4。
+
+机器结果和各自的实际源码基线见 `maintenance_regressions.ngram_merged_default`。旧运行只计入各自记录的版本。仓外证据包 `ngram-default-install.tar.gz` 的 SHA256 为 `5d7cef5b003e1e043eb368456c26673e559cdef24bcfb4a8c128bfa69c11a85e`。
