@@ -209,3 +209,5 @@ FP32 的首个偏差可以在相同的输入上复现。第一层 RMSNorm 原有
 默认 eager 与显式严格模式分别测量。需要同一引擎开关 N-gram 的输出也一致时，在启动原生或 Jittor 进程前设置 `VLLM_BATCH_INVARIANT=1`，同时选择 `attention_config={"backend": "TRITON_ATTN"}`。这一模式在固定批次归约、分段计算和 sampler 中使用上游的 batch-invariant 算法。BF16 原生／Jittor 开关对照的完整公开记录分别为 30/30 和 30/30，FP32 分别为 30/30 和 30/30。原生官方脚本默认选 FLASH_ATTN、Jittor 默认选 TRITON_ATTN 的对照仍是 2/4；显式统一 TRITON_ATTN 为 4/4。
 
 常规 BF16 每版两轮交替计时，各十个整轮样本。变更前／后中位数为 7.776/7.747 秒，原生中位数 3.435 秒。Jittor 严格 BF16 为 14.318 秒（五次）。这些计时不采集 logits/logprobs。其他芯片、其他模型和默认 FlashAttention 的数值一致性不在本次验证范围，支持表继续标记部分验证。完整记录见 `maintenance_regressions.ngram_fp32_logprobs`；证据包中的 `reproduce.sh` 可重跑。
+
+在真实词表 logits 上同步测量 log-softmax 加 top-k=5，一次调用的中位数从 1.132 ms 降至 0.173 ms，原生为 0.108 ms。CUDA 核心专项 10 项、adapter 精度专项 6 项均通过。CPU 核心回归 329 通过，结构回归 1,665 通过、4 跳过。CPU 检查使用仅含当前 checkout 的私有 Git 配置，在 q1 的 Git 2.34.1 和本机 Git 2.54 上均执行了隔离断言。
