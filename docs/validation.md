@@ -12,7 +12,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | 660 个节点; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | 部分验证 | [Jittor：b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor：b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor：b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor：b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor：b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor：b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor：b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor：b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor：b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor：b1 r138 jittor cpu attention 01](#execution-b1-r138-jittor-cpu-attention-01)<br>[Jittor：b1 r138 jittor cpu head 01](#execution-b1-r138-jittor-cpu-head-01)<br>[Jittor：b1 r139 jittor cpu 01](#execution-b1-r139-jittor-cpu-01)<br>[Jittor：b1 r140 jittor cpu 01](#execution-b1-r140-jittor-cpu-01)<br>[Jittor：b1 r143 jittor cpu 01](#execution-b1-r143-jittor-cpu-01)<br>[Jittor：b1 r144 jittor cpu 01](#execution-b1-r144-jittor-cpu-01)<br>[Jittor：b1 r145 jittor cpu 01](#execution-b1-r145-jittor-cpu-01)<br>[Jittor：b1 r146 jittor cpu 01](#execution-b1-r146-jittor-cpu-01)<br>[Jittor：b1 r147 jittor cpu 01](#execution-b1-r147-jittor-cpu-01)<br>[Jittor：b1 r148 jittor cpu 01](#execution-b1-r148-jittor-cpu-01)<br>[Jittor：b1 r150 jittor cpu 01](#execution-b1-r150-jittor-cpu-01)<br>[Jittor：参数与数据结构](#execution-jittor-host)<br>[Jittor：r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor：r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor：r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor：r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor：r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor：r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor：r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor：r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor：r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | 其他节点、模型及芯片 |
+| CPU | 742 个节点; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | 部分验证 | [Jittor：b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor：b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor：b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor：b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor：b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor：b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor：b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor：b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor：b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor：b1 r138 jittor cpu attention 01](#execution-b1-r138-jittor-cpu-attention-01)<br>[Jittor：b1 r138 jittor cpu head 01](#execution-b1-r138-jittor-cpu-head-01)<br>[Jittor：b1 r139 jittor cpu 01](#execution-b1-r139-jittor-cpu-01)<br>[Jittor：b1 r140 jittor cpu 01](#execution-b1-r140-jittor-cpu-01)<br>[Jittor：b1 r143 jittor cpu 01](#execution-b1-r143-jittor-cpu-01)<br>[Jittor：b1 r144 jittor cpu 01](#execution-b1-r144-jittor-cpu-01)<br>[Jittor：b1 r145 jittor cpu 01](#execution-b1-r145-jittor-cpu-01)<br>[Jittor：b1 r146 jittor cpu 01](#execution-b1-r146-jittor-cpu-01)<br>[Jittor：b1 r147 jittor cpu 01](#execution-b1-r147-jittor-cpu-01)<br>[Jittor：b1 r148 jittor cpu 01](#execution-b1-r148-jittor-cpu-01)<br>[Jittor：b1 r150 jittor cpu 01](#execution-b1-r150-jittor-cpu-01)<br>[Jittor：b1 r156 jittor cpu 01](#execution-b1-r156-jittor-cpu-01)<br>[Jittor：b1 r157 jittor cpu 01](#execution-b1-r157-jittor-cpu-01)<br>[Jittor：b1 r158 jittor cpu 01](#execution-b1-r158-jittor-cpu-01)<br>[Jittor：参数与数据结构](#execution-jittor-host)<br>[Jittor：r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor：r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor：r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor：r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor：r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor：r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor：r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor：r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor：r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | 其他节点、模型及芯片 |
 | NVIDIA / CUDA | 109 个节点; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor：r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor：r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor：r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor：r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor：r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor：r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
@@ -89,6 +89,15 @@
 | tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py [complete unchanged official CPU file] | 40 | CPU |
 | tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py [complete unchanged official CPU file] | 14 | CPU |
 | tests/v1/core/test_prefix_caching.py [complete unchanged official CPU file] | 92 | CPU |
+| tests/v1/attention/test_linear_attention_metadata_builder.py [originalCPU/Host nodes; trueprocessretained] | 4 | CPU |
+| tests/v1/attention/test_mamba_update_block_table.py [originalCPU/Host nodes; trueprocessretained] | 7 | CPU |
+| tests/v1/core/test_contiguous_kv_packing.py [originalCPU/Host nodes; trueprocessretained] | 21 | CPU |
+| tests/v1/core/test_mamba_align_chunk_split.py [originalCPU/Host nodes; trueprocessretained] | 33 | CPU |
+| tests/v1/engine/test_input_processor_trace_replay.py [originalCPU/Host nodes; trueprocessretained] | 5 | CPU |
+| tests/v1/engine/test_logprobs_processor.py [originalCPU/Host nodes; trueprocessretained] | 2 | CPU |
+| tests/v1/worker/test_gpu_batch_ordering.py [originalCPU/Host nodes; trueprocessretained] | 10 | CPU |
+| tests/v1/attention/test_mamba_update_block_table.py [originalCPU/Host nodes; trueprocessretained] | 1 | CPU |
+| tests/v1/attention/test_mamba_update_block_table.py [originalCPU/Host nodes; trueprocessretained] | 2 | CPU |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
@@ -153,6 +162,15 @@
 | `b1-cpu-test-partial-prefix-cache-hits-r150` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 部分验证; ["All selected original fileCPU assertions passed in both trueexit0 processes.", "Host/KV metadata and cache bookkeeping only; does not certifyCUDA attention kernels or fullmodel inference.", "Actualcae runSHA retained; PR99 step_trim runtime change reviewed separately for bounded CPU impact.", "No RawLogits or floating modelvectors were produced; no newL2 tolerance or 69-task wholePASS claim."] |
 | `b1-cpu-test-partial-prefix-cache-primitives-r150` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 部分验证; ["All selected original fileCPU assertions passed in both trueexit0 processes.", "Host/KV metadata and cache bookkeeping only; does not certifyCUDA attention kernels or fullmodel inference.", "Actualcae runSHA retained; PR99 step_trim runtime change reviewed separately for bounded CPU impact.", "No RawLogits or floating modelvectors were produced; no newL2 tolerance or 69-task wholePASS claim."] |
 | `b1-cpu-test-prefix-caching-r150` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 部分验证; ["All selected original fileCPU assertions passed in both trueexit0 processes.", "Host/KV metadata and cache bookkeeping only; does not certifyCUDA attention kernels or fullmodel inference.", "Actualcae runSHA retained; PR99 step_trim runtime change reviewed separately for bounded CPU impact.", "No RawLogits or floating modelvectors were produced; no newL2 tolerance or 69-task wholePASS claim."] |
+| `b1-cpu-test-linear-attention-metadata-builder-r156` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-mamba-update-block-table-r156` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-contiguous-kv-packing-r156` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-mamba-align-chunk-split-r156` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-input-processor-trace-replay-r156` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-logprobs-processor-r156` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-gpu-batch-ordering-r156` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-mamba-update-block-table-r157` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 部分验证; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
+| `b1-cpu-test-mamba-update-block-table-r158` / cpu | reason: Complete unchanged officialCPU file; no repeated historical nodes; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv in hash-bound receipt | 阻塞; ["AllCPU/Host only; noCUDA or modelinferenceclaim.", "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.", "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.", "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.", "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.", "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."] |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -7016,5 +7034,125 @@ Original CPU BlockPool/KVManager/cache state only; GPUhidden; noCUDA claim
 | [tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py) | 40 |
 | [tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py) | 14 |
 | [tests/v1/core/test_prefix_caching.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/core/test_prefix_caching.py) | 92 |
+
+<a id="execution-b1-r156-jittor-cpu-01"></a>
+
+### Jittor：b1 r156 jittor cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 75 | 7 | 0 | 1 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host only inr157/r158
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_linear_attention_metadata_builder.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_linear_attention_metadata_builder.py) | 4 |
+| [tests/v1/attention/test_mamba_update_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mamba_update_block_table.py) | 7 |
+| [tests/v1/core/test_contiguous_kv_packing.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/core/test_contiguous_kv_packing.py) | 21 |
+| [tests/v1/core/test_mamba_align_chunk_split.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/core/test_mamba_align_chunk_split.py) | 33 |
+| [tests/v1/engine/test_input_processor_trace_replay.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/engine/test_input_processor_trace_replay.py) | 5 |
+| [tests/v1/engine/test_logprobs_processor.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/engine/test_logprobs_processor.py) | 2 |
+| [tests/v1/worker/test_gpu_batch_ordering.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_batch_ordering.py) | 10 |
+
+<a id="execution-b1-r156-native-cpu-01"></a>
+
+### PyTorch：b1 r156 native cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 77 | 5 | 0 | 1 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host only inr157/r158
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_linear_attention_metadata_builder.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_linear_attention_metadata_builder.py) | 4 |
+| [tests/v1/attention/test_mamba_update_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mamba_update_block_table.py) | 7 |
+| [tests/v1/core/test_contiguous_kv_packing.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/core/test_contiguous_kv_packing.py) | 21 |
+| [tests/v1/core/test_mamba_align_chunk_split.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/core/test_mamba_align_chunk_split.py) | 33 |
+| [tests/v1/engine/test_input_processor_trace_replay.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/engine/test_input_processor_trace_replay.py) | 5 |
+| [tests/v1/engine/test_logprobs_processor.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/engine/test_logprobs_processor.py) | 2 |
+| [tests/v1/worker/test_gpu_batch_ordering.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_batch_ordering.py) | 10 |
+
+<a id="execution-b1-r157-jittor-cpu-01"></a>
+
+### Jittor：b1 r157 jittor cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host only inr157/r158
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_mamba_update_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mamba_update_block_table.py) | 1 |
+
+<a id="execution-b1-r157-native-cpu-01"></a>
+
+### PyTorch：b1 r157 native cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host only inr157/r158
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_mamba_update_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mamba_update_block_table.py) | 1 |
+
+<a id="execution-b1-r158-jittor-cpu-01"></a>
+
+### Jittor：b1 r158 jittor cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 2 | 0 | 1 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host only inr157/r158
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_mamba_update_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mamba_update_block_table.py) | 2 |
+
+<a id="execution-b1-r158-native-cpu-01"></a>
+
+### PyTorch：b1 r158 native cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host only inr157/r158
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_mamba_update_block_table.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mamba_update_block_table.py) | 2 |
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
