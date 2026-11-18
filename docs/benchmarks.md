@@ -47,3 +47,10 @@ python tools/benchmark_graph_workloads.py --backend torch-graph \
 ```
 
 数值排查时，可用 `--measure-logits --trace "$STATE/agent-native.json"` 让两侧使用同一生成历史，并另存全词表 logits。eager 对照使用 `torch-eager` 和 `jittor-eager`。观察 logits 的运行只用于数值检查。集成开关及设备范围见[开发说明](development.md)和[功能与芯片支持](support.md)。
+
+观察 eager 和图重放时输入同一份生成历史。对比工具按请求和序列长度对齐快照。用 `--require-exact` 检查 Jittor eager 与重放是否逐元素一致。与独立原生参考对比时可省略该参数，保留实际误差统计。日志及快照保存在仓外。
+
+```bash
+python tools/compare_graph_workloads.py "$STATE/jittor-eager.json" "$STATE/jittor-graph.json" \
+  --require-exact --output "$STATE/workload-comparison.json"
+```

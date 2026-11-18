@@ -49,6 +49,7 @@ HOST_FILES = frozenset((
 
 RUNTIME_FILES = frozenset((
     'tests/test_graph_generation.py',
+    'tests/test_bf16_graph_workloads.py',
     'tests/test_async_output_cuda.py',
     'tests/test_decode_key_warps.py',
     'tests/test_prefill_attention.py',

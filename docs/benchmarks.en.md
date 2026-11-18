@@ -47,3 +47,10 @@ python tools/benchmark_graph_workloads.py --backend torch-graph \
 ```
 
 For numerical diagnosis, `--measure-logits --trace "$STATE/agent-native.json"` feeds both arms the same generated history and saves full-vocabulary logits. Use `torch-eager` and `jittor-eager` for eager controls. Runs that observe logits are for numerical comparisons. See [development](development.en.md) and [feature and hardware support](support.en.md) for integration flags and device scope.
+
+Use the same measured token history for the observed eager and graph runs. The comparison aligns each snapshot by request and sequence length. Use `--require-exact` for the Jittor eager/replay regression. Omit it to report numerical differences against the independent native reference. Logs and snapshot archives stay outside the repository.
+
+```bash
+python tools/compare_graph_workloads.py "$STATE/jittor-eager.json" "$STATE/jittor-graph.json" \
+  --require-exact --output "$STATE/workload-comparison.json"
+```

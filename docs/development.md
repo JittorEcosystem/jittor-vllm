@@ -8,7 +8,7 @@
 
 `jittor.module_patches` 注册 before-import / after-import 适配，事务负责所有权与回滚；`vllm.general_plugins` 注册 worker 检查。未知私有签名不得套用旧补丁，运行和编译错误不能被当成成功。
 
-安装版本和固定源码在 `pyproject.toml`、`compatibility.json` 维护，CI 核对两者一致。本开发版需要尚待合入的核心修复，包括异步 fetch 进度、存储读者排序、数组放置及捕获状态：[核心工作记录](https://github.com/Jittor/jittor/issues/18167)、[状态别名](https://github.com/Jittor/jittor/pull/18177)、[捕获中的索引写入](https://github.com/Jittor/jittor/pull/18178)。安装约束直接取得配套源码；版本准入不代表整库或所有芯片验收。
+安装版本和固定源码在 `pyproject.toml`、`compatibility.json` 维护，CI 核对两者一致。本开发版需要尚待合入的核心修复，包括异步 fetch 进度、存储读者排序、数组放置、捕获状态和 BF16 数值：[核心工作记录](https://github.com/Jittor/jittor/issues/18167)、[状态别名](https://github.com/Jittor/jittor/pull/18177)、[捕获中的索引写入](https://github.com/Jittor/jittor/pull/18178)、[BF16 捕获写入](https://github.com/Jittor/jittor/pull/18183)及 [RMSNorm 权重精度](https://github.com/Jittor/jittor/pull/18182)。安装约束直接取得配套源码；版本准入不代表整库或所有芯片验收。
 
 ## 显式图重放
 
@@ -19,19 +19,22 @@
 | `JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1` | 使用 Jittor CUDA 解码注意力与 KV 镜像 |
 | `JITTOR_VLLM_DECODE_REPLAY=1` | 显式捕获解码步骤 |
 | `JITTOR_VLLM_REPLAY_MULTI=1` | 按解码 batch 尺寸保留独立捕获 |
+| `JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1` | 请求陆续完成时允许捕获较小的解码 batch |
 | `JITTOR_VLLM_MIRROR_INPLACE=1` | 在模型所拥有的镜像存储上更新 KV |
 | `JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1` | 刷新镜像后保留适用的显式解码捕获 |
 | `JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1` | 使用 Jittor CUDA prefill 注意力 |
 | `JITTOR_VLLM_PREFILL_REPLAY=1` | 为适用的新请求捕获 prefill |
 | `JITTOR_VLLM_NATIVE_METADATA_ANY=1` | 为适用 batch 使用原生元数据路径 |
-| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | FP32、head_dim=128 的分片归约；默认 0 使用既有布局 |
+| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | FP32 和 BF16、head_dim=128 的分片归约。默认 0 使用既有布局 |
 | `JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1` | 为适用的现代 `AsyncOutput` 提交异步输出副本 |
 
 这些实验性开关不扩大支持声明。当前实测配置与限制以[功能与芯片支持](support.md)及[验证记录](validation.md)为准，复现见[测试说明](testing.md)。
 
 ### Prefill 的适用范围与状态所有权
 
-捕获范围为未量化 FP32、CUDA、TP1/PP1/DP1，关闭 prefix caching、chunked prefill、LoRA、speculative decoding 和 DBO。只有本次调度的所有请求均为新请求时才捕获；混合新旧请求、encoder-decoder 及额外模型输入使用既有执行路径。
+捕获范围为 CUDA 上未量化的 FP32 或 BF16，TP1/PP1/DP1，关闭 prefix caching、chunked prefill、LoRA、speculative decoding 和 DBO。本次调度的所有请求须为新请求，最长 query 须为 2 至 128 token。更长的 query 由固定版本的 vLLM Triton 注意力处理。混合新旧请求、encoder-decoder 及额外模型输入使用既有执行路径。
+
+启用 key 分片后，若紧凑 KV 表容量超过 512 个位置，BF16 解码增加一次跨 CUDA 线程块归约。各分片以 FP32 累积分子、最大值和分母。CUDA BF16 RMSNorm 按 vLLM CUDA 内核的顺序在 FP32 下乘权重，再统一转换精度。
 
 缓存键包括输入规模、注意力边界与实际 KV 对象身份，最多保留八份捕获。捕获同时持有对应 KV 对象，防止对象身份复用造成误命中；淘汰时使捕获失效。元数据作为每次调用的显式输入，结束后恢复解码模板，并标记本模型所拥有的 KV 镜像需要刷新。其他模型的镜像不参与更新。
 

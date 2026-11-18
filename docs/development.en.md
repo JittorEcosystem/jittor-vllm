@@ -8,7 +8,7 @@ This repository owns vLLM-specific integration. General computation, storage, de
 
 `jittor.module_patches` registers before-import / after-import integration, with transactions owning rollback; `vllm.general_plugins` registers worker checks. Unknown private signatures must not receive an old patch. Runtime and compilation errors cannot count as success.
 
-`pyproject.toml` and `compatibility.json` own installation versions and fixed sources, checked together in CI. This development version requires pending core fixes for async fetch progress, storage reader ordering, array placement and captured state: [core work](https://github.com/Jittor/jittor/issues/18167), [state aliases](https://github.com/Jittor/jittor/pull/18177), and [captured indexed writes](https://github.com/Jittor/jittor/pull/18178). Installation constraints fetch the matching source. Version admission does not certify the whole library or every device.
+`pyproject.toml` and `compatibility.json` own installation versions and fixed sources, checked together in CI. This development version requires pending core fixes for async fetch progress, storage reader ordering, array placement and captured state: [core work](https://github.com/Jittor/jittor/issues/18167), [state aliases](https://github.com/Jittor/jittor/pull/18177), [captured indexed writes](https://github.com/Jittor/jittor/pull/18178), [BF16 captured writes](https://github.com/Jittor/jittor/pull/18183), and [RMSNorm weight precision](https://github.com/Jittor/jittor/pull/18182). Installation constraints fetch the matching source. Version admission does not certify the whole library or every device.
 
 ## Explicit graph replay
 
@@ -19,19 +19,22 @@ Automatic graph replay cannot see all vLLM attention state in ordinary model-cal
 | `JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1` | Jittor CUDA decode attention and KV mirrors |
 | `JITTOR_VLLM_DECODE_REPLAY=1` | Explicit decode capture |
 | `JITTOR_VLLM_REPLAY_MULTI=1` | Separate captures per decode batch size |
+| `JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1` | Permit subsequent decode capture sizes when requests finish |
 | `JITTOR_VLLM_MIRROR_INPLACE=1` | Update KV in model-owned mirror storage |
 | `JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1` | Keep applicable explicit decode captures across mirror refresh |
 | `JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1` | Jittor CUDA prefill attention |
 | `JITTOR_VLLM_PREFILL_REPLAY=1` | Capture eligible new-request prefills |
 | `JITTOR_VLLM_NATIVE_METADATA_ANY=1` | Native metadata path for applicable batches |
-| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | Sharded reduction for FP32, head_dim=128; default 0 retains the existing layout |
+| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | Sharded reduction for FP32 and BF16, head_dim=128. Default 0 retains the existing layout |
 | `JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1` | Async copies for eligible modern `AsyncOutput` |
 
 These experimental flags do not broaden support claims. Recorded configurations and limits belong in [support](support.en.md) and [validation](validation.en.md); reproduction is in [testing](testing.en.md).
 
 ### Prefill scope and state ownership
 
-Capture is restricted to unquantized FP32 CUDA, TP1/PP1/DP1, with prefix caching, chunked prefill, LoRA, speculative decoding and DBO disabled. Every request in that scheduled call must be new. Mixed existing/new requests, encoder-decoder models and additional model inputs use the existing execution path.
+Capture is limited to unquantized FP32 or BF16 on CUDA with TP1/PP1/DP1, prefix caching, chunked prefill, LoRA, speculative decoding and DBO disabled. Every request must be new and the longest query must be between 2 and 128 tokens. The pinned vLLM Triton attention handles longer queries. Mixed existing/new requests, encoder-decoder models and additional model inputs use the existing execution path.
+
+With key sharding enabled, BF16 decode uses a second reduction across thread blocks when the packed KV table represents more than 512 positions. Each segment accumulates its numerator, maximum and denominator in FP32. CUDA BF16 RMSNorm matches the vLLM CUDA kernel’s FP32 weight multiply followed by a single cast.
 
 The cache key includes input geometry, attention bounds and actual KV object identity. At most eight captures are retained. Each capture also holds its KV objects to prevent identity reuse; eviction invalidates the capture. Metadata is explicit on each invocation. The decode template is restored afterward, and this model's owned KV mirrors are marked for refresh. Other models' mirrors are untouched.
 
