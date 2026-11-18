@@ -150,12 +150,23 @@ def execution_sections(results, english):
         ('adapter_code_commit','vLLM 集成','vLLM integration','JittorEcosystem/jittor-vllm')):
         commit = results.get(key)
         if commit:lines.append('- '+(en if english else zh)+': [`'+commit[:7]+'`](https://github.com/'+repo+'/commit/'+commit+')')
+    snapshots = results.get('baseline_transition', {}).get('previous_snapshots', {})
+    if snapshots:
+        lines += ['Previous dependency baselines:' if english else '上一个依赖版本的原始验收记录：', '']
+        for label, snapshot in snapshots.items():
+            page = 'validation.en.md' if english else 'validation.md'
+            lines.append(f"- [{label} ({snapshot['commit'][:7]})]"
+                         f"(https://github.com/JittorEcosystem/jittor-vllm/blob/{snapshot['commit']}/docs/{page})")
+        lines.append('')
     ids = ['execution-'+anchor(run_id) for run_id in results['runs']]
     if len(ids) != len(set(ids)):raise ValueError('execution anchors collide')
     for run_id, run in results['runs'].items():
         lines += ['<a id="execution-'+anchor(run_id)+'"></a>', '', '### '+run_title(run_id, run, english), '',
                   '| '+('Passed | Failed | Skipped | Exit code' if english else '通过 | 失败 | 跳过 | 退出码')+' |', '|---|---|---|---|',
                   '| '+' | '.join(str(run.get(key, missing)) for key in ('passed','failed','skipped','exit_code'))+' |', '']
+        if run_id in results.get('baseline_transition', {}).get('historical_run_ids', ()):
+            lines += [('Historical execution at the recorded versions.' if english else
+                       '历史执行，仅适用于记录的版本。'), '']
         hardware = ', '.join(run.get('hardware', [])) or missing
         backend = run.get('hardware_backend', missing)
         lines += [('Device record: ' if english else '设备记录：')+hardware+'; '+backend+'.', '',
@@ -242,8 +253,12 @@ def render(tasks, results, english):
                     plan = claim.get('selection') or {}
                     plan_text = '; '.join(key + ': ' + inline(value, '—') for key, value in plan.items()) or '—'
                     state = status_label(claim['status'], english)
+                    previous = claim.get('previous_baseline')
+                    if previous:
+                        prior = status_label(previous['claim']['status'], english)
+                        state += (' (previous baseline: ' if english else '（旧基线：') + prior + (')' if english else '）')
                     run = results['runs'].get(claim.get('run_id'), {})
-                    if run.get('exit_code', 0) != 0 and claim['status'] != 'blocked':
+                    if run.get('exit_code', 0) != 0 and claim['status'] != 'blocked' and not previous:
                         state = 'Failed run' if english else '运行失败'
                     reasons = [inline(case.get('limitations'), ''), inline(claim.get('scope'), '')]
                     reason = '; '.join(dict.fromkeys(r for r in reasons if r)) or '—'

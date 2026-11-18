@@ -209,6 +209,7 @@ def adapter_record_matches(case, backend, results):
 
 
 def validate_device_claims(scope, results):
+    historical_runs = set(results.get('baseline_transition', {}).get('historical_run_ids', ()))
     for case in scope['cases']:
         devices = case.get('backends', {})
         if set(devices) != set(BACKENDS):
@@ -216,6 +217,13 @@ def validate_device_claims(scope, results):
         for backend, claim in devices.items():
             if claim.get('status') not in {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}:
                 raise ValueError('invalid backend status')
+            previous = claim.get('previous_baseline')
+            if previous:
+                original = previous['claim'].get('run_id')
+                if original not in historical_runs or original not in results['runs']:
+                    raise ValueError('historical baseline lacks its recorded execution')
+            if claim['status'] in ('supported', 'partial') and claim.get('run_id') in historical_runs:
+                raise ValueError('historical execution cannot establish current-pin acceptance')
             if claim['status'] not in ('supported', 'partial'):
                 continue
             run = results['runs'].get(claim.get('run_id'))
@@ -300,7 +308,10 @@ def check():
             if not filename.startswith('tests/') or filename not in lock['files']:
                 raise ValueError('test suite references a missing upstream file')
     scope = json.loads((ROOT / 'support/scope.json').read_text())
-    validate_device_claims(scope, json.loads((ROOT / 'support/results.json').read_text()))
+    results = json.loads((ROOT / 'support/results.json').read_text())
+    if results['framework_source_commit'] != compatibility['framework_source']['commit']:
+        raise ValueError('validation baseline differs from the default framework pin')
+    validate_device_claims(scope, results)
     allowed = {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}
     seen = set()
     for case in scope['cases']:

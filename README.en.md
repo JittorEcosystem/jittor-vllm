@@ -12,7 +12,7 @@ Run a pinned **vLLM** release through **Jittor + jittor.compat**. After installi
 | Jittor / jittor-compat | 2.0.2 |
 | Adapter | 2.0.0.dev6 (development release) |
 
-Recorded validation covers **85 official tests**: host parameter/data-structure contracts and selected CUDA operations. Tested platforms are Linux x86_64 and NVIDIA RTX 4090. Other chips, complete model inference and production performance require separate acceptance. See [feature and hardware support](docs/support.en.md).
+Historical validation covers **85 official tests**: host parameter/data-structure contracts and selected CUDA operations. Tested platforms are Linux x86_64 and NVIDIA RTX 4090. Other chips, complete model inference and production performance require separate acceptance. See [feature and hardware support](docs/support.en.md).
 
 ## Getting started
 

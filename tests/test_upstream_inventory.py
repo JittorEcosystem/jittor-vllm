@@ -153,7 +153,20 @@ def test_runner_retains_failed_identity_evidence(monkeypatch, tmp_path):
 def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
     results = json.loads((inventory.ROOT / 'support/results.json').read_text())
-    case = next(c for c in scope['cases'] if c['backends']['cuda']['status'] == 'supported')
+    # Make the positive control independent of the number of configurations
+    # accepted on today's pin. Mutate exactly one field in each negative case.
+    case = copy.deepcopy(next(c for c in scope['cases'] if c.get('test_nodes')
+                              and not c.get('official_examples')))
+    case.update(adapter_commit=results['adapter_code_commit'],
+                framework_commit=results['framework_source_commit'],
+                upstream_commit=results['upstream_commit'])
+    case['backends'] = {device: {'status': 'unverified'} for device in inventory.BACKENDS}
+    case['backends']['cuda'].update(status='partial', run_id='guard-control',
+                                    hardware=['RTX 4090'], coverage_complete=False)
+    results['runs']['guard-control'] = dict(backend='jittor', hardware_backend='cuda',
+        hardware=['RTX 4090'], exit_code=0, collected=list(case['test_nodes']))
+    scope = {'cases': [case]}
+    inventory.validate_device_claims(scope, results)
     if fault == 'backend':
         case['backends']['ascend'] = dict(case['backends']['cuda'])
     elif fault == 'hardware':
@@ -164,6 +177,25 @@ def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
         case['framework_commit'] = '0' * 40
     with pytest.raises(ValueError):
         inventory.validate_device_claims(scope, results)
+
+
+def test_validation_baseline_tracks_the_installed_pin(inventory):
+    path = inventory.ROOT / 'support/results.json'
+    results = json.loads(path.read_text())
+    results['framework_source_commit'] = '0' * 40
+    path.write_text(json.dumps(results))
+    with pytest.raises(ValueError, match='default framework pin'):
+        inventory.check()
+
+
+def test_historical_run_cannot_be_promoted_after_pin_change(inventory):
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    case = next(c for c in scope['cases'] if c['backends']['cuda'].get('previous_baseline'))
+    claim = case['backends']['cuda']
+    claim.update(status='partial', run_id=claim['previous_baseline']['claim']['run_id'])
+    with pytest.raises(ValueError, match='historical execution'):
+        inventory.validate_device_claims({'cases': [case]}, results)
 
 
 def test_support_discovery_excludes_docs_models_and_nonrunnable_examples():
@@ -249,10 +281,16 @@ def test_tests_are_one_peer_of_examples(english):
     assert rendered.count('| ' + label + ' |') == 1
     assert '/tests/test_sampling_params.py)' not in rendered
     assert rendered.index(label) < rendered.index('/examples/basic/offline_inference)')
-    assert ('[Partially verified]' if english else '[部分验证]') in rendered
     assert 'validation'+('.en' if english else '')+'.md#unit-tests' in rendered
-    # Snapshot count follows the reviewed real CUDA registrations, not acceptance criteria.
-    assert ('86 selected nodes' if english else '86 个选定节点') in rendered
+    cases = next(t['cases'] for t in validation_inputs()[-1] if t['id'] == 'unit-tests')
+    nodes = {n for c in cases if c['backends']['cuda']['status'] in ('partial', 'supported')
+             for n in c['test_nodes']}
+    row = next(line for line in rendered.splitlines() if line.startswith('| ' + label))
+    if nodes:
+        assert (f'{len(nodes)} selected nodes' if english else f'{len(nodes)} 个选定节点') in row
+    else:
+        assert '<br>' not in row
+
 
 
 def test_selected_passes_do_not_certify_whole_test_suite():
@@ -395,12 +433,14 @@ def test_readable_evidence_replaces_json_links_and_preserves_counts(english):
     module, report, scope, catalog, _, tasks = validation_inputs()
     results = json.loads((ROOT / 'support/results.json').read_text())
     results = copy.deepcopy(results)
+    results['environment'] = {'python': '3.11.14', 'gpu': 'NVIDIA GeForce RTX 4090'}
     results['runs']['torch_host'].update(passed=70, failed=1, skipped=0, exit_code=1)
     text = report.render(tasks, results, english)
     assert '| 70 | 1 | 0 | 1 |' in text
     assert '| 71 | 0 | 0 | 0 |' in text
     assert '| 14 | 0 | 0 | 0 |' in text
     assert '#execution-jittor-host)' in text
+    assert ('Historical execution' if english else '历史执行') in text
     assert 'id="execution-jittor-host"' in text
     assert 'id="execution-torch-host"' in text
     assert results['environment']['python'] in text and 'RTX 4090' in text
@@ -455,7 +495,8 @@ def test_public_matrix_omits_cpu_but_keeps_cpu_validation(english):
     assert report.DEVICES==('cpu','cuda','rocm','ascend')
     assert '| CPU |' not in matrix
     assert '| CPU |' in ledger
-    assert report.cell(tasks[0],'cpu',english).split('<br>')[0].startswith('[Partially verified' if english else '[部分验证')
+    expected = 'partial' if report.selected(tasks[0]['cases'], 'cpu') else 'unverified'
+    assert report.cell(tasks[0], 'cpu', english).startswith('[' + report.status_label(expected, english) + ']')
     broken=copy.deepcopy(tasks)
     broken[0]['cases'][0]['backends']['cpu']={'status':'supported','run_id':'missing-cpu-evidence'}
     with pytest.raises(ValueError):report.validate_records(broken,results)

@@ -2,6 +2,7 @@
 import ast
 
 PUBLIC_IMPORTS = {
+    "jittor.kernels",  # public executor-owned external kernel frontend
     "jittor", "jittor.compat.shim", "jittor.compat.module_patcher",
     "jittor.compat.permissive",
     "jittor.compat.transaction", "jittor.compat.diagnostics",

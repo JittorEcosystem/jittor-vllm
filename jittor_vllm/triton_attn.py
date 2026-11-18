@@ -737,7 +737,58 @@ def patch_triton_attention_impl(module):
     return True
 
 
+class _SegmentReduction:
+    """Use upstream Triton specialization for the BF16 and FP32 decode reductions."""
+
+    def __init__(self, kernel, triton_call, tensor_spec):
+        self.kernel = kernel
+        self.arg_names = tuple(kernel.arg_names)
+        self.defaults = {n: p.default for n, p in kernel.signature.parameters.items()
+                         if p.default is not p.empty}
+        self.required = frozenset(self.arg_names) - self.defaults.keys()
+        self.triton_call = triton_call
+        self.tensor_spec = tensor_spec
+
+    def __getattr__(self, name):
+        return getattr(self.kernel, name)
+
+    def __getitem__(self, grid):
+        def launch(*args, **kwargs):
+            output = kwargs.get("output_ptr")
+            if (args or not isinstance(output, jt.Var)
+                    or str(output.dtype) not in ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
+                    or kwargs.get("USE_FP8", True) or jt.flags.auto_graph_replay
+                    or not output.is_contiguous()
+                    or not isinstance(grid, tuple) or len(grid) != 2
+                    or tuple(output.shape) != (*grid, kwargs.get("HEAD_SIZE"))
+                    or not self.required <= kwargs.keys() <= self.kernel.signature.parameters.keys()):
+                return self.kernel[grid](*args, **kwargs)
+            # The pinned reducer writes every element of this dense output.
+            # Declare a fresh graph output, then write through vLLM's view.
+            kwargs = {**self.defaults, **kwargs}
+            kwargs["output_ptr"] = self.tensor_spec(output.shape, output.dtype)
+            result = self.triton_call(
+                self.kernel, *(kwargs[n] for n in self.arg_names), grid=grid)
+            output.copy_(result)
+        return launch
+
+
+def patch_segment_reduction(module):
+    from .buffers import _native_cuda_active
+
+    kernel = getattr(module, "reduce_segments", None)
+    if kernel is None or isinstance(kernel, _SegmentReduction) or not _native_cuda_active(jt):
+        return False
+    from .cuda_rms_norm import HAS_KERNEL_FRONTEND, kernel_api
+    if not HAS_KERNEL_FRONTEND:
+        return False
+    set_attr(module, "reduce_segments",
+             _SegmentReduction(kernel, kernel_api.triton_call, kernel_api.TensorSpec))
+    return True
+
+
 PATCHES = {
+    "vllm.v1.attention.ops.triton_unified_attention": patch_segment_reduction,
     "vllm.v1.attention.backends.triton_attn": patch_triton_attention_impl,
 }
 
