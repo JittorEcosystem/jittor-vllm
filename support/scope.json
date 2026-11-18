@@ -2718,25 +2718,97 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "framework": "2.0.2",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor modelenvironments;unchangedCPUHTTPproxy in commonNative environment;sameGPUserial pair"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "selection": "Officialproxy CLI permits modelselection;declaredQwen0.6B,notothermodels"
+        }
+      ],
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "KV_bytes_each_service": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "connector": "ExampleConnector original disk transport kv_both",
+        "topology": "onePrefill+oneDecode separate processes on same physicalGPU",
+        "input": "Four fixed requests:completions/chat nonstream/stream;repeatlongcontext;fullpayload in private receipts",
+        "sampling": {
+          "temperature": 0,
+          "max_tokens": 16,
+          "seed": 7,
+          "return_token_ids": true,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "Raw_scope": "First actual compute_logits separatelyPrefill/Decode,each1x151936 FP32;firstactual modeltokenIDs/positions match acrossbackends"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r107_native_02"
+      },
+      "tolerances": {
+        "policy": "Existing descriptiveL2 only;noatol/rtol/bitwise orRawMax cutoff"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_before": 0,
+        "fallback_after": 0,
+        "model_API_Core_exit0": true,
+        "proxy_OS_exit_code": -2,
+        "proxy_expected_SIGINT_separate": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r107_native_02",
+        "r107_jittor_01",
+        "private-evidence:r107/DISAGG_PROXY_COMPLETE_AUDIT.json",
+        "private-evidence:r107/AGENT_A_DISAGG_HANDOFF_ACK.json"
+      ],
+      "limitations": [
+        "One original proxy accepted;four other task originals awaiting Agent A delivery,wholegroup PARTIAL.",
+        "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN onePrefill+oneDecode on samephysicalGPU only;not2P2D/multihost/otherdtype/defaultcompile.",
+        "FullToken IDs/text/finishreasons preserved for four actual original-proxy requests;APIresponses are not evidence of rawtensor equality.",
+        "Raw audit covers firstactual prefill/decode compute_logits only,each151936values,under matching firstforward tokenIDs/positions. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED.",
+        "Original CPU HTTP proxy in common Native environment;modelworkers independent Native/Jittor. Proxy intentionalSIGINT OSexit -2 unchanged;all modelAPI/Core exits0.",
+        "Common upstream postSIGINT output_handler EngineDeadError retained with successful preceding requests and actualOS/Coreexit0;no shutdownfix claimed.",
+        "FirstNative attempt blockedbeforeDecode modelbyGPUmemoryadmission;notJittor productFAIL. Owncache publicCore bootstrap restart is environment preparation,notmodel test.",
+        "Dynamicregistration,APIauth,concurrentloadbalancing andfaultrecovery notclaimed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2745,7 +2817,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r107_jittor_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_FOUR_MODE_PROXY_WORKFLOW",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Firstactual Prefill/Decode FP32 compute_logits,each151936values;actual modeltokenIDs andpositions matchedperrole. FourfullgeneratedTokenIDs/text/finishreasons anddirectKVmetadata audited. LaterRaw/ProcessedLogits/Logprobs/KVbyteequality NOT_COLLECTED. ModelAPI/CoreOSexits0;original CPUproxySIGINT-2 retained. No quantitative threshold."
+          },
+          "selection": {
+            "reason": "One of five required official sources;existinglocalmodel/GPU/diskconnector. Otherfourremainunverified;wholegroupPARTIAL.",
+            "target_level": "L2",
+            "command": "'<STATE>/native_venv/bin/python' -B '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py' --model Qwen3-0.6B --prefill 127.0.0.1:40233 --decode 127.0.0.1:37017 --port 42489",
+            "reference_command": "'<STATE>/native_venv/bin/python' -B '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py' --model Qwen3-0.6B --prefill 127.0.0.1:48247 --decode 127.0.0.1:32851 --port 59489"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2753,7 +2841,18 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_proxy_four_request_modes",
+        "all_full_output_IDs_text_finish_reasons_and_stream_DONE",
+        "real_four_external_KV_hits_and_112_layer_injections",
+        "all112_real_KV_files_hashed",
+        "actual_CUDA_parameters_both_model_roles",
+        "zero_Jittor_fallback_before_and_after",
+        "model_API_and_Core_owner_exits0",
+        "original_proxy_expected_SIGINT_exit_minus2_preserved",
+        "matched_actual_firstforward_inputs_and_descriptive_Raw_audit"
+      ]
     },
     {
       "id": "example:examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py",
@@ -2761,25 +2860,72 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "nixl": "1.3.2",
+        "provenance": "Agent A original paired service attempts;B R109 independent evidence/source/hash/backtrace audit only;no B NIXL rerun"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Two original chat requests on Native;Jittor fails prefill startup before proxy/request execution",
+        "tp": 1,
+        "eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "kv_bytes_per_role": 536870912,
+        "UCX_TLS": "tcp,sm,cuda_copy,cuda_ipc"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native PyTorch-vLLM0.29.0",
+        "run_id": "r109_A_original_native_multiturn_r2",
+        "scope": "Reference also fails Core lifecycle;not a valid end-to-end PASS oracle"
+      },
+      "tolerances": {
+        "policy": "Descriptive L2;no matched Jittor generated/numeric outputs available;no threshold or bitwise rule added"
+      },
+      "device_execution": {
+        "scope": "Original A evidence;B source/hash review,not B model execution",
+        "fallback": "NOT_COLLECTED in original failed model run",
+        "prefill_owner_exit_code": 1,
+        "prefill_Core_exit_code": -11
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r109_A_original_native_multiturn_r2",
+        "r109_A_original_jittor_multiturn_r1",
+        "private-evidence:r109/NIXL_INDEPENDENT_EVIDENCE_AUDIT.json",
+        "private-evidence:a-nixl-r3/NIXL_AGENT_A_HANDOFF.json"
+      ],
+      "limitations": [
+        "Actual original Jittor prefill startup fails NIXL_ERR_BACKEND before proxy or valid model generation;OS owner1 and EngineCore-11 retained. No valid paired L2 model outputs or original fallback count.",
+        "B verified A raw receipt/log hashes,exact46efe7 source,28-layer metadata,96-byte controls and four SIGSEGV stacks;not an independent B model re-execution.",
+        "Public Framework Storage.data_ptr returns Python object identity. Native 96-byte Storage/Tensor registration succeeds;Jittor Storage fails,actual Tensor pointer control succeeds. Small control is not a full KV fix.",
+        "Twenty-eight KV views share one backing;per-view pointer,storage offset,allocation size,dedup,owner lifetime and transfer/Attention semantics requirejoint validation. No safe verified candidate;Adapter-local alternatives have not been ruled out.",
+        "Separate Native/Jittor diagnostic finalization SIGSEGV in bundled libnl-route callee from system libnl-route destructor. Exact original Native Push Prefill Core matches;exact corrupt object/list mechanism unproven.",
+        "Original spawned Jittor Core dumps unavailable;do not retroactively assign diagnostic native PCs to original Jittor exits. GDB controller0 doesnot imply target0.",
+        "Native original Core exits are not hidden behind API owner0:Push Prefill andDecode-11;Multiturn Prefill-11,Decode stillalive/exitnull at capture.",
+        "Native Multiturn .29 streaming response lacks kv_transfer_params;reverse D-to-P reuse wasnot observed. Separate from Jittor registration and dependency teardown.",
+        "Original model source46efe7 retained;A investigation has no product patch,commit or PR. RepairBLOCKED;no request for further NIXL experiments."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2788,7 +2934,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r109_A_original_jittor_multiturn_r1",
+          "coverage_complete": false,
+          "l1_status": "FAIL_INIT_NIXL_REGISTRATION_REPAIR_BLOCKED",
+          "evidence_origin": "Agent A execution;B verified artifacts,not B replay",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No valid Jittor model outputs;no paired Raw/Processed Logits,Logprobs or generatedTokenIDs. Small pointer probes are not modelL2."
+          },
+          "selection": {
+            "reason": "Original NIXL startup FAIL retained separately from Native-common teardown;no safe repair candidate;B read-only evidence audit only.",
+            "target_level": "L1",
+            "command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B '<PRIVATE_STATE>/remote_cli_observer_r2.py' '<PRIVATE_STATE>/manager_wait.json' serve '<QWEN_CHECKPOINT>' --served-model-name Qwen3-0.6B --host 127.0.0.1 --port 57597 --dtype float32 --tensor-parallel-size 1 --enforce-eager --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --max-model-len 2048 --max-num-seqs 2 --max-num-batched-tokens 2048 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .25 --no-enable-prefix-caching --no-async-scheduling --seed 7 --shutdown-timeout 30 --kv-transfer-config '{\"kv_connector\": \"NixlConnector\", \"kv_role\": \"kv_producer\", \"engine_id\": \"prefill-agent-a-jittor-multiturn-r1\", \"kv_load_failure_policy\": \"fail\", \"kv_connector_extra_config\": {\"num_threads\": 1, \"bidirectional_kv_xfer\": true}}' --worker-extension-cls group_worker.GroupEvidence",
+            "reference_command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py --port 39493 --host 127.0.0.1 --prefiller-host 127.0.0.1 --prefiller-port 48779 --decoder-host 127.0.0.1 --decoder-port 50353"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2804,25 +2967,72 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "nixl": "1.3.2",
+        "provenance": "Agent A original paired service attempts;B R109 independent evidence/source/hash/backtrace audit only;no B NIXL rerun"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": "Two original chat requests on Native;Jittor fails prefill startup before proxy/request execution",
+        "tp": 1,
+        "eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "kv_bytes_per_role": 536870912,
+        "UCX_TLS": "tcp,sm,cuda_copy,cuda_ipc"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native PyTorch-vLLM0.29.0",
+        "run_id": "r109_A_original_native_push_r1",
+        "scope": "Reference also fails Core lifecycle;not a valid end-to-end PASS oracle"
+      },
+      "tolerances": {
+        "policy": "Descriptive L2;no matched Jittor generated/numeric outputs available;no threshold or bitwise rule added"
+      },
+      "device_execution": {
+        "scope": "Original A evidence;B source/hash review,not B model execution",
+        "fallback": "NOT_COLLECTED in original failed model run",
+        "prefill_owner_exit_code": 1,
+        "prefill_Core_exit_code": -11
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r109_A_original_native_push_r1",
+        "r109_A_original_jittor_push_r1",
+        "private-evidence:r109/NIXL_INDEPENDENT_EVIDENCE_AUDIT.json",
+        "private-evidence:a-nixl-r3/NIXL_AGENT_A_HANDOFF.json"
+      ],
+      "limitations": [
+        "Actual original Jittor prefill startup fails NIXL_ERR_BACKEND before proxy or valid model generation;OS owner1 and EngineCore-11 retained. No valid paired L2 model outputs or original fallback count.",
+        "B verified A raw receipt/log hashes,exact46efe7 source,28-layer metadata,96-byte controls and four SIGSEGV stacks;not an independent B model re-execution.",
+        "Public Framework Storage.data_ptr returns Python object identity. Native 96-byte Storage/Tensor registration succeeds;Jittor Storage fails,actual Tensor pointer control succeeds. Small control is not a full KV fix.",
+        "Twenty-eight KV views share one backing;per-view pointer,storage offset,allocation size,dedup,owner lifetime and transfer/Attention semantics requirejoint validation. No safe verified candidate;Adapter-local alternatives have not been ruled out.",
+        "Separate Native/Jittor diagnostic finalization SIGSEGV in bundled libnl-route callee from system libnl-route destructor. Exact original Native Push Prefill Core matches;exact corrupt object/list mechanism unproven.",
+        "Original spawned Jittor Core dumps unavailable;do not retroactively assign diagnostic native PCs to original Jittor exits. GDB controller0 doesnot imply target0.",
+        "Native original Core exits are not hidden behind API owner0:Push Prefill andDecode-11;Multiturn Prefill-11,Decode stillalive/exitnull at capture.",
+        "Native Multiturn .29 streaming response lacks kv_transfer_params;reverse D-to-P reuse wasnot observed. Separate from Jittor registration and dependency teardown.",
+        "Original model source46efe7 retained;A investigation has no product patch,commit or PR. RepairBLOCKED;no request for further NIXL experiments."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2831,7 +3041,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r109_A_original_jittor_push_r1",
+          "coverage_complete": false,
+          "l1_status": "FAIL_INIT_NIXL_REGISTRATION_REPAIR_BLOCKED",
+          "evidence_origin": "Agent A execution;B verified artifacts,not B replay",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No valid Jittor model outputs;no paired Raw/Processed Logits,Logprobs or generatedTokenIDs. Small pointer probes are not modelL2."
+          },
+          "selection": {
+            "reason": "Original NIXL startup FAIL retained separately from Native-common teardown;no safe repair candidate;B read-only evidence audit only.",
+            "target_level": "L1",
+            "command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B '<PRIVATE_STATE>/remote_cli_observer_r2.py' '<PRIVATE_STATE>/manager_wait.json' serve '<QWEN_CHECKPOINT>' --served-model-name Qwen3-0.6B --host 127.0.0.1 --port 36363 --dtype float32 --tensor-parallel-size 1 --enforce-eager --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --max-model-len 2048 --max-num-seqs 2 --max-num-batched-tokens 2048 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .25 --no-enable-prefix-caching --no-async-scheduling --seed 7 --shutdown-timeout 30 --kv-transfer-config '{\"kv_connector\": \"NixlPushConnector\", \"kv_role\": \"kv_producer\", \"engine_id\": \"prefill-agent-a-jittor-push-r1\", \"kv_load_failure_policy\": \"fail\", \"kv_connector_extra_config\": {\"num_threads\": 1}}' --worker-extension-cls group_worker.GroupEvidence",
+            "reference_command": "'<NATIVE_OR_JITTOR_VENV>/bin/python' -B upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py --port 52347 --model Qwen3-0.6B --prefill 127.0.0.1:49291 --decode 127.0.0.1:50467 --prefill-engine-id prefill-agent-a-native-push-r1 --prefill-kv-host 127.0.0.1 --prefill-side-channel-port 52117 --prefill-tp-size 1 --prefill-pp-size 1"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2847,25 +3074,80 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/kv_events.sh"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor CUDA services;unmodifiedshell/newPIDnamespace;explicit pinnedsubscriber dependencyfixture"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 100,
+        "gpu_memory_utilization": 0.8,
+        "KV_bytes": 536870912,
+        "max_num_seqs": 2,
+        "input": "Both original quantumcomputing prompts;each80greedy Tokens;payload unchanged exceptofficialHF_MODEL_NAMEenv selection",
+        "kv_events": "Original ZMQpublisher topic kv-events;byteidentical pinnedsubscriber explicitlysupplied because referencedrelativepath absent",
+        "isolation": "Verified separatePIDnamespace;originalpkill retained andtransparentobserver returnsactual0/1",
+        "Raw_scope": "Firstactualprefill1x151936 FP32 under matchingTokenIDs/positions;laterRaw/Processed/Logprobs/fulloutputTokenIDs notcollected"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/kv_events.sh"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r108_native_events_01"
+      },
+      "tolerances": {
+        "policy": "Descriptive realmetrics preserved;nonzero originalOSexit remainsfailedL1;no thresholdintroduced"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_before": 0,
+        "fallback_after_requests": 0,
+        "script_exit_code": 1,
+        "model_API_exit_code": -9,
+        "subscriber_exit_code": -9,
+        "Core_exit_code": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r108_native_events_01",
+        "r108_jittor_events_01",
+        "private-evidence:r108/EVENTS_MORI_INDEPENDENT_AUDIT.json"
+      ],
+      "limitations": [
+        "Pristine fixedlayout references a missing same-directory kv_events_subscriber.py. Explicit samepinned features/kv_events subscriber is an externaldependencyfixture,notpristine layoutPASS.",
+        "Bothbackends actualoriginalshell exits1:pkillpython0 thenpkillvllm1 triggersset-e beforefinalsuccessbanner. APIand subscriberareSIGKILL-9;Core0 followsnamespacecleanup,notfullnaturalshutdown.",
+        "Tworequests160Tokenseachbackend and10decodedBlockStoredbatchescomplete;fulltextsandall10eventcontentsmatch. ThisdoesnotmakewholelauncherL1PASS.",
+        "FirstprefillFP32Raw151936elements descriptiveMax0.006323814392089844 retained. LaterRaw/Processed/Logprobs/fullgeneratedTokenIDs andfirstToken divergence NOT_COLLECTED.",
+        "NoJittor-specificproductfailure provenatthisboundary;commonoriginalscript/environmentlifecycle blocker."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2874,7 +3156,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r108_jittor_events_01",
+          "coverage_complete": false,
+          "l1_status": "FAIL_COMMON_ORIGINAL_CLEANUP_AND_FORCED_CHILD_LIFECYCLE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "RealfirstRawmetricscollected,butoriginalworkflowfailedexit1 andfullgeneratedTokenIDs absent;no completeacceptance claim"
+          },
+          "selection": {
+            "reason": "Bothoriginalrequests andactualeventsubscriptiontested;commonoriginalcleanupFAIL retained. Noassertion,pkillreturn orsourcebyteschanged.",
+            "target_level": "L2",
+            "command": "/usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '<STATE>/ns_reaper' '<STATE>/jittor_events_01/source/kv_events.sh' '<STATE>/jittor_events_01/namespace_waits.jsonl'",
+            "reference_command": "/usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '<STATE>/ns_reaper' '<STATE>/native_events_01/source/kv_events.sh' '<STATE>/native_events_01/namespace_waits.jsonl'"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2890,34 +3188,75 @@
       "catalog_refs": [
         "example:examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "scope": "Independent Native/activatedJittor Hostadmission;no realMoRI model/CUDAworkload started"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "NOT_RUN",
+        "input": "Officialproxy --help afterisolated msgpack1.1.0 Quart0.20.0 install;actualmori.io dependencyimports fail"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py"
       ],
-      "oracle": null,
-      "tolerances": {},
+      "oracle": {
+        "backend": "Independent Native andactivatedJittor environments",
+        "scope": "Hostadmission only;modelreferenceNOT_RUN"
+      },
+      "tolerances": {
+        "policy": "No modelnumericaloutputs collected"
+      },
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r108_native_mori_help",
+        "r108_jittor_mori_help",
+        "r108_native_mori_connector_dependency",
+        "r108_jittor_mori_connector_dependency",
+        "private-evidence:r108/ISOLATED_DEPENDENCY_RECORD.json",
+        "private-evidence:r108/amd_mori_package_admission.log"
+      ],
+      "limitations": [
+        "Missingmsgpack resolvedby normalisolatedinstall;both unchangedofficial--help exit0. ThisisHostadmission,not functionalMoRItransfer or CUDA PASS.",
+        "BothactualvLLMMoRIconnector imports reportIOEngineunavailable;frommori.io failsNo module named mori.",
+        "Pinnedofficialguide specifiesROCmMoRI-IO andamd_mori. CurrentPython3.11/Linux PyPIbinaryadmission findsno matchingamd_mori distribution. NoFramework/Torch/ROCm/globalreplacement attempted.",
+        "Actualmodel/connectorCUDAworkflowandL2outputs NOT_RUN/NOT_COLLECTED becauseexternalruntimeisabsent;no JittorproductFAIL inferred."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 host"
+          ],
+          "run_id": "r108_jittor_mori_connector_dependency",
+          "scope": "Hostdependencyimport failsmori afterofficialCLIhelp0;notmodeltest"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "scope": "BLOCKED_EXTERNAL_MORI_IO_RUNTIME beforeactualCUDAmodel/connector;GPUmodelNOT_RUN",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No matchingNative/Jittor modeloutputs;externalmori.io unavailable"
+          },
+          "selection": {
+            "reason": "Officialproxy dependencieschecked;msgpackfixed,realMoRIIO runtimeunavailable. Do not fabricate connectoror modelresults.",
+            "target_level": "L1",
+            "command": "'<STATE>/jittor_venv/bin/python' -B '<STATE>/mori_entry.py' jittor help '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'",
+            "reference_command": "'<STATE>/native_venv/bin/python' -B '<STATE>/mori_entry.py' native help '<ADAPTER>/upstream/vllm/examples/disaggregated/disaggregated_serving/moriio_toy_proxy_server.py'"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2933,25 +3272,103 @@
       "catalog_refs": [
         "example:examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor serial paired sameGPU official shell plus explicitcoldcache supplemental publicAPI"
+      },
+      "models": [
+        {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "selection": "Official MODEL env override,declared Qwen3-VL2B representative;not defaultQwen2.5VL3B"
+        }
+      ],
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "KV_bytes": 536870912,
+        "pixels": {
+          "min": 1024,
+          "max": 65536
+        },
+        "dataset": "lmarena-ai/VisionArena-Chat",
+        "dataset_revision": "1394b4f59ab6f1f2e5aff6bc15b448e15960e170",
+        "input": "8 original streamed VisionArena seed0 single-image prompts;2 separate identical-input cold-cache public API requests",
+        "official_sampling": "Unchanged vllm bench original max128,server checkpoint defaults temperature0.7 top_p0.8 top_k20;not greedy",
+        "supplemental_sampling": {
+          "max_tokens": 16,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "seed": 7
+        },
+        "encoder_cache_scope": "8 original FP16 caches;4 original merger stages separated",
+        "Raw_scope": "151936 full-vocab first cold-reload RawFP16 values,storedFP32;not laterpositions,ProcessedLogits orLogprobs",
+        "declared_scope": "All one official source in task plusnecessaryrealcacheload checks;8prompts config permitted by originalNUM_PROMPTSenv"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r106_native_ec_both_complete",
+        "assertions": "Same original shell8requests and explicitsameinput2coldcache APIrequests"
+      },
+      "tolerances": {
+        "policy": "Approved descriptive L2 only;no bitwise,atol,rtol orRawMax threshold. Preserve larger19encodererror andactualToken divergence."
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_before": 0,
+        "fallback_after": 0,
+        "Core_exit0": true,
+        "scope": "Officialscript exit0/Core0;independent supplemental APIowner/Core directOSexit0.OriginalsuppressedAPIwait is not independentlyasserted."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r106_native_official_02",
+        "r106_jittor_official_01",
+        "r106_native_cache_reload_02",
+        "r106_jittor_cache_reload_01",
+        "r106_native_ec_both_complete",
+        "r106_jittor_ec_both_complete",
+        "private-evidence:r106/EC_BOTH_COMPLETE_AUDIT.json",
+        "private-evidence:r106/ENCODER_CACHE_LARGEST_ERROR.json",
+        "private-evidence:r106/BOUNDED_OBSERVATION_EXTENSION.json"
+      ],
+      "limitations": [
+        "Declared Qwen3-VL2B FP16 TP1 eager representative;originalMODEL andNUM_PROMPTS overrides permitted by unchanged script. DefaultQwen2.5VL3B and200prompt performance are unverified.",
+        "Numerical values are descriptive,no commonatol/rtol or bitwise acceptance threshold.",
+        "Original8request generated texts and API token counts captured,fullTokenIDs/finish reasons NOT_COLLECTED by original benchmarktransport. Do not infer token equality from text. Two supplement requests have exactfullTokenIDs and finishreasons.",
+        "Cold reload actually loads two unmodified saved caches on eachbackend,skips visionforward and preserves all8copiedcache hashes. Both independent API/Core OSexits0,fallback0.",
+        "Reported encoder errorincludesmainanddeepstack concatenation;component stats separate. LargestFP16 difference18.99609375 preserved with originalvalues21.953125 vs2.95703125;no qualityequivalence claim.",
+        "Originalscript internally suppresses API wait status;normalCLI return and Core0 observed. Independent supplement directly observes APIowner0 and Core0.",
+        "One-time bounded observerextension preserved;official eightrequests not restarted. Initial missingclientdependency and initial preparationRPCshutdownrace plus supplementalportTIME_WAIT preserved as preparationerrors,not acceptedL1samples."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2960,7 +3377,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r106_jittor_ec_both_complete",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_ORIGINAL_WORKFLOW_AND_REAL_COLD_RELOAD",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Actual8 original FP16 encoder caches,3563520elements,mainand3deepstack stages separate;first coldreloadRawFP16 fullvocab151936storedFP32 under exactmatching fullpromptTokenIDs. Original8fulltokens/finishreasons andpixelarrays NOT_COLLECTED;two supplementfullTokenIDs/finishreasons captured. LaterRaw,ProcessedLogits,Logprobs notcollected. Erroroutliers and actualgreedyposition9 divergence retained;no quantitative tolerance introduced."
+          },
+          "selection": {
+            "reason": "One-source unverified official task,existing localvisionmodel/GPU,officialMODEL/NUM_PROMPTS overrides. No knownfullgraph/Gloo prerequisite.",
+            "target_level": "L2",
+            "command": "MODEL='<same-local-Qwen3-VL2B>' GPU='<same-physical-index>' PORT='<isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='<private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{\"image\":1,\"video\":0}' --mm-processor-kwargs '{\"min_pixels\":1024,\"max_pixels\":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension",
+            "reference_command": "MODEL='<same-local-Qwen3-VL2B>' GPU='<same-physical-index>' PORT='<isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='<private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{\"image\":1,\"video\":0}' --mm-processor-kwargs '{\"min_pixels\":1024,\"max_pixels\":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2968,7 +3401,20 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_ec_both_shell_complete",
+        "all8_official_benchmark_requests_success",
+        "eight_actual_encoder_cache_stores",
+        "two_actual_cold_encoder_cache_disk_loads",
+        "two_matching_public_API_requests_complete",
+        "actual_vision_execution_and_cuda_parameters",
+        "same_model_and_original_image_dataset_inputs",
+        "zero_jittor_fallback",
+        "normal_original_script_and_Core_exit",
+        "independent_supplement_API_and_Core_exit0",
+        "declared_descriptive_encoder_and_Raw_audit"
+      ]
     },
     {
       "id": "example:examples/disaggregated/example_connector/decode_example.py",
@@ -73745,31 +74191,87 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_encoder_runner.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor original CPU-marked tests;CUDA visible for original pinned allocator/Event only"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged two complete CPU-marked official EncoderRunner and V1 gather test files,including draft lookahead0/1,boundary/interior misses,mixedmodalities,promptembeds andtimingregistry",
+        "requested_device": "cpu"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_encoder_runner.py"
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_uses_boundary_feature_when_cached",
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_tolerates_missing_boundary_feature",
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_raises_on_interior_miss",
+        "tests/v1/worker/test_encoder_runner.py::test_target_path_raises_on_encoder_cache_miss",
+        "tests/v1/worker/test_encoder_runner.py::test_multi_request_batch_gathers_per_request[0]",
+        "tests/v1/worker/test_encoder_runner.py::test_multi_request_batch_gathers_per_request[1]",
+        "tests/v1/worker/test_encoder_runner.py::test_gather_preserves_mixed_modalities",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_caches_outputs_without_gathering",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_is_a_noop_without_scheduled_items",
+        "tests/v1/worker/test_encoder_runner.py::test_prepare_mm_inputs_passes_prompt_embeds_through",
+        "tests/v1/worker/test_encoder_runner.py::test_prepare_mm_inputs_skips_cached_prompt_embeds",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_skips_encoder_for_prompt_embeds_only",
+        "tests/v1/worker/test_encoder_runner.py::test_encoder_timing_stats_registry"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r104_native_mm_cache_cpu_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive CPU gather error;original exact behavior assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "actual_return_tensor_device": "cpu",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r104_native_mm_cache_cpu_02",
+        "r104_jittor_mm_cache_cpu_01",
+        "private-evidence:r104/MM_CACHE_OFFICIAL_PAIR_AUDIT.json",
+        "private-evidence:r104/PREPARATION_GPU_VISIBILITY_FIRST_ERROR.json"
+      ],
+      "limitations": [
+        "Complete original named CPU-test file only;not a CUDA runtime or entireunit-tests PASS.",
+        "Original CPU pinned allocations and Event helper require CUDA visibility;all captured tensors are actual CPU. Initial hidden-GPU Native3PASS14FAIL environmentattempt preserved separately;corrected bounded Native retry17PASS.",
+        "Twelve CPU float32 output arrays and7bool masks only;no full-model or GPU numerical claim.",
+        "All255 old unique nodes reused unchanged;17 new unique CPU nodes bring actual coverage272. Existing Native/Jittor failures in other files remain."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "x86_64 CPU"
+          ],
+          "run_id": "r104_jittor_mm_cache_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_CPU_FILE",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Twelve original CPU FP32 gather return arrays and7bool masks from successful methods;descriptive floating metrics and exact masks recorded. Exception branches validated by unchanged official assertions. No CUDA model arithmetic,Token or fullunit-tests acceptance claim."
+          },
+          "selection": {
+            "reason": "Unexecuted multimodal cache behavior files with existing prerequisites;not duplicate255nodes or privatePR84dependent.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -73780,7 +74282,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cpu_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_cpu_gather_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_autoregressive_speculator.py",
@@ -74576,31 +75086,78 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_model_runner_mm_gather.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor original CPU-marked tests;CUDA visible for original pinned allocator/Event only"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged two complete CPU-marked official EncoderRunner and V1 gather test files,including draft lookahead0/1,boundary/interior misses,mixedmodalities,promptembeds andtimingregistry",
+        "requested_device": "cpu"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_model_runner_mm_gather.py"
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_uses_boundary_feature_when_cached",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_tolerates_missing_boundary_feature",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_raises_on_interior_miss",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_target_path_raises_on_encoder_cache_miss"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r104_native_mm_cache_cpu_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive CPU gather error;original exact behavior assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "actual_return_tensor_device": "cpu",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r104_native_mm_cache_cpu_02",
+        "r104_jittor_mm_cache_cpu_01",
+        "private-evidence:r104/MM_CACHE_OFFICIAL_PAIR_AUDIT.json",
+        "private-evidence:r104/PREPARATION_GPU_VISIBILITY_FIRST_ERROR.json"
+      ],
+      "limitations": [
+        "Complete original named CPU-test file only;not a CUDA runtime or entireunit-tests PASS.",
+        "Original CPU pinned allocations and Event helper require CUDA visibility;all captured tensors are actual CPU. Initial hidden-GPU Native3PASS14FAIL environmentattempt preserved separately;corrected bounded Native retry17PASS.",
+        "Twelve CPU float32 output arrays and7bool masks only;no full-model or GPU numerical claim.",
+        "All255 old unique nodes reused unchanged;17 new unique CPU nodes bring actual coverage272. Existing Native/Jittor failures in other files remain."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "x86_64 CPU"
+          ],
+          "run_id": "r104_jittor_mm_cache_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_CPU_FILE",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Twelve original CPU FP32 gather return arrays and7bool masks from successful methods;descriptive floating metrics and exact masks recorded. Exception branches validated by unchanged official assertions. No CUDA model arithmetic,Token or fullunit-tests acceptance claim."
+          },
+          "selection": {
+            "reason": "Unexecuted multimodal cache behavior files with existing prerequisites;not duplicate255nodes or privatePR84dependent.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -74611,7 +75168,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cpu_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_cpu_gather_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_model_runner_v2.py",
@@ -74834,25 +75399,62 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_rejection_sampler_chunking.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "Separate Native/Jittor original file processes;serial same physical GPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "dtype": "float32 synthetic sampler tensors",
+        "input": "Unchanged full original tests/v1/worker/test_gpu_rejection_sampler_chunking.py",
+        "models": "NOT_APPLICABLE;original lightweight fixtures",
+        "original_assertions_unchanged": true
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py"
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[processed_logits]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[processed_logprobs]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[raw_logits]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[raw_logprobs]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_iter_request_chunks_preserves_request_boundaries"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r105_native_test_gpu_rejection_sampler_chunking_01",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual output error when applicable;original exact assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "scope": "Actual synthetic sampler output CUDA tensors"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r105_native_test_gpu_rejection_sampler_chunking_01",
+        "r105_jittor_test_gpu_rejection_sampler_chunking_02",
+        "private-evidence:r105/CHUNKED_SAMPLER_PAIR_AUDIT.json",
+        "private-evidence:r105/INITIAL_COLLECTION_FAILURES.json"
+      ],
+      "limitations": [
+        "Complete named file only;unit-tests aggregate remains PARTIAL.",
+        "All255 publicly registered nodes and17 pending PR85 nodes reused without rerun.31 new unique original nodes.",
+        "Initial three pre-collection dependency errors preserved;no official node ran in those attempts and no product FAIL inferred.",
+        "Four original FP32 raw_logits/processed_logits/raw_logprobs/processed_logprobs modes,30 selected output values each;24 integer arrays and cumulative counts. Original test _verify is a fake,not a model or full speculative arithmetic."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -74861,7 +75463,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r105_jittor_test_gpu_rejection_sampler_chunking_02",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Four original FP32 raw_logits/processed_logits/raw_logprobs/processed_logprobs modes,30 selected output values each;24 integer arrays and cumulative counts. Original test _verify is a fake,not a model or full speculative arithmetic."
+          },
+          "scope": "Whole selected original file only;not whole unit-tests task.",
+          "selection": {
+            "reason": "Previously unexecuted official files with existing public framework and CUDA prerequisites;no model download.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_rejection_sampler_chunking.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_rejection_sampler_chunking.py -q -ra -p official_numeric_observer"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -74869,7 +75488,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cuda_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_synthetic_sampler_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_rejection_sampler_i64.py",
@@ -75247,25 +75874,83 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_warmup_blocks.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "Separate Native/Jittor original file processes;serial same physical GPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "dtype": "integer scheduler/reservation metadata;FP32 cache spec only",
+        "input": "Unchanged full original tests/v1/worker/test_gpu_warmup_blocks.py",
+        "models": "NOT_APPLICABLE;original lightweight fixtures",
+        "original_assertions_unchanged": true
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_warmup_blocks.py"
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_mixed_warmup_reserves_lookahead_blocks",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[dflash-4]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[draft_model-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[dspark-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[eagle-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[eagle3-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[extract_hidden_states-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[medusa-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[mlp_speculator-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[mtp-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[ngram-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[ngram_gpu-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[suffix-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_without_speculation",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_reserved_block_count_matches_real_kv_cache_manager",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[2-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[2-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[3-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[3-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[5-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[5-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[7-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[7-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_reserves_mamba_speculative_blocks[align]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_reserves_mamba_speculative_blocks[all]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_reserves_mamba_speculative_blocks[none]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r105_native_test_gpu_warmup_blocks_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual output error when applicable;original exact assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "scope": "Actual CUDA probe/synchronize;reservation and scheduler metadata only"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r105_native_test_gpu_warmup_blocks_02",
+        "r105_jittor_test_gpu_warmup_blocks_02",
+        "private-evidence:r105/WARMUP_RESERVATION_PAIR_AUDIT.json",
+        "private-evidence:r105/INITIAL_COLLECTION_FAILURES.json"
+      ],
+      "limitations": [
+        "Complete named file only;unit-tests aggregate remains PARTIAL.",
+        "All255 publicly registered nodes and17 pending PR85 nodes reused without rerun.31 new unique original nodes.",
+        "Initial three pre-collection dependency errors preserved;no official node ran in those attempts and no product FAIL inferred.",
+        "Original scheduler/warmup and real KVCacheManager allocation metadata assertions;CUDA probe and final sync actual;fixture runner stub,no model or floating output claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -75274,7 +75959,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r105_jittor_test_gpu_warmup_blocks_02",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original scheduler/warmup and real KVCacheManager allocation metadata assertions;CUDA probe and final sync actual;fixture runner stub,no model or floating output claim."
+          },
+          "scope": "Whole selected original file only;not whole unit-tests task.",
+          "selection": {
+            "reason": "Previously unexecuted official files with existing public framework and CUDA prerequisites;no model download.",
+            "target_level": "L1",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -75282,7 +75984,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cuda_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "original_exact_reservation_protocol_assertions"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_worker.py",
@@ -76953,36 +77663,76 @@
       "catalog_refs": [
         "example:examples/deployment/chart-helm/README.md"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "execution": "Official helm-unittest Host execution only",
+        "Helm": "3.19.0",
+        "helm-unittest_release": "1.2.1",
+        "public_framework_pin": "0a23c241;notexecuted by Helm"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "NOT_APPLICABLE_HOST_TEMPLATES",
+        "input": "All5 original YAML test suites and10 assertions;originalchart values/templates unchanged"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/deployment/chart-helm/README.md"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Official helm-unittest expected YAML values;not a Native model comparison"
+      },
+      "tolerances": {
+        "policy": "Exact official Host assertions;no numericalmodelacceptance"
+      },
+      "device_execution": {
+        "scope": "Host template/assertion process only;no CUDA orTensorplacement claim"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r110_helm_official_host_01",
+        "private-evidence:r110/OFFICIAL_HOST_ASSERTION_RESULTS.json"
+      ],
+      "limitations": [
+        "All five original testfiles and ten helm-unittest assertions pass unchanged,plus lint andrender exit0. Hosttool execution is not Native/Jittor model or CUDA L1.",
+        "No usable isolated Kubernetes/CUDA deployment environment was established;currenthost has no kubectl,docker orkind executables. No externalcluster orusercredentials accessed. Real Native/Jittor deployment,requests,device placement,fallback andshutdown NOT_RUN.",
+        "Helm3.19.0 andhelm-unittest1.2.1 release assets are isolated andchecksumverified. Modelweights,Framework,officialtemplates,testsandassertions unchanged.",
+        "No modelnumericoutputs,generatedTokenIDs or errorstatistics collected;L2not applicable to Hosttemplate assertions,CUDAmodelL2 remainsnot_evaluated.",
+        "Hosttenassertions do notaddtenpytestnodes:existing303actual and255publicunique officialnodes unchanged. No wholeCUDASupportPASS claimed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
           "status": "unverified",
-          "selection": null
+          "scope": "Official Hosttool contractPASS10/10,not Jittor CPUmodelacceptance",
+          "selection": {
+            "reason": "Runall officialHelm YAMLassertions unmodified;Hosttoolsonly,no model/deviceinference",
+            "target_level": "Host",
+            "command": "helm unittest . --output-type JUnit --output-file <PRIVATE_STATE>/junit.xml",
+            "reference_command": "Original YAMLexpectedvalues evaluatedby helm-unittest;no Native/Jittor modelpair"
+          }
         },
         "cuda": {
-          "status": "unverified",
-          "selection": null
+          "status": "blocked",
+          "coverage_complete": false,
+          "scope": "No real isolatedKubernetes CUDAdeployment orNative/Jittor modelpair;Hostresult cannotpromoteCUDA",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No actualCUDAdeployment/modeloutputs;Hosttemplate assertionshaveno floatingnumericL2"
+          },
+          "selection": {
+            "reason": "CompleteofficialHostworkflow executed;CUDAdeploymentprerequisite absent,do notfabricateGPUrun_id",
+            "target_level": "L1",
+            "command": "NOT_RUN:requiresactualisolatedKubernetes/CUDAdeployment andNative/Jittor image/environments",
+            "reference_command": "NOT_RUN:sameactualdeploymentwithNativevLLM0.29.0"
+          }
         },
         "rocm": {
           "status": "unverified",
