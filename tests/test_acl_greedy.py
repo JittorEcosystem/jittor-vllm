@@ -104,3 +104,20 @@ def test_entry_refuses_missing_configuration_before_Core(monkeypatch):
     monkeypatch.delenv(greedy.FLAG,raising=False)
     with pytest.raises(RuntimeError,match='explicit'):
         entry.execute('/not-opened-before-admission')
+
+
+def test_acl_entry_reuses_original_guarded_import_loader(tmp_path, monkeypatch):
+    from jittor_vllm import optional_imports
+    for key, value in environment().items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.delenv(optional_imports.OPT_IN, raising=False)
+    source = tmp_path / 'flashinfer_autotune_cache.py'
+    source.write_text('# Source is validated by the existing loader before execution\n')
+    spec = optional_imports.find_spec(optional_imports.TARGET_MODULE, [str(tmp_path)])
+    assert isinstance(spec.loader, optional_imports._LazyCompilationImport)
+    assert spec.origin == str(source)
+    monkeypatch.setenv('JT_BACKEND', 'cuda')
+    assert optional_imports.find_spec(optional_imports.TARGET_MODULE, [str(tmp_path)]) is None
+    monkeypatch.setenv('JT_BACKEND', 'acl')
+    monkeypatch.delenv(greedy.FLAG)
+    assert optional_imports.find_spec(optional_imports.TARGET_MODULE, [str(tmp_path)]) is None

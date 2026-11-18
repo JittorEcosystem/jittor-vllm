@@ -8,6 +8,10 @@
 使用既有全局设备 RNG 状态调用 CANN InplaceUniform，不需要私有 Generator 或
 offset 接口。源码存在合法路径不等于实际设备 warmup 已经通过。
 入口显式选择既有 FLASH_ATTN Adapter，不修改注意力实现。
+新 ACL 开关同时选择既有 SHA/AST 守卫的可选导入加载器：原 GPU Worker 导入
+kernel_warmup，后者会提前导入 FlashInfer cache helper。加载器的来源、版本、
+所有权守卫及真实消费错误均保留。本入口不需要旧的
+`JITTOR_VLLM_EXPERIMENTAL_ENGINE` 模式。
 
 固定0.29.0+cpu工件已有合法的`processed_logits`分支：原profile/warmup仍运行，
 首轮使用全局`rand_like`和`exponential_`；只有冗余的第二次私有Generator warmup

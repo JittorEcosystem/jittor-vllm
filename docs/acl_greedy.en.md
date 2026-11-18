@@ -24,6 +24,11 @@ existing refusal. No Generator, RNG, warmup or CUDA path is replaced. This
 opt-in permits actual device diagnosis, not model acceptance. Global RNG,
 memory snapshot, attention and cleanup still require actual execution; preserve
 their first error rather than promoting configuration checks to runtime PASS.
+The new ACL opt-in also selects the existing SHA/AST-guarded optional-import
+loaders. This is needed because the original GPU Worker imports kernel_warmup,
+which eagerly imports the FlashInfer cache helper even in this configuration.
+Loader source/version/ownership checks and actual consumer errors stay intact.
+The legacy `JITTOR_VLLM_EXPERIMENTAL_ENGINE` mode is not needed by this entry.
 
 After reusing an authorized host launcher, device lease, existing legal Core and
 isolated environment, run once:

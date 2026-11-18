@@ -163,8 +163,11 @@ class _LazyCompilationImport(importlib.abc.Loader):
 
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
+    acl_greedy = (acl_variant_selected()
+                  and os.environ.get("JITTOR_VLLM_ACL_GREEDY_ENGINE") == "1")
     if fullname != CUMEM_MODULE and (
-            fullname not in (TARGET_MODULE, LOGITS_MODULE) or os.environ.get(OPT_IN) != "1"):
+            fullname not in (TARGET_MODULE, LOGITS_MODULE)
+            or not (os.environ.get(OPT_IN) == "1" or acl_greedy)):
         return None
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)
     if (spec is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader)
