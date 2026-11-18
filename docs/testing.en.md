@@ -172,3 +172,19 @@ native/bin/python launch.py jittor recheck-ngram -- python run_case.py \
 ```
 
 For timing, remove `--audit --logprobs 5 --buffer-snapshot ...` and use `--warmup 1 --repetitions 5`. Select `launch.py native` and `--backend native` for the independent reference, or `--mode baseline` for ordinary decoding. Each `*-receipt.json` retains the actual command, including the original official entry point.
+
+### BF16 decoder precision
+
+The adapter commit is `0c36e270`, paired with core `648e6484`, compat `90557b3f` and vLLM `98dff2a8`. The independent engines used Qwen3-0.6B, TP1, eager greedy decoding, one RTX 4090 and TRITON_ATTN. Both initialized their own models and caches. All 226 parameter hashes and 113 initial buffer hashes matched. The legacy dependency pin lacks the public Triton kernel frontend and retains its prior execution path.
+
+| BF16 comparison | Complete sequences | Matched verification rows | Bitwise identical raw logits |
+|---|---:|---:|---:|
+| N-gram, 15 requests repeated twice | 30/30 | 1,326 | 201,467,136 |
+| Ordinary decoding, same workload | 30/30 | 1,066 | 161,963,776 |
+| N-gram, four additional requests with prompts up to 471 tokens | 4/4 | 116 | 17,624,576 |
+
+On equal inputs, 135,693 of 524,288 first-layer RMSNorm values initially differed. The vLLM CUDA kernel multiplies by the weight in FP32 before rounding. Correcting the cast alone left four different values. Matching the reduction order aligned the first layer. During decode, the adapter runs the original Triton segment reducer through public `triton_call` to preserve runtime specialization, then writes through the caller's output view. Longer prompts exposed a separate RoPE initialization difference. Computing its power in CUDA FP32 matched all 40,960 × 128 BF16 cache entries without loading native buffers.
+
+The main N-gram run emitted 1,066 tokens. Every top-five candidate set and stop condition matched. Maximum returned log-probability error was 2.38419e-6. All 416 rank differences fell within exactly tied score intervals. Enabling versus disabling N-gram matched 28/30 sequences on each engine. The original official script selected native FLASH_ATTN versus Jittor TRITON_ATTN by default and matched 2/4 sequences. Selecting TRITON_ATTN for native with the same official script matched 4/4. FP32 matched 30/30 sequences with maximum raw logit error 0.0252056. Support remains partial.
+
+Two alternating timing windows per version, with warmup and ten measured workload repetitions per version on the same GPU, changed median latency from 7.375 to 7.718 seconds (+4.6%). The median of five native PyTorch rounds was 3.445 seconds. Timings exclude observers and logit capture. See `maintenance_regressions.ngram_bf16_precision` in `support/results.json`. The evidence kit includes `reproduce.sh` for the primary pair and `seal.py verify` for member verification.

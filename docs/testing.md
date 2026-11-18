@@ -172,3 +172,19 @@ native/bin/python launch.py jittor recheck-ngram -- python run_case.py \
 ```
 
 测速去掉 `--audit --logprobs 5 --buffer-snapshot ...`，使用 `--warmup 1 --repetitions 5`。原生参考选择 `launch.py native` 和 `--backend native`。普通解码选择 `--mode baseline`。原始官方入口及全部实际命令保存在每个 `*-receipt.json` 中。
+
+### BF16 解码精度复验
+
+精度修复位于 adapter `0c36e270`，复验使用 core `648e6484`、compat `90557b3f` 和 vLLM `98dff2a8`。Qwen3-0.6B、TP1、eager、贪心、RTX 4090 和 TRITON_ATTN 保持一致。正式复验让两端各自加载模型并生成缓存，226 份参数与 113 个初始 buffer 的数值哈希全部相同。旧默认依赖缺少公共 Triton kernel frontend，继续走已记录的旧路径。
+
+| BF16 对照 | 完整序列 | 相同历史的验证行 | 逐位一致的原始 logits |
+|---|---:|---:|---:|
+| N-gram，15 条请求各运行两次 | 30/30 | 1,326 | 201,467,136 |
+| 普通解码，相同负载 | 30/30 | 1,066 | 161,963,776 |
+| N-gram，另选 4 条输入，最长提示 471 tokens | 4/4 | 116 | 17,624,576 |
+
+修复前，第一层 RMSNorm 的输入相同，524,288 个输出中有 135,693 个不同。vLLM 的低精度 CUDA 实现在 FP32 中乘上权重后才舍入。仅修正舍入时机仍有 4 个值不同，按上游顺序归约平方和后首层对齐。解码阶段使用同一份上游 Triton 分段归约，通过公共 `triton_call` 保留按实参特化的编译行为，并写回调用方的输出视图。长输入又暴露了位置编码初始化的差异。采用 CUDA FP32 幂后，40,960 × 128 的整个 BF16 RoPE 表与独立原生表一致。正式复验没有使用原生 buffer 覆盖。
+
+主负载返回了 1,066 个 token，每一步的前五候选集合与停止原因都对齐。logprobs 的最大绝对差为 2.38419e-6，416 个排名差异全部落在相同原始分数的并列区间。相同引擎开关 N-gram 时，原生和 Jittor 各自均为 28/30。官方脚本按默认后端运行时原生选择 FLASH_ATTN，Jittor 选择 TRITON_ATTN，完整输出为 2/4 一致；在同一官方脚本上显式选择原生 TRITON_ATTN 后为 4/4。FP32 独立复测为 30/30，原始 logits 最大绝对差 0.0252056，沿用原有部分验证状态。
+
+同一 GPU 的两轮交替比较，每个版本先预热，再测 10 个整轮样本。整轮中位耗时从 7.375 秒变为 7.718 秒，增加 4.6%。原生 PyTorch 同配置 5 次的中位数为 3.445 秒。计时运行关闭逐层观察和 logits 采集。机器记录见 `support/results.json` 的 `maintenance_regressions.ngram_bf16_precision`。证据包内 `reproduce.sh` 重跑主对照，`seal.py verify` 校验原始文件。

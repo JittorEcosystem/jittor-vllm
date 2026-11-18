@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-  "adapter_code_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+  "adapter_code_commit": "0c36e27033e243989101289159f68b7b6909bfde",
   "installation": {
     "versions": {
       "vllm": "0.29.0",
@@ -40948,6 +40948,165 @@
       "stdout_artifact": "ngram-audit-kit/evidence/jittor-correct-baseline-001.log",
       "stdout_sha256": "aedfbd07440bb655f7e8e099b7ce8c2ba9f3d81840e4d35482ca4d1aa20a61e1",
       "placement_scope": "Preserved negative evidence. V1 ordinary decoding failed at NumPy subtract(out=Var); a targeted test reproduced failure before e247e4e and all 24 metadata runtime tests passed after it."
+    },
+    "bf16_precision_legacy_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "gpu_uuid": "GPU-d8fab693-7f10-04aa-0819-88936190fddb",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "0c36e27033e243989101289159f68b7b6909bfde",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "source_compat_commit": "0616074a5dfe7130b1674783d4506a7a6134a7e7",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "workload_sha256": "b7a6038996b2fb61746c5fbbd215d68d675f757a486b4985c7e0d4f5b7b1ad6e",
+        "gpu_uuid": "GPU-d8fab693-7f10-04aa-0819-88936190fddb",
+        "seed": 0
+      },
+      "command": [
+        "/home/quser/mzh/jittor-vllm-ngram/precision/run_case.py",
+        "--backend",
+        "jittor",
+        "--model",
+        "models/Qwen3-0.6B",
+        "--output",
+        "/home/quser/mzh/jittor-vllm-ngram/precision/legacy-float32-proposed",
+        "--workload",
+        "/home/quser/mzh/jittor-vllm-ngram/precision/first.json",
+        "--mode",
+        "baseline",
+        "--logprobs",
+        "5",
+        "--dtype",
+        "float32",
+        "--audit"
+      ],
+      "collected": [],
+      "official_examples": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "bf16-precision-evidence/legacy-float32-regression.json",
+      "raw_sha256": "489b893f193eb9441cba3c9c560e6e498cd5287160adb885b2d66f9fe252d8aa",
+      "placement_scope": "Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied."
+    },
+    "bf16_precision_legacy_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "gpu_uuid": "GPU-d8fab693-7f10-04aa-0819-88936190fddb",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "0c36e27033e243989101289159f68b7b6909bfde",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "source_compat_commit": "0616074a5dfe7130b1674783d4506a7a6134a7e7",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "workload_sha256": "b7a6038996b2fb61746c5fbbd215d68d675f757a486b4985c7e0d4f5b7b1ad6e",
+        "gpu_uuid": "GPU-d8fab693-7f10-04aa-0819-88936190fddb",
+        "seed": 0
+      },
+      "command": [
+        "/home/quser/mzh/jittor-vllm-ngram/precision/run_case.py",
+        "--backend",
+        "jittor",
+        "--model",
+        "models/Qwen3-0.6B",
+        "--output",
+        "/home/quser/mzh/jittor-vllm-ngram/precision/legacy-float16-proposed",
+        "--workload",
+        "/home/quser/mzh/jittor-vllm-ngram/precision/first.json",
+        "--mode",
+        "baseline",
+        "--logprobs",
+        "5",
+        "--dtype",
+        "float16",
+        "--audit"
+      ],
+      "collected": [],
+      "official_examples": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "bf16-precision-evidence/legacy-float16-regression.json",
+      "raw_sha256": "3c38d61793bdb2e2a2a54e00eb6a0369ef6b6d7c5d5d5497221682b1df8b056b",
+      "placement_scope": "Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied."
+    },
+    "bf16_precision_legacy_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "gpu_uuid": "GPU-d8fab693-7f10-04aa-0819-88936190fddb",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "0c36e27033e243989101289159f68b7b6909bfde",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "source_compat_commit": "0616074a5dfe7130b1674783d4506a7a6134a7e7",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "workload_sha256": "b7a6038996b2fb61746c5fbbd215d68d675f757a486b4985c7e0d4f5b7b1ad6e",
+        "gpu_uuid": "GPU-d8fab693-7f10-04aa-0819-88936190fddb",
+        "seed": 0
+      },
+      "command": [
+        "/home/quser/mzh/jittor-vllm-ngram/precision/run_case.py",
+        "--backend",
+        "jittor",
+        "--model",
+        "models/Qwen3-0.6B",
+        "--output",
+        "/home/quser/mzh/jittor-vllm-ngram/precision/legacy-bfloat16-proposed",
+        "--workload",
+        "/home/quser/mzh/jittor-vllm-ngram/precision/first.json",
+        "--mode",
+        "baseline",
+        "--logprobs",
+        "5",
+        "--dtype",
+        "bfloat16",
+        "--audit"
+      ],
+      "collected": [],
+      "official_examples": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "raw_artifact": "bf16-precision-evidence/legacy-bfloat16-regression.json",
+      "raw_sha256": "0411fd86742ddf7b2e23a051756038787e83364983bf44baefabfecfef90b220",
+      "placement_scope": "Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -41005,7 +41164,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+    "current_commit": "0c36e27033e243989101289159f68b7b6909bfde",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -41166,6 +41325,10 @@
       "46efe7aaa6469bc680108263e11ea07d54599b3b": {
         "content_sha256": "b3c549cce976145f13b5fbfa2bed359433f47ff7bf3b4b20af7350e3bef3d8df",
         "runtime_tree": "06f0dad1cee04c4d1198893cddf21073e5d247ba"
+      },
+      "0c36e27033e243989101289159f68b7b6909bfde": {
+        "content_sha256": "1c9022e94eb4f1034fe095ed9b91bc73ccf190bb44a474fc80beb14e910b4fbd",
+        "runtime_tree": "b843da101f4db196b1c3ac67ecb8ecb42b26f54b"
       }
     },
     "content_manifests": {
@@ -41706,16 +41869,50 @@
           "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "1c9022e94eb4f1034fe095ed9b91bc73ccf190bb44a474fc80beb14e910b4fbd": {
+        "runtime_files": {
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/bootstrap.py": "5c7022073946cc00e019d6b35c2acc8eb171258639a699cdc3b1f88c0c4977e5",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/cuda_rms_norm.py": "86a9c60388792753ba7321607fe13fd4ed7eb7243b77c75073f2164e19165849",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/triton_attn.py": "c99ccd3ee21be4aaa8d0a5043c08a70f702005e2e4df1dc29edf1a94955ad86b",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/multimodal.py": "fa5acd4c470153dbb123319fc9a53f1e84b3ec3e6d379ae29025ff671040951c",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/step_trim.py": "6c8f73d48e5a3721a6c0fadc8b1948b11d67fda13e15b431c2ca5707e2658193",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/layers.py": "a1642955135ca9a3ddd676cfcff9324676aaaeb180d7bd93e4576d71ef188c7b",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732"
+        },
+        "pins": {
+          "pyproject.toml": "31d7724eeffefc0d30c4bcae24f4aa5a22634935128460ca2a4fbc4304f341ed",
+          "compatibility.json": "40cf92e47448fa0b1b95e56bd05d4e748c43cafa020d99c0fff656ec81406ba5",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -41731,132 +41928,145 @@
             "scope": "historical-only",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/test_sampling_params.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/test_outputs.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/test_logprobs.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/v1/sample/test_trace_replay_params.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/test_request_input_bounds.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/test_scalartype.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/test_attention_backend_registry.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/v1/sample/test_batched_count_greater_than.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "official:tests/v1/test_outputs.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "example:examples/features/profiling/run_one_batch_offline.py": {
             "scope": "historical-only",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "example:examples/features/logging_configuration.md": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "d25872b1f6b41fde7c8e887eb24dc194a2002bc3": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -41872,52 +42082,57 @@
             "scope": "historical-only",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "profiling-one-batch-none": {
             "scope": "historical-only",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "profiling-one-batch-prefill": {
             "scope": "historical-only",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "profiling-one-batch-decode": {
             "scope": "historical-only",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "e86157d05050d69e5093fcd0a2dd80f4ca489c85": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -41933,22 +42148,24 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "6f7a0b6058b6acd77a7f77f719c55e611608b1ec": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -41964,20 +42181,22 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
@@ -42059,12 +42278,13 @@
         "case_reviews": {}
       },
       "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/backend.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42079,21 +42299,23 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "4290f5de84f84053bc09da6544b7969efe261705": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42108,21 +42330,23 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "a4a0c8d7129446ad467605a80400be8175339dac": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42138,21 +42362,23 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "88e2c05f87764c51a2d3ab5c48d5579129291e1d": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42167,21 +42393,23 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "37fe8022f84e6578da4abfa0ba755b247473f58c": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42195,44 +42423,48 @@
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           },
           "example:examples/features/pause_resume/pause_resume_offline.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           },
           "example:examples/generate/trace_replay_offline.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_bfloat16"
+              "bf16_precision_legacy_bfloat16"
             ],
             "dtype": "bfloat16",
             "prior_regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "r101_bfloat16_replay_off_source_regression",
+              "ngram_metadata_bfloat16"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42246,21 +42478,23 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "da138408beaedae8251047d667c07d7f53e8c0c7": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42274,22 +42508,24 @@
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_bfloat16"
+              "bf16_precision_legacy_bfloat16"
             ],
             "dtype": "bfloat16",
             "prior_regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "r101_bfloat16_replay_off_source_regression",
+              "ngram_metadata_bfloat16"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42303,55 +42539,60 @@
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42365,32 +42606,35 @@
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_bfloat16"
+              "bf16_precision_legacy_bfloat16"
             ],
             "dtype": "bfloat16",
             "prior_regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "r101_bfloat16_replay_off_source_regression",
+              "ngram_metadata_bfloat16"
             ]
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "e702e8780ba16b823b1378eba1bab74c33cb366a": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42404,31 +42648,34 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "12a76062ff179983e1496a6f3d8af4aecd073849": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42442,21 +42689,23 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "468226b372a3294ad35810a4f1e62baa5b091cce": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42470,21 +42719,23 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "45c0fbce48953ec4a13b34f03ba0c902ad76b5e2": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/cuda_utils_ops.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
@@ -42498,41 +42749,45 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "example:examples/disaggregated/example_connector/prefill_example.py": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "example:examples/disaggregated/example_connector/run.sh": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "9974a77d9142ff9c0c480bf66047ccee572ab281": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/async_output.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
@@ -42545,21 +42800,23 @@
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "7c50d0dbf5eec6ccaa4071c3fddd7ffb6440c7c8": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
@@ -42571,11 +42828,12 @@
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           }
         },
@@ -42597,10 +42855,11 @@
         "case_reviews": {}
       },
       "157c56ce23932cb5323dd16486226b6030769853": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
@@ -42612,20 +42871,22 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "cea32c94ef8cf1b7abd1a5b28f31a6ac5633a914": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
@@ -42636,32 +42897,35 @@
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           },
           "example:examples/features/prompt_embed/prompt_embed_offline.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "7d3517ac7fde6ffa8a5395e9458a21aadad2d4fa": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
@@ -42672,20 +42936,22 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "186515c4ec1f87e257bdf263afebb01d9ed2894b": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/multimodal.py",
@@ -42696,30 +42962,33 @@
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
@@ -42761,245 +43030,280 @@
         "case_reviews": {}
       },
       "9d90097690413753afaa28a0d25cc6686a871d6e": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
           "jittor_vllm/flash_attn.py",
           "jittor_vllm/layers.py",
-          "jittor_vllm/multimodal.py"
+          "jittor_vllm/multimodal.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/scale_out/token_generation_client.py": {
             "scope": "cuda-fp32",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
-          "jittor_vllm/multimodal.py"
+          "jittor_vllm/cuda_rms_norm.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/multimodal.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float16"
+              "bf16_precision_legacy_float16"
             ],
             "dtype": "float16",
             "prior_regression_run_ids": [
-              "r101_float16_replay_off_source_regression"
+              "r101_float16_replay_off_source_regression",
+              "ngram_metadata_float16"
             ]
           },
           "example:examples/scale_out/example_mm_serve.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_bfloat16"
+              "bf16_precision_legacy_bfloat16"
             ],
             "dtype": "bfloat16",
             "prior_regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "r101_bfloat16_replay_off_source_regression",
+              "ngram_metadata_bfloat16"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "febf0c93f6c9268b57e75958c218bb7851e77d37": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/buffers.py",
-          "jittor_vllm/multimodal.py"
+          "jittor_vllm/cuda_rms_norm.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/multimodal.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "test_file:tests/test_access_log_filter.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/test_sequence.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/utils_/test_collection_utils.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/utils_/test_func_utils.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/utils_/test_jsontree.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/v1/sample/test_thinking_budget_state.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/v1/test_kv_cache_spec_registry.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/v1/worker/test_gpu_logit_bias.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/v1/worker/test_gpu_trace_replay.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "1ce8bae9cdec88478c87daa26cde438ea7609b64": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
-          "jittor_vllm/buffers.py"
+          "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
             "scope": "cuda-recorded-dtype",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_bfloat16"
+              "bf16_precision_legacy_bfloat16"
             ],
             "dtype": "bfloat16",
             "prior_regression_run_ids": [
-              "r101_bfloat16_replay_off_source_regression"
+              "r101_bfloat16_replay_off_source_regression",
+              "ngram_metadata_bfloat16"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "96b0f2c0d14f7b8548cbcbbb95c71d671f8aa63a": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
-          "jittor_vllm/buffers.py"
+          "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "test_file:tests/utils_/test_cache.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/utils_/test_gc_utils.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/utils_/test_hashing.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/utils_/test_import_utils.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d"
       },
       "5ae6632478d0282981d7235768c9aa5b5535328d": {
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
-          "jittor_vllm/buffers.py"
+          "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "test_file:tests/v1/worker/test_gpu_bad_words.py": {
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           },
           "test_file:tests/v1/worker/test_gpu_input_batch_v2.py": {
@@ -43013,10 +43317,11 @@
             "scope": "unchanged-api-contract",
             "reason": "Candidate restores eager persistent block table visibility for direct gathers. Optional deferred fused gather is restricted to the exact GPUModelRunner.prepare_attn scope and matching BlockTables instance; original upstream gather/slot mapping are consecutive. PCP delegates unchanged. Thread-local scope restores previous value in finally. No arithmetic, official source, public Framework, API/protocol, model or dependency pin changes. Three current-candidate FP32/FP16/BF16 original normal-generation regressions verify actual CUDA parameters, nonzero KV use, four original prompts and clean owner/Core exits with zero fallback. Source/API review carries previous accepted visual/other cumulative changes forward; exact cumulative runtime differences are computed separately from every immutable historical manifest. Related Host and unchanged original BlockTable/InputBatch regressions are recorded in the private acceptance audit; no performance or entire unit-tests PASS claim. Old raw run objects and source commits stay unchanged; historical-only records stay PARTIAL. Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
             "prior_regression_run_ids": [
-              "r101_float32_replay_off_source_regression"
+              "r101_float32_replay_off_source_regression",
+              "ngram_metadata_float32"
             ]
           }
         },
@@ -43024,31 +43329,64 @@
       },
       "43e19f1a844217e07788a60d0682b5df5918ce7d": {
         "prior_target_commit": "43e19f1a844217e07788a60d0682b5df5918ce7d",
-        "target_commit": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
         "changed_runtime_files": [
-          "jittor_vllm/buffers.py"
+          "jittor_vllm/buffers.py",
+          "jittor_vllm/cuda_rms_norm.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
         ],
         "case_reviews": {
           "test_file:tests/v1/worker/test_gpu_block_table.py": {
             "scope": "unchanged-api-contract",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
-            "reason": " Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits."
+            "reason": " Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
+            "prior_regression_run_ids": [
+              "ngram_metadata_float32"
+            ]
           },
           "test_file:tests/v1/worker/test_gpu_input_batch_v2.py": {
             "scope": "unchanged-api-contract",
             "regression_run_ids": [
-              "ngram_metadata_float32"
+              "bf16_precision_legacy_float32"
             ],
-            "reason": " Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits."
+            "reason": " Additional e247e4e delta extends the existing legacy NumPy-written metadata mirrors to speculative_config=None. N-gram branch logic and V2 methods retain their prior behavior. The new ordinary-decoding path has real CUDA metadata tests and a dtype-bound current-source generation regression; prior task-specific numerical results retain their original source and limits.",
+            "prior_regression_run_ids": [
+              "ngram_metadata_float32"
+            ]
+          }
+        }
+      },
+      "e247e4e675da2bde7d8bfefd90cbf480564912fc": {
+        "target_commit": "0c36e27033e243989101289159f68b7b6909bfde",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_rms_norm.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/triton_attn.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/speculative_decoding/spec_decode_offline.py:ngram-independent-audit": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Prior independent N-gram audit retains its own adapter, core and numerical results.",
+            "dtype": "bfloat16",
+            "regression_run_ids": [
+              "bf16_precision_legacy_bfloat16"
+            ]
           }
         }
       }
     },
     "interpretation": "Source identities stay versioned. Tree-equivalent sources share a certificate. Changed sources are NOT declared tree-equivalent; only individually listed recorded configurations may reuse old evidence through explicit bounded impact review and actual new-source regression. Other dtypes and cases are rejected.",
     "review_artifact": "private-evidence:r101/SOURCE_IMPACT_REVIEW_PRIVATE.json",
-    "review_sha256": "9a8ddc4500fcffee10ced5b8aae3ccd5a9c09bdef31d38ae4324bdc08615dae9"
+    "review_sha256": "9a8ddc4500fcffee10ced5b8aae3ccd5a9c09bdef31d38ae4324bdc08615dae9",
+    "precision_review": {
+      "base": "e247e4e675da2bde7d8bfefd90cbf480564912fc",
+      "target": "0c36e27033e243989101289159f68b7b6909bfde",
+      "scope": "The BF16 path requires the public jittor.kernels.triton_call frontend. On the pinned legacy core that API is absent. On the measured newer core the path applies to CUDA BF16 inference. Historical original workflow evidence retains its own source and scope.",
+      "artifact": "bf16-precision-evidence/legacy.sh"
+    }
   },
   "maintenance_regressions": {
     "parent_main": "6f7a0b6058b6acd77a7f77f719c55e611608b1ec",
@@ -44848,6 +45186,221 @@
         "source_bundle": "eager-launch-final.bundle",
         "final_compat_commit": "90557b3fde45ecffc4d141d8865ee76ed80c5644"
       }
+    },
+    "ngram_bf16_precision": {
+      "adapter_commit": "0c36e27033e243989101289159f68b7b6909bfde",
+      "core_commit": "648e6484ef39eb90f9e5404b34706e0aca9a8818",
+      "compat_commit": "90557b3fde45ecffc4d141d8865ee76ed80c5644",
+      "physical_gpu_for_primary_pairs": "GPU-977cc32d-2be8-7c8e-0c2a-0e9261781b94",
+      "ngram": {
+        "tokens": {
+          "matched": 30,
+          "requests": 30
+        },
+        "logits": {
+          "elements": 201467136,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "p99_abs": 0.0,
+          "rmse": 0.0
+        },
+        "nonfinite": [
+          0,
+          0
+        ],
+        "matched_rows": 1326,
+        "trace_keys": {
+          "reference": 1326,
+          "candidate": 1326,
+          "common": 1326
+        },
+        "logprobs": {
+          "elements": 5330,
+          "max_abs": 2.384185791015625e-06,
+          "mean_abs": 2.908073639806913e-07,
+          "p99_abs": 1.9073486328125e-06,
+          "rmse": 5.085992352165535e-07
+        },
+        "returned": {
+          "requests": 30,
+          "sequences_equal": 30,
+          "stops_equal": 30,
+          "emitted": 1066,
+          "verified_distributions": 1066,
+          "key_set_differences": 0,
+          "rank_differences": 416,
+          "rank_outside_tie_interval": [
+            0,
+            0
+          ],
+          "rank_differences_outside_ties": 0,
+          "max_api_difference": 2.384185791015625e-06,
+          "max_error_vs_fp64": [
+            1.7260291777926318e-06,
+            3.3074214140782487e-06
+          ]
+        },
+        "identical_buffers": 113,
+        "identical_parameters": 226,
+        "raw_files_bitwise_equal": true,
+        "fallback_count": 0
+      },
+      "ordinary": {
+        "tokens": {
+          "matched": 30,
+          "requests": 30
+        },
+        "logits": {
+          "elements": 161963776,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "p99_abs": 0.0,
+          "rmse": 0.0
+        },
+        "nonfinite": [
+          0,
+          0
+        ],
+        "matched_rows": 1066,
+        "trace_keys": {
+          "reference": 1066,
+          "candidate": 1066,
+          "common": 1066
+        },
+        "logprobs": {
+          "elements": 5330,
+          "max_abs": 2.384185791015625e-06,
+          "mean_abs": 2.6289190494215524e-07,
+          "p99_abs": 1.830179244279866e-06,
+          "rmse": 4.881252325519944e-07
+        },
+        "returned": {
+          "requests": 30,
+          "sequences_equal": 30,
+          "stops_equal": 30,
+          "emitted": 1066,
+          "verified_distributions": 1066,
+          "key_set_differences": 0,
+          "rank_differences": 384,
+          "rank_outside_tie_interval": [
+            0,
+            0
+          ],
+          "rank_differences_outside_ties": 0,
+          "max_api_difference": 2.384185791015625e-06,
+          "max_error_vs_fp64": [
+            1.7754915573320318e-06,
+            3.4459844027168174e-06
+          ]
+        },
+        "identical_buffers": 113,
+        "identical_parameters": 226,
+        "raw_files_bitwise_equal": true,
+        "fallback_count": 0
+      },
+      "holdout": {
+        "tokens": {
+          "matched": 4,
+          "requests": 4
+        },
+        "logits": {
+          "elements": 17624576,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "p99_abs": 0.0,
+          "rmse": 0.0
+        },
+        "nonfinite": [
+          0,
+          0
+        ],
+        "matched_rows": 116,
+        "trace_keys": {
+          "reference": 116,
+          "candidate": 116,
+          "common": 116
+        },
+        "logprobs": {
+          "elements": 520,
+          "max_abs": 1.9334256649017334e-06,
+          "mean_abs": 3.127018527056162e-07,
+          "p99_abs": 1.430511474609375e-06,
+          "rmse": 5.051519516742523e-07
+        },
+        "returned": {
+          "requests": 4,
+          "sequences_equal": 4,
+          "stops_equal": 4,
+          "emitted": 104,
+          "verified_distributions": 104,
+          "key_set_differences": 0,
+          "rank_differences": 36,
+          "rank_outside_tie_interval": [
+            0,
+            0
+          ],
+          "rank_differences_outside_ties": 0,
+          "max_api_difference": 1.9334256649017334e-06,
+          "max_error_vs_fp64": [
+            1.6414678731813126e-06,
+            3.0719793473465984e-06
+          ]
+        },
+        "identical_buffers": 113,
+        "identical_parameters": 226,
+        "raw_files_bitwise_equal": true,
+        "fallback_count": 0
+      },
+      "on_off": {
+        "native": {
+          "matched": 28,
+          "requests": 30
+        },
+        "jittor": {
+          "matched": 28,
+          "requests": 30
+        }
+      },
+      "official": {
+        "requests": 4,
+        "token_sequences_equal": 2,
+        "total_output_tokens": 256,
+        "source_sha256": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7",
+        "same_triton_sequences_equal": 4,
+        "default_attention": {
+          "native": "FLASH_ATTN",
+          "jittor": "TRITON_ATTN"
+        }
+      },
+      "fp32": {
+        "sequences_equal": 30,
+        "requests": 30,
+        "logits": {
+          "elements": 202986496,
+          "max_abs": 0.025205612182617188,
+          "mean_abs": 0.0013940737212818576,
+          "p99_abs": 0.006041526794433594,
+          "rmse": 0.0019019301061674486
+        },
+        "logprob_max_abs": 0.019318580627441406
+      },
+      "speed": {
+        "median_before_seconds": 7.375227328855544,
+        "median_after_seconds": 7.717562063597143,
+        "median_native_seconds": 3.444617338478565,
+        "change_percent": 4.6416838353201095,
+        "ratio_to_native": 2.240470074102882,
+        "runs": [
+          "perf-old2",
+          "release-perf",
+          "release-control",
+          "release-perf2"
+        ],
+        "native_run": "perf-native"
+      },
+      "evidence": "bf16-precision-evidence.tar.gz",
+      "summary": "delivery-summary.json",
+      "scope": "BF16 TP1 eager greedy with independently initialized Qwen3-0.6B and TRITON_ATTN. Default native official FLASH_ATTN and ties are recorded separately."
     }
   }
 }

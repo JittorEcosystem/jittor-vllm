@@ -1450,7 +1450,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM integration: [`e247e4e`](https://github.com/JittorEcosystem/jittor-vllm/commit/e247e4e675da2bde7d8bfefd90cbf480564912fc)
+- vLLM integration: [`0c36e27`](https://github.com/JittorEcosystem/jittor-vllm/commit/0c36e27033e243989101289159f68b7b6909bfde)
 <a id="execution-jittor-host"></a>
 
 ### Jittor — Parameters and data structures
@@ -5293,6 +5293,51 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API 2.11.0 API.
 
 Preserved negative evidence. V1 ordinary decoding failed at NumPy subtract(out=Var); a targeted test reproduced failure before e247e4e and all 24 metadata runtime tests passed after it.
+
+
+<a id="execution-bf16-precision-legacy-float32"></a>
+
+### Jittor — bf16 precision legacy float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied.
+
+
+<a id="execution-bf16-precision-legacy-float16"></a>
+
+### Jittor — bf16 precision legacy float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied.
+
+
+<a id="execution-bf16-precision-legacy-bfloat16"></a>
+
+### Jittor — bf16 precision legacy bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
