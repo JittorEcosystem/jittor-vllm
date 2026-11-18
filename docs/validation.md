@@ -12,8 +12,8 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | 339 个节点; Linux x86_64, x86_64 CPU | 部分验证 | [Jittor：b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor：b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor：b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor：b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor：b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor：b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor：b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor：b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor：b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor：参数与数据结构](#execution-jittor-host)<br>[Jittor：r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor：r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor：r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor：r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor：r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor：r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor：r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor：r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor：r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | 其他节点、模型及芯片 |
-| NVIDIA / CUDA | 109 个节点; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor：r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor：r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor：r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor：r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor：r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor：r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | 其他节点、模型及芯片 |
+| CPU | 376 个节点; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | 部分验证 | [Jittor：b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor：b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor：b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor：b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor：b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor：b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor：b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor：b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor：b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor：b1 r132 jittor cpu 01](#execution-b1-r132-jittor-cpu-01)<br>[Jittor：b1 r133 jittor cpu 01](#execution-b1-r133-jittor-cpu-01)<br>[Jittor：b1 r134 jittor cpu factory 01](#execution-b1-r134-jittor-cpu-factory-01)<br>[Jittor：参数与数据结构](#execution-jittor-host)<br>[Jittor：r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor：r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor：r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor：r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor：r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor：r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor：r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor：r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor：r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 120 个节点; CUDA shared device, NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b1 r135 jittor cuda 01](#execution-b1-r135-jittor-cuda-01)<br>[Jittor：b1 r136 jittor cuda 01](#execution-b1-r136-jittor-cuda-01)<br>[Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor：r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor：r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor：r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor：r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor：r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor：r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -72,6 +72,13 @@
 | tests/v1/worker/test_gpu_warmup_blocks.py | 26 | NVIDIA / CUDA |
 | tests/v1/worker/test_kv_cache_allocation_scope.py | 3 | CPU |
 | tests/v1/sample/test_topk_topp_sampler.py [FlashInfer disabled constructor] | 1 | CPU |
+| tests/model_executor/layers/test_pooler_activations.py [declared cpu subset] | 15 | CPU |
+| tests/model_executor/layers/test_pooler_activations.py [declared cpu subset] | 10 | CPU |
+| tests/model_executor/layers/test_pooler_methods.py [declared cpu subset] | 12 | CPU |
+| tests/model_executor/layers/test_pooler_methods.py [declared cpu subset] | 6 | CPU |
+| tests/v1/sample/test_head_dtype.py [declared cuda subset] | 1 | NVIDIA / CUDA |
+| tests/v1/worker/test_gpu_gumbel_sample.py [declared cuda subset] | 4 | NVIDIA / CUDA |
+| tests/v1/worker/test_gpu_gumbel_sample.py [declared cuda subset] | 6 | NVIDIA / CUDA |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
@@ -119,6 +126,13 @@
 | `test_file:tests/v1/worker/test_gpu_warmup_blocks.py` / cuda | reason: Previously unexecuted official files with existing public framework and CUDA prerequisites;no model download.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer | 通过; ["Complete named file only;unit-tests aggregate remains PARTIAL.", "All255 publicly registered nodes and17 pending PR85 nodes reused without rerun.31 new unique original nodes.", "Initial three pre-collection dependency errors preserved;no official node ran in those attempts and no product FAIL inferred.", "Original scheduler/warmup and real KVCacheManager allocation metadata assertions;CUDA probe and final sync actual;fixture runner stub,no model or floating output claim."]; Whole selected original file only;not whole unit-tests task. |
 | `test_file:tests/v1/worker/test_kv_cache_allocation_scope.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 阻塞; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file has a real failing assertion."] |
 | `cpu-sampler-fp64-constructor-flashinfer-disabled` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 通过; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "Only official env VLLM_USE_FLASHINFER_SAMPLER=0 constructor configuration passed; no random draw/model/GPU test.", "Does not fix or promote the original default FlashInfer constructor configuration; exact default failure kept in separate case."] |
+| `b1-cpu-pooler-activation-math-r132` / cpu | reason: Bounded unexecuted core tensor/sampling official subset; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt | 部分验证; ["Actual Adapter source remainscae; not relabeled as currentcandidate execution.", "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.", "All15 original computation-class nodes passed; factory10 are a separate configuration case with one real failure."] |
+| `b1-cpu-pooler-activation-factories-r134` / cpu | reason: Bounded unexecuted core tensor/sampling official subset; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt | 阻塞; ["Actual Adapter source remainscae; not relabeled as currentcandidate execution.", "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.", "Native10PASS; Jittor9PASS1FAIL with real exit1.", "Dynamic torch.nn.modules.linear.Identity import fails with ModuleNotFoundError; no tensor arithmetic failure inferred."] |
+| `b1-cpu-sequence-pooling-original-r133` / cpu | reason: Bounded unexecuted core tensor/sampling official subset; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt | 阻塞; ["Actual Adapter source remainscae; not relabeled as currentcandidate execution.", "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.", "Jittor12PASS/exit0; Native6PASS6environmentFAIL/exit1 at original pin_memory with hiddenGPU before MeanPool math.", "Not a Jittor productFAIL; original process retained and later6-node Native environment retry separately recorded."] |
+| `b1-cpu-mean-pooling-pin-memory-visible-r134` / cpu | reason: Bounded unexecuted core tensor/sampling official subset; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt | 部分验证; ["Actual Adapter source remainscae; not relabeled as currentcandidate execution.", "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.", "Exactly6 Native MeanPool nodes retried after legitimate visibleGPU enabled original pin_memory, actual tensors/default remainCPU; original Native failures remain.", "Native auxiliaryCUDAcontext386MiB, minimumcardfree9382MiB, normalexit0. Jittor prior12PASS/exit0 reused; not rerun or claimed as GPU arithmetic."] |
+| `b1-cuda-fp32-head-out-dtype-r135` / cuda | reason: Bounded unexecuted core tensor/sampling official subset; target_level: L1; command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt | 阻塞; ["Actual Adapter source remainscae; not relabeled as currentcandidate execution.", "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.", "NativeoriginalnodePASS; Jittor torch.mm out_dtype keyword missing TypeError before projection arithmetic.", "Existing CPUHead case and originalrun identities unchanged. Quantized/e2eHead/modelpath not inferred PASS."] |
+| `b1-cuda-gumbel-greedy-cache-mixed-process-r135` / cuda | reason: Bounded unexecuted core tensor/sampling official subset; target_level: L1; command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt | 阻塞; ["Actual Adapter source remainscae; not relabeled as currentcandidate execution.", "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.", "All4 original Gumbel node assertionsPASS on both; Jittor same5-nodeprocess exits1 due independentHead interfacefailure.", "Registrationblocked by true mixedexit1, not Gumbel productFAIL; no artificial isolatedrun0 created."] |
+| `b1-cuda-gumbel-cache-dtype-columns-r136` / cuda | reason: Bounded unexecuted core tensor/sampling official subset; target_level: L1; command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt | 部分验证; ["Actual Adapter source remainscae; not relabeled as currentcandidate execution.", "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.", "Original6 parameters BF16/FP16/FP32×scalar/per-token columns allPASS, bothrealprocessesexit0.", "Within-backend input-logits-to-cache bitcopy is officialfunctionality assertion, not cross-backend bitwise/numerical L2 completion; otherGumbelfunctions not inferred PASS."] |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -6574,5 +6588,185 @@ Sameencodedprompt/positions/counters firstRaw plus actualfullworkersamples/APIte
 离散输出：[{"API_text_equal": true, "Raw_first": {"dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64", "elements": 151936, "finite_paired_elements": 151936, "max_abs": 0.078125, "mean_abs": 0.013517785525512775, "nonfinite": {"jittor": 0, "native": 0}, "p99_abs": 0.04296875, "relative_error": {"definition": "abs(J-N)/abs(N), finiteNative!=0;no floor", "max": 83.38568588469185, "mean": 0.009302136351549986, "p99": 0.06873727608563501, "zero_reference_count": 0}, "rmse": 0.01682861468360848}, "call_index": 0, "case": "responses", "first_token_divergence_1based": null, "full_actual_sampled_tokens_equal": true, "jittor_finish": "completed", "jittor_request_id": "resp_ad5d070d1e5dc981_0-a5c643f1", "jittor_token_count": 38, "native_finish": "completed", "native_request_id": "resp_ab29e3e88bfcf8fd_0-a36a57a6", "native_token_count": 38, "normalized_tool_names_and_arguments_equal": true, "same_encoded_prompt": true}, {"API_text_equal": true, "Raw_first": {"dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64", "elements": 151936, "finite_paired_elements": 151936, "max_abs": 0.0791015625, "mean_abs": 0.014830465677250004, "nonfinite": {"jittor": 0, "native": 0}, "p99_abs": 0.046875, "relative_error": {"definition": "abs(J-N)/abs(N), finiteNative!=0;no floor", "max": 215.67469879518072, "mean": 0.014933146740541673, "p99": 0.09401266551525611, "zero_reference_count": 0}, "rmse": 0.018357369377705594}, "call_index": 1, "case": "responses", "first_token_divergence_1based": null, "full_actual_sampled_tokens_equal": true, "jittor_finish": "completed", "jittor_request_id": "resp_8eeef360cbbdb185_0-8c305ef9", "jittor_token_count": 151, "native_finish": "completed", "native_request_id": "resp_bd969e464c4c54ed_0-98ee6e1c", "native_token_count": 151, "normalized_tool_names_and_arguments_equal": true, "same_encoded_prompt": true}]
 非有限值：{"jittor": 0, "native": 0}
 
+
+<a id="execution-b1-r132-jittor-cpu-01"></a>
+
+### Jittor：b1 r132 jittor cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/model_executor/layers/test_pooler_activations.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_activations.py) | 15 |
+
+<a id="execution-b1-r132-native-cpu-01"></a>
+
+### PyTorch：b1 r132 native cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/model_executor/layers/test_pooler_activations.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_activations.py) | 15 |
+
+<a id="execution-b1-r133-jittor-cpu-01"></a>
+
+### Jittor：b1 r133 jittor cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/model_executor/layers/test_pooler_methods.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_methods.py) | 12 |
+
+<a id="execution-b1-r133-native-cpu-01"></a>
+
+### PyTorch：b1 r133 native cpu 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 6 | 0 | 1 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/model_executor/layers/test_pooler_methods.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_methods.py) | 12 |
+
+<a id="execution-b1-r134-jittor-cpu-factory-01"></a>
+
+### Jittor：b1 r134 jittor cpu factory 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 9 | 1 | 0 | 1 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/model_executor/layers/test_pooler_activations.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_activations.py) | 10 |
+
+<a id="execution-b1-r134-native-cpu-factory-01"></a>
+
+### PyTorch：b1 r134 native cpu factory 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 10 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/model_executor/layers/test_pooler_activations.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_activations.py) | 10 |
+
+<a id="execution-b1-r134-native-cpu-pinvisible-02"></a>
+
+### PyTorch：b1 r134 native cpu pinvisible 02
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：Linux x86_64 CPU; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Actual test/default tensors CPU; visible GPU used only by original pin_memory; not CUDA model/math evidence
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/model_executor/layers/test_pooler_methods.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_methods.py) | 6 |
+
+<a id="execution-b1-r135-jittor-cuda-01"></a>
+
+### Jittor：b1 r135 jittor cuda 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 1 | 0 | 1 |
+
+设备记录：CUDA shared device; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/sample/test_head_dtype.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_head_dtype.py) | 1 |
+| [tests/v1/worker/test_gpu_gumbel_sample.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_gumbel_sample.py) | 4 |
+
+<a id="execution-b1-r135-native-cuda-01"></a>
+
+### PyTorch：b1 r135 native cuda 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+设备记录：CUDA shared device; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/sample/test_head_dtype.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/sample/test_head_dtype.py) | 1 |
+| [tests/v1/worker/test_gpu_gumbel_sample.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_gumbel_sample.py) | 4 |
+
+<a id="execution-b1-r136-jittor-cuda-01"></a>
+
+### Jittor：b1 r136 jittor cuda 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：CUDA shared device; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/worker/test_gpu_gumbel_sample.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_gumbel_sample.py) | 6 |
+
+<a id="execution-b1-r136-native-cuda-01"></a>
+
+### PyTorch：b1 r136 native cuda 01
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：CUDA shared device; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/worker/test_gpu_gumbel_sample.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/worker/test_gpu_gumbel_sample.py) | 6 |
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
