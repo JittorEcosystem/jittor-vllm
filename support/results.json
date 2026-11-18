@@ -47885,6 +47885,482 @@
         }
       },
       "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
+    },
+    "b1_r138_jittor_cpu_attention_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "publicJittor CPUfrontend/Core",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/attention/test_mm_prefix.py::test_matches_range_scan_semantics_with_context_offset",
+        "tests/v1/attention/test_mm_prefix.py::test_ranges_beyond_scheduled_chunk_are_clipped",
+        "tests/v1/attention/test_mm_prefix.py::test_buffer_reuse_does_not_leak_previous_rows",
+        "tests/v1/attention/test_mm_prefix.py::test_returns_none_when_no_range_covers_a_query_token"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/attention/test_mm_prefix.py::test_matches_range_scan_semantics_with_context_offset",
+          "tests/v1/attention/test_mm_prefix.py::test_ranges_beyond_scheduled_chunk_are_clipped",
+          "tests/v1/attention/test_mm_prefix.py::test_buffer_reuse_does_not_leak_previous_rows",
+          "tests/v1/attention/test_mm_prefix.py::test_returns_none_when_no_range_covers_a_query_token"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass",
+        "zero_jittor_fallback"
+      ],
+      "raw_artifact": "private-evidence:r138/jittor_cpu_attention_01/evidence.json",
+      "raw_sha256": "d40eda4f7acaa42d995818a5cf10b864e2be292fba7ff7f7250c491e4bbf9d0b",
+      "receipt_artifact": "private-evidence:r138/jittor_cpu_attention_01/receipt.json",
+      "receipt_sha256": "4e6255006aee25604e9de01980a8b9a846c38f5ee313122445b3d35e1a172ef3",
+      "stdout_artifact": "private-evidence:r138/jittor_cpu_attention_01/run.log",
+      "stdout_sha256": "ff9d12b29a4702cdf012470b929deb0b6a890f2b7547c61860a1960b3b610e71"
+    },
+    "b1_r138_jittor_cpu_head_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "publicJittor CPUfrontend/Core",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_supported_tasks",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_passthrough",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_head_dtype",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_uniform",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed_with_none",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_true",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_false",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_mixed_flags",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_list_input_gets_stacked",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector_then_matryoshka",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_then_activation",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_empty_batch"
+      ],
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_supported_tasks",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_passthrough",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_head_dtype",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_uniform",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed_with_none",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_true",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_false",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_mixed_flags",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_list_input_gets_stacked",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector_then_matryoshka",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_then_activation",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_empty_batch"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass",
+        "zero_jittor_fallback"
+      ],
+      "raw_artifact": "private-evidence:r138/jittor_cpu_head_01/evidence.json",
+      "raw_sha256": "a3ba2fb1061f63a0202f81fcc0ceda67cb7fa8d3360a05ecb176910b4fc90795",
+      "receipt_artifact": "private-evidence:r138/jittor_cpu_head_01/receipt.json",
+      "receipt_sha256": "0d726652783a4b1cd97cef3661db219c5553227f28e870c78c25578b5cbae3e3",
+      "stdout_artifact": "private-evidence:r138/jittor_cpu_head_01/run.log",
+      "stdout_sha256": "4d7386231acaf81eb450eff04846becb3a982e729b03e6c648ab283ee89f97da"
+    },
+    "b1_r138_native_cpu_attention_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native; paired publicJittor pin recorded",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/attention/test_mm_prefix.py::test_matches_range_scan_semantics_with_context_offset",
+        "tests/v1/attention/test_mm_prefix.py::test_ranges_beyond_scheduled_chunk_are_clipped",
+        "tests/v1/attention/test_mm_prefix.py::test_buffer_reuse_does_not_leak_previous_rows",
+        "tests/v1/attention/test_mm_prefix.py::test_returns_none_when_no_range_covers_a_query_token"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/attention/test_mm_prefix.py::test_matches_range_scan_semantics_with_context_offset",
+          "tests/v1/attention/test_mm_prefix.py::test_ranges_beyond_scheduled_chunk_are_clipped",
+          "tests/v1/attention/test_mm_prefix.py::test_buffer_reuse_does_not_leak_previous_rows",
+          "tests/v1/attention/test_mm_prefix.py::test_returns_none_when_no_range_covers_a_query_token"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r138/native_cpu_attention_01/evidence.json",
+      "raw_sha256": "d26df5cbde6df791e5d1946278d770ff002f9b9688952fb08303a007757f384b",
+      "receipt_artifact": "private-evidence:r138/native_cpu_attention_01/receipt.json",
+      "receipt_sha256": "c99a4e8282c587c13fcb2fd89eebcef72a9a4cae4b816ec55acd46c3fca42d44",
+      "stdout_artifact": "private-evidence:r138/native_cpu_attention_01/run.log",
+      "stdout_sha256": "1a0e2eb8887d6d6f3c757ff92b5a5abb5d76c8481a6366c312e8b993c2c533e6"
+    },
+    "b1_r138_native_cpu_head_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native; paired publicJittor pin recorded",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_supported_tasks",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_passthrough",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_head_dtype",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_uniform",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed_with_none",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_true",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_false",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_mixed_flags",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_list_input_gets_stacked",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector_then_matryoshka",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_then_activation",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_empty_batch"
+      ],
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_supported_tasks",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_passthrough",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_head_dtype",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_uniform",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed_with_none",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_true",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_false",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_mixed_flags",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_list_input_gets_stacked",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector_then_matryoshka",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_then_activation",
+          "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_empty_batch"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r138/native_cpu_head_01/evidence.json",
+      "raw_sha256": "97e3bbfe28210b6a858c749b02b7e97685514658269207edb30f5e7a75622867",
+      "receipt_artifact": "private-evidence:r138/native_cpu_head_01/receipt.json",
+      "receipt_sha256": "5412687770588684081ed90161732d1b39355597a731ddb5e3d2356bfc0e3d0d",
+      "stdout_artifact": "private-evidence:r138/native_cpu_head_01/run.log",
+      "stdout_sha256": "8aadd4f38de0cffcf307ea40cc1b740e8a6b1d56cc6e8071f53fc4d2fc1d87c7"
+    },
+    "b1_r139_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "publicJittor CPUfrontend/Core",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_no_filter_returns_all",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank0_gets_half_experts",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank1_gets_other_half",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep8_each_rank_gets_one_expert",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_tensor_values_match"
+      ],
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_no_filter_returns_all",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank0_gets_half_experts",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank1_gets_other_half",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep8_each_rank_gets_one_expert",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_tensor_values_match"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass",
+        "zero_jittor_fallback"
+      ],
+      "raw_artifact": "private-evidence:r139/jittor_cpu_01/evidence.json",
+      "raw_sha256": "24c4242ec5a8e2323613b0c6a99e70d58e428b30f7e581be92f255084c140ee5",
+      "receipt_artifact": "private-evidence:r139/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "27d43a869b6201fafc64071c1d0e8995afc5bba70f47b059acc77c2e17c7b632",
+      "stdout_artifact": "private-evidence:r139/jittor_cpu_01/run.log",
+      "stdout_sha256": "d20fcd1eba0da3bf1d03a88ac8b9d9b0526e30ab15c0b4022d6e6ae72ec9deb2"
+    },
+    "b1_r139_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native; paired publicJittor pin recorded",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_no_filter_returns_all",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank0_gets_half_experts",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank1_gets_other_half",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep8_each_rank_gets_one_expert",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_tensor_values_match"
+      ],
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_no_filter_returns_all",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank0_gets_half_experts",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank1_gets_other_half",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep8_each_rank_gets_one_expert",
+          "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_tensor_values_match"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r139/native_cpu_01/evidence.json",
+      "raw_sha256": "cba6b5da822c085df9ae80b55fc18119d69cc540731d959bdfceccb607efa1e6",
+      "receipt_artifact": "private-evidence:r139/native_cpu_01/receipt.json",
+      "receipt_sha256": "7f020d3412d873526a0df1088c8e698b206a6e75a58b62902a4b5eda69b06718",
+      "stdout_artifact": "private-evidence:r139/native_cpu_01/run.log",
+      "stdout_sha256": "2f4f67a06717db5ef74096e4042be460a77c566ebc1c1c3ace1a82441e625522"
+    },
+    "b1_r140_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "publicJittor CPUfrontend/Core",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens0-query_lens0-12-2-1]",
+        "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens1-query_lens1-4-1-2]",
+        "tests/v1/attention/test_attention_splitting.py::test_build_attention_metadata_zeros_stale_is_prefilling"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens0-query_lens0-12-2-1]",
+          "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens1-query_lens1-4-1-2]",
+          "tests/v1/attention/test_attention_splitting.py::test_build_attention_metadata_zeros_stale_is_prefilling"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass",
+        "zero_jittor_fallback"
+      ],
+      "raw_artifact": "private-evidence:r140/jittor_cpu_01/evidence.json",
+      "raw_sha256": "7db7c3d5d7317df8c2056f4f2ba33bf97a75d763236b36b7fae91615558a3311",
+      "receipt_artifact": "private-evidence:r140/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "f2e8eec1b4c80ea36628347f7f2939e6fd6c854a5499dde0d0a65a442be6b31e",
+      "stdout_artifact": "private-evidence:r140/jittor_cpu_01/run.log",
+      "stdout_sha256": "68bb537db6d6bc3f4aab9cf4f30fed37885fbbdc11c7232391bde6bdd9e53f44"
+    },
+    "b1_r140_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native; paired publicJittor pin recorded",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "collected": [
+        "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens0-query_lens0-12-2-1]",
+        "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens1-query_lens1-4-1-2]",
+        "tests/v1/attention/test_attention_splitting.py::test_build_attention_metadata_zeros_stale_is_prefilling"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "placement_scope": "Original CPU/default tensors observed; GPUhidden, noCUDA claim",
+      "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens0-query_lens0-12-2-1]",
+          "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens1-query_lens1-4-1-2]",
+          "tests/v1/attention/test_attention_splitting.py::test_build_attention_metadata_zeros_stale_is_prefilling"
+        ],
+        "scope": "Original Host/tensor assertions; noGPU/model or matchedRaw vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r140/native_cpu_01/evidence.json",
+      "raw_sha256": "8516c341b2b99bac332cddab35e0829a07d82d875bbf3ecb1b5b27c4ed704b03",
+      "receipt_artifact": "private-evidence:r140/native_cpu_01/receipt.json",
+      "receipt_sha256": "d9730e8aa86237038d039d0d588d99e64baaa16170aa38820f5c794d2304e470",
+      "stdout_artifact": "private-evidence:r140/native_cpu_01/run.log",
+      "stdout_sha256": "53927ba0cfa5c4e6f04bdee25156dae3b0efaa1d9f19811debcea565c85884d8"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -50000,6 +50476,34 @@
           "cpu-sampler-fp64-constructor-flashinfer-disabled": {
             "scope": "unchanged-api-contract",
             "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-mm-prefix-metadata-r138": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: these unchanged original CPU range/prefix metadata, Embedding Head tensors, synthetic Safetensors expert selection and ubatch metadata fixtures do not execute the real V2 GPUModelRunner.prepare_attn/BlockTables request-order gather changed by PR99. The ubatch test calls _build_attention_metadata on its original MagicMock runner with CPU tensors; it is not a real CUDA model/Attention kernel claim. All four original source files and pins match. Preserve actual cae4464 execution source and true exits; reference existing exact-candidate FP32 smoke solely as formal source-impact anchor, not a rerun or model numerical audit.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-embedding-pooler-head-r138": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: these unchanged original CPU range/prefix metadata, Embedding Head tensors, synthetic Safetensors expert selection and ubatch metadata fixtures do not execute the real V2 GPUModelRunner.prepare_attn/BlockTables request-order gather changed by PR99. The ubatch test calls _build_attention_metadata on its original MagicMock runner with CPU tensors; it is not a real CUDA model/Attention kernel claim. All four original source files and pins match. Preserve actual cae4464 execution source and true exits; reference existing exact-candidate FP32 smoke solely as formal source-impact anchor, not a rerun or model numerical audit.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-synthetic-ep-weight-loading-r139": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: these unchanged original CPU range/prefix metadata, Embedding Head tensors, synthetic Safetensors expert selection and ubatch metadata fixtures do not execute the real V2 GPUModelRunner.prepare_attn/BlockTables request-order gather changed by PR99. The ubatch test calls _build_attention_metadata on its original MagicMock runner with CPU tensors; it is not a real CUDA model/Attention kernel claim. All four original source files and pins match. Preserve actual cae4464 execution source and true exits; reference existing exact-candidate FP32 smoke solely as formal source-impact anchor, not a rerun or model numerical audit.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-attention-ubatch-boundary-r140": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: these unchanged original CPU range/prefix metadata, Embedding Head tensors, synthetic Safetensors expert selection and ubatch metadata fixtures do not execute the real V2 GPUModelRunner.prepare_attn/BlockTables request-order gather changed by PR99. The ubatch test calls _build_attention_metadata on its original MagicMock runner with CPU tensors; it is not a real CUDA model/Attention kernel claim. All four original source files and pins match. Preserve actual cae4464 execution source and true exits; reference existing exact-candidate FP32 smoke solely as formal source-impact anchor, not a rerun or model numerical audit.",
             "regression_run_ids": [
               "r122_jittor_generate_float32"
             ]
