@@ -12,8 +12,8 @@ Ordered by recommended implementation priority, matching the support matrix.
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 204 nodes; Linux x86_64, x86_64 CPU | Partially verified | [Jittor — Parameters and data structures](#execution-jittor-host)<br>[Jittor — r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor — r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor — r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor — r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor — r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor — r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor — r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor — r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | Other nodes, models and devices |
-| NVIDIA / CUDA | 99 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor — r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor — r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor — r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
+| CPU | 220 nodes; Linux x86_64, x86_64 CPU | Partially verified | [Jittor — Parameters and data structures](#execution-jittor-host)<br>[Jittor — r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor — r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor — r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor — r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor — r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor — r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor — r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor — r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor — r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | Other nodes, models and devices |
+| NVIDIA / CUDA | 109 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor — r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor — r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor — r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor — r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -39,6 +39,8 @@ Ordered by recommended implementation priority, matching the support matrix.
 | tests/utils_/test_import_utils.py | 6 | CPU |
 | tests/utils_/test_jsontree.py | 1 | CPU |
 | tests/utils_/test_system_utils.py | 2 | CPU |
+| tests/v1/attention/test_batch_reordering.py | 16 | CPU |
+| tests/v1/attention/test_kv_head_stride_canonicalization.py | 10 | NVIDIA / CUDA |
 | tests/v1/sample/test_thinking_budget_state.py | 2 | CPU |
 | tests/v1/test_kv_cache_spec_registry.py | 43 | CPU |
 | tests/v1/worker/test_encoder_runner.py | 13 | CPU |
@@ -66,6 +68,8 @@ Ordered by recommended implementation priority, matching the support matrix.
 | `test_file:tests/utils_/test_import_utils.py` / cpu | reason: Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;new-private-json> -- tests/utils_/test_import_utils.py -q; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;new-private-json> -- tests/utils_/test_import_utils.py -q | Verified; ["Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.", "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.", "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total."]; Exact original file onCPU;not fullunit-testsPASS. |
 | `test_file:tests/utils_/test_jsontree.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | Verified; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
 | `test_file:tests/utils_/test_system_utils.py` / cpu | reason: Five previouslyNOT_RUN complete official files;208oldnodes not rerun. Import-only firsterrors preservezero officialexecution and not counted as assertions.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;new-private-json> -- tests/utils_/test_system_utils.py -q; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;new-private-json> -- tests/utils_/test_system_utils.py -q | Blocked; ["Complete named official file onCPU only;otherdevices unverified. Full1468-file unit-tests aggregate remainsPARTIAL.", "PureHostAPI/data-structure/import/hash/process-policy assertions;no model floating outputs or CUDA claim.", "All208 historical official nodes retained without rerun;this batch adds17 distinct nodes total.", "RealJittor-only original test_numa_bind_forces_spawn FAIL:torch.xpu._is_compiled missing in public compat namespace;Native samefile2/2PASS. OneotherJittornodePASS butactualrunexit1;not promoted to completefilePASS.", "Adapter-local safe remediation not yet proven;minimal original-node trace handed toAgentA asP2,without interrupting Multimodal work. Framework andofficial assertions unchanged."]; Exact original file onCPU;not fullunit-testsPASS. |
+| `test_file:tests/v1/attention/test_batch_reordering.py` / cpu | reason: Previously unexecuted complete core Attention/metadata test file, no model or missing external dependency; target_level: Host; command: Independent jittor Python -B &lt;private-original-node-observer>; cpu default device; unchanged official tests/v1/attention/test_batch_reordering.py; reference_command: Independent torch Python -B &lt;private-original-node-observer>; cpu default device; unchanged official tests/v1/attention/test_batch_reordering.py | Verified; ["Host MockInputBatch algorithm only; does not exercise the Adapter BlockTables gather-cache bug or CUDA model generation."] |
+| `test_file:tests/v1/attention/test_kv_head_stride_canonicalization.py` / cuda | reason: Previously unexecuted complete core Attention/metadata test file, no model or missing external dependency; target_level: L1; command: Independent jittor Python -B &lt;private-original-node-observer>; cuda default device; unchanged official tests/v1/attention/test_kv_head_stride_canonicalization.py; reference_command: Independent torch Python -B &lt;private-original-node-observer>; cuda default device; unchanged official tests/v1/attention/test_kv_head_stride_canonicalization.py | Blocked; ["Native10 PASS; Jittor7 PASS/3 FAIL, exit1,fallback0. Two singleton as_strided stride expectations return2048/128 instead of1; non-contiguous outer view storage-span check rejects Native-legal case. Failures precede canonicalizer behavior in public Framework view construction; no Adapter product fix proposed.", "Explicit CUDA default device outside unchanged originals; per-object device snapshots not collected.", "Failed nodes are executed coverage, not PASS. Full unit-tests remains PARTIAL."] |
 | `test_file:tests/v1/sample/test_thinking_budget_state.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | Verified; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
 | `test_file:tests/v1/test_kv_cache_spec_registry.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | Verified; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Exact original file assertions on declared device only;no whole unit-tests PASS. |
 | `test_file:tests/v1/worker/test_encoder_runner.py` / cpu | reason: Unexecuted multimodal cache behavior files with existing prerequisites;not duplicate255nodes or privatePR84dependent.; target_level: L2; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer | Verified; ["Complete original named CPU-test file only;not a CUDA runtime or entireunit-tests PASS.", "Original CPU pinned allocations and Event helper require CUDA visibility;all captured tensors are actual CPU. Initial hidden-GPU Native3PASS14FAIL environmentattempt preserved separately;corrected bounded Native retry17PASS.", "Twelve CPU float32 output arrays and7bool masks only;no full-model or GPU numerical claim.", "All255 old unique nodes reused unchanged;17 new unique CPU nodes bring actual coverage272. Existing Native/Jittor failures in other files remain."] |
@@ -90,7 +94,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 3 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r42 offline generate fp32](#execution-r42-offline-generate-fp32)<br>[Jittor — r47 basic default l1 fail](#execution-r47-basic-default-l1-fail)<br>[Jittor — r47 offline chat](#execution-r47-offline-chat) | Other nodes, models and devices |
+| NVIDIA / CUDA | 3 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r121 jittor chat](#execution-r121-jittor-chat)<br>[Jittor — r121 jittor generate](#execution-r121-jittor-generate)<br>[Jittor — r47 basic default l1 fail](#execution-r47-basic-default-l1-fail) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -98,14 +102,14 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "four official generation prompts, max_tokens=16", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "prior_reference": {"count": 4, "native_run_id": "support-official-l1-b-r41-native-offline_generate", "outputs_exact": 4}, "scope": "representative L1 comparison only; current-main descriptive L2 NOT_EVALUATED"}; {"l2": "descriptive audit pending; no quantitative threshold"} | 98dff2a / 0a23c24 / 30264bd | ["Only this FP32 representative configuration passed L1; other required variants remain unverified", "Current-main task-specific descriptive L2 numerical audit not collected", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."] |
-| `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "One conversation, batch10 default template, batch10 explicit original-model template, 16 tokens each", "max_tokens": 16, "temperature": 0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_offline_chat"}; {"l2": "descriptive first-next-token full-vocab plus all final outputs; no quantitative threshold"} | 98dff2a / 0a23c24 / d25872b | ["First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved.", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."] |
+| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"KV_bytes": 268435456, "attention_backend": "TRITON_ATTN", "chat_template": "NOT_APPLICABLE", "dtype": "float32", "eager": true, "input": "four original prompts", "max_model_len": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen3-0.6B", "raw_scope": "First sampling Raw full vocabulary per request only; later Raw/Processed/Logprobs NOT_COLLECTED", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM", "run_id": "r121_torch_generate", "scope": "Same actual original-source CLI run; B read-only independent evidence and numeric audit"}; {"policy": "Approved descriptive L2; no bitwise or universal maximum error tolerance"} | 98dff2a / 0a23c24 / 9db4469 | ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "Different-prompt batched decode correctness unresolved:3of4 sequences diverge atToken2; scoped Adapter gather-cache defect identified independently; wait for exact candidate regression before whole-group PASS."] |
+| `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"KV_bytes": 268435456, "attention_backend": "TRITON_ATTN", "chat_template": "same checkpoint tokenizer template, original explicit-template branch", "dtype": "float32", "eager": true, "input": "original single conversation,ten repeated conversations,ten explicit-template conversations", "max_model_len": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen3-0.6B", "raw_scope": "First sampling Raw full vocabulary per request only; later Raw/Processed/Logprobs NOT_COLLECTED", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM", "run_id": "r121_torch_chat", "scope": "Same actual original-source CLI run; B read-only independent evidence and numeric audit"}; {"policy": "Approved descriptive L2; no bitwise or universal maximum error tolerance"} | 98dff2a / 0a23c24 / 9db4469 | ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "All21 capped sequences agree across backends and original branches; this repeated-prompt Chat scope does not cover the heterogeneous-request BlockTables cache defect."] |
 | `example:examples/basic/offline_inference/basic.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"dtype": "float16 default; Jittor failed before model execution", "input": "Four unmodified official prompts; original SamplingParams, default compilation, original OPT-125M", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_basic"}; Not recorded | 98dff2a / 0a23c24 / d25872b | ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `offline-generation` / cuda | reason: Official Qwen3-0.6B FP32 representative fits available RTX4090; target_level: L2; command: python /home/chk/jittor-lab/_state/support-main-integration-b-r42/run_official.py offline_generate main_offline_generate_fp32; reference_command: Independent Native vLLM 0.29.0 Qwen3-0.6B FP32 matched run; see recorded oracle run ID | Partially verified; ["Only this FP32 representative configuration passed L1; other required variants remain unverified", "Current-main task-specific descriptive L2 numerical audit not collected", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."]; Bounded L1 representative only |
-| `offline-chat` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor chat chat_jittor_02; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01 | Partially verified; ["First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved.", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."]; All required single, batched and explicit-template branches for declared configuration |
+| `offline-generation` / cuda | reason: Current-source original CLI eager FP32 representative; same recorded Native comparison, no repeated already-complete model run; target_level: L2; command: python -B examples/basic/offline_inference/generate.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0; reference_command: python -B examples/basic/offline_inference/generate.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0 | Partially verified; ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "Different-prompt batched decode correctness unresolved:3of4 sequences diverge atToken2; scoped Adapter gather-cache defect identified independently; wait for exact candidate regression before whole-group PASS."] |
+| `offline-chat` / cuda | reason: Current-source original CLI eager FP32 representative; same recorded Native comparison, no repeated already-complete model run; target_level: L2; command: python -B examples/basic/offline_inference/chat.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0 --chat-template-path &lt;same-tokenizer-template>; reference_command: python -B examples/basic/offline_inference/chat.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0 --chat-template-path &lt;same-tokenizer-template> | Partially verified; ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "All21 capped sequences agree across backends and original branches; this repeated-prompt Chat scope does not cover the heterogeneous-request BlockTables cache defect."] |
 | `example:examples/basic/offline_inference/basic.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor basic basic_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native basic basic_native_01 | Failed run; ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."]; Actual original default-compilation failure, not a remaining download blocker |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
@@ -5706,6 +5710,152 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
 
 CUDA core/worker initialization logged; V2 speculator import fails before model load or request execution. No completed inference, final parameter placement or zero-fallback claim.
+
+
+<a id="execution-r121-native-cpu-01"></a>
+
+### PyTorch — r121 native cpu 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 16 | 0 | 0 | 0 |
+
+Device record: x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+CPU default and probe; original MockInputBatch algorithm, not Adapter BlockTables cache.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_batch_reordering.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_batch_reordering.py) | 16 |
+
+<a id="execution-r121-jittor-cpu-02"></a>
+
+### Jittor — r121 jittor cpu 02
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 16 | 0 | 0 | 0 |
+
+Device record: x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+CPU default and probe; original MockInputBatch algorithm, not Adapter BlockTables cache.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_batch_reordering.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_batch_reordering.py) | 16 |
+
+<a id="execution-r121-native-cuda-01"></a>
+
+### PyTorch — r121 native cuda 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 10 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Explicit original test default device, actual CUDA probe and own GPU allocations; individual tensor object device snapshots NOT_COLLECTED. No official assertion changed.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_kv_head_stride_canonicalization.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_kv_head_stride_canonicalization.py) | 10 |
+
+<a id="execution-r121-jittor-cuda-01"></a>
+
+### Jittor — r121 jittor cuda 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 7 | 3 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+Explicit original test default device, actual CUDA probe and own GPU allocations; individual tensor object device snapshots NOT_COLLECTED. No official assertion changed.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_kv_head_stride_canonicalization.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_kv_head_stride_canonicalization.py) | 10 |
+
+<a id="execution-r121-torch-generate"></a>
+
+### PyTorch — r121 torch generate
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r121-jittor-generate"></a>
+
+### Jittor — r121 jittor generate
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+First actual sampling encounter per runtime request at Qwen3ForCausalLM.compute_logits return before selection; later full vectors not captured. Prefix-cached first requests included as recorded. Native/Jittor exact frontend prompt tokens checked. No later vectors,KV bytes,quality or performance claim. No numeric threshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_sampling_raw_fp32 (FP32 compute_logits return before selection;stored FP32) | 0.010343551635742188 | 0.0013141516013015382 | 0.004970073699951172 | 0.001723948172085987 | 0.026034192019913274 |
+
+Discrete: {"all_first_raw_argmax_equal": true, "finish_reasons": {"length": 4}, "first_divergence_1based": [null, 2, 2, 2], "full_sequences_equal": 1, "requests": 4, "same_backend_branch_consistency": null}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-r121-torch-chat"></a>
+
+### PyTorch — r121 torch chat
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r121-jittor-chat"></a>
+
+### Jittor — r121 jittor chat
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+First actual sampling encounter per runtime request at Qwen3ForCausalLM.compute_logits return before selection; later full vectors not captured. Prefix-cached first requests included as recorded. Native/Jittor exact frontend prompt tokens checked. No later vectors,KV bytes,quality or performance claim. No numeric threshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_sampling_raw_fp32 (FP32 compute_logits return before selection;stored FP32) | 0.018749237060546875 | 0.002919757088103927 | 0.009613037109375 | 0.00367173109336802 | 0.013821991448014444 |
+
+Discrete: {"all_first_raw_argmax_equal": true, "finish_reasons": {"length": 21}, "first_divergence_1based": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "full_sequences_equal": 21, "requests": 21, "same_backend_branch_consistency": {"jittor": "all ten batch outputs equal single and explicit-template branch; not independent-run stability proof", "native": "all ten batch outputs equal single and explicit-template branch; not independent-run stability proof"}}
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
