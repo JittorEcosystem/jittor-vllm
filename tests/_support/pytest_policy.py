@@ -17,6 +17,7 @@ from .paths import ROOT, compat_source
 HOST_FILES = frozenset((
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
+    'tests/test_mooncake_launcher.py',
     'tests/test_serve.py',
     'tests/test_optional_imports.py',
     'tests/test_cli.py',
