@@ -73841,31 +73841,87 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_encoder_runner.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor original CPU-marked tests;CUDA visible for original pinned allocator/Event only"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged two complete CPU-marked official EncoderRunner and V1 gather test files,including draft lookahead0/1,boundary/interior misses,mixedmodalities,promptembeds andtimingregistry",
+        "requested_device": "cpu"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_encoder_runner.py"
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_uses_boundary_feature_when_cached",
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_tolerates_missing_boundary_feature",
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_raises_on_interior_miss",
+        "tests/v1/worker/test_encoder_runner.py::test_target_path_raises_on_encoder_cache_miss",
+        "tests/v1/worker/test_encoder_runner.py::test_multi_request_batch_gathers_per_request[0]",
+        "tests/v1/worker/test_encoder_runner.py::test_multi_request_batch_gathers_per_request[1]",
+        "tests/v1/worker/test_encoder_runner.py::test_gather_preserves_mixed_modalities",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_caches_outputs_without_gathering",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_is_a_noop_without_scheduled_items",
+        "tests/v1/worker/test_encoder_runner.py::test_prepare_mm_inputs_passes_prompt_embeds_through",
+        "tests/v1/worker/test_encoder_runner.py::test_prepare_mm_inputs_skips_cached_prompt_embeds",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_skips_encoder_for_prompt_embeds_only",
+        "tests/v1/worker/test_encoder_runner.py::test_encoder_timing_stats_registry"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r104_native_mm_cache_cpu_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive CPU gather error;original exact behavior assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "actual_return_tensor_device": "cpu",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r104_native_mm_cache_cpu_02",
+        "r104_jittor_mm_cache_cpu_01",
+        "private-evidence:r104/MM_CACHE_OFFICIAL_PAIR_AUDIT.json",
+        "private-evidence:r104/PREPARATION_GPU_VISIBILITY_FIRST_ERROR.json"
+      ],
+      "limitations": [
+        "Complete original named CPU-test file only;not a CUDA runtime or entireunit-tests PASS.",
+        "Original CPU pinned allocations and Event helper require CUDA visibility;all captured tensors are actual CPU. Initial hidden-GPU Native3PASS14FAIL environmentattempt preserved separately;corrected bounded Native retry17PASS.",
+        "Twelve CPU float32 output arrays and7bool masks only;no full-model or GPU numerical claim.",
+        "All255 old unique nodes reused unchanged;17 new unique CPU nodes bring actual coverage272. Existing Native/Jittor failures in other files remain."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "x86_64 CPU"
+          ],
+          "run_id": "r104_jittor_mm_cache_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_CPU_FILE",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Twelve original CPU FP32 gather return arrays and7bool masks from successful methods;descriptive floating metrics and exact masks recorded. Exception branches validated by unchanged official assertions. No CUDA model arithmetic,Token or fullunit-tests acceptance claim."
+          },
+          "selection": {
+            "reason": "Unexecuted multimodal cache behavior files with existing prerequisites;not duplicate255nodes or privatePR84dependent.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -73876,7 +73932,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cpu_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_cpu_gather_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_autoregressive_speculator.py",
@@ -74656,31 +74720,78 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_model_runner_mm_gather.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor original CPU-marked tests;CUDA visible for original pinned allocator/Event only"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged two complete CPU-marked official EncoderRunner and V1 gather test files,including draft lookahead0/1,boundary/interior misses,mixedmodalities,promptembeds andtimingregistry",
+        "requested_device": "cpu"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_model_runner_mm_gather.py"
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_uses_boundary_feature_when_cached",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_tolerates_missing_boundary_feature",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_raises_on_interior_miss",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_target_path_raises_on_encoder_cache_miss"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r104_native_mm_cache_cpu_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive CPU gather error;original exact behavior assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "actual_return_tensor_device": "cpu",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r104_native_mm_cache_cpu_02",
+        "r104_jittor_mm_cache_cpu_01",
+        "private-evidence:r104/MM_CACHE_OFFICIAL_PAIR_AUDIT.json",
+        "private-evidence:r104/PREPARATION_GPU_VISIBILITY_FIRST_ERROR.json"
+      ],
+      "limitations": [
+        "Complete original named CPU-test file only;not a CUDA runtime or entireunit-tests PASS.",
+        "Original CPU pinned allocations and Event helper require CUDA visibility;all captured tensors are actual CPU. Initial hidden-GPU Native3PASS14FAIL environmentattempt preserved separately;corrected bounded Native retry17PASS.",
+        "Twelve CPU float32 output arrays and7bool masks only;no full-model or GPU numerical claim.",
+        "All255 old unique nodes reused unchanged;17 new unique CPU nodes bring actual coverage272. Existing Native/Jittor failures in other files remain."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "x86_64 CPU"
+          ],
+          "run_id": "r104_jittor_mm_cache_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_CPU_FILE",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Twelve original CPU FP32 gather return arrays and7bool masks from successful methods;descriptive floating metrics and exact masks recorded. Exception branches validated by unchanged official assertions. No CUDA model arithmetic,Token or fullunit-tests acceptance claim."
+          },
+          "selection": {
+            "reason": "Unexecuted multimodal cache behavior files with existing prerequisites;not duplicate255nodes or privatePR84dependent.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -74691,7 +74802,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cpu_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_cpu_gather_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_model_runner_v2.py",
@@ -74914,25 +75033,62 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_rejection_sampler_chunking.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "Separate Native/Jittor original file processes;serial same physical GPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "dtype": "float32 synthetic sampler tensors",
+        "input": "Unchanged full original tests/v1/worker/test_gpu_rejection_sampler_chunking.py",
+        "models": "NOT_APPLICABLE;original lightweight fixtures",
+        "original_assertions_unchanged": true
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py"
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[processed_logits]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[processed_logprobs]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[raw_logits]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_chunked_scores_match_full_batch[raw_logprobs]",
+        "tests/v1/worker/test_gpu_rejection_sampler_chunking.py::test_iter_request_chunks_preserves_request_boundaries"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r105_native_test_gpu_rejection_sampler_chunking_01",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual output error when applicable;original exact assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "scope": "Actual synthetic sampler output CUDA tensors"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r105_native_test_gpu_rejection_sampler_chunking_01",
+        "r105_jittor_test_gpu_rejection_sampler_chunking_02",
+        "private-evidence:r105/CHUNKED_SAMPLER_PAIR_AUDIT.json",
+        "private-evidence:r105/INITIAL_COLLECTION_FAILURES.json"
+      ],
+      "limitations": [
+        "Complete named file only;unit-tests aggregate remains PARTIAL.",
+        "All255 publicly registered nodes and17 pending PR85 nodes reused without rerun.31 new unique original nodes.",
+        "Initial three pre-collection dependency errors preserved;no official node ran in those attempts and no product FAIL inferred.",
+        "Four original FP32 raw_logits/processed_logits/raw_logprobs/processed_logprobs modes,30 selected output values each;24 integer arrays and cumulative counts. Original test _verify is a fake,not a model or full speculative arithmetic."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -74941,7 +75097,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r105_jittor_test_gpu_rejection_sampler_chunking_02",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Four original FP32 raw_logits/processed_logits/raw_logprobs/processed_logprobs modes,30 selected output values each;24 integer arrays and cumulative counts. Original test _verify is a fake,not a model or full speculative arithmetic."
+          },
+          "scope": "Whole selected original file only;not whole unit-tests task.",
+          "selection": {
+            "reason": "Previously unexecuted official files with existing public framework and CUDA prerequisites;no model download.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_rejection_sampler_chunking.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_rejection_sampler_chunking.py -q -ra -p official_numeric_observer"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -74949,7 +75122,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cuda_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_synthetic_sampler_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_rejection_sampler_i64.py",
@@ -75327,25 +75508,83 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_warmup_blocks.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "GPU": "NVIDIA GeForce RTX4090",
+        "execution": "Separate Native/Jittor original file processes;serial same physical GPU"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "dtype": "integer scheduler/reservation metadata;FP32 cache spec only",
+        "input": "Unchanged full original tests/v1/worker/test_gpu_warmup_blocks.py",
+        "models": "NOT_APPLICABLE;original lightweight fixtures",
+        "original_assertions_unchanged": true
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_warmup_blocks.py"
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_mixed_warmup_reserves_lookahead_blocks",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[dflash-4]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[draft_model-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[dspark-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[eagle-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[eagle3-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[extract_hidden_states-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[medusa-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[mlp_speculator-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[mtp-3]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[ngram-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[ngram_gpu-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_per_method[suffix-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_num_lookahead_tokens_without_speculation",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_reserved_block_count_matches_real_kv_cache_manager",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[2-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[2-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[3-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[3-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[5-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[5-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[7-0]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_kernels_reserves_lookahead_blocks[7-1]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_reserves_mamba_speculative_blocks[align]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_reserves_mamba_speculative_blocks[all]",
+        "tests/v1/worker/test_gpu_warmup_blocks.py::test_warmup_reserves_mamba_speculative_blocks[none]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r105_native_test_gpu_warmup_blocks_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive actual output error when applicable;original exact assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "scope": "Actual CUDA probe/synchronize;reservation and scheduler metadata only"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r105_native_test_gpu_warmup_blocks_02",
+        "r105_jittor_test_gpu_warmup_blocks_02",
+        "private-evidence:r105/WARMUP_RESERVATION_PAIR_AUDIT.json",
+        "private-evidence:r105/INITIAL_COLLECTION_FAILURES.json"
+      ],
+      "limitations": [
+        "Complete named file only;unit-tests aggregate remains PARTIAL.",
+        "All255 publicly registered nodes and17 pending PR85 nodes reused without rerun.31 new unique original nodes.",
+        "Initial three pre-collection dependency errors preserved;no official node ran in those attempts and no product FAIL inferred.",
+        "Original scheduler/warmup and real KVCacheManager allocation metadata assertions;CUDA probe and final sync actual;fixture runner stub,no model or floating output claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -75354,7 +75593,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r105_jittor_test_gpu_warmup_blocks_02",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_FILE_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original scheduler/warmup and real KVCacheManager allocation metadata assertions;CUDA probe and final sync actual;fixture runner stub,no model or floating output claim."
+          },
+          "scope": "Whole selected original file only;not whole unit-tests task.",
+          "selection": {
+            "reason": "Previously unexecuted official files with existing public framework and CUDA prerequisites;no model download.",
+            "target_level": "L1",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cuda --evidence <private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -75362,7 +75618,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cuda_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "original_exact_reservation_protocol_assertions"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_worker.py",
