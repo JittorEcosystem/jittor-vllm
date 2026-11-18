@@ -308,7 +308,10 @@ def check():
             if not filename.startswith('tests/') or filename not in lock['files']:
                 raise ValueError('test suite references a missing upstream file')
     scope = json.loads((ROOT / 'support/scope.json').read_text())
-    validate_device_claims(scope, json.loads((ROOT / 'support/results.json').read_text()))
+    results = json.loads((ROOT / 'support/results.json').read_text())
+    if results['framework_source_commit'] != compatibility['framework_source']['commit']:
+        raise ValueError('validation baseline differs from the default framework pin')
+    validate_device_claims(scope, results)
     allowed = {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}
     seen = set()
     for case in scope['cases']:

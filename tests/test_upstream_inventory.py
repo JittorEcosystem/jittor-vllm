@@ -179,6 +179,15 @@ def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
         inventory.validate_device_claims(scope, results)
 
 
+def test_validation_baseline_tracks_the_installed_pin(inventory):
+    path = inventory.ROOT / 'support/results.json'
+    results = json.loads(path.read_text())
+    results['framework_source_commit'] = '0' * 40
+    path.write_text(json.dumps(results))
+    with pytest.raises(ValueError, match='default framework pin'):
+        inventory.check()
+
+
 def test_historical_run_cannot_be_promoted_after_pin_change(inventory):
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
     results = json.loads((inventory.ROOT / 'support/results.json').read_text())
