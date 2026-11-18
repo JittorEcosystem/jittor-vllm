@@ -81021,6 +81021,1480 @@
           "status": "unverified"
         }
       }
+    },
+    {
+      "id": "b1-cpu-test-mla-noncausal-r143",
+      "title": "tests/v1/attention/test_mla_noncausal.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mla_noncausal.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mla_noncausal.py::test_noncausal_block_uses_decode_without_cpu_lengths",
+        "tests/v1/attention/test_mla_noncausal.py::test_noncausal_support_is_explicit_and_uniform",
+        "tests/v1/attention/test_mla_noncausal.py::test_noncausal_block_allows_trailing_cudagraph_padding",
+        "tests/v1/attention/test_mla_noncausal.py::test_noncausal_block_rejects_non_trailing_padding",
+        "tests/v1/attention/test_mla_noncausal.py::test_noncausal_decode_metadata_keeps_live_request_buffers",
+        "tests/v1/attention/test_mla_noncausal.py::test_mla_cache_marker_is_a_group_property"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r143_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r143_jittor_cpu_01",
+        "b1_r143_native_cpu_01",
+        "private-evidence:r143/jittor_cpu_01/evidence.json",
+        "private-evidence:r143/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r143_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-group-head-counts-r144",
+      "title": "tests/v1/attention/test_group_head_counts.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_group_head_counts.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_group_head_counts.py::test_num_heads_comes_from_the_group[48]",
+        "tests/v1/attention/test_group_head_counts.py::test_num_heads_comes_from_the_group[64]",
+        "tests/v1/attention/test_group_head_counts.py::test_num_heads_comes_from_the_group[16]",
+        "tests/v1/attention/test_group_head_counts.py::test_mixed_head_counts_in_one_group_are_rejected",
+        "tests/v1/attention/test_group_head_counts.py::test_flash_attention_geometry_comes_from_the_group"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r144_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r144_jittor_cpu_01",
+        "b1_r144_native_cpu_01",
+        "private-evidence:r144/jittor_cpu_01/evidence.json",
+        "private-evidence:r144/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Whole realprocess exit1; any passing sibling node is recorded only as observed outcome and is not a positive supported/partial device claim.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r144_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "OBSERVED_NODE_OUTCOMES_WITH_TRUE_PROCESS_EXIT1",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-group-sliding-window-r144",
+      "title": "tests/v1/attention/test_group_sliding_window.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_group_sliding_window.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_group_sliding_window.py::test_cpu_group_sliding_window[layer_windows0-512]",
+        "tests/v1/attention/test_group_sliding_window.py::test_cpu_group_sliding_window[layer_windows1--1]",
+        "tests/v1/attention/test_group_sliding_window.py::test_cpu_group_sliding_window[layer_windows2--1]"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r144_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r144_jittor_cpu_01",
+        "b1_r144_native_cpu_01",
+        "private-evidence:r144/jittor_cpu_01/evidence.json",
+        "private-evidence:r144/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Whole realprocess exit1; any passing sibling node is recorded only as observed outcome and is not a positive supported/partial device claim.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r144_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "OBSERVED_NODE_OUTCOMES_WITH_TRUE_PROCESS_EXIT1",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mla-context-chunks-r144",
+      "title": "tests/v1/attention/test_mla_context_chunks.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mla_context_chunks.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens0-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens1-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens2-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens3-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens4-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_continuation_is_confined_to_a_chunks_first_request",
+        "tests/v1/attention/test_mla_context_chunks.py::test_tail_splitting_minimizes_chunks",
+        "tests/v1/attention/test_mla_context_chunks.py::test_prefills_without_context_are_skipped_and_neutralized",
+        "tests/v1/attention/test_mla_context_chunks.py::test_no_context_needs_no_chunks",
+        "tests/v1/attention/test_mla_context_chunks.py::test_dcp_chunks_fit_the_per_rank_row_budget",
+        "tests/v1/attention/test_mla_context_chunks.py::test_dcp_reorg_uses_each_chunks_local_starts"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r144_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r144_jittor_cpu_01",
+        "b1_r144_native_cpu_01",
+        "private-evidence:r144/jittor_cpu_01/evidence.json",
+        "private-evidence:r144/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Whole realprocess exit1; any passing sibling node is recorded only as observed outcome and is not a positive supported/partial device claim.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r144_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "OBSERVED_NODE_OUTCOMES_WITH_TRUE_PROCESS_EXIT1",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mla-prefill-registry-r144",
+      "title": "tests/v1/attention/test_mla_prefill_registry.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mla_prefill_registry.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mla_prefill_registry.py::test_prefill_backend_clone_has_isolated_metadata",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_custom_is_not_alias_of_any_backend",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_custom_unregistered_raises",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_register_custom_backend_with_class_path",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_register_custom_backend_as_decorator",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_override_existing_backend",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_clear_override",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_unknown_backend_name_raises",
+        "tests/v1/attention/test_mla_prefill_registry.py::test_rocm_aiter_fa_registered"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r144_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r144_jittor_cpu_01",
+        "b1_r144_native_cpu_01",
+        "private-evidence:r144/jittor_cpu_01/evidence.json",
+        "private-evidence:r144/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Whole realprocess exit1; any passing sibling node is recorded only as observed outcome and is not a positive supported/partial device claim.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r144_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "OBSERVED_NODE_OUTCOMES_WITH_TRUE_PROCESS_EXIT1",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mla-prefill-selector-r144",
+      "title": "tests/v1/attention/test_mla_prefill_selector.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mla_prefill_selector.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_cpu_uses_sdpa_prefill",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_no_device_capability_returns_flash_attn",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_explicit_flash_attn_selection",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_explicit_backend_invalid_raises_error",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_explicit_backend_import_error_raises",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_auto_selection_on_hopper[deepseek]",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_auto_selection_on_hopper[glm]",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestGetMLAPrefillBackend::test_auto_selection_on_hopper[mistral_s4]",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestAutoSelectMLAPrefillBackend::test_blackwell_glm_dimensions_use_trtllm",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestAutoSelectMLAPrefillBackend::test_all_fail_raises_error",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestBackendValidation::test_backend_supported_dimension_validation",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestROCmAiterFAPrefillSelection::test_rocm_priorities_prefer_aiter_fa",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestROCmAiterFAPrefillSelection::test_supported_dtypes_are_fp16_bf16_only",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestROCmAiterFAPrefillSelection::test_supports_compute_capability_on_rocm",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestROCmAiterFAPrefillSelection::test_is_available_delegates_to_rocm_aiter_ops",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestROCmAiterFAPrefillSelection::test_auto_select_prefers_aiter_fa_on_rocm",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestROCmAiterFAPrefillSelection::test_auto_select_falls_back_to_flash_attn_when_aiter_invalid",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestMLAPrefillBackendParsing::test_valid_string_parses_to_enum",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestMLAPrefillBackendParsing::test_invalid_string_raises_error",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestMLAPrefillBackendConfig::test_default_backend_is_none",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestMLAPrefillBackendConfig::test_explicit_flash_attn_backend",
+        "tests/v1/attention/test_mla_prefill_selector.py::TestMLAPrefillBackendConfig::test_explicit_trtllm_ragged_backend"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r144_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r144_jittor_cpu_01",
+        "b1_r144_native_cpu_01",
+        "private-evidence:r144/jittor_cpu_01/evidence.json",
+        "private-evidence:r144/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Whole realprocess exit1; any passing sibling node is recorded only as observed outcome and is not a positive supported/partial device claim.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r144_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "OBSERVED_NODE_OUTCOMES_WITH_TRUE_PROCESS_EXIT1",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-kv-cache-utils-r145",
+      "title": "tests/v1/core/test_kv_cache_utils.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/test_kv_cache_utils.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/core/test_kv_cache_utils.py::test_kv_cache_config_selects_only_transferable_groups",
+        "tests/v1/core/test_kv_cache_utils.py::test_none_hash[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_none_hash[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_none_hash_seed_random_for_non_crypto[xxhash]",
+        "tests/v1/core/test_kv_cache_utils.py::test_none_hash_seed_random_for_non_crypto[xxhash_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_none_hash_seed_deterministic_for_crypto[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_none_hash_seed_deterministic_for_crypto[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_none_hash_seed_reports_effective_seed",
+        "tests/v1/core/test_kv_cache_utils.py::test_kv_cache_block",
+        "tests/v1/core/test_kv_cache_utils.py::test_kv_cache_block_uses_slots",
+        "tests/v1/core/test_kv_cache_utils.py::test_free_kv_cache_block_queue_initialization",
+        "tests/v1/core/test_kv_cache_utils.py::test_free_kv_cache_block_queue_operations",
+        "tests/v1/core/test_kv_cache_utils.py::test_free_kv_cache_block_queue_append_n",
+        "tests/v1/core/test_kv_cache_utils.py::test_free_kv_cache_block_queue_prepend_n",
+        "tests/v1/core/test_kv_cache_utils.py::test_free_kv_cache_block_queue_popleft_n",
+        "tests/v1/core/test_kv_cache_utils.py::test_free_kv_cache_block_queue_get_all_free_blocks",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_block_hash_extra_keys",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_block_hash_extra_keys_no_mm_inputs",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_block_hash_extra_keys_cache_salt",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_block_hash_extra_keys_prompt_embeds",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_block_hash_extra_keys_prompt_embeds_cached",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_block_hash_extra_keys_different_prompt_embeds",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_block_hash_extra_keys_lora",
+        "tests/v1/core/test_kv_cache_utils.py::test_hash_block_tokens[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_hash_block_tokens[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_request_block_hasher[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_request_block_hasher[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_hash_tokens_different_mm_input[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_hash_tokens_different_mm_input[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_hash_request_tokens_no_mm_inputs[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_hash_request_tokens_no_mm_inputs[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_metrics",
+        "tests/v1/core/test_kv_cache_utils.py::test_metrics_empty_stats",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_multiple_workers",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_pp_sharding[symmetric]",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_pp_sharding[asymmetric]",
+        "tests/v1/core/test_kv_cache_utils.py::test_project_kv_cache_groups_to_worker",
+        "tests/v1/core/test_kv_cache_utils.py::test_dcp_world_size_for_kv_cache_spec_shards_full_attention_only",
+        "tests/v1/core/test_kv_cache_utils.py::test_uniform_type_spec_block_table_width_matches_layer_spec[mla-1-64]",
+        "tests/v1/core/test_kv_cache_utils.py::test_uniform_type_spec_block_table_width_matches_layer_spec[mla-2-32]",
+        "tests/v1/core/test_kv_cache_utils.py::test_uniform_type_spec_block_table_width_matches_layer_spec[mamba-2-3]",
+        "tests/v1/core/test_kv_cache_utils.py::test_merge_kv_cache_spec",
+        "tests/v1/core/test_kv_cache_utils.py::test_is_kv_cache_spec_uniform",
+        "tests/v1/core/test_kv_cache_utils.py::test_estimate_max_model_len[Qwen/Qwen1.5-7B-16385-16384]",
+        "tests/v1/core/test_kv_cache_utils.py::test_estimate_max_model_len[Qwen/Qwen1.5-7B-16383-16383]",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_max_concurrency_for_kv_cache_config",
+        "tests/v1/core/test_kv_cache_utils.py::test_allocate_with_lookahead",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_config_one_worker",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_attention_free",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_uniform_type_kv_cache_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_generate_scheduler_kv_cache_config",
+        "tests/v1/core/test_kv_cache_utils.py::test_mixed_precision_kv_cache_with_uniform_type_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_mixed_page_size_groups_use_spec_compatibility",
+        "tests/v1/core/test_kv_cache_utils.py::test_hidden_state_group_preserves_hybrid_prefix_cache_granularity",
+        "tests/v1/core/test_kv_cache_utils.py::test_resolve_dcp_kv_block_size_unwraps_uniform_type_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_multi_run_layer_compact_strides_place_hoisted_heads",
+        "tests/v1/core/test_kv_cache_utils.py::test_mla_draft_prefers_standard_layout_when_pages_can_be_unified",
+        "tests/v1/core/test_kv_cache_utils.py::test_mla_with_incompatible_swa_uses_one_full_allocation_group",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_spec_kind_prefers_specific_attention_subclasses",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_spec_kind_unwraps_uniform_type_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_spec_kind_unknown_for_mixed_uniform_type_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_spec_sliding_window_reads_windowed_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_spec_sliding_window_unwraps_uniform_type_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_merge_mla_spec",
+        "tests/v1/core/test_kv_cache_utils.py::test_request_block_hasher_with_prompt_embeds[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_request_block_hasher_with_prompt_embeds[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_request_with_prompt_embeds_and_mm_inputs[sha256]",
+        "tests/v1/core/test_kv_cache_utils.py::test_request_with_prompt_embeds_and_mm_inputs[sha256_cbor]",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_with_hybrid",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_not_triggered",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_respects_num_gpu_blocks_override",
+        "tests/v1/core/test_kv_cache_utils.py::test_check_enough_kv_cache_memory_respects_num_gpu_blocks_override",
+        "tests/v1/core/test_kv_cache_utils.py::test_unify_kv_cache_page_size_uses_padding_for_non_divisible_sizes",
+        "tests/v1/core/test_kv_cache_utils.py::test_unpadded_page_size_includes_per_token_head_scales",
+        "tests/v1/core/test_kv_cache_utils.py::test_page_size_padded_wins",
+        "tests/v1/core/test_kv_cache_utils.py::test_unify_hybrid_kv_cache_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_unify_kv_cache_spec_page_size_mamba",
+        "tests/v1/core/test_kv_cache_utils.py::test_hma_not_disabled_when_kv_events_enabled",
+        "tests/v1/core/test_kv_cache_utils.py::test_resolve_block_hashes_gate",
+        "tests/v1/core/test_kv_cache_utils.py::test_resolve_block_hashes_rejects_mismatched_view",
+        "tests/v1/core/test_kv_cache_utils.py::test_kv_cache_reserves_null_block_for_max_model_len[True]",
+        "tests/v1/core/test_kv_cache_utils.py::test_kv_cache_reserves_null_block_for_max_model_len[False]",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_reserves_null_block",
+        "tests/v1/core/test_kv_cache_utils.py::test_check_enough_kv_cache_memory_reserves_null_block",
+        "tests/v1/core/test_kv_cache_utils.py::test_is_full_attention_spec_unwraps_uniform_type_specs",
+        "tests/v1/core/test_kv_cache_utils.py::test_iter_layer_specs_returns_group_members",
+        "tests/v1/core/test_kv_cache_utils.py::test_draft_group_annotated_on_hybrid_general_path",
+        "tests/v1/core/test_kv_cache_utils.py::test_mamba_groups_never_flagged_even_when_draft_shares_a_group",
+        "tests/v1/core/test_kv_cache_utils.py::test_draft_group_not_annotated_without_spec_decode",
+        "tests/v1/core/test_kv_cache_utils.py::test_no_warning_when_draft_group_is_identified",
+        "tests/v1/core/test_kv_cache_utils.py::test_deepseek_v4_draft_group_annotated_on_packed_path",
+        "tests/v1/core/test_kv_cache_utils.py::test_deepseek_v4_annotation_requires_model_type"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r145_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r145_jittor_cpu_01",
+        "b1_r145_native_cpu_01",
+        "private-evidence:r145/jittor_cpu_01/evidence.json",
+        "private-evidence:r145/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Whole realprocess exit1; any passing sibling node is recorded only as observed outcome and is not a positive supported/partial device claim.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r145_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "OBSERVED_NODE_OUTCOMES_WITH_TRUE_PROCESS_EXIT1",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mla-context-chunks-r146",
+      "title": "tests/v1/attention/test_mla_context_chunks.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mla_context_chunks.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens0-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens1-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens2-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens3-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_chunks_gather_every_context_row_exactly_once[context_lens4-1024]",
+        "tests/v1/attention/test_mla_context_chunks.py::test_continuation_is_confined_to_a_chunks_first_request",
+        "tests/v1/attention/test_mla_context_chunks.py::test_tail_splitting_minimizes_chunks",
+        "tests/v1/attention/test_mla_context_chunks.py::test_prefills_without_context_are_skipped_and_neutralized",
+        "tests/v1/attention/test_mla_context_chunks.py::test_dcp_chunks_fit_the_per_rank_row_budget",
+        "tests/v1/attention/test_mla_context_chunks.py::test_dcp_reorg_uses_each_chunks_local_starts"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r146_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r146_jittor_cpu_01",
+        "b1_r146_native_cpu_01",
+        "private-evidence:r146/jittor_cpu_01/evidence.json",
+        "private-evidence:r146/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r146_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-kv-cache-utils-r147",
+      "title": "tests/v1/core/test_kv_cache_utils.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/test_kv_cache_utils.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_multiple_workers",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_pp_sharding[symmetric]",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_pp_sharding[asymmetric]",
+        "tests/v1/core/test_kv_cache_utils.py::test_uniform_type_spec_block_table_width_matches_layer_spec[mla-1-64]",
+        "tests/v1/core/test_kv_cache_utils.py::test_uniform_type_spec_block_table_width_matches_layer_spec[mla-2-32]",
+        "tests/v1/core/test_kv_cache_utils.py::test_uniform_type_spec_block_table_width_matches_layer_spec[mamba-2-3]",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_config_one_worker",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_kv_cache_configs_attention_free",
+        "tests/v1/core/test_kv_cache_utils.py::test_multi_run_layer_compact_strides_place_hoisted_heads",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_with_hybrid",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_not_triggered",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_respects_num_gpu_blocks_override",
+        "tests/v1/core/test_kv_cache_utils.py::test_check_enough_kv_cache_memory_respects_num_gpu_blocks_override",
+        "tests/v1/core/test_kv_cache_utils.py::test_hma_not_disabled_when_kv_events_enabled",
+        "tests/v1/core/test_kv_cache_utils.py::test_kv_cache_reserves_null_block_for_max_model_len[True]",
+        "tests/v1/core/test_kv_cache_utils.py::test_kv_cache_reserves_null_block_for_max_model_len[False]",
+        "tests/v1/core/test_kv_cache_utils.py::test_auto_fit_max_model_len_reserves_null_block",
+        "tests/v1/core/test_kv_cache_utils.py::test_check_enough_kv_cache_memory_reserves_null_block"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r147_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r147_jittor_cpu_01",
+        "b1_r147_native_cpu_01",
+        "private-evidence:r147/jittor_cpu_01/evidence.json",
+        "private-evidence:r147/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r147_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-kv-cache-utils-r148",
+      "title": "tests/v1/core/test_kv_cache_utils.py [CPU official nodes; realprocess preserved]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/test_kv_cache_utils.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Nodes actually selected in real process, incl original failures/skips; no inferred successes",
+        "input": "Original fixtures and assertions"
+      },
+      "test_nodes": [
+        "tests/v1/core/test_kv_cache_utils.py::test_estimate_max_model_len[Qwen/Qwen1.5-7B-16385-16384]",
+        "tests/v1/core/test_kv_cache_utils.py::test_estimate_max_model_len[Qwen/Qwen1.5-7B-16383-16383]",
+        "tests/v1/core/test_kv_cache_utils.py::test_get_max_concurrency_for_kv_cache_config"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r148_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/CPU tensors; r146 CUDA driver visibility for pinned-host allocations only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r148_jittor_cpu_01",
+        "b1_r148_native_cpu_01",
+        "private-evidence:r148/jittor_cpu_01/evidence.json",
+        "private-evidence:r148/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Only unchanged official CPU/Host assertions in listed nodes; noCUDA kernel/model inference acceptance.",
+        "Actualcae sourceSHA retained; not relabeled as currentHEAD.",
+        "Initial mixed-process failures and successful environment retries retained; nofabricated exit0 subrun.",
+        "Whole unit-tests remainsPARTIAL; noformal69-taskPASS increase.",
+        "Counts distinguish collected nodes, executed call reports and setup skips. Mixed exit-1 records preserve passing siblings without claiming a successful subprocess. Later environment retries do not erase earlier failures."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r148_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Original completefile batch or explicitly missing-prerequisite retry",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-partial-prefix-cache-hits-r150",
+      "title": "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py [complete unchanged official CPU file]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "All 40 original file parameterizednodes; none excluded",
+        "input": "Original fixtures/assertions; GPUhidden; existing realcheckpoint configurationcache"
+      },
+      "test_nodes": [
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_connector_without_divergent_hit_support_uses_common_lookup",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_capable_connector_uses_divergent_partial_hit_lookup",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_dcp_fine_hit_retention_uses_hash_alignment_without_eagle",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_mamba_align_split_partial_tail_schedule[1]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_mamba_align_split_partial_tail_schedule[4]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_mamba_align_split_when_block_exceeds_scheduling_budget",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_mamba_align_split_when_block_exceeds_long_prefill_threshold",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_mamba_align_partial_hash_hit",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_eagle_group_registers_unaligned_tail_under_partial_hash_hits",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_mamba_partial_tail_owner_uses_cow_on_continue",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_partial_hit_then_internal_checkpoint_uses_distinct_mamba_blocks",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_internal_checkpoint_requires_block_aligned_start",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_external_mamba_hit_same_block_uses_running_cow_on_continue",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_boundary_state_offloads_returns_cow_target",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_block_pool_touch_pins_released_cow_target",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_boundary_state_offload_dropped_when_request_freed_before_drain",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_boundary_state_offloads_block_aligned_prompt",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_truncate_computed_blocks_preserves_sparse_prefix_positions",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_truncate_computed_blocks_allows_short_mamba_group_only",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_mamba_partial_tail_owner_continue_preserves_later_hit",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_mamba_moved_partial_entry_defers_same_step_hit",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_full_attention_partial_hash_hit_uses_cow",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_partial_hit_cow_target_starts_uncached",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_partial_hash_truncates_full_attention_hit_length",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_cow_retained_blocks_returned_for_release",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_free_cow_retained_blocks_defers_until_copy_step_processed",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_full_attention_eagle_drops_one_hash_unit",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_partial_hit_with_eagle_stays_within_group_blocks",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_sliding_window_group_disables_partial_hash_hits",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_partial_hash_hit_uses_cow_under_dcp[1]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_partial_hash_hit_uses_cow_under_dcp[2]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_hybrid_partial_hash_hit_uses_cow_under_dcp[4]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_dcp_partial_hit_resumes_on_replicated_mamba_snapshot[2]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_dcp_partial_hit_resumes_on_replicated_mamba_snapshot[4]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_dcp_joint_hit_is_bounded_by_replicated_mamba_snapshots",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_dcp_partial_hit_with_eagle_rewinds_one_hash_unit",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_retention_snapshots_handed_off_with_exact_block_ids",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_snapshot_handoff_dense_default_retention",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_boundary_state_offer_includes_more_mamba_groups_than_two",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_hits.py::test_boundary_states_offered_past_prompt_for_resumed_prefill"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r150_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r150_jittor_cpu_01",
+        "b1_r150_native_cpu_01",
+        "private-evidence:r150/jittor_cpu_01/evidence.json",
+        "private-evidence:r150/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "All selected original fileCPU assertions passed in both trueexit0 processes.",
+        "Host/KV metadata and cache bookkeeping only; does not certifyCUDA attention kernels or fullmodel inference.",
+        "Actualcae runSHA retained; PR99 step_trim runtime change reviewed separately for bounded CPU impact.",
+        "No RawLogits or floating modelvectors were produced; no newL2 tolerance or 69-task wholePASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r150_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-partial-prefix-cache-primitives-r150",
+      "title": "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py [complete unchanged official CPU file]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "All 14 original file parameterizednodes; none excluded",
+        "input": "Original fixtures/assertions; GPUhidden; existing realcheckpoint configurationcache"
+      },
+      "test_nodes": [
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_boundary_hashes_reuse_fine_grained_chain",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_cache_partial_block_kv_cache_events",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_partial_block_replacement_emits_remove_then_store_events",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_later_request_hits_cached_partial_tail",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_cache_partial_block_uses_fine_grained_boundary_hash",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_cache_partial_block_requires_hash_boundary",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_cache_partial_block_duplicate_checks_all_blocks_for_hash",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_reset_prefix_cache_clears_partial_entry_metadata",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_evict_cached_block_removes_full_hash_and_partial_entry[1]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_evict_cached_block_removes_full_hash_and_partial_entry[2]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_evict_cached_block_removes_full_hash_and_partial_entry[4]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_partial_block_promotes_to_direct_full_block_hash[1]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_partial_block_promotes_to_direct_full_block_hash[2]",
+        "tests/v1/core/prefix_cache/test_partial_prefix_cache_primitives.py::test_partial_block_promotes_to_direct_full_block_hash[4]"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r150_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r150_jittor_cpu_01",
+        "b1_r150_native_cpu_01",
+        "private-evidence:r150/jittor_cpu_01/evidence.json",
+        "private-evidence:r150/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "All selected original fileCPU assertions passed in both trueexit0 processes.",
+        "Host/KV metadata and cache bookkeeping only; does not certifyCUDA attention kernels or fullmodel inference.",
+        "Actualcae runSHA retained; PR99 step_trim runtime change reviewed separately for bounded CPU impact.",
+        "No RawLogits or floating modelvectors were produced; no newL2 tolerance or 69-task wholePASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r150_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-prefix-caching-r150",
+      "title": "tests/v1/core/test_prefix_caching.py [complete unchanged official CPU file]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/test_prefix_caching.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "All 92 original file parameterizednodes; none excluded",
+        "input": "Original fixtures/assertions; GPUhidden; existing realcheckpoint configurationcache"
+      },
+      "test_nodes": [
+        "tests/v1/core/test_prefix_caching.py::test_prefix_cache_hit_uses_per_group_dcp_geometry",
+        "tests/v1/core/test_prefix_caching.py::test_prefill[sha256]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill[sha256_cbor]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_eagle",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[2g-full+sw]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[2g-full+mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[2g-sw+mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[2g-sw+sw_large]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[3g-full+2sw]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[3g-full+2mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[3g-full+sw+mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[3g-full+sw+sw_large]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[3g-2full+sw]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[3g-2full+mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[4g-interleaved-full+sw+sw_large]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[4g-interleaved-full+mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[4g-interleaved-full+sw_mixed]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[4g-sw+mamba+sw_large+mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations[4g-2full+sw+mamba]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_combinations_eagle[2g-full+sw]",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_hybrid_model_mamba_align",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_cache_mamba_align_shared_prefix_detection",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_model_mamba_align_with_dynamic_draft_tokens",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_plp",
+        "tests/v1/core/test_prefix_caching.py::test_decode",
+        "tests/v1/core/test_prefix_caching.py::test_evict",
+        "tests/v1/core/test_prefix_caching.py::test_hash_block_correct_reuse",
+        "tests/v1/core/test_prefix_caching.py::test_computed_blocks_not_evicted",
+        "tests/v1/core/test_prefix_caching.py::test_basic_prefix_caching_disabled",
+        "tests/v1/core/test_prefix_caching.py::test_cache_blocks[sha256]",
+        "tests/v1/core/test_prefix_caching.py::test_cache_blocks[sha256_cbor]",
+        "tests/v1/core/test_prefix_caching.py::test_cache_blocks_multi_group",
+        "tests/v1/core/test_prefix_caching.py::test_mm_prefix_caching",
+        "tests/v1/core/test_prefix_caching.py::test_cache_key_salting",
+        "tests/v1/core/test_prefix_caching.py::test_prefill_not_enough_free_blocks_with_computed_blocks",
+        "tests/v1/core/test_prefix_caching.py::test_reset_prefix_cache",
+        "tests/v1/core/test_prefix_caching.py::test_prefix_cache_stats_disabled",
+        "tests/v1/core/test_prefix_caching.py::test_maybe_evict_cached_block",
+        "tests/v1/core/test_prefix_caching.py::test_kv_cache_events[2]",
+        "tests/v1/core/test_prefix_caching.py::test_kv_cache_events[3]",
+        "tests/v1/core/test_prefix_caching.py::test_kv_cache_events[10]",
+        "tests/v1/core/test_prefix_caching.py::test_null_parent_block_hash",
+        "tests/v1/core/test_prefix_caching.py::test_kv_cache_events_with_lora[2]",
+        "tests/v1/core/test_prefix_caching.py::test_kv_cache_events_with_lora[3]",
+        "tests/v1/core/test_prefix_caching.py::test_kv_cache_events_with_lora[10]",
+        "tests/v1/core/test_prefix_caching.py::test_block_stored_event_group_idx[0]",
+        "tests/v1/core/test_prefix_caching.py::test_block_stored_event_group_idx[1]",
+        "tests/v1/core/test_prefix_caching.py::test_block_stored_event_group_idx[2]",
+        "tests/v1/core/test_prefix_caching.py::test_block_stored_event_group_idx_multiple_groups",
+        "tests/v1/core/test_prefix_caching.py::test_block_stored_event_group_idx_out_of_bounds",
+        "tests/v1/core/test_prefix_caching.py::test_block_removed_event_group_idx[0]",
+        "tests/v1/core/test_prefix_caching.py::test_block_removed_event_group_idx[1]",
+        "tests/v1/core/test_prefix_caching.py::test_block_removed_event_group_idx[2]",
+        "tests/v1/core/test_prefix_caching.py::test_emit_cached_block_events",
+        "tests/v1/core/test_prefix_caching.py::test_emit_cached_block_events_disabled",
+        "tests/v1/core/test_prefix_caching.py::test_emit_cached_block_events_zero_cached",
+        "tests/v1/core/test_prefix_caching.py::test_eagle_enabled_removes_last_block",
+        "tests/v1/core/test_prefix_caching.py::test_eagle_with_partial_blocks",
+        "tests/v1/core/test_prefix_caching.py::test_eagle_with_sliding_window",
+        "tests/v1/core/test_prefix_caching.py::test_eagle_swa_alignment_caches_extra_block",
+        "tests/v1/core/test_prefix_caching.py::test_eagle_swa_boundary_caches_post_boundary_block",
+        "tests/v1/core/test_prefix_caching.py::test_eagle_grouped_swa_siblings_use_same_cache_mask",
+        "tests/v1/core/test_prefix_caching.py::test_different_block_size",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_cache_blocks_swa_tail_window_only",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_cache_blocks_clamped_to_lcm",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_local_kv_retention_interval_aligns_in_manager",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_local_kv_retention_interval_rejects_invalid[33-multiple of scheduler_block_size]",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_local_kv_retention_interval_rejects_invalid[-32-non-negative]",
+        "tests/v1/core/test_prefix_caching.py::test_zero_retention_is_ignored_for_full_attention",
+        "tests/v1/core/test_prefix_caching.py::test_positive_retention_rejects_full_attention",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_local_kv_retention_interval_survives_recycling",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_local_kv_retention_latest_only_reuses_replay_boundary",
+        "tests/v1/core/test_prefix_caching.py::test_hybrid_local_kv_retention_mtp_reuses_latest_boundary",
+        "tests/v1/core/test_prefix_caching.py::test_block_lookup_cache_single_block_per_key",
+        "tests/v1/core/test_prefix_caching.py::test_block_lookup_cache_multi_blocks_per_key",
+        "tests/v1/core/test_prefix_caching.py::test_can_fit_full_sequence_swa_cap_admits_long_prompt",
+        "tests/v1/core/test_prefix_caching.py::test_can_fit_full_sequence_full_attention_still_gates_oversized",
+        "tests/v1/core/test_prefix_caching.py::test_cache_hit_local_and_external",
+        "tests/v1/core/test_prefix_caching.py::test_cache_hit_local_and_external_three_groups",
+        "tests/v1/core/test_prefix_caching.py::test_cache_hit_local_and_external_three_groups_preempt_and_reallocate",
+        "tests/v1/core/test_prefix_caching.py::test_cache_hit_local_and_external_two_groups_preempt_and_reallocate",
+        "tests/v1/core/test_prefix_caching.py::test_swa_free_split_keeps_cached_tail_ahead_of_scratch",
+        "tests/v1/core/test_prefix_caching.py::test_pure_swa_retention_interval_caches_sparse_tails",
+        "tests/v1/core/test_prefix_caching.py::test_pure_swa_retention_latest_only",
+        "tests/v1/core/test_prefix_caching.py::test_pure_swa_dense_retention_caches_all",
+        "tests/v1/core/test_prefix_caching.py::test_mamba_reachable_block_mask_sparsifies_retention",
+        "tests/v1/core/test_prefix_caching.py::test_mamba_reachable_block_mask_pins_shared_prefix",
+        "tests/v1/core/test_prefix_caching.py::test_mamba_shared_prefix_survives_zero_retention",
+        "tests/v1/core/test_prefix_caching.py::test_mamba_shared_prefix_reuse_under_zero_retention",
+        "tests/v1/core/test_prefix_caching.py::test_swa_reachable_block_mask_pins_shared_prefix",
+        "tests/v1/core/test_prefix_caching.py::test_swa_shared_prefix_reuse_under_zero_retention"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r150_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r150_jittor_cpu_01",
+        "b1_r150_native_cpu_01",
+        "private-evidence:r150/jittor_cpu_01/evidence.json",
+        "private-evidence:r150/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "All selected original fileCPU assertions passed in both trueexit0 processes.",
+        "Host/KV metadata and cache bookkeeping only; does not certifyCUDA attention kernels or fullmodel inference.",
+        "Actualcae runSHA retained; PR99 step_trim runtime change reviewed separately for bounded CPU impact.",
+        "No RawLogits or floating modelvectors were produced; no newL2 tolerance or 69-task wholePASS claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r150_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Metadata geometry/registry/cache capacity/hash/CPU scalar assertions; no floating model vectors emitted or collected."
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
     }
   ]
 }
