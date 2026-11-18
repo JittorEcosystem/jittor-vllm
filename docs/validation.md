@@ -1573,7 +1573,12 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`6412c36`](https://github.com/JittorEcosystem/jittor-vllm/commit/6412c36e39782179d5ef44c0d48b0316fe9f9f20)
+- vLLM 集成: [`2ce116a`](https://github.com/JittorEcosystem/jittor-vllm/commit/2ce116ab069a8518ebd1b9ed0e417122841ee6ff)
+上一个依赖版本的原始验收记录：
+
+- [main (20ba316)](https://github.com/JittorEcosystem/jittor-vllm/blob/20ba31657260b27feb4414d3950e480c7b1c8fc3/docs/validation.md)
+- [ngram (bfc5fd2)](https://github.com/JittorEcosystem/jittor-vllm/blob/bfc5fd20e09b91a78a999c30be6edd00fc6cf747/docs/validation.md)
+
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构

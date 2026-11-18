@@ -12,7 +12,7 @@
 | Jittor / jittor-compat | 2.0.2 |
 | 本 adapter | 2.0.0.dev6（开发版） |
 
-已记录的验证覆盖 **85 项官方测试**，涵盖 host 参数与数据结构契约、部分 CUDA 运算。实测平台为 Linux x86_64 与 NVIDIA RTX 4090；其他芯片、完整模型推理及生产性能需分别验收。详见[功能与芯片支持](docs/support.md)。
+历史基线的验证覆盖 **85 项官方测试**，涵盖 host 参数与数据结构契约、部分 CUDA 运算。实测平台为 Linux x86_64 与 NVIDIA RTX 4090；其他芯片、完整模型推理及生产性能需分别验收。详见[功能与芯片支持](docs/support.md)。
 
 ## 开始使用
 
