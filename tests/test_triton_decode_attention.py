@@ -6,6 +6,7 @@ by the offline generation evidence in ``support/``.
 
 import os
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import jittor as jt
@@ -146,6 +147,20 @@ class TestMirrorCache(unittest.TestCase):
         entry[2] = True          # what a non-decode update marks
         refreshed = _mirror_ready(cache)
         np.testing.assert_array_equal(refreshed.numpy(), cache.numpy())
+
+    def test_only_replacing_the_mirror_resets_decode_write_readiness(self):
+        for inplace in (True, False):
+            with self.subTest(inplace=inplace), patch.dict(
+                    os.environ, {"JITTOR_VLLM_MIRROR_INPLACE": str(int(inplace))}):
+                cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+                mirror = _mirror_ready(cache)
+                entry = _mirror_entry(cache)
+                cache.assign(jt.ones_like(cache))
+                entry[2], entry[3] = True, True
+                refreshed = _mirror_ready(cache)
+                self.assertEqual(refreshed is mirror, inplace)
+                self.assertEqual(entry[3], inplace)
+                np.testing.assert_array_equal(refreshed.numpy(), cache.numpy())
 
     def test_decode_detection_without_a_forward_context(self):
         self.assertFalse(_is_decode_step())

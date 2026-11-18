@@ -58,7 +58,8 @@ def setup_prefill():
     forward = ModuleType('vllm.forward_context')
     forward.get_forward_context = lambda: context
     package.forward_context = forward
-    with patch.dict(os.environ, {'JITTOR_VLLM_PREFILL_REPLAY': '1'}), \
+    with patch.dict(os.environ, {'JITTOR_VLLM_PREFILL_REPLAY': '1',
+                                 'JITTOR_VLLM_JITTOR_PREFILL_ATTENTION': '1'}), \
          patch.dict(sys.modules, {'vllm': package, 'vllm.forward_context': forward}), \
          patch.object(ta.jt, 'capture_step', side_effect=capture, create=True):
         yield model, context, meta, cache, captures
@@ -98,15 +99,23 @@ def test_replacing_cache_storage_creates_a_new_capture_and_cache_is_bounded(setu
     assert captures[0].invalidated and captures[1].invalidated
 
 
-@pytest.mark.parametrize('condition', ['cached_requests', 'unsupported_scope', 'low_precision', 'cpu', 'prefix'])
+@pytest.mark.parametrize('condition', ['cached_requests', 'unsupported_scope', 'fp16',
+                                       'cpu', 'prefix', 'long_query'])
 def test_unvalidated_prefill_shapes_use_the_existing_model_path(setup_prefill, condition):
     model, context, meta, cache, captures = setup_prefill
     if condition == 'cached_requests': model._prefill_new_requests = False
     if condition == 'unsupported_scope': model._prefill_scope = False
-    if condition == 'low_precision': cache.dtype = 'float16'
+    if condition == 'fp16': cache.dtype = 'float16'
     if condition == 'cpu': cache.device.type = 'cpu'
     if condition == 'prefix': meta.max_seq_len = 7
+    if condition == 'long_query': meta.max_query_len = meta.max_seq_len = 2048
     assert call(model) is None and not captures
+
+
+def test_bfloat16_prefill_accepts_capture(setup_prefill):
+    model, context, meta, cache, captures = setup_prefill
+    cache.dtype = "torch.bfloat16"
+    assert call(model) is captures[0]
 
 
 def test_scheduler_gate_rejects_mixed_new_and_existing_requests():

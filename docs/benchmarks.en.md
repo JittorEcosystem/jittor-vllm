@@ -26,3 +26,24 @@ Override defaults with `--requests`, `--concurrency`, `--max-tokens` or `--promp
 Results include first nonempty-text latency (TTFT), completion latency p50/p95, output tokens/s and failures. Token counts come from server usage. Any measured request failure invalidates headline metrics. Save output JSON in an external run directory.
 
 For Jittor/PyTorch comparisons, fix model/revision, precision, hardware, concurrency, input, output limits and server settings. Record memory, cold-start/compilation costs and software versions separately: this HTTP client does not measure memory/cold start or verify the serving backend. The same client can measure validated ROCm/Ascend services, but this repository has no performance conclusions for them.
+
+## Prefill and decode in graph mode
+
+`tools/benchmark_graph_workloads.py` compares independent CUDA environments through the official `vllm.LLM.generate` API. It records an input token digest, complete outputs, time to first token, time from scheduling to first token, time per subsequent token, and throughput. Measurements exclude warmup. The mixed workload lets requests finish at different steps.
+
+| Workload | Input tokens per request | Output tokens per request |
+|---|---:|---:|
+| `chat` everyday conversation | 128 × 4 | 64 × 4 |
+| `agent` tool results and prior context | 2048 × 2 | 32 × 2 |
+| `long-answer` extended response | 128 × 4 | 256 × 4 |
+| `mixed` variable inputs and outputs | 128 / 256 / 384 / 512 | 16 / 32 / 64 / 128 |
+
+Use the same Qwen3 checkpoint directory and KV capacity in both arms. Run `--backend torch-graph` in the independent native environment and `--backend jittor-graph` in the Jittor environment with explicit decode capture enabled. Use one GPU, run the arms sequentially, and reverse their order for the next pair. Select `--dtype bfloat16` or `--dtype float32` and hold the model, precision, and shapes constant within each pair.
+
+```bash
+python tools/benchmark_graph_workloads.py --backend torch-graph \
+  --model "$MODEL_DIR" --dtype bfloat16 --workload agent --kv-mib 896 \
+  --output "$STATE/agent-native.json"
+```
+
+For numerical diagnosis, `--measure-logits --trace "$STATE/agent-native.json"` feeds both arms the same generated history and saves full-vocabulary logits. Use `torch-eager` and `jittor-eager` for eager controls. Runs that observe logits are for numerical comparisons. See [development](development.en.md) and [feature and hardware support](support.en.md) for integration flags and device scope.

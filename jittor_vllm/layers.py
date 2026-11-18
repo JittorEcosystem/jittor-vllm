@@ -44,6 +44,16 @@ def patch_rms_norm(module):
             # it here creates a fresh Var on every decoder layer and token.
             # Keep the registered parameter itself for the read-only kernel.
             weight = self.weight
+            if (str(x.dtype) in ("bfloat16", "torch.bfloat16")
+                    and x.dtype == weight.dtype and _native_cuda_active(jt)):
+                # Match vLLM's CUDA kernel, which multiplies by weight in
+                # FP32 before converting the complete result to BF16.
+                if residual is None:
+                    return jt.nn.rms_norm(x, weight, self.variance_epsilon,
+                                          round_before_weight=False)
+                return jt.nn.fused_add_rms_norm(
+                    x, residual, weight, self.variance_epsilon,
+                    round_before_weight=False)
             if residual is None:
                 return jt.nn.rms_norm(x, weight, self.variance_epsilon)
             return jt.nn.fused_add_rms_norm(

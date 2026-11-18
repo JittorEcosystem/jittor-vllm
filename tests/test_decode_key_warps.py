@@ -9,9 +9,13 @@ import pytest
 from jittor_vllm.triton_attn import _attn_update_inplace
 
 
-@pytest.mark.parametrize('warps', [4,8,16])
-@pytest.mark.parametrize('requests,length', [(1,1),(8,17),(8,64),(4,257)])
-def test_paged_attention_and_all_cache_bytes(warps,requests,length):
+@pytest.mark.parametrize('warps,requests,length,dtype', [
+    (warps, requests, length, dtype)
+    for warps in (4, 8, 16)
+    for requests, length in ((1, 1), (8, 17), (8, 64), (4, 257))
+    for dtype in ('float32', 'bfloat16')
+] + [(16, 1, 2049, 'bfloat16'), (16, 2, 2080, 'bfloat16'), (16, 4, 1025, 'bfloat16')])
+def test_paged_attention_and_all_cache_bytes(warps, requests, length, dtype):
     if not jt.flags.use_cuda:
         pytest.skip('real CUDA execution required')
     rng=np.random.default_rng(189099)
@@ -24,6 +28,11 @@ def test_paged_attention_and_all_cache_bytes(warps,requests,length):
     key=rng.normal(size=(requests,kv_heads,dim)).astype('float32')*.2
     value=rng.normal(size=(requests,kv_heads,dim)).astype('float32')
     cache=rng.normal(size=(requests*pages,kv_heads,block_size,2*dim)).astype('float32')*.2
+    if dtype == 'bfloat16':
+        # Round the inputs independently before computing the FP64 oracle.
+        for array in (query, key, value, cache):
+            bits = array.view(np.uint32)
+            bits[:] = (bits + 0x7fff + ((bits >> 16) & 1)) & 0xffff0000
     expected_cache=cache.copy()
     for request,slot in enumerate(slots):
         expected_cache[slot//block_size,:,slot%block_size,:dim]=key[request]
@@ -38,13 +47,18 @@ def test_paged_attention_and_all_cache_bytes(warps,requests,length):
             scores=keys@query[request,head].astype('float64')/np.sqrt(dim)
             probabilities=np.exp(scores-np.max(scores));probabilities/=probabilities.sum()
             expected[request,head]=probabilities@values
-    operands=[jt.array(x).cuda() for x in [query,key,value,cache,table,lengths,slots]]
+    operands = [jt.array(x).cast(dtype).cuda() for x in (query, key, value, cache)]
+    operands.extend(jt.array(x).cuda() for x in (table, lengths, slots))
     with patch.dict(os.environ,{'JITTOR_VLLM_ATTN_KEY_WARPS':str(warps)}), \
             patch.object(jt,'code',wraps=jt.code) as submitted:
         result=_attn_update_inplace(*operands,1/np.sqrt(dim))
-    assert 'attn_key_warps<<<' in submitted.call_args.kwargs['cuda_src']
+    kernels = [call.kwargs['cuda_src'] for call in submitted.call_args_list]
+    assert any('attn_key_warps<<<' in source for source in kernels)
+    assert any('merge_segments<<<' in source for source in kernels) == (length > 512)
     assert result is not None
     result.sync(True)
     assert result.location()=='device'
-    np.testing.assert_allclose(result.numpy(),expected,atol=2e-6,rtol=2e-5)
-    np.testing.assert_array_equal(operands[3].numpy(),expected_cache)
+    assert str(result.dtype).split('.')[-1] == dtype
+    relative = 2**-8 if dtype == 'bfloat16' else 2e-5
+    np.testing.assert_allclose(result.float32().numpy(), expected, atol=2e-6, rtol=relative)
+    np.testing.assert_array_equal(operands[3].float32().numpy(), expected_cache)

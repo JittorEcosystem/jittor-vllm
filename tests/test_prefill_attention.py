@@ -50,6 +50,10 @@ class PrefillShapeTests(unittest.TestCase):
         meta = _meta(num_actual_tokens=5)
         self.assertFalse(ta._prefill_shapes(meta, self.query, self.cache))
 
+    def test_long_prompt_uses_the_upstream_attention(self):
+        meta = _meta(max_query_len=2048)
+        self.assertFalse(ta._prefill_shapes(meta, self.query, self.cache))
+
 
 if __name__ == '__main__':
     unittest.main()

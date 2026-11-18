@@ -26,3 +26,24 @@ python tools/benchmark_http.py --base-url http://127.0.0.1:8000 \
 输出记录首段非空文本延迟（TTFT）、完成延迟 p50/p95、输出 token/s 和失败请求。token 数来自服务 usage。任何实测请求失败，整组主要性能指标即无效。结果 JSON 保存在仓外运行目录。
 
 比较 Jittor 与 PyTorch 时，固定模型及 revision、精度、硬件、并发、输入、输出上限和服务参数。记录显存、冷启动/编译成本和软件版本；显存、冷启动和后端身份需要单独采集。ROCm/Ascend 可在对应服务完成真实验收后使用相同客户端，但本仓尚无这些平台的测速结论。
+
+## 图模式的 prefill 和 decode
+
+`tools/benchmark_graph_workloads.py` 通过官方 `vllm.LLM.generate` 比较两套独立 CUDA 环境。工具记录输入 token 摘要、完整输出、首 token 延迟、调度到首 token 的时间、后续每 token 时间和吞吐。预热与计时分开，混合长度场景允许请求先后完成。
+
+| 工作负载 | 每请求输入 token | 每请求输出 token |
+|---|---:|---:|
+| `chat` 日常对话 | 128 × 4 | 64 × 4 |
+| `agent` 工具结果和历史上下文 | 2048 × 2 | 32 × 2 |
+| `long-answer` 长回答 | 128 × 4 | 256 × 4 |
+| `mixed` 混合输入与输出长度 | 128 / 256 / 384 / 512 | 16 / 32 / 64 / 128 |
+
+两侧使用同一 Qwen3 权重目录和 KV 容量。在独立原生环境运行 `--backend torch-graph`，在已启用显式解码捕获的 Jittor 环境运行 `--backend jittor-graph`。使用同一 GPU 依次运行两侧，再交换顺序。可用 `--dtype bfloat16` 或 `--dtype float32`，测试时固定模型、精度与形状。
+
+```bash
+python tools/benchmark_graph_workloads.py --backend torch-graph \
+  --model "$MODEL_DIR" --dtype bfloat16 --workload agent --kv-mib 896 \
+  --output "$STATE/agent-native.json"
+```
+
+数值排查时，可用 `--measure-logits --trace "$STATE/agent-native.json"` 让两侧使用同一生成历史，并另存全词表 logits。eager 对照使用 `torch-eager` 和 `jittor-eager`。观察 logits 的运行只用于数值检查。集成开关及设备范围见[开发说明](development.md)和[功能与芯片支持](support.md)。

@@ -185,6 +185,10 @@ prefill_attn<<<dim3(in0_shape0, __H__), __D__, __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
+_MAX_NATIVE_PREFILL_QUERY = 128
+_PREFILL_REPLAY_DTYPES = ("float32", "torch.float32", "bfloat16", "torch.bfloat16")
+
+
 def _prefill_shapes(attn_metadata, query, kv_cache):
     """Whether this call is a plain causal prefill these operations answer."""
     if kv_cache.ndim != 4 or getattr(attn_metadata, "use_cascade", False):
@@ -192,6 +196,9 @@ def _prefill_shapes(attn_metadata, query, kv_cache):
     if getattr(attn_metadata, "rswa_window", None) is not None:
         return False
     if int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0:
+        return False
+    if int(getattr(attn_metadata, "max_query_len", 0)) > _MAX_NATIVE_PREFILL_QUERY:
+        # The pinned tiled Triton kernel is much faster for long prompts.
         return False
     tokens, heads, _ = (int(s) for s in query.shape)
     kv_heads = int(kv_cache.shape[1])
@@ -423,8 +430,9 @@ __global__ static void attn_key_warps(@ARGS_DEF) {
     @PRECALC
     const int D=128, H=__H__, KH=__KH__, S=__S__, W=__W__, NW=__NW__;
     const int tid=threadIdx.x, lane=tid&31, warp=tid>>5;
-    const int bid=blockIdx.x, r=bid/H, h=bid%H, kh=h/(H/KH);
-    for (int u=bid; u<in0_shape0; u+=gridDim.x) {
+    const int parts=__PARTS__, part=blockIdx.x%parts, bid=blockIdx.x/parts;
+    const int r=bid/H, h=bid%H, kh=h/(H/KH);
+    for (int u=bid; part==0 && u<in0_shape0; u+=gridDim.x) {
         int slot=(int)@in6(u), b=slot/S, off=slot%S;
         for (int hh=0; hh<KH; ++hh) {
             for(int x=tid; x<W; x+=NW*32) {
@@ -438,7 +446,7 @@ __global__ static void attn_key_warps(@ARGS_DEF) {
     for(int c=0;c<4;++c) q[c]=(float)@in0(r,h,lane+32*c);
     float m=-1e30f, l=0.f;
     int len=(int)@in5(r);
-    for(int p=warp; p<len; p+=NW) {
+    for(int p=part*__CHUNK__+warp; p<len && (parts==1 || p<(part+1)*__CHUNK__); p+=NW) {
         int pb=(int)@in4(r,p/S), off=p%S;
         float vv[4], dot=0.f;
         #pragma unroll
@@ -471,11 +479,36 @@ __global__ static void attn_key_warps(@ARGS_DEF) {
             den+=sums[w]*weight;
             num+=partial[w*128+tid]*weight;
         }
-        @out0(r,h,tid)=(out0_type)(num/(den>0.f ? den : 1.f));
+        __STORE_ATTENTION__
     }
 }
-attn_key_warps<<<in0_shape0*__H__,__NW__*32>>>(@ARGS);
+attn_key_warps<<<in0_shape0*__H__*__PARTS__,__NW__*32>>>(@ARGS);
 '''
+
+
+_MERGE_ATTN_SEGMENTS_SRC = r"""
+__global__ static void merge_segments(@ARGS_DEF) {
+    @PRECALC
+    const int r=blockIdx.x/in0_shape1, h=blockIdx.x%in0_shape1, d=threadIdx.x;
+    const int D=128;
+    __shared__ float scales[16];
+    __shared__ float denominator;
+    if(d==0) {
+        float mx=-1e30f, den=0.0f;
+        for(int s=0;s<in0_shape2;++s) mx=fmaxf(mx,@in0(r,h,s,D));
+        for(int s=0;s<in0_shape2;++s) {
+            scales[s]=__expf(@in0(r,h,s,D)-mx);
+            den+=scales[s]*@in0(r,h,s,D+1);
+        }
+        denominator=den>0.0f?den:1.0f;
+    }
+    __syncthreads();
+    float num=0.0f;
+    for(int s=0;s<in0_shape2;++s) num+=scales[s]*@in0(r,h,s,d);
+    @out0(r,h,d)=(out0_type)(num/denominator);
+}
+merge_segments<<<in0_shape0*in0_shape1,128>>>(@ARGS);
+"""
 
 
 _ATTN_UPDATE_SRC = """
@@ -544,21 +577,44 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
     key_warps = int(os.environ.get("JITTOR_VLLM_ATTN_KEY_WARPS", "0"))
     if key_warps not in (0, 4, 8, 16):
         raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
-    parallel_keys = (head_dim == 128 and str(query.dtype).split('.')[-1] == "float32"
+    parallel_keys = (head_dim == 128 and str(query.dtype).split('.')[-1] in ("float32", "bfloat16")
                      and key_warps != 0)
+    # For long contexts, split a request/head across thread blocks as well as
+    # warps. Shape-derived capacity stays fixed when a graph replays with new
+    # sequence lengths; the kernel skips keys outside each live length.
+    capacity = int(block_table.shape[1]) * block_size
+    segmented = (parallel_keys and width == 2 * head_dim and capacity > 512
+                 and str(query.dtype).split('.')[-1] == "bfloat16")
+    parts = min(16, (capacity + 255) // 256) if segmented else 1
+    chunk = (capacity + parts - 1) // parts
+    store = ("@out0(r,h,tid)=(out0_type)(num/(den>0.f ? den : 1.f));"
+             if not segmented else
+             """@out0(r,h,part,tid)=num;
+        if(tid==0) {
+            @out0(r,h,part,D)=mx;
+            @out0(r,h,part,D+1)=den;
+        }""")
     source = ((_ATTN_KEY_WARPS_SRC if parallel_keys else _ATTN_UPDATE_SRC)
-              .replace("__NW__", str(key_warps))
+              .replace("__NW__", str(4 if segmented else key_warps))
               .replace("__D__", str(head_dim))
               .replace("__H__", str(heads))
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size))
               .replace("__W__", str(width))
+              .replace("__PARTS__", str(parts))
+              .replace("__CHUNK__", str(chunk))
+              .replace("__STORE_ATTENTION__", store)
               .replace("__TAIL__", tail)
               .replace("__SCALE__", repr(float(scale))))
+    inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
+    if segmented:
+        partial = jt.empty((requests, heads, parts, head_dim + 2), dtype=jt.float32)
+        jt.code(inputs, [partial, cache], cuda_src=source)
+        return jt.code((requests, heads, head_dim), query.dtype, [partial],
+                       cuda_src=_MERGE_ATTN_SEGMENTS_SRC)
     attended = jt.empty((requests, heads, head_dim),
                         dtype=_out_dtype(query.dtype))
-    jt.code([query, key, value, cache, block_table, seq_lens, slot_mapping],
-            [attended, cache], cuda_src=source)
+    jt.code(inputs, [attended, cache], cuda_src=source)
     return attended
 
 
@@ -777,8 +833,11 @@ def _mirror_ready(kv_cache):
             entry[1]._copy_into(entry[0])
         else:
             entry[1] = entry[0] + 0
+            # Only a replaced mirror needs the first-write initialization
+            # again. A refresh in place preserves the buffer already recorded
+            # by explicitly captured decode steps.
+            entry[3] = False
         entry[2] = False
-        entry[3] = False
     _LAST_MIRROR[0] = (entry[1], entry)
     return entry[1]
 
@@ -1174,6 +1233,7 @@ class _ReplayModel:
 
     def _prefill_call(self, args, kwargs):
         if (args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY") != "1"
+                or os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION") != "1"
                 or not object.__getattribute__(self, "_prefill_scope")
                 or not object.__getattribute__(self, "_prefill_new_requests")
                 or kwargs.get("input_ids") is None or kwargs.get("positions") is None
@@ -1191,14 +1251,14 @@ class _ReplayModel:
         tokens = int(ids.numel())
         caches = []
         for name, meta in metadata.items():
-            if (int(getattr(meta, "max_query_len", 0)) <= 1
+            if (not 1 < int(getattr(meta, "max_query_len", 0)) <= _MAX_NATIVE_PREFILL_QUERY
                     or int(getattr(meta, "max_seq_len", 0)) != int(meta.max_query_len)
                     or int(getattr(meta, "num_actual_tokens", tokens)) != tokens):
                 return None
             layer = context.no_compile_layers.get(name)
             cache = getattr(layer, "kv_cache", None)
             if (not isinstance(cache, jt.Var) or cache.ndim != 4
-                    or str(cache.dtype) not in ("float32", "torch.float32")
+                    or str(cache.dtype) not in _PREFILL_REPLAY_DTYPES
                     or cache.device.type != "cuda"):
                 return None
             caches.append(cache)
@@ -1302,7 +1362,7 @@ def _install_decode_replay():
                     and config.speculative_config is None and config.lora_config is None
                     and not config.model_config.is_encoder_decoder
                     and config.model_config.quantization is None
-                    and str(config.model_config.dtype) in ("float32", "torch.float32")
+                    and str(config.model_config.dtype) in _PREFILL_REPLAY_DTYPES
                 )
             object.__setattr__(self, "model", _ReplayModel(model, prefill_scope=prefill_scope))
         wrapped = getattr(self, "model", None)
