@@ -45536,6 +45536,2355 @@
         },
         "raw_scope": "dtype-bound source maintenance: startup plus four-prompt generation; no new paired L2 claim"
       }
+    },
+    "b1_r122_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/model_executor/model_loader/test_registry.py::test_register_model_loader",
+        "tests/model_executor/model_loader/test_registry.py::test_invalid_model_loader",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_zero_num_threads",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_multithread_with_non_lazy_strategy",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_explicit_safetensors_does_not_misread_pt",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_hf_still_falls_back_to_pt",
+        "tests/model_executor/model_loader/test_checkpoint_weight_patch.py::test_dense_and_sparse_patches_follow_packed_tp_loader",
+        "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_missing_weight",
+        "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_all_exist"
+      ],
+      "passed": 8,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/model_loader/test_registry.py::test_register_model_loader",
+          "tests/model_executor/model_loader/test_registry.py::test_invalid_model_loader",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_zero_num_threads",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_multithread_with_non_lazy_strategy",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_explicit_safetensors_does_not_misread_pt",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_hf_still_falls_back_to_pt",
+          "tests/model_executor/model_loader/test_checkpoint_weight_patch.py::test_dense_and_sparse_patches_follow_packed_tp_loader",
+          "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_missing_weight",
+          "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_all_exist"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [],
+      "raw_artifact": "private-evidence:r122/jittor_cpu_01/evidence.json",
+      "raw_sha256": "1ad1a6900ad1c3e306f09aff49a2ad4abf899e3e7653166b4d904ec40280a84a",
+      "receipt_artifact": "private-evidence:r122/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "af618f0812051e771f5e7ad7985d7383a8585600c61bcb4eb80d37acd82d4ec5",
+      "stdout_artifact": "private-evidence:r122/jittor_cpu_01/run.log",
+      "stdout_sha256": "5f0d2b662145015ee3e6bf4367b72e143b4b88d54ac8e2aa96e562cbd7be175d"
+    },
+    "b1_r122_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/model_executor/model_loader/test_registry.py::test_register_model_loader",
+        "tests/model_executor/model_loader/test_registry.py::test_invalid_model_loader",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_zero_num_threads",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_multithread_with_non_lazy_strategy",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_explicit_safetensors_does_not_misread_pt",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_hf_still_falls_back_to_pt",
+        "tests/model_executor/model_loader/test_checkpoint_weight_patch.py::test_dense_and_sparse_patches_follow_packed_tp_loader",
+        "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_missing_weight",
+        "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_all_exist"
+      ],
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/model_loader/test_registry.py::test_register_model_loader",
+          "tests/model_executor/model_loader/test_registry.py::test_invalid_model_loader",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_zero_num_threads",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_multithread_with_non_lazy_strategy",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_explicit_safetensors_does_not_misread_pt",
+          "tests/model_executor/model_loader/test_registry.py::test_default_loader_hf_still_falls_back_to_pt",
+          "tests/model_executor/model_loader/test_checkpoint_weight_patch.py::test_dense_and_sparse_patches_follow_packed_tp_loader",
+          "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_missing_weight",
+          "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_all_exist"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r122/native_cpu_01/evidence.json",
+      "raw_sha256": "06a674448bb501d998417fbf59ff123d07971d55e6d36fb28c1b02ad734a5365",
+      "receipt_artifact": "private-evidence:r122/native_cpu_01/receipt.json",
+      "receipt_sha256": "1e721c491dc2341f63ce644cb6e5a65a436e13253c974857b2ec4f707496e2fd",
+      "stdout_artifact": "private-evidence:r122/native_cpu_01/run.log",
+      "stdout_sha256": "36833237b13e6667c383e0e31f85ff5eb2aa09056d9391bc930d5fa92ffe0620"
+    },
+    "b1_r123_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+        "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path",
+        "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype",
+        "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+      ],
+      "passed": 3,
+      "failed": 4,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+          "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path",
+          "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method",
+          "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head",
+          "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+          "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype",
+          "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [],
+      "raw_artifact": "private-evidence:r123/jittor_cpu_01/evidence.json",
+      "raw_sha256": "9dc7b57c5cede63a0f1a928b8aa86aeabea16ef58c5ecc8d6373adc2d9c1f6aa",
+      "receipt_artifact": "private-evidence:r123/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "4f3baa2998faef98d04ab418cbcdbe72dc5409ab7d6c0c1adeff1ba4253bf57b",
+      "stdout_artifact": "private-evidence:r123/jittor_cpu_01/run.log",
+      "stdout_sha256": "84cc6d4a93686bad24f03e460ee36decf71335ec554781fb950ce6a5ef0db1c5"
+    },
+    "b1_r123_jittor_cpu_noflashinfer_03": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_noflashinfer_03",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "flashinfer_disabled",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "0",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r123/jittor_cpu_noflashinfer_03/evidence.json",
+      "raw_sha256": "5cfcf2c3f3285e04d4e3ea092e769afb56f2d67dd2f9150f2ecc4cbf6a9918f6",
+      "receipt_artifact": "private-evidence:r123/jittor_cpu_noflashinfer_03/receipt.json",
+      "receipt_sha256": "a9e29e770f1582780fc3d0b72ab0e4dce5492eeea84f7fc815e7f75ef63494fe",
+      "stdout_artifact": "private-evidence:r123/jittor_cpu_noflashinfer_03/run.log",
+      "stdout_sha256": "149a30e365a8839e2735eefae3477de59c6fffc500175e5bfaab85923fb49d8f"
+    },
+    "b1_r123_jittor_cpu_retry_02": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_retry_02",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "cpu_blas_prepared_retry3",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+          "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+          "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r123/jittor_cpu_retry_02/evidence.json",
+      "raw_sha256": "6d4e98ba7adad7e2db6bccc2f8fcd43fb7c836707d1c5ab5daa83a02ae24d8e6",
+      "receipt_artifact": "private-evidence:r123/jittor_cpu_retry_02/receipt.json",
+      "receipt_sha256": "230871da34bd67a3bad3df72b71e8e80598af801ab8c5be2f983c98d14732a9e",
+      "stdout_artifact": "private-evidence:r123/jittor_cpu_retry_02/run.log",
+      "stdout_sha256": "848d290da78735a45b97443e706f3c000f3b05900738b2078133360e5731d41d"
+    },
+    "b1_r123_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+        "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path",
+        "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype",
+        "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+      ],
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+          "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path",
+          "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method",
+          "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head",
+          "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+          "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype",
+          "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r123/native_cpu_01/evidence.json",
+      "raw_sha256": "6a8f1e9e61319958ab101cbe214c3840fe0658395b00f732388ee9ec1873cedc",
+      "receipt_artifact": "private-evidence:r123/native_cpu_01/receipt.json",
+      "receipt_sha256": "517a430a7e9394f0e5b750be53d14ce8a87829331f35c7b2239f702600ddb1f3",
+      "stdout_artifact": "private-evidence:r123/native_cpu_01/run.log",
+      "stdout_sha256": "a7d4fb28d525deaffca2693b02b014de5821a37a700053e7afb56008595484ff"
+    },
+    "b1_r123_native_cpu_noflashinfer_03": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_noflashinfer_03",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "flashinfer_disabled",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "0",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r123/native_cpu_noflashinfer_03/evidence.json",
+      "raw_sha256": "f9f7cae203dfeaacbe9c2ef5a19863e8836f6ae387a555863f7f6e9e33f32316",
+      "receipt_artifact": "private-evidence:r123/native_cpu_noflashinfer_03/receipt.json",
+      "receipt_sha256": "0e1295490db43d63f9fb5af367aa677a0554cd59081c7e3a695805f70cf4b7ff",
+      "stdout_artifact": "private-evidence:r123/native_cpu_noflashinfer_03/run.log",
+      "stdout_sha256": "f2cc08c2dfaf39f0c408b01a427b2a0e941772b8e86f81f3bdd145e46cc57443"
+    },
+    "b1_r124_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_external_computed_blocks_do_not_corrupt_free_pool",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_mamba_speculative_block_relocation_requires_exclusive_ownership",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_circular_buffer_allocates_one_block_for_the_request_lifetime",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_records_new_blocks_for_zeroing",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_records_new_blocks_for_zeroing",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_possible_cached_prefix",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_possible_cached_prefix",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_remove_skipped_blocks",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_remove_skipped_blocks",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_rswa_remove_skipped_blocks_gap_range",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_get_num_blocks_to_allocate",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_evictable_cached_blocks_not_double_allocated",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_get_num_blocks_to_allocate",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_predictor_matches_allocator_blocks_calculation_with_admission_cap",
+        "tests/model_executor/model_loader/test_mtp_validation.py::test_disable_mtp_completeness_check_is_scoped"
+      ],
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_external_computed_blocks_do_not_corrupt_free_pool",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_mamba_speculative_block_relocation_requires_exclusive_ownership",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_circular_buffer_allocates_one_block_for_the_request_lifetime",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_records_new_blocks_for_zeroing",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_records_new_blocks_for_zeroing",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_possible_cached_prefix",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_possible_cached_prefix",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_remove_skipped_blocks",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_remove_skipped_blocks",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_rswa_remove_skipped_blocks_gap_range",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_get_num_blocks_to_allocate",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_evictable_cached_blocks_not_double_allocated",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_get_num_blocks_to_allocate",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_predictor_matches_allocator_blocks_calculation_with_admission_cap",
+          "tests/model_executor/model_loader/test_mtp_validation.py::test_disable_mtp_completeness_check_is_scoped"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r124/jittor_cpu_01/evidence.json",
+      "raw_sha256": "f4cb8d4607f831283c0c4dccaaef7bf1380b2cae451640493706f7144c24b549",
+      "receipt_artifact": "private-evidence:r124/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "710c2dbf4449d9e1c97c8652855d440acd2d2356c59cf575d2666a3c72613d3a",
+      "stdout_artifact": "private-evidence:r124/jittor_cpu_01/run.log",
+      "stdout_sha256": "2176ce24c82c753dd4d4897a1360606849587acd0051c7a29fb696ec1036a95f"
+    },
+    "b1_r124_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_external_computed_blocks_do_not_corrupt_free_pool",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_mamba_speculative_block_relocation_requires_exclusive_ownership",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_circular_buffer_allocates_one_block_for_the_request_lifetime",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_records_new_blocks_for_zeroing",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_records_new_blocks_for_zeroing",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_possible_cached_prefix",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_possible_cached_prefix",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_remove_skipped_blocks",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_remove_skipped_blocks",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_rswa_remove_skipped_blocks_gap_range",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_get_num_blocks_to_allocate",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_evictable_cached_blocks_not_double_allocated",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_get_num_blocks_to_allocate",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_predictor_matches_allocator_blocks_calculation_with_admission_cap",
+        "tests/model_executor/model_loader/test_mtp_validation.py::test_disable_mtp_completeness_check_is_scoped"
+      ],
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_external_computed_blocks_do_not_corrupt_free_pool",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_mamba_speculative_block_relocation_requires_exclusive_ownership",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_circular_buffer_allocates_one_block_for_the_request_lifetime",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_records_new_blocks_for_zeroing",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_records_new_blocks_for_zeroing",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_possible_cached_prefix",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_possible_cached_prefix",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_remove_skipped_blocks",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_remove_skipped_blocks",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_rswa_remove_skipped_blocks_gap_range",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_get_num_blocks_to_allocate",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_evictable_cached_blocks_not_double_allocated",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_get_num_blocks_to_allocate",
+          "tests/v1/core/test_single_type_kv_cache_manager.py::test_predictor_matches_allocator_blocks_calculation_with_admission_cap",
+          "tests/model_executor/model_loader/test_mtp_validation.py::test_disable_mtp_completeness_check_is_scoped"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r124/native_cpu_01/evidence.json",
+      "raw_sha256": "f2bea3661ec4fe7f5c9644edff95955f3a03b6b1cdaf0e0fa23c95c5ad641da0",
+      "receipt_artifact": "private-evidence:r124/native_cpu_01/receipt.json",
+      "receipt_sha256": "c42123174d59ce4cc96735fe6885465ef4495ced6c149acc11ff954f65457d49",
+      "stdout_artifact": "private-evidence:r124/native_cpu_01/run.log",
+      "stdout_sha256": "293f579ef25cdff22bece165fb6df1e53284832b211647df3b20ed1f2f5de707"
+    },
+    "b1_r125_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/core/test_worker_slot_overflow.py::test_streaming_pause_does_not_over_admit_worker_slot",
+        "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_priority_does_not_over_admit_worker_slot",
+        "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_same_step_resume_purges_then_re_adds",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_different_attn_groups",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_same_attn_groups",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_no_attn_groups"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_worker_slot_overflow.py::test_streaming_pause_does_not_over_admit_worker_slot",
+          "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_priority_does_not_over_admit_worker_slot",
+          "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_same_step_resume_purges_then_re_adds",
+          "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_different_attn_groups",
+          "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_same_attn_groups",
+          "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_no_attn_groups"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r125/jittor_cpu_01/evidence.json",
+      "raw_sha256": "104d58a72ae72a067a4571d4300dadb773b5e9d1effc248afe72d5c6b10fbd04",
+      "receipt_artifact": "private-evidence:r125/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "fe1dec9bdf7418ee5136daf3f9bf8d47db502fb57683c38ae9ad1af4f2e835f7",
+      "stdout_artifact": "private-evidence:r125/jittor_cpu_01/run.log",
+      "stdout_sha256": "18b0ef760f3af3324187c95164d20c81c61d4ad1e44db0220c72f08f36a88ed3"
+    },
+    "b1_r125_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/core/test_worker_slot_overflow.py::test_streaming_pause_does_not_over_admit_worker_slot",
+        "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_priority_does_not_over_admit_worker_slot",
+        "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_same_step_resume_purges_then_re_adds",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_different_attn_groups",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_same_attn_groups",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_no_attn_groups"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_worker_slot_overflow.py::test_streaming_pause_does_not_over_admit_worker_slot",
+          "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_priority_does_not_over_admit_worker_slot",
+          "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_same_step_resume_purges_then_re_adds",
+          "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_different_attn_groups",
+          "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_same_attn_groups",
+          "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_no_attn_groups"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r125/native_cpu_01/evidence.json",
+      "raw_sha256": "5a08dfe249f5cf39a781860e461b7ac74eeca82575244cd50602666acddd24dc",
+      "receipt_artifact": "private-evidence:r125/native_cpu_01/receipt.json",
+      "receipt_sha256": "99e6b2b717b13baee9163fbf474835fb8362d7ddd0df3b2d281e772f2a01e2f8",
+      "stdout_artifact": "private-evidence:r125/native_cpu_01/run.log",
+      "stdout_sha256": "3ebb6a8e71682e2bc3b3289803c355769a680c0d96c24b8f76954a7b078bb91c"
+    },
+    "b1_r126_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/core/test_deferred_block_free.py::test_gate_enabled_for_async_consumer",
+        "tests/v1/core/test_deferred_block_free.py::test_gate_disabled_without_connector",
+        "tests/v1/core/test_deferred_block_free.py::test_finish_defers_free_until_inflight_step_done",
+        "tests/v1/core/test_deferred_block_free.py::test_finish_frees_immediately_when_no_inflight_step",
+        "tests/v1/core/test_deferred_block_free.py::test_abort_defers_free",
+        "tests/v1/core/test_deferred_block_free.py::test_preempt_defers_free_and_clears_bookkeeping",
+        "tests/v1/core/test_deferred_block_free.py::test_multiple_deferred_frees_drain_in_order",
+        "tests/v1/core/test_deferred_block_free.py::test_fence_held_across_multiple_inflight_steps",
+        "tests/v1/core/test_deferred_block_free.py::test_max_tokens_finish_frees_immediately_with_other_inflight",
+        "tests/v1/core/test_deferred_block_free.py::test_abort_mid_prefill_defers_free",
+        "tests/v1/core/test_deferred_block_free.py::test_non_async_abort_defers_via_last_sched_seq",
+        "tests/v1/core/test_deferred_block_free.py::test_cow_retentions_deferred_until_copy_step_processed",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_num_in_flight_tokens_accounting",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_waits_for_in_flight_step",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_immediate_when_sync",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_admission_cap_accounts_for_overlapping_batches",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_free_waits_for_in_flight_step",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_admission_cap_accounts_for_overlapping_batches",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_connector_finish_frees_on_settled_basis"
+      ],
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_deferred_block_free.py::test_gate_enabled_for_async_consumer",
+          "tests/v1/core/test_deferred_block_free.py::test_gate_disabled_without_connector",
+          "tests/v1/core/test_deferred_block_free.py::test_finish_defers_free_until_inflight_step_done",
+          "tests/v1/core/test_deferred_block_free.py::test_finish_frees_immediately_when_no_inflight_step",
+          "tests/v1/core/test_deferred_block_free.py::test_abort_defers_free",
+          "tests/v1/core/test_deferred_block_free.py::test_preempt_defers_free_and_clears_bookkeeping",
+          "tests/v1/core/test_deferred_block_free.py::test_multiple_deferred_frees_drain_in_order",
+          "tests/v1/core/test_deferred_block_free.py::test_fence_held_across_multiple_inflight_steps",
+          "tests/v1/core/test_deferred_block_free.py::test_max_tokens_finish_frees_immediately_with_other_inflight",
+          "tests/v1/core/test_deferred_block_free.py::test_abort_mid_prefill_defers_free",
+          "tests/v1/core/test_deferred_block_free.py::test_non_async_abort_defers_via_last_sched_seq",
+          "tests/v1/core/test_deferred_block_free.py::test_cow_retentions_deferred_until_copy_step_processed",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_num_in_flight_tokens_accounting",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_waits_for_in_flight_step",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_immediate_when_sync",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_swa_admission_cap_accounts_for_overlapping_batches",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_free_waits_for_in_flight_step",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_admission_cap_accounts_for_overlapping_batches",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_connector_finish_frees_on_settled_basis"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r126/jittor_cpu_01/evidence.json",
+      "raw_sha256": "0bec6bbad3a1920f3f844253d77fe5e8e1cbba98326bbe32aecf524b89f7734c",
+      "receipt_artifact": "private-evidence:r126/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "86a8cb496d371d7410b7c8cad56a9af46dd5a9565c55fa23b327162ce9aa28b4",
+      "stdout_artifact": "private-evidence:r126/jittor_cpu_01/run.log",
+      "stdout_sha256": "ee68cf1a07cfe732cfc0d432ef3fecbb35f1881730e487edb66cc380ae4c3007"
+    },
+    "b1_r126_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/core/test_deferred_block_free.py::test_gate_enabled_for_async_consumer",
+        "tests/v1/core/test_deferred_block_free.py::test_gate_disabled_without_connector",
+        "tests/v1/core/test_deferred_block_free.py::test_finish_defers_free_until_inflight_step_done",
+        "tests/v1/core/test_deferred_block_free.py::test_finish_frees_immediately_when_no_inflight_step",
+        "tests/v1/core/test_deferred_block_free.py::test_abort_defers_free",
+        "tests/v1/core/test_deferred_block_free.py::test_preempt_defers_free_and_clears_bookkeeping",
+        "tests/v1/core/test_deferred_block_free.py::test_multiple_deferred_frees_drain_in_order",
+        "tests/v1/core/test_deferred_block_free.py::test_fence_held_across_multiple_inflight_steps",
+        "tests/v1/core/test_deferred_block_free.py::test_max_tokens_finish_frees_immediately_with_other_inflight",
+        "tests/v1/core/test_deferred_block_free.py::test_abort_mid_prefill_defers_free",
+        "tests/v1/core/test_deferred_block_free.py::test_non_async_abort_defers_via_last_sched_seq",
+        "tests/v1/core/test_deferred_block_free.py::test_cow_retentions_deferred_until_copy_step_processed",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_num_in_flight_tokens_accounting",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_waits_for_in_flight_step",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_immediate_when_sync",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_admission_cap_accounts_for_overlapping_batches",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_free_waits_for_in_flight_step",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_admission_cap_accounts_for_overlapping_batches",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_connector_finish_frees_on_settled_basis"
+      ],
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_deferred_block_free.py::test_gate_enabled_for_async_consumer",
+          "tests/v1/core/test_deferred_block_free.py::test_gate_disabled_without_connector",
+          "tests/v1/core/test_deferred_block_free.py::test_finish_defers_free_until_inflight_step_done",
+          "tests/v1/core/test_deferred_block_free.py::test_finish_frees_immediately_when_no_inflight_step",
+          "tests/v1/core/test_deferred_block_free.py::test_abort_defers_free",
+          "tests/v1/core/test_deferred_block_free.py::test_preempt_defers_free_and_clears_bookkeeping",
+          "tests/v1/core/test_deferred_block_free.py::test_multiple_deferred_frees_drain_in_order",
+          "tests/v1/core/test_deferred_block_free.py::test_fence_held_across_multiple_inflight_steps",
+          "tests/v1/core/test_deferred_block_free.py::test_max_tokens_finish_frees_immediately_with_other_inflight",
+          "tests/v1/core/test_deferred_block_free.py::test_abort_mid_prefill_defers_free",
+          "tests/v1/core/test_deferred_block_free.py::test_non_async_abort_defers_via_last_sched_seq",
+          "tests/v1/core/test_deferred_block_free.py::test_cow_retentions_deferred_until_copy_step_processed",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_num_in_flight_tokens_accounting",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_waits_for_in_flight_step",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_immediate_when_sync",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_swa_admission_cap_accounts_for_overlapping_batches",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_free_waits_for_in_flight_step",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_admission_cap_accounts_for_overlapping_batches",
+          "tests/v1/core/test_swa_inflight_window_free.py::test_connector_finish_frees_on_settled_basis"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r126/native_cpu_01/evidence.json",
+      "raw_sha256": "8ea68ac4ff3bf9ba112422abf5e3e05427a273a16d50b314a1bf74b1c113b16d",
+      "receipt_artifact": "private-evidence:r126/native_cpu_01/receipt.json",
+      "receipt_sha256": "ea36e35cbfebc36dea2e6e341bb37b06dfb0f7ae7fc60e83163ab71763b64352",
+      "stdout_artifact": "private-evidence:r126/native_cpu_01/run.log",
+      "stdout_sha256": "5e7cd3d48ec41c34b411fbfefa99078cdb08c2e6f1d31d35d6b67d7f58bfbc10"
+    },
+    "b1_r127_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_simple_repetition_detected",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_below_min_count",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_two_token_pattern",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_no_repetition_varied_sequence",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_partial_repetition_not_detected",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_empty_token_list",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_detection_disabled_max_size_zero",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_invalid_min_count",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_at_end_of_sequence",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_large_pattern_many_repetitions",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_basic_repetition_stops_generation",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_detection_disabled_no_stop",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_repetition_respects_min_tokens",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_no_repetition_continues_generation",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_pattern_at_size_boundary",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_multiple_pattern_sizes_checked",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_eos_takes_precedence_over_repetition",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_min_pattern_size_filters_small_patterns",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_high_repetition_threshold",
+        "tests/v1/core/test_output.py::test_repr_with_none",
+        "tests/v1/core/test_output.py::test_repr_with_multi_element_tensor",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_zero_computed",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_xdrope",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_mrope",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_shm_address_item"
+      ],
+      "passed": 25,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_simple_repetition_detected",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_below_min_count",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_two_token_pattern",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_no_repetition_varied_sequence",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_partial_repetition_not_detected",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_empty_token_list",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_detection_disabled_max_size_zero",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_invalid_min_count",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_at_end_of_sequence",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_large_pattern_many_repetitions",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_basic_repetition_stops_generation",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_detection_disabled_no_stop",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_repetition_respects_min_tokens",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_no_repetition_continues_generation",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_pattern_at_size_boundary",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_multiple_pattern_sizes_checked",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_eos_takes_precedence_over_repetition",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_min_pattern_size_filters_small_patterns",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_high_repetition_threshold",
+          "tests/v1/core/test_output.py::test_repr_with_none",
+          "tests/v1/core/test_output.py::test_repr_with_multi_element_tensor",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_zero_computed",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_xdrope",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_mrope",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_shm_address_item"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [],
+      "raw_artifact": "private-evidence:r127/jittor_cpu_01/evidence.json",
+      "raw_sha256": "7a9ca1c3f47c862dcf3ab9747bee1a354f4318f227c05413fa643c335f488085",
+      "receipt_artifact": "private-evidence:r127/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "9201df75a9a213b5b5d1a0c3a3f93845f7164d76aed593ee3879872680540282",
+      "stdout_artifact": "private-evidence:r127/jittor_cpu_01/run.log",
+      "stdout_sha256": "7669e91906dee8353c90a4318c8919b029ff540fd32dec31bcd9c865690e1386"
+    },
+    "b1_r127_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_simple_repetition_detected",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_below_min_count",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_two_token_pattern",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_no_repetition_varied_sequence",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_partial_repetition_not_detected",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_empty_token_list",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_detection_disabled_max_size_zero",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_invalid_min_count",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_at_end_of_sequence",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_large_pattern_many_repetitions",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_basic_repetition_stops_generation",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_detection_disabled_no_stop",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_repetition_respects_min_tokens",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_no_repetition_continues_generation",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_pattern_at_size_boundary",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_multiple_pattern_sizes_checked",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_eos_takes_precedence_over_repetition",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_min_pattern_size_filters_small_patterns",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_high_repetition_threshold",
+        "tests/v1/core/test_output.py::test_repr_with_none",
+        "tests/v1/core/test_output.py::test_repr_with_multi_element_tensor",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_zero_computed",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_xdrope",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_mrope",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_shm_address_item"
+      ],
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_simple_repetition_detected",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_below_min_count",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_two_token_pattern",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_no_repetition_varied_sequence",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_partial_repetition_not_detected",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_empty_token_list",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_detection_disabled_max_size_zero",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_invalid_min_count",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_at_end_of_sequence",
+          "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_large_pattern_many_repetitions",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_basic_repetition_stops_generation",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_detection_disabled_no_stop",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_repetition_respects_min_tokens",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_no_repetition_continues_generation",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_pattern_at_size_boundary",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_multiple_pattern_sizes_checked",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_eos_takes_precedence_over_repetition",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_min_pattern_size_filters_small_patterns",
+          "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_high_repetition_threshold",
+          "tests/v1/core/test_output.py::test_repr_with_none",
+          "tests/v1/core/test_output.py::test_repr_with_multi_element_tensor",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_zero_computed",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_xdrope",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_mrope",
+          "tests/v1/core/test_output.py::test_strip_covered_mm_data_shm_address_item"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r127/native_cpu_01/evidence.json",
+      "raw_sha256": "48f8e9df89d27393679b27f051d3ad38d0453583064e707001a31074c760e4d7",
+      "receipt_artifact": "private-evidence:r127/native_cpu_01/receipt.json",
+      "receipt_sha256": "1f576400b5cfd54788dad53aeae445903efe4611abc7db3d396a51ec9526f496",
+      "stdout_artifact": "private-evidence:r127/native_cpu_01/run.log",
+      "stdout_sha256": "ff90a95eb99b472e8681547baba52d6399ca47156eabf04c6778338fbfe3d1a7"
+    },
+    "b1_r129_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_init",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_access_tracking",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_buffer_wraps_at_4",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_lifetime",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_idle_time",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_reuse_gaps",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_wrap_only_gives_3_gaps",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sample_rate_validation",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sampling",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_alloc",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_access",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict_no_accesses",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_reset",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_huge_time_jump",
+        "tests/v1/core/test_kv_cache_metrics.py::test_kv_cache_metrics_collector_smoke"
+      ],
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_init",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_access_tracking",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_buffer_wraps_at_4",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_lifetime",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_idle_time",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_reuse_gaps",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_wrap_only_gives_3_gaps",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sample_rate_validation",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sampling",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_alloc",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_access",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict_no_accesses",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_reset",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_huge_time_jump",
+          "tests/v1/core/test_kv_cache_metrics.py::test_kv_cache_metrics_collector_smoke"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r129/jittor_cpu_01/evidence.json",
+      "raw_sha256": "b38a133e78c6fa0873b55a705a662430bdc1b47ddc1ec30e862eb6fc474142cf",
+      "receipt_artifact": "private-evidence:r129/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "03d58578ae95e64000e96b567496a8163b14e1be52e26cde17c9f570c9dbbc7a",
+      "stdout_artifact": "private-evidence:r129/jittor_cpu_01/run.log",
+      "stdout_sha256": "d9a7f998d90d2f6157732f80770efcebd453ed11dada47eceede20278a921d9d"
+    },
+    "b1_r129_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_init",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_access_tracking",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_buffer_wraps_at_4",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_lifetime",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_idle_time",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_reuse_gaps",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_wrap_only_gives_3_gaps",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sample_rate_validation",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sampling",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_alloc",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_access",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict_no_accesses",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_reset",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_huge_time_jump",
+        "tests/v1/core/test_kv_cache_metrics.py::test_kv_cache_metrics_collector_smoke"
+      ],
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_init",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_access_tracking",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_buffer_wraps_at_4",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_lifetime",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_idle_time",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_reuse_gaps",
+          "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_wrap_only_gives_3_gaps",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sample_rate_validation",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sampling",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_alloc",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_access",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict_no_accesses",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_reset",
+          "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_huge_time_jump",
+          "tests/v1/core/test_kv_cache_metrics.py::test_kv_cache_metrics_collector_smoke"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r129/native_cpu_01/evidence.json",
+      "raw_sha256": "3b457cea627645e0ce324f52246c4a60654a84606f62ec6e97ec9da9e90f717b",
+      "receipt_artifact": "private-evidence:r129/native_cpu_01/receipt.json",
+      "receipt_sha256": "3ce4ff22d22aac47745277a19f6aab07da2170074c3b1d93e8fb48f95f08ca88",
+      "stdout_artifact": "private-evidence:r129/native_cpu_01/run.log",
+      "stdout_sha256": "dc64db6bbb33f4ef84bc52b29a0833825c9b396ecd31141fb70b445443fbcc26"
+    },
+    "b1_r130_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/core/test_encoder_cache_manager.py::test_basic_allocate_and_reuse",
+        "tests/v1/core/test_encoder_cache_manager.py::test_freeing_decreases_refcount_and_moves_to_freeable",
+        "tests/v1/core/test_encoder_cache_manager.py::test_free_request_frees_all_inputs",
+        "tests/v1/core/test_encoder_cache_manager.py::test_eviction_when_cache_is_full",
+        "tests/v1/core/test_encoder_cache_manager.py::test_get_cached_input_ids",
+        "tests/v1/core/test_encoder_cache_manager.py::test_has_cache_restores_from_freeable",
+        "tests/v1/core/test_encoder_cache_manager.py::test_get_freed_mm_hashes_clears_freed_list",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reallocated_hash_is_not_reported_as_freed",
+        "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_space_limit",
+        "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_compute_limit",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_with_is_embed_mask",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_mask_based_retrieval",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reset_clears_all_state",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reset_allows_fresh_allocations",
+        "tests/v1/core/test_encoder_cache_manager.py::test_free_request_with_duplicate_mm_hashes",
+        "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_stays_referenced_until_last_free",
+        "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_is_not_evicted_before_last_use",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset_allows_fresh_allocations"
+      ],
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_encoder_cache_manager.py::test_basic_allocate_and_reuse",
+          "tests/v1/core/test_encoder_cache_manager.py::test_freeing_decreases_refcount_and_moves_to_freeable",
+          "tests/v1/core/test_encoder_cache_manager.py::test_free_request_frees_all_inputs",
+          "tests/v1/core/test_encoder_cache_manager.py::test_eviction_when_cache_is_full",
+          "tests/v1/core/test_encoder_cache_manager.py::test_get_cached_input_ids",
+          "tests/v1/core/test_encoder_cache_manager.py::test_has_cache_restores_from_freeable",
+          "tests/v1/core/test_encoder_cache_manager.py::test_get_freed_mm_hashes_clears_freed_list",
+          "tests/v1/core/test_encoder_cache_manager.py::test_reallocated_hash_is_not_reported_as_freed",
+          "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_space_limit",
+          "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_compute_limit",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_with_is_embed_mask",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_mask_based_retrieval",
+          "tests/v1/core/test_encoder_cache_manager.py::test_reset_clears_all_state",
+          "tests/v1/core/test_encoder_cache_manager.py::test_reset_allows_fresh_allocations",
+          "tests/v1/core/test_encoder_cache_manager.py::test_free_request_with_duplicate_mm_hashes",
+          "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_stays_referenced_until_last_free",
+          "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_is_not_evicted_before_last_use",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset_allows_fresh_allocations"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r130/jittor_cpu_01/evidence.json",
+      "raw_sha256": "4355508007dcf6b7eb26e15880ecc6c93bbb3a3268fd4b17256d411427f31423",
+      "receipt_artifact": "private-evidence:r130/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "1f3c22672f19c4f432044fe084d5967206a612de8a569b1b1c52c8b3c6fefbeb",
+      "stdout_artifact": "private-evidence:r130/jittor_cpu_01/run.log",
+      "stdout_sha256": "57769cb9aa81f8ad6b8d2ba6398d3487d4b801abf08519c891b0fa4939df08ae"
+    },
+    "b1_r130_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/core/test_encoder_cache_manager.py::test_basic_allocate_and_reuse",
+        "tests/v1/core/test_encoder_cache_manager.py::test_freeing_decreases_refcount_and_moves_to_freeable",
+        "tests/v1/core/test_encoder_cache_manager.py::test_free_request_frees_all_inputs",
+        "tests/v1/core/test_encoder_cache_manager.py::test_eviction_when_cache_is_full",
+        "tests/v1/core/test_encoder_cache_manager.py::test_get_cached_input_ids",
+        "tests/v1/core/test_encoder_cache_manager.py::test_has_cache_restores_from_freeable",
+        "tests/v1/core/test_encoder_cache_manager.py::test_get_freed_mm_hashes_clears_freed_list",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reallocated_hash_is_not_reported_as_freed",
+        "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_space_limit",
+        "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_compute_limit",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_with_is_embed_mask",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_mask_based_retrieval",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reset_clears_all_state",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reset_allows_fresh_allocations",
+        "tests/v1/core/test_encoder_cache_manager.py::test_free_request_with_duplicate_mm_hashes",
+        "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_stays_referenced_until_last_free",
+        "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_is_not_evicted_before_last_use",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset_allows_fresh_allocations"
+      ],
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/core/test_encoder_cache_manager.py::test_basic_allocate_and_reuse",
+          "tests/v1/core/test_encoder_cache_manager.py::test_freeing_decreases_refcount_and_moves_to_freeable",
+          "tests/v1/core/test_encoder_cache_manager.py::test_free_request_frees_all_inputs",
+          "tests/v1/core/test_encoder_cache_manager.py::test_eviction_when_cache_is_full",
+          "tests/v1/core/test_encoder_cache_manager.py::test_get_cached_input_ids",
+          "tests/v1/core/test_encoder_cache_manager.py::test_has_cache_restores_from_freeable",
+          "tests/v1/core/test_encoder_cache_manager.py::test_get_freed_mm_hashes_clears_freed_list",
+          "tests/v1/core/test_encoder_cache_manager.py::test_reallocated_hash_is_not_reported_as_freed",
+          "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_space_limit",
+          "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_compute_limit",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_with_is_embed_mask",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_mask_based_retrieval",
+          "tests/v1/core/test_encoder_cache_manager.py::test_reset_clears_all_state",
+          "tests/v1/core/test_encoder_cache_manager.py::test_reset_allows_fresh_allocations",
+          "tests/v1/core/test_encoder_cache_manager.py::test_free_request_with_duplicate_mm_hashes",
+          "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_stays_referenced_until_last_free",
+          "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_is_not_evicted_before_last_use",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset",
+          "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset_allows_fresh_allocations"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass",
+        "all_original_file_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r130/native_cpu_01/evidence.json",
+      "raw_sha256": "408ed6c9297104dc0c39e077f396cc31f1276082f522aebf7e92ef312f3e379c",
+      "receipt_artifact": "private-evidence:r130/native_cpu_01/receipt.json",
+      "receipt_sha256": "79ddc30210a0f3ff54ee89087aca819c1f71c7da22031b974f5fe0ab02cebf88",
+      "stdout_artifact": "private-evidence:r130/native_cpu_01/run.log",
+      "stdout_sha256": "aea1e673e51b9cd0274be796c91a1cc3de8049acb5a2c0726b79197b3ef72417"
+    },
+    "b1_r131_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv2_kv_pool_only_wraps_backing_allocation",
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv1_kv_pool_only_wraps_backing_allocation",
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_kv_wake_does_not_run_model_runner_recovery",
+        "tests/v1/test_request.py::test_request_status_fmt_str",
+        "tests/v1/test_request.py::test_request_copies_session_id_from_engine_core_request"
+      ],
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv2_kv_pool_only_wraps_backing_allocation",
+          "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv1_kv_pool_only_wraps_backing_allocation",
+          "tests/v1/worker/test_kv_cache_allocation_scope.py::test_kv_wake_does_not_run_model_runner_recovery",
+          "tests/v1/test_request.py::test_request_status_fmt_str",
+          "tests/v1/test_request.py::test_request_copies_session_id_from_engine_core_request"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [],
+      "raw_artifact": "private-evidence:r131/jittor_cpu_01/evidence.json",
+      "raw_sha256": "a66b7a20f5e846f735ae91d9edf189ed128bc6d81f0c9a178cd23265b1f5aad8",
+      "receipt_artifact": "private-evidence:r131/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "0cfc1b97023fab9897b8da7bd095df930309489e33ccdc0f765db3a3828e5e71",
+      "stdout_artifact": "private-evidence:r131/jittor_cpu_01/run.log",
+      "stdout_sha256": "26e5606c5a8a4d7df3b3b4ee95677c871a82fb88ca1f5afd48f9d6f5fd36ca60"
+    },
+    "b1_r131_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "placement_scope": "Actual CPU probe; original unchanged CPU tensor/metadata fixtures. No CUDA claim.",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in independent Native reference; paired Jittor pin recorded",
+      "collected": [
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv2_kv_pool_only_wraps_backing_allocation",
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv1_kv_pool_only_wraps_backing_allocation",
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_kv_wake_does_not_run_model_runner_recovery",
+        "tests/v1/test_request.py::test_request_status_fmt_str",
+        "tests/v1/test_request.py::test_request_copies_session_id_from_engine_core_request"
+      ],
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "original_declared_cpu_configuration",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv2_kv_pool_only_wraps_backing_allocation",
+          "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv1_kv_pool_only_wraps_backing_allocation",
+          "tests/v1/worker/test_kv_cache_allocation_scope.py::test_kv_wake_does_not_run_model_runner_recovery",
+          "tests/v1/test_request.py::test_request_status_fmt_str",
+          "tests/v1/test_request.py::test_request_copies_session_id_from_engine_core_request"
+        ],
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET",
+        "scope": "CPU unit assertions only; no model or cross-backend raw-vector audit"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "actual_process_exit0",
+        "all_selected_official_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r131/native_cpu_01/evidence.json",
+      "raw_sha256": "80d306291035c043366d311f62864f8436e1d282e93370c8c801165de2d713d8",
+      "receipt_artifact": "private-evidence:r131/native_cpu_01/receipt.json",
+      "receipt_sha256": "f15727c5f83be5a14dbd555168c6c82423fee9ee3cb4595dbfca25b8360a5682",
+      "stdout_artifact": "private-evidence:r131/native_cpu_01/run.log",
+      "stdout_sha256": "5561d163ecac77d0b9b6ee386749b3036b2d111d7c512c7e31cee3a7aa30e0ac"
+    },
+    "r124_native_tools_auto": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "source_framework_commit": null,
+      "official_examples": [
+        "examples/tool_calling/openai_chat_completion_client_with_tools.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_chat_completion_client_with_tools.py": "fe7f65eee0edbbdcfd3be02485904d1639f11a4f388ad5fe42dddf9da7a05713"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official auto client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "398dc9e40647ed9b8cd53b715296b3f8811fbbfe326e79e520b826730d8816d6"
+      },
+      "raw_artifact": "private-evidence:r124/native_02/receipt.json",
+      "raw_sha256": "d0fbe2d6885a8c1d43930947b7a122c2188d37a6329dee204e6f7db7d686c208",
+      "observations_artifact": "private-evidence:r124/native_02/auto/client_observations.json",
+      "observations_sha256": "b4606b22c1bbc8db99bf1f79d56a2d5ea5d9e1c3110a418fce688c35e410000e",
+      "worker_observations_artifact": "private-evidence:r124/native_02/auto/worker_observations.json",
+      "worker_observations_sha256": "6057e0215b5e97d97d063d06ec3e246feb33dcce5539110a53688919d7371cd1",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-group-controller>",
+        "native",
+        "02"
+      ],
+      "command_redacted": true,
+      "evidence_scope": "One originalclient success, notwholegroupPASS. ActualsamplerfullIDsnotacceptedIDs;normalCoreteardownobserved,separateCoreOSexitNOT_COLLECTED.",
+      "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
+    },
+    "r124_jittor_tools_auto": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "official_examples": [
+        "examples/tool_calling/openai_chat_completion_client_with_tools.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_chat_completion_client_with_tools.py": "fe7f65eee0edbbdcfd3be02485904d1639f11a4f388ad5fe42dddf9da7a05713"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official auto client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "398dc9e40647ed9b8cd53b715296b3f8811fbbfe326e79e520b826730d8816d6"
+      },
+      "raw_artifact": "private-evidence:r124/jittor_02/receipt.json",
+      "raw_sha256": "91ac195f93a245cf869e4e9d2bd1adb349ddf665bddbb0c055967747d2a4e93b",
+      "observations_artifact": "private-evidence:r124/jittor_02/auto/client_observations.json",
+      "observations_sha256": "8e406c2cc4cb3154657b1deca62174a2b6ee96ca983c3d953077ac1179d9eaf5",
+      "worker_observations_artifact": "private-evidence:r124/jittor_02/auto/worker_observations.json",
+      "worker_observations_sha256": "d0942dbf88e6bf248e9119e69745d4219f70bb431da4e80034057aa2c6e37f7b",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-group-controller>",
+        "jittor",
+        "02"
+      ],
+      "command_redacted": true,
+      "evidence_scope": "One originalclient success, notwholegroupPASS. ActualsamplerfullIDsnotacceptedIDs;normalCoreteardownobserved,separateCoreOSexitNOT_COLLECTED.",
+      "l2_audit": {
+        "reference_run_id": "r124_native_tools_auto",
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float16",
+          "tp": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "tool_call_parser": "hermes",
+          "seed": 7,
+          "max_model_len": 4096,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 4096,
+          "kv_cache_memory_bytes": 536870912,
+          "client_sampling_overrides": "NONE;originalpayloadunchanged",
+          "effective_default_sampling": {
+            "temperature": 0.6,
+            "top_k": 20,
+            "top_p": 0.95
+          },
+          "input": "Unmodified official auto client messages, tool definitions and tool-result callbacks",
+          "prompt_token_ids_sha256": "398dc9e40647ed9b8cd53b715296b3f8811fbbfe326e79e520b826730d8816d6"
+        },
+        "status": "descriptive_complete",
+        "scope": "Sameencodedprompt/positions/counters firstRaw plus actualfullworkersamples/APItext/functions;notcompleteacceptedIDcapture",
+        "raw_artifact": "private-evidence:r124/TOOL_CALLING_THREE_CLIENTS_INDEPENDENT_AUDIT.json",
+        "raw_sha256": "4b17133d315d540658aaf733385af5eff790cf6fbea61154eaa399d8b95688ae",
+        "outputs": {
+          "firstRaw": {
+            "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+            "elements": 455808,
+            "finite_paired_elements": 455808,
+            "max_abs": 0.0625,
+            "mean_abs": 0.01058174064892902,
+            "p99_abs": 0.03515625,
+            "rmse": 0.013401620720817351,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+              "zero_reference_count": 0,
+              "max": 1157.0,
+              "mean": 0.010983138440726799,
+              "p99": 0.054227443432800004
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "case": "auto",
+            "call_index": 0,
+            "native_request_id": "chatcmpl-985b947c89b6a2fc-b91e641f",
+            "jittor_request_id": "chatcmpl-bf18398d084b20a7-869cdeaf",
+            "same_encoded_prompt": true,
+            "native_token_count": 161,
+            "jittor_token_count": 161,
+            "full_actual_sampled_tokens_equal": true,
+            "first_token_divergence_1based": null,
+            "API_text_equal": true,
+            "normalized_tool_names_and_arguments_equal": true,
+            "native_finish": [
+              "tool_calls"
+            ],
+            "jittor_finish": [
+              "tool_calls"
+            ],
+            "Raw_first": {
+              "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+              "elements": 151936,
+              "finite_paired_elements": 151936,
+              "max_abs": 0.0625,
+              "mean_abs": 0.010485872197911934,
+              "p99_abs": 0.03515625,
+              "rmse": 0.013349865072408058,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+                "zero_reference_count": 0,
+                "max": 1157.0,
+                "mean": 0.015908428317203037,
+                "p99": 0.050758690030884936
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          },
+          {
+            "case": "auto",
+            "call_index": 1,
+            "native_request_id": "chatcmpl-abb14a230773f173-804a2123",
+            "jittor_request_id": "chatcmpl-86f45cd2ce9f97a1-b8a7131c",
+            "same_encoded_prompt": true,
+            "native_token_count": 164,
+            "jittor_token_count": 164,
+            "full_actual_sampled_tokens_equal": true,
+            "first_token_divergence_1based": null,
+            "API_text_equal": true,
+            "normalized_tool_names_and_arguments_equal": true,
+            "native_finish": [
+              "tool_calls"
+            ],
+            "jittor_finish": [
+              "tool_calls"
+            ],
+            "Raw_first": {
+              "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+              "elements": 151936,
+              "finite_paired_elements": 151936,
+              "max_abs": 0.0625,
+              "mean_abs": 0.010284377969707274,
+              "p99_abs": 0.0322265625,
+              "rmse": 0.013032615265007621,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+                "zero_reference_count": 0,
+                "max": 301.4,
+                "mean": 0.008868431106319448,
+                "p99": 0.04982491035410125
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          },
+          {
+            "case": "auto",
+            "call_index": 2,
+            "native_request_id": "chatcmpl-88abd4ff9ff0ffc9-ad81363d",
+            "jittor_request_id": "chatcmpl-bca4587ea3800213-bf874cb1",
+            "same_encoded_prompt": true,
+            "native_token_count": 159,
+            "jittor_token_count": 140,
+            "full_actual_sampled_tokens_equal": false,
+            "first_token_divergence_1based": 74,
+            "API_text_equal": false,
+            "normalized_tool_names_and_arguments_equal": true,
+            "native_finish": [
+              "stop"
+            ],
+            "jittor_finish": [
+              "stop"
+            ],
+            "Raw_first": {
+              "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+              "elements": 151936,
+              "finite_paired_elements": 151936,
+              "max_abs": 0.0625,
+              "mean_abs": 0.010974971779167854,
+              "p99_abs": 0.03515625,
+              "rmse": 0.013810950573248486,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+                "zero_reference_count": 0,
+                "max": 33.972644376899694,
+                "mean": 0.008172555898657915,
+                "p99": 0.06288151329287182
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          }
+        ],
+        "fallback_count": 0,
+        "exit_code": 0,
+        "limitations": [
+          "Actualfullworker sampling IDs include one postEOS extraToken; APIaccepted/output_processor IDsNOT_COLLECTED,originalstreamusageNOT_COLLECTED.",
+          "First actual fullRaw only,beforegrammar/sampling;laterRaw/Processed/LogprobsNOT_COLLECTED.",
+          "Qwen3-0.6B selected configuration only; original model docs defaults not certified.",
+          "Followup sampledToken74 diverges;Nativeacceptedusage158/Jit139,bothstop and answerDallas85°F;causeNOT_ESTABLISHED,not automaticallydeclaredrounding."
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        }
+      },
+      "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
+    },
+    "r124_native_tools_required": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "source_framework_commit": null,
+      "official_examples": [
+        "examples/tool_calling/openai_chat_completion_client_with_tools_required.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_chat_completion_client_with_tools_required.py": "667e31234bf2196cd9e3dfcf2ceb31085f1efe8e4cbae5ea51b1a68661c426a8"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official required client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "6669433c2fb65064a9d3bf36e774b6237c7e342de0b3f001f5cd4ec288d25ebf"
+      },
+      "raw_artifact": "private-evidence:r124/native_02/receipt.json",
+      "raw_sha256": "d0fbe2d6885a8c1d43930947b7a122c2188d37a6329dee204e6f7db7d686c208",
+      "observations_artifact": "private-evidence:r124/native_02/required/client_observations.json",
+      "observations_sha256": "05d18db67b41f25b5a72db55fda8380f1fe0b99f07a815eec3cf19d2ac843aa3",
+      "worker_observations_artifact": "private-evidence:r124/native_02/required/worker_observations.json",
+      "worker_observations_sha256": "4d2586507e9cc25625784627952a0a2b1a28ec2fdddb371c824f83c33441f73f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-group-controller>",
+        "native",
+        "02"
+      ],
+      "command_redacted": true,
+      "evidence_scope": "One originalclient success, notwholegroupPASS. ActualsamplerfullIDsnotacceptedIDs;normalCoreteardownobserved,separateCoreOSexitNOT_COLLECTED.",
+      "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
+    },
+    "r124_jittor_tools_required": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "official_examples": [
+        "examples/tool_calling/openai_chat_completion_client_with_tools_required.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_chat_completion_client_with_tools_required.py": "667e31234bf2196cd9e3dfcf2ceb31085f1efe8e4cbae5ea51b1a68661c426a8"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official required client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "6669433c2fb65064a9d3bf36e774b6237c7e342de0b3f001f5cd4ec288d25ebf"
+      },
+      "raw_artifact": "private-evidence:r124/jittor_02/receipt.json",
+      "raw_sha256": "91ac195f93a245cf869e4e9d2bd1adb349ddf665bddbb0c055967747d2a4e93b",
+      "observations_artifact": "private-evidence:r124/jittor_02/required/client_observations.json",
+      "observations_sha256": "4adfcda8bce21dc2c4b20d21f501944d8e88ec9a875891e73d4f9bafa15101be",
+      "worker_observations_artifact": "private-evidence:r124/jittor_02/required/worker_observations.json",
+      "worker_observations_sha256": "ca074eeafe4817ab0b940b8adf0cac93e8b904115ac70c4c09d10eb7574cd64c",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-group-controller>",
+        "jittor",
+        "02"
+      ],
+      "command_redacted": true,
+      "evidence_scope": "One originalclient success, notwholegroupPASS. ActualsamplerfullIDsnotacceptedIDs;normalCoreteardownobserved,separateCoreOSexitNOT_COLLECTED.",
+      "l2_audit": {
+        "reference_run_id": "r124_native_tools_required",
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float16",
+          "tp": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "tool_call_parser": "hermes",
+          "seed": 7,
+          "max_model_len": 4096,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 4096,
+          "kv_cache_memory_bytes": 536870912,
+          "client_sampling_overrides": "NONE;originalpayloadunchanged",
+          "effective_default_sampling": {
+            "temperature": 0.6,
+            "top_k": 20,
+            "top_p": 0.95
+          },
+          "input": "Unmodified official required client messages, tool definitions and tool-result callbacks",
+          "prompt_token_ids_sha256": "6669433c2fb65064a9d3bf36e774b6237c7e342de0b3f001f5cd4ec288d25ebf"
+        },
+        "status": "descriptive_complete",
+        "scope": "Sameencodedprompt/positions/counters firstRaw plus actualfullworkersamples/APItext/functions;notcompleteacceptedIDcapture",
+        "raw_artifact": "private-evidence:r124/TOOL_CALLING_THREE_CLIENTS_INDEPENDENT_AUDIT.json",
+        "raw_sha256": "4b17133d315d540658aaf733385af5eff790cf6fbea61154eaa399d8b95688ae",
+        "outputs": {
+          "firstRaw": {
+            "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+            "elements": 303872,
+            "finite_paired_elements": 303872,
+            "max_abs": 0.06640625,
+            "mean_abs": 0.011213388299866067,
+            "p99_abs": 0.03515625,
+            "rmse": 0.014146460568170278,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+              "zero_reference_count": 0,
+              "max": 319.4551724137931,
+              "mean": 0.010074086588704791,
+              "p99": 0.05750798722044728
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "case": "required",
+            "call_index": 0,
+            "native_request_id": "chatcmpl-9b5d1a91bc450421-ab7bbeb0",
+            "jittor_request_id": "chatcmpl-9ceadacce2804bbc-bda1250d",
+            "same_encoded_prompt": true,
+            "native_token_count": 35,
+            "jittor_token_count": 35,
+            "full_actual_sampled_tokens_equal": true,
+            "first_token_divergence_1based": null,
+            "API_text_equal": true,
+            "normalized_tool_names_and_arguments_equal": true,
+            "native_finish": [
+              "tool_calls"
+            ],
+            "jittor_finish": [
+              "tool_calls"
+            ],
+            "Raw_first": {
+              "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+              "elements": 151936,
+              "finite_paired_elements": 151936,
+              "max_abs": 0.06640625,
+              "mean_abs": 0.01052030564145371,
+              "p99_abs": 0.03515625,
+              "rmse": 0.013584047164213315,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+                "zero_reference_count": 0,
+                "max": 261.3308270676692,
+                "mean": 0.008136313363999758,
+                "p99": 0.05557606471139744
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          },
+          {
+            "case": "required",
+            "call_index": 1,
+            "native_request_id": "chatcmpl-846441da194e9818-acd61c53",
+            "jittor_request_id": "chatcmpl-9466c2f1c64c32dc-bdfad7b0",
+            "same_encoded_prompt": true,
+            "native_token_count": 35,
+            "jittor_token_count": 35,
+            "full_actual_sampled_tokens_equal": true,
+            "first_token_divergence_1based": null,
+            "API_text_equal": true,
+            "normalized_tool_names_and_arguments_equal": true,
+            "native_finish": [
+              "tool_calls"
+            ],
+            "jittor_finish": [
+              "tool_calls"
+            ],
+            "Raw_first": {
+              "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+              "elements": 151936,
+              "finite_paired_elements": 151936,
+              "max_abs": 0.05859375,
+              "mean_abs": 0.011906470958278424,
+              "p99_abs": 0.03515625,
+              "rmse": 0.014687353602811544,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+                "zero_reference_count": 0,
+                "max": 319.4551724137931,
+                "mean": 0.01201185981340982,
+                "p99": 0.059131234954490075
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          }
+        ],
+        "fallback_count": 0,
+        "exit_code": 0,
+        "limitations": [
+          "Actualfullworker sampling IDs include one postEOS extraToken; APIaccepted/output_processor IDsNOT_COLLECTED,originalstreamusageNOT_COLLECTED.",
+          "First actual fullRaw only,beforegrammar/sampling;laterRaw/Processed/LogprobsNOT_COLLECTED.",
+          "Qwen3-0.6B selected configuration only; original model docs defaults not certified.",
+          "Both streams and nonstreams call currentweather only; no completeforecast/multitool-answer coverage claim."
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        }
+      },
+      "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
+    },
+    "r124_native_tools_responses": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "source_framework_commit": null,
+      "official_examples": [
+        "examples/tool_calling/openai_responses_client_with_tools.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_responses_client_with_tools.py": "be521547122b93df1967f488b0618c5716c20174e324182658d8539c83d313c5"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official responses client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "4f3355c05812b773e98f31a27249aaaa4aecebebd5952f48b0a4aef7b4539e03"
+      },
+      "raw_artifact": "private-evidence:r124/native_02/receipt.json",
+      "raw_sha256": "d0fbe2d6885a8c1d43930947b7a122c2188d37a6329dee204e6f7db7d686c208",
+      "observations_artifact": "private-evidence:r124/native_02/responses/client_observations.json",
+      "observations_sha256": "57e90e86e0650b66f929f1efd2db7a1aea56a4131dafdcfeb72dd2a44b444465",
+      "worker_observations_artifact": "private-evidence:r124/native_02/responses/worker_observations.json",
+      "worker_observations_sha256": "3bb7d8e0c025593e1a1a90ed5a972bb69b44004dffda6bed9f483fe28fbd5c26",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-group-controller>",
+        "native",
+        "02"
+      ],
+      "command_redacted": true,
+      "evidence_scope": "One originalclient success, notwholegroupPASS. ActualsamplerfullIDsnotacceptedIDs;normalCoreteardownobserved,separateCoreOSexitNOT_COLLECTED.",
+      "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
+    },
+    "r124_jittor_tools_responses": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "official_examples": [
+        "examples/tool_calling/openai_responses_client_with_tools.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_responses_client_with_tools.py": "be521547122b93df1967f488b0618c5716c20174e324182658d8539c83d313c5"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official responses client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "4f3355c05812b773e98f31a27249aaaa4aecebebd5952f48b0a4aef7b4539e03"
+      },
+      "raw_artifact": "private-evidence:r124/jittor_02/receipt.json",
+      "raw_sha256": "91ac195f93a245cf869e4e9d2bd1adb349ddf665bddbb0c055967747d2a4e93b",
+      "observations_artifact": "private-evidence:r124/jittor_02/responses/client_observations.json",
+      "observations_sha256": "6482d371b6397862972d524ab2a59e5235c20b79ea150bf9467a66724721a23d",
+      "worker_observations_artifact": "private-evidence:r124/jittor_02/responses/worker_observations.json",
+      "worker_observations_sha256": "4b0d6684c94c8a79d436e09b81f6388c2f5b9e54d824a2be547ed0e652111a0a",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-group-controller>",
+        "jittor",
+        "02"
+      ],
+      "command_redacted": true,
+      "evidence_scope": "One originalclient success, notwholegroupPASS. ActualsamplerfullIDsnotacceptedIDs;normalCoreteardownobserved,separateCoreOSexitNOT_COLLECTED.",
+      "l2_audit": {
+        "reference_run_id": "r124_native_tools_responses",
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float16",
+          "tp": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "tool_call_parser": "hermes",
+          "seed": 7,
+          "max_model_len": 4096,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 4096,
+          "kv_cache_memory_bytes": 536870912,
+          "client_sampling_overrides": "NONE;originalpayloadunchanged",
+          "effective_default_sampling": {
+            "temperature": 0.6,
+            "top_k": 20,
+            "top_p": 0.95
+          },
+          "input": "Unmodified official responses client messages, tool definitions and tool-result callbacks",
+          "prompt_token_ids_sha256": "4f3355c05812b773e98f31a27249aaaa4aecebebd5952f48b0a4aef7b4539e03"
+        },
+        "status": "descriptive_complete",
+        "scope": "Sameencodedprompt/positions/counters firstRaw plus actualfullworkersamples/APItext/functions;notcompleteacceptedIDcapture",
+        "raw_artifact": "private-evidence:r124/TOOL_CALLING_THREE_CLIENTS_INDEPENDENT_AUDIT.json",
+        "raw_sha256": "4b17133d315d540658aaf733385af5eff790cf6fbea61154eaa399d8b95688ae",
+        "outputs": {
+          "firstRaw": {
+            "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+            "elements": 303872,
+            "finite_paired_elements": 303872,
+            "max_abs": 0.0791015625,
+            "mean_abs": 0.01417412560138139,
+            "p99_abs": 0.04345703125,
+            "rmse": 0.017609589470497122,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+              "zero_reference_count": 0,
+              "max": 215.67469879518072,
+              "mean": 0.012117641546045834,
+              "p99": 0.08050836587984214
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "case": "responses",
+            "call_index": 0,
+            "native_request_id": "resp_ab29e3e88bfcf8fd_0-a36a57a6",
+            "jittor_request_id": "resp_ad5d070d1e5dc981_0-a5c643f1",
+            "same_encoded_prompt": true,
+            "native_token_count": 38,
+            "jittor_token_count": 38,
+            "full_actual_sampled_tokens_equal": true,
+            "first_token_divergence_1based": null,
+            "API_text_equal": true,
+            "normalized_tool_names_and_arguments_equal": true,
+            "native_finish": "completed",
+            "jittor_finish": "completed",
+            "Raw_first": {
+              "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+              "elements": 151936,
+              "finite_paired_elements": 151936,
+              "max_abs": 0.078125,
+              "mean_abs": 0.013517785525512775,
+              "p99_abs": 0.04296875,
+              "rmse": 0.01682861468360848,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+                "zero_reference_count": 0,
+                "max": 83.38568588469185,
+                "mean": 0.009302136351549986,
+                "p99": 0.06873727608563501
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          },
+          {
+            "case": "responses",
+            "call_index": 1,
+            "native_request_id": "resp_bd969e464c4c54ed_0-98ee6e1c",
+            "jittor_request_id": "resp_8eeef360cbbdb185_0-8c305ef9",
+            "same_encoded_prompt": true,
+            "native_token_count": 151,
+            "jittor_token_count": 151,
+            "full_actual_sampled_tokens_equal": true,
+            "first_token_divergence_1based": null,
+            "API_text_equal": true,
+            "normalized_tool_names_and_arguments_equal": true,
+            "native_finish": "completed",
+            "jittor_finish": "completed",
+            "Raw_first": {
+              "dtype": "Original compute_logits returned FP16; storedfloat32 and auditedfloat64",
+              "elements": 151936,
+              "finite_paired_elements": 151936,
+              "max_abs": 0.0791015625,
+              "mean_abs": 0.014830465677250004,
+              "p99_abs": 0.046875,
+              "rmse": 0.018357369377705594,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N), finiteNative!=0;no floor",
+                "zero_reference_count": 0,
+                "max": 215.67469879518072,
+                "mean": 0.014933146740541673,
+                "p99": 0.09401266551525611
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          }
+        ],
+        "fallback_count": 0,
+        "exit_code": 0,
+        "limitations": [
+          "Actualfullworker sampling IDs include one postEOS extraToken; APIaccepted/output_processor IDsNOT_COLLECTED,originalstreamusageNOT_COLLECTED.",
+          "First actual fullRaw only,beforegrammar/sampling;laterRaw/Processed/LogprobsNOT_COLLECTED.",
+          "Qwen3-0.6B selected configuration only; original model docs defaults not certified."
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        }
+      },
+      "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -45790,6 +48139,14 @@
         "runtime_tree": "a165442598b14ebb1082f81647c37118bf5e2924"
       },
       "6412c36e39782179d5ef44c0d48b0316fe9f9f20": {
+        "content_sha256": "590273fca42b69a328299eb4db7415f038d3d763031a1f97437765ce2e392e76",
+        "runtime_tree": "ded86beaab716e724a9591e7de236a76349ec60f"
+      },
+      "cae4464640e5570c09993790fd8ab1030c34c591": {
+        "content_sha256": "06008579314273dcd02d275289bb6acc9b5d1e8f9352b9208324a1d1ac14dac8",
+        "runtime_tree": "a165442598b14ebb1082f81647c37118bf5e2924"
+      },
+      "4d3daf90ac093f65221a311c2ae8334c68861f15": {
         "content_sha256": "590273fca42b69a328299eb4db7415f038d3d763031a1f97437765ce2e392e76",
         "runtime_tree": "ded86beaab716e724a9591e7de236a76349ec60f"
       }
@@ -47568,6 +49925,84 @@
               "r122_jittor_generate_float16"
             ],
             "dtype": "float16"
+          }
+        }
+      },
+      "cae4464640e5570c09993790fd8ab1030c34c591": {
+        "target_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
+        "changed_runtime_files": [
+          "jittor_vllm/step_trim.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/core/test_single_type_kv_cache_manager.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/model_executor/model_loader/test_mtp_validation.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/v1/core/test_worker_slot_overflow.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/v1/core/test_kv_sharing.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/v1/core/test_deferred_block_free.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/v1/core/test_swa_inflight_window_free.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/v1/core/test_kv_cache_metrics.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/v1/core/test_encoder_cache_manager.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "cpu-sampler-fp64-constructor-flashinfer-disabled": {
+            "scope": "unchanged-api-contract",
+            "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
           }
         }
       }
