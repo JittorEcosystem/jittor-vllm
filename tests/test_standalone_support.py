@@ -81,14 +81,16 @@ def _compatibility_checker():
     return root, module
 
 
-@pytest.fixture
-def framework_pin():
+@pytest.fixture(params=("archive", "git"))
+def framework_pin(request):
     commit = "a" * 40
-    archive = "https://codeload.github.com/Jittor/jittor/tar.gz/" + commit
+    base = ("https://codeload.github.com/Jittor/jittor/tar.gz/" if request.param == "archive"
+            else "git+https://github.com/Jittor/jittor.git@")
+    source_url = base + commit
     matrix = {
         "framework_source": {
             "repository": "https://github.com/Jittor/jittor",
-            "commit": commit, "version": "2.0.1",
+            "commit": commit, "version": "2.0.1", "transport": request.param,
         },
         "framework_prerequisites": {
             "source_commit": commit, "core_version": "2.0.1",
@@ -96,21 +98,22 @@ def framework_pin():
         },
     }
     project = {"dependencies": [
-        "jittor @ " + archive,
-        "jittor-compat @ " + archive + "#subdirectory=compat",
+        "jittor @ " + source_url,
+        "jittor-compat @ " + source_url + "#subdirectory=compat",
         "vllm==0.29.0",
     ]}
     return matrix, project
 
 
-def test_framework_source_accepts_one_public_immutable_archive(framework_pin):
+def test_framework_source_accepts_one_canonical_immutable_source(framework_pin):
     _, checker = _compatibility_checker()
     matrix, project = framework_pin
     checker.validate_framework_source(matrix, project)
 
 
 @pytest.mark.parametrize("fault", [
-    "wrong_repository", "short_sha", "branch_sha", "missing_version",
+    "wrong_repository", "wrong_transport", "mixed_transport", "fork_dependency",
+    "short_sha", "branch_sha", "missing_version",
     "old_version", "prerelease_version", "noncanonical_version",
     "mismatched_frontend_version", "mismatched_core_version", "mismatched_record_sha",
     "wrong_dependency_sha", "branch_dependency", "missing_core", "missing_frontend",
@@ -124,6 +127,19 @@ def test_framework_source_rejects_installation_drift(framework_pin, fault):
     dependencies = project["dependencies"]
     if fault == "wrong_repository":
         source["repository"] = "https://github.com/unreviewed/jittor"
+    elif fault == "wrong_transport":
+        source["transport"] = "vendor"
+    elif fault == "mixed_transport":
+        if source["transport"] == "git":
+            dependencies[1] = dependencies[1].replace(
+                "git+https://github.com/Jittor/jittor.git@",
+                "https://codeload.github.com/Jittor/jittor/tar.gz/")
+        else:
+            dependencies[1] = dependencies[1].replace(
+                "https://codeload.github.com/Jittor/jittor/tar.gz/",
+                "git+https://github.com/Jittor/jittor.git@")
+    elif fault == "fork_dependency":
+        dependencies[0] = dependencies[0].replace("Jittor/jittor", "unreviewed/jittor")
     elif fault == "short_sha":
         source["commit"] = "a" * 7
     elif fault == "branch_sha":

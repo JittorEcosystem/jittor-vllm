@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/17154c75f3b97d6328e4d2e0f3534d8b0b36ac6b",
-      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/17154c75f3b97d6328e4d2e0f3534d8b0b36ac6b#subdirectory=compat",
+      "jittor": " @ git+https://github.com/Jittor/jittor.git@17154c75f3b97d6328e4d2e0f3534d8b0b36ac6b",
+      "jittor-compat": " @ git+https://github.com/Jittor/jittor.git@17154c75f3b97d6328e4d2e0f3534d8b0b36ac6b#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -74,6 +74,7 @@
     "repository": "https://github.com/Jittor/jittor",
     "commit": "17154c75f3b97d6328e4d2e0f3534d8b0b36ac6b",
     "version": "2.0.2",
-    "integration_branch": "2.0-refactor"
+    "integration_branch": "2.0-refactor",
+    "transport": "git"
   }
 }

@@ -24,10 +24,10 @@ def constant(node):
 
 
 def validate_framework_source(matrix, project):
-    """Require one public immutable archive for the core and its frontend.
+    """Require one immutable source from the official repository for both packages.
 
     This validates declared installation provenance, not the contents of a
-    remote archive or device support. Those still require installation/runtime
+    remote download or device support. Those still require installation/runtime
     acceptance from the selected commit.
     """
     source = matrix['framework_source']
@@ -53,8 +53,14 @@ def validate_framework_source(matrix, project):
             or prerequisites.get('core_version') != version
             or prerequisites.get('frontend_version') != version):
         raise ValueError('framework prerequisite commit/version differs from source pin')
-    archive = 'https://codeload.github.com/Jittor/jittor/tar.gz/' + commit
-    expected = {'jittor': archive, 'jittor-compat': archive + '#subdirectory=compat'}
+    transport = source.get('transport', 'archive')
+    if transport == 'archive':
+        url = 'https://codeload.github.com/Jittor/jittor/tar.gz/' + commit
+    elif transport == 'git':
+        url = 'git+https://github.com/Jittor/jittor.git@' + commit
+    else:
+        raise ValueError('unknown framework source transport')
+    expected = {'jittor': url, 'jittor-compat': url + '#subdirectory=compat'}
     dependencies = {}
     for value in project.get('dependencies', []):
         requirement = Requirement(value)
@@ -70,7 +76,7 @@ def validate_framework_source(matrix, project):
             raise ValueError('missing explicit framework dependency: ' + name)
         if (requirement.url != url or requirement.marker is not None
                 or requirement.extras or requirement.specifier):
-            raise ValueError('framework dependency must pin the canonical archive and subdirectory: ' + name)
+            raise ValueError('framework dependency must pin the canonical source and subdirectory: ' + name)
 
 
 def validate(root=ROOT):

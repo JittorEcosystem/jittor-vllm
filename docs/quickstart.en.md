@@ -14,6 +14,8 @@ Run these commands from the repository checkout in the same shell. Defaults appl
 | `JITTOR_GPU` | Existing `CUDA_VISIBLE_DEVICES`, otherwise `0` | Devices exposed to this process |
 | `MODEL_DIR` | `$STATE/models/Qwen3-0.6B` | Local model directory |
 
+Installation uses Git to fetch the pinned core and compat sources from the official Jittor repository.
+
 ```bash
 export STATE="${STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/jittor-vllm}"
 export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda}"

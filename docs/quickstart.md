@@ -14,6 +14,8 @@
 | `JITTOR_GPU` | 沿用 `CUDA_VISIBLE_DEVICES`，否则为 `0` | 本进程可见的设备 |
 | `MODEL_DIR` | `$STATE/models/Qwen3-0.6B` | 本地模型目录 |
 
+安装时使用 Git 从 Jittor 官方仓库取得固定提交中的核心与兼容层。
+
 ```bash
 export STATE="${STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/jittor-vllm}"
 export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda}"
