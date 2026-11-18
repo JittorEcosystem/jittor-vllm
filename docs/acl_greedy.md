@@ -1,0 +1,41 @@
+# 单卡greedy Engine候选
+
+[English](acl_greedy.en.md)
+
+第一轮 warmup 的无 seed `q.exponential_()` 保留官方 compat 的
+`_exponential_values`：在 `q.device` 上以 `generator=None` 调用 `torch.rand`，
+再执行有界逆 CDF `-log(U)`。工厂在无 Generator 时走原实现；ACL 原生 `random`
+使用既有全局设备 RNG 状态调用 CANN InplaceUniform，不需要私有 Generator 或
+offset 接口。源码存在合法路径不等于实际设备 warmup 已经通过。
+入口显式选择既有 FLASH_ATTN Adapter，不修改注意力实现。
+
+固定0.29.0+cpu工件已有合法的`processed_logits`分支：原profile/warmup仍运行，
+首轮使用全局`rand_like`和`exponential_`；只有冗余的第二次私有Generator warmup
+由原条件省去。greedy请求直接argmax返回；随机有seed的请求才创建私有Generator。
+Engine全局seed仍正常设置，不等于请求seed。此路径不是“无随机数Engine”。
+
+`JITTOR_VLLM_ACL_GREEDY_ENGINE=1`只准入BF16 Qwen3、processed_logits、旧Runner、
+单卡uni Worker、eager、同步、无推测配置，并检查五个原运行文件SHA。其它模型模式
+仍走原拒绝门；没有替换Generator、随机算子、warmup或CUDA路径。这个显式候选
+允许真实设备诊断，不代表模型已验收。原全局RNG、内存snapshot、注意力和退出若
+出现问题，必须记录实际首错，不能用配置证明运行成功。
+
+在复用获准宿主入口、设备租约、现有合法Core及隔离运行环境后，执行一次：
+
+```bash
+export JITTOR_VLLM_ACL_GREEDY_ENGINE=1
+export JT_BACKEND=acl JITTOR_VLLM_PLATFORM=acl
+export VLLM_USE_V2_MODEL_RUNNER=0 VLLM_ENABLE_V1_MULTIPROCESSING=0
+python tools/run_acl_greedy_engine.py --model /local/Qwen3-0.6B --execute
+```
+
+不加`--execute`只读本地模型配置及参数，不导入Framework。物理分配、mask/user
+ordinal、CANN环境和Core/cache身份沿用现有合法入口；本工具不取得锁、不授权设备、
+不重建Core、不设外层超时、不重试或发送信号。必要的普通模型算子JIT应在运行
+范围中提前声明，不能把它误作Core重建。生成后调用原shutdown；外层必须确认
+进程自然退出0并完成设备/缓存清理，不能只认shutdown返回。
+
+Engine通过后优先执行未修改的官方`examples/basic/offline_inference/generate.py`，
+它本来就接受Engine选项、`--temperature 0`和`--max-tokens 1`；保留四个原prompt。
+原`basic.py`固定OPT-125m及温度0.8，不能拿这个Qwen3 greedy测试冒充其PASS。
+原始工作流、官方断言、设备执行及任务组条件仍须独立验收，Support记录不变。

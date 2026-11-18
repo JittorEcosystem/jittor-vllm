@@ -159,6 +159,14 @@
     "model_benchmark": "BLOCKED_CORE_RNG_AND_PUBLIC_HOST_VIEW",
     "worker_natural_exit": "KNOWN_HISTORICAL_FAIL_UNRESOLVED",
     "support_results_modified": false,
-    "formal_merge_gate": "independent exact-source installation and bounded NPU device evidence; no full-library claim"
+    "formal_merge_gate": "independent exact-source installation and bounded NPU device evidence; no full-library claim",
+    "experimental_engine_diagnostic": {
+      "entry": "tools/run_acl_greedy_engine.py",
+      "opt_in": "JITTOR_VLLM_ACL_GREEDY_ENGINE=1",
+      "scope": "single-card eager BF16 Qwen3 processed_logits, greedy request without seed",
+      "warmup": "original global RNG warmup retained; no private Generator substitution",
+      "device_acceptance": "NOT_RUN",
+      "public_host_views": "reuse 2e08a3b4 native DataView integration; independent native/callsite PASS evidence retained"
+    }
   }
 }

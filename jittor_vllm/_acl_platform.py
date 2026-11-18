@@ -132,7 +132,13 @@ class AclPlatform(Platform):
 
     @classmethod
     def check_and_update_config(cls, config):
-        # Fail before model construction. Do not skip sampler warmup, replace
-        # torch.Generator, or install a pseudo host view to make this pass.
+        import os
+        from .acl_greedy import FLAG, require_config, verify_sources
+        if os.environ.get(FLAG) == "1":
+            from importlib import metadata
+            require_config(config)
+            verify_sources(metadata.distribution("vllm").locate_file(""))
+            return  # Original processed-mode warmup still executes unchanged.
+        # Other configurations retain the existing explicit refusal.
         from .acl_scope import reject_model_benchmark
         reject_model_benchmark()
