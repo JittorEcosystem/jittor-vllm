@@ -25,7 +25,7 @@
 | `JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1` | 使用 Jittor CUDA prefill 注意力 |
 | `JITTOR_VLLM_PREFILL_REPLAY=1` | 为适用的新请求捕获 prefill |
 | `JITTOR_VLLM_NATIVE_METADATA_ANY=1` | 为适用 batch 使用原生元数据路径 |
-| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | FP32 和 BF16、head_dim=128 的分片归约。默认 0 使用既有布局 |
+| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | 头宽 128 的 FP32 key warp 归约和 BF16 分块解码。默认 0 使用既有布局 |
 | `JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1` | 为适用的现代 `AsyncOutput` 提交异步输出副本 |
 
 这些实验性开关不扩大支持声明。当前实测配置与限制以[功能与芯片支持](support.md)及[验证记录](validation.md)为准，复现见[测试说明](testing.md)。
@@ -36,7 +36,7 @@
 
 CUDA 上，符合条件且注意力头宽为 128 的 BF16 prefill 每次处理 32 个 key。分母和运行中的最大值保留 FP32，乘 V 前把概率转换为 BF16，匹配固定版本的 vLLM Triton 内核。已有长缓存的请求也走 vLLM 注意力路径。
 
-启用 key 分片后，若紧凑 KV 表容量超过 512 个位置，BF16 解码增加一次跨 CUDA 线程块归约。各分片以 FP32 累积分子、最大值和分母。CUDA BF16 RMSNorm 按 vLLM CUDA 内核的顺序在 FP32 下乘权重，再统一转换精度。
+启用 key 分片后，紧凑布局的 BF16 解码按 16 个 key 分块，最多分 16 个 CUDA 线程块处理。各块的边界随实际序列长度变化，图重放时可使用新的长度。各分片以 FP32 累积分子、最大值和分母，乘 V 前将概率转成 BF16，最后合并分片。CUDA BF16 RMSNorm 按 vLLM CUDA 内核的顺序在 FP32 下乘权重，再统一转换精度。
 
 缓存键包括输入规模、注意力边界与实际 KV 对象身份，最多保留八份捕获。捕获同时持有对应 KV 对象，防止对象身份复用造成误命中；淘汰时使捕获失效。元数据作为每次调用的显式输入，结束后恢复解码模板，并标记本模型所拥有的 KV 镜像需要刷新。其他模型的镜像不参与更新。
 

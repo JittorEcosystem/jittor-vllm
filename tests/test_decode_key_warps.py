@@ -1,4 +1,4 @@
-"""Key-sharded attention matches an independent FP64 paged-cache oracle."""
+"""Check PyTorch-compatible tiled BF16 and FP64 paged attention oracles."""
 import os
 from unittest.mock import patch
 
@@ -7,6 +7,35 @@ import numpy as np
 import pytest
 
 from jittor_vllm.triton_attn import _attn_update_inplace
+
+
+def _tiled_bf16_reference(scores, values):
+    tile_size, max_segments = 16, 16
+    tile_count = (len(scores) + tile_size - 1) // tile_size
+    span = ((tile_count + max_segments - 1) // max_segments) * tile_size
+    parts = []
+    for start in range(0, len(scores), span):
+        maximum = -np.inf
+        numerator = np.zeros(values.shape[-1], dtype=np.float64)
+        denominator = 0.0
+        stop = min(start + span, len(scores))
+        for position in range(start, stop, tile_size):
+            end = min(position + tile_size, stop)
+            block = scores[position:end]
+            updated_maximum = max(maximum, block.max())
+            scale = np.exp(maximum - updated_maximum)
+            weights = np.exp(block - updated_maximum)
+            bits = weights.astype(np.float32).view(np.uint32)
+            rounded = ((bits + 0x7FFF + ((bits >> 16) & 1)) & 0xFFFF0000).view(np.float32)
+            numerator = numerator * scale + rounded @ values[position:end]
+            denominator = denominator * scale + weights.sum()
+            maximum = updated_maximum
+        parts.append((maximum, denominator, numerator))
+
+    maximum = max(local for local, _, _ in parts)
+    weights = [np.exp(local - maximum) for local, _, _ in parts]
+    return (sum(weight * numerator for weight, (_, _, numerator) in zip(weights, parts))
+            / sum(weight * denominator for weight, (_, denominator, _) in zip(weights, parts)))
 
 
 @pytest.mark.parametrize('warps,requests,length,dtype', [
@@ -45,16 +74,21 @@ def test_paged_attention_and_all_cache_bytes(warps, requests, length, dtype):
             keys=expected_cache[blocks,head//(heads//kv_heads),positions%block_size,:dim].astype('float64')
             values=expected_cache[blocks,head//(heads//kv_heads),positions%block_size,dim:].astype('float64')
             scores=keys@query[request,head].astype('float64')/np.sqrt(dim)
-            probabilities=np.exp(scores-np.max(scores));probabilities/=probabilities.sum()
-            expected[request,head]=probabilities@values
+            if dtype == 'bfloat16':
+                expected[request,head] = _tiled_bf16_reference(scores, values)
+            else:
+                probabilities = np.exp(scores - np.max(scores))
+                probabilities /= probabilities.sum()
+                expected[request,head] = probabilities @ values
     operands = [jt.array(x).cast(dtype).cuda() for x in (query, key, value, cache)]
     operands.extend(jt.array(x).cuda() for x in (table, lengths, slots))
     with patch.dict(os.environ,{'JITTOR_VLLM_ATTN_KEY_WARPS':str(warps)}), \
             patch.object(jt,'code',wraps=jt.code) as submitted:
         result=_attn_update_inplace(*operands,1/np.sqrt(dim))
     kernels = [call.kwargs['cuda_src'] for call in submitted.call_args_list]
-    assert any('attn_key_warps<<<' in source for source in kernels)
-    assert any('merge_segments<<<' in source for source in kernels) == (length > 512)
+    expected_kernel = 'decode_bf16_tiled<<<' if dtype == 'bfloat16' else 'attn_key_warps<<<'
+    assert any(expected_kernel in source for source in kernels)
+    assert any('merge_segments<<<' in source for source in kernels) == (dtype == 'bfloat16')
     assert result is not None
     result.sync(True)
     assert result.location()=='device'

@@ -517,9 +517,9 @@ __global__ static void attn_key_warps(@ARGS_DEF) {
     @PRECALC
     const int D=128, H=__H__, KH=__KH__, S=__S__, W=__W__, NW=__NW__;
     const int tid=threadIdx.x, lane=tid&31, warp=tid>>5;
-    const int parts=__PARTS__, part=blockIdx.x%parts, bid=blockIdx.x/parts;
+    const int bid=blockIdx.x;
     const int r=bid/H, h=bid%H, kh=h/(H/KH);
-    for (int u=bid; part==0 && u<in0_shape0; u+=gridDim.x) {
+    for (int u=bid; u<in0_shape0; u+=gridDim.x) {
         int slot=(int)@in6(u), b=slot/S, off=slot%S;
         for (int hh=0; hh<KH; ++hh) {
             for(int x=tid; x<W; x+=NW*32) {
@@ -533,7 +533,7 @@ __global__ static void attn_key_warps(@ARGS_DEF) {
     for(int c=0;c<4;++c) q[c]=(float)@in0(r,h,lane+32*c);
     float m=-1e30f, l=0.f;
     int len=(int)@in5(r);
-    for(int p=part*__CHUNK__+warp; p<len && (parts==1 || p<(part+1)*__CHUNK__); p+=NW) {
+    for(int p=warp; p<len; p+=NW) {
         int pb=(int)@in4(r,p/S), off=p%S;
         float vv[4], dot=0.f;
         #pragma unroll
@@ -566,12 +566,120 @@ __global__ static void attn_key_warps(@ARGS_DEF) {
             den+=sums[w]*weight;
             num+=partial[w*128+tid]*weight;
         }
-        __STORE_ATTENTION__
+        @out0(r,h,tid)=(out0_type)(num/(den>0.f ? den : 1.f));
     }
 }
-attn_key_warps<<<in0_shape0*__H__*__PARTS__,__NW__*32>>>(@ARGS);
+attn_key_warps<<<in0_shape0*__H__,__NW__*32>>>(@ARGS);
 '''
 
+
+_BF16_DECODE_TILED_SRC = r"""
+__global__ static void decode_bf16_tiled(@ARGS_DEF) {
+    @PRECALC
+    constexpr int D = 128;
+    constexpr int Tile = 16;
+    constexpr int Segments = 16;
+    constexpr int Warps = 4;
+    const int request = blockIdx.x;
+    const int head = blockIdx.y;
+    const int segment = blockIdx.z;
+    const int d = threadIdx.x;
+    const int lane = d % 32;
+    const int warp = d / 32;
+    const int kv_head = head / (__H__ / __KH__);
+    const int length = (int)@in5(request);
+    const int tiles = (length + Segments * Tile - 1) / (Segments * Tile);
+    const int begin = segment * tiles * Tile;
+    const int end = min(begin + tiles * Tile, length);
+
+    const float q0 = (float)@in0(request, head, lane);
+    const float q1 = (float)@in0(request, head, lane + 32);
+    const float q2 = (float)@in0(request, head, lane + 64);
+    const float q3 = (float)@in0(request, head, lane + 96);
+    __shared__ float scores[Tile];
+    __shared__ float probabilities[Tile];
+    __shared__ float maximum, denominator, alpha;
+    if (d == 0) {
+        maximum = -1.0e30f;
+        denominator = 0.0f;
+    }
+    __syncthreads();
+    float accumulator = 0.0f;
+    for (int start = begin; start < end; start += Tile) {
+        const int count = min(Tile, end - start);
+        for (int i = warp; i < Tile; i += Warps) {
+            float score = -1.0e30f;
+            if (i < count) {
+                const int position = start + i;
+                const bool append = position == length - 1;
+                const int page = (int)@in4(request, position / __S__);
+                const int offset = position % __S__;
+                const float k0 = append ? (float)@in1(request, kv_head, lane)
+                                        : (float)@in3(page, kv_head, offset, lane);
+                const float k1 = append ? (float)@in1(request, kv_head, lane + 32)
+                                        : (float)@in3(page, kv_head, offset, lane + 32);
+                const float k2 = append ? (float)@in1(request, kv_head, lane + 64)
+                                        : (float)@in3(page, kv_head, offset, lane + 64);
+                const float k3 = append ? (float)@in1(request, kv_head, lane + 96)
+                                        : (float)@in3(page, kv_head, offset, lane + 96);
+                float dot = q0 * k0;
+                dot = fmaf(q1, k1, dot);
+                dot = fmaf(q2, k2, dot);
+                dot = fmaf(q3, k3, dot);
+                for (int shift = 16; shift > 0; shift >>= 1)
+                    dot += __shfl_down_sync(0xffffffffu, dot, shift);
+                score = dot * (float)__SCALE__;
+            }
+            if (lane == 0) scores[i] = score;
+        }
+        __syncthreads();
+        if (warp == 0) {
+            const float score = lane < Tile ? scores[lane] : -1.0e30f;
+            float tile_max = score;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                tile_max = fmaxf(tile_max, __shfl_down_sync(0xffffffffu, tile_max, shift));
+            const float updated_max = fmaxf(maximum, __shfl_sync(0xffffffffu, tile_max, 0));
+            const float weight = __expf(score - updated_max);
+            if (lane < Tile) probabilities[lane] = (float)in0_type(weight);
+            float sum = weight;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                sum += __shfl_down_sync(0xffffffffu, sum, shift);
+            if (lane == 0) {
+                alpha = __expf(maximum - updated_max);
+                denominator = denominator * alpha + sum;
+                maximum = updated_max;
+            }
+        }
+        __syncthreads();
+        float tile_acc = 0.0f;
+        for (int i = 0; i < count; ++i) {
+            const int position = start + i;
+            const int page = (int)@in4(request, position / __S__);
+            const int offset = position % __S__;
+            const float value = (position == length - 1) ? (float)@in2(request, kv_head, d)
+                                                     : (float)@in3(page, kv_head, offset, D + d);
+            tile_acc = fmaf(probabilities[i], value, tile_acc);
+        }
+        accumulator = accumulator * alpha + tile_acc;
+        __syncthreads();
+    }
+    @out0(request, head, segment, d) = accumulator;
+    if (d == 0) {
+        @out0(request, head, segment, D) = maximum;
+        @out0(request, head, segment, D + 1) = denominator;
+    }
+    // Exactly one writer for each appended row, independent of the segment
+    // that reads the newest K/V from the explicit inputs.
+    if (segment == 0 && head % (__H__ / __KH__) == 0) {
+        const int slot = (int)@in6(request);
+        if (slot >= 0) {
+            @out1(slot / __S__, kv_head, slot % __S__, d) = @in1(request, kv_head, d);
+            @out1(slot / __S__, kv_head, slot % __S__, d + D) = @in2(request, kv_head, d);
+        }
+    }
+}
+decode_bf16_tiled<<<dim3(in0_shape0, __H__, 16), 128>>>(@ARGS);
+"""
 
 _MERGE_ATTN_SEGMENTS_SRC = r"""
 __global__ static void merge_segments(@ARGS_DEF) {
@@ -664,41 +772,31 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
     key_warps = int(os.environ.get("JITTOR_VLLM_ATTN_KEY_WARPS", "0"))
     if key_warps not in (0, 4, 8, 16):
         raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
-    parallel_keys = (head_dim == 128 and str(query.dtype).split('.')[-1] in ("float32", "bfloat16")
-                     and key_warps != 0)
-    # For long contexts, split a request/head across thread blocks as well as
-    # warps. Shape-derived capacity stays fixed when a graph replays with new
-    # sequence lengths; the kernel skips keys outside each live length.
-    capacity = int(block_table.shape[1]) * block_size
-    segmented = (parallel_keys and width == 2 * head_dim and capacity > 512
-                 and str(query.dtype).split('.')[-1] == "bfloat16")
-    parts = min(16, (capacity + 255) // 256) if segmented else 1
-    chunk = (capacity + parts - 1) // parts
-    store = ("@out0(r,h,tid)=(out0_type)(num/(den>0.f ? den : 1.f));"
-             if not segmented else
-             """@out0(r,h,part,tid)=num;
-        if(tid==0) {
-            @out0(r,h,part,D)=mx;
-            @out0(r,h,part,D+1)=den;
-        }""")
+    dtype = str(query.dtype).split('.')[-1]
+    parallel_keys = head_dim == 128 and dtype in ("float32", "bfloat16") and key_warps != 0
+    inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
+    if parallel_keys and dtype == "bfloat16" and width == 2 * head_dim:
+        # The pinned vLLM small-batch decode uses 16-key tiles and up to 16
+        # independently normalized segments. The live sequence length, rather
+        # than a host value baked into capture, assigns tiles to each segment.
+        source = (_BF16_DECODE_TILED_SRC
+                  .replace("__H__", str(heads))
+                  .replace("__KH__", str(kv_heads))
+                  .replace("__S__", str(block_size))
+                  .replace("__SCALE__", repr(float(scale))))
+        partial = jt.empty((requests, heads, 16, head_dim + 2), dtype=jt.float32)
+        jt.code(inputs, [partial, cache], cuda_src=source)
+        return jt.code((requests, heads, head_dim), query.dtype, [partial],
+                       cuda_src=_MERGE_ATTN_SEGMENTS_SRC)
     source = ((_ATTN_KEY_WARPS_SRC if parallel_keys else _ATTN_UPDATE_SRC)
-              .replace("__NW__", str(4 if segmented else key_warps))
+              .replace("__NW__", str(key_warps))
               .replace("__D__", str(head_dim))
               .replace("__H__", str(heads))
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size))
               .replace("__W__", str(width))
-              .replace("__PARTS__", str(parts))
-              .replace("__CHUNK__", str(chunk))
-              .replace("__STORE_ATTENTION__", store)
               .replace("__TAIL__", tail)
               .replace("__SCALE__", repr(float(scale))))
-    inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
-    if segmented:
-        partial = jt.empty((requests, heads, parts, head_dim + 2), dtype=jt.float32)
-        jt.code(inputs, [partial, cache], cuda_src=source)
-        return jt.code((requests, heads, head_dim), query.dtype, [partial],
-                       cuda_src=_MERGE_ATTN_SEGMENTS_SRC)
     attended = jt.empty((requests, heads, head_dim),
                         dtype=_out_dtype(query.dtype))
     jt.code(inputs, [attended, cache], cuda_src=source)

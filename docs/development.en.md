@@ -25,7 +25,7 @@ Automatic graph replay cannot see all vLLM attention state in ordinary model-cal
 | `JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1` | Jittor CUDA prefill attention |
 | `JITTOR_VLLM_PREFILL_REPLAY=1` | Capture eligible new-request prefills |
 | `JITTOR_VLLM_NATIVE_METADATA_ANY=1` | Native metadata path for applicable batches |
-| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | Sharded reduction for FP32 and BF16, head_dim=128. Default 0 retains the existing layout |
+| `JITTOR_VLLM_ATTN_KEY_WARPS=4/8/16` | Key warps for FP32 and tiled decode for BF16 with 128-wide heads. Default 0 retains the existing layout |
 | `JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1` | Async copies for eligible modern `AsyncOutput` |
 
 These experimental flags do not broaden support claims. Recorded configurations and limits belong in [support](support.en.md) and [validation](validation.en.md); reproduction is in [testing](testing.en.md).
@@ -36,7 +36,7 @@ Capture is limited to unquantized FP32 or BF16 on CUDA with TP1/PP1/DP1, prefix 
 
 For BF16 heads of width 128, eligible CUDA prefill processes 32 keys per tile. The denominator and running maximum stay in FP32. The value dot uses probabilities cast to BF16, matching the pinned vLLM Triton kernel's input precision. Long cached contexts also use the existing vLLM attention path.
 
-With key sharding enabled, BF16 decode uses a second reduction across thread blocks when the packed KV table represents more than 512 positions. Each segment accumulates its numerator, maximum and denominator in FP32. CUDA BF16 RMSNorm matches the vLLM CUDA kernel’s FP32 weight multiply followed by a single cast.
+With key sharding enabled, packed BF16 decode uses up to 16 segments of 16-key tiles. Tile assignment uses the live sequence length and is valid across graph replays. Each segment accumulates its numerator, maximum and denominator in FP32, and multiplies BF16 probabilities with the cached values before the final merge. CUDA BF16 RMSNorm matches the vLLM CUDA kernel’s FP32 weight multiply followed by a single cast.
 
 The cache key includes input geometry, attention bounds and actual KV object identity. At most eight captures are retained. Each capture also holds its KV objects to prevent identity reuse; eviction invalidates the capture. Metadata is explicit on each invocation. The decode template is restored afterward, and this model's owned KV mirrors are marked for refresh. Other models' mirrors are untouched.
 
