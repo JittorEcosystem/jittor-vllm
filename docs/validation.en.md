@@ -12,7 +12,7 @@ Ordered by recommended implementation priority, matching the support matrix.
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 339 nodes; Linux x86_64, x86_64 CPU | Unverified | [Jittor — b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor — b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor — b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor — b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor — b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor — b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor — b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor — b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor — b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor — Parameters and data structures](#execution-jittor-host)<br>[Jittor — r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor — r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor — r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor — r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor — r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor — r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor — r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor — r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor — r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | Other nodes, models and devices |
+| CPU | 365 nodes; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | Unverified | [Jittor — b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor — b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor — b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor — b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor — b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor — b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor — b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor — b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor — b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor — b1 r138 jittor cpu attention 01](#execution-b1-r138-jittor-cpu-attention-01)<br>[Jittor — b1 r138 jittor cpu head 01](#execution-b1-r138-jittor-cpu-head-01)<br>[Jittor — b1 r139 jittor cpu 01](#execution-b1-r139-jittor-cpu-01)<br>[Jittor — b1 r140 jittor cpu 01](#execution-b1-r140-jittor-cpu-01)<br>[Jittor — Parameters and data structures](#execution-jittor-host)<br>[Jittor — r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor — r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor — r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor — r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor — r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor — r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor — r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor — r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor — r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | Other nodes, models and devices |
 | NVIDIA / CUDA | 109 nodes; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor — r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor — r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor — r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor — r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -72,6 +72,10 @@ Ordered by recommended implementation priority, matching the support matrix.
 | tests/v1/worker/test_gpu_warmup_blocks.py | 26 | NVIDIA / CUDA |
 | tests/v1/worker/test_kv_cache_allocation_scope.py | 3 | CPU |
 | tests/v1/sample/test_topk_topp_sampler.py [FlashInfer disabled constructor] | 1 | CPU |
+| tests/v1/attention/test_mm_prefix.py [explicit CPU subset] | 4 | CPU |
+| tests/model_executor/layers/test_pooler_heads.py [explicit CPU subset] | 14 | CPU |
+| tests/model_executor/model_loader/test_ep_weight_filter.py [explicit CPU subset] | 5 | CPU |
+| tests/v1/attention/test_attention_splitting.py [explicit CPU subset] | 3 | CPU |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
@@ -128,6 +132,10 @@ Ordered by recommended implementation priority, matching the support matrix.
 | `test_file:tests/v1/worker/test_gpu_warmup_blocks.py` / cuda | reason: Previously unexecuted official files with existing public framework and CUDA prerequisites;no model download.; target_level: L1; command: tools/run_upstream_tests.py --backend jittor --device cuda --evidence &lt;private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer; reference_command: tools/run_upstream_tests.py --backend torch --device cuda --evidence &lt;private-json> -- tests/v1/worker/test_gpu_warmup_blocks.py -q -ra -p official_numeric_observer | Unverified (previous baseline: Verified); ["Complete named file only;unit-tests aggregate remains PARTIAL.", "All255 publicly registered nodes and17 pending PR85 nodes reused without rerun.31 new unique original nodes.", "Initial three pre-collection dependency errors preserved;no official node ran in those attempts and no product FAIL inferred.", "Original scheduler/warmup and real KVCacheManager allocation metadata assertions;CUDA probe and final sync actual;fixture runner stub,no model or floating output claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/v1/worker/test_kv_cache_allocation_scope.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | Unverified (previous baseline: Blocked); ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file has a real failing assertion."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `cpu-sampler-fp64-constructor-flashinfer-disabled` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | Unverified (previous baseline: Verified); ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "Only official env VLLM_USE_FLASHINFER_SAMPLER=0 constructor configuration passed; no random draw/model/GPU test.", "Does not fix or promote the original default FlashInfer constructor configuration; exact default failure kept in separate case."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `b1-cpu-mm-prefix-metadata-r138` / cpu | reason: All4 pureCPU metadata functions; SM100/FA4 kernel/model variants NOT_RUN.; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt | Unverified (previous baseline: Partially verified); ["All4 pureCPU metadata functions; SM100/FA4 kernel/model variants NOT_RUN.", "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.", "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.", "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."]; Historical execution at the preceding pin. |
+| `b1-cpu-embedding-pooler-head-r138` / cpu | reason: Entire14node TestEmbeddingPoolerHead class; other classifier/tokenhead classes NOT_RUN.; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt | Unverified (previous baseline: Partially verified); ["Entire14node TestEmbeddingPoolerHead class; other classifier/tokenhead classes NOT_RUN.", "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.", "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.", "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."]; Historical execution at the preceding pin. |
+| `b1-cpu-synthetic-ep-weight-loading-r139` / cpu | reason: Entire5node syntheticMoE file-writing/iterator class. No-network; downloadedGPT2 and otherclasses NOT_RUN.; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt | Unverified (previous baseline: Partially verified); ["Entire5node syntheticMoE file-writing/iterator class. No-network; downloadedGPT2 and otherclasses NOT_RUN.", "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.", "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.", "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."]; Historical execution at the preceding pin. |
+| `b1-cpu-attention-ubatch-boundary-r140` / cpu | reason: Two original functions/3nodes. Officialmocked runner metadata only, no realGPUAttention/KV/ordercache proof.; target_level: Host; command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt; reference_command: python -B &lt;private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt | Unverified (previous baseline: Partially verified); ["Two original functions/3nodes. Officialmocked runner metadata only, no realGPUAttention/KV/ordercache proof.", "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.", "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.", "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."]; Historical execution at the preceding pin. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -1584,7 +1592,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 - vLLM integration: [`2ce116a`](https://github.com/JittorEcosystem/jittor-vllm/commit/2ce116ab069a8518ebd1b9ed0e417122841ee6ff)
 Previous dependency baselines:
 
-- [main (20ba316)](https://github.com/JittorEcosystem/jittor-vllm/blob/20ba31657260b27feb4414d3950e480c7b1c8fc3/docs/validation.en.md)
+- [main (6a84e56)](https://github.com/JittorEcosystem/jittor-vllm/blob/6a84e5655535814de6bef1ae8698b2069a142b09/docs/validation.en.md)
 - [ngram (bfc5fd2)](https://github.com/JittorEcosystem/jittor-vllm/blob/bfc5fd20e09b91a78a999c30be6edd00fc6cf747/docs/validation.en.md)
 
 <a id="execution-jittor-host"></a>
@@ -7487,5 +7495,165 @@ Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 
 Executed the pinned official script, four requests, greedy N-gram, 256 emitted tokens. Separate matched-history audits in maintenance_regressions.ngram_merged_default.
 
+
+<a id="execution-b1-r138-jittor-cpu-attention-01"></a>
+
+### Jittor — b1 r138 jittor cpu attention 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_mm_prefix.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mm_prefix.py) | 4 |
+
+<a id="execution-b1-r138-jittor-cpu-head-01"></a>
+
+### Jittor — b1 r138 jittor cpu head 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 14 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/model_executor/layers/test_pooler_heads.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_heads.py) | 14 |
+
+<a id="execution-b1-r138-native-cpu-attention-01"></a>
+
+### PyTorch — b1 r138 native cpu attention 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_mm_prefix.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_mm_prefix.py) | 4 |
+
+<a id="execution-b1-r138-native-cpu-head-01"></a>
+
+### PyTorch — b1 r138 native cpu head 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 14 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/model_executor/layers/test_pooler_heads.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/layers/test_pooler_heads.py) | 14 |
+
+<a id="execution-b1-r139-jittor-cpu-01"></a>
+
+### Jittor — b1 r139 jittor cpu 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/model_executor/model_loader/test_ep_weight_filter.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/model_loader/test_ep_weight_filter.py) | 5 |
+
+<a id="execution-b1-r139-native-cpu-01"></a>
+
+### PyTorch — b1 r139 native cpu 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/model_executor/model_loader/test_ep_weight_filter.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/model_executor/model_loader/test_ep_weight_filter.py) | 5 |
+
+<a id="execution-b1-r140-jittor-cpu-01"></a>
+
+### Jittor — b1 r140 jittor cpu 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_attention_splitting.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_attention_splitting.py) | 3 |
+
+<a id="execution-b1-r140-native-cpu-01"></a>
+
+### PyTorch — b1 r140 native cpu 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Historical execution at the recorded versions.
+
+Device record: Linux x86_64 CPU; cpu.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Original CPU/default tensors observed; GPUhidden, noCUDA claim
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/attention/test_attention_splitting.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_attention_splitting.py) | 3 |
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

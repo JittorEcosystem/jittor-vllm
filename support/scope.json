@@ -83166,6 +83166,456 @@
           "status": "unverified"
         }
       }
+    },
+    {
+      "id": "b1-cpu-mm-prefix-metadata-r138",
+      "title": "tests/v1/attention/test_mm_prefix.py [explicit CPU subset]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mm_prefix.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent original unchanged CPU pytest; truecae source retained"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "All4 pureCPU metadata functions; SM100/FA4 kernel/model variants NOT_RUN.",
+        "input": "Original fixtures/assertions; GPUhidden"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mm_prefix.py::test_matches_range_scan_semantics_with_context_offset",
+        "tests/v1/attention/test_mm_prefix.py::test_ranges_beyond_scheduled_chunk_are_clipped",
+        "tests/v1/attention/test_mm_prefix.py::test_buffer_reuse_does_not_leak_previous_rows",
+        "tests/v1/attention/test_mm_prefix.py::test_returns_none_when_no_range_covers_a_query_token"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r138_native_cpu_attention_01",
+        "assertions": "Same original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/realCPU tensors only, noCUDA declaration"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r138_jittor_cpu_attention_01",
+        "b1_r138_native_cpu_attention_01",
+        "private-evidence:r138/jittor_cpu_attention_01/evidence.json",
+        "private-evidence:r138/native_cpu_attention_01/evidence.json"
+      ],
+      "limitations": [
+        "All4 pureCPU metadata functions; SM100/FA4 kernel/model variants NOT_RUN.",
+        "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.",
+        "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.",
+        "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "coverage_complete": false,
+          "scope": "Historical execution at the preceding pin.",
+          "previous_baseline": {
+            "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+            "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+            "claim": {
+              "status": "partial",
+              "hardware": [
+                "Linux x86_64 CPU"
+              ],
+              "run_id": "b1_r138_jittor_cpu_attention_01",
+              "coverage_complete": false,
+              "l1_status": "PASS_DECLARED_CPU_SUBSET",
+              "l2_audit": {
+                "status": "not_applicable",
+                "reason": "Integer range-scan/contextoffset/chunkclip/stale staging metadata; no floating model output."
+              },
+              "selection": {
+                "reason": "All4 pureCPU metadata functions; SM100/FA4 kernel/model variants NOT_RUN.",
+                "target_level": "Host",
+                "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+                "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+              }
+            }
+          },
+          "selection": {
+            "reason": "All4 pureCPU metadata functions; SM100/FA4 kernel/model variants NOT_RUN.",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+          },
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r138_jittor_cpu_attention_01"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-embedding-pooler-head-r138",
+      "title": "tests/model_executor/layers/test_pooler_heads.py [explicit CPU subset]",
+      "catalog_refs": [
+        "test_file:tests/model_executor/layers/test_pooler_heads.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent original unchanged CPU pytest; truecae source retained"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Entire14node TestEmbeddingPoolerHead class; other classifier/tokenhead classes NOT_RUN.",
+        "input": "Original fixtures/assertions; GPUhidden"
+      },
+      "test_nodes": [
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_supported_tasks",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_passthrough",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_head_dtype",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_uniform",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_mixed_with_none",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_true",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_uniform_false",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_activation_mixed_flags",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_list_input_gets_stacked",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_projector_then_matryoshka",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_matryoshka_then_activation",
+        "tests/model_executor/layers/test_pooler_heads.py::TestEmbeddingPoolerHead::test_empty_batch"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r138_native_cpu_head_01",
+        "assertions": "Same original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/realCPU tensors only, noCUDA declaration"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r138_jittor_cpu_head_01",
+        "b1_r138_native_cpu_head_01",
+        "private-evidence:r138/jittor_cpu_head_01/evidence.json",
+        "private-evidence:r138/native_cpu_head_01/evidence.json"
+      ],
+      "limitations": [
+        "Entire14node TestEmbeddingPoolerHead class; other classifier/tokenhead classes NOT_RUN.",
+        "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.",
+        "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.",
+        "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "coverage_complete": false,
+          "scope": "Historical execution at the preceding pin.",
+          "previous_baseline": {
+            "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+            "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+            "claim": {
+              "status": "partial",
+              "hardware": [
+                "Linux x86_64 CPU"
+              ],
+              "run_id": "b1_r138_jittor_cpu_head_01",
+              "coverage_complete": false,
+              "l1_status": "PASS_DECLARED_CPU_SUBSET",
+              "l2_audit": {
+                "status": "not_evaluated",
+                "reason": "Original per-backend projector/dtype/normalization assertions; matched Native/Jittor Rawfloat arrays not collected."
+              },
+              "selection": {
+                "reason": "Entire14node TestEmbeddingPoolerHead class; other classifier/tokenhead classes NOT_RUN.",
+                "target_level": "Host",
+                "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+                "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+              }
+            }
+          },
+          "selection": {
+            "reason": "Entire14node TestEmbeddingPoolerHead class; other classifier/tokenhead classes NOT_RUN.",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+          },
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r138_jittor_cpu_head_01"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-synthetic-ep-weight-loading-r139",
+      "title": "tests/model_executor/model_loader/test_ep_weight_filter.py [explicit CPU subset]",
+      "catalog_refs": [
+        "test_file:tests/model_executor/model_loader/test_ep_weight_filter.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent original unchanged CPU pytest; truecae source retained"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Entire5node syntheticMoE file-writing/iterator class. No-network; downloadedGPT2 and otherclasses NOT_RUN.",
+        "input": "Original fixtures/assertions; GPUhidden"
+      },
+      "test_nodes": [
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_no_filter_returns_all",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank0_gets_half_experts",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep2_rank1_gets_other_half",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_ep8_each_rank_gets_one_expert",
+        "tests/model_executor/model_loader/test_ep_weight_filter.py::TestEpFilterOnSyntheticMoeWeights::test_tensor_values_match"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r139_native_cpu_01",
+        "assertions": "Same original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/realCPU tensors only, noCUDA declaration"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r139_jittor_cpu_01",
+        "b1_r139_native_cpu_01",
+        "private-evidence:r139/jittor_cpu_01/evidence.json",
+        "private-evidence:r139/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Entire5node syntheticMoE file-writing/iterator class. No-network; downloadedGPT2 and otherclasses NOT_RUN.",
+        "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.",
+        "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.",
+        "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "coverage_complete": false,
+          "scope": "Historical execution at the preceding pin.",
+          "previous_baseline": {
+            "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+            "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+            "claim": {
+              "status": "partial",
+              "hardware": [
+                "Linux x86_64 CPU"
+              ],
+              "run_id": "b1_r139_jittor_cpu_01",
+              "coverage_complete": false,
+              "l1_status": "PASS_DECLARED_CPU_SUBSET",
+              "l2_audit": {
+                "status": "not_evaluated",
+                "reason": "Original filtered/unfiltered loaded-tensor equality; independent randomfixtures are not pairedRaw vectors."
+              },
+              "selection": {
+                "reason": "Entire5node syntheticMoE file-writing/iterator class. No-network; downloadedGPT2 and otherclasses NOT_RUN.",
+                "target_level": "Host",
+                "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+                "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+              }
+            }
+          },
+          "selection": {
+            "reason": "Entire5node syntheticMoE file-writing/iterator class. No-network; downloadedGPT2 and otherclasses NOT_RUN.",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+          },
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r139_jittor_cpu_01"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-attention-ubatch-boundary-r140",
+      "title": "tests/v1/attention/test_attention_splitting.py [explicit CPU subset]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_attention_splitting.py"
+      ],
+      "status": "unverified",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent original unchanged CPU pytest; truecae source retained"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Two original functions/3nodes. Officialmocked runner metadata only, no realGPUAttention/KV/ordercache proof.",
+        "input": "Original fixtures/assertions; GPUhidden"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens0-query_lens0-12-2-1]",
+        "tests/v1/attention/test_attention_splitting.py::test_prefill_split_across_ubatches[seq_lens1-query_lens1-4-1-2]",
+        "tests/v1/attention/test_attention_splitting.py::test_build_attention_metadata_zeros_stale_is_prefilling"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r140_native_cpu_01",
+        "assertions": "Same original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Hostmetadata/realCPU tensors only, noCUDA declaration"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r140_jittor_cpu_01",
+        "b1_r140_native_cpu_01",
+        "private-evidence:r140/jittor_cpu_01/evidence.json",
+        "private-evidence:r140/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Two original functions/3nodes. Officialmocked runner metadata only, no realGPUAttention/KV/ordercache proof.",
+        "Actualcae runSHA retained, not relabeled as runtime6412 or public20ba execution.",
+        "Not entirefile/unit-tests/69-taskPASS; noFramework/product edits; no repeated nodes.",
+        "Separate from frozenPR10148nodes; noGPU evidence deleted or concealed."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "coverage_complete": false,
+          "scope": "Historical execution at the preceding pin.",
+          "previous_baseline": {
+            "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+            "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+            "claim": {
+              "status": "partial",
+              "hardware": [
+                "Linux x86_64 CPU"
+              ],
+              "run_id": "b1_r140_jittor_cpu_01",
+              "coverage_complete": false,
+              "l1_status": "PASS_DECLARED_CPU_SUBSET",
+              "l2_audit": {
+                "status": "not_applicable",
+                "reason": "Integerquery/seq boundaries and booleanpadding flags; no floating model output."
+              },
+              "selection": {
+                "reason": "Two original functions/3nodes. Officialmocked runner metadata only, no realGPUAttention/KV/ordercache proof.",
+                "target_level": "Host",
+                "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+                "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+              }
+            }
+          },
+          "selection": {
+            "reason": "Two original functions/3nodes. Officialmocked runner metadata only, no realGPUAttention/KV/ordercache proof.",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv/node selection in hash-bound private receipt"
+          },
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r140_jittor_cpu_01"
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
     }
   ]
 }
