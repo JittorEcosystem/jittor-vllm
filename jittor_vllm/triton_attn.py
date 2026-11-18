@@ -738,7 +738,7 @@ def patch_triton_attention_impl(module):
 
 
 class _SegmentReduction:
-    """Use upstream Triton specialization for the BF16 decode reduction."""
+    """Use upstream Triton specialization for the BF16 and FP32 decode reductions."""
 
     def __init__(self, kernel, triton_call, tensor_spec):
         self.kernel = kernel
@@ -756,7 +756,7 @@ class _SegmentReduction:
         def launch(*args, **kwargs):
             output = kwargs.get("output_ptr")
             if (args or not isinstance(output, jt.Var)
-                    or str(output.dtype) not in ("bfloat16", "torch.bfloat16")
+                    or str(output.dtype) not in ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
                     or kwargs.get("USE_FP8", True) or jt.flags.auto_graph_replay
                     or not output.is_contiguous()
                     or not isinstance(grid, tuple) or len(grid) != 2

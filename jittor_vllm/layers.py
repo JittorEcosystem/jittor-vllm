@@ -20,10 +20,10 @@ import os
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
-from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_bf16_rms_norm
+from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm, kernel_api
 from .buffers import _acl_active, _native_cuda_active
 
-_BF16 = ("bfloat16", "torch.bfloat16")
+_VLLM_NORM_DTYPES = ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
 _PATCHED = "_jittor_fused_forward"
 
 
@@ -34,6 +34,8 @@ def patch_rms_norm(module):
     if layer is None or getattr(layer, _PATCHED, False):
         return False
     original = layer.forward_native
+
+    invariant = os.environ.get("VLLM_BATCH_INVARIANT") == "1"
 
     def forward(self, x, residual=None):
         # variance_size_override normalises over part of the last axis, and a
@@ -46,14 +48,24 @@ def patch_rms_norm(module):
             # it here creates a fresh Var on every decoder layer and token.
             # Keep the registered parameter itself for the read-only kernel.
             weight = self.weight
-            if (HAS_KERNEL_FRONTEND and str(x.dtype) in _BF16 and weight.dtype == x.dtype
+            if (HAS_KERNEL_FRONTEND and str(x.dtype) in _VLLM_NORM_DTYPES and weight.dtype == x.dtype
                     and _native_cuda_active(jt) and jt.flags.no_grad
                     and tuple(weight.shape) == (int(x.shape[-1]),)
                     and (residual is None or (residual.dtype == x.dtype
                          and tuple(residual.shape) == tuple(x.shape)))
                     and x.numel() and int(x.shape[-1]) % 8 == 0
                     and len(x.shape) in (2, 3, 4)):
-                return cuda_bf16_rms_norm(x, weight, self.variance_epsilon, residual)
+                if invariant and residual is None:
+                    from vllm.model_executor.determinism.batch_invariant import _rms_norm_kernel
+                    width = int(x.shape[-1])
+                    flat = x.reshape(-1, width).contiguous()
+                    spec = kernel_api.TensorSpec(flat.shape, flat.dtype)
+                    out = kernel_api.triton_call(
+                        _rms_norm_kernel, flat, weight, spec, width, width, width,
+                        self.variance_epsilon, grid=(int(flat.shape[0]),),
+                        BLOCK_SIZE=1024, HAS_WEIGHT=True)
+                    return out.reshape(x.shape)
+                return cuda_rms_norm(x, weight, self.variance_epsilon, residual, invariant)
             if residual is None:
                 return jt.nn.rms_norm(x, weight, self.variance_epsilon)
             return jt.nn.fused_add_rms_norm(
@@ -102,15 +114,16 @@ def patch_rotary_embedding(module):
     original_inv_freq = getattr(layer, "_compute_inv_freq", None)
     if original_inv_freq is not None and HAS_KERNEL_FRONTEND:
         def inverse_frequency(self, base):
-            if (type(self) is not layer or str(self.dtype) not in _BF16
+            if (type(self) is not layer or str(self.dtype) not in _VLLM_NORM_DTYPES
                     or not _native_cuda_active(jt)):
                 return original_inv_freq(self, base)
             # vLLM initializes its default CUDA RoPE table with FP32 power.
             # A double power rounded to float differs before sine and cosine.
-            exponent = jt.arange(0, self.rotary_dim, 2, dtype="float32") / self.rotary_dim
-            base_tensor = jt.array([base], dtype="float32")
-            return jt.code(exponent.shape, jt.float32, [exponent, base_tensor],
-                           cuda_src=_ROPE_INV_FREQ_SRC)
+            with jt.no_grad():
+                exponent = jt.arange(0, self.rotary_dim, 2, dtype="float32") / self.rotary_dim
+                base_tensor = jt.array([base], dtype="float32")
+                return jt.code(exponent.shape, jt.float32, [exponent, base_tensor],
+                               cuda_src=_ROPE_INV_FREQ_SRC)
 
         set_attr(layer, "_compute_inv_freq", inverse_frequency)
 
@@ -261,20 +274,20 @@ __global__ static void qkv_fused(@ARGS_DEF) {
         return;
     }
     float* red = smem + D;
-    #ifdef BF16_VLLM_REDUCTION
-    // Native Q/K RMSNorm assigns eight consecutive BF16 values to a lane.
+    #ifdef VLLM_VECTOR_WIDTH
+    // Native Q/K RMSNorm assigns one aligned 16-byte vector to each lane.
     // Keep that accumulation order when folding the standalone op into RoPE.
     using Reduce = cub::BlockReduce<float, 1024>;
     __shared__ typename Reduce::TempStorage scratch;
     float part = 0.0f;
-    if (d < D / 8) {
+    if (d < D / VLLM_VECTOR_WIDTH) {
         #pragma unroll
-        for (int i = 0; i < 8; ++i) {
-            float v = float(@in0(t, src + 8 * d + i));
-            part += v * v;
+        for (int i = 0; i < VLLM_VECTOR_WIDTH; ++i) {
+            float v = float(@in0(t, src + VLLM_VECTOR_WIDTH * d + i));
+            part = fmaf(v, v, part);
         }
     }
-    float total = Reduce(scratch).Sum(part, D / 8);
+    float total = Reduce(scratch).Sum(part, D / VLLM_VECTOR_WIDTH);
     if (d == 0) red[0] = total;
     __syncthreads();
     #else
@@ -297,12 +310,17 @@ __global__ static void qkv_fused(@ARGS_DEF) {
     if (d < half) {
         float x1 = smem[d], x2 = smem[d + half];
         float c = (float)@in4(p, d), s = (float)@in4(p, half + d);
+        #if VLLM_VECTOR_WIDTH == 4
+        float left = fmaf(x1, c, -(x2 * s)), right = fmaf(x1, s, x2 * c);
+        #else
+        float left = x1 * c - x2 * s, right = x2 * c + x1 * s;
+        #endif
         if (is_q) {
-            @out0(t, h * D + d) = (out0_type)(x1 * c - x2 * s);
-            @out0(t, h * D + d + half) = (out0_type)(x2 * c + x1 * s);
+            @out0(t, h * D + d) = (out0_type)left;
+            @out0(t, h * D + d + half) = (out0_type)right;
         } else {
-            @out1(t, kh * D + d) = (out1_type)(x1 * c - x2 * s);
-            @out1(t, kh * D + d + half) = (out1_type)(x2 * c + x1 * s);
+            @out1(t, kh * D + d) = (out1_type)left;
+            @out1(t, kh * D + d + half) = (out1_type)right;
         }
     } else if (d >= ROT) {
         if (is_q) @out0(t, h * D + d) = (out0_type)(nv);
@@ -330,14 +348,19 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     expected = (q_heads + 2 * kv_heads) * head_dim
     if int(qkv.shape[-1]) != expected:
         return None
+    header = ""
+    epsilon = repr(float(eps))
+    if (HAS_KERNEL_FRONTEND and str(qkv.dtype) in _VLLM_NORM_DTYPES
+            and head_dim % 8 == 0 and _native_cuda_active(jt)):
+        width = 4 if str(qkv.dtype).endswith("float32") else 8
+        if width == 4:
+            epsilon += "f"
+        header = f"#include <cub/block/block_reduce.cuh>\n#define VLLM_VECTOR_WIDTH {width}\n"
     source = (_QKV_SRC.replace("__D__", str(head_dim))
                      .replace("__HQ__", str(q_heads))
                      .replace("__HK__", str(kv_heads))
                      .replace("__ROT__", str(rotary_dim))
-                     .replace("__EPS__", repr(float(eps))))
-    header = ""
-    if HAS_KERNEL_FRONTEND and str(qkv.dtype) in _BF16 and head_dim % 8 == 0 and _native_cuda_active(jt):
-        header = "#include <cub/block/block_reduce.cuh>\n#define BF16_VLLM_REDUCTION\n"
+                     .replace("__EPS__", epsilon))
     return jt.code([(tokens, q_heads * head_dim),
                     (tokens, kv_heads * head_dim),
                     (tokens, kv_heads * head_dim)],
@@ -353,6 +376,7 @@ def patch_qwen3_attention(module):
     if layer is None or getattr(layer, _PATCHED, False):
         return False
     original = layer.forward
+    invariant = os.environ.get("VLLM_BATCH_INVARIANT") == "1"
     static_cache_enabled = (
         os.environ.get("JITTOR_VLLM_QK_STATIC_CACHE", "1") != "0"
     )
@@ -361,7 +385,7 @@ def patch_qwen3_attention(module):
         # Qwen3-VL supplies three M-RoPE position channels.  The fused CUDA
         # path below indexes one scalar position per token; retain vLLM's
         # original attention path for this different position layout.
-        if len(positions.shape) != 1:
+        if len(positions.shape) != 1 or (HAS_KERNEL_FRONTEND and invariant):
             return original(self, positions, hidden_states)
         state = (self.__dict__.get("_jittor_qk_static_state")
                  if static_cache_enabled else None)
@@ -421,7 +445,7 @@ def patch_qwen3_attention(module):
             return self.o_proj(self.attn(q, k, v))[0]
         q, k, v = qkv.split(
             [self.q_size, self.kv_size, self.kv_size], dim=-1)
-        if HAS_KERNEL_FRONTEND and str(qkv.dtype) in _BF16 and not acl_active:
+        if HAS_KERNEL_FRONTEND and str(qkv.dtype) in _VLLM_NORM_DTYPES and not acl_active:
             q = self.q_norm(q.view(*q.shape[:-1], -1, self.head_dim)).view(q.shape)
             k = self.k_norm(k.view(*k.shape[:-1], -1, self.head_dim)).view(k.shape)
             q, k = self.rotary_emb(positions, q, k)
@@ -537,7 +561,31 @@ def patch_greedy_sampler(module):
     return True
 
 
+def patch_invariant_logprobs(module):
+    """Honor vLLM's alternate log-softmax when the Torch shim runs the sampler."""
+    cls = getattr(module, "Sampler", None)
+    if (cls is None or os.environ.get("VLLM_BATCH_INVARIANT") != "1"
+            or getattr(cls, "_jittor_invariant_logprobs", False)
+            or not HAS_KERNEL_FRONTEND or not _native_cuda_active(jt)):
+        return False
+    from vllm.model_executor.determinism.batch_invariant import _log_softmax_kernel
+
+    def compute_logprobs(logits):
+        x = logits.float().contiguous()
+        width = int(x.shape[-1])
+        flat = x.reshape(-1, width)
+        output = kernel_api.triton_call(
+            _log_softmax_kernel, flat, kernel_api.TensorSpec(flat.shape, flat.dtype),
+            width, width, width, grid=(int(flat.shape[0]),), BLOCK_SIZE=1024)
+        return output.reshape(x.shape)
+
+    set_attr(cls, "compute_logprobs", staticmethod(compute_logprobs))
+    set_attr(cls, "_jittor_invariant_logprobs", True)
+    return True
+
+
 PATCHES = {
+    "vllm.v1.sample.sampler": patch_invariant_logprobs,
     "vllm.model_executor.layers.layernorm": patch_rms_norm,
     "vllm.model_executor.layers.rotary_embedding.base": patch_rotary_embedding,
     "vllm.model_executor.layers.activation": patch_activations,

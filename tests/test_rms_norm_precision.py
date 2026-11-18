@@ -99,6 +99,25 @@ class TestDecoderRMSNormRounding(unittest.TestCase):
                     np.testing.assert_array_equal(carried.float().cpu().numpy(), v)
                 np.testing.assert_array_equal(out.float().cpu().numpy(), expected)
 
+    def test_float32_matches_native_cuda_reduction(self):
+        from jittor_vllm.cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm
+        if not HAS_KERNEL_FRONTEND:
+            self.skipTest('requires the native Jittor kernel frontend')
+        # Independently captured from vLLM 0.29's CUDA rms_norm and
+        # fused_add_rms_norm on these same FP32 inputs (one entry per row).
+        reference = ([1068119815, 1017727424, 3208193346, 1035074802],
+                     [1066244590, 3168774394, 3197302993, 1024623423])
+        rng = np.random.RandomState(21)
+        with jt.runtime.scope(use_cuda=1, cuda_kernel_math='strict',
+                              backend_fallback='error'), jt.no_grad():
+            x, w, residual = [torch.tensor(rng.normal(size=s).astype('float32'),
+                                           device='cuda') for s in ((4, 128), 128, (4, 128))]
+            plain = cuda_rms_norm(x, w, 1e-6)
+            added, _ = cuda_rms_norm(x, w, 1e-6, residual)
+            for out, expected in zip((plain, added), reference):
+                values = out.cpu().numpy()[np.arange(4), [4, 17, 56, 4]]
+                np.testing.assert_array_equal(values.view(np.uint32), expected)
+
     def test_default_rope_inverse_frequency_uses_fp32_power(self):
         from jittor_vllm.cuda_rms_norm import HAS_KERNEL_FRONTEND
         from jittor_vllm.layers import patch_rotary_embedding

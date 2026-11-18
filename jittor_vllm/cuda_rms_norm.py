@@ -1,4 +1,4 @@
-"""BF16 weighted normalization for vLLM's CUDA operator."""
+"""Weighted normalization for vLLM's CUDA operator."""
 import jittor as jt
 
 try:
@@ -13,16 +13,20 @@ except ModuleNotFoundError as error:
 HAS_KERNEL_FRONTEND = callable(getattr(kernel_api, "triton_call", None))
 
 
-def cuda_bf16_rms_norm(x, weight, epsilon, residual=None):
-    """Match vLLM 0.29's eight-wide CUDA reduction and affine rounding.
+def cuda_rms_norm(x, weight, epsilon, residual=None, invariant=False):
+    """Match vLLM 0.29's CUDA reduction and affine rounding.
 
     The fused residual path rounds the sum before normalization and groups
-    squares in pairs. Both kernels round the weighted result only once.
+    squares in pairs. Batch-invariant residuals use the scalar reduction.
+    Ordinary standalone normalization reads 16 bytes per lane.
     """
     size = int(x.shape[-1])
     rows = x.numel() // size
-    limit = 1024 if rows < 256 else 256
-    threads = min(size if residual is not None else size // 8, limit)
+    limit = 1024 if invariant or rows < 256 else 256
+    width = 4 if residual is None and str(x.dtype).endswith("float32") else 8
+    if invariant:
+        width = 1
+    threads = min(size if residual is not None else size // width, limit)
     src = r"""
     __global__ static void norm(@ARGS_DEF) {
         @PRECALC
@@ -31,10 +35,15 @@ def cuda_bf16_rms_norm(x, weight, epsilon, residual=None):
         __shared__ float scale;
         int64_t row = int64_t(blockIdx.x) * WIDTH;
         float sum = 0;
-        for (int i = threadIdx.x * 8; i < WIDTH; i += blockDim.x * 8) {
+        for (int i = threadIdx.x * VECTOR; i < WIDTH; i += blockDim.x * VECTOR) {
             float part = 0;
+            #ifdef SCALAR_RESIDUAL
+            float value = float(out1_type(float(in0_p[row + i]) + float(in2_p[row + i])));
+            out1_p[row + i] = out1_type(value);
+            sum = fmaf(value, value, sum);
+            #else
             #pragma unroll
-            for (int j = 0; j < 8; j += 2) {
+            for (int j = 0; j < VECTOR; j += 2) {
                 int64_t a = row + i + j, b = a + 1;
                 float u = float(in0_p[a]), v = float(in0_p[b]);
                 #ifdef RESIDUAL
@@ -42,12 +51,13 @@ def cuda_bf16_rms_norm(x, weight, epsilon, residual=None):
                 v = float(out1_type(v + float(in2_p[b])));
                 out1_p[a] = out1_type(u);
                 out1_p[b] = out1_type(v);
-                part += u * u + v * v;
+                part += fmaf(u, u, v * v);
                 #else
-                sum += u * u;
-                sum += v * v;
+                sum = fmaf(u, u, sum);
+                sum = fmaf(v, v, sum);
                 #endif
             }
+            #endif
             sum += part;
         }
         float total = Reduce(scratch).Sum(sum, blockDim.x);
@@ -66,12 +76,14 @@ def cuda_bf16_rms_norm(x, weight, epsilon, residual=None):
     CHECK(0 == cudaGetLastError());
     """
     header = '#include <cub/block/block_reduce.cuh>\n'
-    src = (src.replace("WIDTH", str(size))
+    src = (src.replace("WIDTH", str(size)).replace("VECTOR", str(width))
               .replace("EPSILON", repr(float(epsilon)) + "f")
               .replace("THREADS", str(threads)))
     if residual is None:
         return jt.code(x.shape, x.dtype, [x, weight],
                        cuda_header=header, cuda_src=src)
+    if invariant:
+        header += "#define SCALAR_RESIDUAL\n"
     return tuple(jt.code([x.shape, x.shape], [x.dtype, x.dtype],
                          [x, weight, residual],
                          cuda_header=header + "#define RESIDUAL\n", cuda_src=src))
