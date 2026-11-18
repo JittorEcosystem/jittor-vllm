@@ -1374,9 +1374,21 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r106 jittor ec both complete](#execution-r106-jittor-ec-both-complete) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/disaggregated/ec_both_encoder/ec_both_encoder.sh` | {"models": [{"model": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "selection": "Official MODEL env override,declared Qwen3-VL2B representative;not defaultQwen2.5VL3B", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"KV_bytes": 536870912, "Raw_scope": "151936 full-vocab first cold-reload RawFP16 values,storedFP32;not laterpositions,ProcessedLogits orLogprobs", "attention_backend": "TRITON_ATTN", "dataset": "lmarena-ai/VisionArena-Chat", "dataset_revision": "1394b4f59ab6f1f2e5aff6bc15b448e15960e170", "declared_scope": "All one official source in task plusnecessaryrealcacheload checks;8prompts config permitted by originalNUM_PROMPTSenv", "device": "cuda", "dtype": "float16", "eager": true, "encoder_cache_scope": "8 original FP16 caches;4 original merger stages separated", "input": "8 original streamed VisionArena seed0 single-image prompts;2 separate identical-input cold-cache public API requests", "max_model_len": 4096, "max_num_batched_tokens": 4096, "max_num_seqs": 1, "model": "Qwen/Qwen3-VL-2B-Instruct", "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203", "official_sampling": "Unchanged vllm bench original max128,server checkpoint defaults temperature0.7 top_p0.8 top_k20;not greedy", "pixels": {"max": 65536, "min": 1024}, "seed": 7, "supplemental_sampling": {"max_tokens": 16, "seed": 7, "temperature": 0.0, "top_p": 1.0}, "tp": 1, "vision_attention_backend": "TORCH_SDPA", "vllm": "0.29.0", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}} | {"assertions": "Same original shell8requests and explicitsameinput2coldcache APIrequests", "backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r106_native_ec_both_complete"}; {"policy": "Approved descriptive L2 only;no bitwise,atol,rtol orRawMax threshold. Preserve larger19encodererror andactualToken divergence."} | 98dff2a / 0a23c24 / 46efe7a | ["Declared Qwen3-VL2B FP16 TP1 eager representative;originalMODEL andNUM_PROMPTS overrides permitted by unchanged script. DefaultQwen2.5VL3B and200prompt performance are unverified.", "Numerical values are descriptive,no commonatol/rtol or bitwise acceptance threshold.", "Original8request generated texts and API token counts captured,fullTokenIDs/finish reasons NOT_COLLECTED by original benchmarktransport. Do not infer token equality from text. Two supplement requests have exactfullTokenIDs and finishreasons.", "Cold reload actually loads two unmodified saved caches on eachbackend,skips visionforward and preserves all8copiedcache hashes. Both independent API/Core OSexits0,fallback0.", "Reported encoder errorincludesmainanddeepstack concatenation;component stats separate. LargestFP16 difference18.99609375 preserved with originalvalues21.953125 vs2.95703125;no qualityequivalence claim.", "Originalscript internally suppresses API wait status;normalCLI return and Core0 observed. Independent supplement directly observes APIowner0 and Core0.", "One-time bounded observerextension preserved;official eightrequests not restarted. Initial missingclientdependency and initial preparationRPCshutdownrace plus supplementalportTIME_WAIT preserved as preparationerrors,not acceptedL1samples."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/disaggregated/ec_both_encoder/ec_both_encoder.sh` / cuda | reason: One-source unverified official task,existing localvisionmodel/GPU,officialMODEL/NUM_PROMPTS overrides. No knownfullgraph/Gloo prerequisite.; target_level: L2; command: MODEL='&lt;same-local-Qwen3-VL2B>' GPU='&lt;same-physical-index>' PORT='&lt;isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='&lt;private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{"mode":0}' --attention-config '{"backend":"TRITON_ATTN"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{"image":1,"video":0}' --mm-processor-kwargs '{"min_pixels":1024,"max_pixels":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension; reference_command: MODEL='&lt;same-local-Qwen3-VL2B>' GPU='&lt;same-physical-index>' PORT='&lt;isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='&lt;private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{"mode":0}' --attention-config '{"backend":"TRITON_ATTN"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{"image":1,"video":0}' --mm-processor-kwargs '{"min_pixels":1024,"max_pixels":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension | Verified; ["Declared Qwen3-VL2B FP16 TP1 eager representative;originalMODEL andNUM_PROMPTS overrides permitted by unchanged script. DefaultQwen2.5VL3B and200prompt performance are unverified.", "Numerical values are descriptive,no commonatol/rtol or bitwise acceptance threshold.", "Original8request generated texts and API token counts captured,fullTokenIDs/finish reasons NOT_COLLECTED by original benchmarktransport. Do not infer token equality from text. Two supplement requests have exactfullTokenIDs and finishreasons.", "Cold reload actually loads two unmodified saved caches on eachbackend,skips visionforward and preserves all8copiedcache hashes. Both independent API/Core OSexits0,fallback0.", "Reported encoder errorincludesmainanddeepstack concatenation;component stats separate. LargestFP16 difference18.99609375 preserved with originalvalues21.953125 vs2.95703125;no qualityequivalence claim.", "Originalscript internally suppresses API wait status;normalCLI return and Core0 observed. Independent supplement directly observes APIowner0 and Core0.", "One-time bounded observerextension preserved;official eightrequests not restarted. Initial missingclientdependency and initial preparationRPCshutdownrace plus supplementalportTIME_WAIT preserved as preparationerrors,not acceptedL1samples."] |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-disaggregated-example-connector"></a>
 
@@ -5139,6 +5151,100 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
 
 CUDA worker/model load proceeds to two-image encoder warmup; no successful request or final parameter/fallback probe. Do not infer fallback=0 from missing data.
+
+
+<a id="execution-r106-native-official-02"></a>
+
+### PyTorch — r106 native official 02
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-r106-native-cache-reload-02"></a>
+
+### PyTorch — r106 native cache reload 02
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-r106-native-ec-both-complete"></a>
+
+### PyTorch — r106 native ec both complete
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-r106-jittor-official-01"></a>
+
+### Jittor — r106 jittor official 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-r106-jittor-cache-reload-01"></a>
+
+### Jittor — r106 jittor cache reload 01
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-r106-jittor-ec-both-complete"></a>
+
+### Jittor — r106 jittor ec both complete
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Actual8 original FP16 encoder caches,3563520elements,mainand3deepstack stages separate;first coldreloadRawFP16 fullvocab151936storedFP32 under exactmatching fullpromptTokenIDs. Original8fulltokens/finishreasons andpixelarrays NOT_COLLECTED;two supplementfullTokenIDs/finishreasons captured. LaterRaw,ProcessedLogits,Logprobs notcollected. Erroroutliers and actualgreedyposition9 divergence retained;no quantitative tolerance introduced.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| official_fp16_encoder_cache (FP16 actual Qwen3-VL vision encoder cache saved by official ECExampleConnector;not full-model logits) | 18.99609375 | 0.12439424381716827 | 0.90576171875 | 0.22808891274851095 | 21.12164050139903 |
+| cold_reload_first_raw_logits (FP16 compute_logits output before sampling;stored FP32;first explicit cold-reload request only) | 0.16015625 | 0.016473481156992733 | 0.0546875 | 0.02092380608267652 | 0.12942288468137686 |
+| encoder_main_vision_merger (FP16 vision merger output;separate original concatenation stage) | 18.99609375 | 0.2194499940610753 | 1.375 | 0.37334060413576003 | 31.10704876822562 |
+| encoder_deepstack_merger_0 (FP16 vision merger output;separate original concatenation stage) | 0.94921875 | 0.04295112954100712 | 0.19775390625 | 0.061366834559849204 | 10.975658075019592 |
+| encoder_deepstack_merger_1 (FP16 vision merger output;separate original concatenation stage) | 2.953125 | 0.08466583937433302 | 0.4289694976806615 | 0.12668601825703013 | 19.006237802204797 |
+| encoder_deepstack_merger_2 (FP16 vision merger output;separate original concatenation stage) | 8.0234375 | 0.15051001229225766 | 0.7149658203125 | 0.22113291517325193 | 23.263511886224368 |
+
+Discrete: {"first_Raw_top1_top2": {"jittor": {"gap": 1.6875, "top1_id": 127472, "top2_id": 69682}, "native": {"gap": 1.71875, "top1_id": 127472, "top2_id": 69682}}, "no_quality_equivalence_claim": true, "original_finish_reason": "NOT_COLLECTED by benchmarkobserver", "original_full_token_IDs": "NOT_COLLECTED;not reconstructed", "original_paired_requests": 8, "original_text_equal": 2, "supplemental_requests": [{"first_token_divergence_1based": null, "index": 0, "jittor_finish_reason": "length", "jittor_token_ids": [127472, 135910, 68785, 126298, 125007, 63415, 129520, 31073, 77273, 53710, 124131, 56794, 124146, 12653, 330, 49], "matched_prompt_tokens": 92, "matched_request_sha256": "e7b10c2fcfb9e3c079c8468e54510421110950f7d220ffb0f4e28f29f44a45d7", "native_finish_reason": "length", "native_token_ids": [127472, 135910, 68785, 126298, 125007, 63415, 129520, 31073, 77273, 53710, 124131, 56794, 124146, 12653, 330, 49], "text_equal": true, "tokens_equal": true}, {"first_token_divergence_1based": 9, "index": 1, "jittor_finish_reason": "stop", "jittor_token_ids": [32, 3100, 18217, 1212, 35531, 20112, 448, 11294, 1182, 13, 151645], "matched_prompt_tokens": 194, "matched_request_sha256": "26977a4d57c23c6474477841b1645454a390659024d016d2113faf37b33b5be9", "native_finish_reason": "stop", "native_token_ids": [32, 3100, 18217, 1212, 35531, 20112, 448, 11294, 25374, 13, 151645], "text_equal": false, "tokens_equal": false}]}
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 <a id="execution-r105-native-test-gpu-rejection-sampler-chunking-01"></a>
