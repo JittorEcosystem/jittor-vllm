@@ -131,6 +131,39 @@ def _acl_active(jt):
     return bool(enabled and getattr(jt.flags, 'use_acl', 0))
 
 
+def _apply_indexed_staged_write(staged):
+    """Apply independent staged rows through one ordered device update."""
+    import numpy as np
+    import torch
+
+    rows = staged._staged_write_indices
+    if not rows:
+        return True
+    target = staged.gpu
+    if target.ndim not in (1, 2) or not target.is_contiguous() or target.device.type != 'cuda':
+        return False
+
+    row_width = int(target.shape[1]) if target.ndim == 2 else 1
+    positions = []
+    previous = 0
+    for row, start, end in zip(rows, staged._staged_write_starts, staged._staged_write_cu_lens):
+        count = end - previous
+        if row < 0 or row >= target.shape[0] or start < 0 or start + count > row_width:
+            return False
+        first = row * row_width + start
+        positions.append(np.arange(first, first + count, dtype=np.int64))
+        previous = end
+    offsets = np.concatenate(positions)
+    if np.unique(offsets).size != offsets.size:
+        # Retain the upstream scheduling semantics for overlapping updates.
+        return False
+    values = torch.tensor(staged._staged_write_contents, dtype=staged.dtype, device=staged.device)
+    indices = torch.tensor(offsets, dtype=torch.long, device=staged.device)
+    target.view(-1).index_copy_(0, indices, values)
+    staged.clear_staged_writes()
+    return True
+
+
 def patch_buffer_pool(module):
     cls = module.UvaBufferPool
     if getattr(cls, '_jittor_explicit_transfer', False):
@@ -241,6 +274,8 @@ def patch_buffer_pool(module):
         @wraps(original_apply_write)
         def apply_staged_write(self):
             import jittor as jt
+            if _native_cuda_active(jt) and _apply_indexed_staged_write(self):
+                return None
             if not _acl_active(jt):
                 return original_apply_write(self)
             import numpy as np
