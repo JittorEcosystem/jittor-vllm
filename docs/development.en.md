@@ -34,6 +34,8 @@ These experimental flags do not broaden support claims. Recorded configurations 
 
 Capture is limited to unquantized FP32 or BF16 on CUDA with TP1/PP1/DP1, prefix caching, chunked prefill, LoRA, speculative decoding and DBO disabled. Every request must be new and the longest query must be between 2 and 128 tokens. The pinned vLLM Triton attention handles longer queries. Mixed existing/new requests, encoder-decoder models and additional model inputs use the existing execution path.
 
+For BF16 heads of width 128, eligible CUDA prefill processes 32 keys per tile. The denominator and running maximum stay in FP32. The value dot uses probabilities cast to BF16, matching the pinned vLLM Triton kernel's input precision. Long cached contexts also use the existing vLLM attention path.
+
 With key sharding enabled, BF16 decode uses a second reduction across thread blocks when the packed KV table represents more than 512 positions. Each segment accumulates its numerator, maximum and denominator in FP32. CUDA BF16 RMSNorm matches the vLLM CUDA kernel’s FP32 weight multiply followed by a single cast.
 
 The cache key includes input geometry, attention bounds and actual KV object identity. At most eight captures are retained. Each capture also holds its KV objects to prevent identity reuse; eviction invalidates the capture. Metadata is explicit on each invocation. The decode template is restored afterward, and this model's owned KV mirrors are marked for refresh. Other models' mirrors are untouched.
