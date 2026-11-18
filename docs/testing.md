@@ -188,3 +188,24 @@ native/bin/python launch.py jittor recheck-ngram -- python run_case.py \
 主负载返回了 1,066 个 token，每一步的前五候选集合与停止原因都对齐。logprobs 的最大绝对差为 2.38419e-6，416 个排名差异全部落在相同原始分数的并列区间。相同引擎开关 N-gram 时，原生和 Jittor 各自均为 28/30。官方脚本按默认后端运行时原生选择 FLASH_ATTN，Jittor 选择 TRITON_ATTN，完整输出为 2/4 一致；在同一官方脚本上显式选择原生 TRITON_ATTN 后为 4/4。FP32 独立复测为 30/30，原始 logits 最大绝对差 0.0252056，沿用原有部分验证状态。
 
 同一 GPU 的两轮交替比较，每个版本先预热，再测 10 个整轮样本。整轮中位耗时从 7.375 秒变为 7.718 秒，增加 4.6%。原生 PyTorch 同配置 5 次的中位数为 3.445 秒。计时运行关闭逐层观察和 logits 采集。机器记录见 `support/results.json` 的 `maintenance_regressions.ngram_bf16_precision`。证据包内 `reproduce.sh` 重跑主对照，`seal.py verify` 校验原始文件。
+
+### FP32 logits、公开 logprobs 与严格解码
+
+adapter `ba98568dd` 配合核心 `48bffd5ea` 和 vLLM 0.29.0，在单张 RTX 4090 上复验 Qwen3-0.6B。两个引擎各自从 checkpoint 初始化，使用相同 TRITON_ATTN 和贪心参数。主负载是 15 条请求各重复两次，另有四条独立输入，最长提示 471 tokens。
+
+| 对照 | 完整序列 | 原始 logits 数量 | logits 最大绝对差 | 返回 logprob 最大绝对差 | 候选排名差异数 |
+|---|---:|---:|---:|---:|---:|
+| BF16 N-gram | 30/30 | 201,467,136 | 0 | 0 | 0 |
+| FP32 N-gram | 30/30 | 202,986,496 | 0 | 0 | 0 |
+| 严格 BF16 N-gram | 30/30 | 202,378,752 | 0 | 0 | 0 |
+| 严格 BF16 普通解码 | 30/30 | 162,875,392 | 0 | 0 | 0 |
+| 严格 FP32 N-gram | 30/30 | 202,986,496 | 0 | 0 | 0 |
+| 严格 FP32 普通解码 | 30/30 | 162,875,392 | 0 | 0 | 0 |
+| 独立长短输入 BF16 | 4/4 | 17,624,576 | 0 | 0 | 0 |
+| 独立长短输入 FP32 | 4/4 | 17,624,576 | 0 | 0 | 0 |
+
+FP32 的首个偏差可以在相同的输入上复现。第一层 RMSNorm 原有 94,195/524,288 个输出不同。按原生 CUDA 的向量宽度、平方和累加及 FMA 顺序计算后，归一化和旋转均对齐。宽词表 log-softmax 的 CUDA 实现按 float4 分组，处理未对齐前缀与标量尾部，再归约线程束部分和。在同一批 1,367,424 个测试值上，原有 134,497 个差异，修复后为零。推理 CUDA top-k 按 tile 选择候选，然后用原生小规模排序的顺序处理并列值。除完整生成外，定向对照覆盖 k=1/5/17/32、密集并列、NaN、无穷、正负零及跨步输入。
+
+默认 eager 与显式严格模式分别测量。需要同一引擎开关 N-gram 的输出也一致时，在启动原生或 Jittor 进程前设置 `VLLM_BATCH_INVARIANT=1`，同时选择 `attention_config={"backend": "TRITON_ATTN"}`。这一模式在固定批次归约、分段计算和 sampler 中使用上游的 batch-invariant 算法。BF16 原生／Jittor 开关对照的完整公开记录分别为 30/30 和 30/30，FP32 分别为 30/30 和 30/30。原生官方脚本默认选 FLASH_ATTN、Jittor 默认选 TRITON_ATTN 的对照仍是 2/4；显式统一 TRITON_ATTN 为 4/4。
+
+常规 BF16 每版两轮交替计时，各十个整轮样本。变更前／后中位数为 7.776/7.747 秒，原生中位数 3.435 秒。Jittor 严格 BF16 为 14.318 秒（五次）。这些计时不采集 logits/logprobs。其他芯片、其他模型和默认 FlashAttention 的数值一致性不在本次验证范围，支持表继续标记部分验证。完整记录见 `maintenance_regressions.ngram_fp32_logprobs`；证据包中的 `reproduce.sh` 可重跑。

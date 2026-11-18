@@ -188,3 +188,24 @@ On equal inputs, 135,693 of 524,288 first-layer RMSNorm values initially differe
 The main N-gram run emitted 1,066 tokens. Every top-five candidate set and stop condition matched. Maximum returned log-probability error was 2.38419e-6. All 416 rank differences fell within exactly tied score intervals. Enabling versus disabling N-gram matched 28/30 sequences on each engine. The original official script selected native FLASH_ATTN versus Jittor TRITON_ATTN by default and matched 2/4 sequences. Selecting TRITON_ATTN for native with the same official script matched 4/4. FP32 matched 30/30 sequences with maximum raw logit error 0.0252056. Support remains partial.
 
 Two alternating timing windows per version, with warmup and ten measured workload repetitions per version on the same GPU, changed median latency from 7.375 to 7.718 seconds (+4.6%). The median of five native PyTorch rounds was 3.445 seconds. Timings exclude observers and logit capture. See `maintenance_regressions.ngram_bf16_precision` in `support/results.json`. The evidence kit includes `reproduce.sh` for the primary pair and `seal.py verify` for member verification.
+
+### FP32 logits, returned log probabilities and batch-invariant decoding
+
+Adapter `ba98568dd`, core `48bffd5ea` and vLLM 0.29.0 were tested on one RTX 4090 with Qwen3-0.6B. The two engines initialized independently from the same checkpoint, with greedy decoding and TRITON_ATTN. The main workload repeated 15 requests twice. Four additional requests included a 471-token prompt.
+
+| Comparison | Complete sequences | Raw logits | Max logit error | Max returned logprob error | Rank differences |
+|---|---:|---:|---:|---:|---:|
+| BF16 N-gram | 30/30 | 201,467,136 | 0 | 0 | 0 |
+| FP32 N-gram | 30/30 | 202,986,496 | 0 | 0 | 0 |
+| Invariant BF16 N-gram | 30/30 | 202,378,752 | 0 | 0 | 0 |
+| Invariant BF16 ordinary | 30/30 | 162,875,392 | 0 | 0 | 0 |
+| Invariant FP32 N-gram | 30/30 | 202,986,496 | 0 | 0 | 0 |
+| Invariant FP32 ordinary | 30/30 | 162,875,392 | 0 | 0 | 0 |
+| Additional mixed lengths, BF16 | 4/4 | 17,624,576 | 0 | 0 | 0 |
+| Additional mixed lengths, FP32 | 4/4 | 17,624,576 | 0 | 0 | 0 |
+
+The first FP32 discrepancy affected 94,195 of 524,288 first-layer RMSNorm outputs on equal inputs. The fix matches the CUDA vector width, square accumulation and fused multiply-add order in normalization and rotation. Wide CUDA log-softmax now groups float4 inputs, accounts for alignment and scalar tails, and reduces the warp partial sums. On a standalone probe, 134,497 of 1,367,424 values differed before the change and none after. CUDA inference top-k selects tile winners and applies the native small-sort tie order. Targeted probes included k=1/5/17/32, dense ties, NaNs, infinities, signed zero and strided input.
+
+To align N-gram on/off results, set `VLLM_BATCH_INVARIANT=1` before starting either engine and select `attention_config={"backend": "TRITON_ATTN"}`. The adapter honors the upstream invariant reductions and sampler. Within-engine on/off comparisons matched 30/30 complete public records for native BF16 and 30/30 for Jittor BF16. FP32 matched 30/30 and 30/30, respectively. The unmodified official script selected native FLASH_ATTN versus Jittor TRITON_ATTN by default and matched 2/4 sequences. Explicit TRITON_ATTN matched 4/4.
+
+Two alternating timing windows per version measured ten BF16 workload rounds each after warmup. Median before/after latency was 7.776/7.747 seconds; native PyTorch took 3.435 seconds. Jittor batch-invariant BF16 took 14.318 seconds (five rounds). Timing excludes logit and logprob collection. Other models, chips and numerical parity with default FlashAttention remain outside this evidence. Support remains partial. Machine records are in `maintenance_regressions.ngram_fp32_logprobs`; the kit includes `reproduce.sh`.

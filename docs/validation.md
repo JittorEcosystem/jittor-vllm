@@ -1450,7 +1450,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`0c36e27`](https://github.com/JittorEcosystem/jittor-vllm/commit/0c36e27033e243989101289159f68b7b6909bfde)
+- vLLM 集成: [`ba98568`](https://github.com/JittorEcosystem/jittor-vllm/commit/ba98568ddd81282a75e263f01cc1e6c0b015f75c)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -5328,6 +5328,51 @@ Four single-token ordinary decodes in the original legacy environment compared b
 <a id="execution-bf16-precision-legacy-bfloat16"></a>
 
 ### Jittor：bf16 precision legacy bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied.
+
+
+<a id="execution-fp32-logprob-legacy-float32"></a>
+
+### Jittor：fp32 logprob legacy float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied.
+
+
+<a id="execution-fp32-logprob-legacy-float16"></a>
+
+### Jittor：fp32 logprob legacy float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Four single-token ordinary decodes in the original legacy environment compared before/after, with complete raw logits. No historical workflow rerun is implied.
+
+
+<a id="execution-fp32-logprob-legacy-bfloat16"></a>
+
+### Jittor：fp32 logprob legacy bfloat16
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
