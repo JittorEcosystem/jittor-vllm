@@ -81304,6 +81304,742 @@
         "actual-prefill-and-decode-graph-replay",
         "zero-fallback"
       ]
+    },
+    {
+      "id": "qwen3-bf16-small-graphs",
+      "title": "Qwen/Qwen3-0.6B BF16 graph workloads / Qwen/Qwen3-0.6B BF16 图模式负载",
+      "catalog_refs": [
+        "example:examples/basic/offline_inference/generate.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "c4ea5aaff300da6a97c36b7994aa0cd129eb092c",
+      "framework_commit": "ffca6e2d1e4499d38a170dce9cc894a805c8a325",
+      "environment": {
+        "python": "/home/yizhang/envs/jittor-vllm-gpu/bin/python",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "sha256": {
+            "config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+            "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+            "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+          }
+        }
+      ],
+      "parameters": {
+        "dtype": "bfloat16",
+        "input": {
+          "chat": [
+            [
+              128,
+              128,
+              128,
+              128
+            ],
+            [
+              64,
+              64,
+              64,
+              64
+            ]
+          ],
+          "agent": [
+            [
+              2048,
+              2048
+            ],
+            [
+              32,
+              32
+            ]
+          ],
+          "long-answer": [
+            [
+              128,
+              128,
+              128,
+              128
+            ],
+            [
+              256,
+              256,
+              256,
+              256
+            ]
+          ],
+          "mixed": [
+            [
+              128,
+              256,
+              384,
+              512
+            ],
+            [
+              16,
+              32,
+              64,
+              128
+            ]
+          ]
+        },
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "kv_cache_memory_bytes": 536870912
+      },
+      "test_nodes": [
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[chat]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[agent]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[long-answer]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[mixed]"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent native PyTorch-vLLM CUDA",
+        "reference_run_id": "qwen3_bf16_small_native_fixed_histories_tiled_prefill"
+      },
+      "tolerances": {
+        "internal": "Bitwise equivalence of selected Jittor eager and replay logits.",
+        "native": "Descriptive errors and token comparisons; no native numerical PASS threshold."
+      },
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0,
+        "actual_decode_graph": true,
+        "actual_short_prefill_graph": true
+      },
+      "performance": {
+        "scope": "One RTX 4090 job, native FULL, five timed repetitions after four warmups, two pairs in opposite order, fixed output token budgets, no profiling.",
+        "observations": [
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "agent",
+            "job": "190361",
+            "torch_toks": 507.82433971082156,
+            "jittor_toks": 376.53053670562906,
+            "torch_ms": {
+              "ttft_ms": 44.35586929321289,
+              "scheduled_to_first_ms": 43.95132418721914,
+              "tpot_ms": 2.6223072481732213
+            },
+            "jittor_ms": {
+              "ttft_ms": 68.78721714019775,
+              "scheduled_to_first_ms": 68.48791800439358,
+              "tpot_ms": 3.2576691479452196
+            },
+            "exact_sequences": 10,
+            "total_sequences": 10,
+            "first_mismatch_minimum": null,
+            "graph_launches": {
+              "decode": 273,
+              "prefill": 0
+            }
+          },
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "agent",
+            "job": "190361",
+            "torch_toks": 508.2149011355857,
+            "jittor_toks": 376.24806263075567,
+            "torch_ms": {
+              "ttft_ms": 44.25668716430664,
+              "scheduled_to_first_ms": 43.89713332056999,
+              "tpot_ms": 2.6245885979264014
+            },
+            "jittor_ms": {
+              "ttft_ms": 68.89975070953369,
+              "scheduled_to_first_ms": 68.59572976827621,
+              "tpot_ms": 3.2555422475261073
+            },
+            "exact_sequences": 10,
+            "total_sequences": 10,
+            "first_mismatch_minimum": null,
+            "graph_launches": {
+              "decode": 273,
+              "prefill": 0
+            }
+          },
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "chat",
+            "job": "190361",
+            "torch_toks": 1751.591206646967,
+            "jittor_toks": 1563.2223201821705,
+            "torch_ms": {
+              "ttft_ms": 5.8966875076293945,
+              "scheduled_to_first_ms": 5.551057867705822,
+              "tpot_ms": 2.2185785281989308
+            },
+            "jittor_ms": {
+              "ttft_ms": 16.770482063293457,
+              "scheduled_to_first_ms": 16.421719454228878,
+              "tpot_ms": 2.3277304800493375
+            },
+            "exact_sequences": 15,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 20,
+            "graph_launches": {
+              "decode": 561,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "chat",
+            "job": "190361",
+            "torch_toks": 1753.5851014765283,
+            "jittor_toks": 1565.1648842927334,
+            "torch_ms": {
+              "ttft_ms": 5.89907169342041,
+              "scheduled_to_first_ms": 5.562678910791874,
+              "tpot_ms": 2.216254494019917
+            },
+            "jittor_ms": {
+              "ttft_ms": 16.640663146972656,
+              "scheduled_to_first_ms": 16.289111226797104,
+              "tpot_ms": 2.3261699382038343
+            },
+            "exact_sequences": 15,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 20,
+            "graph_launches": {
+              "decode": 561,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "long-answer",
+            "job": "190361",
+            "torch_toks": 1753.5682540078267,
+            "jittor_toks": 1561.8592595563653,
+            "torch_ms": {
+              "ttft_ms": 5.87308406829834,
+              "scheduled_to_first_ms": 5.557519383728504,
+              "tpot_ms": 2.2647955838371727
+            },
+            "jittor_ms": {
+              "ttft_ms": 16.71898365020752,
+              "scheduled_to_first_ms": 16.392655670642853,
+              "tpot_ms": 2.5041681476959994
+            },
+            "exact_sequences": 0,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 20,
+            "graph_launches": {
+              "decode": 2289,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "long-answer",
+            "job": "190361",
+            "torch_toks": 1754.8889844564846,
+            "jittor_toks": 1562.8713329882723,
+            "torch_ms": {
+              "ttft_ms": 6.020307540893555,
+              "scheduled_to_first_ms": 5.5833179503679276,
+              "tpot_ms": 2.262834656764479
+            },
+            "jittor_ms": {
+              "ttft_ms": 16.73412322998047,
+              "scheduled_to_first_ms": 16.408585011959076,
+              "tpot_ms": 2.501674062188934
+            },
+            "exact_sequences": 0,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 20,
+            "graph_launches": {
+              "decode": 2289,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "mixed",
+            "job": "190361",
+            "torch_toks": 851.1962096753418,
+            "jittor_toks": 585.3073644764648,
+            "torch_ms": {
+              "ttft_ms": 12.360453605651855,
+              "scheduled_to_first_ms": 12.00095098465681,
+              "tpot_ms": 2.280671854779559
+            },
+            "jittor_ms": {
+              "ttft_ms": 39.876580238342285,
+              "scheduled_to_first_ms": 39.480702951550484,
+              "tpot_ms": 3.0000755072681495
+            },
+            "exact_sequences": 10,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 3,
+            "graph_launches": {
+              "decode": 1125,
+              "prefill": 0
+            }
+          },
+          {
+            "model": "Qwen3-0.6B",
+            "workload": "mixed",
+            "job": "190361",
+            "torch_toks": 851.8519273326361,
+            "jittor_toks": 586.78779577017,
+            "torch_ms": {
+              "ttft_ms": 12.421250343322754,
+              "scheduled_to_first_ms": 12.031538411974907,
+              "tpot_ms": 2.278009059286261
+            },
+            "jittor_ms": {
+              "ttft_ms": 39.44385051727295,
+              "scheduled_to_first_ms": 39.071135222911835,
+              "tpot_ms": 2.997397188778206
+            },
+            "exact_sequences": 10,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 3,
+            "graph_launches": {
+              "decode": 1125,
+              "prefill": 0
+            }
+          }
+        ]
+      },
+      "evidence": [
+        "qwen3_bf16_small_cuda_workloads_tiled_prefill",
+        "qwen3_bf16_small_native_fixed_histories_tiled_prefill",
+        "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-small-paired-evidence-manifest.json"
+      ],
+      "limitations": [
+        "Selected single-GPU TP1/PP1/DP1 unquantized BF16 offline workloads.",
+        "No prefix caching, chunked prefill, quantization, parallelism or other accelerators were accepted.",
+        "The 2048-token Agent and mixed-length prefill use the ordinary Triton path. This case validates exact internal graph replay, not cross-backend logit equality.",
+        "Fixed-history numeric runs measure selected output positions. Free generation can diverge; full token matches are reported per timing pair.",
+        "The regression uses the official vLLM LLM API; the upstream example changes no files and is not executed as a script."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "qwen3_bf16_small_cuda_workloads_tiled_prefill",
+          "coverage_complete": false,
+          "l2_audit": {
+            "status": "descriptive_complete"
+          },
+          "scope": "Exact internal graph replay with descriptive independent native comparison.",
+          "selection": {
+            "reason": "Representative chat, tool-context, extended answer, and shrinking batches for a local checkpoint.",
+            "target_level": "L2",
+            "command": "python -m pytest --adapter-suite runtime -q tests/test_bf16_graph_workloads.py",
+            "reference_command": "python tools/benchmark_graph_workloads.py --backend torch-graph --dtype bfloat16 --workload \"$WORKLOAD\" --model \"$MODEL_DIR\" --output \"$STATE/reference.json\""
+          }
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      },
+      "required_conditions": [
+        "four-workloads",
+        "cuda-parameter-and-logits-placement",
+        "zero-fallback",
+        "actual-decode-replay",
+        "actual-short-prefill-replay",
+        "fixed-history-eager-replay-bitwise"
+      ]
+    },
+    {
+      "id": "qwen3-bf16-large-graphs",
+      "title": "Qwen/Qwen3-8B BF16 graph workloads / Qwen/Qwen3-8B BF16 图模式负载",
+      "catalog_refs": [
+        "example:examples/basic/offline_inference/generate.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "c4ea5aaff300da6a97c36b7994aa0cd129eb092c",
+      "framework_commit": "ffca6e2d1e4499d38a170dce9cc894a805c8a325",
+      "environment": {
+        "python": "/home/yizhang/envs/jittor-vllm-gpu/bin/python",
+        "os": "Linux x86_64",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "driver": "580.178.04",
+        "cuda_toolkit": "13.0.88"
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-8B",
+          "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+          "sha256": {
+            "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+            "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+            "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+            "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+            "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+            "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+            "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+          }
+        }
+      ],
+      "parameters": {
+        "dtype": "bfloat16",
+        "input": {
+          "chat": [
+            [
+              128,
+              128,
+              128,
+              128
+            ],
+            [
+              64,
+              64,
+              64,
+              64
+            ]
+          ],
+          "agent": [
+            [
+              2048,
+              2048
+            ],
+            [
+              32,
+              32
+            ]
+          ],
+          "long-answer": [
+            [
+              128,
+              128,
+              128,
+              128
+            ],
+            [
+              256,
+              256,
+              256,
+              256
+            ]
+          ],
+          "mixed": [
+            [
+              128,
+              256,
+              384,
+              512
+            ],
+            [
+              16,
+              32,
+              64,
+              128
+            ]
+          ]
+        },
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "kv_cache_memory_bytes": 939524096
+      },
+      "test_nodes": [
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[chat]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[agent]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[long-answer]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[mixed]"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent native PyTorch-vLLM CUDA",
+        "reference_run_id": "qwen3_bf16_large_native_fixed_histories_tiled_prefill"
+      },
+      "tolerances": {
+        "internal": "Bitwise equivalence of selected Jittor eager and replay logits.",
+        "native": "Descriptive errors and token comparisons; no native numerical PASS threshold."
+      },
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "fallback_count": 0,
+        "actual_decode_graph": true,
+        "actual_short_prefill_graph": true
+      },
+      "performance": {
+        "scope": "One RTX 4090 job, native FULL, five timed repetitions after four warmups, two pairs in opposite order, fixed output token budgets, no profiling.",
+        "observations": [
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "agent",
+            "job": "190361",
+            "torch_toks": 65.95487075587336,
+            "jittor_toks": 61.469782911654505,
+            "torch_ms": {
+              "ttft_ms": 406.9700241088867,
+              "scheduled_to_first_ms": 406.6666830331087,
+              "tpot_ms": 18.162256166819603
+            },
+            "jittor_ms": {
+              "ttft_ms": 451.8094062805176,
+              "scheduled_to_first_ms": 451.494662091136,
+              "tpot_ms": 19.00336251503998
+            },
+            "exact_sequences": 10,
+            "total_sequences": 10,
+            "first_mismatch_minimum": null,
+            "graph_launches": {
+              "decode": 273,
+              "prefill": 0
+            }
+          },
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "agent",
+            "job": "190361",
+            "torch_toks": 65.87565659067405,
+            "jittor_toks": 61.41139178159867,
+            "torch_ms": {
+              "ttft_ms": 408.06567668914795,
+              "scheduled_to_first_ms": 407.41004701703787,
+              "tpot_ms": 18.168469740738793
+            },
+            "jittor_ms": {
+              "ttft_ms": 452.77082920074463,
+              "scheduled_to_first_ms": 452.50379480421543,
+              "tpot_ms": 19.00390673789286
+            },
+            "exact_sequences": 10,
+            "total_sequences": 10,
+            "first_mismatch_minimum": null,
+            "graph_launches": {
+              "decode": 273,
+              "prefill": 0
+            }
+          },
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "chat",
+            "job": "190361",
+            "torch_toks": 219.5079745619209,
+            "jittor_toks": 215.72757095217722,
+            "torch_ms": {
+              "ttft_ms": 49.59392547607422,
+              "scheduled_to_first_ms": 49.277941696345806,
+              "tpot_ms": 17.714810513314745
+            },
+            "jittor_ms": {
+              "ttft_ms": 64.99171257019043,
+              "scheduled_to_first_ms": 64.6232021972537,
+              "tpot_ms": 17.796885044801805
+            },
+            "exact_sequences": 10,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 23,
+            "graph_launches": {
+              "decode": 561,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "chat",
+            "job": "190361",
+            "torch_toks": 219.5213509922142,
+            "jittor_toks": 215.74561621199499,
+            "torch_ms": {
+              "ttft_ms": 49.42488670349121,
+              "scheduled_to_first_ms": 49.04334247112274,
+              "tpot_ms": 17.713165206332054
+            },
+            "jittor_ms": {
+              "ttft_ms": 64.87834453582764,
+              "scheduled_to_first_ms": 64.52688202261925,
+              "tpot_ms": 17.798421889661796
+            },
+            "exact_sequences": 10,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 23,
+            "graph_launches": {
+              "decode": 561,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "long-answer",
+            "job": "190361",
+            "torch_toks": 223.4702580416483,
+            "jittor_toks": 219.7635309523957,
+            "torch_ms": {
+              "ttft_ms": 49.61562156677246,
+              "scheduled_to_first_ms": 49.2450799793005,
+              "tpot_ms": 17.772929637017203
+            },
+            "jittor_ms": {
+              "ttft_ms": 65.10913372039795,
+              "scheduled_to_first_ms": 64.76288381963968,
+              "tpot_ms": 18.014823875444776
+            },
+            "exact_sequences": 0,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 17,
+            "graph_launches": {
+              "decode": 2289,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "long-answer",
+            "job": "190361",
+            "torch_toks": 223.44198679409922,
+            "jittor_toks": 219.77293705160446,
+            "torch_ms": {
+              "ttft_ms": 49.8812198638916,
+              "scheduled_to_first_ms": 49.61923137307167,
+              "tpot_ms": 17.773068725478414
+            },
+            "jittor_ms": {
+              "ttft_ms": 65.22536277770996,
+              "scheduled_to_first_ms": 64.96591493487358,
+              "tpot_ms": 18.013738975951483
+            },
+            "exact_sequences": 0,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 17,
+            "graph_launches": {
+              "decode": 2289,
+              "prefill": 5
+            }
+          },
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "mixed",
+            "job": "190361",
+            "torch_toks": 103.27920317662893,
+            "jittor_toks": 96.9874480041797,
+            "torch_ms": {
+              "ttft_ms": 121.5602159500122,
+              "scheduled_to_first_ms": 121.22087832540274,
+              "tpot_ms": 17.764945249361713
+            },
+            "jittor_ms": {
+              "ttft_ms": 139.3420696258545,
+              "scheduled_to_first_ms": 139.0464100986719,
+              "tpot_ms": 18.727419036070977
+            },
+            "exact_sequences": 15,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 11,
+            "graph_launches": {
+              "decode": 1125,
+              "prefill": 0
+            }
+          },
+          {
+            "model": "Qwen_Qwen3-8B",
+            "workload": "mixed",
+            "job": "190361",
+            "torch_toks": 103.28252783417987,
+            "jittor_toks": 96.98256512146015,
+            "torch_ms": {
+              "ttft_ms": 121.59216403961182,
+              "scheduled_to_first_ms": 121.22006062418222,
+              "tpot_ms": 17.764704452166633
+            },
+            "jittor_ms": {
+              "ttft_ms": 139.34898376464844,
+              "scheduled_to_first_ms": 139.08749911934137,
+              "tpot_ms": 18.72591417548912
+            },
+            "exact_sequences": 15,
+            "total_sequences": 20,
+            "first_mismatch_minimum": 11,
+            "graph_launches": {
+              "decode": 1125,
+              "prefill": 0
+            }
+          }
+        ]
+      },
+      "evidence": [
+        "qwen3_bf16_large_cuda_workloads_tiled_prefill",
+        "qwen3_bf16_large_native_fixed_histories_tiled_prefill",
+        "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-large-paired-evidence-manifest.json"
+      ],
+      "limitations": [
+        "Selected single-GPU TP1/PP1/DP1 unquantized BF16 offline workloads.",
+        "No prefix caching, chunked prefill, quantization, parallelism or other accelerators were accepted.",
+        "The 2048-token Agent and mixed-length prefill use the ordinary Triton path. This case validates exact internal graph replay, not cross-backend logit equality.",
+        "Fixed-history numeric runs measure selected output positions. Free generation can diverge; full token matches are reported per timing pair.",
+        "The regression uses the official vLLM LLM API; the upstream example changes no files and is not executed as a script."
+      ],
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified",
+          "selection": null
+        },
+        "cuda": {
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "qwen3_bf16_large_cuda_workloads_tiled_prefill",
+          "coverage_complete": false,
+          "l2_audit": {
+            "status": "descriptive_complete"
+          },
+          "scope": "Exact internal graph replay with descriptive independent native comparison.",
+          "selection": {
+            "reason": "Representative chat, tool-context, extended answer, and shrinking batches for a local checkpoint.",
+            "target_level": "L2",
+            "command": "python -m pytest --adapter-suite runtime -q tests/test_bf16_graph_workloads.py",
+            "reference_command": "python tools/benchmark_graph_workloads.py --backend torch-graph --dtype bfloat16 --workload \"$WORKLOAD\" --model \"$MODEL_DIR\" --output \"$STATE/reference.json\""
+          }
+        },
+        "rocm": {
+          "status": "unverified",
+          "selection": null
+        },
+        "ascend": {
+          "status": "unverified",
+          "selection": null
+        }
+      },
+      "required_conditions": [
+        "four-workloads",
+        "cuda-parameter-and-logits-placement",
+        "zero-fallback",
+        "actual-decode-replay",
+        "actual-short-prefill-replay",
+        "fixed-history-eager-replay-bitwise"
+      ]
     }
   ]
 }

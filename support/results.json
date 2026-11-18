@@ -46778,10 +46778,842 @@
         },
         "scope": "Full vocabulary at steps0,1,7,15,31,47,63 for8cases; states aligned by request ordinal/sequence length; not every decode step or model family. Independent native IEEE FP32 oracle; speed uses separate native default-precision FULL graphs."
       }
+    },
+    "qwen3_bf16_small_native_fixed_histories_tiled_prefill": {
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "vllm_version": "0.29.0",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "kv_cache_memory_bytes": 536870912,
+        "workloads": {
+          "chat": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 192,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "agent": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 2080,
+            "max_num_seqs": 2,
+            "max_num_batched_tokens": 4096,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "long-answer": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 384,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "mixed": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 640,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 1280,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          }
+        },
+        "seed": 7
+      },
+      "raw_artifact": "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-small-paired-evidence-manifest.json",
+      "raw_sha256": "c37f0eb2b43a05970b2182d2be0f4512b71b8026d190bfc70f0b8a4282287149",
+      "backend": "torch",
+      "passed": 4,
+      "collected": [],
+      "torch_version": "2.13.0+cu130",
+      "placement_scope": "Independent native Torch process. Forced token history, selected full-vocabulary positions and actual CUDA parameters."
+    },
+    "qwen3_bf16_small_cuda_workloads_tiled_prefill": {
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "vllm_version": "0.29.0",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "kv_cache_memory_bytes": 536870912,
+        "workloads": {
+          "chat": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 192,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "agent": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 2080,
+            "max_num_seqs": 2,
+            "max_num_batched_tokens": 4096,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "long-answer": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 384,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "mixed": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 640,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 1280,
+            "kv_cache_memory_bytes": 536870912,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          }
+        },
+        "seed": 7
+      },
+      "raw_artifact": "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-small-paired-evidence-manifest.json",
+      "raw_sha256": "c37f0eb2b43a05970b2182d2be0f4512b71b8026d190bfc70f0b8a4282287149",
+      "backend": "jittor",
+      "passed": 4,
+      "collected": [
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[chat]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[agent]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[long-answer]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[mixed]"
+      ],
+      "torch_version": "2.11.0",
+      "source_adapter_commit": "c4ea5aaff300da6a97c36b7994aa0cd129eb092c",
+      "source_framework_commit": "ffca6e2d1e4499d38a170dce9cc894a805c8a325",
+      "test_repository": "https://github.com/JittorEcosystem/jittor-vllm",
+      "test_source_sha256": {
+        "tests/test_bf16_graph_workloads.py": "be6a1d811d0979f20cdbf18eb6d05632e1c217d74d2dd3a96178a87a802c2ff0"
+      },
+      "validation_tools_sha256": {
+        "compare_graph_workloads.py": "16a80894d867b31fd455ca00f51ee4a6e288e4e9f38eaad658326d82071b333c",
+        "benchmark_graph_workloads.py": "2f2a605b876b5181aca4159b9ddee2e2c32688023b558dc36a91370a4589f145"
+      },
+      "device_execution_verified": true,
+      "fallback_count": 0,
+      "passed_conditions": [
+        "four-workloads",
+        "cuda-parameter-and-logits-placement",
+        "zero-fallback",
+        "actual-decode-replay",
+        "actual-short-prefill-replay",
+        "fixed-history-eager-replay-bitwise"
+      ],
+      "placement_scope": "Single RTX 4090; BF16 weights and logits on CUDA. Decode graphs in all four workloads. Prefill graphs in short chat and long-answer.",
+      "l2_audit": {
+        "reference_run_id": "qwen3_bf16_small_native_fixed_histories_tiled_prefill",
+        "raw_artifact": "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-small-paired-evidence-manifest.json",
+        "raw_sha256": "c37f0eb2b43a05970b2182d2be0f4512b71b8026d190bfc70f0b8a4282287149",
+        "outputs": {
+          "chat": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 3646464,
+            "max_abs": 0.53125,
+            "mean_abs": 0.060996274407202095,
+            "p99_abs": 0.21875,
+            "rmse": 0.07913091763243629,
+            "relative_error": {
+              "p99": 0.720164609053498,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          },
+          "agent": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 1519360,
+            "max_abs": 0.421875,
+            "mean_abs": 0.058629383593221,
+            "p99_abs": 0.1953125,
+            "rmse": 0.07473025001749847,
+            "relative_error": {
+              "p99": 0.9656853464132393,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          },
+          "long-answer": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 4861952,
+            "max_abs": 0.4375,
+            "mean_abs": 0.050018441267918656,
+            "p99_abs": 0.1875,
+            "rmse": 0.0660802651842802,
+            "relative_error": {
+              "p99": 0.4807692307692308,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          },
+          "mixed": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 3342592,
+            "max_abs": 0.4375,
+            "mean_abs": 0.05456865383875682,
+            "p99_abs": 0.1875,
+            "rmse": 0.07003155101921676,
+            "relative_error": {
+              "p99": 0.7472527472527473,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          }
+        },
+        "discrete": {
+          "chat": {
+            "aligned_full_vocab_rows": 24,
+            "argmax_equal": 24,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 1,
+              "decode": 309
+            }
+          },
+          "agent": {
+            "aligned_full_vocab_rows": 10,
+            "argmax_equal": 10,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 0,
+              "decode": 149
+            }
+          },
+          "long-answer": {
+            "aligned_full_vocab_rows": 32,
+            "argmax_equal": 31,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 1,
+              "decode": 1269
+            }
+          },
+          "mixed": {
+            "aligned_full_vocab_rows": 22,
+            "argmax_equal": 22,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 0,
+              "decode": 617
+            }
+          }
+        },
+        "nonfinite": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "kv_cache_memory_bytes": 536870912,
+          "workloads": {
+            "chat": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 192,
+              "max_num_seqs": 4,
+              "max_num_batched_tokens": 512,
+              "kv_cache_memory_bytes": 536870912,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            },
+            "agent": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 2080,
+              "max_num_seqs": 2,
+              "max_num_batched_tokens": 4096,
+              "kv_cache_memory_bytes": 536870912,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            },
+            "long-answer": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 384,
+              "max_num_seqs": 4,
+              "max_num_batched_tokens": 512,
+              "kv_cache_memory_bytes": 536870912,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            },
+            "mixed": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 640,
+              "max_num_seqs": 4,
+              "max_num_batched_tokens": 1280,
+              "kv_cache_memory_bytes": 536870912,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            }
+          },
+          "seed": 7
+        },
+        "scope": "Aligned full-vocabulary logits at selected fixed-history positions. Pool errors by workload. Free-generation tokens measured separately."
+      }
+    },
+    "qwen3_bf16_large_native_fixed_histories_tiled_prefill": {
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "vllm_version": "0.29.0",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "kv_cache_memory_bytes": 939524096,
+        "workloads": {
+          "chat": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 192,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "agent": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 2080,
+            "max_num_seqs": 2,
+            "max_num_batched_tokens": 4096,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "long-answer": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 384,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "mixed": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 640,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 1280,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          }
+        },
+        "seed": 7
+      },
+      "raw_artifact": "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-large-paired-evidence-manifest.json",
+      "raw_sha256": "1a1fa1f519df6fae700fb1ef874d55755738df02700b7f241ea900b66d3c2339",
+      "backend": "torch",
+      "passed": 4,
+      "collected": [],
+      "torch_version": "2.13.0+cu130",
+      "placement_scope": "Independent native Torch process. Forced token history, selected full-vocabulary positions and actual CUDA parameters."
+    },
+    "qwen3_bf16_large_cuda_workloads_tiled_prefill": {
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "vllm_version": "0.29.0",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "kv_cache_memory_bytes": 939524096,
+        "workloads": {
+          "chat": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 192,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "agent": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 2080,
+            "max_num_seqs": 2,
+            "max_num_batched_tokens": 4096,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "long-answer": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 384,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 512,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          },
+          "mixed": {
+            "dtype": "bfloat16",
+            "tensor_parallel_size": 1,
+            "max_model_len": 640,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 1280,
+            "kv_cache_memory_bytes": 939524096,
+            "enable_chunked_prefill": false,
+            "enable_prefix_caching": false,
+            "async_scheduling": true,
+            "disable_custom_all_reduce": true,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "seed": 7,
+            "disable_log_stats": false,
+            "enable_trace_replay": true
+          }
+        },
+        "seed": 7
+      },
+      "raw_artifact": "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-large-paired-evidence-manifest.json",
+      "raw_sha256": "1a1fa1f519df6fae700fb1ef874d55755738df02700b7f241ea900b66d3c2339",
+      "backend": "jittor",
+      "passed": 4,
+      "collected": [
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[chat]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[agent]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[long-answer]",
+        "tests/test_bf16_graph_workloads.py::test_bf16_replay_matches_eager[mixed]"
+      ],
+      "torch_version": "2.11.0",
+      "source_adapter_commit": "c4ea5aaff300da6a97c36b7994aa0cd129eb092c",
+      "source_framework_commit": "ffca6e2d1e4499d38a170dce9cc894a805c8a325",
+      "test_repository": "https://github.com/JittorEcosystem/jittor-vllm",
+      "test_source_sha256": {
+        "tests/test_bf16_graph_workloads.py": "be6a1d811d0979f20cdbf18eb6d05632e1c217d74d2dd3a96178a87a802c2ff0"
+      },
+      "validation_tools_sha256": {
+        "compare_graph_workloads.py": "16a80894d867b31fd455ca00f51ee4a6e288e4e9f38eaad658326d82071b333c",
+        "benchmark_graph_workloads.py": "2f2a605b876b5181aca4159b9ddee2e2c32688023b558dc36a91370a4589f145"
+      },
+      "device_execution_verified": true,
+      "fallback_count": 0,
+      "passed_conditions": [
+        "four-workloads",
+        "cuda-parameter-and-logits-placement",
+        "zero-fallback",
+        "actual-decode-replay",
+        "actual-short-prefill-replay",
+        "fixed-history-eager-replay-bitwise"
+      ],
+      "placement_scope": "Single RTX 4090; BF16 weights and logits on CUDA. Decode graphs in all four workloads. Prefill graphs in short chat and long-answer.",
+      "l2_audit": {
+        "reference_run_id": "qwen3_bf16_large_native_fixed_histories_tiled_prefill",
+        "raw_artifact": "private-evidence:vllm-graph-matrix/20261118/results/bf16-tiled-prefill-large-paired-evidence-manifest.json",
+        "raw_sha256": "1a1fa1f519df6fae700fb1ef874d55755738df02700b7f241ea900b66d3c2339",
+        "outputs": {
+          "chat": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 3646464,
+            "max_abs": 0.625,
+            "mean_abs": 0.06444779333202393,
+            "p99_abs": 0.375,
+            "rmse": 0.09704251151172055,
+            "relative_error": {
+              "p99": 0.48314606741573035,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          },
+          "agent": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 1519360,
+            "max_abs": 2.125,
+            "mean_abs": 0.10731521650168828,
+            "p99_abs": 0.4303839111328074,
+            "rmse": 0.14449434882207884,
+            "relative_error": {
+              "p99": 1.2714932126696832,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          },
+          "long-answer": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 4861952,
+            "max_abs": 0.5,
+            "mean_abs": 0.0521524024155225,
+            "p99_abs": 0.1875,
+            "rmse": 0.06932055623857676,
+            "relative_error": {
+              "p99": 0.4,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          },
+          "mixed": {
+            "dtype": "bfloat16 (recorded as float32)",
+            "elements": 3342592,
+            "max_abs": 0.75,
+            "mean_abs": 0.056452719963807726,
+            "p99_abs": 0.203125,
+            "rmse": 0.07464706870919051,
+            "relative_error": {
+              "p99": 1.0210386353615315,
+              "denominator_floor": 0.001
+            },
+            "nonfinite": 0
+          }
+        },
+        "discrete": {
+          "chat": {
+            "aligned_full_vocab_rows": 24,
+            "argmax_equal": 24,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 1,
+              "decode": 309
+            }
+          },
+          "agent": {
+            "aligned_full_vocab_rows": 10,
+            "argmax_equal": 10,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 0,
+              "decode": 149
+            }
+          },
+          "long-answer": {
+            "aligned_full_vocab_rows": 32,
+            "argmax_equal": 32,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 1,
+              "decode": 1269
+            }
+          },
+          "mixed": {
+            "aligned_full_vocab_rows": 22,
+            "argmax_equal": 22,
+            "native_bitwise_equal": false,
+            "eager_replay_bitwise_equal": true,
+            "cuda_graph_launches": {
+              "prefill": 0,
+              "decode": 617
+            }
+          }
+        },
+        "nonfinite": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-8B",
+          "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "kv_cache_memory_bytes": 939524096,
+          "workloads": {
+            "chat": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 192,
+              "max_num_seqs": 4,
+              "max_num_batched_tokens": 512,
+              "kv_cache_memory_bytes": 939524096,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            },
+            "agent": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 2080,
+              "max_num_seqs": 2,
+              "max_num_batched_tokens": 4096,
+              "kv_cache_memory_bytes": 939524096,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            },
+            "long-answer": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 384,
+              "max_num_seqs": 4,
+              "max_num_batched_tokens": 512,
+              "kv_cache_memory_bytes": 939524096,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            },
+            "mixed": {
+              "dtype": "bfloat16",
+              "tensor_parallel_size": 1,
+              "max_model_len": 640,
+              "max_num_seqs": 4,
+              "max_num_batched_tokens": 1280,
+              "kv_cache_memory_bytes": 939524096,
+              "enable_chunked_prefill": false,
+              "enable_prefix_caching": false,
+              "async_scheduling": true,
+              "disable_custom_all_reduce": true,
+              "attention_config": {
+                "backend": "TRITON_ATTN"
+              },
+              "seed": 7,
+              "disable_log_stats": false,
+              "enable_trace_replay": true
+            }
+          },
+          "seed": 7
+        },
+        "scope": "Aligned full-vocabulary logits at selected fixed-history positions. Pool errors by workload. Free-generation tokens measured separately."
+      }
     }
   },
   "raw_artifact_root": "private-evidence:vllm-graph-matrix/20261118",
-  "scope": "Current acceptance is bounded to the explicitly verified offline graph configuration. Older tests and examples retain original run IDs and version identity.",
+  "scope": "Current acceptance is bounded to the recorded offline FP32 and BF16 graph configurations. BF16 native comparison is descriptive. Original executions remain historical.",
   "oracle_limit": "Native unit-node evidence remains from the same pinned vLLM 0.29.0 source. Logging compares behavior and completion liveness, not numerical correctness. No unapproved numerical tolerance or full-library claim.",
   "review_when": [
     "framework, frontend, adapter, upstream, hardware, dependencies, tests or evidence collector change"
