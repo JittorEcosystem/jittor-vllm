@@ -82495,6 +82495,892 @@
           "status": "unverified"
         }
       }
+    },
+    {
+      "id": "b1-cpu-test-linear-attention-metadata-builder-r156",
+      "title": "tests/v1/attention/test_linear_attention_metadata_builder.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_linear_attention_metadata_builder.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_linear_attention_metadata_builder.py::test_bailing_linear_attention_reports_uniform_batch_cudagraph_support",
+        "tests/v1/attention/test_linear_attention_metadata_builder.py::test_non_bailing_linear_attention_keeps_single_token_cudagraph_support",
+        "tests/v1/attention/test_linear_attention_metadata_builder.py::test_linear_attention_spec_decode_full_graph_metadata_pads_cache_slots",
+        "tests/v1/attention/test_linear_attention_metadata_builder.py::test_linear_attention_full_graph_metadata_uses_stable_decode_buffers"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r156_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r156_jittor_cpu_01",
+        "b1_r156_native_cpu_01",
+        "private-evidence:r156/jittor_cpu_01/evidence.json",
+        "private-evidence:r156/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r156_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mamba-update-block-table-r156",
+      "title": "tests/v1/attention/test_mamba_update_block_table.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mamba_update_block_table.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mamba_update_block_table.py::test_mamba_single_token_prompt_runs_as_prefill",
+        "tests/v1/attention/test_mamba_update_block_table.py::test_update_block_table_copies_block_idx_to_persistent_buffers",
+        "tests/v1/attention/test_mamba_update_block_table.py::test_state_indices_tensor_d_includes_num_speculative_blocks",
+        "tests/v1/attention/test_mamba_update_block_table.py::test_block_idx_cudagraph_capture_padded_by_num_reqs",
+        "tests/v1/attention/test_mamba_update_block_table.py::test_block_idx_prev_step_persistent_buffer_allocated",
+        "tests/v1/attention/test_mamba_update_block_table.py::test_block_idx_prev_step_persistent_buffer_skipped_without_spec_decode",
+        "tests/v1/attention/test_mamba_update_block_table.py::test_block_idx_prev_step_cudagraph_capture_uses_persistent_buffer"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r156_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r156_jittor_cpu_01",
+        "b1_r156_native_cpu_01",
+        "private-evidence:r156/jittor_cpu_01/evidence.json",
+        "private-evidence:r156/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r156_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-contiguous-kv-packing-r156",
+      "title": "tests/v1/core/test_contiguous_kv_packing.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/test_contiguous_kv_packing.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_replicated_state_gets_its_own_group",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_roles_land_in_separate_groups",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_every_group_fits_one_packed_block",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_scratch_group_survives_computed_block_truncation",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_prefix_hits_respect_compression_alignment",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_scratch_ring_does_not_drag_hash_granularity",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_compressed_attention_hashes_can_be_finer_than_cache_hits",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_mamba_split_measures_the_block_the_other_groups_already_force[unbalanced_attention]",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestCSALinearGrouping::test_mamba_split_measures_the_block_the_other_groups_already_force[unsplittable_state]",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_bytes_per_block_is_largest_group",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_layers_within_a_group_are_dense",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_allocation_is_layout_invariant[LBNHC]",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_allocation_is_layout_invariant[BLHNC]",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_single_group_mixed_pages_follows_layout[LBNHC]",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_single_group_mixed_pages_follows_layout[BLHNC]",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_overlaid_groups_alias_and_stay_isolated",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_layer_compact_layout_rejected_for_overlaid_groups",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_unresolved_layout_rejected",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_head_outer_layout_rejected_for_mixed_pages",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_bound_views_round_trip[LBNHC]",
+        "tests/v1/core/test_contiguous_kv_packing.py::TestDensePacking::test_bound_views_round_trip[BLHNC]"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r156_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r156_jittor_cpu_01",
+        "b1_r156_native_cpu_01",
+        "private-evidence:r156/jittor_cpu_01/evidence.json",
+        "private-evidence:r156/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r156_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mamba-align-chunk-split-r156",
+      "title": "tests/v1/core/test_mamba_align_chunk_split.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/core/test_mamba_align_chunk_split.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_internal_checkpoint_split[2002-2002-False-2002]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_internal_checkpoint_split[3602-2000-False-2000]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_internal_checkpoint_split[3602-3602-True-1600]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_fragmented_first_chunk_does_not_poison_mamba_prefix_cache",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_fragmented_tail_chunk_does_not_poison_mamba_prefix_cache",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_intermediate_chunk_ends_stay_block_aligned[800]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_intermediate_chunk_ends_stay_block_aligned[900]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_intermediate_chunk_ends_stay_block_aligned[1599]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_intermediate_chunk_ends_stay_block_aligned[1601]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_intermediate_chunk_ends_stay_block_aligned[2000]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_poisoning_is_block_size_independent[1536-30000-budgets0]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_poisoning_is_block_size_independent[12288-30000-budgets1]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_poisoning_is_block_size_independent[12288-41000-budgets2]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-331-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-331-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-1599-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-1599-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-1601-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-1601-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-2531-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-2531-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-3011-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[0-True-3011-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-331-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-331-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-1599-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-1599-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-1601-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-1601-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-2531-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-2531-True]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-3011-False]",
+        "tests/v1/core/test_mamba_align_chunk_split.py::test_unaligned_resume_never_runs_past_its_block[1-False-3011-True]"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r156_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r156_jittor_cpu_01",
+        "b1_r156_native_cpu_01",
+        "private-evidence:r156/jittor_cpu_01/evidence.json",
+        "private-evidence:r156/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r156_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-input-processor-trace-replay-r156",
+      "title": "tests/v1/engine/test_input_processor_trace_replay.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/engine/test_input_processor_trace_replay.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/engine/test_input_processor_trace_replay.py::test_normalize_trace_replay_params",
+        "tests/v1/engine/test_input_processor_trace_replay.py::test_trace_longer_than_remaining_context_is_truncated",
+        "tests/v1/engine/test_input_processor_trace_replay.py::test_trace_request_rejected_when_feature_disabled",
+        "tests/v1/engine/test_input_processor_trace_replay.py::test_trace_request_accepted_when_feature_enabled",
+        "tests/v1/engine/test_input_processor_trace_replay.py::test_trace_replay_requires_v2_model_runner"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r156_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r156_jittor_cpu_01",
+        "b1_r156_native_cpu_01",
+        "private-evidence:r156/jittor_cpu_01/evidence.json",
+        "private-evidence:r156/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r156_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-logprobs-processor-r156",
+      "title": "tests/v1/engine/test_logprobs_processor.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/engine/test_logprobs_processor.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/engine/test_logprobs_processor.py::test_drops_trailing_sentinel_columns",
+        "tests/v1/engine/test_logprobs_processor.py::test_accepts_exactly_sized_row"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r156_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r156_jittor_cpu_01",
+        "b1_r156_native_cpu_01",
+        "private-evidence:r156/jittor_cpu_01/evidence.json",
+        "private-evidence:r156/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r156_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-gpu-batch-ordering-r156",
+      "title": "tests/v1/worker/test_gpu_batch_ordering.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/worker/test_gpu_batch_ordering.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_spec_decode_batch_is_uniform_decode",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_adaptive_verification_sizes_only_batches_with_drafts",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_prompt_chunk_of_decode_query_len_is_not_uniform_decode",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_dummy_batches_stay_uniform_decode",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_sort_batch_req_ids_no_spec",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_sort_batch_req_ids_spec_decode",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_spec_decodes_lead_short_prefill_tail",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_uniform_decode_uses_state_index_not_batch_position",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_uniform_decode_predicate",
+        "tests/v1/worker/test_gpu_batch_ordering.py::test_no_speculator_dispatches_on_query_length_alone"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r156_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r156_jittor_cpu_01",
+        "b1_r156_native_cpu_01",
+        "private-evidence:r156/jittor_cpu_01/evidence.json",
+        "private-evidence:r156/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r156_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mamba-update-block-table-r157",
+      "title": "tests/v1/attention/test_mamba_update_block_table.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mamba_update_block_table.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mamba_update_block_table.py::test_mamba_single_token_prompt_runs_as_prefill"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r157_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r157_jittor_cpu_01",
+        "b1_r157_native_cpu_01",
+        "private-evidence:r157/jittor_cpu_01/evidence.json",
+        "private-evidence:r157/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r157_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_ALL_ORIGINAL_SELECTED_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-test-mamba-update-block-table-r158",
+      "title": "tests/v1/attention/test_mamba_update_block_table.py [originalCPU/Host nodes; trueprocessretained]",
+      "catalog_refs": [
+        "test_file:tests/v1/attention/test_mamba_update_block_table.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Unchanged officialpytest with frozen collector/environment"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Selectedoriginalcompletefiles or oneboundedprerequisite retry / twofailurestorageobservers",
+        "input": "Originalfixtures/assertions; no modelsubstitution"
+      },
+      "test_nodes": [
+        "tests/v1/attention/test_mamba_update_block_table.py::test_update_block_table_copies_block_idx_to_persistent_buffers",
+        "tests/v1/attention/test_mamba_update_block_table.py::test_block_idx_prev_step_cudagraph_capture_uses_persistent_buffer"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r158_native_cpu_01",
+        "assertions": "Same exact original node IDs"
+      },
+      "tolerances": {
+        "policy": "No new tolerance; original assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "CPU BlockPool/KVManager/hash/prefix-cache lifecycle assertions only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r158_jittor_cpu_01",
+        "b1_r158_native_cpu_01",
+        "private-evidence:r158/jittor_cpu_01/evidence.json",
+        "private-evidence:r158/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "AllCPU/Host only; noCUDA or modelinferenceclaim.",
+        "Mixedprocess exits1 retained; no passing-sibling fakeexit0 run.",
+        "Four gatedMeta-Llama3 configfailures blockedbyrealHTTP401, no replacementmodel.",
+        "TwoMamba storageAPIidentity failures notconflated withtensorpointer mismatch orLoRA.",
+        "Actualcae sourceSHA preserved; no wholeunit-tests/Formal69-taskPASS.",
+        "Latest per-node outcomes retain all original attempts and environment retries. Passing siblings in real mixed exit1 processes do not become successful subprocesses. Mamba storage API identity and actual overlay Tensor-address mismatch are distinct observations; no LoRA/forward causal claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, device or conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r158_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "REAL_FAILED_PROCESS_AND_PER_NODE_RESULTS_RETAINED",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Originalmetadata/storageidentity/KVgeometry/Logprob sentinel assertions; no modelRawfloatvectoroutput"
+          },
+          "selection": {
+            "reason": "Complete unchanged officialCPU file; no repeated historical nodes",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv in hash-bound receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
     }
   ]
 }
