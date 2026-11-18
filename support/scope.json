@@ -82078,7 +82078,216 @@
               "prefill": 0
             }
           }
-        ]
+        ],
+        "eager": {
+          "scope": "Independent native PyTorch eager and Jittor eager on the same RTX 4090, both without CUDA graph replay. No kernel profiling.",
+          "adapter_source_commit": "1cbbba9545a976ea3432949aa36e44418bc1da4a",
+          "framework_source_commit": "bcc26446eb1d1b38fa118d0ec2da09d11bb5af32",
+          "paired_observations": [
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "agent",
+              "pair": "aligned-triton-eager-small-bf16-agent-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 104.99227306446741,
+              "jittor_toks": 104.97603361641714,
+              "torch_ms": {
+                "ttft_ms": 47.35243320465088,
+                "scheduled_to_first_ms": 47.10693098604679,
+                "tpot_ms": 18.131596907492607
+              },
+              "jittor_ms": {
+                "ttft_ms": 76.05671882629395,
+                "scheduled_to_first_ms": 75.62559563666582,
+                "tpot_ms": 17.206296685241885
+              },
+              "exact_sequences": 10,
+              "total_sequences": 10,
+              "first_mismatch_minimum": null,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "agent",
+              "pair": "aligned-triton-eager-small-bf16-agent-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 106.42466667883622,
+              "jittor_toks": 104.92308294819014,
+              "torch_ms": {
+                "ttft_ms": 47.287821769714355,
+                "scheduled_to_first_ms": 46.989389695227146,
+                "tpot_ms": 17.867152669256733
+              },
+              "jittor_ms": {
+                "ttft_ms": 75.97100734710693,
+                "scheduled_to_first_ms": 75.5864204838872,
+                "tpot_ms": 17.214858994608925
+              },
+              "exact_sequences": 10,
+              "total_sequences": 10,
+              "first_mismatch_minimum": null,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "chat",
+              "pair": "aligned-triton-eager-small-bf16-chat-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 214.16498139846726,
+              "jittor_toks": 223.72815759216272,
+              "torch_ms": {
+                "ttft_ms": 37.13405132293701,
+                "scheduled_to_first_ms": 36.88610717654228,
+                "tpot_ms": 18.374883776737583
+              },
+              "jittor_ms": {
+                "ttft_ms": 44.384121894836426,
+                "scheduled_to_first_ms": 44.012272730469704,
+                "tpot_ms": 17.45130287276374
+              },
+              "exact_sequences": 10,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 20,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "chat",
+              "pair": "aligned-triton-eager-small-bf16-chat-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 217.89242879136904,
+              "jittor_toks": 222.15179069053855,
+              "torch_ms": {
+                "ttft_ms": 36.49342060089111,
+                "scheduled_to_first_ms": 36.18408087641001,
+                "tpot_ms": 18.06412542623187
+              },
+              "jittor_ms": {
+                "ttft_ms": 44.47293281555176,
+                "scheduled_to_first_ms": 44.135366566479206,
+                "tpot_ms": 17.57756338292171
+              },
+              "exact_sequences": 10,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 20,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "long-answer",
+              "pair": "aligned-triton-eager-small-bf16-long-answer-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 214.64706287329554,
+              "jittor_toks": 220.85875882747757,
+              "torch_ms": {
+                "ttft_ms": 37.03188896179199,
+                "scheduled_to_first_ms": 36.725543439388275,
+                "tpot_ms": 18.5612873082944
+              },
+              "jittor_ms": {
+                "ttft_ms": 44.95680332183838,
+                "scheduled_to_first_ms": 44.58451457321644,
+                "tpot_ms": 18.003019989997732
+              },
+              "exact_sequences": 0,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 20,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "long-answer",
+              "pair": "aligned-triton-eager-small-bf16-long-answer-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 216.6937800193662,
+              "jittor_toks": 221.3018377575335,
+              "torch_ms": {
+                "ttft_ms": 36.72325611114502,
+                "scheduled_to_first_ms": 36.46587207913399,
+                "tpot_ms": 18.38594297056689
+              },
+              "jittor_ms": {
+                "ttft_ms": 45.06361484527588,
+                "scheduled_to_first_ms": 44.64547894895077,
+                "tpot_ms": 17.96586613225586
+              },
+              "exact_sequences": 0,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 20,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "mixed",
+              "pair": "aligned-triton-eager-small-bf16-mixed-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 101.38757593109408,
+              "jittor_toks": 106.09186732794545,
+              "torch_ms": {
+                "ttft_ms": 38.102149963378906,
+                "scheduled_to_first_ms": 37.729320116341114,
+                "tpot_ms": 18.790005889510915
+              },
+              "jittor_ms": {
+                "ttft_ms": 54.53968048095703,
+                "scheduled_to_first_ms": 54.2018786072731,
+                "tpot_ms": 17.68462380305642
+              },
+              "exact_sequences": 10,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 20,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen3-0.6B",
+              "workload": "mixed",
+              "pair": "aligned-triton-eager-small-bf16-mixed-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 102.72520105073413,
+              "jittor_toks": 105.48040608767465,
+              "torch_ms": {
+                "ttft_ms": 37.54425048828125,
+                "scheduled_to_first_ms": 37.27457020431757,
+                "tpot_ms": 18.495987128386254
+              },
+              "jittor_ms": {
+                "ttft_ms": 54.81564998626709,
+                "scheduled_to_first_ms": 54.531591944396496,
+                "tpot_ms": 17.812519173075373
+              },
+              "exact_sequences": 10,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 20,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            }
+          ],
+          "evidence": "private-evidence:vllm-graph-matrix/20261118/results/verified-alignment-eager-evidence.json",
+          "sha256": "3ce50dc1da49bc81c0709aed88a6d077d987eba55cd17edf31fa20ea72ebeb0b"
+        }
       },
       "evidence": [
         "qwen3_bf16_small_cuda_workloads_triton_alignment",
@@ -82450,7 +82659,216 @@
               "prefill": 0
             }
           }
-        ]
+        ],
+        "eager": {
+          "scope": "Independent native PyTorch eager and Jittor eager on the same RTX 4090, both without CUDA graph replay. No kernel profiling.",
+          "adapter_source_commit": "1cbbba9545a976ea3432949aa36e44418bc1da4a",
+          "framework_source_commit": "bcc26446eb1d1b38fa118d0ec2da09d11bb5af32",
+          "paired_observations": [
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "agent",
+              "pair": "aligned-triton-eager-large-bf16-agent-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 58.28264195677332,
+              "jittor_toks": 58.21847557837586,
+              "torch_ms": {
+                "ttft_ms": 410.078763961792,
+                "scheduled_to_first_ms": 409.75760016590357,
+                "tpot_ms": 22.180325171399502
+              },
+              "jittor_ms": {
+                "ttft_ms": 447.0410346984863,
+                "scheduled_to_first_ms": 446.69417664408684,
+                "tpot_ms": 21.024363385813853
+              },
+              "exact_sequences": 10,
+              "total_sequences": 10,
+              "first_mismatch_minimum": null,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "agent",
+              "pair": "aligned-triton-eager-large-bf16-agent-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 57.967000004451315,
+              "jittor_toks": 57.38940314590476,
+              "torch_ms": {
+                "ttft_ms": 409.9082946777344,
+                "scheduled_to_first_ms": 409.4635406509042,
+                "tpot_ms": 22.365311040512978
+              },
+              "jittor_ms": {
+                "ttft_ms": 448.388934135437,
+                "scheduled_to_first_ms": 448.17549642175436,
+                "tpot_ms": 21.486394347683078
+              },
+              "exact_sequences": 10,
+              "total_sequences": 10,
+              "first_mismatch_minimum": null,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "chat",
+              "pair": "aligned-triton-eager-large-bf16-chat-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 170.66755422417955,
+              "jittor_toks": 175.20096560024584,
+              "torch_ms": {
+                "ttft_ms": 50.550103187561035,
+                "scheduled_to_first_ms": 50.30822101980448,
+                "tpot_ms": 23.002918617474656
+              },
+              "jittor_ms": {
+                "ttft_ms": 88.92059326171875,
+                "scheduled_to_first_ms": 88.61174713820219,
+                "tpot_ms": 21.772020762520178
+              },
+              "exact_sequences": 20,
+              "total_sequences": 20,
+              "first_mismatch_minimum": null,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "chat",
+              "pair": "aligned-triton-eager-large-bf16-chat-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 172.81151072641066,
+              "jittor_toks": 178.41773280555068,
+              "torch_ms": {
+                "ttft_ms": 50.59921741485596,
+                "scheduled_to_first_ms": 50.31851027160883,
+                "tpot_ms": 22.703671709649146
+              },
+              "jittor_ms": {
+                "ttft_ms": 88.61720561981201,
+                "scheduled_to_first_ms": 88.24173733592033,
+                "tpot_ms": 21.361607866036515
+              },
+              "exact_sequences": 20,
+              "total_sequences": 20,
+              "first_mismatch_minimum": null,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "long-answer",
+              "pair": "aligned-triton-eager-large-bf16-long-answer-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 169.855651968715,
+              "jittor_toks": 178.39145784093301,
+              "torch_ms": {
+                "ttft_ms": 50.98271369934082,
+                "scheduled_to_first_ms": 50.69070588797331,
+                "tpot_ms": 23.439629481849718
+              },
+              "jittor_ms": {
+                "ttft_ms": 89.363694190979,
+                "scheduled_to_first_ms": 89.01319652795792,
+                "tpot_ms": 22.159030507592593
+              },
+              "exact_sequences": 0,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 17,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "long-answer",
+              "pair": "aligned-triton-eager-large-bf16-long-answer-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 169.85699905095078,
+              "jittor_toks": 179.34439027843334,
+              "torch_ms": {
+                "ttft_ms": 51.036953926086426,
+                "scheduled_to_first_ms": 50.733115524053574,
+                "tpot_ms": 23.43898213961545
+              },
+              "jittor_ms": {
+                "ttft_ms": 89.26522731781006,
+                "scheduled_to_first_ms": 88.87599594891071,
+                "tpot_ms": 22.03933644090213
+              },
+              "exact_sequences": 0,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 17,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "mixed",
+              "pair": "aligned-triton-eager-large-bf16-mixed-1-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 78.63199930747658,
+              "jittor_toks": 81.56730334005229,
+              "torch_ms": {
+                "ttft_ms": 122.53499031066895,
+                "scheduled_to_first_ms": 122.20600061118603,
+                "tpot_ms": 23.424661184550935
+              },
+              "jittor_ms": {
+                "ttft_ms": 156.51476383209229,
+                "scheduled_to_first_ms": 156.0202995315194,
+                "tpot_ms": 22.071760953477924
+              },
+              "exact_sequences": 10,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 11,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            },
+            {
+              "model": "Qwen_Qwen3-8B",
+              "workload": "mixed",
+              "pair": "aligned-triton-eager-large-bf16-mixed-2-torch-eager.json",
+              "job": "190628",
+              "torch_toks": 79.10549433880995,
+              "jittor_toks": 81.7940212194465,
+              "torch_ms": {
+                "ttft_ms": 122.9090690612793,
+                "scheduled_to_first_ms": 122.63144459575415,
+                "tpot_ms": 23.19555905687156
+              },
+              "jittor_ms": {
+                "ttft_ms": 156.91542625427246,
+                "scheduled_to_first_ms": 156.51852171868086,
+                "tpot_ms": 22.08203595752517
+              },
+              "exact_sequences": 10,
+              "total_sequences": 20,
+              "first_mismatch_minimum": 11,
+              "graph_launches": {
+                "decode": 0,
+                "prefill": 0
+              }
+            }
+          ],
+          "evidence": "private-evidence:vllm-graph-matrix/20261118/results/verified-alignment-eager-evidence.json",
+          "sha256": "3ce50dc1da49bc81c0709aed88a6d077d987eba55cd17edf31fa20ea72ebeb0b"
+        }
       },
       "evidence": [
         "qwen3_bf16_large_cuda_workloads_triton_alignment",
