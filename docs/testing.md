@@ -18,7 +18,7 @@ env -u JITTOR_TORCH_SHIM -u PYTHONPATH VLLM_PLUGINS='' \
   --backend torch --model "$MODEL_DIR" --output "$STATE/reference.json"
 
 export JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1
-export JITTOR_VLLM_NATIVE_METADATA_ANY=1 JITTOR_VLLM_ATTN_KEY_WARPS=16
+export JITTOR_VLLM_NATIVE_METADATA_ANY=1 JITTOR_VLLM_ATTN_KEY_WARPS=0
 export JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1 JITTOR_VLLM_PREFILL_REPLAY=1
 export JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1
 export VLLM_MOE_SKIP_PADDING=0 TRITON_F32_DEFAULT=ieee
@@ -31,6 +31,21 @@ python -m pytest --adapter-suite runtime -q \
 ```
 
 `JITTOR_SOURCE_ROOT` 与 `JITTOR_VLLM_ADAPTER_ROOT` 指向实际运行的源码 checkout，用于记录提交身份。其余引擎与解码开关按[开发说明](development.md)配置。这是集成仓库的回归测试，未声明执行了官方示例原件；也不代表其他模型、精度、芯片或服务并发已经验收。
+
+
+## BF16 工作负载的图回归
+
+用[负载工具](benchmarks.md)在独立原生 Torch 环境收集四份未插桩的记录，分别命名为 `chat.json`、`agent.json`、`long-answer.json` 和 `mixed.json`。两边固定本地模型、vLLM 版本和 KV 容量。CUDA 回归按记录固定生成历史，逐元素比较 Jittor eager 与图重放选定位置的全词表 logits。四项均须实际重放解码图，聊天和长回答还须实际重放短 prefill 图。与原生的对照单独记录对齐后的误差和 greedy token 差异。
+
+```bash
+export JITTOR_VLLM_ATTN_KEY_WARPS=16 JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1
+export JITTOR_VLLM_WORKLOAD_TRACES="$STATE/native-traces"
+export JITTOR_VLLM_WORKLOAD_OUTPUT_DIR="$STATE/bf16-gate"
+export JITTOR_VLLM_TEST_MODEL="$MODEL_DIR" JITTOR_VLLM_WORKLOAD_KV_MIB=512
+python -m pytest --adapter-suite runtime -q tests/test_bf16_graph_workloads.py
+```
+
+Qwen3-0.6B 使用 512 MiB KV 容量，记录中的 Qwen3-8B 单卡配置使用 896 MiB。其余 Jittor 开关沿用上面的图模式设置。
 
 ## 历史验证基线
 

@@ -18,7 +18,7 @@ env -u JITTOR_TORCH_SHIM -u PYTHONPATH VLLM_PLUGINS='' \
   --backend torch --model "$MODEL_DIR" --output "$STATE/reference.json"
 
 export JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=1
-export JITTOR_VLLM_NATIVE_METADATA_ANY=1 JITTOR_VLLM_ATTN_KEY_WARPS=16
+export JITTOR_VLLM_NATIVE_METADATA_ANY=1 JITTOR_VLLM_ATTN_KEY_WARPS=0
 export JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1 JITTOR_VLLM_PREFILL_REPLAY=1
 export JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1
 export VLLM_MOE_SKIP_PADDING=0 TRITON_F32_DEFAULT=ieee
@@ -31,6 +31,21 @@ python -m pytest --adapter-suite runtime -q \
 ```
 
 `JITTOR_SOURCE_ROOT` and `JITTOR_VLLM_ADAPTER_ROOT` point to the source checkouts actually executed, for commit identity. Configure the remaining engine/decode flags as described in [development](development.en.md). This is an integration-repository regression, not execution of an original upstream example. It does not certify other models, precisions, devices, or serving concurrency.
+
+
+## BF16 workload graph regression
+
+Collect unobserved native Torch traces named `chat.json`, `agent.json`, `long-answer.json` and `mixed.json` with the [workload tool](benchmarks.en.md). Use the same local model, vLLM version and KV budget on both sides. For each workload the CUDA gate forces the recorded history, compares sampled full-vocabulary logits from Jittor eager and replay bitwise, requires real decode graphs, and also requires prefill replay for short-prompt chat and long-answer. The separate native comparison describes error and greedy-token differences under aligned histories.
+
+```bash
+export JITTOR_VLLM_ATTN_KEY_WARPS=16 JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1
+export JITTOR_VLLM_WORKLOAD_TRACES="$STATE/native-traces"
+export JITTOR_VLLM_WORKLOAD_OUTPUT_DIR="$STATE/bf16-gate"
+export JITTOR_VLLM_TEST_MODEL="$MODEL_DIR" JITTOR_VLLM_WORKLOAD_KV_MIB=512
+python -m pytest --adapter-suite runtime -q tests/test_bf16_graph_workloads.py
+```
+
+Use 512 MiB of KV memory for Qwen3-0.6B, or 896 MiB for the recorded Qwen3-8B single-GPU configuration. Keep the other Jittor flags from the graph setup above.
 
 ## Historical validation baseline
 
