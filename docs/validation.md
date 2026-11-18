@@ -99,7 +99,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 4 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：qwen3 fp32 prefill decode graph composed gate](#execution-qwen3-fp32-prefill-decode-graph-composed-gate)<br>[Jittor：r42 offline generate fp32](#execution-r42-offline-generate-fp32)<br>[Jittor：r47 basic default l1 fail](#execution-r47-basic-default-l1-fail)<br>[Jittor：r47 offline chat](#execution-r47-offline-chat) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 6 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：qwen3 bf16 large cuda workloads](#execution-qwen3-bf16-large-cuda-workloads)<br>[Jittor：qwen3 bf16 small cuda workloads](#execution-qwen3-bf16-small-cuda-workloads)<br>[Jittor：qwen3 fp32 prefill decode graph composed gate](#execution-qwen3-fp32-prefill-decode-graph-composed-gate)<br>[Jittor：r42 offline generate fp32](#execution-r42-offline-generate-fp32)<br>[Jittor：r47 basic default l1 fail](#execution-r47-basic-default-l1-fail)<br>[Jittor：r47 offline chat](#execution-r47-offline-chat) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -111,6 +111,8 @@
 | `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "One conversation, batch10 default template, batch10 explicit original-model template, 16 tokens each", "max_tokens": 16, "temperature": 0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_offline_chat"}; {"l2": "descriptive first-next-token full-vocab plus all final outputs; no quantitative threshold"} | 98dff2a / 0a23c24 / d25872b | ["First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved.", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."] |
 | `example:examples/basic/offline_inference/basic.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"dtype": "float16 default; Jittor failed before model execution", "input": "Four unmodified official prompts; original SamplingParams, default compilation, original OPT-125M", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_basic"}; 未记录 | 98dff2a / 0a23c24 / d25872b | ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."] |
 | `qwen3-fp32-prefill-decode-graphs` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": true, "attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "8 scenarios: same-shaped different prompts, mixed lengths, batch8/4/1, return to old shape; greedy64tokens", "kv_cache_memory_bytes": 268435456, "tensor_parallel_size": 1}} | {"attention_precision": "ieee FP32", "backend": "independent native PyTorch-vLLM CUDA", "reference_run_id": "qwen3_fp32_graph_native_reference"}; {"atol": 0.0001, "complete_token_ids": "exact", "finite_required": true, "rtol": 1e-05} | 98dff2a / ffca6e2 / 80c73f0 | ["Only Qwen3-0.6B FP32, single RTX 4090, TP1/PP1/DP1 and the declared graph configuration.", "Prefix caching, chunked prefill, quantization, LoRA, speculative decoding, mixed existing/new request capture, serving concurrency and other accelerators are unverified.", "Integration regression uses the official LLM API; it does not execute the original example script.", "Logits were observed at seven selected steps per scenario.", "Core prerequisite is published but unmerged. Previously recorded timings are historical."] |
+| `qwen3-bf16-small-graphs` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "sha256": {"config.json": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd", "model.safetensors": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b", "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"}}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "bfloat16", "input": {"agent": [[2048, 2048], [32, 32]], "chat": [[128, 128, 128, 128], [64, 64, 64, 64]], "long-answer": [[128, 128, 128, 128], [256, 256, 256, 256]], "mixed": [[128, 256, 384, 512], [16, 32, 64, 128]]}, "kv_cache_memory_bytes": 536870912, "tensor_parallel_size": 1}} | {"backend": "Independent native PyTorch-vLLM CUDA", "reference_run_id": "qwen3_bf16_small_native_fixed_histories"}; {"internal": "Bitwise equivalence of selected Jittor eager and replay logits.", "native": "Descriptive errors and token comparisons; no native numerical PASS threshold."} | 98dff2a / ffca6e2 / 7cdca31 | ["Selected single-GPU TP1/PP1/DP1 unquantized BF16 offline workloads.", "No prefix caching, chunked prefill, quantization, parallelism or other accelerators were accepted.", "The 2048-token Agent and mixed-length prefill use the ordinary Triton path. This case validates exact internal graph replay, not cross-backend logit equality.", "Fixed-history numeric runs measure selected output positions. Free generation can diverge; full token matches are reported per timing pair.", "The regression uses the official vLLM LLM API; the upstream example changes no files and is not executed as a script."] |
+| `qwen3-bf16-large-graphs` | {"models": [{"checkpoint": "Qwen/Qwen3-8B", "revision": "b968826d9c46dd6066d109eabc6255188de91218", "sha256": {"config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30", "model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f", "model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282", "model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836", "model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a", "model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff", "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"}}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "bfloat16", "input": {"agent": [[2048, 2048], [32, 32]], "chat": [[128, 128, 128, 128], [64, 64, 64, 64]], "long-answer": [[128, 128, 128, 128], [256, 256, 256, 256]], "mixed": [[128, 256, 384, 512], [16, 32, 64, 128]]}, "kv_cache_memory_bytes": 939524096, "tensor_parallel_size": 1}} | {"backend": "Independent native PyTorch-vLLM CUDA", "reference_run_id": "qwen3_bf16_large_native_fixed_histories"}; {"internal": "Bitwise equivalence of selected Jittor eager and replay logits.", "native": "Descriptive errors and token comparisons; no native numerical PASS threshold."} | 98dff2a / ffca6e2 / 7cdca31 | ["Selected single-GPU TP1/PP1/DP1 unquantized BF16 offline workloads.", "No prefix caching, chunked prefill, quantization, parallelism or other accelerators were accepted.", "The 2048-token Agent and mixed-length prefill use the ordinary Triton path. This case validates exact internal graph replay, not cross-backend logit equality.", "Fixed-history numeric runs measure selected output positions. Free generation can diverge; full token matches are reported per timing pair.", "The regression uses the official vLLM LLM API; the upstream example changes no files and is not executed as a script."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
@@ -118,6 +120,8 @@
 | `offline-chat` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor chat chat_jittor_02; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native chat chat_native_01 | 未验证; ["First-next-token Raw/Processed Logits captured for every request; later-position full vectors not claimed. Original official workflow and all 21 complete outputs preserved.", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."]; Historical execution at the original source baseline; not rerun on the current core/runtime pins. |
 | `example:examples/basic/offline_inference/basic.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor basic basic_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native basic basic_native_01 | 运行失败; ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."]; Actual original default-compilation failure, not a remaining download blocker |
 | `qwen3-fp32-prefill-decode-graphs` / cuda | reason: Qwen3-0.6B fits a single GPU and reproduces shared-KV capture, changed values at equal shapes and return-to-shape bugs; target_level: L2; command: JITTOR_VLLM_GRAPH_REFERENCE="$STATE/reference.json" JITTOR_VLLM_TEST_MODEL="$MODEL_DIR" python -m pytest --adapter-suite runtime -q tests/test_graph_generation.py::test_prefill_and_decode_match_native_full_logits; reference_command: TRITON_F32_DEFAULT=ieee "$NATIVE_PYTHON" tools/validate_graph_generation.py --backend torch --model "$MODEL_DIR" --output "$STATE/reference.json" | 部分验证; ["Only Qwen3-0.6B FP32, single RTX 4090, TP1/PP1/DP1 and the declared graph configuration.", "Prefix caching, chunked prefill, quantization, LoRA, speculative decoding, mixed existing/new request capture, serving concurrency and other accelerators are unverified.", "Integration regression uses the official LLM API; it does not execute the original example script.", "Logits were observed at seven selected steps per scenario.", "Core prerequisite is published but unmerged. Previously recorded timings are historical."]; FP32 graph regression only; not whole-task coverage |
+| `qwen3-bf16-small-graphs` / cuda | reason: Representative chat, tool-context, extended answer, and shrinking batches for a local checkpoint.; target_level: L2; command: python -m pytest --adapter-suite runtime -q tests/test_bf16_graph_workloads.py; reference_command: python tools/benchmark_graph_workloads.py --backend torch-graph --dtype bfloat16 --workload "$WORKLOAD" --model "$MODEL_DIR" --output "$STATE/reference.json" | 部分验证; ["Selected single-GPU TP1/PP1/DP1 unquantized BF16 offline workloads.", "No prefix caching, chunked prefill, quantization, parallelism or other accelerators were accepted.", "The 2048-token Agent and mixed-length prefill use the ordinary Triton path. This case validates exact internal graph replay, not cross-backend logit equality.", "Fixed-history numeric runs measure selected output positions. Free generation can diverge; full token matches are reported per timing pair.", "The regression uses the official vLLM LLM API; the upstream example changes no files and is not executed as a script."]; Exact internal graph replay with descriptive independent native comparison. |
+| `qwen3-bf16-large-graphs` / cuda | reason: Representative chat, tool-context, extended answer, and shrinking batches for a local checkpoint.; target_level: L2; command: python -m pytest --adapter-suite runtime -q tests/test_bf16_graph_workloads.py; reference_command: python tools/benchmark_graph_workloads.py --backend torch-graph --dtype bfloat16 --workload "$WORKLOAD" --model "$MODEL_DIR" --output "$STATE/reference.json" | 部分验证; ["Selected single-GPU TP1/PP1/DP1 unquantized BF16 offline workloads.", "No prefix caching, chunked prefill, quantization, parallelism or other accelerators were accepted.", "The 2048-token Agent and mixed-length prefill use the ordinary Triton path. This case validates exact internal graph replay, not cross-backend logit equality.", "Fixed-history numeric runs measure selected output positions. Free generation can diverge; full token matches are reported per timing pair.", "The regression uses the official vLLM LLM API; the upstream example changes no files and is not executed as a script."]; Exact internal graph replay with descriptive independent native comparison. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -6677,5 +6681,107 @@ Full vocabulary at steps0,1,7,15,31,47,63 for8cases; states aligned by request o
 | 集成测试文件 | 选定节点数 |
 |---|---|
 | [tests/test_graph_generation.py](https://github.com/JittorEcosystem/jittor-vllm/blob/80c73f0ecbebab023734ee3de3a3add70a555c7b/tests/test_graph_generation.py) | 1 |
+
+<a id="execution-qwen3-bf16-small-native-fixed-histories"></a>
+
+### PyTorch：qwen3 bf16 small native fixed histories
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Independent native Torch process. Forced token history, selected full-vocabulary positions and actual CUDA parameters.
+
+
+<a id="execution-qwen3-bf16-small-cuda-workloads"></a>
+
+### Jittor：qwen3 bf16 small cuda workloads
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Jittor: [`ffca6e2`](https://github.com/Jittor/jittor/commit/ffca6e2d1e4499d38a170dce9cc894a805c8a325)
+
+集成: [`7cdca31`](https://github.com/JittorEcosystem/jittor-vllm/commit/7cdca317f82179b931f4ec6a7a21ece211ce116d)
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Single RTX 4090; BF16 weights and logits on CUDA. Decode graphs in all four workloads. Prefill graphs in short chat and long-answer.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Aligned full-vocabulary logits at selected fixed-history positions. Pool errors by workload. Free-generation tokens measured separately.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| chat (bfloat16 (recorded as float32)) | 0.53125 | 0.054670913466673784 | 0.1875 | 0.07149700315722538 | 0.6213155158327391 |
+| agent (bfloat16 (recorded as float32)) | 0.421875 | 0.058629383593221 | 0.1953125 | 0.07473025001749847 | 0.9656853464132393 |
+| long-answer (bfloat16 (recorded as float32)) | 0.375 | 0.04791868576516899 | 0.1640625 | 0.062218535931851796 | 0.4779874213836478 |
+| mixed (bfloat16 (recorded as float32)) | 0.4375 | 0.05456865383875682 | 0.1875 | 0.07003155101921676 | 0.7472527472527473 |
+
+离散输出：{"agent": {"aligned_full_vocab_rows": 10, "argmax_equal": 10, "cuda_graph_launches": {"decode": 149, "prefill": 0}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}, "chat": {"aligned_full_vocab_rows": 24, "argmax_equal": 24, "cuda_graph_launches": {"decode": 309, "prefill": 1}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}, "long-answer": {"aligned_full_vocab_rows": 32, "argmax_equal": 32, "cuda_graph_launches": {"decode": 1269, "prefill": 1}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}, "mixed": {"aligned_full_vocab_rows": 22, "argmax_equal": 22, "cuda_graph_launches": {"decode": 617, "prefill": 0}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}}
+非有限值：{"candidate": 0, "reference": 0}
+
+| 集成测试文件 | 选定节点数 |
+|---|---|
+| [tests/test_bf16_graph_workloads.py](https://github.com/JittorEcosystem/jittor-vllm/blob/7cdca317f82179b931f4ec6a7a21ece211ce116d/tests/test_bf16_graph_workloads.py) | 4 |
+
+<a id="execution-qwen3-bf16-large-native-fixed-histories"></a>
+
+### PyTorch：qwen3 bf16 large native fixed histories
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Independent native Torch process. Forced token history, selected full-vocabulary positions and actual CUDA parameters.
+
+
+<a id="execution-qwen3-bf16-large-cuda-workloads"></a>
+
+### Jittor：qwen3 bf16 large cuda workloads
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Jittor: [`ffca6e2`](https://github.com/Jittor/jittor/commit/ffca6e2d1e4499d38a170dce9cc894a805c8a325)
+
+集成: [`7cdca31`](https://github.com/JittorEcosystem/jittor-vllm/commit/7cdca317f82179b931f4ec6a7a21ece211ce116d)
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Single RTX 4090; BF16 weights and logits on CUDA. Decode graphs in all four workloads. Prefill graphs in short chat and long-answer.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Aligned full-vocabulary logits at selected fixed-history positions. Pool errors by workload. Free-generation tokens measured separately.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| chat (bfloat16 (recorded as float32)) | 0.75 | 0.07650274649273364 | 0.3125 | 0.10693655458777417 | 0.5381762719668555 |
+| agent (bfloat16 (recorded as float32)) | 2.125 | 0.10731521650168828 | 0.4303839111328074 | 0.14449434882207884 | 1.2714932126696832 |
+| long-answer (bfloat16 (recorded as float32)) | 0.75 | 0.05587913829365769 | 0.1875 | 0.07364533303962668 | 0.45662100456621 |
+| mixed (bfloat16 (recorded as float32)) | 0.75 | 0.056452719963807726 | 0.203125 | 0.07464706870919051 | 1.0210386353615315 |
+
+离散输出：{"agent": {"aligned_full_vocab_rows": 10, "argmax_equal": 10, "cuda_graph_launches": {"decode": 149, "prefill": 0}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}, "chat": {"aligned_full_vocab_rows": 24, "argmax_equal": 24, "cuda_graph_launches": {"decode": 309, "prefill": 1}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}, "long-answer": {"aligned_full_vocab_rows": 32, "argmax_equal": 31, "cuda_graph_launches": {"decode": 1269, "prefill": 1}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}, "mixed": {"aligned_full_vocab_rows": 22, "argmax_equal": 22, "cuda_graph_launches": {"decode": 617, "prefill": 0}, "eager_replay_bitwise_equal": true, "native_bitwise_equal": false}}
+非有限值：{"candidate": 0, "reference": 0}
+
+| 集成测试文件 | 选定节点数 |
+|---|---|
+| [tests/test_bf16_graph_workloads.py](https://github.com/JittorEcosystem/jittor-vllm/blob/7cdca317f82179b931f4ec6a7a21ece211ce116d/tests/test_bf16_graph_workloads.py) | 4 |
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

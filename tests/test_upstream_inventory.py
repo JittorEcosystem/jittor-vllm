@@ -316,6 +316,7 @@ def test_example_task_groups_preserve_all_variants():
     groups = dict(module.example_groups(examples, entries))
     assert {case['id'] for case in groups['examples/basic/offline_inference']} == {
         'offline-generation', 'offline-chat', 'qwen3-fp32-prefill-decode-graphs',
+        'qwen3-bf16-small-graphs', 'qwen3-bf16-large-graphs',
         'example:examples/basic/offline_inference/basic.py'}
     assert len(groups['examples/features/lora']) == 2
     assert sum(map(len, groups.values())) == len(examples)
