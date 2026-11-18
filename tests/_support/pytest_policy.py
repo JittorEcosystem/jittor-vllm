@@ -30,6 +30,7 @@ HOST_FILES = frozenset((
     'tests/test_backend.py',
     'tests/test_structured_output.py',
     'tests/test_prompt_embeds.py',
+    'tests/test_lora.py',
     'tests/test_fused_block_metadata.py',
     'tests/test_graph_teardown.py',
     'tests/test_model_loader.py',
