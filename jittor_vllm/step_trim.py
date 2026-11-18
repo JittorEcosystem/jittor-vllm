@@ -10,6 +10,11 @@ that scheduled nothing new.
 """
 
 import os
+from functools import wraps
+from threading import local
+
+
+_GATHER_CONTEXT = local()
 
 
 def enabled():
@@ -47,9 +52,9 @@ def patch_block_tables(module):
     """Skip the per-step block-table gather while the tables cannot change.
 
     ``gather_block_tables`` copies each request's block ids into the input
-    table every step, but those ids only change when a request is added or a
-    new block is allocated.  With the same batch in between, the input table
-    already holds this step's rows.
+    table every step. Reuse requires both unchanged block ids and the exact
+    ordered request mapping. Only the runner supplies an authoritative host
+    snapshot; standalone calls gather without a GPU-to-host synchronization.
     """
     from jittor.compat.transaction import set_attr
 
@@ -78,29 +83,84 @@ def patch_block_tables(module):
 
     def gather_block_tables(self, idx_mapping, num_reqs_padded,
                             out=None, out_ptrs=None):
+        context = getattr(_GATHER_CONTEXT, 'current', None)
+        key = None
+        if (context is not None and context[0] is self
+                and context[1] is idx_mapping):
+            key = (int(num_reqs_padded), int(idx_mapping.shape[0]),
+                   context[2], context[3])
         state = getattr(self, "_jittor_gather_state", None)
-        if (out is None
+        if (out is None and key is not None
                 and not getattr(self, "_jittor_tables_dirty", True)
                 and state is not None
-                and state[0] == int(num_reqs_padded)
-                and state[1] == int(idx_mapping.shape[0])):
-            return state[2]
+                and state[0] == key):
+            return state[1]
         try:
             result = orig_gather(self, idx_mapping, num_reqs_padded, out,
                                  out_ptrs)
         except TypeError:
             result = orig_gather(self, idx_mapping, num_reqs_padded)
-        if out is None:
+        # An unscoped/custom-output gather can overwrite persistent rows.
+        # Do not let a previous scoped key survive an unproven operation.
+        object.__setattr__(self, "_jittor_gather_state", None)
+        if out is None and key is not None:
             object.__setattr__(self, "_jittor_tables_dirty", False)
-            object.__setattr__(self, "_jittor_gather_state",
-                               (int(num_reqs_padded),
-                                int(idx_mapping.shape[0]), result))
+            object.__setattr__(self, "_jittor_gather_state", (key, result))
         return result
+
+    original_dummy = getattr(cls, 'get_dummy_block_tables', None)
+    if original_dummy is not None:
+        @wraps(original_dummy)
+        def get_dummy_block_tables(self, *args, **kwargs):
+            object.__setattr__(self, '_jittor_gather_state', None)
+            return original_dummy(self, *args, **kwargs)
+        set_attr(cls, 'get_dummy_block_tables', get_dummy_block_tables)
 
     set_attr(cls, "append_block_ids", append_block_ids)
     set_attr(cls, "apply_staged_writes", apply_staged_writes)
     set_attr(cls, "gather_block_tables", gather_block_tables)
     set_attr(cls, "_jittor_gather_cache", True)
+    return True
+
+
+def patch_model_runner_gather_context(module):
+    """Bind the runner's ordered host mapping to its paired metadata call.
+
+    vLLM constructs idx_mapping from this same idx_mapping_np in prepare_inputs.
+    Own its bytes, not an alias which the next batch can mutate. The context is
+    restricted to this table/tensor and restored across exceptions/nesting.
+    Missing host metadata and context parallelism keep the uncached path.
+    """
+    from jittor.compat.transaction import set_attr
+
+    cls = getattr(module, 'GPUModelRunner', None)
+    if (cls is None or not hasattr(cls, 'prepare_attn')
+            or getattr(cls, '_jittor_gather_context', False)
+            or os.environ.get('JITTOR_VLLM_SKIP_IDLE_GATHER', '1') == '0'):
+        return False
+    original = cls.prepare_attn
+
+    @wraps(original)
+    def prepare_attn(self, input_batch):
+        import numpy as np
+
+        mapping = getattr(input_batch, 'idx_mapping_np', None)
+        context = None
+        if (getattr(self, 'pcp_manager', None) is None
+                and isinstance(mapping, np.ndarray)
+                and mapping.dtype.kind in ('i', 'u')
+                and mapping.shape == (int(input_batch.idx_mapping.shape[0]),)):
+            context = (self.block_tables, input_batch.idx_mapping,
+                       mapping.dtype.str, mapping.tobytes())
+        previous = getattr(_GATHER_CONTEXT, 'current', None)
+        _GATHER_CONTEXT.current = context
+        try:
+            return original(self, input_batch)
+        finally:
+            _GATHER_CONTEXT.current = previous
+
+    set_attr(cls, 'prepare_attn', prepare_attn)
+    set_attr(cls, '_jittor_gather_context', True)
     return True
 
 
@@ -113,11 +173,12 @@ def patch_model_runner(module):
     """
     from jittor.compat.transaction import set_attr
 
+    gather_context = patch_model_runner_gather_context(module)
     orig = getattr(module, "async_copy_to_gpu", None)
     if orig is None or getattr(module, "_jittor_upload_skip", False):
-        return False
+        return gather_context
     if os.environ.get("JITTOR_VLLM_SKIP_IDLE_UPLOAD", "1") == "0":
-        return False
+        return gather_context
     cache = {}
 
     def async_copy_to_gpu(x, out=None, device=None):

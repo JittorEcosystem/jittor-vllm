@@ -1,6 +1,7 @@
 """An idle decode step must not re-copy the sampler's staged states."""
 
 import os
+import numpy as np
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -140,29 +141,118 @@ class BlockTableGatherTests(unittest.TestCase):
             def gather_block_tables(self, idx_mapping, num_reqs_padded,
                                     out=None, out_ptrs=None):
                 calls.append(('gather', num_reqs_padded))
-                return ('tables', num_reqs_padded)
+                return ('tables', num_reqs_padded, tuple(idx_mapping.values))
 
-        return SimpleNamespace(BlockTables=BlockTables), calls
+            def get_dummy_block_tables(self, num_reqs):
+                calls.append(('dummy', num_reqs))
+                return ('zeroed', num_reqs)
 
-    def _idx(self, n):
-        return SimpleNamespace(shape=(n,))
+        class Runner:
+            pcp_manager = None
+
+            def __init__(self, tables):
+                self.block_tables = tables
+
+            def prepare_attn(self, batch):
+                if getattr(batch, 'raise_error', False):
+                    raise RuntimeError('prepare failed')
+                return self.block_tables.gather_block_tables(
+                    batch.idx_mapping, batch.num_reqs_after_padding)
+
+        return SimpleNamespace(BlockTables=BlockTables, GPUModelRunner=Runner), calls
+
+    def _idx(self, n, values=None):
+        def no_readback():
+            raise AssertionError('cache must not read the GPU mapping to CPU')
+        return SimpleNamespace(shape=(n,), values=list(range(n)) if values is None else list(values), cpu=no_readback)
+
+    def _batch(self, values, padded=None):
+        return SimpleNamespace(idx_mapping=self._idx(len(values), values),
+                               idx_mapping_np=np.asarray(values, dtype=np.intp),
+                               num_reqs_after_padding=len(values) if padded is None else padded)
 
     def test_a_step_without_new_blocks_reuses_the_rows(self):
         module, calls = self._module()
         with tx.runtime_hook('gather-cache-' + uuid.uuid4().hex) as hook:
             self.assertTrue(step_trim.patch_block_tables(module))
+            self.assertTrue(step_trim.patch_model_runner(module))
+            self.assertFalse(step_trim.patch_model_runner(module))
             tables = module.BlockTables()
-            first = tables.gather_block_tables(self._idx(8), 8)
-            second = tables.gather_block_tables(self._idx(8), 8)
+            runner = module.GPUModelRunner(tables)
+            first = runner.prepare_attn(self._batch(range(8)))
+            second = runner.prepare_attn(self._batch(range(8)))
             self.assertIs(first, second)
             self.assertEqual(calls, [('gather', 8)])
             tables.append_block_ids(3, [], False)
-            third = tables.gather_block_tables(self._idx(8), 8)
+            third = runner.prepare_attn(self._batch(range(8)))
             self.assertIsNot(third, first)
-            self.assertEqual(calls, [('gather', 8), ('append', 3),
-                                     ('gather', 8)])
-            tables.gather_block_tables(self._idx(7), 7)
+            self.assertEqual(calls, [('gather', 8), ('append', 3), ('gather', 8)])
+            runner.prepare_attn(self._batch(range(7)))
             self.assertEqual(calls[-1], ('gather', 7))
+        hook.rollback()
+
+    def test_standalone_same_length_reorder_is_not_a_cache_hit(self):
+        module, calls = self._module()
+        with tx.runtime_hook('gather-direct-' + uuid.uuid4().hex) as hook:
+            step_trim.patch_block_tables(module)
+            tables = module.BlockTables()
+            tables.gather_block_tables(self._idx(4, [0, 2, 3, 1]), 4)
+            result = tables.gather_block_tables(self._idx(4, [0, 1, 2, 3]), 4)
+            self.assertEqual(result[2], (0, 1, 2, 3))
+            self.assertEqual(calls, [('gather', 4), ('gather', 4)])
+        hook.rollback()
+
+    def test_runner_key_owns_ordered_mapping_bytes(self):
+        module, calls = self._module()
+        with tx.runtime_hook('gather-reorder-' + uuid.uuid4().hex) as hook:
+            step_trim.patch_block_tables(module)
+            step_trim.patch_model_runner(module)
+            tables = module.BlockTables()
+            runner = module.GPUModelRunner(tables)
+            batch = self._batch([0, 2, 3, 1])
+            runner.prepare_attn(batch)
+            # Both host array and the GPU test double are reused and changed.
+            batch.idx_mapping_np[:] = [0, 1, 2, 3]
+            batch.idx_mapping.values[:] = [0, 1, 2, 3]
+            result = runner.prepare_attn(batch)
+            self.assertEqual(result[2], (0, 1, 2, 3))
+            self.assertIs(runner.prepare_attn(batch), result)
+            self.assertEqual(calls, [('gather', 4), ('gather', 4)])
+        hook.rollback()
+
+    def test_unknown_mapping_and_dummy_reset_invalidate_a_scoped_cache(self):
+        module, calls = self._module()
+        with tx.runtime_hook('gather-reset-' + uuid.uuid4().hex) as hook:
+            step_trim.patch_block_tables(module)
+            step_trim.patch_model_runner(module)
+            tables = module.BlockTables()
+            runner = module.GPUModelRunner(tables)
+            batch = self._batch([0, 1, 2, 3])
+            runner.prepare_attn(batch)
+            tables.gather_block_tables(self._idx(4, [0, 2, 3, 1]), 4)
+            runner.prepare_attn(batch)
+            tables.get_dummy_block_tables(4)
+            runner.prepare_attn(batch)
+            self.assertEqual(calls, [('gather', 4), ('gather', 4), ('gather', 4), ('dummy', 4), ('gather', 4)])
+        hook.rollback()
+
+    def test_context_is_restored_after_exception_and_missing_mapping_is_uncached(self):
+        module, calls = self._module()
+        with tx.runtime_hook('gather-scope-' + uuid.uuid4().hex) as hook:
+            step_trim.patch_block_tables(module)
+            step_trim.patch_model_runner(module)
+            tables = module.BlockTables()
+            runner = module.GPUModelRunner(tables)
+            batch = self._batch([0, 1, 2, 3])
+            batch.raise_error = True
+            with self.assertRaisesRegex(RuntimeError, 'prepare failed'):
+                runner.prepare_attn(batch)
+            self.assertIsNone(step_trim._GATHER_CONTEXT.current)
+            batch.raise_error = False
+            batch.idx_mapping_np = None
+            runner.prepare_attn(batch)
+            runner.prepare_attn(batch)
+            self.assertEqual(calls, [('gather', 4), ('gather', 4)])
         hook.rollback()
 
     def test_staged_writes_are_applied_only_after_an_append(self):
