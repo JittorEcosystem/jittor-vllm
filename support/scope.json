@@ -73734,31 +73734,87 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_encoder_runner.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor original CPU-marked tests;CUDA visible for original pinned allocator/Event only"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged two complete CPU-marked official EncoderRunner and V1 gather test files,including draft lookahead0/1,boundary/interior misses,mixedmodalities,promptembeds andtimingregistry",
+        "requested_device": "cpu"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_encoder_runner.py"
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_uses_boundary_feature_when_cached",
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_tolerates_missing_boundary_feature",
+        "tests/v1/worker/test_encoder_runner.py::test_draft_lookahead_raises_on_interior_miss",
+        "tests/v1/worker/test_encoder_runner.py::test_target_path_raises_on_encoder_cache_miss",
+        "tests/v1/worker/test_encoder_runner.py::test_multi_request_batch_gathers_per_request[0]",
+        "tests/v1/worker/test_encoder_runner.py::test_multi_request_batch_gathers_per_request[1]",
+        "tests/v1/worker/test_encoder_runner.py::test_gather_preserves_mixed_modalities",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_caches_outputs_without_gathering",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_is_a_noop_without_scheduled_items",
+        "tests/v1/worker/test_encoder_runner.py::test_prepare_mm_inputs_passes_prompt_embeds_through",
+        "tests/v1/worker/test_encoder_runner.py::test_prepare_mm_inputs_skips_cached_prompt_embeds",
+        "tests/v1/worker/test_encoder_runner.py::test_execute_mm_encoder_skips_encoder_for_prompt_embeds_only",
+        "tests/v1/worker/test_encoder_runner.py::test_encoder_timing_stats_registry"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r104_native_mm_cache_cpu_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive CPU gather error;original exact behavior assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "actual_return_tensor_device": "cpu",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r104_native_mm_cache_cpu_02",
+        "r104_jittor_mm_cache_cpu_01",
+        "private-evidence:r104/MM_CACHE_OFFICIAL_PAIR_AUDIT.json",
+        "private-evidence:r104/PREPARATION_GPU_VISIBILITY_FIRST_ERROR.json"
+      ],
+      "limitations": [
+        "Complete original named CPU-test file only;not a CUDA runtime or entireunit-tests PASS.",
+        "Original CPU pinned allocations and Event helper require CUDA visibility;all captured tensors are actual CPU. Initial hidden-GPU Native3PASS14FAIL environmentattempt preserved separately;corrected bounded Native retry17PASS.",
+        "Twelve CPU float32 output arrays and7bool masks only;no full-model or GPU numerical claim.",
+        "All255 old unique nodes reused unchanged;17 new unique CPU nodes bring actual coverage272. Existing Native/Jittor failures in other files remain."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "x86_64 CPU"
+          ],
+          "run_id": "r104_jittor_mm_cache_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_CPU_FILE",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Twelve original CPU FP32 gather return arrays and7bool masks from successful methods;descriptive floating metrics and exact masks recorded. Exception branches validated by unchanged official assertions. No CUDA model arithmetic,Token or fullunit-tests acceptance claim."
+          },
+          "selection": {
+            "reason": "Unexecuted multimodal cache behavior files with existing prerequisites;not duplicate255nodes or privatePR84dependent.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -73769,7 +73825,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cpu_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_cpu_gather_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_autoregressive_speculator.py",
@@ -74549,31 +74613,78 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_gpu_model_runner_mm_gather.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "execution": "Independent Native/Jittor original CPU-marked tests;CUDA visible for original pinned allocator/Event only"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "input": "Unchanged two complete CPU-marked official EncoderRunner and V1 gather test files,including draft lookahead0/1,boundary/interior misses,mixedmodalities,promptembeds andtimingregistry",
+        "requested_device": "cpu"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_gpu_model_runner_mm_gather.py"
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_uses_boundary_feature_when_cached",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_tolerates_missing_boundary_feature",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_draft_shift_raises_on_interior_miss",
+        "tests/v1/worker/test_gpu_model_runner_mm_gather.py::test_target_path_raises_on_encoder_cache_miss"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "r104_native_mm_cache_cpu_02",
+        "assertions": "Same unchanged complete original file"
+      },
+      "tolerances": {
+        "policy": "Descriptive CPU gather error;original exact behavior assertions unchanged"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "actual_return_tensor_device": "cpu",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "r104_native_mm_cache_cpu_02",
+        "r104_jittor_mm_cache_cpu_01",
+        "private-evidence:r104/MM_CACHE_OFFICIAL_PAIR_AUDIT.json",
+        "private-evidence:r104/PREPARATION_GPU_VISIBILITY_FIRST_ERROR.json"
+      ],
+      "limitations": [
+        "Complete original named CPU-test file only;not a CUDA runtime or entireunit-tests PASS.",
+        "Original CPU pinned allocations and Event helper require CUDA visibility;all captured tensors are actual CPU. Initial hidden-GPU Native3PASS14FAIL environmentattempt preserved separately;corrected bounded Native retry17PASS.",
+        "Twelve CPU float32 output arrays and7bool masks only;no full-model or GPU numerical claim.",
+        "All255 old unique nodes reused unchanged;17 new unique CPU nodes bring actual coverage272. Existing Native/Jittor failures in other files remain."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-17",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "x86_64 CPU"
+          ],
+          "run_id": "r104_jittor_mm_cache_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_CPU_FILE",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Twelve original CPU FP32 gather return arrays and7bool masks from successful methods;descriptive floating metrics and exact masks recorded. Exception branches validated by unchanged official assertions. No CUDA model arithmetic,Token or fullunit-tests acceptance claim."
+          },
+          "selection": {
+            "reason": "Unexecuted multimodal cache behavior files with existing prerequisites;not duplicate255nodes or privatePR84dependent.",
+            "target_level": "L2",
+            "command": "tools/run_upstream_tests.py --backend jittor --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer",
+            "reference_command": "tools/run_upstream_tests.py --backend torch --device cpu --evidence <private-json> -- tests/v1/worker/test_encoder_runner.py tests/v1/worker/test_gpu_model_runner_mm_gather.py -q -ra -p official_numeric_observer"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -74584,7 +74695,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "all_original_file_nodes_pass",
+        "unchanged_original_assertions",
+        "independent_backend_cpu_probe",
+        "zero_jittor_fallback",
+        "process_exit0",
+        "captured_cpu_gather_descriptive_audit"
+      ]
     },
     {
       "id": "test_file:tests/v1/worker/test_gpu_model_runner_v2.py",
