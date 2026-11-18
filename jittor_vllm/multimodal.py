@@ -6,7 +6,7 @@ from jittor.compat.transaction import set_attr
 
 
 def patch_qwen3_vl(module):
-    """Use integer rows when Jittor's CUDA boolean index cannot compile."""
+    """Adapt Qwen3-VL's embedding write and host position-id assembly."""
     if getattr(module, "_jittor_mm_index_copy", False):
         return False
 
@@ -36,6 +36,24 @@ def patch_qwen3_vl(module):
         return inputs_embeds
 
     set_attr(module, "_merge_multimodal_embeddings", merge)
+
+    def rot_pos_emb(self, grid_thw):
+        # The upstream path concatenates CPU position IDs into a pinned CPU
+        # tensor.  Inside a CUDA model call, Jittor's generic cat may allocate
+        # its temporary on CUDA before copying to that host tensor.  Assemble
+        # this small host metadata array on the host, then perform the same
+        # explicit transfer to the vision module's device.
+        max_grid_size = max(max(h, w) for _, h, w in grid_thw)
+        host_ids = []
+        for t, h, w in grid_thw:
+            ids = self.rot_pos_ids(h, w, self.spatial_merge_size).cpu().numpy()
+            host_ids.append(ids if t == 1 else np.tile(ids, (t, 1)))
+        pos_ids = torch.from_numpy(np.concatenate(host_ids, axis=0)).to(
+            self.device)
+        cos, sin = self.rotary_pos_emb.get_cos_sin(max_grid_size)
+        return cos[pos_ids].flatten(1), sin[pos_ids].flatten(1)
+
+    set_attr(module.Qwen3_VisionTransformer, "rot_pos_emb", rot_pos_emb)
     set_attr(module, "_jittor_mm_index_copy", True)
     return True
 
