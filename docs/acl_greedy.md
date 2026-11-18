@@ -12,6 +12,11 @@ offset 接口。源码存在合法路径不等于实际设备 warmup 已经通�
 kernel_warmup，后者会提前导入 FlashInfer cache helper。加载器的来源、版本、
 所有权守卫及真实消费错误均保留。本入口不需要旧的
 `JITTOR_VLLM_EXPERIMENTAL_ENGINE` 模式。
+仅在此 ACL 入口中，sparse-MLA helper 将真实 V2 mixed warmup 导入推迟到原有
+三个 V2 分支内，避免旧 Runner 的模块导入提前加载未选用的 V2 NaN 统计内核。
+真正进入这些分支时仍导入并调用原 provider。此路径的 logits 模块保留原
+Inductor/libdevice 导入，不提供 Triton 命名空间或替代 NaN 实现；CUDA 原导入
+适配保持不变。
 
 固定0.29.0+cpu工件已有合法的`processed_logits`分支：原profile/warmup仍运行，
 首轮使用全局`rand_like`和`exponential_`；只有冗余的第二次私有Generator warmup

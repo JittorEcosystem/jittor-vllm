@@ -245,6 +245,94 @@ def test_missing_public_libdevice_is_not_hidden(logits_digest, monkeypatch):
     assert error.value.name == "triton.language.extra"
 
 
+SPARSE_FIXTURE = b'''from vllm.v1.worker.gpu.warmup import run_mixed_prefill_decode_warmup
+
+def _uses_v2_model_runner(runner):
+    return runner.v2
+
+def autotune(runner, leader):
+    if leader:
+        if _uses_v2_model_runner(runner) and runner.max_num_reqs >= 2:
+            return run_mixed_prefill_decode_warmup(runner)
+        return "original-old-leader"
+    else:
+        if _uses_v2_model_runner(runner) and runner.max_num_reqs >= 2:
+            return run_mixed_prefill_decode_warmup(runner)
+        return "original-old-follower"
+
+def deepseek(runner):
+    if _uses_v2_model_runner(runner) and runner.max_num_reqs >= 2:
+        return run_mixed_prefill_decode_warmup(runner)
+    return "original-old-deepseek"
+'''
+
+
+def test_acl_sparse_defers_real_dependency_preserving_each_branch(monkeypatch):
+    monkeypatch.setattr(optional, 'SPARSE_WARMUP_SOURCE_SHA256', hashlib.sha256(SPARSE_FIXTURE).hexdigest())
+    original_import = builtins.__import__
+    calls = []
+    def dependency_unavailable(name, *args, **kwargs):
+        if name == 'vllm.v1.worker.gpu.warmup':
+            calls.append(name)
+            raise ModuleNotFoundError('original V2 dependency unavailable', name=name)
+        return original_import(name, *args, **kwargs)
+    monkeypatch.setattr(builtins, '__import__', dependency_unavailable)
+    with pytest.raises(ModuleNotFoundError):
+        exec(compile(SPARSE_FIXTURE, 'sparse.py', 'exec'), {})
+    calls.clear()
+    result = {}
+    exec(optional._compile_sparse_warmup_source(SPARSE_FIXTURE, 'sparse.py', '0.29.0'), result)
+    old = types.SimpleNamespace(v2=False, max_num_reqs=4)
+    assert result['autotune'](old, True) == 'original-old-leader'
+    assert result['autotune'](old, False) == 'original-old-follower'
+    assert result['deepseek'](old) == 'original-old-deepseek'
+    assert calls == []
+    for consumer, args in [('autotune', (True,)), ('autotune', (False,)), ('deepseek', ())]:
+        with pytest.raises(ModuleNotFoundError, match='original V2 dependency'):
+            result[consumer](types.SimpleNamespace(v2=True, max_num_reqs=2), *args)
+    assert len(calls) == 3
+
+
+def test_acl_logits_preserves_original_dependency(logits_digest, monkeypatch):
+    original_import = builtins.__import__
+    calls = []
+    def unavailable(name, *args, **kwargs):
+        if name == 'torch._inductor.runtime.triton_helpers':
+            calls.append(name)
+            raise ModuleNotFoundError('original libdevice is required', name=name)
+        return original_import(name, *args, **kwargs)
+    monkeypatch.setattr(builtins, '__import__', unavailable)
+    with pytest.raises(ModuleNotFoundError, match='original libdevice'):
+        exec(optional._compile_logits_source(LOGITS_FIXTURE, 'logits.py', '0.29.0',
+                                            preserve_import=True), {})
+    assert calls == ['torch._inductor.runtime.triton_helpers']
+
+
+def test_sparse_wrong_source_version_and_consumer_rejected(monkeypatch):
+    with pytest.raises(optional.UnsupportedOptionalImport, match='requires'):
+        optional._compile_sparse_warmup_source(SPARSE_FIXTURE, 'sparse.py', '0.28.0')
+    with pytest.raises(optional.UnsupportedOptionalImport, match='SHA256'):
+        optional._compile_sparse_warmup_source(SPARSE_FIXTURE, 'sparse.py', '0.29.0')
+    changed = SPARSE_FIXTURE + b'\nextra = run_mixed_prefill_decode_warmup\n'
+    monkeypatch.setattr(optional, 'SPARSE_WARMUP_SOURCE_SHA256', hashlib.sha256(changed).hexdigest())
+    with pytest.raises(optional.UnsupportedOptionalImport, match='consumers'):
+        optional._compile_sparse_warmup_source(changed, 'sparse.py', '0.29.0')
+
+
+def test_sparse_only_selected_by_explicit_acl_greedy_entry(monkeypatch):
+    for name in ['JT_BACKEND', 'JITTOR_VLLM_PLATFORM', 'JITTOR_VLLM_ACL_GREEDY_ENGINE']:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv(optional.OPT_IN, '1')
+    assert optional.find_spec(optional.SPARSE_WARMUP_MODULE, []) is None
+    monkeypatch.setenv('JT_BACKEND', 'cuda')
+    monkeypatch.setenv('JITTOR_VLLM_ACL_GREEDY_ENGINE', '1')
+    assert optional.find_spec(optional.SPARSE_WARMUP_MODULE, []) is None
+    monkeypatch.setenv('JT_BACKEND', 'acl')
+    monkeypatch.setenv('JITTOR_VLLM_PLATFORM', 'acl')
+    with pytest.raises(optional.UnsupportedOptionalImport, match='source loader'):
+        optional.find_spec(optional.SPARSE_WARMUP_MODULE, [])
+
+
 @pytest.mark.parametrize("version", ["0.28.0", "0.29.0+local", "0.29.1", None])
 def test_logits_unknown_versions_rejected(logits_digest, version):
     with pytest.raises(optional.UnsupportedOptionalImport, match="requires vLLM 0.29.0"):

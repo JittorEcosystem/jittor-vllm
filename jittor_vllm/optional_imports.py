@@ -10,6 +10,9 @@ The logits NaN counter imports libdevice through a private Inductor re-export.
 Torch 2.13's triton_compat imports that object from triton.language.extra; use
 the same public import directly, leaving both the Triton kernel and its caller
 unchanged. This does not provide an Inductor module or a replacement libdevice.
+The restricted ACL old-Runner entry keeps the original libdevice import and
+defers the sparse-MLA helper's V2 dependency into its original V2-only branches.
+Its unselected V2 metrics module is then not imported merely to define warmup.
 
 The unavailable CuMem allocator is imported by ordinary Worker shutdown. Defer
 only its pool-context return annotation so that an unsupported MemPool type is
@@ -43,6 +46,8 @@ from .version_contract import acl_variant_selected, supported_version_pair
 TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"
 LOGITS_MODULE = "vllm.v1.worker.gpu.metrics.logits"
 CUMEM_MODULE = "vllm.device_allocator.cumem"
+SPARSE_WARMUP_MODULE = "vllm.model_executor.warmup.flashinfer_sparse_mla_warmup"
+SPARSE_WARMUP_SOURCE_SHA256 = "b95e6865be25c2cad3c8d7e5a7c1c88f1cdcb72ff9e7e81dfe7a618ab56faa7b"
 UPSTREAM_VERSION = "0.29.0"
 UPSTREAM_COMMIT = "98dff2a81d747d1dba01a47f939f48c3526d4206"
 SOURCE_SHA256 = "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7"
@@ -91,7 +96,7 @@ def _compile_source(source, filename, version):
     return compile(tree, filename, "exec")
 
 
-def _compile_logits_source(source, filename, version):
+def _compile_logits_source(source, filename, version, *, preserve_import=False):
     if version != UPSTREAM_VERSION:
         raise UnsupportedOptionalImport("Logits libdevice import requires vLLM 0.29.0")
     if hashlib.sha256(source).hexdigest() != LOGITS_SOURCE_SHA256:
@@ -104,8 +109,40 @@ def _compile_logits_source(source, filename, version):
             or imports[0].names[0].asname is not None):
         raise UnsupportedOptionalImport("Logits libdevice import shape changed")
     # The original functions and their source locations remain unchanged.
-    imports[0].module = "triton.language.extra"
+    if not preserve_import:
+        imports[0].module = "triton.language.extra"
     return compile(tree, filename, "exec")
+
+
+def _compile_sparse_warmup_source(source, filename, version):
+    """Resolve the real V2 warmup only inside the three original V2 branches."""
+    if version != UPSTREAM_VERSION:
+        raise UnsupportedOptionalImport("Sparse warmup requires vLLM 0.29.0")
+    if hashlib.sha256(source).hexdigest() != SPARSE_WARMUP_SOURCE_SHA256:
+        raise UnsupportedOptionalImport("Sparse warmup source SHA256 changed")
+    tree = ast.parse(source, filename=filename)
+    imported = "run_mixed_prefill_decode_warmup"
+    imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)
+               and node.module == "vllm.v1.worker.gpu.warmup" and node.level == 0]
+    if (len(imports) != 1 or len(imports[0].names) != 1
+            or imports[0].names[0].name != imported or imports[0].names[0].asname is not None):
+        raise UnsupportedOptionalImport("Sparse warmup import shape changed")
+    condition = ast.dump(ast.parse(
+        "_uses_v2_model_runner(runner) and runner.max_num_reqs >= 2", mode="eval").body)
+    branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                and ast.dump(node.test) == condition]
+    uses = [node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == imported]
+    calls = [node for branch in branches for stmt in branch.body for node in ast.walk(stmt)
+             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+             and node.func.id == imported]
+    if (len(branches) != 3 or len(uses) != 3 or len(calls) != 3
+            or {id(node) for node in uses} != {id(call.func) for call in calls}):
+        raise UnsupportedOptionalImport("Sparse warmup V2 consumers changed")
+    tree.body.remove(imports[0])
+    for branch in branches:
+        branch.body.insert(0, ast.copy_location(copy.deepcopy(imports[0]), branch.body[0]))
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
 
 
 def _compile_cumem_source(source, filename, version):
@@ -148,9 +185,13 @@ class _LazyCompilationImport(importlib.abc.Loader):
                                       acl_mode=acl_variant_selected()):
             raise UnsupportedOptionalImport("Unsupported exact vLLM module/distribution pair")
         source = self.delegate.get_data(self.filename)
-        compiler = {LOGITS_MODULE: _compile_logits_source,
-                    CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)
-        code = compiler(source, self.filename, version)
+        if self.fullname == LOGITS_MODULE and _acl_greedy_selected():
+            code = _compile_logits_source(source, self.filename, version, preserve_import=True)
+        else:
+            compiler = {LOGITS_MODULE: _compile_logits_source,
+                        SPARSE_WARMUP_MODULE: _compile_sparse_warmup_source,
+                        CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)
+            code = compiler(source, self.filename, version)
         exec(code, vars(module))
 
     def get_source(self, fullname):
@@ -161,11 +202,18 @@ class _LazyCompilationImport(importlib.abc.Loader):
         return self.delegate.get_filename(fullname)
 
 
+def _acl_greedy_selected():
+    return (acl_variant_selected()
+            and os.environ.get("JITTOR_VLLM_ACL_GREEDY_ENGINE") == "1")
+
+
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
-    acl_greedy = (acl_variant_selected()
-                  and os.environ.get("JITTOR_VLLM_ACL_GREEDY_ENGINE") == "1")
-    if fullname != CUMEM_MODULE and (
+    acl_greedy = _acl_greedy_selected()
+    if fullname == SPARSE_WARMUP_MODULE:
+        if not acl_greedy:
+            return None
+    elif fullname != CUMEM_MODULE and (
             fullname not in (TARGET_MODULE, LOGITS_MODULE)
             or not (os.environ.get(OPT_IN) == "1" or acl_greedy)):
         return None

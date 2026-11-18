@@ -84,7 +84,9 @@
         "UPSTREAM_VERSION": "0.29.0",
         "UPSTREAM_COMMIT": "98dff2a81d747d1dba01a47f939f48c3526d4206",
         "SOURCE_SHA256": "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7",
-        "LOGITS_SOURCE_SHA256": "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
+        "LOGITS_SOURCE_SHA256": "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89",
+        "SPARSE_WARMUP_MODULE": "vllm.model_executor.warmup.flashinfer_sparse_mla_warmup",
+        "SPARSE_WARMUP_SOURCE_SHA256": "b95e6865be25c2cad3c8d7e5a7c1c88f1cdcb72ff9e7e81dfe7a618ab56faa7b"
       }
     },
     {

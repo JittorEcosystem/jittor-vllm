@@ -29,6 +29,12 @@ loaders. This is needed because the original GPU Worker imports kernel_warmup,
 which eagerly imports the FlashInfer cache helper even in this configuration.
 Loader source/version/ownership checks and actual consumer errors stay intact.
 The legacy `JITTOR_VLLM_EXPERIMENTAL_ENGINE` mode is not needed by this entry.
+For this ACL entry only, the sparse-MLA helper imports its real V2 mixed warmup
+inside its three original V2 branches. Old-Runner module import no longer
+eagerly loads the unselected V2 NaN metrics kernel. Actual V2 branches still
+import and call their original provider. The logits module keeps its original
+Inductor/libdevice import on this path; no Triton namespace or NaN implementation
+is supplied. CUDA's existing import adaptation is unchanged.
 
 After reusing an authorized host launcher, device lease, existing legal Core and
 isolated environment, run once:
