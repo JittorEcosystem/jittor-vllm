@@ -2243,7 +2243,158 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r122_native_basic_float32"
+        "run_id": "r122_native_basic_float32",
+        "supplementary_greedy_decode_audit": {
+          "kind": "SUPPLEMENTAL_STRICT_MATCHED_OPT_GREEDY_FIRST_TWO_STEPS;not_original_stochastic_sample",
+          "evidence": "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json",
+          "evidence_sha256": "101d2b9d6105b35effb82d49100f4204ee6f904c4b7380cb50b6c1838ca71715",
+          "causal_closure_evidence": "private-evidence:r122-b2/OFFLINE_DECODE_FINAL_CAUSAL_CLOSURE.json",
+          "causal_closure_sha256": "38f5e65398e279d9018837dda028a88837a3703d86f752a8f0a598f845c8e301",
+          "old_actual_source": "9db4469277863bde0a6a867545ef6dc741c250a1",
+          "new_actual_source": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
+          "public_equivalent_merge": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+          "framework": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+          "vllm": "0.29.0",
+          "model": "facebook/opt-125m",
+          "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "configuration": {
+            "dtype": "float32",
+            "tp": 1,
+            "eager": true,
+            "attention": "TRITON_ATTN",
+            "seed": 7,
+            "temperature": 0,
+            "top_p": 1,
+            "top_k": 0,
+            "requests": 4,
+            "max_tokens": 16
+          },
+          "matching_definition": "Live external request ID plus identical full prompt Tokens, second query Token,positions/computed-token counters/logits row/gather index and actual compute_logits return stage before sampling; no unaligned stochastic secondstep comparison.",
+          "second_step_inputs_by_request": [
+            {
+              "request_id": "0",
+              "input": {
+                "query_input_ids": [
+                  344
+                ],
+                "query_positions": [
+                  6
+                ],
+                "source_position_0based": 6,
+                "source_token_id": 344,
+                "num_computed_tokens": 6,
+                "prefill_len": 6,
+                "generation_position_1based": 2
+              }
+            },
+            {
+              "request_id": "1",
+              "input": {
+                "query_input_ids": [
+                  45
+                ],
+                "query_positions": [
+                  8
+                ],
+                "source_position_0based": 8,
+                "source_token_id": 45,
+                "num_computed_tokens": 8,
+                "prefill_len": 8,
+                "generation_position_1based": 2
+              }
+            },
+            {
+              "request_id": "2",
+              "input": {
+                "query_input_ids": [
+                  5
+                ],
+                "query_positions": [
+                  6
+                ],
+                "source_position_0based": 6,
+                "source_token_id": 5,
+                "num_computed_tokens": 6,
+                "prefill_len": 6,
+                "generation_position_1based": 2
+              }
+            },
+            {
+              "request_id": "3",
+              "input": {
+                "query_input_ids": [
+                  11
+                ],
+                "query_positions": [
+                  6
+                ],
+                "source_position_0based": 6,
+                "source_token_id": 11,
+                "num_computed_tokens": 6,
+                "prefill_len": 6,
+                "generation_position_1based": 2
+              }
+            }
+          ],
+          "old_second_step_max_abs": 10.834347248077393,
+          "new_second_step": {
+            "elements": 201088,
+            "max_abs": 0.0014284849166870117,
+            "mean_abs": 0.00018185722257943148,
+            "p99_abs": 0.0007028579711914062,
+            "rmse": 0.00023897371774987046,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 1.6017262638717633,
+              "mean": 0.00020262887222385225,
+              "p99": 0.0017023874421191018
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "above_1e_3_descriptive_only": {
+              "count": 160,
+              "ratio": 0.000795671546785487,
+              "not_an_acceptance_threshold": true
+            }
+          },
+          "new_second_step_per_request_max_abs": [
+            0.0007498264312744141,
+            0.0008358955383300781,
+            0.0014009475708007812,
+            0.0014284849166870117
+          ],
+          "Native_oracle_relationship": {
+            "old_Native_run_exit_code": 1,
+            "old_Native_postgeneration_issue": "Observer internal/external ID join error after all4x16 generated; rawarrays and oldactualexit preserved,not relabeledsuccessful",
+            "new_Native_run_exit_code": 0,
+            "new_Jittor_run_exit_code": 0,
+            "new_Jittor_fallback": 0,
+            "fresh_Native_raw_bitwise_equal_old_first_two_steps": [
+              true,
+              true
+            ],
+            "fresh_Native_complete_outputs_equal_old": true,
+            "new_pair_complete_worker_outputs_equal": "4of4x16"
+          },
+          "block_table_metadata": "Independent actualCUDA order-change/stable-order/same-object-mutation/dummyreset probes; realmodel preparedBlockTables/slot provenance retained; nofullKVpayloadclaim",
+          "regression_protection_nodes": [
+            "tests/test_step_trim.py::BlockTableGatherTests::test_a_step_without_new_blocks_reuses_the_rows",
+            "tests/test_step_trim.py::BlockTableGatherTests::test_standalone_same_length_reorder_is_not_a_cache_hit",
+            "tests/test_step_trim.py::BlockTableGatherTests::test_runner_key_owns_ordered_mapping_bytes",
+            "tests/test_step_trim.py::BlockTableGatherTests::test_unknown_mapping_and_dummy_reset_invalidate_a_scoped_cache",
+            "tests/test_step_trim.py::BlockTableGatherTests::test_context_is_restored_after_exception_and_missing_mapping_is_uncached"
+          ],
+          "limits": [
+            "No new numericthreshold;nonzeroerrorsretained.",
+            "No fullKVbytes,laterRaw/Processed/Logprobs/layertrace claim.",
+            "Defaultcompile remainshistoricalFrameworkblocker;FP32TP1eager selectedscopeonly.",
+            "This doesnotreplace unchanged originalstochasticBasic or edit any ofthreeofficialruns."
+          ]
+        }
       },
       "tolerances": {
         "L2": "Descriptive errors recorded; no new threshold and no bitwise requirement"
@@ -12376,7 +12527,7 @@
       "catalog_refs": [
         "example:examples/tool_calling/chat_with_tools_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -12391,10 +12542,15 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r124/CURRENT_MISTRAL_XLAM_MODEL_ADMISSION.json"
+      ],
+      "limitations": [
+        "BLOCKED_MISSING_MISTRAL_MODEL_AND_ITS_TOKENIZER_CONFIG_LOAD_FORMAT; no mismatchedQwen substitution",
+        "No successful model run or Jittor product failure inferred."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12403,7 +12559,12 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_MISSING_REQUIRED_MODEL",
+          "l2_audit": {
+            "status": "not_evaluated"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12419,25 +12580,77 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_chat_completion_client_with_tools.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Separate Native/Jittor model environments; common physical CUDA GPU verified privately; three original clients executed serially in one service per backend."
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official auto client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "398dc9e40647ed9b8cd53b715296b3f8811fbbfe326e79e520b826730d8816d6"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/tool_calling/openai_chat_completion_client_with_tools.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "IndependentNativePyTorch-vLLM0.29.0",
+        "run_id": "r124_native_tools_auto"
+      },
+      "tolerances": {
+        "L2": "Descriptive first-step Raw errors only; no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "parameter_device": "cuda:0",
+        "dtype": "float16",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r124/TOOL_CALLING_THREE_CLIENTS_INDEPENDENT_AUDIT.json",
+        "private-evidence:r124/SAMPLER_VS_API_ACCEPTED_TOKEN_BOUNDARY_AUDIT.json",
+        "r124_jittor_tools_auto",
+        "r124_native_tools_auto"
+      ],
+      "limitations": [
+        "Actualfullworker sampling IDs include one postEOS extraToken; APIaccepted/output_processor IDsNOT_COLLECTED,originalstreamusageNOT_COLLECTED.",
+        "First actual fullRaw only,beforegrammar/sampling;laterRaw/Processed/LogprobsNOT_COLLECTED.",
+        "Qwen3-0.6B selected configuration only; original model docs defaults not certified.",
+        "Followup sampledToken74 diverges;Nativeacceptedusage158/Jit139,bothstop and answerDallas85°F;causeNOT_ESTABLISHED,not automaticallydeclaredrounding."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12446,7 +12659,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "run_id": "r124_jittor_tools_auto",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_OFFICIAL_CLIENT_BEHAVIORS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Matched first fullFP16compute_logits vectors;actualworker samples+APItext/tool/finish;acceptedTokenIDsNOT_COLLECTED"
+          },
+          "selection": {
+            "reason": "Current publicmodel/dependencyavailable originalclient; retainmissingacceptedIDs ratherthanoverclaim fulltokencontract",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor02,officialclient auto",
+            "reference_command": "python <private-controller> native02,officialclient auto"
+          },
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ]
         },
         "rocm": {
           "status": "unverified"
@@ -12462,25 +12691,77 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_chat_completion_client_with_tools_required.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Separate Native/Jittor model environments; common physical CUDA GPU verified privately; three original clients executed serially in one service per backend."
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official required client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "6669433c2fb65064a9d3bf36e774b6237c7e342de0b3f001f5cd4ec288d25ebf"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/tool_calling/openai_chat_completion_client_with_tools_required.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "IndependentNativePyTorch-vLLM0.29.0",
+        "run_id": "r124_native_tools_required"
+      },
+      "tolerances": {
+        "L2": "Descriptive first-step Raw errors only; no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "parameter_device": "cuda:0",
+        "dtype": "float16",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r124/TOOL_CALLING_THREE_CLIENTS_INDEPENDENT_AUDIT.json",
+        "private-evidence:r124/SAMPLER_VS_API_ACCEPTED_TOKEN_BOUNDARY_AUDIT.json",
+        "r124_jittor_tools_required",
+        "r124_native_tools_required"
+      ],
+      "limitations": [
+        "Actualfullworker sampling IDs include one postEOS extraToken; APIaccepted/output_processor IDsNOT_COLLECTED,originalstreamusageNOT_COLLECTED.",
+        "First actual fullRaw only,beforegrammar/sampling;laterRaw/Processed/LogprobsNOT_COLLECTED.",
+        "Qwen3-0.6B selected configuration only; original model docs defaults not certified.",
+        "Both streams and nonstreams call currentweather only; no completeforecast/multitool-answer coverage claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12489,7 +12770,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "run_id": "r124_jittor_tools_required",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_OFFICIAL_CLIENT_BEHAVIORS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Matched first fullFP16compute_logits vectors;actualworker samples+APItext/tool/finish;acceptedTokenIDsNOT_COLLECTED"
+          },
+          "selection": {
+            "reason": "Current publicmodel/dependencyavailable originalclient; retainmissingacceptedIDs ratherthanoverclaim fulltokencontract",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor02,officialclient required",
+            "reference_command": "python <private-controller> native02,officialclient required"
+          },
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ]
         },
         "rocm": {
           "status": "unverified"
@@ -12505,7 +12802,7 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -12520,10 +12817,15 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r124/CURRENT_MISTRAL_XLAM_MODEL_ADMISSION.json"
+      ],
+      "limitations": [
+        "BLOCKED_MISSING_XLAM_MODEL; no false xlam-parserQwen substitution",
+        "No successful model run or Jittor product failure inferred."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12532,7 +12834,12 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_MISSING_REQUIRED_MODEL",
+          "l2_audit": {
+            "status": "not_evaluated"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12548,7 +12855,7 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
       "framework_commit": null,
@@ -12563,10 +12870,15 @@
       "tolerances": {},
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r124/CURRENT_MISTRAL_XLAM_MODEL_ADMISSION.json"
+      ],
+      "limitations": [
+        "BLOCKED_MISSING_XLAM_MODEL",
+        "No successful model run or Jittor product failure inferred."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12575,7 +12887,12 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN_MISSING_REQUIRED_MODEL",
+          "l2_audit": {
+            "status": "not_evaluated"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12634,25 +12951,76 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_responses_client_with_tools.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "4d3daf90ac093f65221a311c2ae8334c68861f15",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Separate Native/Jittor model environments; common physical CUDA GPU verified privately; three original clients executed serially in one service per backend."
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+        }
+      ],
+      "parameters": {
+        "model": "Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "tool_call_parser": "hermes",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "client_sampling_overrides": "NONE;originalpayloadunchanged",
+        "effective_default_sampling": {
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        },
+        "input": "Unmodified official responses client messages, tool definitions and tool-result callbacks",
+        "prompt_token_ids_sha256": "4f3355c05812b773e98f31a27249aaaa4aecebebd5952f48b0a4aef7b4539e03"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/tool_calling/openai_responses_client_with_tools.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "IndependentNativePyTorch-vLLM0.29.0",
+        "run_id": "r124_native_tools_responses"
+      },
+      "tolerances": {
+        "L2": "Descriptive first-step Raw errors only; no new threshold or bitwise requirement."
+      },
+      "device_execution": {
+        "parameter_device": "cuda:0",
+        "dtype": "float16",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "private-evidence:r124/TOOL_CALLING_THREE_CLIENTS_INDEPENDENT_AUDIT.json",
+        "private-evidence:r124/SAMPLER_VS_API_ACCEPTED_TOKEN_BOUNDARY_AUDIT.json",
+        "r124_jittor_tools_responses",
+        "r124_native_tools_responses"
+      ],
+      "limitations": [
+        "Actualfullworker sampling IDs include one postEOS extraToken; APIaccepted/output_processor IDsNOT_COLLECTED,originalstreamusageNOT_COLLECTED.",
+        "First actual fullRaw only,beforegrammar/sampling;laterRaw/Processed/LogprobsNOT_COLLECTED.",
+        "Qwen3-0.6B selected configuration only; original model docs defaults not certified."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12661,7 +13029,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "run_id": "r124_jittor_tools_responses",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_OFFICIAL_CLIENT_BEHAVIORS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Matched first fullFP16compute_logits vectors;actualworker samples+APItext/tool/finish;acceptedTokenIDsNOT_COLLECTED"
+          },
+          "selection": {
+            "reason": "Current publicmodel/dependencyavailable originalclient; retainmissingacceptedIDs ratherthanoverclaim fulltokencontract",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor02,officialclient responses",
+            "reference_command": "python <private-controller> native02,officialclient responses"
+          },
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ]
         },
         "rocm": {
           "status": "unverified"
@@ -40670,31 +41054,76 @@
       "catalog_refs": [
         "test_file:tests/model_executor/model_loader/test_checkpoint_weight_patch.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/model_executor/model_loader/test_checkpoint_weight_patch.py"
+        "tests/model_executor/model_loader/test_checkpoint_weight_patch.py::test_dense_and_sparse_patches_follow_packed_tp_loader"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r122_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r122_jittor_cpu_01",
+        "b1_r122_native_cpu_01",
+        "private-evidence:r122/support-model-loader-core-b1-r122/MODEL_LOADER_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "The original mixed-file Jittor process exited1. This file has a real failing assertion."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r122_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend CPU numeric assertions only; paired raw vectors not collected"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -40756,31 +41185,77 @@
       "catalog_refs": [
         "test_file:tests/model_executor/model_loader/test_filter_duplicate_safetensors.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py"
+        "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_all_exist",
+        "tests/model_executor/model_loader/test_filter_duplicate_safetensors.py::test_filter_duplicate_safetensors_files_missing_weight"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r122_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r122_jittor_cpu_01",
+        "b1_r122_native_cpu_01",
+        "private-evidence:r122/support-model-loader-core-b1-r122/MODEL_LOADER_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "The original mixed-file Jittor process exited1. This file assertions allPASS, but a different file failed in the same process; cannot bind a supported/partial claim to exit1. No isolated exit0 run is invented."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r122_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -40885,31 +41360,75 @@
       "catalog_refs": [
         "test_file:tests/model_executor/model_loader/test_mtp_validation.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/model_executor/model_loader/test_mtp_validation.py"
+        "tests/model_executor/model_loader/test_mtp_validation.py::test_disable_mtp_completeness_check_is_scoped"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r124_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r124_jittor_cpu_01",
+        "b1_r124_native_cpu_01",
+        "private-evidence:r124/support-kv-manager-core-b1-r124/KV_MANAGER_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r124_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -40920,7 +41439,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/model_executor/model_loader/test_registry.py",
@@ -40928,31 +41454,81 @@
       "catalog_refs": [
         "test_file:tests/model_executor/model_loader/test_registry.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/model_executor/model_loader/test_registry.py"
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_explicit_safetensors_does_not_misread_pt",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_hf_still_falls_back_to_pt",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_multithread_with_non_lazy_strategy",
+        "tests/model_executor/model_loader/test_registry.py::test_default_loader_rejects_zero_num_threads",
+        "tests/model_executor/model_loader/test_registry.py::test_invalid_model_loader",
+        "tests/model_executor/model_loader/test_registry.py::test_register_model_loader"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r122_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r122_jittor_cpu_01",
+        "b1_r122_native_cpu_01",
+        "private-evidence:r122/support-model-loader-core-b1-r122/MODEL_LOADER_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "The original mixed-file Jittor process exited1. This file assertions allPASS, but a different file failed in the same process; cannot bind a supported/partial claim to exit1. No isolated exit0 run is invented."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r122_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63136,31 +63712,86 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_deferred_block_free.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_deferred_block_free.py"
+        "tests/v1/core/test_deferred_block_free.py::test_abort_defers_free",
+        "tests/v1/core/test_deferred_block_free.py::test_abort_mid_prefill_defers_free",
+        "tests/v1/core/test_deferred_block_free.py::test_cow_retentions_deferred_until_copy_step_processed",
+        "tests/v1/core/test_deferred_block_free.py::test_fence_held_across_multiple_inflight_steps",
+        "tests/v1/core/test_deferred_block_free.py::test_finish_defers_free_until_inflight_step_done",
+        "tests/v1/core/test_deferred_block_free.py::test_finish_frees_immediately_when_no_inflight_step",
+        "tests/v1/core/test_deferred_block_free.py::test_gate_disabled_without_connector",
+        "tests/v1/core/test_deferred_block_free.py::test_gate_enabled_for_async_consumer",
+        "tests/v1/core/test_deferred_block_free.py::test_max_tokens_finish_frees_immediately_with_other_inflight",
+        "tests/v1/core/test_deferred_block_free.py::test_multiple_deferred_frees_drain_in_order",
+        "tests/v1/core/test_deferred_block_free.py::test_non_async_abort_defers_via_last_sched_seq",
+        "tests/v1/core/test_deferred_block_free.py::test_preempt_defers_free_and_clears_bookkeeping"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r126_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r126_jittor_cpu_01",
+        "b1_r126_native_cpu_01",
+        "private-evidence:r126/support-kv-fence-core-b1-r126/KV_FENCE_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r126_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63171,7 +63802,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/v1/core/test_encoder_cache_manager.py",
@@ -63179,31 +63817,93 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_encoder_cache_manager.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_encoder_cache_manager.py"
+        "tests/v1/core/test_encoder_cache_manager.py::test_basic_allocate_and_reuse",
+        "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_is_not_evicted_before_last_use",
+        "tests/v1/core/test_encoder_cache_manager.py::test_duplicate_mm_hash_stays_referenced_until_last_free",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_mask_based_retrieval",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_cache_with_is_embed_mask",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset",
+        "tests/v1/core/test_encoder_cache_manager.py::test_encoder_decoder_cache_manager_reset_allows_fresh_allocations",
+        "tests/v1/core/test_encoder_cache_manager.py::test_eviction_when_cache_is_full",
+        "tests/v1/core/test_encoder_cache_manager.py::test_free_request_frees_all_inputs",
+        "tests/v1/core/test_encoder_cache_manager.py::test_free_request_with_duplicate_mm_hashes",
+        "tests/v1/core/test_encoder_cache_manager.py::test_freeing_decreases_refcount_and_moves_to_freeable",
+        "tests/v1/core/test_encoder_cache_manager.py::test_get_cached_input_ids",
+        "tests/v1/core/test_encoder_cache_manager.py::test_get_freed_mm_hashes_clears_freed_list",
+        "tests/v1/core/test_encoder_cache_manager.py::test_has_cache_restores_from_freeable",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reallocated_hash_is_not_reported_as_freed",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reset_allows_fresh_allocations",
+        "tests/v1/core/test_encoder_cache_manager.py::test_reset_clears_all_state",
+        "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_compute_limit",
+        "tests/v1/core/test_encoder_cache_manager.py::test_schedule_request_multi_images_respect_space_limit"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r130_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r130_jittor_cpu_01",
+        "b1_r130_native_cpu_01",
+        "private-evidence:r130/support-encoder-cache-core-b1-r130/ENCODER_CACHE_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r130_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63214,7 +63914,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/v1/core/test_kv_cache_metrics.py",
@@ -63222,31 +63929,90 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_kv_cache_metrics.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_kv_cache_metrics.py"
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_access_tracking",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_idle_time",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_init",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_lifetime",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_reuse_gaps",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_buffer_wraps_at_4",
+        "tests/v1/core/test_kv_cache_metrics.py::TestBlockMetricsState::test_ring_wrap_only_gives_3_gaps",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_access",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_alloc",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_evict_no_accesses",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_huge_time_jump",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_reset",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sample_rate_validation",
+        "tests/v1/core/test_kv_cache_metrics.py::TestKVCacheMetricsCollector::test_sampling",
+        "tests/v1/core/test_kv_cache_metrics.py::test_kv_cache_metrics_collector_smoke"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r129_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r129_jittor_cpu_01",
+        "b1_r129_native_cpu_01",
+        "private-evidence:r129/support-kv-metrics-core-b1-r129/KV_METRICS_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r129_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63257,7 +64023,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/v1/core/test_kv_cache_utils.py",
@@ -63308,31 +64081,77 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_kv_sharing.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_kv_sharing.py"
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_different_attn_groups",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_no_attn_groups",
+        "tests/v1/core/test_kv_sharing.py::test_initialize_kv_cache_for_kv_sharing_same_attn_groups"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r125_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r125_jittor_cpu_01",
+        "b1_r125_native_cpu_01",
+        "private-evidence:r125/support-kv-slots-core-b1-r125/KV_SLOTS_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r125_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63343,7 +64162,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/v1/core/test_mamba_align_chunk_split.py",
@@ -63394,31 +64220,82 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_output.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_output.py"
+        "tests/v1/core/test_output.py::test_repr_with_multi_element_tensor",
+        "tests/v1/core/test_output.py::test_repr_with_none",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_mrope",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_shm_address_item",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_xdrope",
+        "tests/v1/core/test_output.py::test_strip_covered_mm_data_zero_computed"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r127_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r127_jittor_cpu_01",
+        "b1_r127_native_cpu_01",
+        "private-evidence:r127/support-generation-stop-core-b1-r127/GENERATION_STOP_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "The original mixed-file Jittor process exited1. This file has a real failing assertion."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r127_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63566,31 +64443,94 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_repetition_detection.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_repetition_detection.py"
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_detection_disabled_max_size_zero",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_empty_token_list",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_invalid_min_count",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_large_pattern_many_repetitions",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_no_repetition_varied_sequence",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_partial_repetition_not_detected",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_at_end_of_sequence",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_repetition_below_min_count",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_simple_repetition_detected",
+        "tests/v1/core/test_repetition_detection.py::TestCheckSequenceRepetition::test_two_token_pattern",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_basic_repetition_stops_generation",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_detection_disabled_no_stop",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_eos_takes_precedence_over_repetition",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_high_repetition_threshold",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_min_pattern_size_filters_small_patterns",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_multiple_pattern_sizes_checked",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_no_repetition_continues_generation",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_pattern_at_size_boundary",
+        "tests/v1/core/test_repetition_detection.py::TestRepetitionDetectionIntegration::test_repetition_respects_min_tokens"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r127_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r127_jittor_cpu_01",
+        "b1_r127_native_cpu_01",
+        "private-evidence:r127/support-generation-stop-core-b1-r127/GENERATION_STOP_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "The original mixed-file Jittor process exited1. This file assertions allPASS, but a different file failed in the same process; cannot bind a supported/partial claim to exit1. No isolated exit0 run is invented."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r127_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63738,31 +64678,88 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_single_type_kv_cache_manager.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_single_type_kv_cache_manager.py"
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_get_num_blocks_to_allocate",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_possible_cached_prefix",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_records_new_blocks_for_zeroing",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_chunked_local_attention_remove_skipped_blocks",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_circular_buffer_allocates_one_block_for_the_request_lifetime",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_evictable_cached_blocks_not_double_allocated",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_external_computed_blocks_do_not_corrupt_free_pool",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_get_num_blocks_to_allocate",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_mamba_speculative_block_relocation_requires_exclusive_ownership",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_predictor_matches_allocator_blocks_calculation_with_admission_cap",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_rswa_remove_skipped_blocks_gap_range",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_possible_cached_prefix",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_records_new_blocks_for_zeroing",
+        "tests/v1/core/test_single_type_kv_cache_manager.py::test_sliding_window_remove_skipped_blocks"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r124_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r124_jittor_cpu_01",
+        "b1_r124_native_cpu_01",
+        "private-evidence:r124/support-kv-manager-core-b1-r124/KV_MANAGER_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r124_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63773,7 +64770,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/v1/core/test_swa_inflight_window_free.py",
@@ -63781,31 +64785,81 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_swa_inflight_window_free.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_swa_inflight_window_free.py"
+        "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_admission_cap_accounts_for_overlapping_batches",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_chunked_local_free_waits_for_in_flight_step",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_connector_finish_frees_on_settled_basis",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_num_in_flight_tokens_accounting",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_admission_cap_accounts_for_overlapping_batches",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_immediate_when_sync",
+        "tests/v1/core/test_swa_inflight_window_free.py::test_swa_free_waits_for_in_flight_step"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r126_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r126_jittor_cpu_01",
+        "b1_r126_native_cpu_01",
+        "private-evidence:r126/support-kv-fence-core-b1-r126/KV_FENCE_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r126_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63816,7 +64870,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/v1/core/test_worker_slot_overflow.py",
@@ -63824,31 +64885,77 @@
       "catalog_refs": [
         "test_file:tests/v1/core/test_worker_slot_overflow.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Complete official file on CPU",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/core/test_worker_slot_overflow.py"
+        "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_priority_does_not_over_admit_worker_slot",
+        "tests/v1/core/test_worker_slot_overflow.py::test_reset_prefix_cache_same_step_resume_purges_then_re_adds",
+        "tests/v1/core/test_worker_slot_overflow.py::test_streaming_pause_does_not_over_admit_worker_slot"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r125_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r125_jittor_cpu_01",
+        "b1_r125_native_cpu_01",
+        "private-evidence:r125/support-kv-slots-core-b1-r125/KV_SLOTS_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r125_jittor_cpu_01",
+          "coverage_complete": true,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -63859,7 +64966,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_assertions",
+        "explicit_cpu_and_backend_probe",
+        "zero_jittor_fallback",
+        "actual_process_exit0",
+        "all_original_file_nodes_pass"
+      ]
     },
     {
       "id": "test_file:tests/v1/cudagraph/test_breakable_cudagraph.py",
@@ -71693,31 +72807,83 @@
       "catalog_refs": [
         "test_file:tests/v1/sample/test_head_dtype.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/sample/test_head_dtype.py"
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r123_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r123_jittor_cpu_01",
+        "b1_r123_jittor_cpu_noflashinfer_03",
+        "b1_r123_jittor_cpu_retry_02",
+        "b1_r123_native_cpu_01",
+        "b1_r123_native_cpu_noflashinfer_03",
+        "private-evidence:r123/support-sampling-head-core-b1-r123/SAMPLING_HEAD_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "Six ordinary head functions passed across two actual Jittor processes; only three retry nodes bind this partial claim because initial7-node process exited1.",
+        "Initial3 NO_BUILD CPU-BLAS environment failures retained; explicit public CPU BLAS preparation4.422430695s left Core SHA unchanged.",
+        "CUDA mm fastpath and OPT e2e NOT_RUN; no whole-file or CUDA PASS."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r123_jittor_cpu_retry_02",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend CPU numeric assertions only; paired raw vectors not collected"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -72055,31 +73221,80 @@
       "catalog_refs": [
         "test_file:tests/v1/sample/test_topk_topp_sampler.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/sample/test_topk_topp_sampler.py"
+        "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r123_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r123_jittor_cpu_01",
+        "b1_r123_jittor_cpu_noflashinfer_03",
+        "b1_r123_jittor_cpu_retry_02",
+        "b1_r123_native_cpu_01",
+        "b1_r123_native_cpu_noflashinfer_03",
+        "private-evidence:r123/support-sampling-head-core-b1-r123/SAMPLING_HEAD_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "Default constructor fails in FlashInfer import because public compat lacks torch.torch_version. Default failure retained.",
+        "Remaining whole-file top-k/top-p/Triton/FlashInfer sampling and distribution tests NOT_RUN."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r123_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -74264,31 +75479,77 @@
       "catalog_refs": [
         "test_file:tests/v1/test_request.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/test_request.py"
+        "tests/v1/test_request.py::test_request_copies_session_id_from_engine_core_request",
+        "tests/v1/test_request.py::test_request_status_fmt_str"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r131_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r131_jittor_cpu_01",
+        "b1_r131_native_cpu_01",
+        "private-evidence:r131/support-kv-allocation-core-b1-r131/KV_ALLOCATION_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "The original mixed-file Jittor process exited1. This file assertions allPASS, but a different file failed in the same process; cannot bind a supported/partial claim to exit1. No isolated exit0 run is invented."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r131_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -76546,31 +77807,78 @@
       "catalog_refs": [
         "test_file:tests/v1/worker/test_kv_cache_allocation_scope.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+      },
       "test_nodes": [
-        "tests/v1/worker/test_kv_cache_allocation_scope.py"
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_kv_wake_does_not_run_model_runner_recovery",
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv1_kv_pool_only_wraps_backing_allocation",
+        "tests/v1/worker/test_kv_cache_allocation_scope.py::test_mrv2_kv_pool_only_wraps_backing_allocation"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r131_native_cpu_01",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b1_r131_jittor_cpu_01",
+        "b1_r131_native_cpu_01",
+        "private-evidence:r131/support-kv-allocation-core-b1-r131/KV_ALLOCATION_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "The original mixed-file Jittor process exited1. This file has a real failing assertion."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
       "backends": {
         "cpu": {
-          "status": "unverified"
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r131_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "BLOCKED_OR_FAILED_REAL_CPU_EVIDENCE",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
         },
         "cuda": {
           "status": "unverified"
@@ -79247,6 +80555,98 @@
         "matched_native_control",
         "nonempty_exported_cuda_duration_trace"
       ]
+    },
+    {
+      "id": "cpu-sampler-fp64-constructor-flashinfer-disabled",
+      "title": "tests/v1/sample/test_topk_topp_sampler.py [FlashInfer disabled constructor]",
+      "catalog_refs": [
+        "test_file:tests/v1/sample/test_topk_topp_sampler.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+        "selection_scope": "Explicit selected CPU node subset; not whole file",
+        "VLLM_USE_FLASHINFER_SAMPLER": "0"
+      },
+      "test_nodes": [
+        "tests/v1/sample/test_topk_topp_sampler.py::test_sampler_threads_fp64_gumbel_to_topk_topp_sampler"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r123_native_cpu_noflashinfer_03",
+        "assertions": "Same unchanged original CPU nodes"
+      },
+      "tolerances": {
+        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r123_jittor_cpu_01",
+        "b1_r123_jittor_cpu_noflashinfer_03",
+        "b1_r123_jittor_cpu_retry_02",
+        "b1_r123_native_cpu_01",
+        "b1_r123_native_cpu_noflashinfer_03",
+        "private-evidence:r123/support-sampling-head-core-b1-r123/SAMPLING_HEAD_CORE_FINAL_AUDIT.json"
+      ],
+      "limitations": [
+        "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+        "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+        "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+        "Only official env VLLM_USE_FLASHINFER_SAMPLER=0 constructor configuration passed; no random draw/model/GPU test.",
+        "Does not fix or promote the original default FlashInfer constructor configuration; exact default failure kept in separate case."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "supported",
+          "hardware": [
+            "Linux x86_64"
+          ],
+          "run_id": "b1_r123_jittor_cpu_noflashinfer_03",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Pure CPU metadata, filesystem, lifecycle or constructor contract; no model forward/logits/gradient outputs"
+          },
+          "selection": {
+            "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+            "target_level": "Host",
+            "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+            "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
     }
   ]
 }
