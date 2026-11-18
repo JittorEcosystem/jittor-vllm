@@ -94,7 +94,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r121 jittor chat](#execution-r121-jittor-chat)<br>[Jittor：r121 jittor generate](#execution-r121-jittor-generate)<br>[Jittor：r47 basic default l1 fail](#execution-r47-basic-default-l1-fail) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r122 jittor basic float32](#execution-r122-jittor-basic-float32)<br>[Jittor：r122 jittor chat float32](#execution-r122-jittor-chat-float32)<br>[Jittor：r122 jittor generate float32](#execution-r122-jittor-generate-float32) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -102,15 +102,15 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"KV_bytes": 268435456, "attention_backend": "TRITON_ATTN", "chat_template": "NOT_APPLICABLE", "dtype": "float32", "eager": true, "input": "four original prompts", "max_model_len": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen3-0.6B", "raw_scope": "First sampling Raw full vocabulary per request only; later Raw/Processed/Logprobs NOT_COLLECTED", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM", "run_id": "r121_torch_generate", "scope": "Same actual original-source CLI run; B read-only independent evidence and numeric audit"}; {"policy": "Approved descriptive L2; no bitwise or universal maximum error tolerance"} | 98dff2a / 0a23c24 / 9db4469 | ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "Different-prompt batched decode correctness unresolved:3of4 sequences diverge atToken2; scoped Adapter gather-cache defect identified independently; wait for exact candidate regression before whole-group PASS."] |
-| `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"KV_bytes": 268435456, "attention_backend": "TRITON_ATTN", "chat_template": "same checkpoint tokenizer template, original explicit-template branch", "dtype": "float32", "eager": true, "input": "original single conversation,ten repeated conversations,ten explicit-template conversations", "max_model_len": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen3-0.6B", "raw_scope": "First sampling Raw full vocabulary per request only; later Raw/Processed/Logprobs NOT_COLLECTED", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM", "run_id": "r121_torch_chat", "scope": "Same actual original-source CLI run; B read-only independent evidence and numeric audit"}; {"policy": "Approved descriptive L2; no bitwise or universal maximum error tolerance"} | 98dff2a / 0a23c24 / 9db4469 | ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "All21 capped sequences agree across backends and original branches; this repeated-prompt Chat scope does not cover the heterogeneous-request BlockTables cache defect."] |
-| `example:examples/basic/offline_inference/basic.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"dtype": "float16 default; Jittor failed before model execution", "input": "Four unmodified official prompts; original SamplingParams, default compilation, original OPT-125M", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r47_native_basic"}; 未记录 | 98dff2a / 0a23c24 / d25872b | ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."] |
+| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "input": "four unchanged official prompts", "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921", "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r122_native_generate_float32"}; {"L2": "Descriptive errors recorded; no new threshold and no bitwise requirement"} | 98dff2a / 0a23c24 / 6412c36 | ["Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.", "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.", "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.", "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.", "Qwen3-0.6B uses original CLI overrides. Raw first-next-token only; Processed and later-position full vectors are not collected for this source."] |
+| `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8", "input": "original single,batch10,explicit-checkpoint-template batch10", "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "ae70f93107220104d6fe5734a111dbbc817bced9589e2c816322620fc39b12ba", "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r122_native_chat_float32"}; {"L2": "Descriptive errors recorded; no new threshold and no bitwise requirement"} | 98dff2a / 0a23c24 / 6412c36 | ["Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.", "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.", "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.", "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.", "All original branches execute: single conversation,10-request default template,10-request explicit same-checkpoint template. Raw and actual Processed are each21 full-vocabulary first-sampling rows; Processed is observed at the real sampler return, not relabeled from Raw."] |
+| `example:examples/basic/offline_inference/basic.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "input": "four unchanged official prompts", "kv_cache_memory_bytes": 67108864, "max_model_len": 256, "max_num_batched_tokens": 256, "max_num_seqs": 4, "max_tokens": 16, "model": "facebook/opt-125m", "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "3506be08eb6097ef7f27c6a282b80725562b66e2264dd1a705ea3760427daeef", "runner": "default V2", "seed": 7, "temperature": 0.8, "top_k": 0, "top_p": 0.95, "tp": 1, "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r122_native_basic_float32"}; {"L2": "Descriptive errors recorded; no new threshold and no bitwise requirement"} | 98dff2a / 0a23c24 / 6412c36 | ["Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.", "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.", "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.", "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.", "Official OPT-125M model and original temperature0.8/top_p0.95/max16 are unchanged. Only constructor selects declared FP32 TP1 eager; original default FP16 torch.fx._lazy_graph_module failure has not been fixed and remains historical. Greedy OPT second-step numerical evidence is supplemental and is not substituted for this original stochastic workflow."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `offline-generation` / cuda | reason: Current-source original CLI eager FP32 representative; same recorded Native comparison, no repeated already-complete model run; target_level: L2; command: python -B examples/basic/offline_inference/generate.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0; reference_command: python -B examples/basic/offline_inference/generate.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0 | 部分验证; ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "Different-prompt batched decode correctness unresolved:3of4 sequences diverge atToken2; scoped Adapter gather-cache defect identified independently; wait for exact candidate regression before whole-group PASS."] |
-| `offline-chat` / cuda | reason: Current-source original CLI eager FP32 representative; same recorded Native comparison, no repeated already-complete model run; target_level: L2; command: python -B examples/basic/offline_inference/chat.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0 --chat-template-path &lt;same-tokenizer-template>; reference_command: python -B examples/basic/offline_inference/chat.py --model &lt;same-local-Qwen3-0.6B> --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config &lt;TRITON_ATTN> --seed 7 --max-model-len 512 --max-num-seqs 4 --max-num-batched-tokens 512 --gpu-memory-utilization 0.10 --kv-cache-memory-bytes 268435456 --max-tokens 16 --temperature 0 --chat-template-path &lt;same-tokenizer-template> | 部分验证; ["Qwen3-0.6B substitutes official CLI default Llama; model override allowed by original CLI.", "FP32 TP1 eager only; default compilation and other dtypes/models remain unverified.", "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.", "No quality/performance claim from intentionally length-capped 16-token outputs.", "All21 capped sequences agree across backends and original branches; this repeated-prompt Chat scope does not cover the heterogeneous-request BlockTables cache defect."] |
-| `example:examples/basic/offline_inference/basic.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py jittor basic basic_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/run_official.py native basic basic_native_01 | 运行失败; ["Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.", "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."]; Actual original default-compilation failure, not a remaining download blocker |
+| `offline-generation` / cuda | reason: All required official sources and branches now complete on exact public-Framework candidate, with matched Native reference and descriptive numerical audit.; target_level: L2; command: python &lt;private-controller> jittor generate float32; reference_command: python &lt;private-controller> native generate float32 | 通过; ["Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.", "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.", "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.", "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.", "Qwen3-0.6B uses original CLI overrides. Raw first-next-token only; Processed and later-position full vectors are not collected for this source."]; Complete selected representative official workflow; precise defaults and numeric limits remain explicit |
+| `offline-chat` / cuda | reason: All required official sources and branches now complete on exact public-Framework candidate, with matched Native reference and descriptive numerical audit.; target_level: L2; command: python &lt;private-controller> jittor chat float32; reference_command: python &lt;private-controller> native chat float32 | 通过; ["Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.", "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.", "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.", "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.", "All original branches execute: single conversation,10-request default template,10-request explicit same-checkpoint template. Raw and actual Processed are each21 full-vocabulary first-sampling rows; Processed is observed at the real sampler return, not relabeled from Raw."]; Complete selected representative official workflow; precise defaults and numeric limits remain explicit |
+| `example:examples/basic/offline_inference/basic.py` / cuda | reason: All required official sources and branches now complete on exact public-Framework candidate, with matched Native reference and descriptive numerical audit.; target_level: L2; command: python &lt;private-controller> jittor basic float32; reference_command: python &lt;private-controller> native basic float32 | 通过; ["Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.", "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.", "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.", "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.", "Official OPT-125M model and original temperature0.8/top_p0.95/max16 are unchanged. Only constructor selects declared FP32 TP1 eager; original default FP16 torch.fx._lazy_graph_module failure has not been fixed and remains historical. Greedy OPT second-step numerical evidence is supplemental and is not substituted for this original stochastic workflow."]; Complete selected representative official workflow; precise defaults and numeric limits remain explicit |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1512,7 +1512,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`0a23c24`](https://github.com/Jittor/jittor/commit/0a23c2410cf3571e15200466b4caf4019f90d8cf)
-- vLLM 集成: [`2c689cd`](https://github.com/JittorEcosystem/jittor-vllm/commit/2c689cd6a971119ce948ed6e779508bcc62cd6e3)
+- vLLM 集成: [`6412c36`](https://github.com/JittorEcosystem/jittor-vllm/commit/6412c36e39782179d5ef44c0d48b0316fe9f9f20)
 <a id="execution-jittor-host"></a>
 
 ### Jittor：参数与数据结构
@@ -5856,6 +5856,160 @@ First actual sampling encounter per runtime request at Qwen3ForCausalLM.compute_
 
 离散输出：{"all_first_raw_argmax_equal": true, "finish_reasons": {"length": 21}, "first_divergence_1based": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "full_sequences_equal": 21, "requests": 21, "same_backend_branch_consistency": {"jittor": "all ten batch outputs equal single and explicit-template branch; not independent-run stability proof", "native": "all ten batch outputs equal single and explicit-template branch; not independent-run stability proof"}}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-r122-native-generate-float32"></a>
+
+### PyTorch：r122 native generate float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
+
+
+<a id="execution-r122-jittor-generate-float32"></a>
+
+### Jittor：r122 jittor generate float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Full vocabulary first actual sampling step per original request; Chat separately real Raw and Sampler.sample returned Processed; basic second Raw audit is supplemental greedy B2 strict matched run, not this original stochastic trajectory. No full later vector coverage claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| raw (FP32 returned vectors, stored float32; audit float64) | 0.010343551635742188 | 0.0013141516013015382 | 0.004970073699951172 | 0.001723948172085987 | 0.026034192019913274 |
+
+离散输出：{"first_divergence_1based": [null, null, null, null], "requests": 4, "texts_equal": 4, "token_sequences_equal": 4}
+非有限值：{"raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r122-native-chat-float32"></a>
+
+### PyTorch：r122 native chat float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
+
+
+<a id="execution-r122-jittor-chat-float32"></a>
+
+### Jittor：r122 jittor chat float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Full vocabulary first actual sampling step per original request; Chat separately real Raw and Sampler.sample returned Processed; basic second Raw audit is supplemental greedy B2 strict matched run, not this original stochastic trajectory. No full later vector coverage claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| raw (FP32 returned vectors, stored float32; audit float64) | 0.018749237060546875 | 0.002919757088103927 | 0.009613037109375 | 0.0036717310933680187 | 0.013821991448014444 |
+| processed (FP32 returned vectors, stored float32; audit float64) | 0.018749237060546875 | 0.002919757088103927 | 0.009613037109375 | 0.0036717310933680187 | 0.013821991448014444 |
+
+离散输出：{"first_divergence_1based": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "requests": 21, "texts_equal": 21, "token_sequences_equal": 21}
+非有限值：{"processed": {"jittor": 0, "native": 0}, "raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r122-native-basic-float32"></a>
+
+### PyTorch：r122 native basic float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
+
+
+<a id="execution-r122-jittor-basic-float32"></a>
+
+### Jittor：r122 jittor basic float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Full vocabulary first actual sampling step per original request; Chat separately real Raw and Sampler.sample returned Processed; basic second Raw audit is supplemental greedy B2 strict matched run, not this original stochastic trajectory. No full later vector coverage claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| raw (FP32 returned vectors, stored float32; audit float64) | 0.0013933181762695312 | 0.000175169893011497 | 0.0006333017349243186 | 0.00022504186909917654 | 0.0007453956192370936 |
+
+离散输出：{"first_divergence_1based": [null, null, null, null], "requests": 4, "texts_equal": 4, "token_sequences_equal": 4}
+非有限值：{"raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r122-jittor-generate-float16"></a>
+
+### Jittor：r122 jittor generate float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
+
+
+<a id="execution-r122-jittor-generate-bfloat16"></a>
+
+### Jittor：r122 jittor generate bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Exact candidate; original official source byte unchanged; actual model parameter CUDA placement and dtype captured; owner/Core shutdown returned, owner exit0; physical GPU identity and full commands private.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
