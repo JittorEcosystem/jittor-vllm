@@ -20,8 +20,10 @@ import os
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
+from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_bf16_rms_norm
 from .buffers import _acl_active, _native_cuda_active
 
+_BF16 = ("bfloat16", "torch.bfloat16")
 _PATCHED = "_jittor_fused_forward"
 
 
@@ -44,6 +46,14 @@ def patch_rms_norm(module):
             # it here creates a fresh Var on every decoder layer and token.
             # Keep the registered parameter itself for the read-only kernel.
             weight = self.weight
+            if (HAS_KERNEL_FRONTEND and str(x.dtype) in _BF16 and weight.dtype == x.dtype
+                    and _native_cuda_active(jt) and jt.flags.no_grad
+                    and tuple(weight.shape) == (int(x.shape[-1]),)
+                    and (residual is None or (residual.dtype == x.dtype
+                         and tuple(residual.shape) == tuple(x.shape)))
+                    and x.numel() and int(x.shape[-1]) % 8 == 0
+                    and len(x.shape) in (2, 3, 4)):
+                return cuda_bf16_rms_norm(x, weight, self.variance_epsilon, residual)
             if residual is None:
                 return jt.nn.rms_norm(x, weight, self.variance_epsilon)
             return jt.nn.fused_add_rms_norm(
@@ -54,6 +64,17 @@ def patch_rms_norm(module):
     set_attr(layer, "forward_cuda", forward)
     set_attr(layer, _PATCHED, True)
     return True
+
+
+_ROPE_INV_FREQ_SRC = """
+__global__ static void inv_freq(@ARGS_DEF) {
+    @PRECALC
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < in0_shape0)
+        out0_p[i] = 1.0f / powf(in1_p[0], in0_p[i]);
+}
+inv_freq<<<(in0_shape0 + 127) / 128, 128>>>(@ARGS);
+"""
 
 
 def patch_rotary_embedding(module):
@@ -77,6 +98,21 @@ def patch_rotary_embedding(module):
                 head_size=self.head_size, rotary_dim=self.rotary_dim,
                 is_neox=self.is_neox_style)
         return original(self, positions, query, key)
+
+    original_inv_freq = getattr(layer, "_compute_inv_freq", None)
+    if original_inv_freq is not None and HAS_KERNEL_FRONTEND:
+        def inverse_frequency(self, base):
+            if (type(self) is not layer or str(self.dtype) not in _BF16
+                    or not _native_cuda_active(jt)):
+                return original_inv_freq(self, base)
+            # vLLM initializes its default CUDA RoPE table with FP32 power.
+            # A double power rounded to float differs before sine and cosine.
+            exponent = jt.arange(0, self.rotary_dim, 2, dtype="float32") / self.rotary_dim
+            base_tensor = jt.array([base], dtype="float32")
+            return jt.code(exponent.shape, jt.float32, [exponent, base_tensor],
+                           cuda_src=_ROPE_INV_FREQ_SRC)
+
+        set_attr(layer, "_compute_inv_freq", inverse_frequency)
 
     set_attr(layer, "forward_native", forward)
     set_attr(layer, "forward_cuda", forward)
@@ -225,12 +261,30 @@ __global__ static void qkv_fused(@ARGS_DEF) {
         return;
     }
     float* red = smem + D;
+    #ifdef BF16_VLLM_REDUCTION
+    // Native Q/K RMSNorm assigns eight consecutive BF16 values to a lane.
+    // Keep that accumulation order when folding the standalone op into RoPE.
+    using Reduce = cub::BlockReduce<float, 1024>;
+    __shared__ typename Reduce::TempStorage scratch;
+    float part = 0.0f;
+    if (d < D / 8) {
+        #pragma unroll
+        for (int i = 0; i < 8; ++i) {
+            float v = float(@in0(t, src + 8 * d + i));
+            part += v * v;
+        }
+    }
+    float total = Reduce(scratch).Sum(part, D / 8);
+    if (d == 0) red[0] = total;
+    __syncthreads();
+    #else
     red[d] = val * val;
     __syncthreads();
     for (int step = D >> 1; step > 0; step >>= 1) {
         if (d < step) red[d] += red[d + step];
         __syncthreads();
     }
+    #endif
     float nv = val * rsqrtf(red[0] / D + __EPS__)
                * (is_q ? (float)@in1(d) : (float)@in2(d));
     // The reference path writes the normalised value in the model dtype and
@@ -281,12 +335,15 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
                      .replace("__HK__", str(kv_heads))
                      .replace("__ROT__", str(rotary_dim))
                      .replace("__EPS__", repr(float(eps))))
+    header = ""
+    if HAS_KERNEL_FRONTEND and str(qkv.dtype) in _BF16 and head_dim % 8 == 0 and _native_cuda_active(jt):
+        header = "#include <cub/block/block_reduce.cuh>\n#define BF16_VLLM_REDUCTION\n"
     return jt.code([(tokens, q_heads * head_dim),
                     (tokens, kv_heads * head_dim),
                     (tokens, kv_heads * head_dim)],
                    [_out_dtype(qkv.dtype)] * 3,
                    [qkv, q_weight, k_weight, positions, cache],
-                   cuda_src=source)
+                   cuda_header=header, cuda_src=source)
 
 
 def patch_qwen3_attention(module):
@@ -364,6 +421,11 @@ def patch_qwen3_attention(module):
             return self.o_proj(self.attn(q, k, v))[0]
         q, k, v = qkv.split(
             [self.q_size, self.kv_size, self.kv_size], dim=-1)
+        if HAS_KERNEL_FRONTEND and str(qkv.dtype) in _BF16 and not acl_active:
+            q = self.q_norm(q.view(*q.shape[:-1], -1, self.head_dim)).view(q.shape)
+            k = self.k_norm(k.view(*k.shape[:-1], -1, self.head_dim)).view(k.shape)
+            q, k = self.rotary_emb(positions, q, k)
+            return self.o_proj(self.attn(q, k, v))[0]
         grouped = None
         # The CUDA kernel covers batched decode and prefill, but TP>2 batch
         # measurements regress from changed lazy-graph/collective scheduling;
