@@ -57212,14 +57212,59 @@
       "cpu_smoke": {
         "host": "q34",
         "core": "2e46cfc373953940817450afa7354f696419bef2",
-        "status": "pending_full_gate",
+        "status": "passed",
         "first_native_session": {
           "failed": 2,
           "passed": 4667,
           "skipped": 3443,
           "xfailed": 5
         },
-        "note": "Separate from the installed GPU evidence."
+        "note": "Separate from the installed GPU evidence.",
+        "command": "python tools/run_test_suite.py --backend cpu --tier smoke --jobs 1 --serial-compile",
+        "pythonhashseed": 0,
+        "cache": "warm",
+        "environment": {
+          "python": "3.11.14",
+          "accelerate": "1.10.1",
+          "torch_oracle": "2.11.0+cpu",
+          "triton": "3.9.0",
+          "oracle_path": "REAL_TORCH_SITE points to the independent binary PyTorch site; deployed Jittor shim is a separate path."
+        },
+        "exit_code": 0,
+        "native": {
+          "passed": 4797,
+          "skipped": 3315,
+          "xfailed": 5,
+          "session": {
+            "collected": 8117,
+            "executed": 8117,
+            "exitstatus": 0,
+            "marker": "JITTOR-SESSION-COMPLETE"
+          },
+          "pytest_log_sha256": "a4cb4ac4093c4830347dd044183cf438188ab6cd6c114792c2a5b4b2b65d36a3"
+        },
+        "torch": {
+          "passed": 6304,
+          "skipped": 2526,
+          "xfailed": 0,
+          "session": {
+            "collected": 8830,
+            "executed": 8830,
+            "exitstatus": 0,
+            "marker": "JITTOR-SESSION-COMPLETE"
+          },
+          "pytest_log_sha256": "f481dea583e0b6b94434cc09cf72fa404e87b5c83379f64b6ba180834d5ce8b1"
+        },
+        "prior_attempts": [
+          "Four workers: random concat timed out after 900s and inverse HVP finite differences missed tolerance. Both passed in isolation. The analytic HVP agreed on the printed fixture.",
+          "Fixed seed, one worker: native passed; nine missing Accelerate skips caused the torch gate to fail.",
+          "After installing Accelerate and native Torch: torch passed; native had 112 oracle preload errors and four failures.",
+          "With explicit oracle and deployed shim: native had two optimizer failures. The compat test directory resolved as a Triton namespace; reproduced with an independent CPU AdamW process.",
+          "A mixed-mode targeted selection exited 4 before starting the suite. Corrected selection passed 5/5."
+        ],
+        "log_sha256": "9f6a1496d557ae8cb5bfc1077cbc9356f476081e6a340f82310effbdd128dc9b",
+        "archive": "cpu-smoke-q34-evidence.tar.gz",
+        "archive_sha256": "65370207e9573ba02f3c790f87665db9b94dfa56c59552d24908828848f7f73c"
       },
       "archive_verification": {
         "files": 11487,

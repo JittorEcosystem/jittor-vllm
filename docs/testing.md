@@ -221,3 +221,5 @@ FP32 的首个偏差可以在相同的输入上复现。第一层 RMSNorm 原有
 同一张 RTX 4090、TRITON_ATTN、TP1、eager 贪心：常规 BF16、FP32 的 N-gram 各 30/30 条完整记录一致。严格模式下两个精度、两个引擎开关 N-gram 均为 30/30；另选四条长短输入，两种精度均为 4/4。八个跨框架对照合计 1,170,818,816 个原始 logits，逐文件相同，公开 logprobs、并列排名和停止原因全部对齐，候选端回退次数为零。原始官方示例按各自默认注意力后端是 2/4，显式统一 TRITON_ATTN 为 4/4。
 
 机器结果和各自的实际源码基线见 `maintenance_regressions.ngram_merged_default`。旧运行只计入各自记录的版本。仓外证据包 `ngram-default-install.tar.gz` 的 SHA256 为 `5d7cef5b003e1e043eb368456c26673e559cdef24bcfb4a8c128bfa69c11a85e`。
+
+q34 在相同核心提交上运行完整 CPU smoke。固定 `PYTHONHASHSEED=0`，使用热缓存、单 worker 和串行编译，独立 PyTorch 2.11.0+cpu 与 Jittor 兼容入口分开加载，另装 Accelerate 1.10.1 和 Triton 3.9.0。原生阶段 4,797 项通过、3,315 项跳过、5 项预期失败，Torch 兼容阶段 6,304 项通过、2,526 项跳过，两个阶段均返回 0。早期并行运行遇到拼接超时和逆矩阵二阶导的有限差分偏差。后续复验记录保留了缺少依赖和导入路径冲突的失败日志。命令及仓外 CPU 证据包校验值见同一记录的 `cpu_smoke`。
