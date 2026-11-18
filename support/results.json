@@ -47885,6 +47885,741 @@
         }
       },
       "process_scope": "One original client within the same shared seven-request service execution per backend; the six source-subset records are not six independent service launches."
+    },
+    "b1_r132_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_returns_input_unchanged",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_forward_list",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_output_has_unit_norm",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_single_vector",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_forward_list",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_output_in_zero_one",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_positive_maps_near_one",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_negative_maps_near_zero",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_infers_from_shape_when_num_labels_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_sigmoid_when_num_labels_lt_2",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_zero_uses_sigmoid",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_ge_2_uses_softmax",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_default_num_labels_is_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_applies_custom_fn",
+        "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_forward_list"
+      ],
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cpu-original-official-subset",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_returns_input_unchanged",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_forward_list",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_output_has_unit_norm",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_single_vector",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_forward_list",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_output_in_zero_one",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_positive_maps_near_one",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_negative_maps_near_zero",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_infers_from_shape_when_num_labels_none",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_sigmoid_when_num_labels_lt_2",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_zero_uses_sigmoid",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_ge_2_uses_softmax",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_default_num_labels_is_none",
+          "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_applies_custom_fn",
+          "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_forward_list"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cpu environment"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass",
+        "zero_jittor_fallback"
+      ],
+      "raw_artifact": "private-evidence:r132/jittor_cpu_01/evidence.json",
+      "raw_sha256": "b75a6c99592fc86b9e6056f8edfb49dc518403861dd7a62314a1d47550957ac6",
+      "receipt_artifact": "private-evidence:r132/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "040b3f6ff66aa149a97a9a551d5ed09caab1e061b12ac0188efab279f24ef200",
+      "stdout_artifact": "private-evidence:r132/jittor_cpu_01/run.log",
+      "stdout_sha256": "ae93bb83a34b090bb116766a98afd8f9117557ca93b202fdc77fabee6d50f8bb"
+    },
+    "b1_r132_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native reference; paired public Jittor pin recorded",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_returns_input_unchanged",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_forward_list",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_output_has_unit_norm",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_single_vector",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_forward_list",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_output_in_zero_one",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_positive_maps_near_one",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_negative_maps_near_zero",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_infers_from_shape_when_num_labels_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_sigmoid_when_num_labels_lt_2",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_zero_uses_sigmoid",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_ge_2_uses_softmax",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_default_num_labels_is_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_applies_custom_fn",
+        "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_forward_list"
+      ],
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cpu-original-official-subset",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_returns_input_unchanged",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_forward_list",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_output_has_unit_norm",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_single_vector",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_forward_list",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_output_in_zero_one",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_positive_maps_near_one",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_negative_maps_near_zero",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_infers_from_shape_when_num_labels_none",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_sigmoid_when_num_labels_lt_2",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_zero_uses_sigmoid",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_ge_2_uses_softmax",
+          "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_default_num_labels_is_none",
+          "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_applies_custom_fn",
+          "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_forward_list"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cpu environment"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r132/native_cpu_01/evidence.json",
+      "raw_sha256": "03118912a38421a9db7ee3c5b80a28adfc7491e49bd7b6110c853b7083996251",
+      "receipt_artifact": "private-evidence:r132/native_cpu_01/receipt.json",
+      "receipt_sha256": "a06c185156b1854ec0079259bbc723ac0fe5e81b33f5f0cf468a5df2fa2e2aac",
+      "stdout_artifact": "private-evidence:r132/native_cpu_01/run.log",
+      "stdout_sha256": "ea819406fb8c60ef7688e629b07bfc4ac11f6f533b05f3cb023b3631cccb1853"
+    },
+    "b1_r133_jittor_cpu_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_extracts_first_token",
+        "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_rejects_partial_prefill",
+        "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_extracts_last_token",
+        "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_partial_prefill_extracts_last_scheduled",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_empty_batch",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_rejects_partial_prefill",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+      ],
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cpu-original-official-subset",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_extracts_first_token",
+          "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_rejects_partial_prefill",
+          "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_extracts_last_token",
+          "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_partial_prefill_extracts_last_scheduled",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_empty_batch",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_rejects_partial_prefill",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cpu environment"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass",
+        "zero_jittor_fallback"
+      ],
+      "raw_artifact": "private-evidence:r133/jittor_cpu_01/evidence.json",
+      "raw_sha256": "c33ecea5dc5d3b000b12cc97bbf27fb7b58a12359ec5d703fc98bb566a98e521",
+      "receipt_artifact": "private-evidence:r133/jittor_cpu_01/receipt.json",
+      "receipt_sha256": "a62cd089d4bdc850b0dee92727b55bcf3994ca6edcc7081275fceef9c3417deb",
+      "stdout_artifact": "private-evidence:r133/jittor_cpu_01/run.log",
+      "stdout_sha256": "2936a880a2ab675b1183d886a8691e641add27f7108afc42539f05b9230485e4"
+    },
+    "b1_r133_native_cpu_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native reference; paired public Jittor pin recorded",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_extracts_first_token",
+        "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_rejects_partial_prefill",
+        "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_extracts_last_token",
+        "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_partial_prefill_extracts_last_scheduled",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_empty_batch",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_rejects_partial_prefill",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+      ],
+      "passed": 6,
+      "failed": 6,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cpu-original-official-subset",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_extracts_first_token",
+          "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_rejects_partial_prefill",
+          "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_extracts_last_token",
+          "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_partial_prefill_extracts_last_scheduled",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_empty_batch",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_rejects_partial_prefill",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cpu environment"
+      },
+      "passed_conditions": [],
+      "raw_artifact": "private-evidence:r133/native_cpu_01/evidence.json",
+      "raw_sha256": "bcb7c5217a016ee14b39815112fa47170eecff73a865b116051489d2d315d440",
+      "receipt_artifact": "private-evidence:r133/native_cpu_01/receipt.json",
+      "receipt_sha256": "10045a59d322038533223e661b8f514545b9738c81fdf51fa1f7c33f292a1ef9",
+      "stdout_artifact": "private-evidence:r133/native_cpu_01/run.log",
+      "stdout_sha256": "430abe2489faebc4be2160d14db0ed2e09b919fad80abeff80bdf25d6e00a24c"
+    },
+    "b1_r134_jittor_cpu_factory_01": {
+      "backend": "jittor",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_regression",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_single_label_classification",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_multi_label_classification",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sbert_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_default_fallback",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_takes_priority",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_rejects_non_torch_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_delegates_to_get_act_fn_when_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_passes_through_provided_act_fn"
+      ],
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cpu_factory_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cpu-original-official-subset",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_regression",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_single_label_classification",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_multi_label_classification",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_activation",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sbert_activation",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_default_fallback",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_takes_priority",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_rejects_non_torch_activation",
+          "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_delegates_to_get_act_fn_when_none",
+          "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_passes_through_provided_act_fn"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cpu environment"
+      },
+      "passed_conditions": [],
+      "raw_artifact": "private-evidence:r134/jittor_cpu_factory_01/evidence.json",
+      "raw_sha256": "e05c4fd3dfd886ceae092df57be5313ee10692c04c20422bbadb78f0051f816d",
+      "receipt_artifact": "private-evidence:r134/jittor_cpu_factory_01/receipt.json",
+      "receipt_sha256": "a30ad58accf83d0b79c80a4f8a31d6c7d2743d51dca62a3c5b643afd537e0810",
+      "stdout_artifact": "private-evidence:r134/jittor_cpu_factory_01/run.log",
+      "stdout_sha256": "62ea797516d9ec034f7d5a0b119b2292adf88dcb8904878c866740122c75ebc1"
+    },
+    "b1_r134_native_cpu_factory_01": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native reference; paired public Jittor pin recorded",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_regression",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_single_label_classification",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_multi_label_classification",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sbert_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_default_fallback",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_takes_priority",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_rejects_non_torch_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_delegates_to_get_act_fn_when_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_passes_through_provided_act_fn"
+      ],
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_factory_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cpu-original-official-subset",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_regression",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_single_label_classification",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_multi_label_classification",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_activation",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sbert_activation",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_default_fallback",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_takes_priority",
+          "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_rejects_non_torch_activation",
+          "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_delegates_to_get_act_fn_when_none",
+          "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_passes_through_provided_act_fn"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cpu environment"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "raw_artifact": "private-evidence:r134/native_cpu_factory_01/evidence.json",
+      "raw_sha256": "f21c733d0ecb99ec5fc32a3d154f542637b647598a68473e82c74fb2e06cf477",
+      "receipt_artifact": "private-evidence:r134/native_cpu_factory_01/receipt.json",
+      "receipt_sha256": "f558baf6807cd71c2722a2cf7ec0713525dd3805f8f7ed6afa9b371c17522258",
+      "stdout_artifact": "private-evidence:r134/native_cpu_factory_01/run.log",
+      "stdout_sha256": "e373bc8c4802dfd59ead39c43e22ad8c63815344ef981bad978cb787b397e1cc"
+    },
+    "b1_r134_native_cpu_pinvisible_02": {
+      "backend": "torch",
+      "hardware_backend": "cpu",
+      "hardware": [
+        "Linux x86_64 CPU"
+      ],
+      "requested_device": "cpu",
+      "probe_device": "cpu",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native reference; paired public Jittor pin recorded",
+      "collected": [
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cpu_pinvisible_02",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "cpu-with-visible-cuda-for-original-pin-memory",
+      "config_identity": {
+        "device": "cpu",
+        "official_nodes": [
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+          "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "visible only for unchanged pin_memory auxiliary context"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "auxiliary_cuda_context_peak_MiB": 386,
+      "minimum_shared_free_MiB": 9382,
+      "placement_scope": "Actual test/default tensors CPU; visible GPU used only by original pin_memory; not CUDA model/math evidence",
+      "raw_artifact": "private-evidence:r134/native_cpu_pinvisible_02/evidence.json",
+      "raw_sha256": "3daa2570be7433166d557bb8feff047d1a1ff8c7565ad1a7dbcf371009d9b130",
+      "receipt_artifact": "private-evidence:r134/native_cpu_pinvisible_02/receipt.json",
+      "receipt_sha256": "307a71a094ca1d524d299580636e7e6f3c3edff9d6982764ff75c3380f209925",
+      "stdout_artifact": "private-evidence:r134/native_cpu_pinvisible_02/run.log",
+      "stdout_sha256": "8839899d527f46f93609a279650c399d5eec239782d4951b93e7a8e4175524f6"
+    },
+    "b1_r135_jittor_cuda_01": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "CUDA shared device"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_greedy_temperature_zero_returns_argmax",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_narrower_than_logits_is_rejected"
+      ],
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cuda_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cuda-original-official-subset",
+      "config_identity": {
+        "device": "cuda",
+        "official_nodes": [
+          "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_greedy_temperature_zero_returns_argmax",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[0]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[1]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_narrower_than_logits_is_rejected"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cuda environment"
+      },
+      "passed_conditions": [],
+      "own_peak_MiB": 538,
+      "minimum_shared_free_MiB": 9210,
+      "official_tensor_devices_observed": true,
+      "raw_artifact": "private-evidence:r135/jittor_cuda_01/evidence.json",
+      "raw_sha256": "92c45fadb24d61e48c38bb6b160f09727b3aad99f46e4e67de4ebb6180195a2e",
+      "receipt_artifact": "private-evidence:r135/jittor_cuda_01/receipt.json",
+      "receipt_sha256": "3a0df81dcb0c4e01766a0ed651a0605adf3107dceee3be5ef41b5394b8c51730",
+      "stdout_artifact": "private-evidence:r135/jittor_cuda_01/run.log",
+      "stdout_sha256": "28490630238124e9ac8104d55562914aead0f0b8d57d9ce01c2c2e3b1d018c9f"
+    },
+    "b1_r135_native_cuda_01": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "CUDA shared device"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native reference; paired public Jittor pin recorded",
+      "collected": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_greedy_temperature_zero_returns_argmax",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_narrower_than_logits_is_rejected"
+      ],
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cuda_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cuda-original-official-subset",
+      "config_identity": {
+        "device": "cuda",
+        "official_nodes": [
+          "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_greedy_temperature_zero_returns_argmax",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[0]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[1]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_narrower_than_logits_is_rejected"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cuda environment"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "own_peak_MiB": 580,
+      "minimum_shared_free_MiB": 9168,
+      "official_tensor_devices_observed": true,
+      "raw_artifact": "private-evidence:r135/native_cuda_01/evidence.json",
+      "raw_sha256": "47114867dd124d06add3702380f0842dc358faf9669d2d88dbe6444087919e8e",
+      "receipt_artifact": "private-evidence:r135/native_cuda_01/receipt.json",
+      "receipt_sha256": "f562a5097f90cb99bafe4ea3e6bcf904eed1af6067872de72b36ce6cc5bec06e",
+      "stdout_artifact": "private-evidence:r135/native_cuda_01/run.log",
+      "stdout_sha256": "c04468dab622ad8aef9c175a0be57a7b6ea253860450fff2392992994b85dcb5"
+    },
+    "b1_r136_jittor_cuda_01": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "CUDA shared device"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.0.2",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "public Jittor frontend/Core",
+      "collected": [
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype2]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype2]"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "fallback_instrumented": true,
+      "device_execution_verified": true,
+      "execution_run_id": "jittor_cuda_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cuda-original-official-subset",
+      "config_identity": {
+        "device": "cuda",
+        "official_nodes": [
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype0]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype1]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype2]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype0]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype1]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype2]"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cuda environment"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass",
+        "zero_jittor_fallback"
+      ],
+      "own_peak_MiB": 440,
+      "minimum_shared_free_MiB": 9328,
+      "official_tensor_devices_observed": true,
+      "raw_artifact": "private-evidence:r136/jittor_cuda_01/evidence.json",
+      "raw_sha256": "5ad7cd937af2875843b35da34374a8410dcdb7c724b47bb9f0ec0974c943e0f3",
+      "receipt_artifact": "private-evidence:r136/jittor_cuda_01/receipt.json",
+      "receipt_sha256": "eefd6257235c82c8a39298a8debc679192ed68663a602079854b4d11e817f2ce",
+      "stdout_artifact": "private-evidence:r136/jittor_cuda_01/run.log",
+      "stdout_sha256": "8d3e9b75de62d2d439e325954289e9a39cd272028dc9a4e477496558c18c33b6"
+    },
+    "b1_r136_native_cuda_01": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "CUDA shared device"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "torch_version": "2.13.0+cu130",
+      "vllm_version": "0.29.0",
+      "source_adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "source_framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_usage": "not loaded in Native reference; paired public Jittor pin recorded",
+      "collected": [
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype2]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype2]"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "fallback_count": null,
+      "fallback_instrumented": false,
+      "device_execution_verified": true,
+      "execution_run_id": "native_cuda_01",
+      "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+      "command_redacted": true,
+      "configuration_family": "explicit-cuda-original-official-subset",
+      "config_identity": {
+        "device": "cuda",
+        "official_nodes": [
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype0]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype1]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype2]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype0]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype1]",
+          "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype2]"
+        ],
+        "scope": "Original tensor/metadata assertions only; no paired Raw numerical vector audit",
+        "cuda_visibility": "original declared cuda environment"
+      },
+      "passed_conditions": [
+        "unchanged_official_assertions",
+        "explicit_device_and_tensor_probe",
+        "actual_process_exit0",
+        "all_selected_nodes_pass"
+      ],
+      "own_peak_MiB": 450,
+      "minimum_shared_free_MiB": 9318,
+      "official_tensor_devices_observed": true,
+      "raw_artifact": "private-evidence:r136/native_cuda_01/evidence.json",
+      "raw_sha256": "59b123b2213785e3062863fbb982ba29869c4cb6399a45bb946fc08174f95590",
+      "receipt_artifact": "private-evidence:r136/native_cuda_01/receipt.json",
+      "receipt_sha256": "e30cab19e7d5f1173c581d223f1aefc6a096d52e542955526a4faa5c152631e0",
+      "stdout_artifact": "private-evidence:r136/native_cuda_01/run.log",
+      "stdout_sha256": "340c56eb271946a919196fba46ea206e7d2edc08770191a70610ce37020597fa"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -50000,6 +50735,55 @@
           "cpu-sampler-fp64-constructor-flashinfer-disabled": {
             "scope": "unchanged-api-contract",
             "reason": "These actual CPU-only original pytest fixtures exercise loader/CPU projection/constructor or KV/cache/scheduler bookkeeping, stop-rule and output metadata APIs. Test and dependency bytes are unchanged. The sole current runtime delta is PR99 step_trim request-order context for real GPUModelRunner.prepare_attn and BlockTables gather reuse; these selected CPU API paths do not call that real Attention gather. Original cae4464 source, per-node outcomes and every true process exit remain retained. Existing exact-candidate FP32 CUDA boundary is referenced only for the formal source-impact rule; it is not a rerun or relabeling of these CPU nodes and not additional model L2.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-pooler-activation-math-r132": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: the selected original Pooler CPU tensor/factory/sequence fixtures and CUDA LM-head/Gumbel direct-kernel fixtures do not run GPUModelRunner.prepare_attn or the BlockTables gather-order cache changed by PR99. All four official test files and dependency pins are byte-identical. Preserve actual cae4464 source, each real process exit and tensor device. The existing exact-candidate FP32 CUDA Generate run anchors the formal source-impact review only; it is not a new run, not this fixture execution and not a cross-dtype/model numerical certification.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-pooler-activation-factories-r134": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: the selected original Pooler CPU tensor/factory/sequence fixtures and CUDA LM-head/Gumbel direct-kernel fixtures do not run GPUModelRunner.prepare_attn or the BlockTables gather-order cache changed by PR99. All four official test files and dependency pins are byte-identical. Preserve actual cae4464 source, each real process exit and tensor device. The existing exact-candidate FP32 CUDA Generate run anchors the formal source-impact review only; it is not a new run, not this fixture execution and not a cross-dtype/model numerical certification.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-sequence-pooling-original-r133": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: the selected original Pooler CPU tensor/factory/sequence fixtures and CUDA LM-head/Gumbel direct-kernel fixtures do not run GPUModelRunner.prepare_attn or the BlockTables gather-order cache changed by PR99. All four official test files and dependency pins are byte-identical. Preserve actual cae4464 source, each real process exit and tensor device. The existing exact-candidate FP32 CUDA Generate run anchors the formal source-impact review only; it is not a new run, not this fixture execution and not a cross-dtype/model numerical certification.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cpu-mean-pooling-pin-memory-visible-r134": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: the selected original Pooler CPU tensor/factory/sequence fixtures and CUDA LM-head/Gumbel direct-kernel fixtures do not run GPUModelRunner.prepare_attn or the BlockTables gather-order cache changed by PR99. All four official test files and dependency pins are byte-identical. Preserve actual cae4464 source, each real process exit and tensor device. The existing exact-candidate FP32 CUDA Generate run anchors the formal source-impact review only; it is not a new run, not this fixture execution and not a cross-dtype/model numerical certification.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cuda-fp32-head-out-dtype-r135": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: the selected original Pooler CPU tensor/factory/sequence fixtures and CUDA LM-head/Gumbel direct-kernel fixtures do not run GPUModelRunner.prepare_attn or the BlockTables gather-order cache changed by PR99. All four official test files and dependency pins are byte-identical. Preserve actual cae4464 source, each real process exit and tensor device. The existing exact-candidate FP32 CUDA Generate run anchors the formal source-impact review only; it is not a new run, not this fixture execution and not a cross-dtype/model numerical certification.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cuda-gumbel-greedy-cache-mixed-process-r135": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: the selected original Pooler CPU tensor/factory/sequence fixtures and CUDA LM-head/Gumbel direct-kernel fixtures do not run GPUModelRunner.prepare_attn or the BlockTables gather-order cache changed by PR99. All four official test files and dependency pins are byte-identical. Preserve actual cae4464 source, each real process exit and tensor device. The existing exact-candidate FP32 CUDA Generate run anchors the formal source-impact review only; it is not a new run, not this fixture execution and not a cross-dtype/model numerical certification.",
+            "regression_run_ids": [
+              "r122_jittor_generate_float32"
+            ]
+          },
+          "b1-cuda-gumbel-cache-dtype-columns-r136": {
+            "scope": "unchanged-api-contract",
+            "reason": "Independent review: the selected original Pooler CPU tensor/factory/sequence fixtures and CUDA LM-head/Gumbel direct-kernel fixtures do not run GPUModelRunner.prepare_attn or the BlockTables gather-order cache changed by PR99. All four official test files and dependency pins are byte-identical. Preserve actual cae4464 source, each real process exit and tensor device. The existing exact-candidate FP32 CUDA Generate run anchors the formal source-impact review only; it is not a new run, not this fixture execution and not a cross-dtype/model numerical certification.",
             "regression_run_ids": [
               "r122_jittor_generate_float32"
             ]

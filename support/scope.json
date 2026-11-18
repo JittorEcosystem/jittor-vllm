@@ -80647,6 +80647,692 @@
           "status": "unverified"
         }
       }
+    },
+    {
+      "id": "b1-cpu-pooler-activation-math-r132",
+      "title": "tests/model_executor/layers/test_pooler_activations.py [declared cpu subset]",
+      "catalog_refs": [
+        "test_file:tests/model_executor/layers/test_pooler_activations.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent unchanged original pytest; every actual process and source preserved"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Explicit configuration subset, not complete aggregate",
+        "input": "Unchanged official fixtures/tensors/assertions"
+      },
+      "test_nodes": [
+        "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_applies_custom_fn",
+        "tests/model_executor/layers/test_pooler_activations.py::TestLambdaPoolerActivation::test_forward_list",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_default_num_labels_is_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_infers_from_shape_when_num_labels_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_ge_2_uses_softmax",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_num_labels_zero_uses_sigmoid",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerClassify::test_sigmoid_when_num_labels_lt_2",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_forward_list",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerIdentity::test_returns_input_unchanged",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_negative_maps_near_zero",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_large_positive_maps_near_one",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerMultiLabelClassify::test_output_in_zero_one",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_forward_list",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_output_has_unit_norm",
+        "tests/model_executor/layers/test_pooler_activations.py::TestPoolerNormalize::test_single_vector"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r132_native_cpu_01",
+        "assertions": "Same unchanged original selected nodes; actual Native process exit retained"
+      },
+      "tolerances": {
+        "policy": "No new tolerance or bitwise cross-backend threshold; original assertions preserved"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Actual cpu tensor/metadata execution only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r132_jittor_cpu_01",
+        "b1_r132_native_cpu_01",
+        "private-evidence:r132/jittor_cpu_01/evidence.json",
+        "private-evidence:r132/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Actual Adapter source remainscae; not relabeled as currentcandidate execution.",
+        "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.",
+        "All15 original computation-class nodes passed; factory10 are a separate configuration case with one real failure."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r132_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_SUBSET",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend assertions only; paired Raw arrays/Max/Mean/P99/RMSE not collected"
+          },
+          "selection": {
+            "reason": "Bounded unexecuted core tensor/sampling official subset",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-pooler-activation-factories-r134",
+      "title": "tests/model_executor/layers/test_pooler_activations.py [declared cpu subset]",
+      "catalog_refs": [
+        "test_file:tests/model_executor/layers/test_pooler_activations.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent unchanged original pytest; every actual process and source preserved"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Explicit configuration subset, not complete aggregate",
+        "input": "Unchanged official fixtures/tensors/assertions"
+      },
+      "test_nodes": [
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_default_fallback",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_multi_label_classification",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_regression",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_rejects_non_torch_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sbert_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_activation",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_sentence_transformers_takes_priority",
+        "tests/model_executor/layers/test_pooler_activations.py::TestGetActFn::test_single_label_classification",
+        "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_delegates_to_get_act_fn_when_none",
+        "tests/model_executor/layers/test_pooler_activations.py::TestResolveClassifierActFn::test_passes_through_provided_act_fn"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r134_native_cpu_factory_01",
+        "assertions": "Same unchanged original selected nodes; actual Native process exit retained"
+      },
+      "tolerances": {
+        "policy": "No new tolerance or bitwise cross-backend threshold; original assertions preserved"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Actual cpu tensor/metadata execution only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r134_jittor_cpu_factory_01",
+        "b1_r134_native_cpu_factory_01",
+        "private-evidence:r134/jittor_cpu_factory_01/evidence.json",
+        "private-evidence:r134/native_cpu_factory_01/evidence.json"
+      ],
+      "limitations": [
+        "Actual Adapter source remainscae; not relabeled as currentcandidate execution.",
+        "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.",
+        "Native10PASS; Jittor9PASS1FAIL with real exit1.",
+        "Dynamic torch.nn.modules.linear.Identity import fails with ModuleNotFoundError; no tensor arithmetic failure inferred."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r134_jittor_cpu_factory_01",
+          "coverage_complete": false,
+          "l1_status": "FAILED_OR_BLOCKED_REAL_EVIDENCE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend assertions only; paired Raw arrays/Max/Mean/P99/RMSE not collected"
+          },
+          "selection": {
+            "reason": "Bounded unexecuted core tensor/sampling official subset",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-sequence-pooling-original-r133",
+      "title": "tests/model_executor/layers/test_pooler_methods.py [declared cpu subset]",
+      "catalog_refs": [
+        "test_file:tests/model_executor/layers/test_pooler_methods.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent unchanged original pytest; every actual process and source preserved"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Explicit configuration subset, not complete aggregate",
+        "input": "Unchanged official fixtures/tensors/assertions"
+      },
+      "test_nodes": [
+        "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_extracts_first_token",
+        "tests/model_executor/layers/test_pooler_methods.py::TestCLSPool::test_rejects_partial_prefill",
+        "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_extracts_last_token",
+        "tests/model_executor/layers/test_pooler_methods.py::TestLastPool::test_partial_prefill_extracts_last_scheduled",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_empty_batch",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_rejects_partial_prefill",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r133_native_cpu_01",
+        "assertions": "Same unchanged original selected nodes; actual Native process exit retained"
+      },
+      "tolerances": {
+        "policy": "No new tolerance or bitwise cross-backend threshold; original assertions preserved"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Actual cpu tensor/metadata execution only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r133_jittor_cpu_01",
+        "b1_r133_native_cpu_01",
+        "private-evidence:r133/jittor_cpu_01/evidence.json",
+        "private-evidence:r133/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Actual Adapter source remainscae; not relabeled as currentcandidate execution.",
+        "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.",
+        "Jittor12PASS/exit0; Native6PASS6environmentFAIL/exit1 at original pin_memory with hiddenGPU before MeanPool math.",
+        "Not a Jittor productFAIL; original process retained and later6-node Native environment retry separately recorded."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "blocked",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r133_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "JITTOR_12_PASS;NATIVE_INITIAL_PIN_MEMORY_ENVIRONMENT_FAILURE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend assertions only; paired Raw arrays/Max/Mean/P99/RMSE not collected"
+          },
+          "selection": {
+            "reason": "Bounded unexecuted core tensor/sampling official subset",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cpu-mean-pooling-pin-memory-visible-r134",
+      "title": "tests/model_executor/layers/test_pooler_methods.py [declared cpu subset]",
+      "catalog_refs": [
+        "test_file:tests/model_executor/layers/test_pooler_methods.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent unchanged original pytest; every actual process and source preserved"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cpu",
+        "selection_scope": "Explicit configuration subset, not complete aggregate",
+        "input": "Unchanged official fixtures/tensors/assertions"
+      },
+      "test_nodes": [
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_chunked_accumulation",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_computes_mean",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_multiple_sequences",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_single_token_is_identity",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_uniform_values_return_same",
+        "tests/model_executor/layers/test_pooler_methods.py::TestMeanPool::test_upcasts_to_float32"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r134_native_cpu_pinvisible_02",
+        "assertions": "Same unchanged original selected nodes; actual Native process exit retained"
+      },
+      "tolerances": {
+        "policy": "No new tolerance or bitwise cross-backend threshold; original assertions preserved"
+      },
+      "device_execution": {
+        "probe_device": "cpu",
+        "fallback_count": 0,
+        "scope": "Actual cpu tensor/metadata execution only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r133_jittor_cpu_01",
+        "b1_r134_native_cpu_pinvisible_02",
+        "b1_r133_native_cpu_01",
+        "private-evidence:r133/jittor_cpu_01/evidence.json",
+        "private-evidence:r134/native_cpu_pinvisible_02/evidence.json",
+        "private-evidence:r133/native_cpu_01/evidence.json"
+      ],
+      "limitations": [
+        "Actual Adapter source remainscae; not relabeled as currentcandidate execution.",
+        "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.",
+        "Exactly6 Native MeanPool nodes retried after legitimate visibleGPU enabled original pin_memory, actual tensors/default remainCPU; original Native failures remain.",
+        "Native auxiliaryCUDAcontext386MiB, minimumcardfree9382MiB, normalexit0. Jittor prior12PASS/exit0 reused; not rerun or claimed as GPU arithmetic."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "partial",
+          "hardware": [
+            "Linux x86_64 CPU"
+          ],
+          "run_id": "b1_r133_jittor_cpu_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_SUBSET",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend assertions only; paired Raw arrays/Max/Mean/P99/RMSE not collected"
+          },
+          "selection": {
+            "reason": "Bounded unexecuted core tensor/sampling official subset",
+            "target_level": "Host",
+            "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt"
+          }
+        },
+        "cuda": {
+          "status": "unverified"
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cuda-fp32-head-out-dtype-r135",
+      "title": "tests/v1/sample/test_head_dtype.py [declared cuda subset]",
+      "catalog_refs": [
+        "test_file:tests/v1/sample/test_head_dtype.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent unchanged original pytest; every actual process and source preserved"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cuda",
+        "selection_scope": "Explicit configuration subset, not complete aggregate",
+        "input": "Unchanged official fixtures/tensors/assertions",
+        "input_dtype": "bfloat16",
+        "hidden_shape": [
+          4,
+          16
+        ],
+        "weight_shape": [
+          64,
+          16
+        ],
+        "requested_head_dtype": "float32",
+        "failure_stage": "torch.mm keyword argument binding before matrix computation"
+      },
+      "test_nodes": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r135_native_cuda_01",
+        "assertions": "Same unchanged original selected nodes; actual Native process exit retained"
+      },
+      "tolerances": {
+        "policy": "No new tolerance or bitwise cross-backend threshold; original assertions preserved"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "scope": "Actual cuda tensor/metadata execution only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r135_jittor_cuda_01",
+        "b1_r135_native_cuda_01",
+        "private-evidence:r135/jittor_cuda_01/evidence.json",
+        "private-evidence:r135/native_cuda_01/evidence.json"
+      ],
+      "limitations": [
+        "Actual Adapter source remainscae; not relabeled as currentcandidate execution.",
+        "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.",
+        "NativeoriginalnodePASS; Jittor torch.mm out_dtype keyword missing TypeError before projection arithmetic.",
+        "Existing CPUHead case and originalrun identities unchanged. Quantized/e2eHead/modelpath not inferred PASS."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "blocked",
+          "hardware": [
+            "CUDA shared device"
+          ],
+          "run_id": "b1_r135_jittor_cuda_01",
+          "coverage_complete": false,
+          "l1_status": "FAILED_OR_BLOCKED_REAL_EVIDENCE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend assertions only; paired Raw arrays/Max/Mean/P99/RMSE not collected"
+          },
+          "selection": {
+            "reason": "Bounded unexecuted core tensor/sampling official subset",
+            "target_level": "L1",
+            "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt"
+          }
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cuda-gumbel-greedy-cache-mixed-process-r135",
+      "title": "tests/v1/worker/test_gpu_gumbel_sample.py [declared cuda subset]",
+      "catalog_refs": [
+        "test_file:tests/v1/worker/test_gpu_gumbel_sample.py"
+      ],
+      "status": "blocked",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent unchanged original pytest; every actual process and source preserved"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cuda",
+        "selection_scope": "Explicit configuration subset, not complete aggregate",
+        "input": "Unchanged official fixtures/tensors/assertions"
+      },
+      "test_nodes": [
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_greedy_temperature_zero_returns_argmax",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_columns_stay_separate_across_steps[1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_narrower_than_logits_is_rejected"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r135_native_cuda_01",
+        "assertions": "Same unchanged original selected nodes; actual Native process exit retained"
+      },
+      "tolerances": {
+        "policy": "No new tolerance or bitwise cross-backend threshold; original assertions preserved"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "scope": "Actual cuda tensor/metadata execution only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r135_jittor_cuda_01",
+        "b1_r135_native_cuda_01",
+        "private-evidence:r135/jittor_cuda_01/evidence.json",
+        "private-evidence:r135/native_cuda_01/evidence.json"
+      ],
+      "limitations": [
+        "Actual Adapter source remainscae; not relabeled as currentcandidate execution.",
+        "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.",
+        "All4 original Gumbel node assertionsPASS on both; Jittor same5-nodeprocess exits1 due independentHead interfacefailure.",
+        "Registrationblocked by true mixedexit1, not Gumbel productFAIL; no artificial isolatedrun0 created."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "blocked",
+          "hardware": [
+            "CUDA shared device"
+          ],
+          "run_id": "b1_r135_jittor_cuda_01",
+          "coverage_complete": false,
+          "l1_status": "FOUR_SELECTED_ASSERTIONS_PASS;REGISTRATION_BLOCKED_BY_ACTUAL_MIXED_PROCESS_EXIT1",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend assertions only; paired Raw arrays/Max/Mean/P99/RMSE not collected"
+          },
+          "selection": {
+            "reason": "Bounded unexecuted core tensor/sampling official subset",
+            "target_level": "L1",
+            "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt"
+          }
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
+    },
+    {
+      "id": "b1-cuda-gumbel-cache-dtype-columns-r136",
+      "title": "tests/v1/worker/test_gpu_gumbel_sample.py [declared cuda subset]",
+      "catalog_refs": [
+        "test_file:tests/v1/worker/test_gpu_gumbel_sample.py"
+      ],
+      "status": "partial",
+      "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "execution": "Independent unchanged original pytest; every actual process and source preserved"
+      },
+      "models": [],
+      "parameters": {
+        "device": "cuda",
+        "selection_scope": "Explicit configuration subset, not complete aggregate",
+        "input": "Unchanged official fixtures/tensors/assertions",
+        "dtypes": [
+          "float16",
+          "bfloat16",
+          "float32"
+        ],
+        "cache_column_modes": [
+          "scalar",
+          "per-token"
+        ],
+        "selected_function": "test_logits_cache_stores_input_logits_bitwise",
+        "assertion_scope": "Within-backend original raw-input/cache-copy equality; not cross-backend bitwise equality"
+      },
+      "test_nodes": [
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[False-dtype2]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype0]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype1]",
+        "tests/v1/worker/test_gpu_gumbel_sample.py::test_logits_cache_stores_input_logits_bitwise[True-dtype2]"
+      ],
+      "official_examples": [],
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b1_r136_native_cuda_01",
+        "assertions": "Same unchanged original selected nodes; actual Native process exit retained"
+      },
+      "tolerances": {
+        "policy": "No new tolerance or bitwise cross-backend threshold; original assertions preserved"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "scope": "Actual cuda tensor/metadata execution only"
+      },
+      "performance": {},
+      "evidence": [
+        "b1_r136_jittor_cuda_01",
+        "b1_r136_native_cuda_01",
+        "private-evidence:r136/jittor_cuda_01/evidence.json",
+        "private-evidence:r136/native_cuda_01/evidence.json"
+      ],
+      "limitations": [
+        "Actual Adapter source remainscae; not relabeled as currentcandidate execution.",
+        "No fullunit-tests/formal69-task promotion; no cross-backend matched Raw floating-vector audit.",
+        "Original6 parameters BF16/FP16/FP32×scalar/per-token columns allPASS, bothrealprocessesexit0.",
+        "Within-backend input-logits-to-cache bitcopy is officialfunctionality assertion, not cross-backend bitwise/numerical L2 completion; otherGumbelfunctions not inferred PASS."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-18",
+      "review_when": [
+        "upstream, framework, adapter, model, device or test conditions change"
+      ],
+      "backends": {
+        "cpu": {
+          "status": "unverified"
+        },
+        "cuda": {
+          "status": "partial",
+          "hardware": [
+            "CUDA shared device"
+          ],
+          "run_id": "b1_r136_jittor_cuda_01",
+          "coverage_complete": false,
+          "l1_status": "PASS_DECLARED_SUBSET",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Original within-backend assertions only; paired Raw arrays/Max/Mean/P99/RMSE not collected"
+          },
+          "selection": {
+            "reason": "Bounded unexecuted core tensor/sampling official subset",
+            "target_level": "L1",
+            "command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt",
+            "reference_command": "python -B <private-original-pytest-collector>; exact argv and selection retained in hash-bound private receipt"
+          }
+        },
+        "rocm": {
+          "status": "unverified"
+        },
+        "ascend": {
+          "status": "unverified"
+        }
+      }
     }
   ]
 }

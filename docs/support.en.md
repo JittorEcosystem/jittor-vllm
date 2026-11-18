@@ -8,7 +8,7 @@ Work from the top in recommended implementation priority; select a device status
 
 | Item | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|
-| [Unit tests](testing.en.md) | [Partially verified](validation.en.md#unit-tests)<br>86 selected nodes | [Unverified](validation.en.md#unit-tests) | [Unverified](validation.en.md#unit-tests) |
+| [Unit tests](testing.en.md) | [Partially verified](validation.en.md#unit-tests)<br>92 selected nodes | [Unverified](validation.en.md#unit-tests) | [Unverified](validation.en.md#unit-tests) |
 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | [Verified](validation.en.md#examples-basic-offline-inference)<br>3 selected configurations | [Unverified](validation.en.md#examples-basic-offline-inference) | [Unverified](validation.en.md#examples-basic-offline-inference) |
 | [Online serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | [Verified](validation.en.md#examples-basic-online-serving)<br>2 selected configurations | [Unverified](validation.en.md#examples-basic-online-serving) | [Unverified](validation.en.md#examples-basic-online-serving) |
 | [Batched chat API](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | [Verified](validation.en.md#examples-generate-batched-chat-completions-online-py)<br>1 selected configurations | [Unverified](validation.en.md#examples-generate-batched-chat-completions-online-py) | [Unverified](validation.en.md#examples-generate-batched-chat-completions-online-py) |
