@@ -185,6 +185,90 @@ prefill_attn<<<dim3(in0_shape0, __H__), __D__, __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
+_PREFILL_BF16_TILED_SRC = r"""
+__global__ static void prefill_bf16_tiled(@ARGS_DEF) {
+    @PRECALC
+    constexpr int D = 128;
+    constexpr int Tile = 32;
+    const int tok = blockIdx.x;
+    const int head = blockIdx.y;
+    const int d = threadIdx.x;
+    int request = 0;
+    for (; request < in3_shape0 - 1; ++request) {
+        if (tok < (int)@in4(request + 1)) break;
+    }
+    const int last = (int)@in3(request) - (int)@in4(request + 1) + tok;
+    const int kv_head = head / (__H__ / __KH__);
+    const int lane = d % 32;
+    const int warp = d / 32;
+    const float q0 = (float)@in0(tok, head, lane);
+    const float q1 = (float)@in0(tok, head, lane + 32);
+    const float q2 = (float)@in0(tok, head, lane + 64);
+    const float q3 = (float)@in0(tok, head, lane + 96);
+    __shared__ float scores[Tile];
+    __shared__ float weights[Tile];
+    __shared__ float max_score, alpha, denominator;
+    if (d == 0) {
+        max_score = -1.0e30f;
+        denominator = 0.0f;
+    }
+    __syncthreads();
+    float acc = 0.0f;
+    for (int start = 0; start <= last; start += Tile) {
+        const int count = min(Tile, last - start + 1);
+        // Four warps compute distinct QK scores for the same output row.
+        for (int i = warp; i < Tile; i += 4) {
+            float score = -1.0e30f;
+            if (i < count) {
+                const int key = start + i;
+                const int block = (int)@in2(request, key / __S__);
+                const int offset = key % __S__;
+                float dot = q0 * (float)@in1(block, kv_head, offset, lane);
+                dot = fmaf(q1, (float)@in1(block, kv_head, offset, lane + 32), dot);
+                dot = fmaf(q2, (float)@in1(block, kv_head, offset, lane + 64), dot);
+                dot = fmaf(q3, (float)@in1(block, kv_head, offset, lane + 96), dot);
+                for (int shift = 16; shift > 0; shift >>= 1)
+                    dot += __shfl_down_sync(0xffffffffu, dot, shift);
+                score = dot * (float)__SCALE__;
+            }
+            if (lane == 0) scores[i] = score;
+        }
+        __syncthreads();
+        if (warp == 0) {
+            const float score = scores[lane];
+            float tile_max = score;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                tile_max = fmaxf(tile_max, __shfl_down_sync(0xffffffffu, tile_max, shift));
+            const float updated_max = fmaxf(max_score, __shfl_sync(0xffffffffu, tile_max, 0));
+            const float weight = __expf(score - updated_max);
+            // Preserve vLLM's BF16 P*V input boundary; keep the denominator FP32.
+            weights[lane] = (float)out0_type(weight);
+            float sum = weight;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                sum += __shfl_down_sync(0xffffffffu, sum, shift);
+            if (lane == 0) {
+                alpha = __expf(max_score - updated_max);
+                denominator = denominator * alpha + sum;
+                max_score = updated_max;
+            }
+        }
+        __syncthreads();
+        float tile_acc = 0.0f;
+        for (int i = 0; i < count; ++i) {
+            const int key = start + i;
+            const int block = (int)@in2(request, key / __S__);
+            const int offset = key % __S__;
+            tile_acc = fmaf(weights[i], (float)@in1(block, kv_head, offset, D + d), tile_acc);
+        }
+        acc = acc * alpha + tile_acc;
+        __syncthreads();
+    }
+    @out0(tok, head, d) = out0_type(acc / denominator);
+}
+prefill_bf16_tiled<<<dim3(in0_shape0, __H__), 128>>>(@ARGS);
+"""
+
+
 _MAX_NATIVE_PREFILL_QUERY = 128
 _PREFILL_REPLAY_DTYPES = ("float32", "torch.float32", "bfloat16", "torch.bfloat16")
 
@@ -197,8 +281,9 @@ def _prefill_shapes(attn_metadata, query, kv_cache):
         return False
     if int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0:
         return False
-    if int(getattr(attn_metadata, "max_query_len", 0)) > _MAX_NATIVE_PREFILL_QUERY:
-        # The pinned tiled Triton kernel is much faster for long prompts.
+    if (int(getattr(attn_metadata, "max_query_len", 0)) > _MAX_NATIVE_PREFILL_QUERY
+            or int(getattr(attn_metadata, "max_seq_len", 0)) > _MAX_NATIVE_PREFILL_QUERY):
+        # The pinned Triton kernel handles longer queries and cached contexts.
         return False
     tokens, heads, _ = (int(s) for s in query.shape)
     kv_heads = int(kv_cache.shape[1])
@@ -213,10 +298,10 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
                        query_start_loc, scale):
     """Causal paged prefill attention as one jt.code kernel.
 
-    Opt-in: ``JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1``.  It gives the same
-    numbers as vLLM's Triton prefill without a host-side kernel launch, which
-    is what a later step capture would need; on its own it did not move the
-    decode benchmark (the prefill is dispatch-bound across the whole layer).
+    Opt-in: ``JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1``. The CUDA kernel
+    participates in step capture. The BF16 kernel for 128-wide heads uses
+    matching 32-key tiles and vLLM's BF16 probability input to the value dot
+    product, with FP32 online softmax statistics.
     """
     if os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "0") != "1":
         return None
@@ -228,8 +313,10 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
         return None
     if tokens > 4096 or width < 2 * head_dim:
         return None
-    source = (_PREFILL_ATTN_SRC
-              .replace("__D__", str(head_dim))
+    template = _PREFILL_ATTN_SRC
+    if head_dim == 128 and str(query.dtype) in ("bfloat16", "torch.bfloat16"):
+        template = _PREFILL_BF16_TILED_SRC
+    source = (template.replace("__D__", str(head_dim))
               .replace("__H__", str(heads))
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size))
