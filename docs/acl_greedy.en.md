@@ -35,6 +35,9 @@ eagerly loads the unselected V2 NaN metrics kernel. Actual V2 branches still
 import and call their original provider. The logits module keeps its original
 Inductor/libdevice import on this path; no Triton namespace or NaN implementation
 is supplied. CUDA's existing import adaptation is unchanged.
+The Worker's separate relative `gpu.warmup` import is likewise deferred to its
+one existing `use_v2_model_runner` branch, under the exact Worker source guard.
+Its V1 sampler warmup `elif` branch and all warmup calls are unchanged.
 
 After reusing an authorized host launcher, device lease, existing legal Core and
 isolated environment, run once:

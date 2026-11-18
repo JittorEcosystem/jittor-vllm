@@ -17,6 +17,9 @@ kernel_warmup，后者会提前导入 FlashInfer cache helper。加载器的来�
 真正进入这些分支时仍导入并调用原 provider。此路径的 logits 模块保留原
 Inductor/libdevice 导入，不提供 Triton 命名空间或替代 NaN 实现；CUDA 原导入
 适配保持不变。
+Worker 中另一处相对 `gpu.warmup` 导入同样移入原有唯一
+`use_v2_model_runner` 分支，并核对完整 Worker 源码。V1 sampler warmup 的
+`elif` 分支及所有 warmup 调用保持原样。
 
 固定0.29.0+cpu工件已有合法的`processed_logits`分支：原profile/warmup仍运行，
 首轮使用全局`rand_like`和`exponential_`；只有冗余的第二次私有Generator warmup

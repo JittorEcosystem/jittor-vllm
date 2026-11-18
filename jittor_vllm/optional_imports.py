@@ -48,6 +48,8 @@ LOGITS_MODULE = "vllm.v1.worker.gpu.metrics.logits"
 CUMEM_MODULE = "vllm.device_allocator.cumem"
 SPARSE_WARMUP_MODULE = "vllm.model_executor.warmup.flashinfer_sparse_mla_warmup"
 SPARSE_WARMUP_SOURCE_SHA256 = "b95e6865be25c2cad3c8d7e5a7c1c88f1cdcb72ff9e7e81dfe7a618ab56faa7b"
+GPU_WORKER_MODULE = "vllm.v1.worker.gpu_worker"
+GPU_WORKER_SOURCE_SHA256 = "b0f39124f31ead3d2d20f1c6ac8696393c0ed6fed585ba8d31a4f7673e390407"
 UPSTREAM_VERSION = "0.29.0"
 UPSTREAM_COMMIT = "98dff2a81d747d1dba01a47f939f48c3526d4206"
 SOURCE_SHA256 = "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7"
@@ -165,6 +167,35 @@ def _compile_cumem_source(source, filename, version):
     return compile(tree, filename, "exec", dont_inherit=True)
 
 
+def _compile_gpu_worker_source(source, filename, version):
+    """Keep V2 kernel warmup's dependency inside its original V2 branch."""
+    if version != UPSTREAM_VERSION:
+        raise UnsupportedOptionalImport("GPU Worker deferral requires vLLM 0.29.0")
+    if hashlib.sha256(source).hexdigest() != GPU_WORKER_SOURCE_SHA256:
+        raise UnsupportedOptionalImport("GPU Worker source SHA256 changed")
+    tree = ast.parse(source, filename=filename)
+    imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)
+               and node.module == "gpu.warmup" and node.level == 1]
+    workers = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Worker"]
+    methods = [node for worker in workers for node in worker.body
+               if isinstance(node, ast.FunctionDef) and node.name == "compile_or_warm_up_model"]
+    if (len(imports) != 1 or len(imports[0].names) != 1
+            or imports[0].names[0].name != "warmup_kernels"
+            or imports[0].names[0].asname is not None or len(methods) != 1):
+        raise UnsupportedOptionalImport("GPU Worker import/consumer shape changed")
+    uses = [node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == "warmup_kernels"]
+    branches = [node for node in ast.walk(methods[0]) if isinstance(node, ast.If)
+                and ast.unparse(node.test) == "self.use_v2_model_runner"
+                and any(id(use) == id(child) for use in uses for stmt in node.body
+                        for child in ast.walk(stmt))]
+    if len(uses) != 1 or len(branches) != 1 or not isinstance(uses[0].ctx, ast.Load):
+        raise UnsupportedOptionalImport("GPU Worker V2 consumers changed")
+    tree.body.remove(imports[0])
+    branches[0].body.insert(0, ast.copy_location(copy.deepcopy(imports[0]), branches[0].body[0]))
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
 class _LazyCompilationImport(importlib.abc.Loader):
     def __init__(self, delegate, filename, fullname=TARGET_MODULE):
         self.delegate = delegate
@@ -190,6 +221,7 @@ class _LazyCompilationImport(importlib.abc.Loader):
         else:
             compiler = {LOGITS_MODULE: _compile_logits_source,
                         SPARSE_WARMUP_MODULE: _compile_sparse_warmup_source,
+                        GPU_WORKER_MODULE: _compile_gpu_worker_source,
                         CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)
             code = compiler(source, self.filename, version)
         exec(code, vars(module))
@@ -210,7 +242,7 @@ def _acl_greedy_selected():
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
     acl_greedy = _acl_greedy_selected()
-    if fullname == SPARSE_WARMUP_MODULE:
+    if fullname in (SPARSE_WARMUP_MODULE, GPU_WORKER_MODULE):
         if not acl_greedy:
             return None
     elif fullname != CUMEM_MODULE and (

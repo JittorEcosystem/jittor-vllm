@@ -319,18 +319,69 @@ def test_sparse_wrong_source_version_and_consumer_rejected(monkeypatch):
         optional._compile_sparse_warmup_source(changed, 'sparse.py', '0.29.0')
 
 
-def test_sparse_only_selected_by_explicit_acl_greedy_entry(monkeypatch):
+@pytest.mark.parametrize('module', [optional.SPARSE_WARMUP_MODULE, optional.GPU_WORKER_MODULE])
+def test_sparse_only_selected_by_explicit_acl_greedy_entry(monkeypatch, module):
     for name in ['JT_BACKEND', 'JITTOR_VLLM_PLATFORM', 'JITTOR_VLLM_ACL_GREEDY_ENGINE']:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv(optional.OPT_IN, '1')
-    assert optional.find_spec(optional.SPARSE_WARMUP_MODULE, []) is None
+    assert optional.find_spec(module, []) is None
     monkeypatch.setenv('JT_BACKEND', 'cuda')
     monkeypatch.setenv('JITTOR_VLLM_ACL_GREEDY_ENGINE', '1')
-    assert optional.find_spec(optional.SPARSE_WARMUP_MODULE, []) is None
+    assert optional.find_spec(module, []) is None
     monkeypatch.setenv('JT_BACKEND', 'acl')
     monkeypatch.setenv('JITTOR_VLLM_PLATFORM', 'acl')
     with pytest.raises(optional.UnsupportedOptionalImport, match='source loader'):
-        optional.find_spec(optional.SPARSE_WARMUP_MODULE, [])
+        optional.find_spec(module, [])
+
+
+WORKER_FIXTURE = b'''from .gpu.warmup import warmup_kernels
+
+class Worker:
+    def compile_or_warm_up_model(self):
+        if self.use_v2_model_runner:
+            warmup_kernels(self.model_runner, self.execute_model, self.sample_tokens)
+        elif self.is_last_rank:
+            self.original_v1_warmup()
+'''
+
+
+def test_worker_defers_v2_and_retains_original_v1_warmup(monkeypatch):
+    monkeypatch.setattr(optional, 'GPU_WORKER_SOURCE_SHA256', hashlib.sha256(WORKER_FIXTURE).hexdigest())
+    original_import = builtins.__import__
+    imports, warmups = [], []
+    def unavailable(name, *args, **kwargs):
+        if name == 'gpu.warmup':
+            imports.append(name)
+            raise ModuleNotFoundError("No module named 'torch._inductor.runtime'",
+                                      name='torch._inductor.runtime')
+        return original_import(name, *args, **kwargs)
+    monkeypatch.setattr(builtins, '__import__', unavailable)
+    with pytest.raises(ModuleNotFoundError, match='torch._inductor.runtime'):
+        exec(compile(WORKER_FIXTURE, 'worker.py', 'exec'), {})
+    imports.clear()
+    namespace = {}
+    exec(optional._compile_gpu_worker_source(WORKER_FIXTURE, 'worker.py', '0.29.0'), namespace)
+    worker = namespace['Worker']()
+    worker.use_v2_model_runner = False
+    worker.is_last_rank = True
+    worker.original_v1_warmup = lambda: warmups.append('original V1 branch')
+    worker.compile_or_warm_up_model()
+    assert warmups == ['original V1 branch'] and imports == []
+    worker.use_v2_model_runner = True
+    with pytest.raises(ModuleNotFoundError, match='torch._inductor.runtime'):
+        worker.compile_or_warm_up_model()
+    assert imports == ['gpu.warmup'] and warmups == ['original V1 branch']
+
+
+def test_worker_rejects_wrong_source_version_or_consumer(monkeypatch):
+    with pytest.raises(optional.UnsupportedOptionalImport, match='requires'):
+        optional._compile_gpu_worker_source(WORKER_FIXTURE, 'worker.py', '0.28.0')
+    with pytest.raises(optional.UnsupportedOptionalImport, match='SHA256'):
+        optional._compile_gpu_worker_source(WORKER_FIXTURE, 'worker.py', '0.29.0')
+    changed = WORKER_FIXTURE.replace(b'if self.use_v2_model_runner:', b'if True:')
+    monkeypatch.setattr(optional, 'GPU_WORKER_SOURCE_SHA256', hashlib.sha256(changed).hexdigest())
+    with pytest.raises(optional.UnsupportedOptionalImport, match='V2 consumers'):
+        optional._compile_gpu_worker_source(changed, 'worker.py', '0.29.0')
 
 
 @pytest.mark.parametrize("version", ["0.28.0", "0.29.0+local", "0.29.1", None])
