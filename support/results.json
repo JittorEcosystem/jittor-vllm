@@ -40973,15 +40973,15 @@
         "seed": 0
       },
       "command": [
-        "/home/quser/mzh/jittor-vllm-ngram/precision/run_case.py",
+        "${NGRAM_STATE}/precision/run_case.py",
         "--backend",
         "jittor",
         "--model",
         "models/Qwen3-0.6B",
         "--output",
-        "/home/quser/mzh/jittor-vllm-ngram/precision/legacy-float32-proposed",
+        "${NGRAM_STATE}/precision/legacy-float32-proposed",
         "--workload",
-        "/home/quser/mzh/jittor-vllm-ngram/precision/first.json",
+        "${NGRAM_STATE}/precision/first.json",
         "--mode",
         "baseline",
         "--logprobs",
@@ -41026,15 +41026,15 @@
         "seed": 0
       },
       "command": [
-        "/home/quser/mzh/jittor-vllm-ngram/precision/run_case.py",
+        "${NGRAM_STATE}/precision/run_case.py",
         "--backend",
         "jittor",
         "--model",
         "models/Qwen3-0.6B",
         "--output",
-        "/home/quser/mzh/jittor-vllm-ngram/precision/legacy-float16-proposed",
+        "${NGRAM_STATE}/precision/legacy-float16-proposed",
         "--workload",
-        "/home/quser/mzh/jittor-vllm-ngram/precision/first.json",
+        "${NGRAM_STATE}/precision/first.json",
         "--mode",
         "baseline",
         "--logprobs",
@@ -41079,15 +41079,15 @@
         "seed": 0
       },
       "command": [
-        "/home/quser/mzh/jittor-vllm-ngram/precision/run_case.py",
+        "${NGRAM_STATE}/precision/run_case.py",
         "--backend",
         "jittor",
         "--model",
         "models/Qwen3-0.6B",
         "--output",
-        "/home/quser/mzh/jittor-vllm-ngram/precision/legacy-bfloat16-proposed",
+        "${NGRAM_STATE}/precision/legacy-bfloat16-proposed",
         "--workload",
-        "/home/quser/mzh/jittor-vllm-ngram/precision/first.json",
+        "${NGRAM_STATE}/precision/first.json",
         "--mode",
         "baseline",
         "--logprobs",
@@ -41132,15 +41132,15 @@
         "seed": 0
       },
       "command": [
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/run_case.py",
+        "${NGRAM_STATE}/precision-next/run_case.py",
         "--backend",
         "jittor",
         "--model",
         "models/Qwen3-0.6B",
         "--output",
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/legacy-float32-proposed",
+        "${NGRAM_STATE}/precision-next/legacy-float32-proposed",
         "--workload",
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/first.json",
+        "${NGRAM_STATE}/precision-next/first.json",
         "--mode",
         "baseline",
         "--logprobs",
@@ -41185,15 +41185,15 @@
         "seed": 0
       },
       "command": [
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/run_case.py",
+        "${NGRAM_STATE}/precision-next/run_case.py",
         "--backend",
         "jittor",
         "--model",
         "models/Qwen3-0.6B",
         "--output",
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/legacy-float16-proposed",
+        "${NGRAM_STATE}/precision-next/legacy-float16-proposed",
         "--workload",
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/first.json",
+        "${NGRAM_STATE}/precision-next/first.json",
         "--mode",
         "baseline",
         "--logprobs",
@@ -41238,15 +41238,15 @@
         "seed": 0
       },
       "command": [
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/run_case.py",
+        "${NGRAM_STATE}/precision-next/run_case.py",
         "--backend",
         "jittor",
         "--model",
         "models/Qwen3-0.6B",
         "--output",
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/legacy-bfloat16-proposed",
+        "${NGRAM_STATE}/precision-next/legacy-bfloat16-proposed",
         "--workload",
-        "/home/quser/mzh/jittor-vllm-ngram/precision-next/first.json",
+        "${NGRAM_STATE}/precision-next/first.json",
         "--mode",
         "baseline",
         "--logprobs",
@@ -46237,6 +46237,13 @@
         "cuda_core_passed": 10,
         "cuda_adapter_passed": 6,
         "adapter_host_passed": 404
+      },
+      "archive_verification": {
+        "files": 21244,
+        "uncompressed_bytes": 19924695817,
+        "archive_bytes": 2580301207,
+        "sha256": "76dbc37a139150c2def764cfc54606f36e4dc1a3942d17c6d266b61cc4515e87",
+        "method": "Full member verification on the GPU host and again after transfer."
       }
     }
   }

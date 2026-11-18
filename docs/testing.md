@@ -211,3 +211,5 @@ FP32 的首个偏差可以在相同的输入上复现。第一层 RMSNorm 原有
 常规 BF16 每版两轮交替计时，各十个整轮样本。变更前／后中位数为 7.776/7.747 秒，原生中位数 3.435 秒。Jittor 严格 BF16 为 14.318 秒（五次）。这些计时不采集 logits/logprobs。其他芯片、其他模型和默认 FlashAttention 的数值一致性不在本次验证范围，支持表继续标记部分验证。完整记录见 `maintenance_regressions.ngram_fp32_logprobs`；证据包中的 `reproduce.sh` 可重跑。
 
 在真实词表 logits 上同步测量 log-softmax 加 top-k=5，一次调用的中位数从 1.132 ms 降至 0.173 ms，原生为 0.108 ms。CUDA 核心专项 10 项、adapter 精度专项 6 项均通过。CPU 核心回归 329 通过，结构回归 1,665 通过、4 跳过。CPU 检查使用仅含当前 checkout 的私有 Git 配置，在 q1 的 Git 2.34.1 和本机 Git 2.54 上均执行了隔离断言。
+
+复核这组结果时，从[已验证的核心提交](https://github.com/Mo-ZheHan/jittor/commit/83d94e547fd5136629b191327a6b722106e4e33f) 构建 `jittor` 和 `jittor-compat`，并使用本节记录的 adapter。默认依赖仍固定为 `0a23c24`。证据包 `fp32-logprob-evidence.tar.gz` 含 21,244 个文件；下载后可对照 `support/results.json` 中的 `archive_verification.sha256`，再用包内的 `seal.py verify` 核对逐文件清单。验收记录命令中的 `${NGRAM_STATE}` 表示实验根目录。
