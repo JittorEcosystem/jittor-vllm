@@ -7528,9 +7528,9 @@
       "catalog_refs": [
         "example:examples/features/speculative_decoding/spec_decode_offline.py"
       ],
-      "status": "partial",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+      "adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -7557,14 +7557,17 @@
       "performance": "This installed-combination audit is for correctness; previous benchmark figures retain their original baseline.",
       "evidence": [
         "ngram_merged_official_jittor",
-        "ngram_merged_official_native_triton"
+        "ngram_merged_official_native_triton",
+        "b_r139_jittor_ngram_impact_blocked"
       ],
       "limitations": [
         "CUDA TP1 eager greedy N-gram only; the other speculative methods and chips were not rerun.",
-        "Native automatic attention selection and explicit TRITON_ATTN are separate comparisons."
+        "Native automatic attention selection and explicit TRITON_ATTN are separate comparisons.",
+        "Current independent candidate environment with FlashInfer0.6.18 cannot initialize its Sampler: torch.torch_version is absent. Official generation NOT_RUN. This does not rewrite or disprove the prior successful installation record.",
+        "Parent main and candidate both fail the same minimal FlashInfer import; the compatibility blocker is separate from FP32 LM Head math. No sampler override or unchecked package change was used."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-18",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -7573,12 +7576,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "partial",
-          "run_id": "ngram_merged_official_jittor",
+          "status": "blocked",
+          "run_id": "b_r139_jittor_ngram_impact_blocked",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
           "coverage_complete": false,
+          "l1_status": "BLOCKED_FRAMEWORK_API_BEFORE_GENERATION",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No generated outputs or Raw vectors in current failed initialization"
+          },
+          "scope": "Current independent environment only; prior successful configuration remains in validation_history with its actual source/run",
+          "selection": {
+            "reason": "Original N-gram script on the promoted defaults; separate frozen workload and long-input audit.",
+            "target_level": "L1",
+            "reference_command": "${NGRAM_STATE}/torch-reference/bin/python ${NGRAM_STATE}/checks_slurm/official_control.py ${NGRAM_STATE}/gpu-evidence/official-native-triton ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output",
+            "command": "${NGRAM_STATE}/jt-installed/bin/python ${NGRAM_STATE}/checks_slurm/observe_official.py ${NGRAM_STATE}/gpu-evidence/official-jittor ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output"
+          },
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "da138408beaedae8251047d667c07d7f53e8c0c7",
@@ -7611,17 +7626,7 @@
                 "dtype": "bfloat16"
               }
             }
-          },
-          "selection": {
-            "reason": "Original N-gram script on the promoted defaults; separate frozen workload and long-input audit.",
-            "target_level": "L1",
-            "reference_command": "${NGRAM_STATE}/torch-reference/bin/python ${NGRAM_STATE}/checks_slurm/official_control.py ${NGRAM_STATE}/gpu-evidence/official-native-triton ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output",
-            "command": "${NGRAM_STATE}/jt-installed/bin/python ${NGRAM_STATE}/checks_slurm/observe_official.py ${NGRAM_STATE}/gpu-evidence/official-jittor ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output"
-          },
-          "l2_audit": {
-            "status": "not_evaluated"
-          },
-          "scope": "Official script L1; eight independent raw numerical pairings are recorded separately."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -7633,7 +7638,125 @@
       "previous_configuration": {
         "case_id": "example:examples/features/speculative_decoding/spec_decode_offline.py",
         "snapshot": "20ba31657260b27feb4414d3950e480c7b1c8fc3"
-      }
+      },
+      "validation_history": [
+        {
+          "reason": "Preserve exact prior successful source/configuration; not recertified after candidate source delta because current independent environment fails initialization",
+          "case": {
+            "id": "example:examples/features/speculative_decoding/spec_decode_offline.py",
+            "title": "examples/features/speculative_decoding/spec_decode_offline.py",
+            "catalog_refs": [
+              "example:examples/features/speculative_decoding/spec_decode_offline.py"
+            ],
+            "status": "partial",
+            "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+            "adapter_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+            "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+            "environment": {
+              "python": "3.11.17",
+              "os": "Linux x86_64",
+              "gpu": "NVIDIA GeForce RTX 4090",
+              "driver": "580.178.04",
+              "cuda_toolkit": "13.0.88"
+            },
+            "models": [
+              "Qwen/Qwen3-0.6B"
+            ],
+            "parameters": {
+              "dtype": "bfloat16",
+              "input": "Four original random 128-token prompts, 64 output tokens each, TP1, eager, N-gram k=2, lookup 1..4",
+              "attention_backend": "TRITON_ATTN"
+            },
+            "test_nodes": [],
+            "official_examples": [
+              "examples/features/speculative_decoding/spec_decode_offline.py"
+            ],
+            "oracle": "Independent native vLLM 0.29.0 on the same RTX 4090 with the same attention backend.",
+            "tolerances": "Official script: exact complete output token sequences. Independent numerical audit: exact raw logits, public logprobs and ranks.",
+            "device_execution": "Jittor CUDA model parameters and zero runtime fallbacks verified in the worker.",
+            "performance": "This installed-combination audit is for correctness; previous benchmark figures retain their original baseline.",
+            "evidence": [
+              "ngram_merged_official_jittor",
+              "ngram_merged_official_native_triton"
+            ],
+            "limitations": [
+              "CUDA TP1 eager greedy N-gram only; the other speculative methods and chips were not rerun.",
+              "Native automatic attention selection and explicit TRITON_ATTN are separate comparisons."
+            ],
+            "owner": "Agent B",
+            "reviewed_at": "2026-11-18",
+            "review_when": [
+              "upstream, framework, adapter, model, device or test conditions change"
+            ],
+            "backends": {
+              "cpu": {
+                "status": "unverified"
+              },
+              "cuda": {
+                "status": "partial",
+                "run_id": "ngram_merged_official_jittor",
+                "hardware": [
+                  "NVIDIA GeForce RTX 4090"
+                ],
+                "coverage_complete": false,
+                "previous_baseline": {
+                  "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+                  "adapter_commit": "da138408beaedae8251047d667c07d7f53e8c0c7",
+                  "claim": {
+                    "status": "partial",
+                    "hardware": [
+                      "NVIDIA GeForce RTX 4090"
+                    ],
+                    "run_id": "r59_jittor_ngram",
+                    "coverage_complete": false,
+                    "l1_status": "PASS",
+                    "l2_audit": {
+                      "status": "descriptive_complete",
+                      "scope": "Matched4 first-prefill complete vocab rows plus actual request3 generatedposition49 complete vocab under identical128prompt+48generatedhistory and actual batch input/positions. Later divergent histories are not compared as independent errors. BF16 Raw Logits only;Processed Logits,Logprobs,all other positions and KVbytes NOT_COLLECTED. Bothoriginal backends recorded,not identicalAttentionimplementation. No official quantitative threshold."
+                    },
+                    "selection": {
+                      "reason": "Independently verify exact PR38 N-gram candidate and realdraft/accept path without promoting other unexecuted workflows",
+                      "target_level": "L2",
+                      "command": "python /home/chk/jittor-lab/_state/support-ngram-followup-b-r59/run_ngram.py jittor jittor_window_01",
+                      "reference_command": "python /home/chk/jittor-lab/_state/support-ngram-followup-b-r59/run_ngram.py native native_window_02"
+                    },
+                    "scope": "Complete declared Ngram configuration L1 plus bounded firstprefill+actualposition49 numerical audit;three-source whole task remains incomplete.",
+                    "version_review": {
+                      "current_adapter_commit": "2c689cd6a971119ce948ed6e779508bcc62cd6e3",
+                      "kind": "cuda-recorded-dtype",
+                      "actual_original_run_unchanged": true,
+                      "regression_run_ids": [
+                        "r103_bfloat16_replay_off_source_regression"
+                      ],
+                      "dtype": "bfloat16"
+                    }
+                  }
+                },
+                "selection": {
+                  "reason": "Original N-gram script on the promoted defaults; separate frozen workload and long-input audit.",
+                  "target_level": "L1",
+                  "reference_command": "${NGRAM_STATE}/torch-reference/bin/python ${NGRAM_STATE}/checks_slurm/official_control.py ${NGRAM_STATE}/gpu-evidence/official-native-triton ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output",
+                  "command": "${NGRAM_STATE}/jt-installed/bin/python ${NGRAM_STATE}/checks_slurm/observe_official.py ${NGRAM_STATE}/gpu-evidence/official-jittor ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output"
+                },
+                "l2_audit": {
+                  "status": "not_evaluated"
+                },
+                "scope": "Official script L1; eight independent raw numerical pairings are recorded separately."
+              },
+              "rocm": {
+                "status": "unverified"
+              },
+              "ascend": {
+                "status": "unverified"
+              }
+            },
+            "previous_configuration": {
+              "case_id": "example:examples/features/speculative_decoding/spec_decode_offline.py",
+              "snapshot": "20ba31657260b27feb4414d3950e480c7b1c8fc3"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "example:examples/features/structured_outputs/structured_outputs_client.py",
@@ -74606,41 +74729,48 @@
       "catalog_refs": [
         "test_file:tests/v1/sample/test_head_dtype.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "framework": "2.0.2",
-        "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "execution": "Independent Native/Jittor CUDA processes, exact candidate and original tests"
       },
       "models": [],
       "parameters": {
-        "device": "cpu",
-        "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
-        "selection_scope": "Explicit selected CPU node subset; not whole file",
-        "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+        "device": "cuda",
+        "dtype": [
+          "float16",
+          "bfloat16"
+        ],
+        "head_dtype": "float32",
+        "input": "Seven original non-E2E CUDA nodes plus eight deterministic projection fixtures; default device CUDA declared externally"
       },
       "test_nodes": [
         "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
-        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype",
-        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing"
+        "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path",
+        "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype"
       ],
       "official_examples": [],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "b1_r123_native_cpu_01",
-        "assertions": "Same unchanged original CPU nodes"
+        "run_id": "b_r139_native_head_cuda"
       },
       "tolerances": {
-        "policy": "No added tolerance; original exact/torch.testing assertions retained"
+        "policy": "Original official assertions preserved; supplemental paired metrics descriptive, no new threshold"
       },
       "device_execution": {
-        "probe_device": "cpu",
+        "probe_device": "cuda:0",
         "fallback_count": 0,
-        "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
       },
       "performance": {},
       "evidence": [
@@ -74649,7 +74779,9 @@
         "b1_r123_jittor_cpu_retry_02",
         "b1_r123_native_cpu_01",
         "b1_r123_native_cpu_noflashinfer_03",
-        "private-evidence:r123/support-sampling-head-core-b1-r123/SAMPLING_HEAD_CORE_FINAL_AUDIT.json"
+        "private-evidence:r123/support-sampling-head-core-b1-r123/SAMPLING_HEAD_CORE_FINAL_AUDIT.json",
+        "b_r139_native_head_cuda",
+        "b_r139_jittor_head_cuda"
       ],
       "limitations": [
         "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
@@ -74657,10 +74789,13 @@
         "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
         "Six ordinary head functions passed across two actual Jittor processes; only three retry nodes bind this partial claim because initial7-node process exited1.",
         "Initial3 NO_BUILD CPU-BLAS environment failures retained; explicit public CPU BLAS preparation4.422430695s left Core SHA unchanged.",
-        "CUDA mm fastpath and OPT e2e NOT_RUN; no whole-file or CUDA PASS."
+        "CUDA mm fastpath and OPT e2e NOT_RUN; no whole-file or CUDA PASS.",
+        "Current CUDA claim covers seven selected official nodes and declared operator fixtures only; full-file OPT E2E remains blocked before generation by torch.torch_version import.",
+        "FP32 copies of low-precision operands are made on every selected projection; peak model memory and throughput equivalence not measured.",
+        "Earlier CPU records retain their original Framework/Adapter identity; they are not recertified by this CUDA run."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-18",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -74704,7 +74839,23 @@
           "run_id": "b1_r123_jittor_cpu_retry_02"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "run_id": "b_r139_jittor_head_cuda",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": false,
+          "l1_status": "PASS_SEVEN_SELECTED_OFFICIAL_CUDA_NODES",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Eight declared deterministic FP16/BF16 projection fixtures plus two updated-weight outputs only. No model Raw Logits, Processed Logits, Logprobs, sequence quality or full-vocabulary coverage claim."
+          },
+          "selection": {
+            "reason": "Independent acceptance of Adapter-local FP32 LM Head compatibility, without changing global torch.mm or claiming full OPT generation",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor official_numeric",
+            "reference_command": "python <private-controller> native official_numeric"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -74712,7 +74863,126 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "validation_history": [
+        {
+          "reason": "PR106 independent current-pin CUDA acceptance; preceding CPU evidence and its real identities retained",
+          "case": {
+            "id": "test_file:tests/v1/sample/test_head_dtype.py",
+            "title": "tests/v1/sample/test_head_dtype.py",
+            "catalog_refs": [
+              "test_file:tests/v1/sample/test_head_dtype.py"
+            ],
+            "status": "unverified",
+            "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+            "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+            "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+            "environment": {
+              "python": "3.11.17",
+              "vllm": "0.29.0",
+              "framework": "2.0.2",
+              "execution": "Independent Native/Jittor unchanged official CPU pytest processes"
+            },
+            "models": [],
+            "parameters": {
+              "device": "cpu",
+              "input": "Unmodified official nodes and conftest; host metadata/CPU tensor assertions only",
+              "selection_scope": "Explicit selected CPU node subset; not whole file",
+              "VLLM_USE_FLASHINFER_SAMPLER": "UNSET"
+            },
+            "test_nodes": [
+              "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+              "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype",
+              "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing"
+            ],
+            "official_examples": [],
+            "oracle": {
+              "backend": "Independent Native PyTorch-vLLM0.29.0",
+              "run_id": "b1_r123_native_cpu_01",
+              "assertions": "Same unchanged original CPU nodes"
+            },
+            "tolerances": {
+              "policy": "No added tolerance; original exact/torch.testing assertions retained"
+            },
+            "device_execution": {
+              "probe_device": "cpu",
+              "fallback_count": 0,
+              "scope": "Host metadata and explicit CPU tensors only; no CUDA statement"
+            },
+            "performance": {},
+            "evidence": [
+              "b1_r123_jittor_cpu_01",
+              "b1_r123_jittor_cpu_noflashinfer_03",
+              "b1_r123_jittor_cpu_retry_02",
+              "b1_r123_native_cpu_01",
+              "b1_r123_native_cpu_noflashinfer_03",
+              "private-evidence:r123/support-sampling-head-core-b1-r123/SAMPLING_HEAD_CORE_FINAL_AUDIT.json"
+            ],
+            "limitations": [
+              "Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.",
+              "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.",
+              "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.",
+              "Six ordinary head functions passed across two actual Jittor processes; only three retry nodes bind this partial claim because initial7-node process exited1.",
+              "Initial3 NO_BUILD CPU-BLAS environment failures retained; explicit public CPU BLAS preparation4.422430695s left Core SHA unchanged.",
+              "CUDA mm fastpath and OPT e2e NOT_RUN; no whole-file or CUDA PASS."
+            ],
+            "owner": "Agent B",
+            "reviewed_at": "2026-11-18",
+            "review_when": [
+              "upstream, framework, adapter, model, device or test conditions change"
+            ],
+            "backends": {
+              "cpu": {
+                "status": "unverified",
+                "coverage_complete": false,
+                "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+                "previous_baseline": {
+                  "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+                  "adapter_commit": "cae4464640e5570c09993790fd8ab1030c34c591",
+                  "claim": {
+                    "status": "partial",
+                    "hardware": [
+                      "Linux x86_64"
+                    ],
+                    "run_id": "b1_r123_jittor_cpu_retry_02",
+                    "coverage_complete": false,
+                    "l1_status": "PASS_DECLARED_CPU_ASSERTIONS",
+                    "l2_audit": {
+                      "status": "not_evaluated",
+                      "reason": "Original within-backend CPU numeric assertions only; paired raw vectors not collected"
+                    },
+                    "selection": {
+                      "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+                      "target_level": "Host",
+                      "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+                      "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+                    }
+                  }
+                },
+                "selection": {
+                  "reason": "Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained",
+                  "target_level": "Host",
+                  "command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt",
+                  "reference_command": "python -B <private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt"
+                },
+                "hardware": [
+                  "Linux x86_64"
+                ],
+                "run_id": "b1_r123_jittor_cpu_retry_02"
+              },
+              "cuda": {
+                "status": "unverified"
+              },
+              "rocm": {
+                "status": "unverified"
+              },
+              "ascend": {
+                "status": "unverified"
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "id": "test_file:tests/v1/sample/test_logprobs.py",

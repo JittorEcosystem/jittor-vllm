@@ -28,6 +28,7 @@ HOST_FILES = frozenset((
     'tests/test_async_fetch_output.py',
     'tests/test_aux_sampling_snapshots.py',
     'tests/test_backend.py',
+    'tests/test_head_dtype_compat.py',
     'tests/test_structured_output.py',
     'tests/test_prompt_embeds.py',
     'tests/test_fused_block_metadata.py',

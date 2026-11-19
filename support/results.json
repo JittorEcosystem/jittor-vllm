@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+  "adapter_code_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -53185,6 +53185,468 @@
       "stdout_artifact": "private-evidence:r158/native_cpu_01/run.log",
       "stdout_sha256": "91404831fd0d8600533206513fda4a912ace66e6a4de1d8862a63bae4cf0d9d9",
       "process_seconds": 15.014816712005995
+    },
+    "b_r139_native_head_cuda": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "paired public pin; Native uses independent PyTorch",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+        "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path",
+        "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype"
+      ],
+      "node_outcomes": {
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype": "passed"
+      },
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "test_file": "tests/v1/sample/test_head_dtype.py",
+        "selection": "all seven non-E2E original nodes",
+        "default_device": "cuda",
+        "dtype": [
+          "float16",
+          "bfloat16"
+        ],
+        "numerical_scope": "actual FP32 LogitsProcessor._apply_head outputs for deterministic matrix, bias/3D, precision and mutable-weight fixtures",
+        "vllm_version": "0.29.0",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e"
+      },
+      "raw_artifact": "private-evidence:b-r139/native_official_numeric_03/evidence.json",
+      "raw_sha256": "913a9b581f5eebb77b138d57e89f9cee119768f33822e65215de7ae8555ea15c",
+      "receipt_artifact": "private-evidence:b-r139/native_official_numeric_03/receipt.json",
+      "receipt_sha256": "4bb25e0086e8d969832bbf578d463ae1a3817a91c262b01594fa0f473157d497",
+      "stdout_artifact": "private-evidence:b-r139/native_official_numeric_03/run.log",
+      "stdout_sha256": "8614f1553abc413ce76e058af92820884bbc69cdb618f32893c0c28ee510e008",
+      "process_seconds": 15.272461540997028,
+      "command": "python -B <private-independent-collector>; original pytest file -k not test_fp32_head_e2e_no_nan, followed by declared CUDA numerical fixtures",
+      "command_redacted": true,
+      "passed_conditions": [
+        "seven_original_cuda_nodes",
+        "fp32_operand_projection",
+        "fp16_bf16_delegation",
+        "bias_and_3d_shapes",
+        "updated_weights_visible",
+        "global_torch_mm_unchanged"
+      ],
+      "limits": [
+        "Not an OPT end-to-end or whole unit-tests PASS; end-to-end initialization blocked separately by FlashInfer import."
+      ]
+    },
+    "b_r139_jittor_head_cuda": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Public installed Jittor and compat, archive bytes verified",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.0.2",
+      "collected": [
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32",
+        "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path",
+        "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype"
+      ],
+      "node_outcomes": {
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_runs_projection_in_fp32": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_non_fp32_head_dtype_uses_cast_path": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_head_dtype_equal_to_model_dtype_uses_quant_method": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_uses_mm_fast_path_on_device": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_fp32_head_rejects_quantized_lm_head": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_replicated_lm_head_skips_tp_communication_and_preserves_processing": "passed",
+        "tests/v1/sample/test_head_dtype.py::test_get_top_tokens_honors_head_dtype": "passed"
+      },
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "test_file": "tests/v1/sample/test_head_dtype.py",
+        "selection": "all seven non-E2E original nodes",
+        "default_device": "cuda",
+        "dtype": [
+          "float16",
+          "bfloat16"
+        ],
+        "numerical_scope": "actual FP32 LogitsProcessor._apply_head outputs for deterministic matrix, bias/3D, precision and mutable-weight fixtures",
+        "vllm_version": "0.29.0",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e"
+      },
+      "raw_artifact": "private-evidence:b-r139/jittor_official_numeric_01/evidence.json",
+      "raw_sha256": "e8abe7dd88077eaf878cc1a0daeb00d9b3b28cb96b04d3da095d77c9ce49d183",
+      "receipt_artifact": "private-evidence:b-r139/jittor_official_numeric_01/receipt.json",
+      "receipt_sha256": "11622802e42e8e4b43c3a7864bdfdc0b131e029ca7f226c0586f2e3523c6f74c",
+      "stdout_artifact": "private-evidence:b-r139/jittor_official_numeric_01/run.log",
+      "stdout_sha256": "3a3505e90b0adb4da30db394f6145414606153c0f8a6546f3ff5f9f289a63195",
+      "process_seconds": 115.522455938044,
+      "command": "python -B <private-independent-collector>; original pytest file -k not test_fp32_head_e2e_no_nan, followed by declared CUDA numerical fixtures",
+      "command_redacted": true,
+      "passed_conditions": [
+        "seven_original_cuda_nodes",
+        "fp32_operand_projection",
+        "fp16_bf16_delegation",
+        "bias_and_3d_shapes",
+        "updated_weights_visible",
+        "global_torch_mm_unchanged"
+      ],
+      "limits": [
+        "Not an OPT end-to-end or whole unit-tests PASS; end-to-end initialization blocked separately by FlashInfer import."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "reference_run_id": "b_r139_native_head_cuda",
+        "raw_artifact": "private-evidence:b-r139/INDEPENDENT_NUMERICAL_AUDIT.json",
+        "raw_sha256": "125963890cb213a444f71edf544f596ef34713009433026df577b1bc04528f51",
+        "outputs": {
+          "float16_matrix_output": {
+            "dtype": "FP32 output, stored float32; operands float16",
+            "shape": [
+              4,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_bias_3d_output": {
+            "dtype": "FP32 output, stored float32; operands float16",
+            "shape": [
+              2,
+              2,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_precision_trap_output": {
+            "dtype": "FP32 output, stored float32; operands float16",
+            "shape": [
+              1,
+              1
+            ],
+            "elements": 1,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_weight_update_output": {
+            "dtype": "FP32 output, stored float32; operands float16",
+            "shape": [
+              4,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_weight_update_updated_output": {
+            "dtype": "FP32 output, stored float32; operands float16",
+            "shape": [
+              4,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_matrix_output": {
+            "dtype": "FP32 output, stored float32; operands bfloat16",
+            "shape": [
+              4,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_bias_3d_output": {
+            "dtype": "FP32 output, stored float32; operands bfloat16",
+            "shape": [
+              2,
+              2,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 1,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_precision_trap_output": {
+            "dtype": "FP32 output, stored float32; operands bfloat16",
+            "shape": [
+              1,
+              1
+            ],
+            "elements": 1,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_weight_update_output": {
+            "dtype": "FP32 output, stored float32; operands bfloat16",
+            "shape": [
+              4,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_weight_update_updated_output": {
+            "dtype": "FP32 output, stored float32; operands bfloat16",
+            "shape": [
+              4,
+              64
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "official_nodes": "7/7 each backend",
+          "global_torch_mm_unchanged": true,
+          "output_dtype": "FP32",
+          "input_weight_dtypes_preserved": true,
+          "precision_trap_postcast_loses_bits": true,
+          "weight_update_visible": true,
+          "generated_tokens": "NOT_APPLICABLE: selected operator fixtures, not model requests"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "test_file": "tests/v1/sample/test_head_dtype.py",
+          "selection": "all seven non-E2E original nodes",
+          "default_device": "cuda",
+          "dtype": [
+            "float16",
+            "bfloat16"
+          ],
+          "numerical_scope": "actual FP32 LogitsProcessor._apply_head outputs for deterministic matrix, bias/3D, precision and mutable-weight fixtures",
+          "vllm_version": "0.29.0",
+          "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e"
+        },
+        "scope": "Eight declared deterministic FP16/BF16 projection fixtures plus two updated-weight outputs only. No model Raw Logits, Processed Logits, Logprobs, sequence quality or full-vocabulary coverage claim."
+      }
+    },
+    "b_r139_jittor_ngram_impact_blocked": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/features/speculative_decoding/spec_decode_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/speculative_decoding/spec_decode_offline.py": "fe36295c28d61ecae903e7d144523c4e52981d720d519e88afdf47c624c9f4f7"
+      },
+      "collected": [],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": null,
+      "fallback_scope": "Final worker count NOT_COLLECTED: initialization failed; parent initial counter0 does not certify worker execution",
+      "device_execution_verified": false,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 134217728,
+        "method": "ngram",
+        "input_tokens": 128,
+        "output_tokens": 64,
+        "requests": 4
+      },
+      "command": "python <private-controller> jittor ngram; exact original argv/config in hash-bound receipt",
+      "raw_artifact": "private-evidence:b-r139/jittor_ngram_01/evidence.json",
+      "raw_sha256": "d25e2e8f867fbc62462cac61d3abe38b1159edbb6ed6f195b706781113778289",
+      "receipt_sha256": "ce8456f002c3ecb9f81e5b6cc06af84bb86dd01d978c957038716fbe45f36c4d",
+      "stdout_sha256": "53b1685d5446baab41b68bfc0491d9d2140ac376b83281dfb9cbd10f5788ccff",
+      "process_seconds": 30.600676525966264,
+      "first_error": "ModuleNotFoundError: No module named 'torch.torch_version'",
+      "stage": "V2 Sampler initialization via FlashInfer; no requests submitted",
+      "l2_status": "NOT_EVALUATED: no paired generated or floating outputs"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -53241,7 +53703,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
+    "current_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -53434,6 +53896,10 @@
       "2ce116ab069a8518ebd1b9ed0e417122841ee6ff": {
         "runtime_tree": "d02281412e90f83808a732f87e121c9b9c463fad",
         "content_sha256": "f2eb9d9036c86520bda0a4f33c47bfa117553c4f9fb577665472151c42a5e45c"
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
+        "runtime_tree": "fe8c58380b643ad5434676aaa811bc65a23dc3ac",
+        "content_sha256": "e6396a5d5da15c2a417114743ad294b64f2c4c561e335804cfe45c3a04312ad7"
       }
     },
     "content_manifests": {
@@ -54131,6 +54597,40 @@
           "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
           "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
           "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
+      },
+      "e6396a5d5da15c2a417114743ad294b64f2c4c561e335804cfe45c3a04312ad7": {
+        "runtime_files": {
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/bootstrap.py": "bc8e4684b2ef15aa0b2d672c7736f7af1ece61405097ed6e0e39b5d5b9d1bc92",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/custom_ops.py": "980ee4f178473c8ef16d110d05a7d80b7b2e9e156a325c6f6ba0c09ffc2fb9ae",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b"
         },
         "pins": {
           "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
@@ -57272,6 +57772,28 @@
         "bytes": 1679940026,
         "sha256": "5d7cef5b003e1e043eb368456c26673e559cdef24bcfb4a8c128bfa69c11a85e"
       }
+    },
+    "fp32_lm_head_independent": {
+      "candidate_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "changed_runtime_files": [
+        "jittor_vllm/bootstrap.py",
+        "jittor_vllm/head_dtype.py"
+      ],
+      "pins_unchanged": true,
+      "review": "Only unquantized CUDA FP16/BF16 operands with explicit head_dtype=float32 use pre-multiplication FP32 casts; all other paths delegate original. Global torch.mm unchanged. No cached converted weight.",
+      "official_cuda_run_ids": [
+        "b_r139_native_head_cuda",
+        "b_r139_jittor_head_cuda"
+      ],
+      "numerical_audit": "private-evidence:b-r139/INDEPENDENT_NUMERICAL_AUDIT.json",
+      "numerical_audit_sha256": "125963890cb213a444f71edf544f596ef34713009433026df577b1bc04528f51",
+      "source_reuse": "No successful changed-source N-gram certificate issued. Prior claim retained exactly in validation_history; new failed initialization registered BLOCKED instead of certified PASS.",
+      "ngram_impact_run_id": "b_r139_jittor_ngram_impact_blocked",
+      "end_to_end": "OPT original test blocked before generation by FlashInfer torch.torch_version import; A original Native success/Jittor failure retained, not independently rerun or promoted",
+      "server_ci": "PASS: pinned pure-frontend wheel build/install, compatibility, inventory, generated Support, 422 Host contracts, wheel/sdist build and boundaries; private-evidence:b-r139/server_ci_03/receipt.json",
+      "github_actions": "NOT_STARTED_PLATFORM_BILLING; not PASS",
+      "no_official_assertion_or_validator_change": true
     }
   },
   "baseline_transition": {
