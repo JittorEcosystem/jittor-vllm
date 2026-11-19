@@ -9,10 +9,10 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/generate.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -48,7 +48,12 @@
         "input": "four unchanged official prompts",
         "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
-        "decode_replay": false
+        "decode_replay": false,
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
       },
       "test_nodes": [],
       "official_examples": [
@@ -56,16 +61,15 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r122_native_generate_float32"
+        "run_id": "r141_native_official_generate_fp32_public_2e46"
       },
       "tolerances": {
-        "L2": "Descriptive errors recorded; no new threshold and no bitwise requirement"
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
-        "parameter_device": "cuda:0",
-        "dtype": "torch.float32",
+        "probe_device": "cuda:0",
         "fallback_count": 0,
-        "physical_gpu_identity": "Verified privately; common physical GPU for each pair"
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
       },
       "performance": {},
       "evidence": [
@@ -76,17 +80,19 @@
         "private-evidence:r121-main/GENERATE_CHAT_INDEPENDENT_ACCEPTANCE.json",
         "r122_jittor_generate_float32",
         "private-evidence:r122/GENERATE_INDEPENDENT_PAIR_AUDIT.json",
-        "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json"
+        "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json",
+        "r141_native_official_generate_fp32_public_2e46",
+        "r141_jittor_official_generate_fp32_public_2e46"
       ],
       "limitations": [
-        "Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.",
-        "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.",
-        "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.",
-        "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.",
-        "Qwen3-0.6B uses original CLI overrides. Raw first-next-token only; Processed and later-position full vectors are not collected for this source."
+        "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.",
+        "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
+        "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim",
+        "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.",
+        "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-18",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -95,9 +101,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r141_jittor_official_generate_fp32_public_2e46",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "core_usable": true,
+          "selection": {
+            "reason": "All required official sources and original workflow branches complete on public2e; declared checkpoint/FP32TP1eager scope and documented sampler config, independent Native pairing",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor generate float32",
+            "reference_command": "python <private-controller> native generate float32"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+          },
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
@@ -122,16 +143,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "All required official sources and branches now complete on exact public-Framework candidate, with matched Native reference and descriptive numerical audit.",
-            "target_level": "L2",
-            "command": "python <private-controller> jittor generate float32",
-            "reference_command": "python <private-controller> native generate float32"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r122_jittor_generate_float32"
+          "version_review": {
+            "current_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -209,6 +228,15 @@
             "No quality/performance claim from intentionally length-capped 16-token outputs.",
             "Different-prompt batched decode correctness unresolved:3of4 sequences diverge atToken2; scoped Adapter gather-cache defect identified independently; wait for exact candidate regression before whole-group PASS."
           ]
+        },
+        {
+          "reason": "New public2e baseline accepted using actual b40 original workflows. Prior0a23 claim remains byte-for-byte in backend.previous_baseline; actual new run sources are not rewritten.",
+          "previous_current_status": "unverified",
+          "previous_current_run_id": "r122_jittor_generate_float32",
+          "new_run_ids": [
+            "r141_native_official_generate_fp32_public_2e46",
+            "r141_jittor_official_generate_fp32_public_2e46"
+          ]
         }
       ],
       "required_conditions": [
@@ -225,10 +253,10 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/chat.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -265,7 +293,12 @@
         "prompt_token_ids_sha256": "ae70f93107220104d6fe5734a111dbbc817bced9589e2c816322620fc39b12ba",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "decode_replay": false,
-        "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+        "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
       },
       "test_nodes": [],
       "official_examples": [
@@ -273,16 +306,15 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r122_native_chat_float32"
+        "run_id": "r142_native_official_chat_fp32_public_2e46"
       },
       "tolerances": {
-        "L2": "Descriptive errors recorded; no new threshold and no bitwise requirement"
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
-        "parameter_device": "cuda:0",
-        "dtype": "torch.float32",
+        "probe_device": "cuda:0",
         "fallback_count": 0,
-        "physical_gpu_identity": "Verified privately; common physical GPU for each pair"
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
       },
       "performance": {},
       "evidence": [
@@ -293,17 +325,20 @@
         "private-evidence:r121-main/GENERATE_CHAT_INDEPENDENT_ACCEPTANCE.json",
         "r122_jittor_chat_float32",
         "private-evidence:r122/CHAT_INDEPENDENT_PAIR_AUDIT.json",
-        "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json"
+        "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json",
+        "r142_native_official_chat_fp32_public_2e46",
+        "r142_jittor_official_chat_fp32_public_2e46"
       ],
       "limitations": [
-        "Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.",
-        "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.",
-        "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.",
-        "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.",
-        "All original branches execute: single conversation,10-request default template,10-request explicit same-checkpoint template. Raw and actual Processed are each21 full-vocabulary first-sampling rows; Processed is observed at the real sampler return, not relabeled from Raw."
+        "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.",
+        "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
+        "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim",
+        "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.",
+        "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.",
+        "Explicit template is supplied through original CLI option; its immutable hash and all21outputs are retained."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-18",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -312,9 +347,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r142_jittor_official_chat_fp32_public_2e46",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "core_usable": true,
+          "selection": {
+            "reason": "All required official sources and original workflow branches complete on public2e; declared checkpoint/FP32TP1eager scope and documented sampler config, independent Native pairing",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor chat float32",
+            "reference_command": "python <private-controller> native chat float32"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+          },
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
@@ -339,16 +389,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "All required official sources and branches now complete on exact public-Framework candidate, with matched Native reference and descriptive numerical audit.",
-            "target_level": "L2",
-            "command": "python <private-controller> jittor chat float32",
-            "reference_command": "python <private-controller> native chat float32"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r122_jittor_chat_float32"
+          "version_review": {
+            "current_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -434,6 +482,15 @@
             "Later full Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED.",
             "No quality/performance claim from intentionally length-capped 16-token outputs.",
             "All21 capped sequences agree across backends and original branches; this repeated-prompt Chat scope does not cover the heterogeneous-request BlockTables cache defect."
+          ]
+        },
+        {
+          "reason": "New public2e baseline accepted using actual b40 original workflows. Prior0a23 claim remains byte-for-byte in backend.previous_baseline; actual new run sources are not rewritten.",
+          "previous_current_status": "unverified",
+          "previous_current_run_id": "r122_jittor_chat_float32",
+          "new_run_ids": [
+            "r142_native_official_chat_fp32_public_2e46",
+            "r142_jittor_official_chat_fp32_public_2e46"
           ]
         }
       ]
@@ -2503,10 +2560,10 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/basic.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -2542,7 +2599,12 @@
         "input": "four unchanged official prompts",
         "prompt_token_ids_sha256": "3506be08eb6097ef7f27c6a282b80725562b66e2264dd1a705ea3760427daeef",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
-        "decode_replay": false
+        "decode_replay": false,
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
       },
       "test_nodes": [],
       "official_examples": [
@@ -2550,167 +2612,15 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r122_native_basic_float32",
-        "supplementary_greedy_decode_audit": {
-          "kind": "SUPPLEMENTAL_STRICT_MATCHED_OPT_GREEDY_FIRST_TWO_STEPS;not_original_stochastic_sample",
-          "evidence": "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json",
-          "evidence_sha256": "101d2b9d6105b35effb82d49100f4204ee6f904c4b7380cb50b6c1838ca71715",
-          "causal_closure_evidence": "private-evidence:r122-b2/OFFLINE_DECODE_FINAL_CAUSAL_CLOSURE.json",
-          "causal_closure_sha256": "38f5e65398e279d9018837dda028a88837a3703d86f752a8f0a598f845c8e301",
-          "old_actual_source": "9db4469277863bde0a6a867545ef6dc741c250a1",
-          "new_actual_source": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
-          "public_equivalent_merge": "4d3daf90ac093f65221a311c2ae8334c68861f15",
-          "framework": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
-          "vllm": "0.29.0",
-          "model": "facebook/opt-125m",
-          "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
-          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
-          "configuration": {
-            "dtype": "float32",
-            "tp": 1,
-            "eager": true,
-            "attention": "TRITON_ATTN",
-            "seed": 7,
-            "temperature": 0,
-            "top_p": 1,
-            "top_k": 0,
-            "requests": 4,
-            "max_tokens": 16
-          },
-          "matching_definition": "Live external request ID plus identical full prompt Tokens, second query Token,positions/computed-token counters/logits row/gather index and actual compute_logits return stage before sampling; no unaligned stochastic secondstep comparison.",
-          "second_step_inputs_by_request": [
-            {
-              "request_id": "0",
-              "input": {
-                "query_input_ids": [
-                  344
-                ],
-                "query_positions": [
-                  6
-                ],
-                "source_position_0based": 6,
-                "source_token_id": 344,
-                "num_computed_tokens": 6,
-                "prefill_len": 6,
-                "generation_position_1based": 2
-              }
-            },
-            {
-              "request_id": "1",
-              "input": {
-                "query_input_ids": [
-                  45
-                ],
-                "query_positions": [
-                  8
-                ],
-                "source_position_0based": 8,
-                "source_token_id": 45,
-                "num_computed_tokens": 8,
-                "prefill_len": 8,
-                "generation_position_1based": 2
-              }
-            },
-            {
-              "request_id": "2",
-              "input": {
-                "query_input_ids": [
-                  5
-                ],
-                "query_positions": [
-                  6
-                ],
-                "source_position_0based": 6,
-                "source_token_id": 5,
-                "num_computed_tokens": 6,
-                "prefill_len": 6,
-                "generation_position_1based": 2
-              }
-            },
-            {
-              "request_id": "3",
-              "input": {
-                "query_input_ids": [
-                  11
-                ],
-                "query_positions": [
-                  6
-                ],
-                "source_position_0based": 6,
-                "source_token_id": 11,
-                "num_computed_tokens": 6,
-                "prefill_len": 6,
-                "generation_position_1based": 2
-              }
-            }
-          ],
-          "old_second_step_max_abs": 10.834347248077393,
-          "new_second_step": {
-            "elements": 201088,
-            "max_abs": 0.0014284849166870117,
-            "mean_abs": 0.00018185722257943148,
-            "p99_abs": 0.0007028579711914062,
-            "rmse": 0.00023897371774987046,
-            "relative_error": {
-              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
-              "zero_reference_count": 0,
-              "max": 1.6017262638717633,
-              "mean": 0.00020262887222385225,
-              "p99": 0.0017023874421191018
-            },
-            "nonfinite": {
-              "native": 0,
-              "jittor": 0
-            },
-            "above_1e_3_descriptive_only": {
-              "count": 160,
-              "ratio": 0.000795671546785487,
-              "not_an_acceptance_threshold": true
-            }
-          },
-          "new_second_step_per_request_max_abs": [
-            0.0007498264312744141,
-            0.0008358955383300781,
-            0.0014009475708007812,
-            0.0014284849166870117
-          ],
-          "Native_oracle_relationship": {
-            "old_Native_run_exit_code": 1,
-            "old_Native_postgeneration_issue": "Observer internal/external ID join error after all4x16 generated; rawarrays and oldactualexit preserved,not relabeledsuccessful",
-            "new_Native_run_exit_code": 0,
-            "new_Jittor_run_exit_code": 0,
-            "new_Jittor_fallback": 0,
-            "fresh_Native_raw_bitwise_equal_old_first_two_steps": [
-              true,
-              true
-            ],
-            "fresh_Native_complete_outputs_equal_old": true,
-            "new_pair_complete_worker_outputs_equal": "4of4x16"
-          },
-          "block_table_metadata": "Independent actualCUDA order-change/stable-order/same-object-mutation/dummyreset probes; realmodel preparedBlockTables/slot provenance retained; nofullKVpayloadclaim",
-          "regression_protection_nodes": [
-            "tests/test_step_trim.py::BlockTableGatherTests::test_a_step_without_new_blocks_reuses_the_rows",
-            "tests/test_step_trim.py::BlockTableGatherTests::test_standalone_same_length_reorder_is_not_a_cache_hit",
-            "tests/test_step_trim.py::BlockTableGatherTests::test_runner_key_owns_ordered_mapping_bytes",
-            "tests/test_step_trim.py::BlockTableGatherTests::test_unknown_mapping_and_dummy_reset_invalidate_a_scoped_cache",
-            "tests/test_step_trim.py::BlockTableGatherTests::test_context_is_restored_after_exception_and_missing_mapping_is_uncached"
-          ],
-          "limits": [
-            "No new numericthreshold;nonzeroerrorsretained.",
-            "No fullKVbytes,laterRaw/Processed/Logprobs/layertrace claim.",
-            "Defaultcompile remainshistoricalFrameworkblocker;FP32TP1eager selectedscopeonly.",
-            "This doesnotreplace unchanged originalstochasticBasic or edit any ofthreeofficialruns."
-          ]
-        }
+        "run_id": "r142_native_official_basic_fp32_public_2e46"
       },
       "tolerances": {
-        "L2": "Descriptive errors recorded; no new threshold and no bitwise requirement"
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
-        "parameter_device": "cuda:0",
-        "dtype": "torch.float32",
+        "probe_device": "cuda:0",
         "fallback_count": 0,
-        "physical_gpu_identity": "Verified privately; common physical GPU for each pair"
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
       },
       "performance": {},
       "evidence": [
@@ -2722,17 +2632,18 @@
         "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json",
         "r122_jittor_basic_float32",
         "private-evidence:r122/BASIC_INDEPENDENT_PAIR_AUDIT.json",
-        "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json"
+        "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json",
+        "r142_native_official_basic_fp32_public_2e46",
+        "r142_jittor_official_basic_fp32_public_2e46"
       ],
       "limitations": [
-        "Declared FP32 TP1 eager/TRITON_ATTN only. Default compilation and other dtypes/models are not certified by this task result; prior failed runs and their true sources remain in validation_history and results.runs.",
-        "First actual sampling full-vocabulary Raw vectors and full returned Token/text outputs are audited; later Raw/Logprobs and KV bytes are not claimed. Chat also separately captures the genuine Sampler.sample returned Processed vector for every one of21 original requests.",
-        "Every original generation cap is16; all returned finish_reason=length is retained, with no uncapped completion, model quality or performance claim.",
-        "Prior default-V2 cross-request contamination and OPT second-step MaxAbs10.834347 remain as original failed evidence. PR99 independent same-length reorder, stable-cache, same-object mutation and dummy invalidation metadata plus strictly matched greedy OPT first-two-step audit close the demonstrated bug; not a proof for all future scheduler configurations.",
-        "Official OPT-125M model and original temperature0.8/top_p0.95/max16 are unchanged. Only constructor selects declared FP32 TP1 eager; original default FP16 torch.fx._lazy_graph_module failure has not been fixed and remains historical. Greedy OPT second-step numerical evidence is supplemental and is not substituted for this original stochastic workflow."
+        "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.",
+        "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
+        "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim",
+        "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-18",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2741,9 +2652,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r142_jittor_official_basic_fp32_public_2e46",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "core_usable": true,
+          "selection": {
+            "reason": "All required official sources and original workflow branches complete on public2e; declared checkpoint/FP32TP1eager scope and documented sampler config, independent Native pairing",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor basic float32",
+            "reference_command": "python <private-controller> native basic float32"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+          },
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20",
@@ -2768,16 +2694,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "All required official sources and branches now complete on exact public-Framework candidate, with matched Native reference and descriptive numerical audit.",
-            "target_level": "L2",
-            "command": "python <private-controller> jittor basic float32",
-            "reference_command": "python <private-controller> native basic float32"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r122_jittor_basic_float32"
+          "version_review": {
+            "current_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2825,6 +2749,15 @@
           "limitations": [
             "Official OPT checkpoint is now available and its weight/Tokenizer identities verified; previous missing-model evidence is retained.",
             "Native original workflow succeeds. Jittor original default compilation fails during OPTModel construction: ModuleNotFoundError torch.fx._lazy_graph_module. CUDA frontend probe succeeded, model execution did not begin; no numerical agreement inferred."
+          ]
+        },
+        {
+          "reason": "New public2e baseline accepted using actual b40 original workflows. Prior0a23 claim remains byte-for-byte in backend.previous_baseline; actual new run sources are not rewritten.",
+          "previous_current_status": "unverified",
+          "previous_current_run_id": "r122_jittor_basic_float32",
+          "new_run_ids": [
+            "r142_native_official_basic_fp32_public_2e46",
+            "r142_jittor_official_basic_fp32_public_2e46"
           ]
         }
       ],
