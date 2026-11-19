@@ -108,19 +108,35 @@ def _gelu_tanh_and_mul(out, x):
     out.assign(jt.nn.gelu(x[..., :d], approximate="tanh") * x[..., d:])
 
 
-def _rms_norm(out, x, weight, epsilon):
+def _rms_norm_value(x, weight, epsilon):
     # The compiled vLLM operator multiplies the affine weight in FP32 before
-    # its final low-precision cast. The public native/HF RMS primitive keeps
-    # its own contract; express this private operator through FP32 operands.
-    # This private CUDA operator writes an existing output and has no
-    # autograd formula. copy_ preserves its allocation and existing aliases.
+    # its final low-precision cast. Preserve the existing one-weight path.
+    if str(x.dtype) in ("float16", "bfloat16", "torch.float16", "torch.bfloat16"):
+        normalized = jt.nn.rms_norm(x.cast("float32"), weight.cast("float32"), epsilon)
+        return normalized.cast(x.dtype)
+    return jt.nn.rms_norm(x, weight, epsilon)
+
+
+def _rms_norm(out, x, weight, epsilon):
+    # vLLM's private operator selects weight[i] using the OUTERMOST input
+    # dimension. It is not ordinary trailing-dimension broadcasting. Reusing
+    # the one-weight primitive also retains the row-loop reduction/rounding.
+    # This inference op has no autograd formula; copy_ preserves output aliases.
     with jt.no_grad():
-        if str(x.dtype) in ("float16", "bfloat16", "torch.float16", "torch.bfloat16"):
-            normalized = jt.nn.rms_norm(x.cast("float32"), weight.cast("float32"), epsilon)
-            normalized = normalized.cast(x.dtype)
+        if weight is not None and len(weight.shape) == 2:
+            if (len(x.shape) < 2 or tuple(out.shape) != tuple(x.shape)
+                    or int(weight.shape[0]) != int(x.shape[0])
+                    or int(weight.shape[1]) != int(x.shape[-1])):
+                raise RuntimeError("rms_norm batched weight must have shape "
+                                   "(input.shape[0], input.shape[-1]) and "
+                                   "output must match input")
+            if int(x.shape[0]) == 0:
+                return
+            rows = [_rms_norm_value(x[i], weight[i], epsilon).unsqueeze(0)
+                    for i in range(int(x.shape[0]))]
+            out.copy_(jt.concat(rows, dim=0))
         else:
-            normalized = jt.nn.rms_norm(x, weight, epsilon)
-        out.copy_(normalized)
+            out.copy_(_rms_norm_value(x, weight, epsilon))
 
 
 def _fused_add_rms_norm(x, residual, weight, epsilon):
