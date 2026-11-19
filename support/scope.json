@@ -7794,10 +7794,10 @@
       "catalog_refs": [
         "example:examples/features/structured_outputs/structured_outputs_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "44228aa3109237370403d5861dafc56a50158369",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -7805,54 +7805,70 @@
       },
       "models": [
         {
-          "checkpoint": "Qwen2.5-0.5B-Instruct",
-          "weight_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "b12b7bda184908be659a87d326eab54e1c83ed682180d6cc1d2b06bc296a15c9"
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "private-evidence:support-batched-chat-register-b-r148/MODEL_POSTRUN_IDENTITY.json",
+          "file_manifest_sha256": "db0951ff8afab5fa64fd8874710dfb039d4bdbf6006033e0402e1bd408271c24",
+          "identity_timing": "Existing same read-only path manifest reused; actual new model runs separately verified"
         }
       ],
       "parameters": {
-        "dtype": "bfloat16",
-        "input": "Five original Client constraints: choice,regex,json,grammar,structural_tag; all concurrent nonstream and stream calls",
+        "dtype": "float32",
+        "input": "Both original five-constraint Client transports; separately labeled five max128 numerical probes",
         "tensor_parallel_size": 1,
-        "seed": 7,
-        "temperature": 0,
         "attention_backend": "TRITON_ATTN",
-        "max_tokens": 1024
+        "enforce_eager": true,
+        "seed": 7,
+        "max_tokens": 1024,
+        "sampling_temperature": 0.0,
+        "sampling_seed": 7,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/structured_outputs/structured_outputs_client.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r61_native_structured_client",
-        "comparison": "Same original Client, complete local checkpoint/tokenizer, BF16, public server parameters and physical GPU; five numerical probes use matching public API parameters."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r151_native_structured_client_numeric_supplement",
+        "comparison": "Same actual source/model/dtype/input/config/GPU. Original Client outputs separately preserved from outer-failed controller; numeric Native is an independent successful supplement."
       },
       "tolerances": {
-        "l2": "Descriptive returned API Logprobs only; no bitwise or universal error threshold"
+        "policy": "Existing descriptiveL2; no new threshold"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float32",
+        "fallback_count": 0,
+        "actual_jittor_variables": true,
+        "physical_GPU_identity": "Verified privately; UUID not published",
+        "Core_global_profile": null,
+        "Core_global_trace": null
       },
       "performance": {},
       "evidence": [
         "r61_native_structured_client",
         "r61_jittor_structured_client",
-        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_CLIENT_COMPLETE_AUDIT.json"
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_CLIENT_COMPLETE_AUDIT.json",
+        "r151_native_structured_original_client_controller_failure",
+        "r151_native_structured_client_numeric_supplement",
+        "r151_jittor_structured_client",
+        "private-evidence:support-structured-register-b-r151/PRIMARY_B_STRUCTURED_VERIFICATION.json"
       ],
       "limitations": [
-        "This Client case covers all five original constraints in nonstream and stream modes. The separate official Offline source is NOT_RUN and blocks whole-group PASS.",
-        "Only the selected Qwen2.5-0.5B/BF16/TP1/eager/TRITON_ATTN configuration; other models,dtypes,reasoning parsers and parallel layouts are unverified.",
-        "Five separate max128 numerical probes return Token IDs and selected/top2 Logprobs. Only identical input-history positions are paired. Full Raw/Processed Logits,other tensor stages and KV bytes are NOT_COLLECTED.",
-        "Original Client requests do not request Token IDs or Logprobs. Their complete responses,finish reasons and actual schema assertions are retained separately; numerical probe outputs are not relabeled as original Client responses."
+        "Complete both original transports and five structural constraints under declared Qwen3-0.6B FP32 TP1 eager/TRITON config. Prior Qwen2.5-0.5B BF16 evidence remains old baseline; other models/dtypes/default compilation/reasoning parsers are not claimed.",
+        "Original Client requests do not request Token IDs/Logprobs. Complete actual SDK response/chunks and text retained; original Token IDs and raw HTTP request bodies NOT_COLLECTED. Original source/runpy and server HTTP200 logs verified; no missing body claim is manufactured.",
+        "Five separately labeled greedy seed7 max128 API numerical probes supply actual Token IDs and selected/Top2 Logprobs. Their195 Token positions/585 floating values are not relabeled as original Client data. Structural-tag numerical probe ends at length128; full original structural-tag outputs finish stop and validate.",
+        "Full Raw/Processed Logits, internal Logprob dtype, later model intermediates and KV NOT_COLLECTED. No numerical threshold, bitwise or performance equivalence claim.",
+        "Native original two official clients exit0 and server/actual Core exit0, but subsequent private system-Python3.9 controller import lacked openai and outer controller truly exited1. That FIRST_ERROR run is preserved as failure. Separate Native numeric02 only executed five missing LP calls and exits0; no original Client rerun. Outer failure OS1 source is saved tool session exit, not a separate raw shell.wait file.",
+        "SDK observation is client-side only. Actual model Core has no global profile/trace or diagnostic observer modules."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -7861,9 +7877,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r151_jittor_structured_client",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_ORIGINAL_CLIENT_CONSTRAINTS_BOTH_TRANSPORTS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Five unchanged official Client constraints in both transports. Separate matched greedy seed7 publicAPI probes requestmax128 andreturnedTokenIDs/logprobs2;numeric comparisons only identical prompt/output-prefix histories. Remaining post-divergence values retained,not paired as independent errors. No full Raw/Processed Logits,KVbyte equality or other dtype/model claim."
+          },
+          "selection": {
+            "reason": "All existing required source workloads and constraints; explicit permitted representative model/dtype configuration, historical runs not promoted",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor original_client",
+            "reference_command": "Original Native Client stages plus separate numeric supplement; no rerun of successful clients"
+          },
+          "scope": "Complete declared Qwen3 FP32TP1eager client workflow, other models/default compile unverified",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
@@ -7896,17 +7927,7 @@
                 "dtype": "bfloat16"
               }
             }
-          },
-          "selection": {
-            "reason": "Complete both official Client transports with all five declared constraints and real content assertions",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-structured-outputs-b-r61/run_structured.py jittor jittor_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-structured-outputs-b-r61/run_structured.py native native_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r61_jittor_structured_client"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -7927,6 +7948,14 @@
         "actual_cuda_zero_jittor_fallback",
         "client_server_and_owned_core_exit0",
         "bounded_paired_logprob_audit_with_discrete_differences"
+      ],
+      "validation_history": [
+        {
+          "reason": "Newpublic2e actual full source workload and applicable descriptiveL2; old evidence/failed private controller preserved",
+          "actual_adapter": "44228aa3109237370403d5861dafc56a50158369",
+          "new_run_id": "r151_jittor_structured_client",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
@@ -7935,10 +7964,10 @@
       "catalog_refs": [
         "example:examples/features/structured_outputs/structured_outputs_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "44228aa3109237370403d5861dafc56a50158369",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -7949,25 +7978,29 @@
           "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/OFFLINE_MODEL_IDENTITY.json",
-          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+          "file_manifest_artifact": "private-evidence:support-batched-chat-register-b-r148/MODEL_POSTRUN_IDENTITY.json",
+          "file_manifest_sha256": "db0951ff8afab5fa64fd8874710dfb039d4bdbf6006033e0402e1bd408271c24",
+          "identity_timing": "Existing same read-only path manifest reused; actual new model runs separately verified"
         }
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "Four original sequential Offline prompts and original SamplingParams;Choice,Regex,JSON,Grammar. Explicit public constructor model/dtype/eager configuration;original max_model_len100 preserved.",
+        "input": "Four original Offline prompts/SamplingParams/order/max_model_len100",
         "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
         "seed": 7,
+        "max_tokens": "Original SamplingParams unchanged",
         "sampling_temperature": 1.0,
         "sampling_seed": null,
-        "enforce_eager": true,
-        "attention_backend": "TRITON_ATTN",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
         "original_llm_kwargs": {
           "model": "Qwen/Qwen2.5-3B-Instruct",
           "max_model_len": 100
         },
         "effective_llm_kwargs": {
-          "model": "/home/chk/models/Qwen3-0.6B",
+          "model": "Qwen3-0.6B",
           "max_model_len": 100,
           "dtype": "float32",
           "tensor_parallel_size": 1,
@@ -7985,37 +8018,43 @@
         "examples/features/structured_outputs/structured_outputs_offline.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r61_native_structured_offline",
-        "comparison": "Same exact checkpoint/tokenizer,FP32,original prompts/SamplingParams,explicit public LLM kwargs andphysicalGPU;actual first-position input tokens/positions matched."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r151_native_structured_offline",
+        "comparison": "Same original prompts/SamplingParams and actual first-position input/position/full151936-vocab rows"
       },
       "tolerances": {
-        "l2": "Descriptive FP32 compute_logits return audit only;no bitwise or universalMax threshold"
+        "policy": "Existing descriptiveL2; no new threshold"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float32",
+        "fallback_count": 0,
+        "actual_jittor_variables": true,
+        "physical_GPU_identity": "Verified privately; UUID not published",
+        "Core_global_profile": null,
+        "Core_global_trace": null
       },
       "performance": {},
       "evidence": [
         "r61_native_structured_offline",
         "r61_jittor_structured_offline",
         "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_OFFLINE_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_GROUP_CONTRACT_REVIEW.json"
+        "/home/chk/jittor-lab/_state/support-structured-outputs-b-r61/STRUCTURED_GROUP_CONTRACT_REVIEW.json",
+        "r151_native_structured_offline",
+        "r151_jittor_structured_offline",
+        "private-evidence:support-structured-register-b-r151/PRIMARY_B_STRUCTURED_VERIFICATION.json"
       ],
       "limitations": [
-        "Declared representative is Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN with explicit public constructor overrides. Official hardcoded Qwen2.5-3B and default compilation remain NOT_RUN/UNVERIFIED;no eager result is described as default compile acceptance.",
-        "All official prompt strings,SamplingParams,call order andmax_model_len100 are unchanged;model,dtype,eager,seed,TP,Attention andresource kwargs are transparently recorded.",
-        "L1 concerns structural constraints,not sentiment or factual model accuracy. Actual positive-sentiment prompt produced Negative,and90s-car request producedTesla ModelS;both raw outputs are retained without a quality claim.",
-        "Four full151936-vocab FP32 Raw outputs were captured before grammar/sampling atfirst positions. LaterRaw,Processed Logits,Logprobs,KVbytes andgradients are NOT_COLLECTED;pure inference has no backward claim.",
-        "Regex original stop newline is stripped from returnedtext;validation restores it onlywhen actual stop_reason records that newline.",
-        "Client uses Qwen2.5-0.5B/BF16 and API Logprobs. Its data is separate from this OfflineFP32 workload;no combined dtype/stage threshold."
+        "Complete four original prompts, SamplingParams, call order and max_model_len100, under explicit contract-permitted Qwen3-0.6B FP32 TP1 eager seed7 TRITON constructor kwargs. Hardcoded Qwen2.5-3B/default compilation remain NOT_RUN/UNVERIFIED; no original default model claim.",
+        "Four actual first-position compute_logits rows before grammar/sampling captured with complete prompt/input Token/position matching.607744 FP32 values audited; later Raw/Processed Logits,Logprobs,KV and gradients NOT_COLLECTED; pure inference has no backward claim.",
+        "Original temperature1.0 and sampling seedNone preserved; structural validity does not assert sentiment/factual model quality or unmasked Raw argmax equality. Full outputs and stop reasons retained.",
+        "Regex newline restored for validation only when original actual stop_reason is newline. Method-local observers may affect timing; no performance equivalence claim.",
+        "Same read-only checkpoint/tokenizer identity manifest reused from preceding task, not relabeled as a new runtime parameter dump."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -8024,9 +8063,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r151_jittor_structured_offline",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_FOUR_ORIGINAL_OFFLINE_CONSTRAINTS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Four original prompts/SamplingParams and call order,original max_model_len100,explicit Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN constructor kwargs. Compare four full151936-vocab compute_logits outputs atfirst generation positions with matched complete prompt andactualmodeltokens/positions. Later Raw Logits,Processed Logits,Logprobs andKVbytes NOT_COLLECTED. Temperature remains original1.0;selected tokens are subject to structural masking andsampling,not constrained to Raw argmax. Default3B/defaultcompile notexecuted orclaimed."
+          },
+          "selection": {
+            "reason": "All existing required source workloads and constraints; explicit permitted representative model/dtype configuration, historical runs not promoted",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor original_offline",
+            "reference_command": "python <independent-private-controller> native original_offline"
+          },
+          "scope": "Complete declared Qwen3 FP32TP1eager offline workflow, other models/default compile unverified",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "77a6f9d16b554b02b112aa5fcc28fc5c9d0d6fb5",
@@ -8058,17 +8112,7 @@
                 ]
               }
             }
-          },
-          "selection": {
-            "reason": "Complete the original four-constraint Offline workflow under the contract permitted explicit representative configuration",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-structured-outputs-b-r61/run_offline.py jittor offline_jittor_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-structured-outputs-b-r61/run_offline.py native offline_native_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r61_jittor_structured_offline"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -8116,6 +8160,14 @@
         "actual_cuda_float32_jittor_parameters",
         "zero_jittor_fallback",
         "public_cleanup_and_actual_owner_exit0"
+      ],
+      "validation_history": [
+        {
+          "reason": "Newpublic2e actual full source workload and applicable descriptiveL2; old evidence/failed private controller preserved",
+          "actual_adapter": "44228aa3109237370403d5861dafc56a50158369",
+          "new_run_id": "r151_jittor_structured_offline",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
