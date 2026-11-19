@@ -55495,6 +55495,985 @@
       "stdout_sha256": "9c8f6d3e2d3a36c5584bd6571b3fa7ac7523ae3f9b55132532216f0de148eac3",
       "command": "python <private-controller> jittor head_api",
       "scope": "Three unchanged head dtypes with immutable Native d4f arrays and three merge dtypes using existing deterministic cutoff4/optionalLSE/two-call storage assertions; not additional official nodes"
+    },
+    "r142_native_official_basic_fp32_public_2e46": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Independent Native PyTorch; no Jittor Core loaded",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/basic.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/basic.py": "f042365b8a62d94803d6113e8334543fdec97d75a285795282425244981d6291"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "runner": "default V2",
+        "max_model_len": 256,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "kv_cache_memory_bytes": 67108864,
+        "max_tokens": 16,
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "top_k": 0,
+        "input": "four unchanged official prompts",
+        "prompt_token_ids_sha256": "3506be08eb6097ef7f27c6a282b80725562b66e2264dd1a705ea3760427daeef",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "decode_replay": false,
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-offline-completion-b2-r142/native_basic_01/receipt.json",
+      "raw_sha256": "7d7611dca317d75d0472e409f81c2eb74cb9b3d8e403abe753b96d9ab8fee7c0",
+      "stdout_artifact": "private-evidence:support-offline-completion-b2-r142/native_basic_01/run.log",
+      "stdout_sha256": "e826e97a66d6130cba34d42f57645ba8fce3a9cf12f1eb33126e01f57ee65e14",
+      "observations_artifact": "private-evidence:support-offline-completion-b2-r142/native_basic_01/result.json",
+      "observations_sha256": "b3ec144c27ace67542df23efadfc2ee0d032038a0db6def3ad4df1e730a80b6e",
+      "execution_run_id": "native_basic_01",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-original-workflow-observer>",
+        "native",
+        "basic",
+        "float32"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "four_original_prompts_complete",
+        "original_sampling_0_8_top_p_0_95_unchanged",
+        "original_opt_checkpoint_verified",
+        "same_input_first_step_full_vocabulary_audit",
+        "complete_token_text_comparison",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 64,
+        "seconds": 32.09396058699349,
+        "actual_parameter": {
+          "device": "cuda:0",
+          "dtype": "torch.float32",
+          "shape": [
+            50304,
+            768
+          ]
+        },
+        "raw_scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      },
+      "limits": [
+        "Actual runtime source b40 is preserved; post-PR108 source maintenance review is separate, not relabeled as a new HEAD model run.",
+        "FP32 TP1 eager declared model scope only; default compilation, FlashInfer and other models/dtypes not certified."
+      ]
+    },
+    "r142_jittor_official_basic_fp32_public_2e46": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Public2e core/compat, actual f998 Core",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/basic.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/basic.py": "f042365b8a62d94803d6113e8334543fdec97d75a285795282425244981d6291"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "runner": "default V2",
+        "max_model_len": 256,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "kv_cache_memory_bytes": 67108864,
+        "max_tokens": 16,
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "top_k": 0,
+        "input": "four unchanged official prompts",
+        "prompt_token_ids_sha256": "3506be08eb6097ef7f27c6a282b80725562b66e2264dd1a705ea3760427daeef",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "decode_replay": false,
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-offline-completion-b2-r142/jittor_basic_01/receipt.json",
+      "raw_sha256": "591fe505af81ecbf7e6ba797d9710edfff1ee91376e48cc5612dcddc1995f45d",
+      "stdout_artifact": "private-evidence:support-offline-completion-b2-r142/jittor_basic_01/run.log",
+      "stdout_sha256": "266174dcf932ec8a9d4a01f0358e8d4fb95b68a56bff39f2cea3bffd279e1969",
+      "observations_artifact": "private-evidence:support-offline-completion-b2-r142/jittor_basic_01/result.json",
+      "observations_sha256": "5460d6258dcef4b2f3038176ba8dfb08768660f09b0aba50662774beb6ce060a",
+      "execution_run_id": "jittor_basic_01",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-original-workflow-observer>",
+        "jittor",
+        "basic",
+        "float32"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "four_original_prompts_complete",
+        "original_sampling_0_8_top_p_0_95_unchanged",
+        "original_opt_checkpoint_verified",
+        "same_input_first_step_full_vocabulary_audit",
+        "complete_token_text_comparison",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 64,
+        "seconds": 288.9978639020119,
+        "actual_parameter": {
+          "device": "cuda:0",
+          "dtype": "torch.float32",
+          "shape": [
+            50304,
+            768
+          ]
+        },
+        "raw_scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      },
+      "limits": [
+        "Actual runtime source b40 is preserved; post-PR108 source maintenance review is separate, not relabeled as a new HEAD model run.",
+        "FP32 TP1 eager declared model scope only; default compilation, FlashInfer and other models/dtypes not certified."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "reference_run_id": "r142_native_official_basic_fp32_public_2e46",
+        "raw_artifact": "private-evidence:support-new-framework-offline-register-b-r143/PRIMARY_B_OFFLINE_PAIR_VERIFICATION.json",
+        "raw_sha256": "ed749ad340f7afb97a0237ee4ec2ff1a3f0bec967fab07b20e78110a34df7a1b",
+        "config_identity": {
+          "model": "facebook/opt-125m",
+          "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "enforce_eager": true,
+          "runner": "default V2",
+          "max_model_len": 256,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 256,
+          "kv_cache_memory_bytes": 67108864,
+          "max_tokens": 16,
+          "temperature": 0.8,
+          "top_p": 0.95,
+          "top_k": 0,
+          "input": "four unchanged official prompts",
+          "prompt_token_ids_sha256": "3506be08eb6097ef7f27c6a282b80725562b66e2264dd1a705ea3760427daeef",
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "decode_replay": false,
+          "public_sampler_configuration": {
+            "VLLM_USE_FLASHINFER_SAMPLER": "0",
+            "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+          },
+          "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+        },
+        "outputs": {
+          "raw_step1": {
+            "dtype": "float32",
+            "shape": [
+              4,
+              50272
+            ],
+            "elements": 201088,
+            "max_abs": 0.0017275810241699219,
+            "mean_abs": 0.00020827667762920792,
+            "p99_abs": 0.000850677490234375,
+            "rmse": 0.0002791962966821482,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finite Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 26.32963549920761,
+              "mean": 0.00027576941781277383,
+              "p99": 0.0009626614578917165
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "raw_step2": {
+            "dtype": "float32",
+            "shape": [
+              4,
+              50272
+            ],
+            "elements": 201088,
+            "max_abs": 0.001476287841796875,
+            "mean_abs": 0.00019024333862768916,
+            "p99_abs": 0.0006844997406005859,
+            "rmse": 0.00024276525665634089,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finite Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 1.164208672683249,
+              "mean": 0.00023710597534580262,
+              "p99": 0.0020016774329328748
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 4,
+          "generated_tokens": 64,
+          "tokens_and_texts_equal": true,
+          "first_divergence_1based": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "finish_reasons": [
+            "length",
+            "length",
+            "length",
+            "length"
+          ]
+        },
+        "nonfinite": {
+          "raw_step1": {
+            "native": 0,
+            "jittor": 0
+          },
+          "raw_step2": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      }
+    },
+    "r141_native_official_generate_fp32_public_2e46": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Independent Native PyTorch; no Jittor Core loaded",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "runner": "default V2",
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 268435456,
+        "max_tokens": 16,
+        "temperature": 0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "input": "four unchanged official prompts",
+        "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "decode_replay": false,
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-core-entrypoint-pair-b2-r141/native_generate_01/receipt.json",
+      "raw_sha256": "ed30649d3674b113fc071ef41bfcb8b873520585f60bdcb25644b4e3cd06ace3",
+      "stdout_artifact": "private-evidence:support-core-entrypoint-pair-b2-r141/native_generate_01/run.log",
+      "stdout_sha256": "c1608017bef8d3e7fe621c6e9b642bffe68629c0c3f0ee460f8b8358b60cd7f4",
+      "observations_artifact": "private-evidence:support-core-entrypoint-pair-b2-r141/native_generate_01/result.json",
+      "observations_sha256": "416c6b552530f5b03a74e4da62e28951a769d84cdc09264a6d3cb4ef9ef2664e",
+      "execution_run_id": "native_generate_01",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-original-workflow-observer>",
+        "native",
+        "generate",
+        "float32"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "original_cli_sampling_and_prompts_preserved",
+        "same_input_first_step_full_vocabulary_audit",
+        "complete_token_text_comparison",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 64,
+        "seconds": 36.554724781017285,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "raw_scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      },
+      "limits": [
+        "Actual runtime source b40 is preserved; post-PR108 source maintenance review is separate, not relabeled as a new HEAD model run.",
+        "FP32 TP1 eager declared model scope only; default compilation, FlashInfer and other models/dtypes not certified."
+      ]
+    },
+    "r141_jittor_official_generate_fp32_public_2e46": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Public2e core/compat, actual f998 Core",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/generate.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "runner": "default V2",
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 268435456,
+        "max_tokens": 16,
+        "temperature": 0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "input": "four unchanged official prompts",
+        "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "decode_replay": false,
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-core-entrypoint-pair-b2-r141/jittor_generate_01/receipt.json",
+      "raw_sha256": "afb9875d3e7cc01c4b7d20ab5a6b03d953a64454ffb10273527026c20973bfbd",
+      "stdout_artifact": "private-evidence:support-core-entrypoint-pair-b2-r141/jittor_generate_01/run.log",
+      "stdout_sha256": "c7eb71ebf36c44466e7da242578ec524b83e8987149cc22c489da9d79b9412a6",
+      "observations_artifact": "private-evidence:support-core-entrypoint-pair-b2-r141/jittor_generate_01/result.json",
+      "observations_sha256": "b0e045dc8034f96d66a4392ee982412b57a4ee8403c2296e3d0e6182851ade4f",
+      "execution_run_id": "jittor_generate_01",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-original-workflow-observer>",
+        "jittor",
+        "generate",
+        "float32"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "all_four_original_prompts_complete",
+        "original_cli_sampling_and_prompts_preserved",
+        "same_input_first_step_full_vocabulary_audit",
+        "complete_token_text_comparison",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "evidence": {
+        "requests": 4,
+        "generated_tokens": 64,
+        "seconds": 221.01680503197713,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "raw_scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      },
+      "limits": [
+        "Actual runtime source b40 is preserved; post-PR108 source maintenance review is separate, not relabeled as a new HEAD model run.",
+        "FP32 TP1 eager declared model scope only; default compilation, FlashInfer and other models/dtypes not certified."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "reference_run_id": "r141_native_official_generate_fp32_public_2e46",
+        "raw_artifact": "private-evidence:support-new-framework-offline-register-b-r143/PRIMARY_B_OFFLINE_PAIR_VERIFICATION.json",
+        "raw_sha256": "ed749ad340f7afb97a0237ee4ec2ff1a3f0bec967fab07b20e78110a34df7a1b",
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "enforce_eager": true,
+          "runner": "default V2",
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "kv_cache_memory_bytes": 268435456,
+          "max_tokens": 16,
+          "temperature": 0,
+          "top_p": 0.95,
+          "top_k": 20,
+          "input": "four unchanged official prompts",
+          "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "decode_replay": false,
+          "public_sampler_configuration": {
+            "VLLM_USE_FLASHINFER_SAMPLER": "0",
+            "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+          },
+          "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+        },
+        "outputs": {
+          "first_raw": {
+            "dtype": "float32",
+            "shape": [
+              4,
+              151936
+            ],
+            "elements": 607744,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finite Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 4,
+          "generated_tokens": 64,
+          "tokens_and_texts_equal": true,
+          "first_divergence_1based": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "finish_reasons": [
+            "length",
+            "length",
+            "length",
+            "length"
+          ]
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      }
+    },
+    "r142_native_official_chat_fp32_public_2e46": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Independent Native PyTorch; no Jittor Core loaded",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/chat.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/chat.py": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "runner": "default V2",
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 268435456,
+        "max_tokens": 16,
+        "temperature": 0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "input": "original single,batch10,explicit-checkpoint-template batch10",
+        "prompt_token_ids_sha256": "ae70f93107220104d6fe5734a111dbbc817bced9589e2c816322620fc39b12ba",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "decode_replay": false,
+        "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-offline-completion-b2-r142/native_chat_01/receipt.json",
+      "raw_sha256": "1c41e95fe8c42745cd6d6839d6f4af392a8e33092a1d55176c571c4b34688ac9",
+      "stdout_artifact": "private-evidence:support-offline-completion-b2-r142/native_chat_01/run.log",
+      "stdout_sha256": "292cea27a882066a991e30f43ccc2f3f24cb7acdae9711f826806c789bf790cc",
+      "observations_artifact": "private-evidence:support-offline-completion-b2-r142/native_chat_01/result.json",
+      "observations_sha256": "0ff52ecd0da18236da9404365bbc15a36dad9378aa5f9f7d5683abc6bac80100",
+      "execution_run_id": "native_chat_01",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-original-workflow-observer>",
+        "native",
+        "chat",
+        "float32"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "single_chat",
+        "batch10_chat",
+        "explicit_model_template_batch10",
+        "21_completed_outputs",
+        "same_history_first_next_token_full_vocab_audit",
+        "full_returned_token_text_comparison",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "evidence": {
+        "requests": 21,
+        "generated_tokens": 336,
+        "seconds": 38.97580726596061,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "raw_scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      },
+      "limits": [
+        "Actual runtime source b40 is preserved; post-PR108 source maintenance review is separate, not relabeled as a new HEAD model run.",
+        "FP32 TP1 eager declared model scope only; default compilation, FlashInfer and other models/dtypes not certified."
+      ]
+    },
+    "r142_jittor_official_chat_fp32_public_2e46": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Public2e core/compat, actual f998 Core",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/chat.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/chat.py": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "runner": "default V2",
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 268435456,
+        "max_tokens": 16,
+        "temperature": 0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "input": "original single,batch10,explicit-checkpoint-template batch10",
+        "prompt_token_ids_sha256": "ae70f93107220104d6fe5734a111dbbc817bced9589e2c816322620fc39b12ba",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "decode_replay": false,
+        "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-offline-completion-b2-r142/jittor_chat_01/receipt.json",
+      "raw_sha256": "fdc2bf15ddcc54eea6f9468a0f915ac90d421da0dc836b906968e7cb58fc0fd1",
+      "stdout_artifact": "private-evidence:support-offline-completion-b2-r142/jittor_chat_01/run.log",
+      "stdout_sha256": "bc0a7d75a58462ac37f2a0ebfd37c5a7a7ea890f26a5c80f2f004e1a9487b684",
+      "observations_artifact": "private-evidence:support-offline-completion-b2-r142/jittor_chat_01/result.json",
+      "observations_sha256": "5c79516733278c3bcca326123ffee995640e257effec3d4c08dc408142777cef",
+      "execution_run_id": "jittor_chat_01",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-original-workflow-observer>",
+        "jittor",
+        "chat",
+        "float32"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "single_chat",
+        "batch10_chat",
+        "explicit_model_template_batch10",
+        "21_completed_outputs",
+        "same_history_first_next_token_full_vocab_audit",
+        "full_returned_token_text_comparison",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "evidence": {
+        "requests": 21,
+        "generated_tokens": 336,
+        "seconds": 43.81873400398763,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "raw_scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      },
+      "limits": [
+        "Actual runtime source b40 is preserved; post-PR108 source maintenance review is separate, not relabeled as a new HEAD model run.",
+        "FP32 TP1 eager declared model scope only; default compilation, FlashInfer and other models/dtypes not certified."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "reference_run_id": "r142_native_official_chat_fp32_public_2e46",
+        "raw_artifact": "private-evidence:support-new-framework-offline-register-b-r143/PRIMARY_B_OFFLINE_PAIR_VERIFICATION.json",
+        "raw_sha256": "ed749ad340f7afb97a0237ee4ec2ff1a3f0bec967fab07b20e78110a34df7a1b",
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "enforce_eager": true,
+          "runner": "default V2",
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "kv_cache_memory_bytes": 268435456,
+          "max_tokens": 16,
+          "temperature": 0,
+          "top_p": 0.95,
+          "top_k": 20,
+          "input": "original single,batch10,explicit-checkpoint-template batch10",
+          "prompt_token_ids_sha256": "ae70f93107220104d6fe5734a111dbbc817bced9589e2c816322620fc39b12ba",
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "decode_replay": false,
+          "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+          "public_sampler_configuration": {
+            "VLLM_USE_FLASHINFER_SAMPLER": "0",
+            "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+          },
+          "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+        },
+        "outputs": {
+          "first_raw": {
+            "dtype": "float32",
+            "shape": [
+              21,
+              151936
+            ],
+            "elements": 3190656,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finite Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_processed": {
+            "dtype": "float32",
+            "shape": [
+              21,
+              151936
+            ],
+            "elements": 3190656,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), finite Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 21,
+          "generated_tokens": 336,
+          "tokens_and_texts_equal": true,
+          "first_divergence_1based": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "finish_reasons": [
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length",
+            "length"
+          ]
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          },
+          "first_processed": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
+      }
+    },
+    "b_r143_jittor_current_rmsnorm_model_impact": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "model": "Qwen3-0.6B",
+        "model_weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "enforce_eager": true,
+        "max_tokens": 2,
+        "max_model_len": 512,
+        "kv_cache_memory_bytes": 268435456
+      },
+      "raw_artifact": "private-evidence:support-new-framework-offline-register-b-r143/jittor_generate_impact_01/result.json",
+      "raw_sha256": "cb274f8b49204c5414cdb9fcee7c38a54695e315cf7178815c9917cf1c60f77c",
+      "receipt_sha256": "e0b818405a29595e534ae9595747d3c09e14e3f017204c673d5f0829fd34e3bc",
+      "stdout_sha256": "0823b3f722ca46d66a6af85206225d3f9f9118e301458db0987a10f9e845df15",
+      "command": "python <private-controller> jittor current-source-model-impact",
+      "command_redacted": true,
+      "scope": "Only necessary post-PR108 source-impact regression:4originalQwenprompts x2Token, currentcandidate actualmodelCUDA/Rawfirstrows and bootstrap. It is not a replacement for original16Token official runs. Native reference remains actualb40 R141, not rewritten.",
+      "reference_run_id": "r141_native_official_generate_fp32_public_2e46",
+      "complete_first2tokens_match_frozen_reference": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -55756,6 +56735,10 @@
       "70189818792b0c097e8181ad60ba64af840d93fa": {
         "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
+        "runtime_tree": "b97555f5aa6c8f7da47a6e7409a506a075c3ffca",
+        "content_sha256": "c2cb70b284418030eb41045ba07844ca474306e668fc4df27eae6179c121ad1f"
       }
     },
     "content_manifests": {
@@ -56596,6 +57579,35 @@
             "reason": "Only private RMSNorm row-weight handling changed since merge candidate; head_dtype/attention merge implementations and owned registrations remain unchanged. Current-candidate six small CUDA API regressions independently preserve FP32/FP16/BF16 head outputs and merge cutoff/LSE/output storage. Explicit TP1/TRITON config is not model or Attention execution. Original raw runs retain their exact source SHA.",
             "regression_run_ids": [
               "b_r142_jittor_unchanged_head_merge_api"
+            ]
+          }
+        }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
+        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "changed_runtime_files": [
+          "jittor_vllm/custom_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          },
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
             ]
           }
         }
@@ -59830,6 +60842,35 @@
         "Conservative O(outer_rows) primitive calls and output-size temporaries; full model latency, memory peak scaling, CUDA graph and general layout performance NOT_EVALUATED."
       ],
       "formal_support": "Local RMSNorm PASS only. Whole unit-tests PARTIAL,currentnewFramework0/69,old23/69 unchanged."
+    },
+    "new_framework_offline_inference": {
+      "actual_adapter_model_source": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+      "reviewed_current_product_source": "70189818792b0c097e8181ad60ba64af840d93fa",
+      "runtime_equivalent_main": "4abba384b344a489ba559f3d0b5ecb091ea0ef4c",
+      "framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "new_original_run_ids": [
+        "r142_native_official_basic_fp32_public_2e46",
+        "r142_jittor_official_basic_fp32_public_2e46",
+        "r141_native_official_generate_fp32_public_2e46",
+        "r141_jittor_official_generate_fp32_public_2e46",
+        "r142_native_official_chat_fp32_public_2e46",
+        "r142_jittor_official_chat_fp32_public_2e46"
+      ],
+      "current_source_model_impact": "b_r143_jittor_current_rmsnorm_model_impact",
+      "requests_each": 29,
+      "generated_tokens_each": 464,
+      "full_original_sources": [
+        "examples/basic/offline_inference/basic.py",
+        "examples/basic/offline_inference/generate.py",
+        "examples/basic/offline_inference/chat.py"
+      ],
+      "independent_pair_audit": "private-evidence:support-new-framework-offline-register-b-r143/PRIMARY_B_OFFLINE_PAIR_VERIFICATION.json",
+      "independent_pair_audit_sha256": "ed749ad340f7afb97a0237ee4ec2ff1a3f0bec967fab07b20e78110a34df7a1b",
+      "performance_timing": "Raw processwall retained; BasicJit includes observed sharedcompilelock waits/coldcompilation, not throughput benchmark.",
+      "FlashInfer": "Unsetflagmissingtorch.torch_version remains independentblockedconfiguration; public documentedflag0modelpathpassed.",
+      "previous_baseline23claims_unchanged": true,
+      "server_ci": "private-evidence:b-r143/server_ci/receipt.json",
+      "github_actions": "NOT_STARTED_BILLING is not PASS"
     }
   },
   "baseline_transition": {
