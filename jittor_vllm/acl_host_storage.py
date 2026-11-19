@@ -13,9 +13,9 @@ from types import GetSetDescriptorType
 from .version_contract import acl_variant_selected
 
 SOURCE_GUARDS = {
-    "src/core/var_holder.cc": "233f8b3ca16b05bf51a64ba71c2fddab5d9e16cb46fb61e5660a2a200073ce08",
-    "src/core/var_holder.h": "02387951801e1b027ce4f9e54cc3b37c7d31c9bdd3c53df3b7c43fb29c5a2a97",
-    "src/bindings/pyjt/py_converter.h": "ab4de908dd80cc9fa6ccb5abc60e6bc7507601e424a2006356f3c690fbbe16df",
+    "src/core/var_holder.cc": "cd7882c87308e704c7ca25593a1126da417d5502c0a60ad126b06611d6447cbb",
+    "src/core/var_holder.h": "b56ab4e18b710e36d2324071531c3ca814708a113b82fd0f534655a81be00df0",
+    "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1",
 }
 
 

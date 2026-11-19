@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz",
-      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz#subdirectory=compat",
+      "jittor": " @ https://github.com/Jittor/jittor/archive/fb556055ecaf740752f9a3c841d438ac54ff73cc.tar.gz",
+      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/fb556055ecaf740752f9a3c841d438ac54ff73cc.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -108,7 +108,7 @@
     {
       "module": "jittor_vllm/acl_scope.py",
       "constants": {
-        "FRAMEWORK_COMMIT": "0a23c2410cf3571e15200466b4caf4019f90d8cf"
+        "FRAMEWORK_COMMIT": "fb556055ecaf740752f9a3c841d438ac54ff73cc"
       }
     },
     {
@@ -122,22 +122,22 @@
       "module": "jittor_vllm/acl_host_storage.py",
       "constants": {
         "SOURCE_GUARDS": {
-          "src/core/var_holder.cc": "233f8b3ca16b05bf51a64ba71c2fddab5d9e16cb46fb61e5660a2a200073ce08",
-          "src/core/var_holder.h": "02387951801e1b027ce4f9e54cc3b37c7d31c9bdd3c53df3b7c43fb29c5a2a97",
-          "src/bindings/pyjt/py_converter.h": "ab4de908dd80cc9fa6ccb5abc60e6bc7507601e424a2006356f3c690fbbe16df"
+          "src/core/var_holder.cc": "cd7882c87308e704c7ca25593a1126da417d5502c0a60ad126b06611d6447cbb",
+          "src/core/var_holder.h": "b56ab4e18b710e36d2324071531c3ca814708a113b82fd0f534655a81be00df0",
+          "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1"
         }
       }
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+    "source_commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": true
   },
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+    "commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
     "version": "2.0.2",
     "integration_branch": "2.0-refactor"
   },
@@ -148,7 +148,7 @@
     "distributed_backend": "hccl (not initialized or tested by this scope)",
     "framework_profile": {
       "kind": "unmodified_official_pin",
-      "commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
       "core_version": "2.0.2",
       "compat_version": "2.0.2",
       "source_override_allowed": false,
@@ -171,6 +171,14 @@
       "warmup": "original global RNG warmup retained; no private Generator substitution",
       "device_acceptance": "NOT_RUN",
       "public_host_views": "reuse 2e08a3b4 native DataView integration; independent native/callsite PASS evidence retained"
+    },
+    "upstream_acl_rng_update": {
+      "commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
+      "source": "https://github.com/Jittor/jittor/commit/fb556055ecaf740752f9a3c841d438ac54ff73cc",
+      "scope": "official default ACL device RNG seed/state/fork_rng bridge; no Adapter RNG implementation",
+      "private_generator_contract": "NOT_IMPLEMENTED_OR_ACCEPTED_BY_THIS_UPDATE",
+      "existing_Core_reuse": "NOT_ALLOWED; use an independently built exact-source Core",
+      "native_acceptance": "PENDING_B_UNIFIED_DEVICE_VALIDATION"
     }
   }
 }

@@ -3,7 +3,7 @@
 [中文](ascend.md) · [Development](development.en.md)
 
 Only jittor-vllm is modified. Both Jittor and compat use the unmodified official commit
-`0a23c2410cf3571e15200466b4caf4019f90d8cf`(2.0.2), without framework patches, source
+`fb556055ecaf740752f9a3c841d438ac54ff73cc`(2.0.2), without framework patches, source
 overrides or an unmerged companion. CPU/source checks are not device acceptance;
 Support records are unchanged.
 
@@ -168,3 +168,26 @@ substitute for them. This has CPU interface evidence only and keeps model admiss
 blocked. Single-card execution still needs writable shared InputBatch host storage
 and a private Generator during warmup, even for greedy requests. Engine initialization,
 the first token, natural shutdown and downstream workflows require separate acceptance.
+
+## Official default ACL RNG update candidate
+
+This independent candidate pins both Jittor and compat to merged commit
+`fb556055ecaf740752f9a3c841d438ac54ff73cc`. It uses the official implementation:
+CUDA-spelled seed, state save/restore and `fork_rng` reach native default ACL
+device streams. The Adapter implements no RNG algorithm, private Generator or
+synthetic offset.
+
+The restricted V1 Engine retains its original warmup, `processed_logits`,
+greedy requests without request seeds, and both scoped V2 import deferrals. CPU
+checks cover source/interface integration only. Model loading, unseeded
+`exponential_()`, token generation and natural shutdown require B's unified
+real-device validation.
+
+The framework source revision changes. Old `0a23` Core binaries and DataView
+device results retain their original identity; do not edit stamps, reuse them
+as the new source, or rewrite historical PASS records. Normally install both
+pinned dependencies in an isolated environment and use an exact-source Core.
+The three DataView source hashes were updated after reviewing the native
+allocation lease code. Pointer, writable alias, type, residency and current-Core
+refusals remain intact. Native storage acceptance for this revision is pending.
+The CUDA shared main and frozen candidates remain unchanged.

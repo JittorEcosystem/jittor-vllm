@@ -3,7 +3,7 @@
 [English](ascend.en.md) · [开发约定](development.md)
 
 本候选仅修改 jittor-vllm。Jittor 与 compat 均正常安装自固定官方提交
-`0a23c2410cf3571e15200466b4caf4019f90d8cf`（2.0.2），不应用框架补丁、来源覆盖或
+`fb556055ecaf740752f9a3c841d438ac54ff73cc`（2.0.2），不应用框架补丁、来源覆盖或
 未合并 companion。源码/CPU 合同通过不等于真机通过，Support 状态不变。
 
 ## 本轮可交独立验收的范围
@@ -136,3 +136,20 @@ ACL 平台模型配置入口同样拒绝。原因：
 不使用 CPU、全局计数或零值估算。该接入仍仅有 CPU 接口证据，不解除模型入口拒绝。
 单卡也需要 InputBatch 可写共享主存和 warmup 私有 Generator；greedy 请求不跳过这些前置。
 Engine 初始化、首个 token、自然关闭及各下游工作流必须独立验收。
+
+## 官方默认ACL随机流修复候选
+
+本独立候选将Jittor和compat成对固定到已合入的
+`fb556055ecaf740752f9a3c841d438ac54ff73cc`。直接使用官方实现：CUDA拼写的
+seed、状态保存/恢复及`fork_rng`接到原生ACL默认设备随机流；不在Adapter重写
+随机算法，不构造私有Generator或伪造offset。
+
+保留受限V1 Engine的原始warmup、`processed_logits`、greedy、无请求seed配置，
+以及两处V2依赖的受限延迟导入。CPU检查只验证源码/接口接入；模型加载、
+无seed `exponential_()`、Token生成和自然退出仍需B统一真实设备验收。
+
+本提交更改了框架源码版本。旧`0a23`的Core及DataView设备结果仍属于旧版本，
+不得改stamp、复用为新来源或回写历史PASS。需在独立环境正常安装成对依赖并
+使用与新源码一致的Core。DataView三个来源SHA已依据原生allocation lease源码
+审查更新，原指针、可写共享视图、类型、驻留及Core-current拒绝条件全部保留；
+新版本的原生存储验收尚未运行。CUDA共享main和原冻结候选保持不变。
