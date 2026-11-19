@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+  "adapter_code_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -53647,6 +53647,1446 @@
       "first_error": "ModuleNotFoundError: No module named 'torch.torch_version'",
       "stage": "V2 Sampler initialization via FlashInfer; no requests submitted",
       "l2_status": "NOT_EVALUATED: no paired generated or floating outputs"
+    },
+    "b_r140_native_merge_cuda": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Independent Native PyTorch; public Framework pin recorded for pairing",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype2]"
+      ],
+      "official_nodes": [
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states1]"
+      ],
+      "adapter_regression_nodes": [
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype2]"
+      ],
+      "node_outcomes": {
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states0]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states1]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states0]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states1]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states0]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype2]": "passed"
+      },
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "device": "cuda",
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tokens": 6,
+        "heads": 2,
+        "head_dim": 32,
+        "cutoff": [
+          null,
+          0,
+          4
+        ],
+        "optional_output_lse": [
+          false,
+          true
+        ],
+        "calls_per_fixture": 2,
+        "vllm": "0.29.0",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "source_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+        "scope": "Six original both-empty nodes plus18 Adapter-owned deterministic ABI cases; not whole official file"
+      },
+      "passed_conditions": [
+        "six_original_both_empty_assertions",
+        "eighteen_declared_compiled_abi_cases",
+        "output_and_lse_storage_pointers_preserved",
+        "two_consecutive_calls",
+        "dtype_and_cuda_placement",
+        "actual_exit0"
+      ],
+      "command": "python <private-independent-controller> native merge_runtime; six original both-empty nodes and tests/test_merge_attn_states_cuda.py",
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:b-r140/native_merge_runtime_01/evidence.json",
+      "raw_sha256": "15ef6fcbdd069ce228b23ea0fec34f0ad58a44ea85bf844dd1ad6f4249a3e9b8",
+      "receipt_artifact": "private-evidence:b-r140/native_merge_runtime_01/receipt.json",
+      "receipt_sha256": "6742514da7ddbbeb3c445486d44e08421f4ba77e3f344da27ae05c8db36904ec",
+      "stdout_artifact": "private-evidence:b-r140/native_merge_runtime_01/run.log",
+      "stdout_sha256": "08a56f4827d817bb79d90d195eee7f78f8f211d6d6bd52b5247dd74fc071a6ec",
+      "process_seconds": 17.682162406039424,
+      "official_source_sha256": {
+        "upstream/vllm/tests/kernels/attention/test_merge_attn_states.py": "43512de314d8ca8cc59768017a867e39601c1ae938b6d0ee7bdc6b5574a51fbc",
+        "tests/test_merge_attn_states_cuda.py": "02e70c077c1a873115a5d7796c950483b3db0db2d92f87fe4fa31ccb6f32e40f"
+      },
+      "limits": [
+        "The18 regressions are Adapter-owned tests, not18 extra official upstream nodes.",
+        "Only selected six nodes from the official file; no whole attention/unit-tests Support PASS.",
+        "No FP8 scaling, other accelerators, arbitrary layouts, model generation, performance or CUDA graph claim."
+      ]
+    },
+    "b_r140_jittor_merge_cuda": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Installed public core/compat2e46, legal existing cache",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.0.2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype2]"
+      ],
+      "official_nodes": [
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states1]"
+      ],
+      "adapter_regression_nodes": [
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype2]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype0]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype1]",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype2]"
+      ],
+      "node_outcomes": {
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states0]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states1]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states0]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states1]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states0]": "passed",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-None-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-0-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[False-4-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-None-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-0-dtype2]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype0]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype1]": "passed",
+        "::test_merge_buffers_and_suffix_cutoff[True-4-dtype2]": "passed"
+      },
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "device": "cuda",
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tokens": 6,
+        "heads": 2,
+        "head_dim": 32,
+        "cutoff": [
+          null,
+          0,
+          4
+        ],
+        "optional_output_lse": [
+          false,
+          true
+        ],
+        "calls_per_fixture": 2,
+        "vllm": "0.29.0",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "source_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+        "scope": "Six original both-empty nodes plus18 Adapter-owned deterministic ABI cases; not whole official file"
+      },
+      "passed_conditions": [
+        "six_original_both_empty_assertions",
+        "eighteen_declared_compiled_abi_cases",
+        "output_and_lse_storage_pointers_preserved",
+        "two_consecutive_calls",
+        "dtype_and_cuda_placement",
+        "actual_exit0"
+      ],
+      "command": "python <private-independent-controller> jittor merge_runtime; six original both-empty nodes and tests/test_merge_attn_states_cuda.py",
+      "command_redacted": true,
+      "raw_artifact": "private-evidence:b-r140/jittor_merge_runtime_01/evidence.json",
+      "raw_sha256": "2bc0ae36c4ce305f368c77f3bd1d358f45f7cbb3da46c56ab6f7a6ffa4b6a1ca",
+      "receipt_artifact": "private-evidence:b-r140/jittor_merge_runtime_01/receipt.json",
+      "receipt_sha256": "38610cf94000b8f3977cc4082e0c7480f18161a642a06a1ee0a265ec781f3837",
+      "stdout_artifact": "private-evidence:b-r140/jittor_merge_runtime_01/run.log",
+      "stdout_sha256": "c954e0de4be32beff49c99fa8f58b5d2aeaaa57f8624441e39c636411a191daf",
+      "process_seconds": 48.354469479003455,
+      "official_source_sha256": {
+        "upstream/vllm/tests/kernels/attention/test_merge_attn_states.py": "43512de314d8ca8cc59768017a867e39601c1ae938b6d0ee7bdc6b5574a51fbc",
+        "tests/test_merge_attn_states_cuda.py": "02e70c077c1a873115a5d7796c950483b3db0db2d92f87fe4fa31ccb6f32e40f"
+      },
+      "limits": [
+        "The18 regressions are Adapter-owned tests, not18 extra official upstream nodes.",
+        "Only selected six nodes from the official file; no whole attention/unit-tests Support PASS.",
+        "No FP8 scaling, other accelerators, arbitrary layouts, model generation, performance or CUDA graph claim."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "reference_run_id": "b_r140_native_merge_cuda",
+        "raw_artifact": "private-evidence:b-r140/INDEPENDENT_MERGE_NUMERICAL_AUDIT.json",
+        "raw_sha256": "7d95d4be232cd8bb8d2ae7fb4332e861cc95bdd960d6a0a4935f6cfffff402e6",
+        "outputs": {
+          "float32_cutoff_None_lse_False_out": {
+            "dtype": "torch.float32",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 12,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_None_lse_False_out": {
+            "dtype": "torch.float16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 12,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_None_lse_False_out": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 12,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_0_lse_False_out": {
+            "dtype": "torch.float32",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_0_lse_False_out": {
+            "dtype": "torch.float16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_0_lse_False_out": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_4_lse_False_out": {
+            "dtype": "torch.float32",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_4_lse_False_out": {
+            "dtype": "torch.float16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_4_lse_False_out": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_None_lse_True_out": {
+            "dtype": "torch.float32",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 12,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_None_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 10,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 2
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 2
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_None_lse_True_out": {
+            "dtype": "torch.float16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 12,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_None_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 10,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 2
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 2
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_None_lse_True_out": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 12,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_None_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 10,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 2
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 2
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_0_lse_True_out": {
+            "dtype": "torch.float32",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_0_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 6,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 6,
+              "max": 0.0,
+              "mean": null,
+              "p99": null
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 4
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 4
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_0_lse_True_out": {
+            "dtype": "torch.float16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_0_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 6,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 6,
+              "max": 0.0,
+              "mean": null,
+              "p99": null
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 4
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 4
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_0_lse_True_out": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_0_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 6,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 6,
+              "max": 0.0,
+              "mean": null,
+              "p99": null
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 4
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 4
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_4_lse_True_out": {
+            "dtype": "torch.float32",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float32_cutoff_4_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 8,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 6,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 2
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 2
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_4_lse_True_out": {
+            "dtype": "torch.float16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "float16_cutoff_4_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 8,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 6,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 2
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 2
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_4_lse_True_out": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              6,
+              2,
+              32
+            ],
+            "strides": [
+              64,
+              32,
+              1
+            ],
+            "elements": 384,
+            "finite_elements": 384,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 8,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 0,
+                "neginf": 0
+              },
+              "mask_mismatches": 0
+            }
+          },
+          "bfloat16_cutoff_4_lse_True_lse": {
+            "dtype": "torch.float32",
+            "shape": [
+              2,
+              6
+            ],
+            "strides": [
+              6,
+              1
+            ],
+            "elements": 12,
+            "finite_elements": 8,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor; finite pairs only",
+              "zero_reference_count": 6,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 2
+              },
+              "jittor": {
+                "nan": 0,
+                "posinf": 2,
+                "neginf": 2
+              },
+              "mask_mismatches": 0
+            }
+          }
+        },
+        "discrete": {
+          "official_nodes_each_backend": 6,
+          "adapter_owned_cases_each_backend": 18,
+          "two_calls_each": true,
+          "pointer_checks_all_pass": true,
+          "output_dtype_matches_inputs": true,
+          "tokens": "NOT_APPLICABLE: operator fixtures"
+        },
+        "nonfinite": {
+          "nan_count": 0,
+          "nonfinite_mask_mismatches": 0,
+          "intentional_lse_infinities": "Per-array Native/Jittor +Inf/-Inf counts retained in outputs; corresponding masks agree"
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "device": "cuda",
+          "dtype": [
+            "float32",
+            "float16",
+            "bfloat16"
+          ],
+          "tokens": 6,
+          "heads": 2,
+          "head_dim": 32,
+          "cutoff": [
+            null,
+            0,
+            4
+          ],
+          "optional_output_lse": [
+            false,
+            true
+          ],
+          "calls_per_fixture": 2,
+          "vllm": "0.29.0",
+          "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "source_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+          "scope": "Six original both-empty nodes plus18 Adapter-owned deterministic ABI cases; not whole official file"
+        },
+        "scope": "Actual original six both-empty nodes and 18 declared deterministic compiled-ABI fixture outputs/LSE after two calls. Optional LSE intentional infinities counted separately. No model/KV, FP8, backend or full attention-suite claim."
+      }
+    },
+    "b_r140_jittor_unchanged_head_api": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "api_regression_cases": [
+        "FP32 input/weight/output",
+        "FP16 input/weight toFP32 output",
+        "BF16 input/weight toFP32 output"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "dtype_scope": "Primary actual FP32 operand/output fixture; additional FP16/BF16 operand cases explicitly listed",
+        "input_dtypes": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Explicit VllmConfig selection only; Attention kernel NOT_EXECUTED in these LMHead API fixtures",
+        "head_dtype": "float32",
+        "input_shape": [
+          4,
+          16
+        ],
+        "weight_shape": [
+          64,
+          16
+        ]
+      },
+      "raw_artifact": "private-evidence:b-r140/jittor_head_api_configured_02/evidence.json",
+      "raw_sha256": "ff9ef8dd29c2ab2e4f15e94c5230e8fb7b50da0b40bb5bb1ff5b7a64599114c7",
+      "receipt_sha256": "86d535a00e9b42f6e616467ba8346fedab93f53cfc13844230d422178e9a076b",
+      "stdout_sha256": "dab5528a217e5e8297bb4d51cd61616ba5b69aae7fc41d1de685f8acf3942cb5",
+      "command": "python <private-controller> jittor head_api configured_02",
+      "scope": "Small current-source API regression supporting unchanged-head source review, not new official nodes or Attention/model execution",
+      "reference_identity": "Immutable Native r139 arrays at product source d4f; not relabeled current candidate",
+      "preceding_probe": "Private head_api_01 passed the3 API cases but did not record explicit TP/Attention selection; retained, not used as the required configuration-bound certificate"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -53703,7 +55143,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+    "current_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -53900,6 +55340,10 @@
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
         "runtime_tree": "fe8c58380b643ad5434676aaa811bc65a23dc3ac",
         "content_sha256": "e6396a5d5da15c2a417114743ad294b64f2c4c561e335804cfe45c3a04312ad7"
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
+        "runtime_tree": "b97555f5aa6c8f7da47a6e7409a506a075c3ffca",
+        "content_sha256": "c2cb70b284418030eb41045ba07844ca474306e668fc4df27eae6179c121ad1f"
       }
     },
     "content_manifests": {
@@ -54637,9 +56081,63 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "c2cb70b284418030eb41045ba07844ca474306e668fc4df27eae6179c121ad1f": {
+        "runtime_files": {
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
+          "jittor_vllm/bootstrap.py": "bc8e4684b2ef15aa0b2d672c7736f7af1ece61405097ed6e0e39b5d5b9d1bc92",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/custom_ops.py": "167050845afa9b67eb9a82d6fefa21082c6a89a1673729d9c37d2c068045481e",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
-    "reviewed_changes": {},
+    "reviewed_changes": {
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
+        "target_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/custom_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Only the new owned _C.merge_attn_states registration and guarded Triton implementation changed. LogitsProcessor/head_dtype/bootstrap and dependency pins are byte-identical; small current-candidate actual CUDA FP32/FP16/BF16 head API fixtures retain dtype, shape, reference outputs and zero fallback. Original seven-node and numerical evidence remains attached to its actual d4f source; no model/Attention execution is inferred from the configured API regression.",
+            "regression_run_ids": [
+              "b_r140_jittor_unchanged_head_api"
+            ]
+          }
+        }
+      }
+    },
     "interpretation": "Previous registries and their case reviews remain available at both baseline_transition.previous_snapshots; current acceptance requires this installation baseline."
   },
   "maintenance_regressions": {
@@ -57794,6 +59292,36 @@
       "server_ci": "PASS: pinned pure-frontend wheel build/install, compatibility, inventory, generated Support, 422 Host contracts, wheel/sdist build and boundaries; private-evidence:b-r139/server_ci_03/receipt.json",
       "github_actions": "NOT_STARTED_PLATFORM_BILLING; not PASS",
       "no_official_assertion_or_validator_change": true
+    },
+    "merge_attn_states_independent": {
+      "candidate_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "changed_runtime_files": [
+        "jittor_vllm/attention_merge.py",
+        "jittor_vllm/cuda_merge_attn_states.py",
+        "jittor_vllm/custom_ops.py"
+      ],
+      "pins_unchanged": true,
+      "review": "Owned vLLM-private compiled operator; upstream Triton AST differs only both-empty output prefix selection to match pinned Native CUDA. No Framework/globaltorch/FP32-head change.",
+      "official_and_adapter_run_ids": [
+        "b_r140_native_merge_cuda",
+        "b_r140_jittor_merge_cuda"
+      ],
+      "head_api_source_impact_regression": "b_r140_jittor_unchanged_head_api",
+      "numerical_audit": "private-evidence:b-r140/INDEPENDENT_MERGE_NUMERICAL_AUDIT.json",
+      "numerical_audit_sha256": "7d95d4be232cd8bb8d2ae7fb4332e861cc95bdd960d6a0a4935f6cfffff402e6",
+      "pinned_primary_source_and_AST": "private-evidence:b-r140/PINNED_SOURCE_AND_AST_AUDIT.json",
+      "server_ci_evidence": "private-evidence:b-r140/server_ci/receipt.json",
+      "github_actions": "NOT_STARTED_PLATFORM_BILLING; not PASS",
+      "scope": "Local compiled merge ABI only; unit-tests aggregate remains PARTIAL, current formal Support0/69, previous baseline23/69 unchanged",
+      "no_official_assertion_framework_or_validator_change": true
+    },
+    "r139_ngram_stage_label_correction": {
+      "run_id": "b_r139_jittor_ngram_impact_blocked",
+      "recorded_stage_label": "V2 Sampler initialization via FlashInfer",
+      "corrected_stage": "Actual raw trace is V1 GPUModelRunner -> Sampler -> TopKTopPSampler -> flashinfer_sampler_supported -> torch.torch_version import. V2 equivalent initialization was inspected statically only.",
+      "original_run_object_and_raw_unchanged": true,
+      "source": "private-evidence:b2-r140/CORE_USABILITY_BOUNDED_ACCEPTANCE.json"
     }
   },
   "baseline_transition": {

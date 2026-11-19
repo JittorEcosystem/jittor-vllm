@@ -64,3 +64,8 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 已实测但无收益的方向：六个 prep kernel 的 jt.code 原生版（每次发射 0.266 vs 0.142 ms）、单独开启 async scheduling（+2–3%；8 请求占满 `max_num_seqs`，引擎没有第二批次可重叠）、prefill 捕获（保留约 22 GiB，24 GiB 卡上 OOM）、以及用逐行内核替换 prompt 的高级索引写入（隔离测试逐位一致，但它省掉的转置与其它设备工作重叠、墙钟不变；batch8 A/B 为 806.8→731.6 tok/s，因此保持可选项且默认关闭）。C 的 `cuLaunchKernel` 路径值 +1.3%（Jittor PR #18154）；其余差距需要引擎级流水或 C++ API binder。
 
 **解码重放的正确性：** 使用按尺寸缓存的重放后，重放只用于引擎启动时的 batch 尺寸；更小的 batch（有请求结束）保持 eager 路径。该配置下与 torch cudagraph 的同作业对照文本一致：torch 1464.5 tok/s md5 `ff26cbb431`，eager 460.3 md5 `ff26cbb431`，重放 732.4 md5 `ff26cbb431`（比 eager 快 59%，fp32）。bf16 下 eager 仍与 torch 一致而重放不一致（torch 2315.1 md5 `ff26cbb431`、eager 483.9 md5 `ff26cbb431`、replay 1144.0 md5 `2c821d8a2f`），因此 bf16 重放尚未验证（issue #59）。在 batch 缩小后再重放会从该步起偏离 eager（`JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1` 恢复旧行为），因此默认使用该门控。仍未解决：同一引擎换成另一组 prompt 时会用捕获时的上下文解码（issue #59）。
+
+## Attention状态合并接口
+
+CUDA未量化`_C.merge_attn_states`通过公开算子注册接入固定vLLM版本已有的Triton实现，保留输出与可选LSE的原始存储，并转发前缀截止位置。支持匹配的FP32/FP16/BF16输出、打包的Token/Head行及FP32 LSE；FP8缩放、其他设备和不支持的布局明确拒绝。本接口不新增Attention数学实现，也不修改Framework通用算子。
+两侧LSE皆为空时，派生的固定上游Triton Kernel按Native CUDA语义直接写入prefix输出；其余合并数学保持原样。原始许可证、来源及文件哈希保留在Kernel模块中，不增加整输出或KV临时拷贝。

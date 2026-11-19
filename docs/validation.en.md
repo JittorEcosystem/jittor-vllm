@@ -13,7 +13,7 @@ Ordered by recommended implementation priority, matching the support matrix.
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 746 nodes; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | Unverified | [Jittor — b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor — b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor — b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor — b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor — b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor — b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor — b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor — b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor — b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor — b1 r138 jittor cpu attention 01](#execution-b1-r138-jittor-cpu-attention-01)<br>[Jittor — b1 r138 jittor cpu head 01](#execution-b1-r138-jittor-cpu-head-01)<br>[Jittor — b1 r139 jittor cpu 01](#execution-b1-r139-jittor-cpu-01)<br>[Jittor — b1 r140 jittor cpu 01](#execution-b1-r140-jittor-cpu-01)<br>[Jittor — b1 r143 jittor cpu 01](#execution-b1-r143-jittor-cpu-01)<br>[Jittor — b1 r144 jittor cpu 01](#execution-b1-r144-jittor-cpu-01)<br>[Jittor — b1 r145 jittor cpu 01](#execution-b1-r145-jittor-cpu-01)<br>[Jittor — b1 r146 jittor cpu 01](#execution-b1-r146-jittor-cpu-01)<br>[Jittor — b1 r147 jittor cpu 01](#execution-b1-r147-jittor-cpu-01)<br>[Jittor — b1 r148 jittor cpu 01](#execution-b1-r148-jittor-cpu-01)<br>[Jittor — b1 r150 jittor cpu 01](#execution-b1-r150-jittor-cpu-01)<br>[Jittor — b1 r156 jittor cpu 01](#execution-b1-r156-jittor-cpu-01)<br>[Jittor — b1 r157 jittor cpu 01](#execution-b1-r157-jittor-cpu-01)<br>[Jittor — b1 r158 jittor cpu 01](#execution-b1-r158-jittor-cpu-01)<br>[Jittor — Parameters and data structures](#execution-jittor-host)<br>[Jittor — r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor — r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor — r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor — r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor — r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor — r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor — r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor — r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor — r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | Other nodes, models and devices |
-| NVIDIA / CUDA | 116 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor — r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor — r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor — r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor — r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
+| NVIDIA / CUDA | 122 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor — b r140 jittor merge cuda](#execution-b-r140-jittor-merge-cuda)<br>[Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor — r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor — r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor — r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor — r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -28,6 +28,7 @@ Ordered by recommended implementation priority, matching the support matrix.
 | Attention backend registry | 4 | CPU |
 | CUDA comparison count | 1 | NVIDIA / CUDA |
 | Output conversion and sampling masks | 13 | NVIDIA / CUDA |
+| tests/kernels/attention/test_merge_attn_states.py | 6 | NVIDIA / CUDA |
 | tests/model_executor/model_loader/test_checkpoint_weight_patch.py | 1 | CPU |
 | tests/model_executor/model_loader/test_filter_duplicate_safetensors.py | 2 | CPU |
 | tests/model_executor/model_loader/test_mtp_validation.py | 1 | CPU |
@@ -110,6 +111,7 @@ Ordered by recommended implementation priority, matching the support matrix.
 | `official:tests/test_attention_backend_registry.py` / cpu | — | Unverified (previous baseline: Verified); Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `official:tests/v1/sample/test_batched_count_greater_than.py` / cuda | — | Unverified (previous baseline: Verified); Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `official:tests/v1/test_outputs.py` / cuda | — | Unverified (previous baseline: Verified); Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/attention/test_merge_attn_states.py` / cuda | reason: Independent bounded acceptance of the vLLM-private compiled merge ABI and Native empty-state behavior; target_level: L2; command: python &lt;private-controller> jittor merge_runtime; reference_command: python &lt;private-controller> native merge_runtime | Partially verified; ["Six selected official nodes only; thousands of remaining merge/attention variants, FP8 and other backends are not covered.", "Eighteen Adapter-owned fixed cases validate finite/single-empty/both-empty/cutoff, optionalLSE and original storage after two calls; they are not additional official upstream nodes.", "L2 covers27 captured deterministic output/LSE arrays only; expected infinities and masks are explicit. No model Raw Logits, KV-content, quality or performance claim."] |
 | `test_file:tests/model_executor/model_loader/test_checkpoint_weight_patch.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | Unverified (previous baseline: Blocked); ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file has a real failing assertion."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/model_executor/model_loader/test_filter_duplicate_safetensors.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | Unverified (previous baseline: Blocked); ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file assertions allPASS, but a different file failed in the same process; cannot bind a supported/partial claim to exit1. No isolated exit0 run is invented."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/model_executor/model_loader/test_mtp_validation.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | Unverified (previous baseline: Verified); ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
@@ -1634,7 +1636,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`d4f1b68`](https://github.com/JittorEcosystem/jittor-vllm/commit/d4f1b6883e858318ea444bdcd060ee9857224d6e)
+- vLLM integration: [`ad63352`](https://github.com/JittorEcosystem/jittor-vllm/commit/ad633520c4d5ffdc4ac9731f88c9f4553df65d21)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -8188,6 +8190,90 @@ Nonfinite: {"jittor": 0, "native": 0}
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r140-native-merge-cuda"></a>
+
+### PyTorch — b r140 native merge cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 24 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 18 |
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 6 |
+
+<a id="execution-b-r140-jittor-merge-cuda"></a>
+
+### Jittor — b r140 jittor merge cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 24 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.0.2.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Actual original six both-empty nodes and 18 declared deterministic compiled-ABI fixture outputs/LSE after two calls. Optional LSE intentional infinities counted separately. No model/KV, FP8, backend or full attention-suite claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| float32_cutoff_None_lse_False_out (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_None_lse_False_out (torch.float16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_None_lse_False_out (torch.bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_cutoff_0_lse_False_out (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_0_lse_False_out (torch.float16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_0_lse_False_out (torch.bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_cutoff_4_lse_False_out (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_4_lse_False_out (torch.float16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_4_lse_False_out (torch.bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_cutoff_None_lse_True_out (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_cutoff_None_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_None_lse_True_out (torch.float16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_None_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_None_lse_True_out (torch.bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_None_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_cutoff_0_lse_True_out (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_cutoff_0_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | None |
+| float16_cutoff_0_lse_True_out (torch.float16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_0_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | None |
+| bfloat16_cutoff_0_lse_True_out (torch.bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_0_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | None |
+| float32_cutoff_4_lse_True_out (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_cutoff_4_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_4_lse_True_out (torch.float16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_cutoff_4_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_4_lse_True_out (torch.bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_cutoff_4_lse_True_lse (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"adapter_owned_cases_each_backend": 18, "official_nodes_each_backend": 6, "output_dtype_matches_inputs": true, "pointer_checks_all_pass": true, "tokens": "NOT_APPLICABLE: operator fixtures", "two_calls_each": true}
+Nonfinite: {"intentional_lse_infinities": "Per-array Native/Jittor +Inf/-Inf counts retained in outputs; corresponding masks agree", "nan_count": 0, "nonfinite_mask_mismatches": 0}
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 18 |
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 6 |
+
+<a id="execution-b-r140-jittor-unchanged-head-api"></a>
+
+### Jittor — b r140 jittor unchanged head api
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

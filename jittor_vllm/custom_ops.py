@@ -8,8 +8,9 @@ be populated before a model is built, not merely when one runs.
 
 The operators registered here are the ones an unquantised model reaches: a
 gated activation, RMS normalisation with and without a residual, and rotary
-embedding, and repetition penalties. Each uses public Jittor primitives, so the
-values are the real thing rather than a placeholder. Capability probes answer
+embedding, and repetition penalties. They use public Jittor primitives; the
+attention-state merge uses pinned vLLM Triton math with Native empty-state behavior.
+These compute real values rather than placeholders. Capability probes answer
 no; unsupported computation symbols remain importable for eager fusion matcher
 discovery, but explicitly reject execution instead of fabricating a result.
 
@@ -21,6 +22,8 @@ detail with it.
 import os
 
 import jittor as jt
+
+from .attention_merge import merge_attn_states as _merge_attn_states
 
 # vLLM's own schema text, kept verbatim so the registered signature says the
 # same thing the compiled extension would have said.
@@ -43,6 +46,10 @@ _OPERATORS = (
      "apply_repetition_penalties_(Tensor! logits, Tensor prompt_mask, "
      "Tensor output_mask, Tensor repetition_penalties) -> ()"),
     ("weak_ref_tensor", "weak_ref_tensor(Tensor input) -> Tensor"),
+    ("merge_attn_states",
+     "merge_attn_states(Tensor! output, Tensor!? output_lse, Tensor prefix_output, "
+     "Tensor prefix_lse, Tensor suffix_output, Tensor suffix_lse, "
+     "int? prefill_tokens_with_context, Tensor? output_scale=None) -> ()"),
 )
 
 # Asked once at start-up, before any quantised path is chosen. Stubbing the
@@ -182,6 +189,7 @@ _IMPLEMENTATIONS = {
     "get_cuda_view_from_cpu_tensor": _get_cuda_view_from_cpu_tensor,
     "apply_repetition_penalties_": _apply_repetition_penalties_,
     "weak_ref_tensor": _weak_ref_tensor,
+    "merge_attn_states": _merge_attn_states,
 }
 
 
