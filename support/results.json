@@ -58110,6 +58110,869 @@
         "raw_producer_client_exit_code": 1,
         "fresh_Raw": "NOT_COLLECTED"
       }
+    },
+    "r149_new_framework_native_openai_batch": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/openai_batch/README.md": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147"
+      },
+      "source_adapter_commit": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "shutdown_timeout": 30,
+        "modes": [
+          "local",
+          "remote",
+          "put_memory",
+          "put_file"
+        ],
+        "sampling": "temperature0,seed7,max_completion_tokens16,nonthinking,selected/top2 Logprobs,public return_token_ids",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_gpu_verified_privately": true
+      },
+      "passed_conditions": [
+        "original_documented_run_batch_workflow_and_original_module",
+        "same_model_weights_tokenizer_dtype_seed_input_and_sameGPU_pair_permode",
+        "all4_declared_local_GET_PUTmemory_PUTfile_configurations",
+        "both_valid_customIDs_HTTP200_and_expected_unsupported_endpoint400",
+        "input_and_uploaded_output_payloadhashes_verified",
+        "all_returned_sampled_andTop2_Logprobs_at_equal_histories_audited",
+        "all_Token_text_finish_and_nonfinite_results_retained",
+        "real_CUDA_parameters_and_Jittor_fallback_zero",
+        "actual_parent_and_EngineCore_OS_exit_zero",
+        "public_shutdown_timeout30_no_assertion_changes"
+      ],
+      "raw_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/FROZEN_RECEIPT.json",
+      "raw_sha256": "ca9fcd2927e89f86ebaba229d13ee3df5c89100d333d770fea3af60907a3dd45",
+      "per_mode": {
+        "local": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_local_01/receipt.json",
+          "receipt_sha256": "f609332402c332595e2eb283ce96d2e06e82d59e872bef53c39b0fa23aacfa75",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_local_01/manager.json",
+          "manager_sha256": "e9f5e1fb98e712eacaf896a72e3c31d9f2eb770228e608db41dd872e7775841e",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_local_01/result.jsonl",
+          "result_sha256": "56f0afbd619f0d9bcc5b3f08bd8b5f6699b56595530aa6faf5ce6df6311fa2d9",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_local_01/stdout.log",
+          "stdout_sha256": "48862d1d4ca2791efb8d68a3e2a80603e02ca4930ce828edd34171c8c2c17b58",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_local_01/resource_watch.json",
+          "resource_sha256": "4778aff4dae5f7f12a2d034818f520d37c2bc150fdb2043ff39c298b97b15dca",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": null,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": []
+        },
+        "remote": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_remote_01/receipt.json",
+          "receipt_sha256": "447c53b3985378fb6ecf4ee21120c48dbbd4a8a74b5955003b0d29dc0e4e164e",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_remote_01/manager.json",
+          "manager_sha256": "cb7ff30113ee79420ef142e76310d4604182090e6194d6083bb25cf765c5ecfb",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_remote_01/result.jsonl",
+          "result_sha256": "12ab4c3d14f90ebef81908ce58d1774e6936c12a49f3160ad5f4237aa630b6e3",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_remote_01/stdout.log",
+          "stdout_sha256": "dca1e31912dff5fd6cfc6b9606d7962a95e78c9f7c6d4ed1992390b1f7e585ef",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_remote_01/resource_watch.json",
+          "resource_sha256": "893450e192c9744f75a28765a3bb36d80392c6724240de3172e8f7c00f8f565b",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": null,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": [
+            {
+              "method": "GET",
+              "path": "/input.jsonl",
+              "bytes": 1343,
+              "sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            }
+          ]
+        },
+        "put_memory": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_memory_01/receipt.json",
+          "receipt_sha256": "253ab2d3c2e041b9e9371f110e3c12f2dca99c3dbbe386bad097c1cd561d903a",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_memory_01/manager.json",
+          "manager_sha256": "0a25c855e2e7281c5d4a259ea1d36cb6d60034e336fa28390e9b6579094faa68",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_memory_01/result.jsonl",
+          "result_sha256": "9a0a8633c485d25d0bb3a60dfe7a6f6c88934f367b50db2ac5d706f720fb5d21",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_memory_01/stdout.log",
+          "stdout_sha256": "9daf2068e2c4629a2d78c9359be03f0105803f79f3addce562649ec81eea558d",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_memory_01/resource_watch.json",
+          "resource_sha256": "b9d7e021d08aac7f36501f60246ed45e8f58727d7c37b3cf16efd4c46511edf4",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": null,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": [
+            {
+              "method": "GET",
+              "path": "/input.jsonl",
+              "bytes": 1343,
+              "sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            },
+            {
+              "method": "PUT",
+              "path": "/output.jsonl",
+              "bytes": 4952,
+              "sha256": "9a0a8633c485d25d0bb3a60dfe7a6f6c88934f367b50db2ac5d706f720fb5d21"
+            }
+          ]
+        },
+        "put_file": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_02/receipt.json",
+          "receipt_sha256": "f5ce26946e49eea0d4a7f378eeba633970de5468e51039db3e11872e890417cd",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_02/manager.json",
+          "manager_sha256": "644c09155a33dbfc562603c714a5d7aef2a23de298652102f093d3d1879b2ee8",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_02/result.jsonl",
+          "result_sha256": "c226559b77a7904528dfb45ae48dddaa085a3166a6061ab0d083b2a5adbe6271",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_02/stdout.log",
+          "stdout_sha256": "f0ec9bc4bd40fcf7073c0db0daabbc23eebdb351c655391928da96c9b1dd2ab4",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_02/resource_watch.json",
+          "resource_sha256": "c1fc6a12065ecea29d4a6179503b8b859f0fd7d98b1fd1a5b9e7b1093673fc4b",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": null,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": [
+            {
+              "method": "GET",
+              "path": "/input.jsonl",
+              "bytes": 1343,
+              "sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            },
+            {
+              "method": "PUT",
+              "path": "/output.jsonl",
+              "bytes": 4953,
+              "sha256": "c226559b77a7904528dfb45ae48dddaa085a3166a6061ab0d083b2a5adbe6271"
+            }
+          ]
+        }
+      },
+      "enginecore_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placement_scope": "Four actual same-GPU paired model transport modes, not pytest nodes; public FP32 CUDA parameters and actual owned EngineCore process exits. Full commands and physical GPU identity verified privately.",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-controller>",
+        "native",
+        "local|remote|put_memory|put_file"
+      ],
+      "command_redacted": true,
+      "upstream_module_sha256": "665781e63e1aa34a0cd22ae7824300fd3cffbec330eb650b87ee1ae16a2e2484",
+      "upstream_module_reference": {
+        "commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "file": "vllm/entrypoints/launchers/run_batch.py",
+        "bytes": 31993,
+        "installed_both_backends_equal_original": true
+      },
+      "limits": [
+        "Complete existing declared Qwen3-0.6B FP32 TP1 eager/TRITON Batch FILE workflow in local/GET/PUT-memory/PUT-file modes; no full Batch REST, other models/dtypes, embedding/score/audio or cloud credentials/signing claim.",
+        "All32 selected and64 Top2 public Logprobs compared at matching actual prompt/generated histories. Internal Logprob tensor dtype, Raw/Processed Logits, Attention intermediates and full KV bytes NOT_COLLECTED. No new numerical tolerance or bitwise requirement.",
+        "Initial Native PUT-file01 model generation and Core teardown completed, but private runner omitted upload_tmp directory and original CLI returned FileNotFoundError. That failed attempt is retained, not relabeled PASS; only this mode was repeated after private directory preparation.",
+        "Original upstream write_file branches verified by actual CLI options and successful GET/PUT payload hashes; informational branch messages were not emitted, and are not claimed as observed logs.",
+        "Public shutdown_timeout30 used in both backends; no default0 lifecycle or performance equivalence claim.",
+        "Model/tokenizer identity reuses the read-only same-path postrun manifest already independently hashed for the preceding task, not a newly instrumented runtime weight dump."
+      ]
+    },
+    "r149_new_framework_jittor_openai_batch": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/openai_batch/README.md": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147"
+      },
+      "source_adapter_commit": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "shutdown_timeout": 30,
+        "modes": [
+          "local",
+          "remote",
+          "put_memory",
+          "put_file"
+        ],
+        "sampling": "temperature0,seed7,max_completion_tokens16,nonthinking,selected/top2 Logprobs,public return_token_ids",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_gpu_verified_privately": true
+      },
+      "passed_conditions": [
+        "original_documented_run_batch_workflow_and_original_module",
+        "same_model_weights_tokenizer_dtype_seed_input_and_sameGPU_pair_permode",
+        "all4_declared_local_GET_PUTmemory_PUTfile_configurations",
+        "both_valid_customIDs_HTTP200_and_expected_unsupported_endpoint400",
+        "input_and_uploaded_output_payloadhashes_verified",
+        "all_returned_sampled_andTop2_Logprobs_at_equal_histories_audited",
+        "all_Token_text_finish_and_nonfinite_results_retained",
+        "real_CUDA_parameters_and_Jittor_fallback_zero",
+        "actual_parent_and_EngineCore_OS_exit_zero",
+        "public_shutdown_timeout30_no_assertion_changes"
+      ],
+      "raw_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/FROZEN_RECEIPT.json",
+      "raw_sha256": "ca9fcd2927e89f86ebaba229d13ee3df5c89100d333d770fea3af60907a3dd45",
+      "per_mode": {
+        "local": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_local_01/receipt.json",
+          "receipt_sha256": "d1e4e5bf0804feb81ebe29c020b9d3a9f2f5cd0d4b0e1b9741dd62bf68726fff",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_local_01/manager.json",
+          "manager_sha256": "75c978227f5f5faaa36039ce72716e7c48e78f688115005d6f121ac773f1679c",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_local_01/result.jsonl",
+          "result_sha256": "b2982d3857d5c2f892c9ba258b7c0c87c82716d965effde4f59dc0b5a9e8bee4",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_local_01/stdout.log",
+          "stdout_sha256": "4635d2775c47794e8f6b3b042110f31e7de1640f1dda6ceacf6b2ddceb6d9345",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_local_01/resource_watch.json",
+          "resource_sha256": "d674825ec9b9c9b345561c8aa994d28044500c56841765677a02559e1c69b978",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": 0,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": []
+        },
+        "remote": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_remote_01/receipt.json",
+          "receipt_sha256": "9d86f0b5d12bdb32fe7f08b786fde939760a6c572c046b189c8360f79712a1af",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_remote_01/manager.json",
+          "manager_sha256": "04a2772da45c70f5babf5ec6b72d59ed4f59d765e949d42b757465583dd128ca",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_remote_01/result.jsonl",
+          "result_sha256": "d908cd737be4074ffd53f9bc5bb06e8119d609b053421a5e2b0272d0469cf67d",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_remote_01/stdout.log",
+          "stdout_sha256": "b9147a849d603b55610e7920f91f0153b6d69b35bb5efa67d384e7de1536fe09",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_remote_01/resource_watch.json",
+          "resource_sha256": "2cccb9a08826de3ea89ffe5bd88f812bb11291304d7607978e60e5d2ed8c0d95",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": 0,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": [
+            {
+              "method": "GET",
+              "path": "/input.jsonl",
+              "bytes": 1343,
+              "sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            }
+          ]
+        },
+        "put_memory": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_memory_01/receipt.json",
+          "receipt_sha256": "983f3f905c1a46670d9672a6cbb20ccbde36b516f4f41fdbde74140853a7700e",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_memory_01/manager.json",
+          "manager_sha256": "58ea5ffcdb1c0f0d53dd58973a0db1509e5812f2dc6d4c0b14808895fc4c7e59",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_memory_01/result.jsonl",
+          "result_sha256": "b08d0d88708fa4961bd6cb3be8aae3935b4c75fb22a00af78c768adecdcb6374",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_memory_01/stdout.log",
+          "stdout_sha256": "58440c7ca09bd0a12566306b7b82cdb5a1349301a46ad5a135163e25ab0141c7",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_memory_01/resource_watch.json",
+          "resource_sha256": "e5b7903668c181a3d561d3fd40c18c98f7f16dc8a3ade9e1efa0cb320ab3b695",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": 0,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": [
+            {
+              "method": "GET",
+              "path": "/input.jsonl",
+              "bytes": 1343,
+              "sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            },
+            {
+              "method": "PUT",
+              "path": "/output.jsonl",
+              "bytes": 4946,
+              "sha256": "b08d0d88708fa4961bd6cb3be8aae3935b4c75fb22a00af78c768adecdcb6374"
+            }
+          ]
+        },
+        "put_file": {
+          "receipt_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_file_01/receipt.json",
+          "receipt_sha256": "01b517bdd01da3863a524c1cf3d3608bef3db7cd8688b93471f2b0ee9556e8e9",
+          "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_file_01/manager.json",
+          "manager_sha256": "d4fde4df3884bd123954428f9cfdc3d529d65d5c76fbbf22f4ae8c5ca4663d06",
+          "result_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_file_01/result.jsonl",
+          "result_sha256": "bd6d845ca6d4dff647e437455dd4186d943903e2621beaf6d07cd4d5e439fe45",
+          "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_file_01/stdout.log",
+          "stdout_sha256": "9f78ecfa774dcfd10a745a0e457e1589a5c2bc2f62c7a5d2b471d8278ca46b0e",
+          "resource_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/jittor_put_file_01/resource_watch.json",
+          "resource_sha256": "17c6e439f8f4bd1e94af80dff1b5bd73435ca3ef165f2ecdeeb1d7a3cd178a88",
+          "exit_code": 0,
+          "owned_Core_exit_codes": [
+            0
+          ],
+          "valid_customIDs_HTTP200": 2,
+          "expected_unsupported_HTTP400": 1,
+          "actual_Tokens": 8,
+          "all_finish_stop": true,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_count": 0,
+          "actual_Core_observer_state": {
+            "global_profile": null,
+            "global_trace": null,
+            "online_passive_loaded": false,
+            "batch_passive_loaded": false
+          },
+          "transport_events": [
+            {
+              "method": "GET",
+              "path": "/input.jsonl",
+              "bytes": 1343,
+              "sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03"
+            },
+            {
+              "method": "PUT",
+              "path": "/output.jsonl",
+              "bytes": 4947,
+              "sha256": "bd6d845ca6d4dff647e437455dd4186d943903e2621beaf6d07cd4d5e439fe45"
+            }
+          ]
+        }
+      },
+      "enginecore_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placement_scope": "Four actual same-GPU paired model transport modes, not pytest nodes; public FP32 CUDA parameters and actual owned EngineCore process exits. Full commands and physical GPU identity verified privately.",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-controller>",
+        "jittor",
+        "local|remote|put_memory|put_file"
+      ],
+      "command_redacted": true,
+      "upstream_module_sha256": "665781e63e1aa34a0cd22ae7824300fd3cffbec330eb650b87ee1ae16a2e2484",
+      "upstream_module_reference": {
+        "commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "file": "vllm/entrypoints/launchers/run_batch.py",
+        "bytes": 31993,
+        "installed_both_backends_equal_original": true
+      },
+      "limits": [
+        "Complete existing declared Qwen3-0.6B FP32 TP1 eager/TRITON Batch FILE workflow in local/GET/PUT-memory/PUT-file modes; no full Batch REST, other models/dtypes, embedding/score/audio or cloud credentials/signing claim.",
+        "All32 selected and64 Top2 public Logprobs compared at matching actual prompt/generated histories. Internal Logprob tensor dtype, Raw/Processed Logits, Attention intermediates and full KV bytes NOT_COLLECTED. No new numerical tolerance or bitwise requirement.",
+        "Initial Native PUT-file01 model generation and Core teardown completed, but private runner omitted upload_tmp directory and original CLI returned FileNotFoundError. That failed attempt is retained, not relabeled PASS; only this mode was repeated after private directory preparation.",
+        "Original upstream write_file branches verified by actual CLI options and successful GET/PUT payload hashes; informational branch messages were not emitted, and are not claimed as observed logs.",
+        "Public shutdown_timeout30 used in both backends; no default0 lifecycle or performance equivalence claim.",
+        "Model/tokenizer identity reuses the read-only same-path postrun manifest already independently hashed for the preceding task, not a newly instrumented runtime weight dump."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "l2_audit": {
+        "reference_run_id": "r149_new_framework_native_openai_batch",
+        "raw_artifact": "private-evidence:support-openai-batch-register-b-r149/PRIMARY_B_OPENAI_BATCH_VERIFICATION.json",
+        "raw_sha256": "b632413301318985bdc25e5f1b70d91eee7780b791de6804d7e1c55b5ffdab45",
+        "outputs": {
+          "selected_logprobs": {
+            "dtype": "FP32 model; public Python float Logprobs, compared as float64; internal tensor dtype NOT_COLLECTED",
+            "shape": [
+              32
+            ],
+            "elements": 32,
+            "finite_pairs": 32,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "max_abs": 0.005041360855102539,
+            "mean_abs": 0.000599135269112594,
+            "p99_abs": 0.005041360855102539,
+            "rmse": 0.0014340074292772374,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.008568808006244212,
+              "mean": 0.0022466244661840827,
+              "p99": 0.008541201580866237
+            }
+          },
+          "top2_logprobs": {
+            "dtype": "FP32 model; public Python float Logprobs, compared as float64; internal tensor dtype NOT_COLLECTED",
+            "shape": [
+              64
+            ],
+            "elements": 64,
+            "finite_pairs": 64,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "max_abs": 0.01281118392944336,
+            "mean_abs": 0.001364924291465286,
+            "p99_abs": 0.01281118392944336,
+            "rmse": 0.003004234021492079,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.008568808006244212,
+              "mean": 0.0014894713306499276,
+              "p99": 0.008512704625637357
+            }
+          }
+        },
+        "per_mode_outputs": {
+          "local": {
+            "selected_logprobs": {
+              "elements": 8,
+              "max_abs": 1.1918018572032452e-07,
+              "mean_abs": 6.517439032904804e-08,
+              "p99_abs": 1.1917814845219254e-07,
+              "rmse": 8.443250012547747e-08,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.00048420286669380725,
+                "mean": 0.00010792655099465073,
+                "p99": 0.00046547664645982674
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            },
+            "top2_logprobs": {
+              "elements": 16,
+              "max_abs": 1.1918018572032452e-07,
+              "mean_abs": 3.631248546298593e-08,
+              "p99_abs": 1.19175820145756e-07,
+              "rmse": 6.153428429456549e-08,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.00048420286669380725,
+                "mean": 5.396763235749447e-05,
+                "p99": 0.00044407525190670626
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          },
+          "remote": {
+            "selected_logprobs": {
+              "elements": 8,
+              "max_abs": 0.005041360855102539,
+              "mean_abs": 0.001198177431433578,
+              "p99_abs": 0.004837797284126281,
+              "rmse": 0.0020279938585880605,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.008479755021153968,
+                "mean": 0.004355984882298317,
+                "p99": 0.00838010037669358
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            },
+            "top2_logprobs": {
+              "elements": 16,
+              "max_abs": 0.01281118392944336,
+              "mean_abs": 0.0027297908536638715,
+              "p99_abs": 0.01199740171432495,
+              "rmse": 0.004248639210159426,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.008479755021153968,
+                "mean": 0.0029105406225384805,
+                "p99": 0.00826620935445314
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          },
+          "put_memory": {
+            "selected_logprobs": {
+              "elements": 8,
+              "max_abs": 0.005041360855102539,
+              "mean_abs": 0.0011982481864833971,
+              "p99_abs": 0.004837788939476013,
+              "rmse": 0.0020279916483887245,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.008568808006244212,
+                "mean": 0.004495497516955216,
+                "p99": 0.008466529706377355
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            },
+            "top2_logprobs": {
+              "elements": 16,
+              "max_abs": 0.01281118392944336,
+              "mean_abs": 0.002729818780608184,
+              "p99_abs": 0.011997365951538084,
+              "rmse": 0.00424861778397761,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.008568808006244212,
+                "mean": 0.0029798171465150606,
+                "p99": 0.008349640220815231
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          },
+          "put_file": {
+            "selected_logprobs": {
+              "elements": 8,
+              "max_abs": 1.1920928955078125e-07,
+              "mean_abs": 5.0284143071621656e-08,
+              "p99_abs": 1.1920521501451731e-07,
+              "rmse": 7.31784927000883e-08,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.00021575048072200418,
+                "mean": 2.708891448814593e-05,
+                "p99": 0.00020069745375754386
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            },
+            "top2_logprobs": {
+              "elements": 16,
+              "max_abs": 2.384185791015625e-07,
+              "mean_abs": 5.1219103625044227e-08,
+              "p99_abs": 2.2053718566894527e-07,
+              "rmse": 8.56766164151812e-08,
+              "relative_error": {
+                "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+                "zero_reference_count": 0,
+                "max": 0.00021575048072200418,
+                "mean": 1.3559921188675033e-05,
+                "p99": 0.00018349399436958923
+              },
+              "nonfinite": {
+                "native": 0,
+                "jittor": 0
+              }
+            }
+          }
+        },
+        "discrete": {
+          "valid_requests_each_backend": 8,
+          "expected_unsupported_HTTP400_each_backend": 4,
+          "actual_generated_Tokens_each_backend": 32,
+          "full_Token_and_text_equal_requests": 8,
+          "prompt_history_match": 8,
+          "first_divergence_1based": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "all_finish_stop": true,
+          "returned_Top2_key_changes": 0
+        },
+        "nonfinite": {
+          "selected_logprobs": {
+            "native": 0,
+            "jittor": 0
+          },
+          "top2_logprobs": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03",
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "kv_cache_memory_bytes": 536870912,
+          "shutdown_timeout": 30,
+          "modes": [
+            "local",
+            "remote",
+            "put_memory",
+            "put_file"
+          ],
+          "sampling": "temperature0,seed7,max_completion_tokens16,nonthinking,selected/top2 Logprobs,public return_token_ids",
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "actual_adapter_source": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "same_physical_gpu_verified_privately": true
+        },
+        "scope": "All32 selected and64 Top2 original public Logprobs at every returned position of two valid Chat requests in each of four transport modes. Match actual prompt and all prior generated Token IDs before each numerical comparison. Expected unsupported endpoint400 retained separately. Raw/Processed Logits/internal Logprob tensor dtype/KV NOT_COLLECTED; pure inference, gradients not applicable."
+      }
+    },
+    "r149_native_openai_batch_put_file_harness_failure": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+      "source_framework_commit": null,
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "input_sha256": "0a6884a7c7d2d9699563633c133ce06949daaaeb5c8ae442d034e15b020bba03",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "shutdown_timeout": 30,
+        "modes": [
+          "local",
+          "remote",
+          "put_memory",
+          "put_file"
+        ],
+        "sampling": "temperature0,seed7,max_completion_tokens16,nonthinking,selected/top2 Logprobs,public return_token_ids",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_gpu_verified_privately": true
+      },
+      "raw_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_01/receipt.json",
+      "raw_sha256": "014a81529527ec11bdd0da14e12d2a7e518deca412150a80da4e6d6a87f5f956",
+      "manager_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_01/manager.json",
+      "manager_sha256": "014c75ff8833fb8ea5d66067e7fbca86a75e7050672e6ac784b84061812c0871",
+      "stdout_artifact": "private-evidence:support-openai-batch-new-pin-b2-r149/native_put_file_01/stdout.log",
+      "stdout_sha256": "a06dfd0a83312b13e1529d003753cfd7d882f1e42cee3de3000a40f4fa213e3e",
+      "classification": "PRIVATE_RUNNER_DIRECTORY_PREPARATION_FAILURE",
+      "scope": "Generation finished and actual Core exited0; missing private upload_tmp caused original CLI FileNotFoundError. Not Adapter numerical failure and not a passing workflow.",
+      "passed_conditions": []
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -58381,6 +59244,10 @@
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       },
       "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
+        "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
+        "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de": {
         "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       }
@@ -62585,6 +63452,23 @@
       "old_baseline_claim_unchanged": true,
       "server_CI": "private-evidence:support-batched-chat-register-b-r148/server_ci/receipt.json",
       "hosted_CI": "Record actual PR status separately; unstarted jobs not PASS"
+    },
+    "new_framework_openai_batch": {
+      "actual_adapter_commit": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "runtime_and_dependency_pins_equal_to_registration_base": true,
+      "run_ids": {
+        "native": "r149_new_framework_native_openai_batch",
+        "jittor": "r149_new_framework_jittor_openai_batch",
+        "harness_failed": "r149_native_openai_batch_put_file_harness_failure"
+      },
+      "independent_audit": "private-evidence:support-openai-batch-register-b-r149/PRIMARY_B_OPENAI_BATCH_VERIFICATION.json",
+      "independent_audit_sha256": "b632413301318985bdc25e5f1b70d91eee7780b791de6804d7e1c55b5ffdab45",
+      "frozen_receipt": "private-evidence:support-openai-batch-new-pin-b2-r149/FROZEN_RECEIPT.json",
+      "frozen_receipt_sha256": "ca9fcd2927e89f86ebaba229d13ee3df5c89100d333d770fea3af60907a3dd45",
+      "all_old_runs_unchanged": true,
+      "server_CI": "private-evidence:support-openai-batch-register-b-r149/server_ci/receipt.json",
+      "hosted_CI": "Inspect actual resultPR; unstarted jobs are not PASS"
     }
   },
   "baseline_transition": {
