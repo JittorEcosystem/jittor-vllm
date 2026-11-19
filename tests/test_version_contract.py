@@ -41,12 +41,34 @@ def test_compatibility_rejects_declaration_drift(tmp_path):
     for file in ("pyproject.toml", "compatibility.json"):
         shutil.copyfile(root / file, tmp_path / file)
     shutil.copytree(root / "jittor_vllm", tmp_path / "jittor_vllm")
-    assert checker.validate(tmp_path) == (1, 8)
+    assert checker.validate(tmp_path) == (1, 9)
     p = tmp_path / "compatibility.json"
     matrix = json.loads(p.read_text())
     matrix["adapters"][0]["version_guard"]["accepted_distribution_module_pairs"][1]["distribution"] = "0.29.0+cuda"
     p.write_text(json.dumps(matrix))
     with pytest.raises(ValueError, match="contract drift"):
+        checker.validate(tmp_path)
+
+
+@pytest.mark.parametrize("name,value", [
+    ("DEVICE_GETTER_MODULE", "untrusted.tensor"),
+    ("DEVICE_GETTER_SHA256", "0" * 64),
+])
+def test_doctor_source_contract_rejects_declaration_drift(tmp_path, name, value):
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("doctor_checker", root / "tools/check_compatibility.py")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    for file in ("pyproject.toml", "compatibility.json"):
+        shutil.copyfile(root / file, tmp_path / file)
+    shutil.copytree(root / "jittor_vllm", tmp_path / "jittor_vllm")
+    path = tmp_path / "compatibility.json"
+    matrix = json.loads(path.read_text())
+    record = next(item for item in matrix["source_contracts"]
+                  if item["module"] == "jittor_vllm/acl_doctor.py")
+    record["constants"][name] = value
+    path.write_text(json.dumps(matrix))
+    with pytest.raises(ValueError, match="version/source guard drift"):
         checker.validate(tmp_path)
 
 

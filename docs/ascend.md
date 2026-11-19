@@ -170,3 +170,6 @@ seed、状态保存/恢复及`fork_rng`接到原生ACL默认设备随机流；�
 CUDA及未选择此受限路径时不注册该适配。需要与`fb556055`匹配的Core；本补丁
 相对`66b3646a`没有新增Core修改。CPU的ProcessGroup/FileStore验收不等同于
 真实设备通信、模型加载或Token生成通过。
+# Engine 启动探针的设备标签
+
+NPU运行时检查通过逻辑`cuda:<user ordinal>` API构造Tensor，官方compat对ACL backend 2报告`npu:<user ordinal>`。探针、cumsum和dtype view检查分别保留输入API及输出标签；输出仍须通过固定`fb55605`设备getter源码/对象身份、真实ACL驻留、backend 2、用户ordinal及SDK物理映射验证，不能只凭`npu`字符串通过。原数值、共享存储和零fallback检查不变。此修复不代表Engine或模型已完成设备验收。

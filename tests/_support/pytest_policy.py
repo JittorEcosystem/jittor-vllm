@@ -28,6 +28,7 @@ HOST_FILES = frozenset((
     'tests/test_accelerator_capability.py',
     'tests/test_acl_metadata.py',
     'tests/test_acl_platform.py',
+    'tests/test_acl_doctor.py',
     'tests/test_acl_model_memory.py',
     'tests/test_acl_host_storage.py',
     'tests/test_acl_greedy.py',

@@ -139,6 +139,13 @@
           "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/acl_doctor.py",
+      "constants": {
+        "DEVICE_GETTER_MODULE": "jittor.compat.torch.installers.tensor.method_api",
+        "DEVICE_GETTER_SHA256": "3c69a406c4dfdcb0262130a612d9dbe076741fe599f7b8875a27a5f2bd1b3f5e"
+      }
     }
   ],
   "framework_prerequisites": {

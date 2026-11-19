@@ -241,16 +241,18 @@ def _probe_device(jt, torch, device, device_index):
         device_identity(device_index)
     target = "cuda:%d" % device_index if device != "cpu" else "cpu"
     value = torch.tensor([1.0, 2.0], dtype=torch.float32, device=target)
+    if device == "npu":
+        from .acl_doctor import checked_tensor
+        checked_tensor(jt, torch, value, user_device=device_index)
     result = value * 2 + 1
     result.sync()
-    if str(result.device) != target or result.location() != ("device" if device != "cpu" else "cpu"):
-        raise PrerequisiteError("Probe tensor did not execute on the requested device")
     if device == "npu":
-        from .acl_platform import tensor_identity
-        tensor_identity(result)
+        identity = checked_tensor(jt, torch, result, user_device=device_index)
+    elif str(result.device) != target or result.location() != ("device" if device != "cpu" else "cpu"):
+        raise PrerequisiteError("Probe tensor did not execute on the requested device")
     if result.tolist() != [3.0, 5.0]:
         raise PrerequisiteError("Device probe returned an incorrect result")
-    return target
+    return identity if device == "npu" else target
 
 
 
@@ -275,18 +277,24 @@ def _memory_contract(torch, device, device_index):
     return {"status": "passed", "free_bytes": free, "total_bytes": total}
 
 
-def _cumsum_contract(torch, target):
+def _cumsum_contract(torch, target, *, check_tensor=None):
     value = torch.tensor([0, 1, 2, 3], dtype=torch.int32, device=target)
+    if check_tensor is not None:
+        check_tensor(value)
     result = torch.cumsum(value, dim=0, dtype=torch.int32)
-    if str(result.device) != target or result.dtype != torch.int32:
+    identity = check_tensor(result) if check_tensor is not None else None
+    if ((check_tensor is None and str(result.device) != target) or result.dtype != torch.int32):
         raise PrerequisiteError("int32 cumsum changed device or dtype")
     observed = result.cpu().tolist()
     if observed != [0, 1, 3, 6]:
         raise PrerequisiteError("int32 cumsum produced %r, expected [0, 1, 3, 6]" % observed)
-    return {"status": "passed", "device": target, "dtype": "int32", "values": observed}
+    report = {"status": "passed", "device": target, "dtype": "int32", "values": observed}
+    if identity is not None:
+        report.update(device=identity["device"], api_device=target, acl_identity=identity)
+    return report
 
 
-def _dtype_view_contract(torch, target):
+def _dtype_view_contract(torch, target, *, check_tensor=None):
     # Both inputs are noncontiguous but legally reinterpret as float32: last
     # stride is one, every other stride and storage offset is divisible by four.
     # No contiguous() call is permitted: vLLM relies on aliasing its KV buffer.
@@ -321,7 +329,11 @@ def _dtype_view_contract(torch, target):
         expected_stride = tuple(step // 4 for step in source_stride[:-1]) + (1,)
         if viewed.dtype != torch.float32:
             raise PrerequisiteError("dtype-view did not reinterpret as float32")
-        if str(source.device) != target or str(viewed.device) != target:
+        if check_tensor is not None:
+            check_tensor(base)
+            check_tensor(source)
+            identity = check_tensor(viewed)
+        elif str(source.device) != target or str(viewed.device) != target:
             raise PrerequisiteError("dtype-view changed device")
         if tuple(viewed.shape) != expected_shape or tuple(viewed.stride()) != expected_stride:
             raise PrerequisiteError("dtype-view did not preserve scaled noncontiguous shape/strides")
@@ -335,6 +347,8 @@ def _dtype_view_contract(torch, target):
         if observed_bytes != list(struct.pack("=f", 1.25)):
             raise PrerequisiteError("float32 view writes did not reach the original uint8 storage")
         replacement = torch.tensor(list(struct.pack("=f", -2.5)), dtype=torch.uint8, device=target)
+        if check_tensor is not None:
+            check_tensor(replacement)
         source[byte_index].copy_(replacement)
         if viewed[float_index].item() != -2.5:
             raise PrerequisiteError("uint8 storage writes did not reach the existing float32 view")
@@ -342,7 +356,12 @@ def _dtype_view_contract(torch, target):
                         "source_stride": source_stride, "view_shape": expected_shape,
                         "view_stride": expected_stride, "storage_shared": True,
                         "bidirectional_write_through": True})
-    return {"status": "passed", "device": target, "layouts": records}
+        if check_tensor is not None:
+            records[-1]["acl_identity"] = identity
+    report = {"status": "passed", "device": target, "layouts": records}
+    if check_tensor is not None:
+        report.update(device=identity["device"], api_device=target)
+    return report
 
 
 def _failed_check(name, error):
@@ -352,20 +371,30 @@ def _failed_check(name, error):
 def _runtime_contracts(jt, torch, device, device_index):
     """One shared set of small preconditions, not a model or engine test."""
     target = "cuda:%d" % device_index if device != "cpu" else "cpu"
+    reported_device = "npu:%d" % device_index if device == "npu" else target
+    tensor_checks = {}
+    if device == "npu":
+        from .acl_doctor import checked_tensor
+        tensor_checks["check_tensor"] = partial(checked_tensor, jt, torch, user_device=device_index)
     before = int(jt.core.backend_fallback_count())
     checks = []
     try:
         observed = _probe_device(jt, torch, device, device_index)
-        checks.append({"name": "device_execution", "status": "passed", "device": observed})
+        if device == "npu":
+            checks.append({"name": "device_execution", "status": "passed",
+                           "device": observed["device"], "api_device": target,
+                           "acl_identity": observed})
+        else:
+            checks.append({"name": "device_execution", "status": "passed", "device": observed})
     except _CONTRACT_ERRORS as error:
         checks.append(_failed_check("device_execution", error))
         for name in ("accelerator_memory_info", "int32_cumsum", "noncontiguous_dtype_view"):
             checks.append({"name": name, "status": "blocked", "reason": "device_execution failed"})
-        return {"ok": False, "device": target, "checks": checks}
+        return {"ok": False, "device": reported_device, "checks": checks}
     for name, check in (
             ("accelerator_memory_info", lambda: _memory_contract(torch, device, device_index)),
-            ("int32_cumsum", lambda: _cumsum_contract(torch, target)),
-            ("noncontiguous_dtype_view", lambda: _dtype_view_contract(torch, target))):
+            ("int32_cumsum", lambda: _cumsum_contract(torch, target, **tensor_checks)),
+            ("noncontiguous_dtype_view", lambda: _dtype_view_contract(torch, target, **tensor_checks))):
         try:
             record = check()
             checks.append(dict(record, name=name))
@@ -375,7 +404,7 @@ def _runtime_contracts(jt, torch, device, device_index):
     checks.append({"name": "backend_fallback", "status": "passed" if before == after and (device != "npu" or after == 0) else "failed",
                    "count_before": before, "count_after": after, "delta": after - before})
     return {"ok": all(check["status"] in ("passed", "not_applicable") for check in checks),
-            "device": target, "checks": checks}
+            "device": reported_device, "checks": checks}
 
 
 def _run_runtime_doctor(report, device, device_index):

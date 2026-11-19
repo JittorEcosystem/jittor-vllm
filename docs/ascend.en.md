@@ -213,3 +213,6 @@ sources and replaced callables are refused. CUDA and non-target modes do not
 register this adaptation. An exact `fb556055` Core is required; this patch adds
 no further Core changes over `66b3646a`. CPU ProcessGroup/FileStore acceptance
 is not real-device communication, model loading or token-generation evidence.
+# Device labels in the Engine startup probe
+
+NPU runtime checks construct tensors through the logical `cuda:<user ordinal>` API; official compat reports `npu:<user ordinal>` for ACL backend 2. Probe, cumsum and dtype-view checks retain both the request API and observed label. Acceptance still requires the pinned `fb55605` getter source/object identity, real ACL residency, backend 2, user ordinal and SDK physical mapping. An `npu` string alone is insufficient. Numerical, shared-storage and zero-fallback checks remain in place. This correction does not establish native Engine or model acceptance.
