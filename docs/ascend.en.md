@@ -191,3 +191,25 @@ The three DataView source hashes were updated after reviewing the native
 allocation lease code. Pointer, writable alias, type, residency and current-Core
 refusals remain intact. Native storage acceptance for this revision is pending.
 The CUDA shared main and frozen candidates remain unchanged.
+
+## Process-group registration for the restricted single-card Engine
+
+The real `4de219f` run reached Worker.init_device and stopped when compat
+reported both HCCL and Gloo unavailable, before model loading or RNG warmup.
+The old receipt did not capture distributed callable origins; static files
+cannot fill that gap. The new path checks the actual functions and source.
+
+Only explicit ACL greedy Engine mode with world=1/rank=0/local_rank=0 and the
+original FileStore path uses the pinned public
+`jittor.distributed.init_process_group` singleton registration, followed by the
+original compat registration. Original vLLM WORLD/model-parallel setup and
+full warmup still run. Cleanup invokes the original vLLM teardown and both
+public destroy APIs. Availability functions remain unchanged; neither Gloo
+nor multi-rank HCCL support is claimed, and no CPU calculation substitutes for
+model computation.
+
+Multiple ranks, elastic or split groups, foreign existing groups, changed
+sources and replaced callables are refused. CUDA and non-target modes do not
+register this adaptation. An exact `fb556055` Core is required; this patch adds
+no further Core changes over `66b3646a`. CPU ProcessGroup/FileStore acceptance
+is not real-device communication, model loading or token-generation evidence.

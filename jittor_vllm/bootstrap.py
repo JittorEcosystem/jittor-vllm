@@ -167,10 +167,11 @@ def arm(transaction=None, *, register_callback=None):
     """
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
-                   buffers, runner_policy, acl_model_memory)
+                   buffers, runner_policy, acl_model_memory, acl_single_rank)
     registrar = register_module_patch if register_callback is None else register_callback
     cuda_attention = {} if acl_variant_selected() else triton_attn.PATCHES
     acl_memory = acl_model_memory.PATCHES if acl_variant_selected() else {}
+    acl_singleton = acl_single_rank.PATCHES if acl_single_rank._selected() else {}
 
     if not any(isinstance(finder, _ArmOnFirstImport) for finder in sys.meta_path):
         finder = _ArmOnFirstImport()
@@ -192,7 +193,7 @@ def arm(transaction=None, *, register_callback=None):
             transaction.record_undo(restore_finder)
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, cuda_attention,
-                    model_loader.PATCHES, buffers.PATCHES, acl_memory):
+                    model_loader.PATCHES, buffers.PATCHES, acl_memory, acl_singleton):
         for path, patch in patches.items():
             registrar(path, patch)
     return True

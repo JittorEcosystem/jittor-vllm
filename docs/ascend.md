@@ -153,3 +153,20 @@ seed、状态保存/恢复及`fork_rng`接到原生ACL默认设备随机流；�
 使用与新源码一致的Core。DataView三个来源SHA已依据原生allocation lease源码
 审查更新，原指针、可写共享视图、类型、驻留及Core-current拒绝条件全部保留；
 新版本的原生存储验收尚未运行。CUDA共享main和原冻结候选保持不变。
+
+## 受限单卡Engine的进程组注册
+
+`4de219f`真机已进入Worker.init_device，首错是compat的HCCL/Gloo可用性查询均
+返回false，尚未加载模型或执行随机warmup。原运行没有保存distributed函数的
+来源，不能把静态源码当作该进程的来源回执；新路径会检查实际函数及完整源码。
+
+仅在显式ACL greedy Engine、world=1/rank=0/local_rank=0、原FileStore路径下，
+使用固定官方框架公开的`jittor.distributed.init_process_group`注册单成员组，
+并完成compat的原`init_process_group`注册；随后继续原vLLM WORLD/模型并行
+建组和完整warmup。对应销毁也通过原vLLM清理及两个公开API完成。
+不修改`is_backend_available`、不声称Gloo或真实多卡HCCL可用，不用CPU代算。
+
+多rank、elastic、split-group、外部已有组、不同源码或实际函数被替换均拒绝。
+CUDA及未选择此受限路径时不注册该适配。需要与`fb556055`匹配的Core；本补丁
+相对`66b3646a`没有新增Core修改。CPU的ProcessGroup/FileStore验收不等同于
+真实设备通信、模型加载或Token生成通过。

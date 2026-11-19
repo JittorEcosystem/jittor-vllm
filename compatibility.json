@@ -127,6 +127,18 @@
           "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/acl_single_rank.py",
+      "constants": {
+        "TARGET_MODULE": "vllm.distributed.parallel_state",
+        "SOURCE_SHA256": "45f146af8e26299147b0b674d7593e03184814375df6db7f2ab5b45133fad52f",
+        "FRAMEWORK_SOURCES": {
+          "distributed/process_group.py": "9ec69ed1063c9a244aa653f5ee22a0d2bc38f01cd6c2f7b3e881593ce748e5f6",
+          "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+          "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d"
+        }
+      }
     }
   ],
   "framework_prerequisites": {
@@ -170,7 +182,8 @@
       "scope": "single-card eager BF16 Qwen3 processed_logits, greedy request without seed",
       "warmup": "original global RNG warmup retained; no private Generator substitution",
       "device_acceptance": "NOT_RUN",
-      "public_host_views": "reuse 2e08a3b4 native DataView integration; independent native/callsite PASS evidence retained"
+      "public_host_views": "reuse 2e08a3b4 native DataView integration; independent native/callsite PASS evidence retained",
+      "distributed_initialization": "Pinned public native singleton ProcessGroup + compat registration before original vLLM WORLD setup; no availability override or multi-rank claim"
     },
     "upstream_acl_rng_update": {
       "commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
