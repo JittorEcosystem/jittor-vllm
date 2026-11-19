@@ -274,7 +274,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r57 jittor openai batch](#execution-r57-jittor-openai-batch) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r149 new framework jittor openai batch](#execution-r149-new-framework-jittor-openai-batch) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -282,11 +282,11 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/features/openai_batch/README.md` | {"models": [{"checkpoint": "/home/chk/models/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Identical JSONL with two Chat requests (helpful/unhelpful system roles, Hello world) and one intentional unsupported endpoint. Greedy Non-thinking, 16-token cap, sampled and Top-2 Logprobs. All four local/GET/PUT-memory/PUT-file configurations.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "per_mode_gpu_uuid": {"local": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3", "put_file": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421", "put_memory": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421", "remote": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"}, "seed": 7, "shutdown_timeout": 30, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Independent Native vLLM; identical original run_batch module bytes, checkpoint, tokenizer, inputs, sampling, FP32, TP1, eager, TRITON_ATTN and physical GPU within each pair. Audit every returned Logprob, Token sequence, text, finish reason and process exit.", "run_id": "r57_native_openai_batch"}; 未记录 | 98dff2a / 0a23c24 / 1fe8dbd | ["Complete selected Batch FILE workflow on Qwen3-0.6B FP32 TP1 in all four declared transport configurations. This is not the full Batch REST service. Embedding/Score/audio models, other dtypes/TP and AWS credentials/provisioning remain unverified.", "Public shutdown_timeout=30 provides observed normal EngineCore exits. Initial default-0 attempts returned parent exit 0 but did not prove normal Core exit; force-kill logs remain. These attempts are not acceptance samples and do not establish default-0 lifecycle support.", "The local pair used GPU0. External Agent A N-gram work then occupied GPU0; the remaining three transport pairs used GPU1. jittor_remote_01 failed memory admission before model loading/HTTP (parent and Core exit 1), and is preserved. Native GPU0 remote output is not used as the GPU1 numerical reference.", "Every returned sampled and Top-2 Logprob was audited at matching histories. Raw/Processed Logits, internal Logprob tensor dtype, Attention intermediates and full KV bytes are NOT_COLLECTED. No quantitative numerical threshold, L3 or L4 claim."] |
+| `example:examples/features/openai_batch/README.md` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-batched-chat-register-b-r148/MODEL_POSTRUN_IDENTITY.json", "file_manifest_sha256": "db0951ff8afab5fa64fd8874710dfb039d4bdbf6006033e0402e1bd408271c24", "identity_timing": "Same read-only path manifest reused; not relabeled as new runtime instrumentation", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": 1, "VLLM_USE_FLASHINFER_SAMPLER": 0, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original two Chat message arrays in fixed own-input JSONL plus intentional unsupported endpoint; greedy nonthinking16 selected/Top2Logprobs, allfour transport modes", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "seed": 7, "shutdown_timeout": 30, "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Original pinned upstream run_batch bytes, actual same model/dtype/input/config/GPU within every pair, entire Token history and all returned numerical fields", "run_id": "r149_new_framework_native_openai_batch"}; {"policy": "Existing descriptiveL2; no additional numerical threshold"} | 98dff2a / 2e46cfc / 189a29f | ["Complete existing declared Qwen3-0.6B FP32 TP1 eager/TRITON Batch FILE workflow in local/GET/PUT-memory/PUT-file modes; no full Batch REST, other models/dtypes, embedding/score/audio or cloud credentials/signing claim.", "All32 selected and64 Top2 public Logprobs compared at matching actual prompt/generated histories. Internal Logprob tensor dtype, Raw/Processed Logits, Attention intermediates and full KV bytes NOT_COLLECTED. No new numerical tolerance or bitwise requirement.", "Initial Native PUT-file01 model generation and Core teardown completed, but private runner omitted upload_tmp directory and original CLI returned FileNotFoundError. That failed attempt is retained, not relabeled PASS; only this mode was repeated after private directory preparation.", "Original upstream write_file branches verified by actual CLI options and successful GET/PUT payload hashes; informational branch messages were not emitted, and are not claimed as observed logs.", "Public shutdown_timeout30 used in both backends; no default0 lifecycle or performance equivalence claim.", "Model/tokenizer identity reuses the read-only same-path postrun manifest already independently hashed for the preceding task, not a newly instrumented runtime weight dump."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/openai_batch/README.md` / cuda | reason: Complete all four declared file transport configurations of the original README workflow. Its public CLI and own-input option permit the selected checkpoint. Real CUDA, normal exits and independent returned Logprob audit are required.; target_level: L2; command: B_R57_GPU_UUID=GPU-805124e2-b39f-c1b6-d340-69c202eddde3 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor local jittor_local_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor remote jittor_remote_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor put_memory jittor_put_memory_01; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor put_file jittor_put_file_01; reference_command: B_R57_GPU_UUID=GPU-805124e2-b39f-c1b6-d340-69c202eddde3 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native local native_local_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native remote native_remote_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native put_memory native_put_memory_01; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native put_file native_put_file_01 | 未验证（旧基线：通过）; ["Complete selected Batch FILE workflow on Qwen3-0.6B FP32 TP1 in all four declared transport configurations. This is not the full Batch REST service. Embedding/Score/audio models, other dtypes/TP and AWS credentials/provisioning remain unverified.", "Public shutdown_timeout=30 provides observed normal EngineCore exits. Initial default-0 attempts returned parent exit 0 but did not prove normal Core exit; force-kill logs remain. These attempts are not acceptance samples and do not establish default-0 lifecycle support.", "The local pair used GPU0. External Agent A N-gram work then occupied GPU0; the remaining three transport pairs used GPU1. jittor_remote_01 failed memory admission before model loading/HTTP (parent and Core exit 1), and is preserved. Native GPU0 remote output is not used as the GPU1 numerical reference.", "Every returned sampled and Top-2 Logprob was audited at matching histories. Raw/Processed Logits, internal Logprob tensor dtype, Attention intermediates and full KV bytes are NOT_COLLECTED. No quantitative numerical threshold, L3 or L4 claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/openai_batch/README.md` / cuda | reason: Allfour existing required transport configurations on documented own-input CLI; no contract or assertion changes; target_level: L2; command: python &lt;private-controller> jittor local/remote/put_memory/put_file; reference_command: python &lt;independent-private-controller> native samefourmodes | 通过（旧基线：通过）; ["Complete existing declared Qwen3-0.6B FP32 TP1 eager/TRITON Batch FILE workflow in local/GET/PUT-memory/PUT-file modes; no full Batch REST, other models/dtypes, embedding/score/audio or cloud credentials/signing claim.", "All32 selected and64 Top2 public Logprobs compared at matching actual prompt/generated histories. Internal Logprob tensor dtype, Raw/Processed Logits, Attention intermediates and full KV bytes NOT_COLLECTED. No new numerical tolerance or bitwise requirement.", "Initial Native PUT-file01 model generation and Core teardown completed, but private runner omitted upload_tmp directory and original CLI returned FileNotFoundError. That failed attempt is retained, not relabeled PASS; only this mode was repeated after private directory preparation.", "Original upstream write_file branches verified by actual CLI options and successful GET/PUT payload hashes; informational branch messages were not emitted, and are not claimed as observed logs.", "Public shutdown_timeout30 used in both backends; no default0 lifecycle or performance equivalence claim.", "Model/tokenizer identity reuses the read-only same-path postrun manifest already independently hashed for the preceding task, not a newly instrumented runtime weight dump."]; Complete declared QwenFP32TP1eager Chat Batch FILE workflow, generic HTTP GET/PUT; other endpoint models and cloud credentials not claimed |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -8629,6 +8629,61 @@ Fresh original five-request low-profile L1/actual813Token/discrete and four stru
 
 离散输出：{"actual_tokens_each_backend": 813, "all_actual_tokens_and_text_equal": true, "all_finish_stop": true, "first_divergence_1based": [null, null, null, null, null, null, null, null, null], "fresh_JSON_integer_fields_each_backend": [30, 25, 328, 193], "original_schema_valid_outputs": 4, "outputs": 9, "regex_fullmatches": 2, "requests": 5}
 非有限值：{"fresh_original_JSON_integer_fields": {"jittor": 0, "native": 0}, "historical_R147_first_prefill_raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r149-new-framework-native-openai-batch"></a>
+
+### PyTorch：r149 new framework native openai batch
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Four actual same-GPU paired model transport modes, not pytest nodes; public FP32 CUDA parameters and actual owned EngineCore process exits. Full commands and physical GPU identity verified privately.
+
+
+<a id="execution-r149-new-framework-jittor-openai-batch"></a>
+
+### Jittor：r149 new framework jittor openai batch
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+Four actual same-GPU paired model transport modes, not pytest nodes; public FP32 CUDA parameters and actual owned EngineCore process exits. Full commands and physical GPU identity verified privately.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All32 selected and64 Top2 original public Logprobs at every returned position of two valid Chat requests in each of four transport modes. Match actual prompt and all prior generated Token IDs before each numerical comparison. Expected unsupported endpoint400 retained separately. Raw/Processed Logits/internal Logprob tensor dtype/KV NOT_COLLECTED; pure inference, gradients not applicable.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| selected_logprobs (FP32 model; public Python float Logprobs, compared as float64; internal tensor dtype NOT_COLLECTED) | 0.005041360855102539 | 0.000599135269112594 | 0.005041360855102539 | 0.0014340074292772374 | 0.008541201580866237 |
+| top2_logprobs (FP32 model; public Python float Logprobs, compared as float64; internal tensor dtype NOT_COLLECTED) | 0.01281118392944336 | 0.001364924291465286 | 0.01281118392944336 | 0.003004234021492079 | 0.008512704625637357 |
+
+离散输出：{"actual_generated_Tokens_each_backend": 32, "all_finish_stop": true, "expected_unsupported_HTTP400_each_backend": 4, "first_divergence_1based": [null, null, null, null, null, null, null, null], "full_Token_and_text_equal_requests": 8, "prompt_history_match": 8, "returned_Top2_key_changes": 0, "valid_requests_each_backend": 8}
+非有限值：{"selected_logprobs": {"jittor": 0, "native": 0}, "top2_logprobs": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r149-native-openai-batch-put-file-harness-failure"></a>
+
+### PyTorch：r149 native openai batch put file harness failure
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

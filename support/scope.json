@@ -82370,10 +82370,10 @@
       "catalog_refs": [
         "example:examples/features/openai_batch/README.md"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -82381,47 +82381,50 @@
       },
       "models": [
         {
-          "checkpoint": "/home/chk/models/Qwen3-0.6B",
+          "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "private-evidence:support-batched-chat-register-b-r148/MODEL_POSTRUN_IDENTITY.json",
+          "file_manifest_sha256": "db0951ff8afab5fa64fd8874710dfb039d4bdbf6006033e0402e1bd408271c24",
+          "identity_timing": "Same read-only path manifest reused; not relabeled as new runtime instrumentation"
         }
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "Identical JSONL with two Chat requests (helpful/unhelpful system roles, Hello world) and one intentional unsupported endpoint. Greedy Non-thinking, 16-token cap, sampled and Top-2 Logprobs. All four local/GET/PUT-memory/PUT-file configurations.",
+        "input": "Original two Chat message arrays in fixed own-input JSONL plus intentional unsupported endpoint; greedy nonthinking16 selected/Top2Logprobs, allfour transport modes",
         "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
         "seed": 7,
         "max_model_len": 1024,
         "max_num_seqs": 2,
         "kv_cache_memory_bytes": 536870912,
         "shutdown_timeout": 30,
-        "per_mode_gpu_uuid": {
-          "local": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
-          "remote": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
-          "put_memory": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
-          "put_file": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
-        }
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/openai_batch/README.md"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r57_native_openai_batch",
-        "comparison": "Independent Native vLLM; identical original run_batch module bytes, checkpoint, tokenizer, inputs, sampling, FP32, TP1, eager, TRITON_ATTN and physical GPU within each pair. Audit every returned Logprob, Token sequence, text, finish reason and process exit."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r149_new_framework_native_openai_batch",
+        "comparison": "Original pinned upstream run_batch bytes, actual same model/dtype/input/config/GPU within every pair, entire Token history and all returned numerical fields"
       },
-      "tolerances": {},
+      "tolerances": {
+        "policy": "Existing descriptiveL2; no additional numerical threshold"
+      },
       "device_execution": {
-        "gpu_uuids": [
-          "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
-          "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
-        ],
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float32",
+        "fallback_count": 0,
+        "actual_jittor_model_variables": true,
+        "physical_gpu_identity": "Verified privately, not published",
+        "actual_Core_profile": null,
+        "actual_Core_trace": null
       },
       "performance": {},
       "evidence": [
@@ -82430,16 +82433,22 @@
         "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/BATCH_COMPLETE_AUDIT.json",
         "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/PLAN.json",
         "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/MODEL_AND_TOKENIZER_IDENTITY.json",
-        "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/RESOURCE_RELOCATION.json"
+        "/home/chk/jittor-lab/_state/support-openai-batch-b-r57/RESOURCE_RELOCATION.json",
+        "r149_new_framework_native_openai_batch",
+        "r149_new_framework_jittor_openai_batch",
+        "r149_native_openai_batch_put_file_harness_failure",
+        "private-evidence:support-openai-batch-register-b-r149/PRIMARY_B_OPENAI_BATCH_VERIFICATION.json"
       ],
       "limitations": [
-        "Complete selected Batch FILE workflow on Qwen3-0.6B FP32 TP1 in all four declared transport configurations. This is not the full Batch REST service. Embedding/Score/audio models, other dtypes/TP and AWS credentials/provisioning remain unverified.",
-        "Public shutdown_timeout=30 provides observed normal EngineCore exits. Initial default-0 attempts returned parent exit 0 but did not prove normal Core exit; force-kill logs remain. These attempts are not acceptance samples and do not establish default-0 lifecycle support.",
-        "The local pair used GPU0. External Agent A N-gram work then occupied GPU0; the remaining three transport pairs used GPU1. jittor_remote_01 failed memory admission before model loading/HTTP (parent and Core exit 1), and is preserved. Native GPU0 remote output is not used as the GPU1 numerical reference.",
-        "Every returned sampled and Top-2 Logprob was audited at matching histories. Raw/Processed Logits, internal Logprob tensor dtype, Attention intermediates and full KV bytes are NOT_COLLECTED. No quantitative numerical threshold, L3 or L4 claim."
+        "Complete existing declared Qwen3-0.6B FP32 TP1 eager/TRITON Batch FILE workflow in local/GET/PUT-memory/PUT-file modes; no full Batch REST, other models/dtypes, embedding/score/audio or cloud credentials/signing claim.",
+        "All32 selected and64 Top2 public Logprobs compared at matching actual prompt/generated histories. Internal Logprob tensor dtype, Raw/Processed Logits, Attention intermediates and full KV bytes NOT_COLLECTED. No new numerical tolerance or bitwise requirement.",
+        "Initial Native PUT-file01 model generation and Core teardown completed, but private runner omitted upload_tmp directory and original CLI returned FileNotFoundError. That failed attempt is retained, not relabeled PASS; only this mode was repeated after private directory preparation.",
+        "Original upstream write_file branches verified by actual CLI options and successful GET/PUT payload hashes; informational branch messages were not emitted, and are not claimed as observed logs.",
+        "Public shutdown_timeout30 used in both backends; no default0 lifecycle or performance equivalence claim.",
+        "Model/tokenizer identity reuses the read-only same-path postrun manifest already independently hashed for the preceding task, not a newly instrumented runtime weight dump."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -82449,9 +82458,24 @@
           "selection": null
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r149_new_framework_jittor_openai_batch",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_FOUR_ORIGINAL_BATCH_FILE_TRANSPORT_CONFIGURATIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All32 selected and64 Top2 original public Logprobs at every returned position of two valid Chat requests in each of four transport modes. Match actual prompt and all prior generated Token IDs before each numerical comparison. Expected unsupported endpoint400 retained separately. Raw/Processed Logits/internal Logprob tensor dtype/KV NOT_COLLECTED; pure inference, gradients not applicable."
+          },
+          "selection": {
+            "reason": "Allfour existing required transport configurations on documented own-input CLI; no contract or assertion changes",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor local|remote|put_memory|put_file",
+            "reference_command": "python <independent-private-controller> native samefourmodes"
+          },
+          "scope": "Complete declared QwenFP32TP1eager Chat Batch FILE workflow, generic HTTP GET/PUT; other endpoint models and cloud credentials not claimed",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "1fe8dbd126d93bbfe244ce83739e772a2a4fecaf",
@@ -82483,17 +82507,7 @@
                 ]
               }
             }
-          },
-          "selection": {
-            "reason": "Complete all four declared file transport configurations of the original README workflow. Its public CLI and own-input option permit the selected checkpoint. Real CUDA, normal exits and independent returned Logprob audit are required.",
-            "target_level": "L2",
-            "command": "B_R57_GPU_UUID=GPU-805124e2-b39f-c1b6-d340-69c202eddde3 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor local jittor_local_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor remote jittor_remote_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor put_memory jittor_put_memory_01; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/jittor_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py jittor put_file jittor_put_file_01",
-            "reference_command": "B_R57_GPU_UUID=GPU-805124e2-b39f-c1b6-d340-69c202eddde3 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native local native_local_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native remote native_remote_02; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native put_memory native_put_memory_01; B_R57_GPU_UUID=GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421 /home/chk/jittor-lab/_state/support-openai-batch-b-r57/native_venv/bin/python -B /home/chk/jittor-lab/_state/support-openai-batch-b-r57/run_batch.py native put_file native_put_file_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r57_jittor_openai_batch"
+          }
         },
         "rocm": {
           "status": "unverified",
@@ -82515,6 +82529,18 @@
         "real_CUDA_parameters_and_Jittor_fallback_zero",
         "actual_parent_and_EngineCore_OS_exit_zero",
         "public_shutdown_timeout30_no_assertion_changes"
+      ],
+      "validation_history": [
+        {
+          "reason": "Newpublic2e complete fourmode pair, all returned Logprobs audited; original failure and historical evidence identities retained",
+          "new_actual_adapter": "189a29f219d4265bb06276f8683d2f2cad1a84de",
+          "run_ids": [
+            "r149_new_framework_native_openai_batch",
+            "r149_new_framework_jittor_openai_batch",
+            "r149_native_openai_batch_put_file_harness_failure"
+          ],
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
