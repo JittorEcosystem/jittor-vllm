@@ -30528,25 +30528,70 @@
       "catalog_refs": [
         "test_file:tests/kernels/attention/test_merge_attn_states.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "framework": "2.0.2",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "execution": "Independent Native/Jittor real CUDA processes; per-test-return output snapshots"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "input": "Original6 both-empty nodes plus18 declared deterministic6token/2head/head_dim32 compiled ABI fixtures",
+        "cutoff": [
+          null,
+          0,
+          4
+        ],
+        "optional_output_lse": [
+          false,
+          true
+        ],
+        "device": "cuda",
+        "scope": "Contiguous selected buffers; unsupported FP8 and broader layout combinations not certified"
+      },
       "test_nodes": [
-        "tests/kernels/attention/test_merge_attn_states.py"
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype0-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype1-merge_attn_states1]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states0]",
+        "tests/kernels/attention/test_merge_attn_states.py::test_merge_attn_states_both_empty[output_dtype2-merge_attn_states1]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0 compiled CUDA operator",
+        "run_id": "b_r140_native_merge_cuda"
+      },
+      "tolerances": {
+        "policy": "Original official and frozen assertions unchanged; paired error distributions descriptive, no new numerical threshold"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0,
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r140_native_merge_cuda",
+        "b_r140_jittor_merge_cuda"
+      ],
+      "limitations": [
+        "Six selected official nodes only; thousands of remaining merge/attention variants, FP8 and other backends are not covered.",
+        "Eighteen Adapter-owned fixed cases validate finite/single-empty/both-empty/cutoff, optionalLSE and original storage after two calls; they are not additional official upstream nodes.",
+        "L2 covers27 captured deterministic output/LSE arrays only; expected infinities and masks are explicit. No model Raw Logits, KV-content, quality or performance claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -30555,7 +30600,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "run_id": "b_r140_jittor_merge_cuda",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": false,
+          "l1_status": "PASS_SIX_ORIGINAL_CUDA_NODES_AND_EIGHTEEN_DECLARED_ABI_CASES",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Actual original six both-empty nodes and 18 declared deterministic compiled-ABI fixture outputs/LSE after two calls. Optional LSE intentional infinities counted separately. No model/KV, FP8, backend or full attention-suite claim."
+          },
+          "selection": {
+            "reason": "Independent bounded acceptance of the vLLM-private compiled merge ABI and Native empty-state behavior",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor merge_runtime",
+            "reference_command": "python <private-controller> native merge_runtime"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -30563,7 +30624,55 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "validation_history": [
+        {
+          "reason": "Prior unverified discovery entry preserved; actual current candidate six-node CUDA subset now recorded",
+          "case": {
+            "id": "test_file:tests/kernels/attention/test_merge_attn_states.py",
+            "title": "tests/kernels/attention/test_merge_attn_states.py",
+            "catalog_refs": [
+              "test_file:tests/kernels/attention/test_merge_attn_states.py"
+            ],
+            "status": "unverified",
+            "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+            "adapter_commit": null,
+            "framework_commit": null,
+            "environment": {},
+            "models": [],
+            "parameters": {},
+            "test_nodes": [
+              "tests/kernels/attention/test_merge_attn_states.py"
+            ],
+            "official_examples": [],
+            "oracle": null,
+            "tolerances": {},
+            "device_execution": null,
+            "performance": {},
+            "evidence": [],
+            "limitations": [],
+            "owner": null,
+            "reviewed_at": null,
+            "review_when": [
+              "upstream, framework, adapter, model, device or test conditions change"
+            ],
+            "backends": {
+              "cpu": {
+                "status": "unverified"
+              },
+              "cuda": {
+                "status": "unverified"
+              },
+              "rocm": {
+                "status": "unverified"
+              },
+              "ascend": {
+                "status": "unverified"
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "id": "test_file:tests/kernels/attention/test_mha_attn.py",
@@ -74855,6 +74964,14 @@
             "target_level": "L2",
             "command": "python <private-controller> jittor official_numeric",
             "reference_command": "python <private-controller> native official_numeric"
+          },
+          "version_review": {
+            "current_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+            "kind": "unchanged-api-contract",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r140_jittor_unchanged_head_api"
+            ]
           }
         },
         "rocm": {
