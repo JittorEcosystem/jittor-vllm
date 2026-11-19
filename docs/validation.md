@@ -13,7 +13,7 @@
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | CPU | 746 个节点; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | 未验证 | [Jittor：b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor：b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor：b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor：b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor：b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor：b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor：b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor：b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor：b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor：b1 r138 jittor cpu attention 01](#execution-b1-r138-jittor-cpu-attention-01)<br>[Jittor：b1 r138 jittor cpu head 01](#execution-b1-r138-jittor-cpu-head-01)<br>[Jittor：b1 r139 jittor cpu 01](#execution-b1-r139-jittor-cpu-01)<br>[Jittor：b1 r140 jittor cpu 01](#execution-b1-r140-jittor-cpu-01)<br>[Jittor：b1 r143 jittor cpu 01](#execution-b1-r143-jittor-cpu-01)<br>[Jittor：b1 r144 jittor cpu 01](#execution-b1-r144-jittor-cpu-01)<br>[Jittor：b1 r145 jittor cpu 01](#execution-b1-r145-jittor-cpu-01)<br>[Jittor：b1 r146 jittor cpu 01](#execution-b1-r146-jittor-cpu-01)<br>[Jittor：b1 r147 jittor cpu 01](#execution-b1-r147-jittor-cpu-01)<br>[Jittor：b1 r148 jittor cpu 01](#execution-b1-r148-jittor-cpu-01)<br>[Jittor：b1 r150 jittor cpu 01](#execution-b1-r150-jittor-cpu-01)<br>[Jittor：b1 r156 jittor cpu 01](#execution-b1-r156-jittor-cpu-01)<br>[Jittor：b1 r157 jittor cpu 01](#execution-b1-r157-jittor-cpu-01)<br>[Jittor：b1 r158 jittor cpu 01](#execution-b1-r158-jittor-cpu-01)<br>[Jittor：参数与数据结构](#execution-jittor-host)<br>[Jittor：r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor：r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor：r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor：r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor：r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor：r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor：r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor：r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor：r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | 其他节点、模型及芯片 |
-| NVIDIA / CUDA | 122 个节点; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor：b r140 jittor merge cuda](#execution-b-r140-jittor-merge-cuda)<br>[Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor：r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor：r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor：r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor：r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor：r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor：r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 135 个节点; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor：b r140 jittor merge cuda](#execution-b-r140-jittor-merge-cuda)<br>[Jittor：b r142 jittor batched rmsnorm](#execution-b-r142-jittor-batched-rmsnorm)<br>[Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor：r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor：r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor：r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor：r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor：r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor：r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -29,6 +29,7 @@
 | CUDA 比较计数 | 1 | NVIDIA / CUDA |
 | 输出转换与采样掩码 | 13 | NVIDIA / CUDA |
 | tests/kernels/attention/test_merge_attn_states.py | 6 | NVIDIA / CUDA |
+| tests/kernels/core/test_batched_weight_rms_norm.py | 13 | NVIDIA / CUDA |
 | tests/model_executor/model_loader/test_checkpoint_weight_patch.py | 1 | CPU |
 | tests/model_executor/model_loader/test_filter_duplicate_safetensors.py | 2 | CPU |
 | tests/model_executor/model_loader/test_mtp_validation.py | 1 | CPU |
@@ -112,6 +113,7 @@
 | `official:tests/v1/sample/test_batched_count_greater_than.py` / cuda | — | 未验证（旧基线：通过）; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `official:tests/v1/test_outputs.py` / cuda | — | 未验证（旧基线：通过）; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/kernels/attention/test_merge_attn_states.py` / cuda | reason: Independent bounded acceptance of the vLLM-private compiled merge ABI and Native empty-state behavior; target_level: L2; command: python &lt;private-controller> jittor merge_runtime; reference_command: python &lt;private-controller> native merge_runtime | 部分验证; ["Six selected official nodes only; thousands of remaining merge/attention variants, FP8 and other backends are not covered.", "Eighteen Adapter-owned fixed cases validate finite/single-empty/both-empty/cutoff, optionalLSE and original storage after two calls; they are not additional official upstream nodes.", "L2 covers27 captured deterministic output/LSE arrays only; expected infinities and masks are explicit. No model Raw Logits, KV-content, quality or performance claim."] |
+| `test_file:tests/kernels/core/test_batched_weight_rms_norm.py` / cuda | reason: Independent private vLLM batched weight normalization ABI, outer index and output storage acceptance; target_level: L2; command: python &lt;private-controller> jittor rmsnorm_runtime; reference_command: python &lt;private-controller> native rmsnorm_reference_valid | 部分验证; ["Only selected private RMSNorm contract; this local file PASS is not complete upstream unit-tests PASS.", "Descriptive L2 covers1530 output elements in three deterministic rank4 fixtures; official RNG sequences are not asserted equal across backends.", "Extra rank2 input/storage assertions pass in Jittor; Native row-loop reference on1D slices is unsupported and original three failures retained.", "Conservative O(outer_rows) primitive calls and output-size temporaries; full model latency, memory peak scaling, CUDA graph and general layout performance NOT_EVALUATED."] |
 | `test_file:tests/model_executor/model_loader/test_checkpoint_weight_patch.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：阻塞）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file has a real failing assertion."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/model_executor/model_loader/test_filter_duplicate_safetensors.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：阻塞）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file assertions allPASS, but a different file failed in the same process; cannot bind a supported/partial claim to exit1. No isolated exit0 run is invented."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/model_executor/model_loader/test_mtp_validation.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：通过）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
@@ -1636,7 +1638,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`ad63352`](https://github.com/JittorEcosystem/jittor-vllm/commit/ad633520c4d5ffdc4ac9731f88c9f4553df65d21)
+- vLLM 集成: [`7018981`](https://github.com/JittorEcosystem/jittor-vllm/commit/70189818792b0c097e8181ad60ba64af840d93fa)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -8270,6 +8272,66 @@ Actual original six both-empty nodes and 18 declared deterministic compiled-ABI 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r142-native-batched-rmsnorm"></a>
+
+### PyTorch：b r142 native batched rmsnorm
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 16 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 3 |
+| [tests/kernels/core/test_batched_weight_rms_norm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_batched_weight_rms_norm.py) | 13 |
+
+<a id="execution-b-r142-jittor-batched-rmsnorm"></a>
+
+### Jittor：b r142 jittor batched rmsnorm
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 25 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.0.2.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Three deterministic rank4 fixed output fixtures, FP16/BF16/FP32; officialrandominputsindependentlyassertrowloopbitwise withinbackend; their RNG draws are not assumed matching. Rank2 regression and invalidshape tests Jittor-only, not Nativepaired.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| float16_3_2_5_17 (torch.float16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_3_2_5_17 (torch.bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32_3_2_5_17 (torch.float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"candidate_extra_regressions": 12, "input_weight_unchanged": "PASS", "official_nodes_each": 13, "original_zero_tolerance_row_loop_assertions": "PASS unchanged", "output_storage_alias_guards": "PASS"}
+非有限值：{"jittor": 0, "native": 0}
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 12 |
+| [tests/kernels/core/test_batched_weight_rms_norm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_batched_weight_rms_norm.py) | 13 |
+
+<a id="execution-b-r142-jittor-unchanged-head-merge-api"></a>
+
+### Jittor：b r142 jittor unchanged head merge api
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 

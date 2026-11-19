@@ -30616,6 +30616,14 @@
             "target_level": "L2",
             "command": "python <private-controller> jittor merge_runtime",
             "reference_command": "python <private-controller> native merge_runtime"
+          },
+          "version_review": {
+            "current_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+            "kind": "unchanged-api-contract",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r142_jittor_unchanged_head_merge_api"
+            ]
           }
         },
         "rocm": {
@@ -31927,25 +31935,65 @@
       "catalog_refs": [
         "test_file:tests/kernels/core/test_batched_weight_rms_norm.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX4090",
+        "execution": "Independent serial Native/Jittor real CUDA; output snapshots only after regression test returns"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": [
+          "float16",
+          "bfloat16",
+          "float32"
+        ],
+        "input": "All13 official file nodes: rank3/4 distinct outer weights, hidden128/769; supplemental rank2/4 deterministic buffers and invalidshape/1D precision regressions"
+      },
       "test_nodes": [
-        "tests/kernels/core/test_batched_weight_rms_norm.py"
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_validates_shapes"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native PyTorch-vLLM0.29.0 compiled CUDA",
+        "run_id": "b_r142_native_batched_rmsnorm"
+      },
+      "tolerances": {
+        "policy": "Original assertions unchanged; paired audit descriptive, no added numerical threshold"
+      },
+      "device_execution": {
+        "probe_device": "cuda:0",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r142_native_batched_rmsnorm",
+        "b_r142_jittor_batched_rmsnorm"
+      ],
+      "limitations": [
+        "Only selected private RMSNorm contract; this local file PASS is not complete upstream unit-tests PASS.",
+        "Descriptive L2 covers1530 output elements in three deterministic rank4 fixtures; official RNG sequences are not asserted equal across backends.",
+        "Extra rank2 input/storage assertions pass in Jittor; Native row-loop reference on1D slices is unsupported and original three failures retained.",
+        "Conservative O(outer_rows) primitive calls and output-size temporaries; full model latency, memory peak scaling, CUDA graph and general layout performance NOT_EVALUATED."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -31954,7 +32002,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "run_id": "b_r142_jittor_batched_rmsnorm",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": false,
+          "l1_status": "PASS_13_ORIGINAL_NODES_PLUS_12_DECLARED_REGRESSIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Three deterministic rank4 fixed output fixtures, FP16/BF16/FP32; officialrandominputsindependentlyassertrowloopbitwise withinbackend; their RNG draws are not assumed matching. Rank2 regression and invalidshape tests Jittor-only, not Nativepaired."
+          },
+          "selection": {
+            "reason": "Independent private vLLM batched weight normalization ABI, outer index and output storage acceptance",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor rmsnorm_runtime",
+            "reference_command": "python <private-controller> native rmsnorm_reference_valid"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -74966,11 +75030,11 @@
             "reference_command": "python <private-controller> native official_numeric"
           },
           "version_review": {
-            "current_adapter_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+            "current_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r140_jittor_unchanged_head_api"
+              "b_r142_jittor_unchanged_head_merge_api"
             ]
           }
         },

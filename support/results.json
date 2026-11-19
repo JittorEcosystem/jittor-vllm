@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+  "adapter_code_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -55087,6 +55087,414 @@
       "scope": "Small current-source API regression supporting unchanged-head source review, not new official nodes or Attention/model execution",
       "reference_identity": "Immutable Native r139 arrays at product source d4f; not relabeled current candidate",
       "preceding_probe": "Private head_api_01 passed the3 API cases but did not record explicit TP/Attention selection; retained, not used as the required configuration-bound certificate"
+    },
+    "b_r142_native_batched_rmsnorm": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Independent Native PyTorch; Framework pin pairing only",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_validates_shapes",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype0]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype1]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype2]"
+      ],
+      "official_nodes": [
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_validates_shapes"
+      ],
+      "adapter_regression_nodes": [
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype0]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype1]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype2]"
+      ],
+      "node_outcomes": {
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape0]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape1]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape2]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape3]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape0]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape1]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape2]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape3]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape0]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape1]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape2]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape3]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_validates_shapes": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype0]": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype1]": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype2]": "passed"
+      },
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "device": "cuda",
+        "dtype": [
+          "float16",
+          "bfloat16",
+          "float32"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "not executed: normalization fixtures only",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "scope": "Original13 RMSNorm nodes plus deterministic paired rank4 input[3,2,5,17]/weight[3,17]; extra regression lists separately declared",
+        "source_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa"
+      },
+      "raw_artifact": "private-evidence:b-r142/native_rmsnorm_reference_valid_02/evidence.json",
+      "raw_sha256": "35aa538d06f1d69c20a5e27a31e6f1355daaa7349d5e76ff269bf544ddc60ceb",
+      "receipt_artifact": "private-evidence:b-r142/native_rmsnorm_reference_valid_02/receipt.json",
+      "receipt_sha256": "d71930b814217f90f96d51a7765f2053dff267e6338aaca56b65a59163f76ef4",
+      "stdout_sha256": "1e4a0b5f4a276098130ecc2ace08838648cd2da30e3a4fe21edf1130d68cf71b",
+      "official_source_sha256": {
+        "upstream/vllm/tests/kernels/core/test_batched_weight_rms_norm.py": "33184dc24e6b8017eda225ecaa95f10e571c6b08edb0c3d6bf8e496a2b4d1aff",
+        "tests/test_batched_rms_norm_cuda.py": "c8b9c0f8c27498d299adba2f34108c086b9de2fe0ae936de207524ecd323540e",
+        "tests/test_rms_norm_precision.py": "7e6b35eeb652839a273c1853564a0c99c476baaa1cfd829afa9634843e3a5a05"
+      },
+      "process_seconds": 19.831860040023457,
+      "command": "python <private-independent-controller> native rmsnorm_runtime",
+      "command_redacted": true,
+      "limits": [
+        "Official13 nodes test Native/Jittor independently using their own RNG; not assumed identical random inputs.",
+        "Cross-backend full output audit restricted to deterministic rank4 fixtures.",
+        "Three initial extra Native rank2/row1D reference failures retained privately, not hidden or counted PASS.",
+        "Not full model, graph replay, arbitrary layout, performance or aggregate unit-tests acceptance."
+      ]
+    },
+    "b_r142_jittor_batched_rmsnorm": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "framework_usage": "Public2e core/compat, unchanged f998 cache",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.0.2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_validates_shapes",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype0]",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype1]",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype2]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype0]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype1]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype2]",
+        "::test_invalid_batched_weight_does_not_write_output[shape0-weight_shape0-out_shape0]",
+        "::test_invalid_batched_weight_does_not_write_output[shape1-weight_shape1-out_shape1]",
+        "::test_invalid_batched_weight_does_not_write_output[shape2-weight_shape2-out_shape2]",
+        "::TestPrivateRMSNormPrecision::test_bfloat16",
+        "::TestPrivateRMSNormPrecision::test_float16",
+        "::TestPrivateRMSNormPrecision::test_float32"
+      ],
+      "official_nodes": [
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape0]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape1]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape2]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape3]",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_validates_shapes"
+      ],
+      "adapter_regression_nodes": [
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype0]",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype1]",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype2]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype0]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype1]",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype2]",
+        "::test_invalid_batched_weight_does_not_write_output[shape0-weight_shape0-out_shape0]",
+        "::test_invalid_batched_weight_does_not_write_output[shape1-weight_shape1-out_shape1]",
+        "::test_invalid_batched_weight_does_not_write_output[shape2-weight_shape2-out_shape2]",
+        "::TestPrivateRMSNormPrecision::test_bfloat16",
+        "::TestPrivateRMSNormPrecision::test_float16",
+        "::TestPrivateRMSNormPrecision::test_float32"
+      ],
+      "node_outcomes": {
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape0]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape1]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape2]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype0-shape3]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape0]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape1]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape2]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype1-shape3]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape0]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape1]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape2]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_matches_loop[42-dtype2-shape3]": "passed",
+        "tests/kernels/core/test_batched_weight_rms_norm.py::test_rms_norm_validates_shapes": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype0]": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype1]": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape0-dtype2]": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype0]": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype1]": "passed",
+        "::test_distinct_weight_rows_preserve_storage[shape1-dtype2]": "passed",
+        "::test_invalid_batched_weight_does_not_write_output[shape0-weight_shape0-out_shape0]": "passed",
+        "::test_invalid_batched_weight_does_not_write_output[shape1-weight_shape1-out_shape1]": "passed",
+        "::test_invalid_batched_weight_does_not_write_output[shape2-weight_shape2-out_shape2]": "passed",
+        "::TestPrivateRMSNormPrecision::test_bfloat16": "passed",
+        "::TestPrivateRMSNormPrecision::test_float16": "passed",
+        "::TestPrivateRMSNormPrecision::test_float32": "passed"
+      },
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "device": "cuda",
+        "dtype": [
+          "float16",
+          "bfloat16",
+          "float32"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "not executed: normalization fixtures only",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "scope": "Original13 RMSNorm nodes plus deterministic paired rank4 input[3,2,5,17]/weight[3,17]; extra regression lists separately declared",
+        "source_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa"
+      },
+      "raw_artifact": "private-evidence:b-r142/jittor_rmsnorm_runtime_01/evidence.json",
+      "raw_sha256": "38b4421217ac75fc3ac9e78f7a2cf6560501b41002b162468d6f7430db6e7352",
+      "receipt_artifact": "private-evidence:b-r142/jittor_rmsnorm_runtime_01/receipt.json",
+      "receipt_sha256": "95a23d6138fcb5f241ae457034d554e2798f8cdb8cb48314d8ecc4eca7810b4f",
+      "stdout_sha256": "62cfd31676e34a382323eeab7a12f67a7c8d5482d2e770512a2e6a63eeb9676b",
+      "official_source_sha256": {
+        "upstream/vllm/tests/kernels/core/test_batched_weight_rms_norm.py": "33184dc24e6b8017eda225ecaa95f10e571c6b08edb0c3d6bf8e496a2b4d1aff",
+        "tests/test_batched_rms_norm_cuda.py": "c8b9c0f8c27498d299adba2f34108c086b9de2fe0ae936de207524ecd323540e",
+        "tests/test_rms_norm_precision.py": "7e6b35eeb652839a273c1853564a0c99c476baaa1cfd829afa9634843e3a5a05"
+      },
+      "process_seconds": 115.69623269903241,
+      "command": "python <private-independent-controller> jittor rmsnorm_runtime",
+      "command_redacted": true,
+      "limits": [
+        "Official13 nodes test Native/Jittor independently using their own RNG; not assumed identical random inputs.",
+        "Cross-backend full output audit restricted to deterministic rank4 fixtures.",
+        "Three initial extra Native rank2/row1D reference failures retained privately, not hidden or counted PASS.",
+        "Not full model, graph replay, arbitrary layout, performance or aggregate unit-tests acceptance."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "reference_run_id": "b_r142_native_batched_rmsnorm",
+        "raw_artifact": "private-evidence:b-r142/INDEPENDENT_RMSNORM_NUMERICAL_AUDIT.json",
+        "raw_sha256": "e5d455c7c0a1b65b69f8c7e2a447a0b36b3d0cc08cfe78e43f0506d62d9a6c10",
+        "outputs": {
+          "float16_3_2_5_17": {
+            "key": "float16_3_2_5_17",
+            "dtype": "torch.float16",
+            "shape": [
+              3,
+              2,
+              5,
+              17
+            ],
+            "elements": 510,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 30,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "inputs_and_weights_equal": true,
+            "output_pointer_unchanged": true,
+            "native_array_sha256": "03162d9e97da7adc911e660173021c6ed65d78222338d68587cfe5f67ce54180",
+            "jittor_array_sha256": "03162d9e97da7adc911e660173021c6ed65d78222338d68587cfe5f67ce54180"
+          },
+          "bfloat16_3_2_5_17": {
+            "key": "bfloat16_3_2_5_17",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              2,
+              5,
+              17
+            ],
+            "elements": 510,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 30,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "inputs_and_weights_equal": true,
+            "output_pointer_unchanged": true,
+            "native_array_sha256": "2b4585f66d94ed56f30cf7c19c763630d3d6e385243dcc13f27dd7ff807d1d9e",
+            "jittor_array_sha256": "2b4585f66d94ed56f30cf7c19c763630d3d6e385243dcc13f27dd7ff807d1d9e"
+          },
+          "float32_3_2_5_17": {
+            "key": "float32_3_2_5_17",
+            "dtype": "torch.float32",
+            "shape": [
+              3,
+              2,
+              5,
+              17
+            ],
+            "elements": 510,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 30,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "inputs_and_weights_equal": true,
+            "output_pointer_unchanged": true,
+            "native_array_sha256": "cb9f5e5ea9e4f130e5120f119b9e0073afee3583fbde3f90e784a58e2ec70572",
+            "jittor_array_sha256": "cb9f5e5ea9e4f130e5120f119b9e0073afee3583fbde3f90e784a58e2ec70572"
+          }
+        },
+        "discrete": {
+          "official_nodes_each": 13,
+          "candidate_extra_regressions": 12,
+          "original_zero_tolerance_row_loop_assertions": "PASS unchanged",
+          "output_storage_alias_guards": "PASS",
+          "input_weight_unchanged": "PASS"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "device": "cuda",
+          "dtype": [
+            "float16",
+            "bfloat16",
+            "float32"
+          ],
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "attention_scope": "not executed: normalization fixtures only",
+          "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "scope": "Original13 RMSNorm nodes plus deterministic paired rank4 input[3,2,5,17]/weight[3,17]; extra regression lists separately declared",
+          "source_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa"
+        },
+        "scope": "Three deterministic rank4 fixed output fixtures, FP16/BF16/FP32; officialrandominputsindependentlyassertrowloopbitwise withinbackend; their RNG draws are not assumed matching. Rank2 regression and invalidshape tests Jittor-only, not Nativepaired."
+      }
+    },
+    "b_r142_jittor_unchanged_head_merge_api": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "input_dtypes": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Explicit VllmConfig selection only; Attention kernel NOT_EXECUTED"
+      },
+      "raw_artifact": "private-evidence:b-r142/jittor_head_api_03/evidence.json",
+      "raw_sha256": "3dfc3fb5f92541da0867af3f75201ba9d8004c8e5bd60049d338a68e5dc97c98",
+      "receipt_sha256": "7eac5c49ffc52eaab5f9c8bb01498596282c2f6c0cb8006d4e9b64c6652c96a3",
+      "stdout_sha256": "9c8f6d3e2d3a36c5584bd6571b3fa7ac7523ae3f9b55132532216f0de148eac3",
+      "command": "python <private-controller> jittor head_api",
+      "scope": "Three unchanged head dtypes with immutable Native d4f arrays and three merge dtypes using existing deterministic cutoff4/optionalLSE/two-call storage assertions; not additional official nodes"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -55143,7 +55551,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+    "current_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -55344,6 +55752,10 @@
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
         "runtime_tree": "b97555f5aa6c8f7da47a6e7409a506a075c3ffca",
         "content_sha256": "c2cb70b284418030eb41045ba07844ca474306e668fc4df27eae6179c121ad1f"
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa": {
+        "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
+        "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       }
     },
     "content_manifests": {
@@ -56117,11 +56529,47 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/custom_ops.py": "dcf6d69e78d7a4556e36beae5dff8b309cc852466492f792627f9e9d19063284",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
+          "jittor_vllm/bootstrap.py": "bc8e4684b2ef15aa0b2d672c7736f7af1ece61405097ed6e0e39b5d5b9d1bc92",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
           "jittor_vllm/cuda_merge_attn_states.py",
@@ -56130,9 +56578,24 @@
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Only the new owned _C.merge_attn_states registration and guarded Triton implementation changed. LogitsProcessor/head_dtype/bootstrap and dependency pins are byte-identical; small current-candidate actual CUDA FP32/FP16/BF16 head API fixtures retain dtype, shape, reference outputs and zero fallback. Original seven-node and numerical evidence remains attached to its actual d4f source; no model/Attention execution is inferred from the configured API regression.",
+            "reason": "Changes since original head run consist of the separately reviewed merge registration/implementation and current RMSNorm row handling; head dtype implementation and pins are unchanged. Current-candidate six small CUDA API regressions independently preserve FP32/FP16/BF16 head outputs and merge cutoff/LSE/output storage. Explicit TP1/TRITON config is not model or Attention execution. Original raw runs retain their exact source SHA.",
             "regression_run_ids": [
-              "b_r140_jittor_unchanged_head_api"
+              "b_r142_jittor_unchanged_head_merge_api"
+            ]
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
+        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "changed_runtime_files": [
+          "jittor_vllm/custom_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Only private RMSNorm row-weight handling changed since merge candidate; head_dtype/attention merge implementations and owned registrations remain unchanged. Current-candidate six small CUDA API regressions independently preserve FP32/FP16/BF16 head outputs and merge cutoff/LSE/output storage. Explicit TP1/TRITON config is not model or Attention execution. Original raw runs retain their exact source SHA.",
+            "regression_run_ids": [
+              "b_r142_jittor_unchanged_head_merge_api"
             ]
           }
         }
@@ -59322,6 +59785,51 @@
       "corrected_stage": "Actual raw trace is V1 GPUModelRunner -> Sampler -> TopKTopPSampler -> flashinfer_sampler_supported -> torch.torch_version import. V2 equivalent initialization was inspected statically only.",
       "original_run_object_and_raw_unchanged": true,
       "source": "private-evidence:b2-r140/CORE_USABILITY_BOUNDED_ACCEPTANCE.json"
+    },
+    "previous_source_reviews": {
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
+        "target_commit": "ad633520c4d5ffdc4ac9731f88c9f4553df65d21",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/custom_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Only the new owned _C.merge_attn_states registration and guarded Triton implementation changed. LogitsProcessor/head_dtype/bootstrap and dependency pins are byte-identical; small current-candidate actual CUDA FP32/FP16/BF16 head API fixtures retain dtype, shape, reference outputs and zero fallback. Original seven-node and numerical evidence remains attached to its actual d4f source; no model/Attention execution is inferred from the configured API regression.",
+            "regression_run_ids": [
+              "b_r140_jittor_unchanged_head_api"
+            ]
+          }
+        }
+      }
+    },
+    "batched_rmsnorm_independent": {
+      "candidate_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "changed_runtime_files": [
+        "jittor_vllm/custom_ops.py"
+      ],
+      "pins_unchanged": true,
+      "runtime_delta": "Extract exact prior1D expressions; for2D weight only call same1D primitive by outermost input row and copy concatenation to original output; guardshape beforewrite.",
+      "official_run_ids": [
+        "b_r142_native_batched_rmsnorm",
+        "b_r142_jittor_batched_rmsnorm"
+      ],
+      "source_impact_regression": "b_r142_jittor_unchanged_head_merge_api",
+      "numeric_audit": "private-evidence:b-r142/INDEPENDENT_RMSNORM_NUMERICAL_AUDIT.json",
+      "numeric_audit_sha256": "e5d455c7c0a1b65b69f8c7e2a447a0b36b3d0cc08cfe78e43f0506d62d9a6c10",
+      "raw_initial_native_supplement_failure_retained": true,
+      "github_actions": "NOT_STARTED_PLATFORM_BILLING; not PASS",
+      "server_ci": "private-evidence:b-r142/server_ci_verified/receipt.json",
+      "limits": [
+        "Only selected private RMSNorm contract; this local file PASS is not complete upstream unit-tests PASS.",
+        "Descriptive L2 covers1530 output elements in three deterministic rank4 fixtures; official RNG sequences are not asserted equal across backends.",
+        "Extra rank2 input/storage assertions pass in Jittor; Native row-loop reference on1D slices is unsupported and original three failures retained.",
+        "Conservative O(outer_rows) primitive calls and output-size temporaries; full model latency, memory peak scaling, CUDA graph and general layout performance NOT_EVALUATED."
+      ],
+      "formal_support": "Local RMSNorm PASS only. Whole unit-tests PARTIAL,currentnewFramework0/69,old23/69 unchanged."
     }
   },
   "baseline_transition": {
