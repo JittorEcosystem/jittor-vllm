@@ -224,7 +224,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r48 latest online chat completion](#execution-r48-latest-online-chat-completion)<br>[Jittor：r48 latest online completion](#execution-r48-latest-online-completion) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r146 new framework jittor online chat completion](#execution-r146-new-framework-jittor-online-chat-completion)<br>[Jittor：r146 new framework jittor online completion](#execution-r146-new-framework-jittor-online-completion) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -232,13 +232,13 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `http-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Original four-message conversation; stream and nonstream; server max_new_tokens16 temperature0.8", "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r48_latest_native_online_chat_completion"}; {"behavior": "valid multi-turn response and complete stream protocol; no model accuracy claim"} | 98dff2a / 0a23c24 / 6f7a0b6 | ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."] |
-| `http-completions` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Original prompt, n=2, logprobs=3; stream and nonstream; server max_new_tokens16 temperature0.8", "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "run_id": "r48_latest_native_online_completion"}; {"l2": "complete descriptive returned-Logprob audit; no numerical threshold"} | 98dff2a / 0a23c24 / 6f7a0b6 | ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."] |
+| `http-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-online-serving-register-b-r145/MODEL_POSTRUN_IDENTITY.json", "file_manifest_sha256": "09af6b5d59c789a702b0a6eddeafc4bd8717be22e3431f625aa055e1c2cfdb7a", "identity_timing": "Independent postrun read-only hash verification, not relabeled as runtime instrumentation", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": 1, "VLLM_USE_FLASHINFER_SAMPLER": 0, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original four-message conversation; both stream modes, original model discovery", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tp": 1}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Same model/config/GPU; complete actual RequestOutput Token IDs/text, every returned Completion Logprob, and actual per-request firstRaw row/input/position mapping", "run_id": "r146_new_framework_native_online_chat_completion"}; {"policy": "Existing descriptiveL2; no new numerical threshold, bitwise or fullToken-equality gate"} | 98dff2a / 2e46cfc / 4d92262 | ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."] |
+| `http-completions` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-online-serving-register-b-r145/MODEL_POSTRUN_IDENTITY.json", "file_manifest_sha256": "09af6b5d59c789a702b0a6eddeafc4bd8717be22e3431f625aa055e1c2cfdb7a", "identity_timing": "Independent postrun read-only hash verification, not relabeled as runtime instrumentation", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": 1, "VLLM_USE_FLASHINFER_SAMPLER": 0, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original prompt,n=2,logprobs=3; both stream modes, original model discovery", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tp": 1}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Same model/config/GPU; complete actual RequestOutput Token IDs/text, every returned Completion Logprob, and actual per-request firstRaw row/input/position mapping", "run_id": "r146_new_framework_native_online_completion"}; {"policy": "Existing descriptiveL2; no new numerical threshold, bitwise or fullToken-equality gate"} | 98dff2a / 2e46cfc / 4d92262 | ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `http-chat` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/receipt.json; reference_command: Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json | 未验证（旧基线：通过）; ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `http-completions` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: Four original clients on Jittor server; exact commands in /home/chk/jittor-lab/_state/support-online-current-main-b-r48/online_jittor_02/receipt.json; reference_command: Matched Native server and original clients in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/online_native_02/receipt.json | 未验证（旧基线：通过）; ["Other models, devices and server configurations not claimed. Original API clients return token strings, not Token IDs; IDs are NOT_COLLECTED.", "Actual four-mode current run is main 6f7a0b6 including #24/#26. Frozen d25872b and intermediate e86157d raw runs remain separate. Native reference is original unchanged R47 on the same physical GPU; not rerun or relabeled. Replay/decode experimental flags observed disabled and model is not wrapped for replay."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `http-chat` / cuda | reason: Complete all original client modes for this case on public2e within the existingdeclared representativeconfiguration; target_level: L2; command: python &lt;private-controller> jittor online_original_client stream/nonstream; reference_command: python &lt;private-controller> native online_original_client stream/nonstream | 通过（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Complete both required officialmodes, source/modeldiscovery, validchoices/terminals, CUDA/fallback and normalclient/server/Coreexit |
+| `http-completions` / cuda | reason: Complete all original client modes for this case on public2e within the existingdeclared representativeconfiguration; target_level: L2; command: python &lt;private-controller> jittor online_original_client stream/nonstream; reference_command: python &lt;private-controller> native online_original_client stream/nonstream | 通过（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Complete both required officialmodes, source/modeldiscovery, validchoices/terminals, CUDA/fallback and normalclient/server/Coreexit |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -8502,6 +8502,82 @@ Complete full-vocabulary FP32Raw at first position of allthree original prompts;
 
 离散输出：{"chunk_grouping": "Different legal coalescing; order and full reconstruction verified", "finish_reason": ["length", "length", "length"], "first_divergence_1based": [null, null, null], "full_tokens_and_text_equal": true, "jittor_chunks": [100, 100, 100], "native_chunks": [98, 64, 45], "requests": 3, "tokens_each": 300}
 非有限值：{"all_three_first_raw": {"jittor": 0, "native": 0}, "stream-example-1_first_raw": {"jittor": 0, "native": 0}, "stream-example-2_first_raw": {"jittor": 0, "native": 0}, "stream-example-3_first_raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r146-new-framework-native-online-completion"></a>
+
+### PyTorch：r146 new framework native online completion
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-r146-new-framework-jittor-online-completion"></a>
+
+### Jittor：r146 new framework jittor online completion
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All64selected and195returned top Completion Logprobs at matching actual inputhistories plus four first-prefill fullFP32Raw rows
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| completion_first_prefill_raw (FP32 returned Raw before sampling; storedfloat32) | 0.018337249755859375 | 0.001789120919585273 | 0.009901318550109839 | 0.0031164787169314398 | 0.034992625807790695 |
+| completion_selected_logprobs (HTTP returned Python float logprobs; float64 descriptive accumulation) | 0.0069609880447387695 | 0.0008093949768408493 | 0.006452172994613646 | 0.001798162685317092 | 0.005517443864431192 |
+| completion_top_logprobs (HTTP returned Python float logprobs; float64 descriptive accumulation) | 0.007946968078613281 | 0.0011938163068873856 | 0.007357916831970216 | 0.002313930137099499 | 0.005241409067542488 |
+
+离散输出：{"complete_actual_token_sequences_equal": true, "complete_text_equal": true, "finish_reason": "length at original declared16-token servercap", "first_divergence_1based": [null, null, null, null], "outputs": 4, "requests": 2, "tokens_each": 64}
+非有限值：{"completion_first_prefill_raw": {"jittor": 0, "native": 0}, "completion_selected_logprobs": {"jittor": 0, "native": 0}, "completion_top_logprobs": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r146-new-framework-native-online-chat-completion"></a>
+
+### PyTorch：r146 new framework native online chat completion
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-r146-new-framework-jittor-online-chat-completion"></a>
+
+### Jittor：r146 new framework jittor online chat completion
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Both full-vocabulary first-prefill FP32Raw rows at strictly matched actual 61Tokeninput/position; two complete actual outputToken/text sequences and stream lifecycle. LaterRaw/Processed/Logprobs/KV uncollected.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| chat_completion_first_prefill_raw (FP32 returned Raw before sampling; storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"complete_actual_token_sequences_equal": true, "complete_text_equal": true, "finish_reason": "length at original declared16-token servercap", "first_divergence_1based": [null, null], "outputs": 2, "requests": 2, "tokens_each": 32}
+非有限值：{"chat_completion_first_prefill_raw": {"jittor": 0, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
