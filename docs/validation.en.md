@@ -250,7 +250,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r53 jittor batched chat](#execution-r53-jittor-batched-chat) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r148 new framework jittor batched chat low profile](#execution-r148-new-framework-jittor-batched-chat-low-profile) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -258,11 +258,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/generate/batched_chat_completions_online.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "All five unchanged official HTTP requests; single, plain batch2, regex2, person schema2, book schema2; nine total outputs.", "seed": 7, "server_max_new_tokens": 512, "temperature": 0.0, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same source/checkpoint/FP32/TP1/TRITON/seed7/512 service config/same GPU0; validate regex and original JSON schemas, all9 output strings and finish reasons.8/9 text exact,4/4 JSON integer fields exact.", "run_id": "r53_native_batched_chat"}; Not recorded | 98dff2a / 0a23c24 / 7220c2c | ["Only the complete declared Qwen3/FP32/TP1/eager/512-token service configuration. Streaming/tools/beam search remain outside the original endpoint supported scope.", "Historical256 service cap remains non-PASS: Native R49 and A uncommitted candidate based on c3d6d9f truncated the second book JSON with finish_reason=length. Old failures/run identities retained; no256 result relabeled as7220.", "Original requests return no Token IDs, Logits or Logprobs; these are NOT_COLLECTED, not zero-error. Descriptive discrete behavior comparison only; one book-summary text differs but both original schemas validate."] |
+| `example:examples/generate/batched_chat_completions_online.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-batched-chat-register-b-r148/MODEL_POSTRUN_IDENTITY.json", "file_manifest_sha256": "db0951ff8afab5fa64fd8874710dfb039d4bdbf6006033e0402e1bd408271c24", "identity_timing": "Read-only postrun hashes, not relabeled as runtime instrumentation", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": 1, "VLLM_USE_FLASHINFER_SAMPLER": 0, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order", "original_client_read_timeout_seconds": 60, "seed": 7, "server_max_new_tokens": 512, "temperature": 0.0, "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Actual request IDs/conversation indices preserve batch order, all813 complete Tokens/text, original constraints and structurednumeric outputs; independently audited nine earlier same-input first-prefill Raw rows", "run_id": "r147_new_framework_native_batched_chat"}; {"policy": "Existing descriptiveL2; no additional numerical threshold or bitwise equality requirement"} | 98dff2a / 2e46cfc / 4d92262 | ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.", "Streaming, tools and beam search are excluded by the original batch endpoint limitations.", "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.", "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.", "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.", "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.", "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/generate/batched_chat_completions_online.py` / cuda | reason: All five original requests and all9 outputs complete at512; original regex/schema conditions plus actual CPU mask storage/lifetime independently verified; target_level: L1; command: python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_batch.py jittor jittor_512_01; reference_command: python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_batch.py native native_512_01 | Unverified (previous baseline: Verified); ["Only the complete declared Qwen3/FP32/TP1/eager/512-token service configuration. Streaming/tools/beam search remain outside the original endpoint supported scope.", "Historical256 service cap remains non-PASS: Native R49 and A uncommitted candidate based on c3d6d9f truncated the second book JSON with finish_reason=length. Old failures/run identities retained; no256 result relabeled as7220.", "Original requests return no Token IDs, Logits or Logprobs; these are NOT_COLLECTED, not zero-error. Descriptive discrete behavior comparison only; one book-summary text differs but both original schemas validate."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/generate/batched_chat_completions_online.py` / cuda | reason: Complete all original requests and constraints on public2e using the existing declaredQwenFP32 configuration; no Core-global diagnostic profile in the final functionalrun; target_level: L2; command: python &lt;private-controller> jittor original_batched_chat; reference_command: Reuse frozen original Native public2e five-request run; no Native model rerun | Verified (previous baseline: Verified); ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.", "Streaming, tools and beam search are excluded by the original batch endpoint limitations.", "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.", "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.", "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.", "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.", "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."]; All required original requests/constraints, NumPy mask/XGrammar/DLPack checks, actualCUDA/fallback0 and normal client/server/Coreexit |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -8578,6 +8578,57 @@ Both full-vocabulary first-prefill FP32Raw rows at strictly matched actual 61Tok
 
 Discrete: {"complete_actual_token_sequences_equal": true, "complete_text_equal": true, "finish_reason": "length at original declared16-token servercap", "first_divergence_1based": [null, null], "outputs": 2, "requests": 2, "tokens_each": 32}
 Nonfinite: {"chat_completion_first_prefill_raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r147-new-framework-native-batched-chat"></a>
+
+### PyTorch — r147 new framework native batched chat
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-r147-new-framework-jittor-batched-chat-profiled-timeout"></a>
+
+### Jittor — r147 new framework jittor batched chat profiled timeout
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-r148-new-framework-jittor-batched-chat-low-profile"></a>
+
+### Jittor — r148 new framework jittor batched chat low profile
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Fresh original five-request low-profile L1/actual813Token/discrete and four structuredJSONinteger values; separately audited priorR147 nine first-prefill FP32Raw rows from exactly matching model/source/config/prompt, whose producer later failed officialBooktimeout(client1). FreshR148 Raw NOT_COLLECTED; no latertrajectory claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| historical_R147_first_prefill_raw (FP32 from R147 actual compute_logits first-prefill; independent of later timeout) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| fresh_original_JSON_integer_fields (Four original structured JSON integer fields: Person ages and Book pagecounts; float64 descriptive accumulation) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"actual_tokens_each_backend": 813, "all_actual_tokens_and_text_equal": true, "all_finish_stop": true, "first_divergence_1based": [null, null, null, null, null, null, null, null, null], "fresh_JSON_integer_fields_each_backend": [30, 25, 328, 193], "original_schema_valid_outputs": 4, "outputs": 9, "regex_fullmatches": 2, "requests": 5}
+Nonfinite: {"fresh_original_JSON_integer_fields": {"jittor": 0, "native": 0}, "historical_R147_first_prefill_raw": {"jittor": 0, "native": 0}}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

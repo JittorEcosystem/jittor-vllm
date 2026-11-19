@@ -8335,47 +8335,62 @@
       "catalog_refs": [
         "example:examples/generate/batched_chat_completions_online.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090"
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "execution": "Independent Native frozen reference and current Jittor same-GPU service; normal own server/Core exits; private network namespace retains originallocalhost URLs"
       },
       "models": [
         {
           "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "file_manifest_artifact": "private-evidence:support-batched-chat-register-b-r148/MODEL_POSTRUN_IDENTITY.json",
+          "file_manifest_sha256": "db0951ff8afab5fa64fd8874710dfb039d4bdbf6006033e0402e1bd408271c24",
+          "identity_timing": "Read-only postrun hashes, not relabeled as runtime instrumentation"
         }
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "All five unchanged official HTTP requests; single, plain batch2, regex2, person schema2, book schema2; nine total outputs.",
+        "input": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order",
         "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
         "server_max_new_tokens": 512,
         "temperature": 0.0,
-        "seed": 7
+        "seed": 7,
+        "original_client_read_timeout_seconds": 60,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/generate/batched_chat_completions_online.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r53_native_batched_chat",
-        "comparison": "Same source/checkpoint/FP32/TP1/TRITON/seed7/512 service config/same GPU0; validate regex and original JSON schemas, all9 output strings and finish reasons.8/9 text exact,4/4 JSON integer fields exact."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r147_new_framework_native_batched_chat",
+        "comparison": "Actual request IDs/conversation indices preserve batch order, all813 complete Tokens/text, original constraints and structurednumeric outputs; independently audited nine earlier same-input first-prefill Raw rows"
       },
-      "tolerances": {},
+      "tolerances": {
+        "policy": "Existing descriptiveL2; no additional numerical threshold or bitwise equality requirement"
+      },
       "device_execution": {
-        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float32",
+        "actual_jittor_model_variables": true,
+        "fallback_count": 0,
+        "actual_Core_profile": null,
+        "actual_Core_trace": null,
+        "actual_Core_observer_modules_loaded": false,
+        "physical_gpu_identity": "Verified privately; UUID not published"
       },
       "performance": {},
       "evidence": [
@@ -8386,15 +8401,23 @@
         "r53_native_batched_chat",
         "r53_jittor_batched_chat",
         "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/BATCH_FULL_INDEPENDENT_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/SOURCE_IDENTITY_FIRST_FAILURE_DIAGNOSIS.json"
+        "/home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/SOURCE_IDENTITY_FIRST_FAILURE_DIAGNOSIS.json",
+        "r147_new_framework_native_batched_chat",
+        "r147_new_framework_jittor_batched_chat_profiled_timeout",
+        "r148_new_framework_jittor_batched_chat_low_profile",
+        "private-evidence:support-batched-chat-register-b-r148/PRIMARY_B_BATCH_VERIFICATION.json"
       ],
       "limitations": [
-        "Only the complete declared Qwen3/FP32/TP1/eager/512-token service configuration. Streaming/tools/beam search remain outside the original endpoint supported scope.",
-        "Historical256 service cap remains non-PASS: Native R49 and A uncommitted candidate based on c3d6d9f truncated the second book JSON with finish_reason=length. Old failures/run identities retained; no256 result relabeled as7220.",
-        "Original requests return no Token IDs, Logits or Logprobs; these are NOT_COLLECTED, not zero-error. Descriptive discrete behavior comparison only; one book-summary text differs but both original schemas validate."
+        "Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.",
+        "Streaming, tools and beam search are excluded by the original batch endpoint limitations.",
+        "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.",
+        "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.",
+        "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.",
+        "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.",
+        "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-11",
+      "reviewed_at": "2026-11-19",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -8403,9 +8426,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r148_new_framework_jittor_batched_chat_low_profile",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_FIVE_UNCHANGED_OFFICIAL_REQUESTS_NINE_OUTPUTS_AND_LIFECYCLE",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Fresh original five-request low-profile L1/actual813Token/discrete and four structuredJSONinteger values; separately audited priorR147 nine first-prefill FP32Raw rows from exactly matching model/source/config/prompt, whose producer later failed officialBooktimeout(client1). FreshR148 Raw NOT_COLLECTED; no latertrajectory claim."
+          },
+          "selection": {
+            "reason": "Complete all original requests and constraints on public2e using the existing declaredQwenFP32 configuration; no Core-global diagnostic profile in the final functionalrun",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor original_batched_chat",
+            "reference_command": "Reuse frozen original Native public2e five-request run; no Native model rerun"
+          },
+          "scope": "All required original requests/constraints, NumPy mask/XGrammar/DLPack checks, actualCUDA/fallback0 and normal client/server/Coreexit",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "7220c2ce55a81cc809340ed88c0ffdd46b0dd93c",
@@ -8437,17 +8475,7 @@
                 ]
               }
             }
-          },
-          "selection": {
-            "reason": "All five original requests and all9 outputs complete at512; original regex/schema conditions plus actual CPU mask storage/lifetime independently verified",
-            "target_level": "L1",
-            "command": "python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_batch.py jittor jittor_512_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_batch.py native native_512_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r53_jittor_batched_chat"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -8504,6 +8532,19 @@
             "complete_regex_and_JSON_schema_outputs",
             "real_CUDA_zero_fallback_clean_server_worker_exit",
             "matched_Native_control"
+          ]
+        }
+      ],
+      "validation_history": [
+        {
+          "reason": "Newpublic2e final low-profile functionalpair passed; previous Core-profiled real Booktimeout retained as failed run, original60s/cap/schema unchanged",
+          "previous_current_status": "unverified",
+          "previous_current_run_id": "r53_jittor_batched_chat",
+          "new_actual_adapter": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+          "new_run_ids": [
+            "r147_new_framework_native_batched_chat",
+            "r147_new_framework_jittor_batched_chat_profiled_timeout",
+            "r148_new_framework_jittor_batched_chat_low_profile"
           ]
         }
       ]

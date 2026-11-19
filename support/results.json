@@ -57594,6 +57594,522 @@
         "exit_code": 0,
         "scope": "Both full-vocabulary first-prefill FP32Raw rows at strictly matched actual 61Tokeninput/position; two complete actual outputToken/text sequences and stream lifecycle. LaterRaw/Processed/Logprobs/KV uncollected."
       }
+    },
+    "r147_new_framework_native_batched_chat": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/batched_chat_completions_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/batched_chat_completions_online.py": "1219c74e09d539344d8ac9bb7c2c833d1ed7015ddce6fcacd0ca08d5a5f3f2f6"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "generation_override": {
+          "max_new_tokens": 512,
+          "temperature": 0.0
+        },
+        "official_client_read_timeout_seconds": 60,
+        "original_workflow": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "actual_adapter_source": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "physical_gpu": "Same GPU independently verified privately; UUID not published"
+      },
+      "passed_conditions": [
+        "unchanged_original_client_exit0",
+        "all5_http200_and9_outputs",
+        "regex_fullmatch_two_outputs",
+        "person_and_book_outputs_validate_original_json_schema",
+        "all_outputs_finish_stop_without_truncation",
+        "independent_same_gpu_native_output_comparison",
+        "actual_cuda_and_zero_fallback",
+        "client_server_owned_engine_exit0",
+        "numpy_int32_shape_contiguity_writability_and_ownership",
+        "xgrammar_actual_mask_writes_and_dlpack_lifetime"
+      ],
+      "raw_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/native_01/receipt.json",
+      "raw_sha256": "cd7173f62e0b9622052a75074925c660a303e3a57bd0c09942688ba72a85c7c6",
+      "stdout_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/native_01/server.log",
+      "stdout_sha256": "1b1ee45ccd6e6b527ec2f44d1ab5c3fb413bd75cf6dc8af5d246b4470df36229",
+      "client_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/native_01/client_capture.json",
+      "client_sha256": "5fee70fdbfa9c82d56128729a3d8d6b6f31b2735fe26787519111d529d425d8f",
+      "client_stdout_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/native_01/batched_chat_official.log",
+      "client_stdout_sha256": "a3bdbc29cbe35e2c4339435a33d1767f6951ff1109ff84c316330967ad052798",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<unchanged-official-batched-chat-client>"
+      ],
+      "command_redacted": true,
+      "probe_evidence": {
+        "probe_bitmask": {
+          "artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/native_01/probe_bitmask.json",
+          "sha256": "a09c1a953a44d026607a86f7be32773da4d8f765257dce93d514fe8158298f61",
+          "status": "PASS"
+        },
+        "probe_shape": {
+          "artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/native_01/probe_shape.json",
+          "sha256": "433fbb383f7a527d00b6590f72e2d63a58f68a77b59627cb7fd64c35cfac3754",
+          "status": "PASS"
+        }
+      },
+      "device_evidence": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_jittor_vars": null,
+        "fallback_before": null,
+        "physical_gpu_verified_privately": true
+      },
+      "evidence": {
+        "complete_http_requests": 5,
+        "complete_outputs": 9,
+        "original_client_exit_code": 0,
+        "normal_server_exit_code": 0,
+        "all_original_read_timeouts_seconds": 60,
+        "server_cap": 512,
+        "both_numpy_XGrammar_DLPack_probes_pass": true
+      },
+      "scope": "Complete unchanged five-request workflow and all required assertions",
+      "limits": [
+        "Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.",
+        "Streaming, tools and beam search are excluded by the original batch endpoint limitations.",
+        "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.",
+        "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.",
+        "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.",
+        "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.",
+        "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."
+      ]
+    },
+    "r147_new_framework_jittor_batched_chat_profiled_timeout": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/batched_chat_completions_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/batched_chat_completions_online.py": "1219c74e09d539344d8ac9bb7c2c833d1ed7015ddce6fcacd0ca08d5a5f3f2f6"
+      },
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "generation_override": {
+          "max_new_tokens": 512,
+          "temperature": 0.0
+        },
+        "official_client_read_timeout_seconds": 60,
+        "original_workflow": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "actual_adapter_source": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "physical_gpu": "Same GPU independently verified privately; UUID not published"
+      },
+      "passed_conditions": [
+        "numpy_int32_shape_contiguity_writability_and_ownership",
+        "xgrammar_actual_mask_writes_and_dlpack_lifetime",
+        "actual_cuda_and_zero_fallback"
+      ],
+      "raw_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/jittor_02/receipt.json",
+      "raw_sha256": "198ed9014b1750c57d0175145108a96843ead7dac87d646223c039a9861a5484",
+      "stdout_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/jittor_02/server.log",
+      "stdout_sha256": "7c397fd1e0548e9c640acd6a0ee03344a36ecaf9c0f41f6929840e34483e8ad1",
+      "client_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/jittor_02/client_capture.json",
+      "client_sha256": "718b76ae025b2e0c009c6d00075a334e5bfd3c59833ce4359697c89eddb6419d",
+      "client_stdout_artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/jittor_02/batched_chat_official.log",
+      "client_stdout_sha256": "915abd4d6760b088b149b152b064f1bb1e7bcb8705cd29244114cd6751fbf785",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<unchanged-official-batched-chat-client>"
+      ],
+      "command_redacted": true,
+      "probe_evidence": {
+        "probe_bitmask": {
+          "artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/jittor_02/probe_bitmask.json",
+          "sha256": "3487b490507288c74fd5a7aa2409646c6424bd7673cfcb91274a7219dea9ca0a",
+          "status": "PASS"
+        },
+        "probe_shape": {
+          "artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/jittor_02/probe_shape.json",
+          "sha256": "d917414f0a05eada7c288a0ca946268f4f05043aafed25e3c1417e45a4cb6ff4",
+          "status": "PASS"
+        }
+      },
+      "device_evidence": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_jittor_vars": true,
+        "fallback_before": 0,
+        "physical_gpu_verified_privately": true
+      },
+      "evidence": {
+        "complete_http_requests": 4,
+        "complete_outputs": 7,
+        "original_client_exit_code": 1,
+        "normal_server_exit_code": 0,
+        "all_original_read_timeouts_seconds": 60,
+        "server_cap": 512,
+        "both_numpy_XGrammar_DLPack_probes_pass": true
+      },
+      "scope": "Actual original client ReadTimeout at fifth Book request; four requests/seven outputs completed, not a group PASS",
+      "limits": [
+        "Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.",
+        "Streaming, tools and beam search are excluded by the original batch endpoint limitations.",
+        "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.",
+        "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.",
+        "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.",
+        "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.",
+        "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "numeric_audit": {
+        "status": "FIRST_PREFILL_DESCRIPTIVE_DIMENSION_COMPLETE_BUT_L1_FAIL",
+        "reference_run_id": "r147_new_framework_native_batched_chat",
+        "outputs": {
+          "first_prefill_raw": {
+            "dtype": "FP32 from R147 actual compute_logits first-prefill; independent of later timeout",
+            "elements": 1367424,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "producer_client_exit_code": 1,
+        "artifact": "private-evidence:support-batched-chat-new-pin-b2-r147/BATCH_FIRST_ERROR_AUDIT.json",
+        "sha256": "248c2b5dc2fa6cf75068c797aed25d652d6355d1f9b773efa179844ab1516a0d",
+        "scope": "Nine actual first-prefill rows; later Book HTTP timeout retained. This is not a passing official workflow."
+      }
+    },
+    "r148_new_framework_jittor_batched_chat_low_profile": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/batched_chat_completions_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/batched_chat_completions_online.py": "1219c74e09d539344d8ac9bb7c2c833d1ed7015ddce6fcacd0ca08d5a5f3f2f6"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "generation_override": {
+          "max_new_tokens": 512,
+          "temperature": 0.0
+        },
+        "official_client_read_timeout_seconds": 60,
+        "original_workflow": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "actual_adapter_source": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "physical_gpu": "Same GPU independently verified privately; UUID not published"
+      },
+      "passed_conditions": [
+        "unchanged_original_client_exit0",
+        "all5_http200_and9_outputs",
+        "regex_fullmatch_two_outputs",
+        "person_and_book_outputs_validate_original_json_schema",
+        "all_outputs_finish_stop_without_truncation",
+        "independent_same_gpu_native_output_comparison",
+        "actual_cuda_and_zero_fallback",
+        "client_server_owned_engine_exit0",
+        "numpy_int32_shape_contiguity_writability_and_ownership",
+        "xgrammar_actual_mask_writes_and_dlpack_lifetime"
+      ],
+      "raw_artifact": "private-evidence:support-batched-chat-low-profile-b2-r148/jittor_02/receipt.json",
+      "raw_sha256": "3380d2cfad75089818236358f8710cb639d9a42ee6021c0a350542bf1f5f2fca",
+      "stdout_artifact": "private-evidence:support-batched-chat-low-profile-b2-r148/jittor_02/server.log",
+      "stdout_sha256": "816f4fa7253acd973f4ecf09715e5a21a58f690c4e750014256a223b4fb3ea12",
+      "client_artifact": "private-evidence:support-batched-chat-low-profile-b2-r148/jittor_02/client_capture.json",
+      "client_sha256": "5ad847f5fd589604a0ff74a92b6214cd963543125737ece3028afda02bde4631",
+      "client_stdout_artifact": "private-evidence:support-batched-chat-low-profile-b2-r148/jittor_02/batched_chat_official.log",
+      "client_stdout_sha256": "a3bdbc29cbe35e2c4339435a33d1767f6951ff1109ff84c316330967ad052798",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<unchanged-official-batched-chat-client>"
+      ],
+      "command_redacted": true,
+      "probe_evidence": {
+        "probe_bitmask": {
+          "artifact": "private-evidence:support-batched-chat-low-profile-b2-r148/jittor_02/probe_bitmask.json",
+          "sha256": "e800f9399052ebcefebd7ed1260c091faa0e7eb3cb7262683a53c210508fd5ac",
+          "status": "PASS"
+        },
+        "probe_shape": {
+          "artifact": "private-evidence:support-batched-chat-low-profile-b2-r148/jittor_02/probe_shape.json",
+          "sha256": "d917414f0a05eada7c288a0ca946268f4f05043aafed25e3c1417e45a4cb6ff4",
+          "status": "PASS"
+        }
+      },
+      "device_evidence": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_jittor_vars": true,
+        "fallback_before": 0,
+        "physical_gpu_verified_privately": true
+      },
+      "evidence": {
+        "complete_http_requests": 5,
+        "complete_outputs": 9,
+        "original_client_exit_code": 0,
+        "normal_server_exit_code": 0,
+        "all_original_read_timeouts_seconds": 60,
+        "server_cap": 512,
+        "both_numpy_XGrammar_DLPack_probes_pass": true
+      },
+      "scope": "Complete unchanged five-request workflow and all required assertions",
+      "limits": [
+        "Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.",
+        "Streaming, tools and beam search are excluded by the original batch endpoint limitations.",
+        "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.",
+        "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.",
+        "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.",
+        "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.",
+        "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "actual_Core_observer_state": {
+        "global_profile": null,
+        "global_trace": null,
+        "online_passive_loaded": false,
+        "batch_passive_loaded": false
+      },
+      "fresh_Raw": "NOT_COLLECTED",
+      "complete_tokens": 813,
+      "l2_audit": {
+        "reference_run_id": "r147_new_framework_native_batched_chat",
+        "raw_artifact": "private-evidence:support-batched-chat-register-b-r148/PRIMARY_B_BATCH_VERIFICATION.json",
+        "raw_sha256": "2edb9673503eff9d784712e862dae85df4634415d960cc65cdb850ea18bf1bf0",
+        "outputs": {
+          "historical_R147_first_prefill_raw": {
+            "dtype": "FP32 from R147 actual compute_logits first-prefill; independent of later timeout",
+            "elements": 1367424,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "producer_run_id": "r147_new_framework_jittor_batched_chat_profiled_timeout",
+            "producer_client_exit_code": 1,
+            "collected_in_fresh_R148": false
+          },
+          "fresh_original_JSON_integer_fields": {
+            "dtype": "Four original structured JSON integer fields: Person ages and Book pagecounts; float64 descriptive accumulation",
+            "elements": 4,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 5,
+          "outputs": 9,
+          "actual_tokens_each_backend": 813,
+          "all_actual_tokens_and_text_equal": true,
+          "first_divergence_1based": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "all_finish_stop": true,
+          "regex_fullmatches": 2,
+          "original_schema_valid_outputs": 4,
+          "fresh_JSON_integer_fields_each_backend": [
+            30,
+            25,
+            328,
+            193
+          ]
+        },
+        "nonfinite": {
+          "historical_R147_first_prefill_raw": {
+            "native": 0,
+            "jittor": 0
+          },
+          "fresh_original_JSON_integer_fields": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "generation_override": {
+            "max_new_tokens": 512,
+            "temperature": 0.0
+          },
+          "official_client_read_timeout_seconds": 60,
+          "original_workflow": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order",
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "prefix_caching": false,
+          "chunked_prefill": false,
+          "async_scheduling": false,
+          "actual_adapter_source": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "physical_gpu": "Same GPU independently verified privately; UUID not published"
+        },
+        "scope": "Fresh original five-request low-profile L1/actual813Token/discrete and four structuredJSONinteger values; separately audited priorR147 nine first-prefill FP32Raw rows from exactly matching model/source/config/prompt, whose producer later failed officialBooktimeout(client1). FreshR148 Raw NOT_COLLECTED; no latertrajectory claim.",
+        "raw_producer_run_id": "r147_new_framework_jittor_batched_chat_profiled_timeout",
+        "raw_producer_client_exit_code": 1,
+        "fresh_Raw": "NOT_COLLECTED"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -62046,6 +62562,29 @@
       "server_ci": "private-evidence:support-online-serving-register-b-r145/server_ci/receipt.json",
       "hosted_CI": "Record actual resultPR status separately; unstarted jobs are notPASS",
       "previous_baseline23_preserved": true
+    },
+    "new_framework_batched_chat": {
+      "actual_source_adapter_commit": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "runtime_and_dependency_pins_equal_to_registration_base": true,
+      "run_ids": {
+        "native": "r147_new_framework_native_batched_chat",
+        "failed": "r147_new_framework_jittor_batched_chat_profiled_timeout",
+        "jittor": "r148_new_framework_jittor_batched_chat_low_profile"
+      },
+      "independent_audit": "private-evidence:support-batched-chat-register-b-r148/PRIMARY_B_BATCH_VERIFICATION.json",
+      "independent_audit_sha256": "2edb9673503eff9d784712e862dae85df4634415d960cc65cdb850ea18bf1bf0",
+      "final_frozen_receipt": "private-evidence:support-batched-chat-low-profile-b2-r148/FROZEN_RECEIPT.json",
+      "final_frozen_sha256": "0d7fce79889245e2bbc8efe39f096fe00b892fc27c70cc0b0a90a94a50ad056f",
+      "prior_failed_frozen_receipt": "private-evidence:support-batched-chat-new-pin-b2-r147/FROZEN_RECEIPT.json",
+      "prior_failed_frozen_sha256": "0fe08df25de6afcce9fdc8f85dc66a3e4289357d7ab4e104cd6d1aec5f88934f",
+      "fresh_Raw": "NOT_COLLECTED",
+      "prior_Raw_producer_client_exit_code": 1,
+      "no_Core_global_profiler_in_final_run": true,
+      "no_original_timeout_cap_or_schema_change": true,
+      "old_baseline_claim_unchanged": true,
+      "server_CI": "private-evidence:support-batched-chat-register-b-r148/server_ci/receipt.json",
+      "hosted_CI": "Record actual PR status separately; unstarted jobs not PASS"
     }
   },
   "baseline_transition": {
