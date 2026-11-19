@@ -900,7 +900,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r63 jittor async streaming](#execution-r63-jittor-async-streaming) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r143 jittor official async streaming fp32 public 2e46](#execution-r143-jittor-official-async-streaming-fp32-public-2e46) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -908,11 +908,11 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/deployment/async_llm_streaming.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-async-streaming-b-r63/MODEL_IDENTITY.json", "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"actual_engine_config": {"async_scheduling": true, "attention_backend": "AttentionBackendEnum.TRITON_ATTN", "core_client_class": "AsyncMPClient", "dtype": "torch.float32", "enable_chunked_prefill": true, "enable_prefix_caching": true, "enforce_eager": true, "seed": 7, "tp": 1}, "attention_backend": "TRITON_ATTN", "dtype": "float32", "effective_engine_args": {"attention_config": {"backend": "TRITON_ATTN"}, "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.5, "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 4, "model": "/home/chk/models/Qwen3-0.6B", "seed": 7, "tensor_parallel_size": 1}, "enforce_eager": true, "input": "All three original sequential streaming prompts;original DELTA SamplingParams max100,temperature0.8,top_p0.95,seed42", "sampling_seed": 42, "seed": 7, "temperature": 0.8, "tensor_parallel_size": 1, "top_p": 0.95}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same checkpoint/tokenizer,FP32,original prompts and SamplingParams,public engine arguments and physical GPU. Three independent-prompt first-position actual input token/position arrays matched.", "run_id": "r63_native_async_streaming"}; {"l2": "Descriptive FP32 Raw output audit only;no bitwise,token-equality or universal numeric threshold"} | 98dff2a / 0a23c24 / 12a7606 | ["Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original Llama checkpoint,other dtypes/parallel layouts and performance remain unverified.", "Original workflow runs three requests sequentially using real AsyncLLM DELTA generators. It does not call abort or run concurrent requests;generic cancellation and concurrency are not claimed.", "Original exception handler was checked separately with a Host failing generator and verified to print and re-raise the same error. No injected failure is described as real CUDA model evidence.", "L2 covers full FP32 Raw vocab at first position of each independent original prompt. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Sampling remains stochastic temperature0.8/top_p0.95/seed42;all actual cross-backend Token/text differences and first divergences are retained without a bitwise requirement.", "Historical R15 used private candidate patches and called stream_response through a separate driver instead of full official main. It remains original historical evidence and is not relabeled as current main acceptance."] |
+| `example:examples/deployment/async_llm_streaming.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-async-streaming-register-b-r144/MODEL_POSTRUN_IDENTITY.json", "file_manifest_sha256": "5ffdad3c948ee9fb24d3d3c56ba4da60bf8d40ba9d3766eefdeef16b141dd26d", "identity_timing": "Independent postrun read-only hash verification, not relabeled as runtime instrumentation", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": 1, "VLLM_USE_FLASHINFER_SAMPLER": 0, "actual_core_client": "AsyncMPClient", "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "engine_seed": 7, "gpu_memory_utilization": 0.5, "input": "All three unchanged official prompts/requestIDs sequentially; max100,temp0.8,top_p0.95,requestseed42,DELTA", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 4, "sampling": {"max_tokens": 100, "output_kind": "DELTA", "seed": 42, "temperature": 0.8, "top_p": 0.95}, "tp": 1}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Samecheckpoint/dtype/config/physicalGPU; actualforwardToken+position and Rawrow0 paired independently; completeDELTAorder and reconstruction", "run_id": "r143_native_official_async_streaming_fp32_public_2e46"}; {"policy": "Existing descriptiveL2, no additionalnumericalthreshold or bitwise/Token-equality requirement"} | 98dff2a / 2e46cfc / 5839a6f | ["Only declaredQwenFP32TP1eagerTRITON; gatedoriginalLlama,otherdtypes,defaultcompile and FlashInfer sampler NOT_VERIFIED.", "First rawposition per independent prompt only; laterRaw/Processed/Logprobs/KV NOT_COLLECTED.", "No concurrent request or cancellation workflow in original source; neither is claimed.", "Read-only observation includesCPUcopies/profile and may alter timing; raw wallseconds not a performance benchmark.", "Native chunk counts98/64/45 andJittor100/100/100 differ but legalDELTAcoalescing fully reconstructs identical300Token/text.", "HistoricalR63success remains actual0a23 execution; currentresult uses actual5839 andpublic2e.", "Hostfailinggenerator checks original print/reraise only; no cancellation or realCUDAexception claim."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/deployment/async_llm_streaming.py` / cuda | reason: Complete the single official Async Streaming source,all original requests and real lifecycle in the permitted representative configuration; target_level: L2; command: python /home/chk/jittor-lab/_state/support-async-streaming-b-r63/run_async.py jittor jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-async-streaming-b-r63/run_async.py native native_01 | 未验证（旧基线：通过）; ["Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original Llama checkpoint,other dtypes/parallel layouts and performance remain unverified.", "Original workflow runs three requests sequentially using real AsyncLLM DELTA generators. It does not call abort or run concurrent requests;generic cancellation and concurrency are not claimed.", "Original exception handler was checked separately with a Host failing generator and verified to print and re-raise the same error. No injected failure is described as real CUDA model evidence.", "L2 covers full FP32 Raw vocab at first position of each independent original prompt. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Sampling remains stochastic temperature0.8/top_p0.95/seed42;all actual cross-backend Token/text differences and first divergences are retained without a bitwise requirement.", "Historical R15 used private candidate patches and called stream_response through a separate driver instead of full official main. It remains original historical evidence and is not relabeled as current main acceptance."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/deployment/async_llm_streaming.py` / cuda | reason: Complete the single official Async source and alloriginal sequentialrequests using the existing declaredrepresentativeconfiguration on public2e; target_level: L2; command: python &lt;private-controller> jittor async_streaming; reference_command: python &lt;private-controller> native async_streaming | 通过（旧基线：通过）; ["Only declaredQwenFP32TP1eagerTRITON; gatedoriginalLlama,otherdtypes,defaultcompile and FlashInfer sampler NOT_VERIFIED.", "First rawposition per independent prompt only; laterRaw/Processed/Logprobs/KV NOT_COLLECTED.", "No concurrent request or cancellation workflow in original source; neither is claimed.", "Read-only observation includesCPUcopies/profile and may alter timing; raw wallseconds not a performance benchmark.", "Native chunk counts98/64/45 andJittor100/100/100 differ but legalDELTAcoalescing fully reconstructs identical300Token/text.", "HistoricalR63success remains actual0a23 execution; currentresult uses actual5839 andpublic2e.", "Hostfailinggenerator checks original print/reraise only; no cancellation or realCUDAexception claim."]; Complete declared officialworkflow; cancellation/concurrency absent and notclaimed. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -8462,6 +8462,46 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-r143-native-official-async-streaming-fp32-public-2e46"></a>
+
+### PyTorch：r143 native official async streaming fp32 public 2e46
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r143-jittor-official-async-streaming-fp32-public-2e46"></a>
+
+### Jittor：r143 jittor official async streaming fp32 public 2e46
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete full-vocabulary FP32Raw at first position of allthree original prompts; actualinputTokens,positions,requestID/row0 and stage strictly match. No fulltrajectory claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| stream-example-1_first_raw (FP32 compute_logits return before sampling; stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| stream-example-2_first_raw (FP32 compute_logits return before sampling; stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| stream-example-3_first_raw (FP32 compute_logits return before sampling; stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| all_three_first_raw (FP32 compute_logits return before sampling; stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"chunk_grouping": "Different legal coalescing; order and full reconstruction verified", "finish_reason": ["length", "length", "length"], "first_divergence_1based": [null, null, null], "full_tokens_and_text_equal": true, "jittor_chunks": [100, 100, 100], "native_chunks": [98, 64, 45], "requests": 3, "tokens_each": 300}
+非有限值：{"all_three_first_raw": {"jittor": 0, "native": 0}, "stream-example-1_first_raw": {"jittor": 0, "native": 0}, "stream-example-2_first_raw": {"jittor": 0, "native": 0}, "stream-example-3_first_raw": {"jittor": 0, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
