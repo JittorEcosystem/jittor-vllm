@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+  "adapter_code_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -61730,6 +61730,1185 @@
       "scope": "BLOCKED_FRAMEWORK_CONV1D_INITIALIZATION; no official request submitted",
       "root_error": "ValueError: Input shape must be `(N, C, L)`!",
       "l2_status": "not_evaluated"
+    },
+    "b_r154_native_kv_official_storage": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "official_nodes": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major"
+      ],
+      "adapter_regression_nodes": [
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "node_outcomes": {
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]": "passed"
+      },
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Original storage fixtures only; actual pipelined paged Attention is separately identified",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_candidate": "8898bbcf9e849787a7a61e2edd651fcc2a54840d"
+      },
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/native_cuda_01/evidence.json",
+      "raw_sha256": "bc483a697bba5e57aef25f4a3bcf90cafe1d263705a6c856889c676e5fdc7e4e",
+      "receipt": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/native_cuda_01/receipt.json",
+        "sha256": "97463ade4f8e7e86619e9621f9af5f0b19a3e90b7838508bc2dcfa5f68dda0b9"
+      },
+      "stdout_sha256": "7ec0b0c59f9c281e8ee4d6900a574053ba7552c239d60841c2c404652830b673",
+      "official_source_sha256": "962c4219917a1118947a5660f4e742153b63415cf755ec45fc4bd5dbfd2db6f8",
+      "command": [
+        "<isolated-python>",
+        "<private-independent-controller>",
+        "native",
+        "original3_and_storage9"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Three official BF16 allocation/write nodes retain original assertions, RNG seeds and CUDA tensors. Random inputs are not asserted cross-backend identical.",
+        "Nine deterministic storage cases each perform two writes, three dtypes and NHD/HND/separate views; original offsets/strides/backing pointers and untouched slots preserved, negative padding skipped.",
+        "Auto mode nonunit scales ignored as Native. Quantized/otherdevice/badshape/dtype/stride/slotmetadata rejected in Host; nonnegative slots in range/non-racing remain Native caller preconditions.",
+        "Not a full MiniMax model, performance, arbitrary metadata, FP8/5D support or whole unit-tests PASS."
+      ]
+    },
+    "b_r154_native_kv_write_attention": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": null,
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Actual pinned vLLM unified_attention reads same supplied split views directly after new KV binding writes; six deterministic fixtures, no model/distributed execution",
+        "tokens": 129,
+        "heads": 2,
+        "head_dim": 128,
+        "block_size": 128,
+        "physical_block_table": [
+          [
+            1,
+            0
+          ]
+        ],
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_candidate": "8898bbcf9e849787a7a61e2edd651fcc2a54840d"
+      },
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/native_cuda_pipeline01/evidence.json",
+      "raw_sha256": "a9ca5e178770a6b42923f0665b35601a32468bcb03acc67ba311ff99badc49fb",
+      "receipt": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/native_cuda_pipeline01/receipt.json",
+        "sha256": "101b527c4764c47aa73223e5b36db85cc282189f9ef341abf4d71e085d029765"
+      },
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "<isolated-python>",
+        "<private-KV-write-to-paged-Attention-fixture>",
+        "native"
+      ],
+      "command_redacted": true,
+      "scope": "Six supplemental actual CUDA KVwrite→Attention fixtures; not additional official unique nodes or a model run"
+    },
+    "b_r154_jittor_kv_official_storage": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.0.2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "official_nodes": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major"
+      ],
+      "adapter_regression_nodes": [
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "node_outcomes": {
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]": "passed"
+      },
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Original storage fixtures only; actual pipelined paged Attention is separately identified",
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_candidate": "8898bbcf9e849787a7a61e2edd651fcc2a54840d"
+      },
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_01/evidence.json",
+      "raw_sha256": "62bcdd9d638b35ff19d7fb555be5ac8a35e7e0466c048eea8e404cbe2f0a9e25",
+      "receipt": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_01/receipt.json",
+        "sha256": "a8497f1cff443bd6b48460a1d8b75a9ff07787a3182f3c13653fc8b0aca3026e"
+      },
+      "stdout_sha256": "10508579653bbab2627f8643fe015305807929af1363564f2cfdccad9807e35e",
+      "official_source_sha256": "962c4219917a1118947a5660f4e742153b63415cf755ec45fc4bd5dbfd2db6f8",
+      "command": [
+        "<isolated-python>",
+        "<private-independent-controller>",
+        "jittor",
+        "original3_and_storage9"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Three official BF16 allocation/write nodes retain original assertions, RNG seeds and CUDA tensors. Random inputs are not asserted cross-backend identical.",
+        "Nine deterministic storage cases each perform two writes, three dtypes and NHD/HND/separate views; original offsets/strides/backing pointers and untouched slots preserved, negative padding skipped.",
+        "Auto mode nonunit scales ignored as Native. Quantized/otherdevice/badshape/dtype/stride/slotmetadata rejected in Host; nonnegative slots in range/non-racing remain Native caller preconditions.",
+        "Not a full MiniMax model, performance, arbitrary metadata, FP8/5D support or whole unit-tests PASS."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0
+    },
+    "b_r154_jittor_kv_write_attention": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Actual pinned vLLM unified_attention reads same supplied split views directly after new KV binding writes; six deterministic fixtures, no model/distributed execution",
+        "tokens": 129,
+        "heads": 2,
+        "head_dim": 128,
+        "block_size": 128,
+        "physical_block_table": [
+          [
+            1,
+            0
+          ]
+        ],
+        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_candidate": "8898bbcf9e849787a7a61e2edd651fcc2a54840d"
+      },
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "03f7e3570af0ea399ae1fa7befdb0c434a03ed10d3827e7e9f4916b82901f7e8",
+      "receipt": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_pipeline01/receipt.json",
+        "sha256": "ecd4b7a27529c1dcb9e340fb4c84ae0d1588f98fdc0563953a9fd9f3cef5a823"
+      },
+      "stdout_sha256": "9ade94d985a7a69b811f042dba0126231975a975f0cce29d7b9bfd93260d0b6d",
+      "command": [
+        "<isolated-python>",
+        "<private-KV-write-to-paged-Attention-fixture>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "scope": "Six supplemental actual CUDA KVwrite→Attention fixtures; not additional official unique nodes or a model run",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "l2_audit": {
+        "reference_run_id": "b_r154_native_kv_write_attention",
+        "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/INDEPENDENT_KV_BINDING_AUDIT.json",
+        "raw_sha256": "3b9210b54063deaaf168bd84e412df73e2d23aa34888c2d7933e34bd687a87b3",
+        "outputs": {
+          "float32_NHD_cache": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float32_NHD_attention": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float32_HND_cache": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float32_HND_attention": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_NHD_cache": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_NHD_attention": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_HND_cache": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_HND_attention": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_NHD_cache": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_NHD_attention": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_HND_cache": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_HND_attention": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "cases": 6,
+          "all_original_backing_and_stride_preserved": true,
+          "all_cache_exact_expected": true,
+          "physical_block_table": [
+            [
+              1,
+              0
+            ]
+          ],
+          "actual_kernel": "unchanged pinned Triton unified_attention",
+          "official_and_storage_nodes_each": 12
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "dtype": [
+            "float32",
+            "float16",
+            "bfloat16"
+          ],
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "attention_scope": "Actual pinned vLLM unified_attention reads same supplied split views directly after new KV binding writes; six deterministic fixtures, no model/distributed execution",
+          "tokens": 129,
+          "heads": 2,
+          "head_dim": 128,
+          "block_size": 128,
+          "physical_block_table": [
+            [
+              1,
+              0
+            ]
+          ],
+          "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "actual_candidate": "8898bbcf9e849787a7a61e2edd651fcc2a54840d"
+        },
+        "scope": "Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the private binding write. Cache and Attention Native/Jittor Max/Mean/P99/RMSE0; both have matching nonzero rounding error versus separately disclosed FP64 analytic reference. No numerical threshold/performance/full model assertion."
+      }
+    },
+    "b_r154_jittor_kv_attention_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Actual pinned unified_attention after binding writes in single-process fixtures; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r154_jittor_kv_write_attention",
+      "reference_parent_run_id": "b_r154_native_kv_write_attention",
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "03f7e3570af0ea399ae1fa7befdb0c434a03ed10d3827e7e9f4916b82901f7e8",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/INDEPENDENT_KV_BINDING_AUDIT.json",
+        "sha256": "3b9210b54063deaaf168bd84e412df73e2d23aa34888c2d7933e34bd687a87b3"
+      },
+      "scope": "Two actual float32 NHD/HND cases within the separately identified six-case process; not extra official coverage or extra processes"
+    },
+    "b_r154_jittor_kv_attention_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Actual pinned unified_attention after binding writes in single-process fixtures; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r154_jittor_kv_write_attention",
+      "reference_parent_run_id": "b_r154_native_kv_write_attention",
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "03f7e3570af0ea399ae1fa7befdb0c434a03ed10d3827e7e9f4916b82901f7e8",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/INDEPENDENT_KV_BINDING_AUDIT.json",
+        "sha256": "3b9210b54063deaaf168bd84e412df73e2d23aa34888c2d7933e34bd687a87b3"
+      },
+      "scope": "Two actual float16 NHD/HND cases within the separately identified six-case process; not extra official coverage or extra processes"
+    },
+    "b_r154_jittor_kv_attention_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Actual pinned unified_attention after binding writes in single-process fixtures; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r154_jittor_kv_write_attention",
+      "reference_parent_run_id": "b_r154_native_kv_write_attention",
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "03f7e3570af0ea399ae1fa7befdb0c434a03ed10d3827e7e9f4916b82901f7e8",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/INDEPENDENT_KV_BINDING_AUDIT.json",
+        "sha256": "3b9210b54063deaaf168bd84e412df73e2d23aa34888c2d7933e34bd687a87b3"
+      },
+      "scope": "Two actual bfloat16 NHD/HND cases within the separately identified six-case process; not extra official coverage or extra processes"
+    },
+    "b_r154_native_kv_acceptance_bundle": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "official_nodes": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major"
+      ],
+      "adapter_regression_nodes": [
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "node_outcomes": {
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]": "passed"
+      },
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "Explicit aggregate of actual original3+storage9 pytest process and separately identified six-case KVwrite-to-Attention process. No model or new process implied."
+      },
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/native_cuda_01/evidence.json",
+      "raw_sha256": "bc483a697bba5e57aef25f4a3bcf90cafe1d263705a6c856889c676e5fdc7e4e",
+      "receipt": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/native_cuda_01/receipt.json",
+        "sha256": "97463ade4f8e7e86619e9621f9af5f0b19a3e90b7838508bc2dcfa5f68dda0b9"
+      },
+      "stdout_sha256": "7ec0b0c59f9c281e8ee4d6900a574053ba7552c239d60841c2c404652830b673",
+      "official_source_sha256": "962c4219917a1118947a5660f4e742153b63415cf755ec45fc4bd5dbfd2db6f8",
+      "command": [
+        "<isolated-python>",
+        "<private-independent-controller>",
+        "native",
+        "original3_and_storage9"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Three official BF16 allocation/write nodes retain original assertions, RNG seeds and CUDA tensors. Random inputs are not asserted cross-backend identical.",
+        "Nine deterministic storage cases each perform two writes, three dtypes and NHD/HND/separate views; original offsets/strides/backing pointers and untouched slots preserved, negative padding skipped.",
+        "Auto mode nonunit scales ignored as Native. Quantized/otherdevice/badshape/dtype/stride/slotmetadata rejected in Host; nonnegative slots in range/non-racing remain Native caller preconditions.",
+        "Not a full MiniMax model, performance, arbitrary metadata, FP8/5D support or whole unit-tests PASS."
+      ],
+      "run_type": "aggregate_of_two_actual_independently_identified_processes",
+      "component_run_ids": [
+        "b_r154_native_kv_official_storage",
+        "b_r154_native_kv_write_attention"
+      ],
+      "scope": "Original3 official +9 Adapter storage cases and six supplemental deterministic pipeline fixtures; aggregate and dtype subdivisions do not add official unique-node coverage or processes. Both actual process exits0."
+    },
+    "b_r154_jittor_kv_acceptance_bundle": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.0.2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "official_nodes": [
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major"
+      ],
+      "adapter_regression_nodes": [
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]"
+      ],
+      "node_outcomes": {
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[NHD]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_reshape_and_cache_flash_write_persists[HND]": "passed",
+        "tests/kernels/attention/test_minimax_m3.py::test_hnd_allocation_is_packed_head_major": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[NHD-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[HND-dtype2]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype0]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype1]": "passed",
+        "::test_two_writes_preserve_original_storage_and_untouched_slots[separate-dtype2]": "passed"
+      },
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "Explicit aggregate of actual original3+storage9 pytest process and separately identified six-case KVwrite-to-Attention process. No model or new process implied."
+      },
+      "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_01/evidence.json",
+      "raw_sha256": "62bcdd9d638b35ff19d7fb555be5ac8a35e7e0466c048eea8e404cbe2f0a9e25",
+      "receipt": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/jittor_cuda_01/receipt.json",
+        "sha256": "a8497f1cff443bd6b48460a1d8b75a9ff07787a3182f3c13653fc8b0aca3026e"
+      },
+      "stdout_sha256": "10508579653bbab2627f8643fe015305807929af1363564f2cfdccad9807e35e",
+      "official_source_sha256": "962c4219917a1118947a5660f4e742153b63415cf755ec45fc4bd5dbfd2db6f8",
+      "command": [
+        "<isolated-python>",
+        "<private-independent-controller>",
+        "jittor",
+        "original3_and_storage9"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Three official BF16 allocation/write nodes retain original assertions, RNG seeds and CUDA tensors. Random inputs are not asserted cross-backend identical.",
+        "Nine deterministic storage cases each perform two writes, three dtypes and NHD/HND/separate views; original offsets/strides/backing pointers and untouched slots preserved, negative padding skipped.",
+        "Auto mode nonunit scales ignored as Native. Quantized/otherdevice/badshape/dtype/stride/slotmetadata rejected in Host; nonnegative slots in range/non-racing remain Native caller preconditions.",
+        "Not a full MiniMax model, performance, arbitrary metadata, FP8/5D support or whole unit-tests PASS."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "run_type": "aggregate_of_two_actual_independently_identified_processes",
+      "component_run_ids": [
+        "b_r154_jittor_kv_official_storage",
+        "b_r154_jittor_kv_write_attention"
+      ],
+      "scope": "Original3 official +9 Adapter storage cases and six supplemental deterministic pipeline fixtures; aggregate and dtype subdivisions do not add official unique-node coverage or processes. Both actual process exits0.",
+      "l2_audit": {
+        "reference_run_id": "b_r154_native_kv_acceptance_bundle",
+        "raw_artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/INDEPENDENT_KV_BINDING_AUDIT.json",
+        "raw_sha256": "3b9210b54063deaaf168bd84e412df73e2d23aa34888c2d7933e34bd687a87b3",
+        "outputs": {
+          "float32_NHD_cache": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float32_NHD_attention": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float32_HND_cache": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float32_HND_attention": {
+            "dtype": "torch.float32 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_NHD_cache": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_NHD_attention": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_HND_cache": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "float16_HND_attention": {
+            "dtype": "torch.float16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_NHD_cache": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_NHD_attention": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_HND_cache": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "bfloat16_HND_attention": {
+            "dtype": "torch.bfloat16 storedfloat32",
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "cases": 6,
+          "all_original_backing_and_stride_preserved": true,
+          "all_cache_exact_expected": true,
+          "physical_block_table": [
+            [
+              1,
+              0
+            ]
+          ],
+          "actual_kernel": "unchanged pinned Triton unified_attention",
+          "official_and_storage_nodes_each": 12
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "dtype": [
+            "float32",
+            "float16",
+            "bfloat16"
+          ],
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "scope": "Explicit aggregate of actual original3+storage9 pytest process and separately identified six-case KVwrite-to-Attention process. No model or new process implied."
+        },
+        "scope": "Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the private binding write. Cache and Attention Native/Jittor Max/Mean/P99/RMSE0; both have matching nonzero rounding error versus separately disclosed FP64 analytic reference. No numerical threshold/performance/full model assertion.",
+        "numeric_source_run_id": "b_r154_jittor_kv_write_attention",
+        "numeric_reference_run_id": "b_r154_native_kv_write_attention"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -61850,7 +63029,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+    "current_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -62083,6 +63262,10 @@
       "3c338ddd67510341d92062c6b0204d88130a884f": {
         "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
+      },
+      "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
+        "runtime_tree": "c779209ecbcffa2da30733058a3a8b1bceb56077",
+        "content_sha256": "5054980aa4c910cded4b55a7803c15da621ae691417732d8e39731202ae2f13d"
       }
     },
     "content_manifests": {
@@ -62892,66 +64075,276 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "5054980aa4c910cded4b55a7803c15da621ae691417732d8e39731202ae2f13d": {
+        "runtime_files": {
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/bootstrap.py": "89d3dc5438ccfcc70828a2809eba816ca3c28be35c9cf4cdce283ebd194b6b1a",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/cache_ops.py": "d060c60ef5096ee935c002d4ac98097ee55c23eb19023ceda290d66e50aeeaed",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/custom_ops.py": "dcf6d69e78d7a4556e36beae5dff8b309cc852466492f792627f9e9d19063284",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_merge_attn_states.py",
           "jittor_vllm/custom_ops.py"
         ],
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Changes since original head run consist of the separately reviewed merge registration/implementation and current RMSNorm row handling; head dtype implementation and pins are unchanged. Current-candidate six small CUDA API regressions independently preserve FP32/FP16/BF16 head outputs and merge cutoff/LSE/output storage. Explicit TP1/TRITON config is not model or Attention execution. Original raw runs retain their exact source SHA.",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
             "regression_run_ids": [
-              "b_r142_jittor_unchanged_head_merge_api"
+              "b_r154_jittor_kv_attention_float32"
             ]
           }
         }
       },
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
-        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
         "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
           "jittor_vllm/custom_ops.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/attention/test_merge_attn_states.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Only private RMSNorm row-weight handling changed since merge candidate; head_dtype/attention merge implementations and owned registrations remain unchanged. Current-candidate six small CUDA API regressions independently preserve FP32/FP16/BF16 head outputs and merge cutoff/LSE/output storage. Explicit TP1/TRITON config is not model or Attention execution. Original raw runs retain their exact source SHA.",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
             "regression_run_ids": [
-              "b_r142_jittor_unchanged_head_merge_api"
+              "b_r154_jittor_kv_attention_float32"
             ]
           }
         }
       },
       "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
-        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
         "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
           "jittor_vllm/custom_ops.py"
         ],
         "case_reviews": {
-          "example:examples/basic/offline_inference/basic.py": {
-            "scope": "cuda-fp32",
-            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
-            "regression_run_ids": [
-              "b_r143_jittor_current_rmsnorm_model_impact"
-            ]
-          },
           "offline-generation": {
             "scope": "cuda-fp32",
-            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
             "regression_run_ids": [
-              "b_r143_jittor_current_rmsnorm_model_impact"
+              "b_r154_jittor_kv_attention_float32"
             ]
           },
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
             "regression_run_ids": [
-              "b_r143_jittor_current_rmsnorm_model_impact"
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          },
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/batched_chat_completions_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c": {
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/async_llm_streaming.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "44228aa3109237370403d5861dafc56a50158369": {
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/structured_outputs/structured_outputs_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/structured_outputs/structured_outputs_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f": {
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/generate/multimodal/vision_language_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa": {
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de": {
+        "target_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/openai_batch/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is only cache_ops.py publication plus one bootstrap registration call; no existing implementation/other compiled ABI, model logic, Attention math, cache allocator or pins are changed. New ABI refuses foreign slots and uses real owned transaction rollback. Actual current-candidate3original+9storage and six matching-dtype KVwrite→pinnedpagedAttention fixtures exercise successful activation, original storage and layout visibility. Prior older head/merge/RMSNorm deltas retain their independently accepted original identities and prior reviews; they are not retested or relabeled. This is directed current-delta acceptance, not a new execution of the historical original/model.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
             ]
           }
         }
@@ -66159,6 +67552,67 @@
             ]
           }
         }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221->70189818792b0c097e8181ad60ba64af840d93fa-before-cache-binding": {
+        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "changed_runtime_files": [
+          "jittor_vllm/custom_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          },
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Only private RMSNorm2D outer-weight path changed; the exact prior1D cast/reduction expressions were extracted unchanged. Qwen checkpoint113normweights are allrank1 and do not enter2Dbranch; OPTusesunmodifiedLayerNorm. Source review uses actual current701 candidate FP32TP1TRITON4requestx2Token model regression (oldNative reference unchanged) and PR108 twelve exact row/storage/1D regressions. No old full model run relabeled as newHEAD. Checkpoint metadata is not claimed as per-layer GPU trace.",
+            "regression_run_ids": [
+              "b_r143_jittor_current_rmsnorm_model_impact"
+            ]
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21->70189818792b0c097e8181ad60ba64af840d93fa-before-cache-binding": {
+        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "changed_runtime_files": [
+          "jittor_vllm/custom_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Only private RMSNorm row-weight handling changed since merge candidate; head_dtype/attention merge implementations and owned registrations remain unchanged. Current-candidate six small CUDA API regressions independently preserve FP32/FP16/BF16 head outputs and merge cutoff/LSE/output storage. Explicit TP1/TRITON config is not model or Attention execution. Original raw runs retain their exact source SHA.",
+            "regression_run_ids": [
+              "b_r142_jittor_unchanged_head_merge_api"
+            ]
+          }
+        }
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->70189818792b0c097e8181ad60ba64af840d93fa-before-cache-binding": {
+        "target_commit": "70189818792b0c097e8181ad60ba64af840d93fa",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/custom_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Changes since original head run consist of the separately reviewed merge registration/implementation and current RMSNorm row handling; head dtype implementation and pins are unchanged. Current-candidate six small CUDA API regressions independently preserve FP32/FP16/BF16 head outputs and merge cutoff/LSE/output storage. Explicit TP1/TRITON config is not model or Attention execution. Original raw runs retain their exact source SHA.",
+            "regression_run_ids": [
+              "b_r142_jittor_unchanged_head_merge_api"
+            ]
+          }
+        }
       }
     },
     "batched_rmsnorm_independent": {
@@ -66388,6 +67842,53 @@
       "whole_task": "partial",
       "server_CI": "private-evidence:support-multimodal-register-b-r153/server_ci/receipt.json",
       "hosted_CI": "Inspect actual PR separately; unstarted billing jobs not PASS"
+    },
+    "cache_binding_independent": {
+      "candidate_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "product_runtime_files": [
+        "jittor_vllm/bootstrap.py",
+        "jittor_vllm/cache_ops.py"
+      ],
+      "pins_unchanged": true,
+      "actual_official_and_storage_runs": {
+        "native": "b_r154_native_kv_official_storage",
+        "jittor": "b_r154_jittor_kv_official_storage"
+      },
+      "actual_pipeline_runs": {
+        "native": "b_r154_native_kv_write_attention",
+        "jittor": "b_r154_jittor_kv_write_attention"
+      },
+      "directed_dtype_subdivisions": {
+        "float32": "b_r154_jittor_kv_attention_float32",
+        "float16": "b_r154_jittor_kv_attention_float16",
+        "bfloat16": "b_r154_jittor_kv_attention_bfloat16"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/INDEPENDENT_KV_BINDING_AUDIT.json",
+        "sha256": "3b9210b54063deaaf168bd84e412df73e2d23aa34888c2d7933e34bd687a87b3"
+      },
+      "Host_failure_rollback": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/ATOMICITY_AUDIT.json",
+        "sha256": "27440d37f02522a49200a2a233bbacfbe71a7de922c3e3173c9ae6eed38b31e0"
+      },
+      "original_Host8failures": {
+        "artifact": "private-evidence:support-kv-cache-binding-independent-b-r154/HOST_BEFORE.json",
+        "sha256": "5d03fa010a78157b6a8b22fb6c95e3d81d19cb02e1b3b99f94be2692d27f3c10"
+      },
+      "historical_runs_unchanged": 376,
+      "preserved_separate_blockers": [
+        "A original Native300s timeoutUNKNOWN",
+        "Framework zero-dimensionalintegerindexalias",
+        "all previous failed actual nodes"
+      ],
+      "formal_support": "No new whole-task PASS, unit-testsPARTIAL; current7/69 and previous23/69 remain",
+      "hosted_CI": "Inspect actual GitHub zero-step billing annotations; notPASS",
+      "server_CI": "private-evidence:support-kv-cache-binding-independent-b-r154/server_ci/receipt.json",
+      "explicit_bundle_run_ids": {
+        "native": "b_r154_native_kv_acceptance_bundle",
+        "jittor": "b_r154_jittor_kv_acceptance_bundle"
+      }
     }
   },
   "baseline_transition": {
