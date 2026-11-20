@@ -60060,6 +60060,624 @@
         "scope": "Four original prompts/SamplingParams and call order,original max_model_len100,explicit Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN constructor kwargs. Compare four full151936-vocab compute_logits outputs atfirst generation positions with matched complete prompt andactualmodeltokens/positions. Later Raw Logits,Processed Logits,Logprobs andKVbytes NOT_COLLECTED. Temperature remains original1.0;selected tokens are subject to structural masking andsampling,not constrained to Raw argmax. Default3B/defaultcompile notexecuted orclaimed.",
         "full_discrete_artifact": "private-evidence:support-structured-new-pin-b2-r151/STRUCTURED_OFFLINE_COMPLETE_AUDIT.json"
       }
+    },
+    "r152_native_reasoning_originals_and_numeric": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+        "examples/reasoning/openai_chat_completion_with_reasoning.py",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+        "examples/reasoning/openai_responses_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+        "examples/reasoning/openai_chat_completion_with_reasoning.py": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+        "examples/reasoning/openai_responses_client.py": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6"
+      },
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-8B",
+        "model_revision": "NOT_COLLECTED; exact checkpoint and Tokenizer manifest",
+        "model_manifest": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+        "model_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 1073741824,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "reasoning_parser": "qwen3",
+        "tool_call_parser": "hermes",
+        "enable_auto_tool_choice": true,
+        "generation_override": {
+          "max_new_tokens": 2048,
+          "temperature": 0.0
+        },
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_gpu_verified_privately": true,
+        "independent_numeric_input": {
+          "model": "Qwen/Qwen3-8B",
+          "messages": [
+            {
+              "role": "user",
+              "content": "9.11 and 9.8, which is greater?"
+            }
+          ],
+          "temperature": 0.0,
+          "seed": 7,
+          "max_tokens": 128,
+          "logprobs": true,
+          "top_logprobs": 2,
+          "return_token_ids": true,
+          "return_tokens_as_token_ids": true
+        }
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "actual_Core_observer_state": {
+        "global_profile": null,
+        "global_trace": null,
+        "online_passive_loaded": false,
+        "batch_passive_loaded": false
+      },
+      "client_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "server_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "raw_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/native_03/receipt.json",
+      "raw_sha256": "83207839d1565cd640032df067e72234c378dad48432fa6cd1937543d8ec150b",
+      "raw_frozen_manifest": "private-evidence:support-reasoning-new-pin-b2-r152/FROZEN_RECEIPT.json",
+      "raw_frozen_manifest_sha256": "276a1c1a9a084a3a4c584d0ed099133341775167b8e12b4b567e0b2b63ced36a",
+      "stdout_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/native_03/server.log",
+      "stdout_sha256": "bd82dfe604f2bc09e8a54d2051ef044fbf9a033fb666b49b701a95b0929ed77d",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-controller>",
+        "native",
+        "native_03"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
+        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
+        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
+        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
+        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
+        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
+        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
+        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
+      ],
+      "passed_conditions": [
+        "all_four_original_sources_unchanged",
+        "chat_two_rounds_reasoning_and_final_content",
+        "stream_reasoning_and_final_content",
+        "tool_auto_named_stream_nonstream_json_valid",
+        "responses_two_turns_reasoning_carried",
+        "all_nine_requests_complete_without_truncation",
+        "same_native_checkpoint_dtype_gpu",
+        "actual_cuda_zero_jittor_fallback",
+        "api_and_real_enginecore_exit0",
+        "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "scope": "All four unchanged official clients/nine complete original requests; actual accepted Token IDs and semantic checks. Native also supplies the separately labeled128-token numerical reference."
+    },
+    "r152_jittor_reasoning_originals": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+        "examples/reasoning/openai_chat_completion_with_reasoning.py",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+        "examples/reasoning/openai_responses_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+        "examples/reasoning/openai_chat_completion_with_reasoning.py": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+        "examples/reasoning/openai_responses_client.py": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6"
+      },
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-8B",
+        "model_revision": "NOT_COLLECTED; exact checkpoint and Tokenizer manifest",
+        "model_manifest": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+        "model_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 1073741824,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "reasoning_parser": "qwen3",
+        "tool_call_parser": "hermes",
+        "enable_auto_tool_choice": true,
+        "generation_override": {
+          "max_new_tokens": 2048,
+          "temperature": 0.0
+        },
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_gpu_verified_privately": true,
+        "independent_numeric_input": {
+          "model": "Qwen/Qwen3-8B",
+          "messages": [
+            {
+              "role": "user",
+              "content": "9.11 and 9.8, which is greater?"
+            }
+          ],
+          "temperature": 0.0,
+          "seed": 7,
+          "max_tokens": 128,
+          "logprobs": true,
+          "top_logprobs": 2,
+          "return_token_ids": true,
+          "return_tokens_as_token_ids": true
+        }
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "actual_Core_observer_state": {
+        "global_profile": null,
+        "global_trace": null,
+        "online_passive_loaded": false,
+        "batch_passive_loaded": false
+      },
+      "client_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "server_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "raw_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/jittor_02/receipt.json",
+      "raw_sha256": "5195833d22b053b79e5613d05c64b65d78f50343bb7d3462b5e9fe35798928db",
+      "raw_frozen_manifest": "private-evidence:support-reasoning-new-pin-b2-r152/FROZEN_RECEIPT.json",
+      "raw_frozen_manifest_sha256": "276a1c1a9a084a3a4c584d0ed099133341775167b8e12b4b567e0b2b63ced36a",
+      "stdout_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/jittor_02/server.log",
+      "stdout_sha256": "7f6de2e5d01695d164aea525aaaa25d5bcc959e7044743ec4c4638c4c18cab72",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-controller>",
+        "jittor",
+        "jittor_02"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
+        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
+        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
+        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
+        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
+        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
+        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
+        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
+      ],
+      "passed_conditions": [
+        "all_four_original_sources_unchanged",
+        "chat_two_rounds_reasoning_and_final_content",
+        "stream_reasoning_and_final_content",
+        "tool_auto_named_stream_nonstream_json_valid",
+        "responses_two_turns_reasoning_carried",
+        "all_nine_requests_complete_without_truncation",
+        "same_native_checkpoint_dtype_gpu",
+        "actual_cuda_zero_jittor_fallback",
+        "api_and_real_enginecore_exit0",
+        "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "scope": "All four unchanged official clients/nine complete original requests. Numerical evidence reused byte-for-byte from independently identified successful stage; no extra model rerun.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "numeric_source_run_id": "r152_jittor_reasoning_numeric_stage",
+      "l2_audit": {
+        "reference_run_id": "r152_native_reasoning_originals_and_numeric",
+        "raw_artifact": "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json",
+        "raw_sha256": "9392f29d545d8aac41a7f67e473a8ad48f05164c07f53553d19b778a8aeaba78",
+        "outputs": {
+          "selected_token_logprobs": {
+            "dtype": "returned Python-float logprobs; FP16 model; internal tensor dtype NOT_COLLECTED",
+            "elements": 128,
+            "finite_elements": 128,
+            "max_abs": 0.01381063461303711,
+            "mean_abs": 0.0007890609930925052,
+            "p99_abs": 0.011961200833320619,
+            "rmse": 0.0024717205359570875,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), nonzero N; no floor",
+              "nonzero_reference_count": 100,
+              "zero_reference_count": 28,
+              "max": 0.060391187659850035,
+              "mean": 0.010383952106759773,
+              "p99": 0.04364723783740036,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "common_returned_top2_logprobs": {
+            "dtype": "returned Python-float logprobs; FP16 model; internal tensor dtype NOT_COLLECTED",
+            "elements": 256,
+            "finite_elements": 256,
+            "max_abs": 0.0625,
+            "mean_abs": 0.007297963039004429,
+            "p99_abs": 0.06246118545532226,
+            "rmse": 0.014822092063574856,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), nonzero N; no floor",
+              "nonzero_reference_count": 228,
+              "zero_reference_count": 28,
+              "max": 0.060391187659850035,
+              "mean": 0.005948656870226505,
+              "p99": 0.03876653418944549,
+              "max_abs_on_zero_reference": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "original_requests_each_backend": 9,
+          "original_accepted_token_comparisons": [
+            {
+              "source": "openai_chat_completion_with_reasoning.py",
+              "turn": 1,
+              "same_prompt_ids": true,
+              "comparison_kind": "same initial prompt",
+              "complete_tokens_equal": false,
+              "native_tokens": 1367,
+              "jittor_tokens": 1477,
+              "first_divergence_1based": 1132,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_chat_completion_with_reasoning.py",
+              "turn": 2,
+              "same_prompt_ids": false,
+              "comparison_kind": "different generated input history; output sequence comparison only, no arithmetic claim",
+              "complete_tokens_equal": false,
+              "native_tokens": 683,
+              "jittor_tokens": 420,
+              "first_divergence_1based": 82,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_chat_completion_with_reasoning_streaming.py",
+              "turn": 1,
+              "same_prompt_ids": true,
+              "comparison_kind": "same initial prompt",
+              "complete_tokens_equal": false,
+              "native_tokens": 1367,
+              "jittor_tokens": 1477,
+              "first_divergence_1based": 1132,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_chat_completion_tool_calls_with_reasoning.py",
+              "turn": 1,
+              "same_prompt_ids": true,
+              "comparison_kind": "same initial prompt",
+              "complete_tokens_equal": true,
+              "native_tokens": 140,
+              "jittor_tokens": 140,
+              "first_divergence_1based": null,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_chat_completion_tool_calls_with_reasoning.py",
+              "turn": 2,
+              "same_prompt_ids": true,
+              "comparison_kind": "same initial prompt",
+              "complete_tokens_equal": true,
+              "native_tokens": 140,
+              "jittor_tokens": 140,
+              "first_divergence_1based": null,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_chat_completion_tool_calls_with_reasoning.py",
+              "turn": 3,
+              "same_prompt_ids": true,
+              "comparison_kind": "same initial prompt",
+              "complete_tokens_equal": true,
+              "native_tokens": 139,
+              "jittor_tokens": 139,
+              "first_divergence_1based": null,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_chat_completion_tool_calls_with_reasoning.py",
+              "turn": 4,
+              "same_prompt_ids": true,
+              "comparison_kind": "same initial prompt",
+              "complete_tokens_equal": true,
+              "native_tokens": 139,
+              "jittor_tokens": 139,
+              "first_divergence_1based": null,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_responses_client.py",
+              "turn": 1,
+              "same_prompt_ids": true,
+              "comparison_kind": "same initial prompt",
+              "complete_tokens_equal": false,
+              "native_tokens": 161,
+              "jittor_tokens": 191,
+              "first_divergence_1based": 93,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            },
+            {
+              "source": "openai_responses_client.py",
+              "turn": 2,
+              "same_prompt_ids": false,
+              "comparison_kind": "different generated input history; output sequence comparison only, no arithmetic claim",
+              "complete_tokens_equal": false,
+              "native_tokens": 71,
+              "jittor_tokens": 73,
+              "first_divergence_1based": 71,
+              "stage": "accepted RequestOutput token_ids; no worker postEOS samples"
+            }
+          ],
+          "numeric_tokens_each": 128,
+          "numeric_tokens_equal": true,
+          "numeric_first_divergence_1based": null,
+          "full_raw_logits": "NOT_COLLECTED",
+          "Native_actual_HTTP_body": "NOT_COLLECTED; source-derived input semantics explicitly identified",
+          "same_input_history_numeric_positions": 128
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-8B",
+          "model_revision": "NOT_COLLECTED; exact checkpoint and Tokenizer manifest",
+          "model_manifest": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+          "model_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf",
+          "dtype": "float16",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 4096,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 4096,
+          "kv_cache_memory_bytes": 1073741824,
+          "enable_prefix_caching": false,
+          "enable_chunked_prefill": false,
+          "async_scheduling": false,
+          "reasoning_parser": "qwen3",
+          "tool_call_parser": "hermes",
+          "enable_auto_tool_choice": true,
+          "generation_override": {
+            "max_new_tokens": 2048,
+            "temperature": 0.0
+          },
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "actual_adapter_source": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "same_physical_gpu_verified_privately": true,
+          "independent_numeric_input": {
+            "model": "Qwen/Qwen3-8B",
+            "messages": [
+              {
+                "role": "user",
+                "content": "9.11 and 9.8, which is greater?"
+              }
+            ],
+            "temperature": 0.0,
+            "seed": 7,
+            "max_tokens": 128,
+            "logprobs": true,
+            "top_logprobs": 2,
+            "return_token_ids": true,
+            "return_tokens_as_token_ids": true
+          }
+        },
+        "scope": "All four byte-identical official clients; all9 original requests per endpoint; uniform public2048 cap, FP16/TP1/eager/Qwen3-8B/qwen3 reasoning/Hermes tools; independent128-token first-question selected/top2 logprob sample. Raw/processed full logits NOT_COLLECTED. No numerical threshold/performance claim.",
+        "numeric_Jittor_run_id": "r152_jittor_reasoning_numeric_stage",
+        "numeric_source_receipt": "private-evidence:support-reasoning-new-pin-b2-r152/jittor_01/receipt.json",
+        "numeric_source_receipt_sha256": "de1d9e590158aeebc9e5dcaf55f25886b270364b3f001d1f09d158684d638797",
+        "original_Tool_and_Responses_scope": "Protocol/JSON/history transport; separate first-question numbers do not cover other original inputs."
+      }
+    },
+    "r152_jittor_reasoning_numeric_stage": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [],
+      "official_source_sha256": {
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+        "examples/reasoning/openai_chat_completion_with_reasoning.py": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+        "examples/reasoning/openai_responses_client.py": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-8B",
+        "model_revision": "NOT_COLLECTED; exact checkpoint and Tokenizer manifest",
+        "model_manifest": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+        "model_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 1073741824,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "reasoning_parser": "qwen3",
+        "tool_call_parser": "hermes",
+        "enable_auto_tool_choice": true,
+        "generation_override": {
+          "max_new_tokens": 2048,
+          "temperature": 0.0
+        },
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_gpu_verified_privately": true,
+        "independent_numeric_input": {
+          "model": "Qwen/Qwen3-8B",
+          "messages": [
+            {
+              "role": "user",
+              "content": "9.11 and 9.8, which is greater?"
+            }
+          ],
+          "temperature": 0.0,
+          "seed": 7,
+          "max_tokens": 128,
+          "logprobs": true,
+          "top_logprobs": 2,
+          "return_token_ids": true,
+          "return_tokens_as_token_ids": true
+        }
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "actual_Core_observer_state": {
+        "global_profile": null,
+        "global_trace": null,
+        "online_passive_loaded": false,
+        "batch_passive_loaded": false
+      },
+      "client_exit_codes": [],
+      "server_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "raw_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/jittor_01/receipt.json",
+      "raw_sha256": "de1d9e590158aeebc9e5dcaf55f25886b270364b3f001d1f09d158684d638797",
+      "raw_frozen_manifest": "private-evidence:support-reasoning-new-pin-b2-r152/FROZEN_RECEIPT.json",
+      "raw_frozen_manifest_sha256": "276a1c1a9a084a3a4c584d0ed099133341775167b8e12b4b567e0b2b63ced36a",
+      "stdout_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/jittor_01/server.log",
+      "stdout_sha256": "aeb14916cd9e41c5ec1a59efbfa7620c9e07b24247c850709701272c08db981c",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-controller>",
+        "jittor",
+        "jittor_01"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
+        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
+        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
+        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
+        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
+        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
+        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
+        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
+      ],
+      "passed_conditions": [],
+      "scope": "Only the independent128-token numerical API stage with real service/Core exit0. Earlier private original-client probe failure retained separately; no official original requests completed in this run.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "original_client_attempt_status": "HARNESS_CLIENT_ERROR_BEFORE_ORIGINAL_POST",
+      "original_requests_completed": 0,
+      "classification_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/CLIENT_OBSERVER_FIRST_ERROR.json",
+      "classification_sha256": "7029cb964e2b9d70d108978d7161e68de7f923e5a1682cfdffe3d69ef86370a3"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -60113,6 +60731,32 @@
       "path": "private-evidence:r121-b1/jittor_cpu_01/evidence.json",
       "outcome": "CPU_CORE_CONFIGURATION_PATH_MISMATCH_BEFORE_COLLECTION;NO_BUILD_REFUSAL;0_nodes;resolved_by_reusing_previously_valid_environment",
       "used_for_pass": false
+    },
+    {
+      "task": "examples/reasoning",
+      "classification": "PRIVATE_HARNESS_ERROR_NOT_PRODUCT_FAIL",
+      "actual_adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "artifact": "private-evidence:support-reasoning-new-pin-b2-r152/OBSERVER_FIRST_ERROR.json",
+      "sha256": "9a2248018c5313337d9702b10165495664a6ee72af1ce11b2dd9af97d238e2cf",
+      "receipt": "private-evidence:support-reasoning-new-pin-b2-r152/native_02/receipt.json",
+      "receipt_sha256": "581033d74b8bff5984685bebf817b17fea4f8a9d8c2a6764328974b8b7802e1d",
+      "original_requests_completed": 0,
+      "product_failure_claimed": false,
+      "preserved_native_cleanup_Core_exit": -15
+    },
+    {
+      "task": "examples/reasoning",
+      "classification": "PRIVATE_HARNESS_ERROR_NOT_PRODUCT_FAIL",
+      "actual_adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "artifact": "private-evidence:support-reasoning-new-pin-b2-r152/CLIENT_OBSERVER_FIRST_ERROR.json",
+      "sha256": "7029cb964e2b9d70d108978d7161e68de7f923e5a1682cfdffe3d69ef86370a3",
+      "receipt": "private-evidence:support-reasoning-new-pin-b2-r152/jittor_01/receipt.json",
+      "receipt_sha256": "de1d9e590158aeebc9e5dcaf55f25886b270364b3f001d1f09d158684d638797",
+      "original_requests_completed": 0,
+      "product_failure_claimed": false,
+      "preserved_native_cleanup_Core_exit": 0
     }
   ],
   "adapter_source_validation": {
@@ -60339,6 +60983,10 @@
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       },
       "44228aa3109237370403d5861dafc56a50158369": {
+        "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
+        "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
         "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       }
@@ -64582,6 +65230,23 @@
       "Native_original_controller_exit1_preserved": true,
       "old_baseline_and_runs_unchanged": true,
       "server_CI": "private-evidence:support-structured-register-b-r151/server_ci_final/receipt.json",
+      "hosted_CI": "Inspect actual PR status separately; unstarted jobs not PASS"
+    },
+    "new_framework_reasoning": {
+      "actual_adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "run_ids": {
+        "native": "r152_native_reasoning_originals_and_numeric",
+        "jittor": "r152_jittor_reasoning_originals",
+        "jittor_numeric": "r152_jittor_reasoning_numeric_stage"
+      },
+      "independent_audit": "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json",
+      "independent_audit_sha256": "9392f29d545d8aac41a7f67e473a8ad48f05164c07f53553d19b778a8aeaba78",
+      "frozen_receipt": "private-evidence:support-reasoning-new-pin-b2-r152/FROZEN_RECEIPT.json",
+      "frozen_receipt_sha256": "276a1c1a9a084a3a4c584d0ed099133341775167b8e12b4b567e0b2b63ced36a",
+      "old_baseline_and_runs_unchanged": true,
+      "private_harness_errors_not_product_FAIL": true,
+      "server_CI": "private-evidence:support-reasoning-register-b-r152/server_ci/receipt.json",
       "hosted_CI": "Inspect actual PR status separately; unstarted jobs not PASS"
     }
   },
