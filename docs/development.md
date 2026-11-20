@@ -77,3 +77,7 @@ vLLM私有`_C.rms_norm`的二维权重按输入最外层索引选择对应行，
 ## 独立K/V缓存写入binding
 
 CUDA私有`_C_cache_ops.reshape_and_cache_flash`经公开事务算子注册，调用固定vLLM版本已有的Triton缓存写入实现。当前仅支持`kv_cache_dtype="auto"`、匹配FP32/FP16/BF16、四维NHD/HND或独立K/V缓存，以及连续int64槽位。按实际stride和偏移原位写入，保留调用方存储与未写槽位；负槽位跳过。非负槽位必须在容量内且并发写入目标不能冲突，与Native调用约定相同。量化、不匹配stride及其他设备明确拒绝。该路径不复制整份缓存、不更换缓存布局，不修改旧索引别名阻塞；模型级性能及完整MiniMax推理尚未验收。
+
+## MLA Query拼接binding
+
+CUDA私有`_C_cache_ops.concat_mla_q`将FP16/BF16的512维NoPE和64维RoPE直接拷贝到调用方输出。按实际stride读取转置或split输入，允许输出Head填充和行间空隙；仅写入活跃Head，保留输出存储、偏移及其余字节。使用16位整数载入/存储保留NaN载荷等原始位模式，不引入浮点计算或完整拼接临时副本。输入与输出必须不重叠，与Native restrict Kernel约定相同。其他维度、dtype、设备及重叠行布局明确拒绝。此实现每次调用发射一个Triton Kernel；未作模型级性能或完整MLA模型验收，不改变Framework通用Tensor语义。
