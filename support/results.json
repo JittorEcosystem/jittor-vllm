@@ -67775,6 +67775,1854 @@
         "sha256": "67649750f7537166762cf419e203328d5c21445017beafbb887a47259df88a81"
       },
       "scope": "Selected actual dtype subdivision of the one six-case Jittor process; not extra processes or official unique nodes"
+    },
+    "b_r176_native_e5_online_base64": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/embedding_requests_base64_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/embedding_requests_base64_online.py": "a6a05fdd1bda2f08783b2746b15f9c5091c82ff91d16cb38f640198824c2a9d0"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One original client workflow, not request count; per-source client process attached to one shared actual backend server",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible HTTP embedding API",
+        "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+        "input_count": 2,
+        "official_source": "examples/pooling/embed/embedding_requests_base64_online.py",
+        "encoding_scope": "base64;5serialization dtypes x3endianness",
+        "input_texts": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/client_result.json",
+      "raw_sha256": "e394c785118697c51131bb34b761cbac4d2fc48d1b15310c512f9330cd9c6d44",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/receipt.json",
+        "sha256": "1e2c82ee1fa9803ecf96529f7f62181b44d9717ba7c1d3c9693e66e47d37aa30"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/client.log",
+        "sha256": "536ed1683821a50923cb33f0b005e6dd4fb71bebbe334c9bec95b63a13f5e083"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/server.log",
+        "sha256": "ad6697724f14e1aff90a1a971d75b2bd29af8386fc779633993c85cc28697aaa"
+      },
+      "process_relation": "One actual server per backend, three separate original client processes. This record is the original client workflow subdivision; not a separate model/server run.",
+      "server_parent_identity": "native_online_01",
+      "server_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "client_environment": "Common Native CPU PyTorch consumer; not Jittor Python client frontend acceptance",
+      "official_requests_attempted": 15,
+      "official_responses_decoded": 15,
+      "output_vector_count": 30,
+      "output_dimension": 384,
+      "observer_errors": [],
+      "command": [
+        "<common-Native-CPU-python>",
+        "<byte-preserved-official-runpy-client>",
+        "examples/pooling/embed/embedding_requests_base64_online.py"
+      ],
+      "command_redacted": true,
+      "server_command": [
+        "<backend-isolated-python>",
+        "vllm",
+        "serve",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.25",
+        "--seed",
+        "7"
+      ],
+      "unexecuted_remaining_original_requests": 0,
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+      },
+      "full_vector_artifacts": [
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_0.npy",
+          "sha256": "8774f00df6a7ce675bbf914c4b40c0690149353d1588cf612bbcdb59ed884a0b",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_1.npy",
+          "sha256": "8774f00df6a7ce675bbf914c4b40c0690149353d1588cf612bbcdb59ed884a0b",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_2.npy",
+          "sha256": "6faa9258261390ef9974132e705bfc4095db04ed997e491bf4cae8363b1f8e50",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_3.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_4.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_5.npy",
+          "sha256": "61984f8edf1904f575c9afc17419301f9c0de41abe4a2e5793534f73ee02c52d",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_6.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_7.npy",
+          "sha256": "f586a6b919abfb3dc66a90297aa978b9d7784fe07d3a5d9c1de36c3910781ee0",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_8.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_9.npy",
+          "sha256": "1b3e044bcd21d8d58c899718b3ff9cd9eb5eed0e5701b491e7a70b7d66fa9a96",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_10.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_11.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_12.npy",
+          "sha256": "6e31d2ea8818b72323804e45555ad710e3a12a22b59d202103df4800892c7b08",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_13.npy",
+          "sha256": "6e31d2ea8818b72323804e45555ad710e3a12a22b59d202103df4800892c7b08",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_base64_online/decoded_14.npy",
+          "sha256": "6e31d2ea8818b72323804e45555ad710e3a12a22b59d202103df4800892c7b08",
+          "shape": [
+            2,
+            384
+          ]
+        }
+      ],
+      "limitations": [
+        "Only E5-small-v2 FP32 TP1 eager V1 TRITON model configuration; wire dtypes are response representations, not model-compute dtypes.",
+        "SDK HTTP transport bytes/headers NOT_COLLECTED; complete original SDK response and kwargs are retained."
+      ]
+    },
+    "b_r176_jittor_e5_online_base64": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/embedding_requests_base64_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/embedding_requests_base64_online.py": "a6a05fdd1bda2f08783b2746b15f9c5091c82ff91d16cb38f640198824c2a9d0"
+      },
+      "collected": [],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "passed_count_scope": "One original client workflow, not request count; per-source client process attached to one shared actual backend server",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible HTTP embedding API",
+        "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+        "input_count": 2,
+        "official_source": "examples/pooling/embed/embedding_requests_base64_online.py",
+        "encoding_scope": "base64;5serialization dtypes x3endianness",
+        "input_texts": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/client_result.json",
+      "raw_sha256": "ede071c728c2b4756da9b17be7183bbe2948fc704ad3e525f871cd82c441bce4",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/receipt.json",
+        "sha256": "7d842d809c4262327c3465c34494caa433f2b703c09e6f4b3f1789149598adb8"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/client.log",
+        "sha256": "f6138dd9a1186f20d5d2ac234531794d53b81dc75698463739f2aa5bd26fb463"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/server.log",
+        "sha256": "25cdc64cbc08dc147711f1a266c442a96371f9832b3daa730c1df95b00491f17"
+      },
+      "process_relation": "One actual server per backend, three separate original client processes. This record is the original client workflow subdivision; not a separate model/server run.",
+      "server_parent_identity": "jittor_online_01",
+      "server_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "client_environment": "Common Native CPU PyTorch consumer; not Jittor Python client frontend acceptance",
+      "official_requests_attempted": 10,
+      "official_responses_decoded": 9,
+      "output_vector_count": 18,
+      "output_dimension": 384,
+      "observer_errors": [],
+      "command": [
+        "<common-Native-CPU-python>",
+        "<byte-preserved-official-runpy-client>",
+        "examples/pooling/embed/embedding_requests_base64_online.py"
+      ],
+      "command_redacted": true,
+      "server_command": [
+        "<backend-isolated-python>",
+        "vllm",
+        "serve",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.25",
+        "--seed",
+        "7"
+      ],
+      "unexecuted_remaining_original_requests": 5,
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+      },
+      "full_vector_artifacts": [
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_0.npy",
+          "sha256": "bdd221110924add3c5e389d5281b25d5d2308cd7e1719512d3c97775e8b05330",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_1.npy",
+          "sha256": "f1db719800a1f57bb4a4455f3f58f14cd00691759b20ffb92bba92251db5791e",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_2.npy",
+          "sha256": "eb4957f86a42fbea48ea3e8509754add5d989cbddf1f0c30d2f88f798a3841b0",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_3.npy",
+          "sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_4.npy",
+          "sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_5.npy",
+          "sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_6.npy",
+          "sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_7.npy",
+          "sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_base64_online/decoded_8.npy",
+          "sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a",
+          "shape": [
+            2,
+            384
+          ]
+        }
+      ],
+      "limitations": [
+        "Only E5-small-v2 FP32 TP1 eager V1 TRITON model configuration; wire dtypes are response representations, not model-compute dtypes.",
+        "SDK HTTP transport bytes/headers NOT_COLLECTED; complete original SDK response and kwargs are retained."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "all_parameters_jittor_vars": true,
+      "first_errors": [
+        {
+          "status_code": 501,
+          "request": {
+            "model": "intfloat/e5-small-v2",
+            "input": [
+              "The best thing about vLLM is that it supports many different models",
+              "The best thing about vLLM is that it supports many different models"
+            ],
+            "encoding_format": "base64",
+            "embed_dtype": "fp8_e4m3",
+            "endianness": "native"
+          },
+          "response": {
+            "error": {
+              "message": "torch.float8_e4m3fn is a metadata-only dtype; Jittor has no computation or allocation support",
+              "type": "NotImplementedError",
+              "param": null,
+              "code": 501
+            }
+          },
+          "wire_sha256": "529d674ff029e40763c05f231628da0f98ae27baeb611935119fe2dc9f8b9b06"
+        }
+      ],
+      "L1": "FAIL_ORIGINAL_CLIENT_NO_LOOP_SKIPPING",
+      "partial_returned_response_L2": {
+        "reference_run_id": "b_r176_native_e5_online_base64",
+        "raw_artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "raw_sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64",
+        "outputs": {
+          "complete_returned_vectors": {
+            "shape": [
+              9,
+              2,
+              384
+            ],
+            "elements": 6912,
+            "max_abs": 0.0009765625,
+            "mean_abs": 1.7226796647840104e-05,
+            "p99_abs": 0.000244140625,
+            "rmse": 4.9841589029197596e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+              "zero_reference_count": 0,
+              "max": 7.11522368401202,
+              "mean": 0.006561282767744035,
+              "p99": 0.020374167283494754
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "dtype": "FP32 model; original response formats decoded to FP32 final vectors"
+          }
+        },
+        "discrete": {
+          "original_source": "examples/pooling/embed/embedding_requests_base64_online.py",
+          "Native_completed_requests": 15,
+          "Jittor_attempted_requests": 10,
+          "Jittor_returned_requests": 9,
+          "unexecuted_original_requests": 5,
+          "output_dimension": 384,
+          "per_response_matches": [
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "float32",
+              "endianness": "native",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "e75a89c25d1a751042145fa8de64f6d5d0ad930a43d27afc6307993247a7b8a5",
+              "decoded_sha256": "8774f00df6a7ce675bbf914c4b40c0690149353d1588cf612bbcdb59ed884a0b",
+              "body_bytes": 4430,
+              "index": 0,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 5.6780874729156494e-05,
+                "mean_abs": 1.542358578395427e-05,
+                "p99_abs": 4.644148983061316e-05,
+                "rmse": 1.9404581175117582e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 7.11522368401202,
+                  "mean": 0.0196974048720436,
+                  "p99": 0.011219345433981663
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "7afbe73865a0c8bdf700be66841f170c8ebb79aa39184e628c09e1222444ba5f",
+              "jittor_decoded_sha256": "bdd221110924add3c5e389d5281b25d5d2308cd7e1719512d3c97775e8b05330"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "float32",
+              "endianness": "big",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "022644144eb56f6c0346d9f62fea1c3f44ab605a2d96a8cbc05f2cc539813b8f",
+              "decoded_sha256": "8774f00df6a7ce675bbf914c4b40c0690149353d1588cf612bbcdb59ed884a0b",
+              "body_bytes": 4430,
+              "index": 1,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 5.6438148021698e-05,
+                "mean_abs": 1.5252954980837785e-05,
+                "p99_abs": 4.915120080113418e-05,
+                "rmse": 1.8859115374154583e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 2.01240965301642,
+                  "mean": 0.006654629507966384,
+                  "p99": 0.01482609461490177
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "33040cf737b427297f7c2de31da8507641072e36395d5d9ab2fbd720a1457b59",
+              "jittor_decoded_sha256": "f1db719800a1f57bb4a4455f3f58f14cd00691759b20ffb92bba92251db5791e"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "float32",
+              "endianness": "little",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "abe1b08ea982688732db23a1f6a707856edff43e6e430c4f1fe6f2d747b1919e",
+              "decoded_sha256": "6faa9258261390ef9974132e705bfc4095db04ed997e491bf4cae8363b1f8e50",
+              "body_bytes": 4430,
+              "index": 2,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 8.755922317504883e-05,
+                "mean_abs": 1.9705159267561594e-05,
+                "p99_abs": 6.71840272843839e-05,
+                "rmse": 2.46691487772032e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.670657638283792,
+                  "mean": 0.003296888721355425,
+                  "p99": 0.03250336595192537
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "f309055ad418e8e5a3b2d9d39451ea999ba9ffade1c3f16ceea7ba2ff10e17a6",
+              "jittor_decoded_sha256": "eb4957f86a42fbea48ea3e8509754add5d989cbddf1f0c30d2f88f798a3841b0"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "float16",
+              "endianness": "native",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "f59ce69739656b3eca7a4d5b7f6920e94dd09172f2d11078dba29b54518bc151",
+              "decoded_sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+              "body_bytes": 2382,
+              "index": 3,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 6.103515625e-05,
+                "mean_abs": 1.5206634998321533e-05,
+                "p99_abs": 6.103515625e-05,
+                "rmse": 2.3497005068931378e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 2.0,
+                  "mean": 0.006614348604447237,
+                  "p99": 0.014800784253421665
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "342156280686885380bbb942bc901b89f20b1c7c000774afa2921948a7495421",
+              "jittor_decoded_sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "float16",
+              "endianness": "big",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "9df7e2ec54c2a4b587672a1532d62fa21cc7661448af4056e7f0773a753f1336",
+              "decoded_sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+              "body_bytes": 2382,
+              "index": 4,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 6.103515625e-05,
+                "mean_abs": 1.5206634998321533e-05,
+                "p99_abs": 6.103515625e-05,
+                "rmse": 2.3497005068931378e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 2.0,
+                  "mean": 0.006614348604447237,
+                  "p99": 0.014800784253421665
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "1c045a272e471eba0e00b23579cd37e456b985598d0920ff3051f153b7b412fc",
+              "jittor_decoded_sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "float16",
+              "endianness": "little",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "779f71c4f6c04a0cc35b684b4201fc8fe93049c7f2e61e1ea0cad06033b20a99",
+              "decoded_sha256": "61984f8edf1904f575c9afc17419301f9c0de41abe4a2e5793534f73ee02c52d",
+              "body_bytes": 2382,
+              "index": 5,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 7.62939453125e-05,
+                "mean_abs": 1.8657806018988293e-05,
+                "p99_abs": 6.103515625e-05,
+                "rmse": 2.6799779488518175e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.6713286713286714,
+                  "mean": 0.003286380667924154,
+                  "p99": 0.032788002986738875
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "0a1d1eee034c25e7df7ed425027074d53bd1772e1a1e9c573fd793f58071fc02",
+              "jittor_decoded_sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "bfloat16",
+              "endianness": "native",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "8fa43816b3ce1a33701300b4dbe834d5414b8902ea78931103af21ec97078935",
+              "decoded_sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+              "body_bytes": 2382,
+              "index": 6,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 0.0009765625,
+                "mean_abs": 2.064804236094157e-05,
+                "p99_abs": 0.00048828125,
+                "rmse": 8.583891131607562e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.6713286713286714,
+                  "mean": 0.003208910551095081,
+                  "p99": 0.03318681318681349
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "522e44bf838b9be7b7e88ee7e081027b2aa0c7bb660bfc0fa78e53972ea419c6",
+              "jittor_decoded_sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "bfloat16",
+              "endianness": "big",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "778528277980be9456387eb59d999992b1ef2172ed23c4f2342c1b41c6fc1ac0",
+              "decoded_sha256": "f586a6b919abfb3dc66a90297aa978b9d7784fe07d3a5d9c1de36c3910781ee0",
+              "body_bytes": 2382,
+              "index": 7,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 0.00048828125,
+                "mean_abs": 1.4292309060692787e-05,
+                "p99_abs": 0.00048828125,
+                "rmse": 6.676676569236763e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 2.010752688172043,
+                  "mean": 0.006469722829322118,
+                  "p99": 0.015503171341790564
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "1189e88ce33530d5c4093b9fe3cd0c49c7617923f3df348d6737edc3403bfeb5",
+              "jittor_decoded_sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a"
+            },
+            {
+              "encoding_format": "base64",
+              "embed_dtype": "bfloat16",
+              "endianness": "little",
+              "input": [
+                "The best thing about vLLM is that it supports many different models",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": "5b83d8b7eed41264d62d3110832d96908249828d240b6f8e890b00e520b18e7b",
+              "decoded_sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+              "body_bytes": 2382,
+              "index": 8,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 0.0009765625,
+                "mean_abs": 2.064804236094157e-05,
+                "p99_abs": 0.00048828125,
+                "rmse": 8.583891131607562e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.6713286713286714,
+                  "mean": 0.003208910551095081,
+                  "p99": 0.03318681318681349
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": "214e5e6c279842b14c2e93407bb3e7aea2867fef7738169f552ba74dddf99086",
+              "jittor_decoded_sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a"
+            }
+          ]
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 1,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "model_manifest": {
+            "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+            "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "convert_type": "none",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "transport": "OpenAI-compatible HTTP embedding API",
+          "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+          "input_count": 2,
+          "official_source": "examples/pooling/embed/embedding_requests_base64_online.py",
+          "encoding_scope": "base64;5serialization dtypes x3endianness",
+          "input_texts": [
+            "The best thing about vLLM is that it supports many different models",
+            "The best thing about vLLM is that it supports many different models"
+          ]
+        },
+        "scope": "Every element of actual successful returned responses only; failed/not-run configurations have no fabricated vectors. SDK full returned response only, HTTP bytes NC; requests clients full wire independently decoded."
+      }
+    },
+    "b_r176_native_e5_online_bytes": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/embedding_requests_bytes_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/embedding_requests_bytes_online.py": "6c654745a9e43f8c0614a9484097beeddae32d31c389c22ef1283eeb2b41c6c5"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One original client workflow, not request count; per-source client process attached to one shared actual backend server",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible HTTP embedding API",
+        "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+        "input_count": 2,
+        "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
+        "encoding_scope": "bytes and bytes_only;2formats x5serialization dtypes x3endianness",
+        "input_texts": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/client_result.json",
+      "raw_sha256": "455bb461922c791542ec320c59c101943b8b17ce8870f96cf152fed7c7e05ef5",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/receipt.json",
+        "sha256": "1e2c82ee1fa9803ecf96529f7f62181b44d9717ba7c1d3c9693e66e47d37aa30"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/client.log",
+        "sha256": "7344849729bf228b9406c29aaec2f82d5adb7d1d3615207a62e6da33e4261774"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/server.log",
+        "sha256": "ad6697724f14e1aff90a1a971d75b2bd29af8386fc779633993c85cc28697aaa"
+      },
+      "process_relation": "One actual server per backend, three separate original client processes. This record is the original client workflow subdivision; not a separate model/server run.",
+      "server_parent_identity": "native_online_01",
+      "server_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "client_environment": "Common Native CPU PyTorch consumer; not Jittor Python client frontend acceptance",
+      "official_requests_attempted": 30,
+      "official_responses_decoded": 30,
+      "output_vector_count": 60,
+      "output_dimension": 384,
+      "observer_errors": [],
+      "command": [
+        "<common-Native-CPU-python>",
+        "<byte-preserved-official-runpy-client>",
+        "examples/pooling/embed/embedding_requests_bytes_online.py"
+      ],
+      "command_redacted": true,
+      "server_command": [
+        "<backend-isolated-python>",
+        "vllm",
+        "serve",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.25",
+        "--seed",
+        "7"
+      ],
+      "unexecuted_remaining_original_requests": 0,
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+      },
+      "full_vector_artifacts": [
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_0.npy",
+          "sha256": "d9ce897b8a3c6f0e751857935e0d363faf4f7dae5d7164b2ad565e3c25723021",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_1.npy",
+          "sha256": "e7a930ed07afad3230a7e67e7fe48bd9c286676d695a12d3f0b1ed54b5493db0",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_2.npy",
+          "sha256": "8774f00df6a7ce675bbf914c4b40c0690149353d1588cf612bbcdb59ed884a0b",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_3.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_4.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_5.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_6.npy",
+          "sha256": "f586a6b919abfb3dc66a90297aa978b9d7784fe07d3a5d9c1de36c3910781ee0",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_7.npy",
+          "sha256": "f586a6b919abfb3dc66a90297aa978b9d7784fe07d3a5d9c1de36c3910781ee0",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_8.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_9.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_10.npy",
+          "sha256": "1b3e044bcd21d8d58c899718b3ff9cd9eb5eed0e5701b491e7a70b7d66fa9a96",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_11.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_12.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_13.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_14.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_15.npy",
+          "sha256": "6c26f18d7615f9bd304abaf8c1bf88071df44e06f5b6002ac85c0479915214fd",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_16.npy",
+          "sha256": "c1c1b1ea05206e7a8a7bbafff5c603f52ae34f48c66c16ff48c632fc4b386be3",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_17.npy",
+          "sha256": "53385d15805f9312c104ae338aed34c84dabf492d87edc9ba261b203a4903e9c",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_18.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_19.npy",
+          "sha256": "61984f8edf1904f575c9afc17419301f9c0de41abe4a2e5793534f73ee02c52d",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_20.npy",
+          "sha256": "61984f8edf1904f575c9afc17419301f9c0de41abe4a2e5793534f73ee02c52d",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_21.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_22.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_23.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_24.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_25.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_26.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_27.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_28.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/embedding_requests_bytes_online/decoded_29.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        }
+      ],
+      "limitations": [
+        "Only E5-small-v2 FP32 TP1 eager V1 TRITON model configuration; wire dtypes are response representations, not model-compute dtypes.",
+        "SDK HTTP transport bytes/headers NOT_COLLECTED; complete original SDK response and kwargs are retained."
+      ]
+    },
+    "b_r176_jittor_e5_online_bytes": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/embedding_requests_bytes_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/embedding_requests_bytes_online.py": "6c654745a9e43f8c0614a9484097beeddae32d31c389c22ef1283eeb2b41c6c5"
+      },
+      "collected": [],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "passed_count_scope": "One original client workflow, not request count; per-source client process attached to one shared actual backend server",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible HTTP embedding API",
+        "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+        "input_count": 2,
+        "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
+        "encoding_scope": "bytes and bytes_only;2formats x5serialization dtypes x3endianness",
+        "input_texts": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_bytes_online/client_result.json",
+      "raw_sha256": "c61299efbf20010e08cf378627df6703f1965cbc9eb7230e0c6b629a470aad5d",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/receipt.json",
+        "sha256": "7d842d809c4262327c3465c34494caa433f2b703c09e6f4b3f1789149598adb8"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/embedding_requests_bytes_online/client.log",
+        "sha256": "a034343cd009b0f6f07ccba7d7ee600d106e62c7bbe721c0428264af0b89308d"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/server.log",
+        "sha256": "25cdc64cbc08dc147711f1a266c442a96371f9832b3daa730c1df95b00491f17"
+      },
+      "process_relation": "One actual server per backend, three separate original client processes. This record is the original client workflow subdivision; not a separate model/server run.",
+      "server_parent_identity": "jittor_online_01",
+      "server_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "client_environment": "Common Native CPU PyTorch consumer; not Jittor Python client frontend acceptance",
+      "official_requests_attempted": 1,
+      "official_responses_decoded": 0,
+      "output_vector_count": 0,
+      "output_dimension": 384,
+      "observer_errors": [],
+      "command": [
+        "<common-Native-CPU-python>",
+        "<byte-preserved-official-runpy-client>",
+        "examples/pooling/embed/embedding_requests_bytes_online.py"
+      ],
+      "command_redacted": true,
+      "server_command": [
+        "<backend-isolated-python>",
+        "vllm",
+        "serve",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.25",
+        "--seed",
+        "7"
+      ],
+      "unexecuted_remaining_original_requests": 29,
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+      },
+      "full_vector_artifacts": [],
+      "limitations": [
+        "Only E5-small-v2 FP32 TP1 eager V1 TRITON model configuration; wire dtypes are response representations, not model-compute dtypes.",
+        "SDK HTTP transport bytes/headers NOT_COLLECTED; complete original SDK response and kwargs are retained."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "all_parameters_jittor_vars": true,
+      "first_errors": [
+        {
+          "status_code": 400,
+          "request": {
+            "model": "intfloat/e5-small-v2",
+            "input": [
+              "The best thing about vLLM is that it supports many different models",
+              "The best thing about vLLM is that it supports many different models"
+            ],
+            "encoding_format": "bytes",
+            "embed_dtype": "float32",
+            "endianness": "native"
+          },
+          "response": {
+            "error": {
+              "message": "Object of type NanoVector is not JSON serializable",
+              "type": "BadRequestError",
+              "param": null,
+              "code": 400
+            }
+          },
+          "wire_sha256": "5a560f402ffd6d3a624461acf6894eaba2734c4953123c5f3feb8ad8566fab11"
+        }
+      ],
+      "L1": "FAIL_ORIGINAL_CLIENT_NO_LOOP_SKIPPING",
+      "l2_status": "NOT_COLLECTED_NO_SUCCESSFUL_RETURNED_RESPONSE"
+    },
+    "b_r176_native_e5_online_sdk": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/openai_embedding_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/openai_embedding_client.py": "0d2acc38dc4ef9dbfd20d971e915f7be0a473b78b6d93f3e35a69ac76a2f2f45"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One original client workflow, not request count; per-source client process attached to one shared actual backend server",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible HTTP embedding API",
+        "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+        "input_count": 2,
+        "official_source": "examples/pooling/embed/openai_embedding_client.py",
+        "encoding_scope": "Original SDK returned vectors; HTTP bytes not collected",
+        "input_texts": [
+          "Hello my name is",
+          "The best thing about vLLM is that it supports many different models"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/openai_embedding_client/client_result.json",
+      "raw_sha256": "df369068338dd60d4f9bd9b504061044c9604d54b515947759f6a5ba313c22e4",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/receipt.json",
+        "sha256": "1e2c82ee1fa9803ecf96529f7f62181b44d9717ba7c1d3c9693e66e47d37aa30"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/openai_embedding_client/client.log",
+        "sha256": "266042799aa6dfc438c4501195ceec2c86b07c75a0e560f9e92aaaefa1bfd7f3"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/server.log",
+        "sha256": "ad6697724f14e1aff90a1a971d75b2bd29af8386fc779633993c85cc28697aaa"
+      },
+      "process_relation": "One actual server per backend, three separate original client processes. This record is the original client workflow subdivision; not a separate model/server run.",
+      "server_parent_identity": "native_online_01",
+      "server_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "client_environment": "Common Native CPU PyTorch consumer; not Jittor Python client frontend acceptance",
+      "official_requests_attempted": 1,
+      "official_responses_decoded": 1,
+      "output_vector_count": 2,
+      "output_dimension": 384,
+      "observer_errors": [],
+      "command": [
+        "<common-Native-CPU-python>",
+        "<byte-preserved-official-runpy-client>",
+        "examples/pooling/embed/openai_embedding_client.py"
+      ],
+      "command_redacted": true,
+      "server_command": [
+        "<backend-isolated-python>",
+        "vllm",
+        "serve",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.25",
+        "--seed",
+        "7"
+      ],
+      "unexecuted_remaining_original_requests": 0,
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+      },
+      "full_vector_artifacts": [
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/native_online_01/openai_embedding_client/decoded_0.npy",
+          "sha256": "3e7c01681ae3ed2c73660ecc0f980b0ac833792eada38945a5bba18eedf2ee69",
+          "shape": [
+            2,
+            384
+          ]
+        }
+      ],
+      "limitations": [
+        "Only E5-small-v2 FP32 TP1 eager V1 TRITON model configuration; wire dtypes are response representations, not model-compute dtypes.",
+        "SDK HTTP transport bytes/headers NOT_COLLECTED; complete original SDK response and kwargs are retained."
+      ]
+    },
+    "b_r176_jittor_e5_online_sdk": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/openai_embedding_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/openai_embedding_client.py": "0d2acc38dc4ef9dbfd20d971e915f7be0a473b78b6d93f3e35a69ac76a2f2f45"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One original client workflow, not request count; per-source client process attached to one shared actual backend server",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible HTTP embedding API",
+        "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+        "input_count": 2,
+        "official_source": "examples/pooling/embed/openai_embedding_client.py",
+        "encoding_scope": "Original SDK returned vectors; HTTP bytes not collected",
+        "input_texts": [
+          "Hello my name is",
+          "The best thing about vLLM is that it supports many different models"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/openai_embedding_client/client_result.json",
+      "raw_sha256": "a16c85d6c1b3574422ef3a711790f12f03a13c88b42f9f2cf77f2b1a9bf00936",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/receipt.json",
+        "sha256": "7d842d809c4262327c3465c34494caa433f2b703c09e6f4b3f1789149598adb8"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/openai_embedding_client/client.log",
+        "sha256": "3bbc33dd4c78aa88bb0ec4e4703c29c0a2a2cb714b540f241a42b9c0175c7c54"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/server.log",
+        "sha256": "25cdc64cbc08dc147711f1a266c442a96371f9832b3daa730c1df95b00491f17"
+      },
+      "process_relation": "One actual server per backend, three separate original client processes. This record is the original client workflow subdivision; not a separate model/server run.",
+      "server_parent_identity": "jittor_online_01",
+      "server_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "client_environment": "Common Native CPU PyTorch consumer; not Jittor Python client frontend acceptance",
+      "official_requests_attempted": 1,
+      "official_responses_decoded": 1,
+      "output_vector_count": 2,
+      "output_dimension": 384,
+      "observer_errors": [],
+      "command": [
+        "<common-Native-CPU-python>",
+        "<byte-preserved-official-runpy-client>",
+        "examples/pooling/embed/openai_embedding_client.py"
+      ],
+      "command_redacted": true,
+      "server_command": [
+        "<backend-isolated-python>",
+        "vllm",
+        "serve",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.25",
+        "--seed",
+        "7"
+      ],
+      "unexecuted_remaining_original_requests": 0,
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+      },
+      "full_vector_artifacts": [
+        {
+          "artifact": "private-evidence:support-embedding-online-new-pin-b2-r176/jittor_online_01/openai_embedding_client/decoded_0.npy",
+          "sha256": "df5a1f88406b28cf227dbd0a4e417c60e714301dfa821ab2128d62559413c8fb",
+          "shape": [
+            2,
+            384
+          ]
+        }
+      ],
+      "limitations": [
+        "Only E5-small-v2 FP32 TP1 eager V1 TRITON model configuration; wire dtypes are response representations, not model-compute dtypes.",
+        "SDK HTTP transport bytes/headers NOT_COLLECTED; complete original SDK response and kwargs are retained."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "all_parameters_jittor_vars": true,
+      "first_errors": [],
+      "L1": "PASS_ORIGINAL_CLIENT",
+      "l2_audit": {
+        "reference_run_id": "b_r176_native_e5_online_sdk",
+        "raw_artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "raw_sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64",
+        "outputs": {
+          "complete_returned_vectors": {
+            "shape": [
+              1,
+              2,
+              384
+            ],
+            "elements": 768,
+            "max_abs": 8.498318493366241e-05,
+            "mean_abs": 1.547903794355913e-05,
+            "p99_abs": 6.281718611717231e-05,
+            "rmse": 2.0581637562940557e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+              "zero_reference_count": 0,
+              "max": 0.24315287407588054,
+              "mean": 0.0017482213389124026,
+              "p99": 0.01546834952293863
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "dtype": "FP32 model; original response formats decoded to FP32 final vectors"
+          }
+        },
+        "discrete": {
+          "original_source": "examples/pooling/embed/openai_embedding_client.py",
+          "Native_completed_requests": 1,
+          "Jittor_attempted_requests": 1,
+          "Jittor_returned_requests": 1,
+          "unexecuted_original_requests": 0,
+          "output_dimension": 384,
+          "per_response_matches": [
+            {
+              "encoding_format": "SDK_default_returned_float_vectors_wire_NOT_COLLECTED",
+              "embed_dtype": "float32",
+              "endianness": "SDK_returned_list_not_wire",
+              "input": [
+                "Hello my name is",
+                "The best thing about vLLM is that it supports many different models"
+              ],
+              "wire_sha256": null,
+              "decoded_sha256": "3e7c01681ae3ed2c73660ecc0f980b0ac833792eada38945a5bba18eedf2ee69",
+              "body_bytes": null,
+              "wire_scope": "NOT_COLLECTED; SDK original response and original kwargs captured, transport observer not reached",
+              "index": 0,
+              "metrics": {
+                "shape": [
+                  2,
+                  384
+                ],
+                "elements": 768,
+                "max_abs": 8.498318493366241e-05,
+                "mean_abs": 1.547903794355913e-05,
+                "p99_abs": 6.281718611717231e-05,
+                "rmse": 2.0581637562940557e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.24315287407588054,
+                  "mean": 0.0017482213389124026,
+                  "p99": 0.01546834952293863
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              "jittor_wire_sha256": null,
+              "jittor_decoded_sha256": "df5a1f88406b28cf227dbd0a4e417c60e714301dfa821ab2128d62559413c8fb"
+            }
+          ]
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "model_manifest": {
+            "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+            "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "convert_type": "none",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "transport": "OpenAI-compatible HTTP embedding API",
+          "consumer": "Common Native PyTorch CPU official client for both CUDA model services",
+          "input_count": 2,
+          "official_source": "examples/pooling/embed/openai_embedding_client.py",
+          "encoding_scope": "Original SDK returned vectors; HTTP bytes not collected",
+          "input_texts": [
+            "Hello my name is",
+            "The best thing about vLLM is that it supports many different models"
+          ]
+        },
+        "scope": "Every element of actual successful returned responses only; failed/not-run configurations have no fabricated vectors. SDK full returned response only, HTTP bytes NC; requests clients full wire independently decoded."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -68142,6 +69990,10 @@
         "content_sha256": "5b82ac6e88f0fd8927867197d2566ee0ef073ae320250e96dfe4d0415d17cc5e"
       },
       "d44a631132e56e2466916f25545f667f1ef2f11a": {
+        "runtime_tree": "3d07189707d4f374902150127f2511cfddc161d8",
+        "content_sha256": "07d8fb986c9d605ded13cc9988207ce58aad04bdf325da583e011fb8c55eb0b6"
+      },
+      "5768e9ced32accdb0c1ff96acdf546f0b7bb5964": {
         "runtime_tree": "3d07189707d4f374902150127f2511cfddc161d8",
         "content_sha256": "07d8fb986c9d605ded13cc9988207ce58aad04bdf325da583e011fb8c55eb0b6"
       }
@@ -73726,6 +75578,25 @@
       ],
       "Hosted_CI": "Inspect actual jobs;billingunstartednotPASS",
       "server_CI": "private-evidence:support-bert-token-independent-b-r172/server_ci/receipt.json"
+    },
+    "e5_online_originals": {
+      "actual_source": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "runtime_and_pins_identical_to_existing_reviewed_target": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "new_run_ids": [
+        "b_r176_native_e5_online_base64",
+        "b_r176_jittor_e5_online_base64",
+        "b_r176_native_e5_online_bytes",
+        "b_r176_jittor_e5_online_bytes",
+        "b_r176_native_e5_online_sdk",
+        "b_r176_jittor_e5_online_sdk"
+      ],
+      "audit": {
+        "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
+        "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+      },
+      "whole_group": "PARTIAL:SDK selectedPASS;base64 originalFAIL_Float8;bytes originalFAIL_NanoVector;3JinaMatryoshkaoriginalsblockedmodels",
+      "old412runs_unchanged": true,
+      "new_whole_task_PASS": 0
     }
   },
   "baseline_transition": {
