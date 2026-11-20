@@ -21,6 +21,8 @@
 
 ## 安装与映射
 
+官方算子测试的`default_vllm_config`创建`model_config=None`上下文；ACL平台允许这种无模型配置，不把它当作模型Benchmark。缺少该字段或字段非None时仍拒绝模型路径。此区分不证明算子通过，不改变正式模型初始化、warmup或Generator合同。
+
 在新的私有环境正常解析安装本候选，并显式选择真实 CPU wheels：
 
 ```bash

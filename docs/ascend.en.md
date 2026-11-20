@@ -7,6 +7,12 @@ Only jittor-vllm is modified. Both Jittor and compat use the unmodified official
 overrides or an unmerged companion. CPU/source checks are not device acceptance;
 Support records are unchanged.
 
+The official operator-test `default_vllm_config` fixture creates a context with
+`model_config=None`. The ACL platform accepts this model-free configuration;
+missing or non-None model fields still enter the model refusal. This distinction
+does not establish operator acceptance or change model initialization, warmup
+or Generator contracts.
+
 ## Candidates for independent device validation
 
 - Original tests/v1/sample/test_batched_count_greater_than.py::test_batched_count_greater_than_correctness:

@@ -132,6 +132,10 @@ class AclPlatform(Platform):
 
     @classmethod
     def check_and_update_config(cls, config):
+        # vLLM's default_vllm_config fixture creates an operator-only context,
+        # not a model runner. Missing or non-None model configs stay blocked.
+        if hasattr(config, "model_config") and config.model_config is None:
+            return
         # Fail before model construction. Do not skip sampler warmup, replace
         # torch.Generator, or install a pseudo host view to make this pass.
         from .acl_scope import reject_model_benchmark
