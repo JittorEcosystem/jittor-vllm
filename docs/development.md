@@ -85,3 +85,7 @@ CUDA私有`_C_cache_ops.concat_mla_q`将FP16/BF16的512维NoPE和64维RoPE直接
 ## Bert持久输入的Token Type解码
 
 当Framework缺少`Tensor.bitwise_and_`时，Adapter仅替换固定vLLM Bert模型的`_decode_token_type_ids`。CUDA一维int32/int64输入先提取第30位，再通过公开`copy_`将掩码结果写回原Runner缓冲区，保留存储、别名及旧输入读者。补丁核验原helper源码哈希、签名与位移常量，并使用公开事务支持回滚；不新增全局Tensor方法。已有原位API时不安装，其他设备、dtype和维数保留原路径。相邻的Token Type编码及其他模型路径未修改；本次只声明E5 FP32、TP1、eager、V1代表配置的开发侧验证，不覆盖默认V2或整组Embedding验收。
+
+## 分片词表Embedding binding
+
+CUDA私有`_C.vocab_parallel_embedding`经现有公开事务注册，将本rank持有的原词表和新增词表ID映射到实际权重行，跳过原词表padding；其他ID输出零。支持连续的一维int32/int64 ID，以及匹配FP32/FP16/BF16的二维权重和输出。使用整数位模式载入/存储，不转换浮点精度、不复制整张权重或引入中间Embedding副本，保留调用方输出存储。输入、权重和输出不得重叠，与Native restrict约定相同。不支持的dtype、设备、布局和越界分片元数据明确拒绝。本次验证为单GPU逻辑TP2/TP8分片求和及局部边界，不声明多GPU集合通信、完整TP模型或性能已验收。
