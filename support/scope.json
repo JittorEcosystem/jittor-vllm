@@ -12354,10 +12354,10 @@
       "catalog_refs": [
         "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -12366,58 +12366,72 @@
       "models": [
         {
           "checkpoint": "Qwen3-8B",
-          "revision": "NOT_COLLECTED; exact local content hashes",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "e8528bad15e11c956e7982dd19d8f4435127a2448cffbe337a0945483a9ada05"
+          "revision": "NOT_COLLECTED; exact local checkpoint/Tokenizer file hashes",
+          "file_manifest_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf"
         }
       ],
       "parameters": {
         "dtype": "float16",
-        "input": "Unmodified openai_chat_completion_tool_calls_with_reasoning.py; all its original requests and response semantics",
+        "input": "Unmodified openai_chat_completion_tool_calls_with_reasoning.py; all original requests and parser/history semantics",
         "tensor_parallel_size": 1,
+        "enforce_eager": true,
         "seed": 7,
-        "temperature": 0,
-        "max_new_tokens": 1024,
+        "temperature": 0.0,
+        "max_new_tokens": 2048,
+        "max_model_len": 4096,
         "attention_backend": "TRITON_ATTN",
         "reasoning_parser": "qwen3",
-        "tool_call_parser": "hermes"
+        "tool_call_parser": "hermes",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r60_native_reasoning",
-        "comparison": "Identical local checkpoint content, original client, FP16, public server parameters, TRITON_ATTN and physical GPU. Actual output differences and Responses turn2 history differences are retained."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r152_native_reasoning_originals_and_numeric",
+        "comparison": "Same actual checkpoint/dtype/public service config/GPU and original sources. Second-turn generated histories differ and are not same-input arithmetic comparisons."
       },
       "tolerances": {
-        "l2": "Descriptive first-Chat-question API Logprobs only; no bitwise or universal Max threshold. Tool/Responses claims concern protocol semantics."
+        "policy": "Existing descriptiveL2; no bitwise or uniform numerical threshold"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float16",
+        "fallback_count": 0,
+        "actual_jittor_variables": true,
+        "physical_GPU_identity": "Matched privately; UUID not published",
+        "Core_global_profile": null,
+        "Core_global_trace": null
       },
       "performance": {},
       "evidence": [
         "r60_native_reasoning",
         "r60_jittor_reasoning",
         "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json"
+        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
+        "r152_native_reasoning_originals_and_numeric",
+        "r152_jittor_reasoning_originals",
+        "r152_jittor_reasoning_numeric_stage",
+        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json"
       ],
       "limitations": [
-        "Only the declared Qwen3-8B/FP16/TP1/eager configuration with qwen3 reasoning and Hermes tool parsers. Other models, dtypes, parallel layouts, performance and reasoning-quality benchmarks are not claimed.",
-        "Both endpoints initially truncated ordinary Chat and stream at 1024 tokens without a final answer. Those two sources were completed at 2048; the complete Tool and Responses 1024 runs were reused. Original limited runs remain in evidence.",
-        "A long auxiliary Jittor Logprob request timed out after480s after both original clients had completed. This error and clean cleanup are retained. Numerical evidence is a separate matched128-token first-Chat-question request with returned Token IDs and selected/top2 Logprobs. Full Raw/Processed Logits, KV bytes and numeric traces of other original requests are NOT_COLLECTED.",
-        "Chat and Responses first-turn outputs differ across backends. Their original clients carry different generated history into turn2, so turn2 is not a same-input arithmetic comparison. Original full Token IDs and first divergence positions are NOT_COLLECTED; actual texts and reasoning are retained. A returned reasoning item may contain only a newline; this claim concerns API transport, not reasoning quality.",
-        "Tool calls verify function name and JSON arguments in all auto/named and stream/nonstream modes. The original client does not invoke an external weather service.",
-        "All actual model runs retain cb56b62 source identity. Current main changed only buffers.py N-gram metadata and compile-only warmup. Explicit FP16 source review and the actual da138 CUDA boundary regression support reuse; no historical run is relabeled."
+        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
+        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
+        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
+        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
+        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
+        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
+        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
+        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12426,9 +12440,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r152_jittor_reasoning_originals",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_NINE_ORIGINAL_REQUESTS_AND_PROTOCOL_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original assertions cover reasoning/tool JSON/Responses history protocol; not model numerical accuracy. Actual original output differences retained; separate matched128 first-question Logprobs do not assert numeric coverage for these other inputs."
+          },
+          "selection": {
+            "reason": "Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors",
+            "target_level": "L1",
+            "command": "python <private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately",
+            "reference_command": "python <independent-private-controller> native native_03; all original Reasoning clients and independent128sample"
+          },
+          "scope": "Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
@@ -12461,17 +12490,7 @@
                 "dtype": "float16"
               }
             }
-          },
-          "selection": {
-            "reason": "Complete every original request and field assertion for the declared Qwen3 configuration",
-            "target_level": "L1",
-            "command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py jittor jittor_01; exact environment and source selection in raw receipts",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py native native_01; exact environment and source selection in raw receipts"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r60_jittor_reasoning"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12491,6 +12510,14 @@
         "actual_cuda_zero_jittor_fallback",
         "api_and_real_enginecore_exit0",
         "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "validation_history": [
+        {
+          "reason": "Independent actual newFramework full Reasoning workload and existing descriptive numerical scope; original history and failed observer paths retained",
+          "actual_adapter": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+          "new_run_id": "r152_jittor_reasoning_originals",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
@@ -12499,10 +12526,10 @@
       "catalog_refs": [
         "example:examples/reasoning/openai_chat_completion_with_reasoning.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -12511,58 +12538,72 @@
       "models": [
         {
           "checkpoint": "Qwen3-8B",
-          "revision": "NOT_COLLECTED; exact local content hashes",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "e8528bad15e11c956e7982dd19d8f4435127a2448cffbe337a0945483a9ada05"
+          "revision": "NOT_COLLECTED; exact local checkpoint/Tokenizer file hashes",
+          "file_manifest_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf"
         }
       ],
       "parameters": {
         "dtype": "float16",
-        "input": "Unmodified openai_chat_completion_with_reasoning.py; all its original requests and response semantics",
+        "input": "Unmodified openai_chat_completion_with_reasoning.py; all original requests and parser/history semantics",
         "tensor_parallel_size": 1,
+        "enforce_eager": true,
         "seed": 7,
-        "temperature": 0,
+        "temperature": 0.0,
         "max_new_tokens": 2048,
+        "max_model_len": 4096,
         "attention_backend": "TRITON_ATTN",
         "reasoning_parser": "qwen3",
-        "tool_call_parser": "hermes"
+        "tool_call_parser": "hermes",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/reasoning/openai_chat_completion_with_reasoning.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r60_native_reasoning",
-        "comparison": "Identical local checkpoint content, original client, FP16, public server parameters, TRITON_ATTN and physical GPU. Actual output differences and Responses turn2 history differences are retained."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r152_native_reasoning_originals_and_numeric",
+        "comparison": "Same actual checkpoint/dtype/public service config/GPU and original sources. Second-turn generated histories differ and are not same-input arithmetic comparisons."
       },
       "tolerances": {
-        "l2": "Descriptive first-Chat-question API Logprobs only; no bitwise or universal Max threshold. Tool/Responses claims concern protocol semantics."
+        "policy": "Existing descriptiveL2; no bitwise or uniform numerical threshold"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float16",
+        "fallback_count": 0,
+        "actual_jittor_variables": true,
+        "physical_GPU_identity": "Matched privately; UUID not published",
+        "Core_global_profile": null,
+        "Core_global_trace": null
       },
       "performance": {},
       "evidence": [
         "r60_native_reasoning",
         "r60_jittor_reasoning",
         "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json"
+        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
+        "r152_native_reasoning_originals_and_numeric",
+        "r152_jittor_reasoning_originals",
+        "r152_jittor_reasoning_numeric_stage",
+        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json"
       ],
       "limitations": [
-        "Only the declared Qwen3-8B/FP16/TP1/eager configuration with qwen3 reasoning and Hermes tool parsers. Other models, dtypes, parallel layouts, performance and reasoning-quality benchmarks are not claimed.",
-        "Both endpoints initially truncated ordinary Chat and stream at 1024 tokens without a final answer. Those two sources were completed at 2048; the complete Tool and Responses 1024 runs were reused. Original limited runs remain in evidence.",
-        "A long auxiliary Jittor Logprob request timed out after480s after both original clients had completed. This error and clean cleanup are retained. Numerical evidence is a separate matched128-token first-Chat-question request with returned Token IDs and selected/top2 Logprobs. Full Raw/Processed Logits, KV bytes and numeric traces of other original requests are NOT_COLLECTED.",
-        "Chat and Responses first-turn outputs differ across backends. Their original clients carry different generated history into turn2, so turn2 is not a same-input arithmetic comparison. Original full Token IDs and first divergence positions are NOT_COLLECTED; actual texts and reasoning are retained. A returned reasoning item may contain only a newline; this claim concerns API transport, not reasoning quality.",
-        "Tool calls verify function name and JSON arguments in all auto/named and stream/nonstream modes. The original client does not invoke an external weather service.",
-        "All actual model runs retain cb56b62 source identity. Current main changed only buffers.py N-gram metadata and compile-only warmup. Explicit FP16 source review and the actual da138 CUDA boundary regression support reuse; no historical run is relabeled."
+        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
+        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
+        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
+        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
+        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
+        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
+        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
+        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12571,9 +12612,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r152_jittor_reasoning_originals",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_NINE_ORIGINAL_REQUESTS_AND_PROTOCOL_ASSERTIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All four byte-identical official clients; all9 original requests per endpoint; uniform public2048 cap, FP16/TP1/eager/Qwen3-8B/qwen3 reasoning/Hermes tools; independent128-token first-question selected/top2 logprob sample. Raw/processed full logits NOT_COLLECTED. No numerical threshold/performance claim."
+          },
+          "selection": {
+            "reason": "Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately",
+            "reference_command": "python <independent-private-controller> native native_03; all original Reasoning clients and independent128sample"
+          },
+          "scope": "Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
@@ -12606,17 +12662,7 @@
                 "dtype": "float16"
               }
             }
-          },
-          "selection": {
-            "reason": "Complete every original request and field assertion for the declared Qwen3 configuration",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py jittor jittor_2048_missing_01; exact environment and source selection in raw receipts",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py native native_2048_missing_01; exact environment and source selection in raw receipts"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r60_jittor_reasoning"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12636,6 +12682,14 @@
         "actual_cuda_zero_jittor_fallback",
         "api_and_real_enginecore_exit0",
         "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "validation_history": [
+        {
+          "reason": "Independent actual newFramework full Reasoning workload and existing descriptive numerical scope; original history and failed observer paths retained",
+          "actual_adapter": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+          "new_run_id": "r152_jittor_reasoning_originals",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
@@ -12644,10 +12698,10 @@
       "catalog_refs": [
         "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -12656,58 +12710,72 @@
       "models": [
         {
           "checkpoint": "Qwen3-8B",
-          "revision": "NOT_COLLECTED; exact local content hashes",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "e8528bad15e11c956e7982dd19d8f4435127a2448cffbe337a0945483a9ada05"
+          "revision": "NOT_COLLECTED; exact local checkpoint/Tokenizer file hashes",
+          "file_manifest_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf"
         }
       ],
       "parameters": {
         "dtype": "float16",
-        "input": "Unmodified openai_chat_completion_with_reasoning_streaming.py; all its original requests and response semantics",
+        "input": "Unmodified openai_chat_completion_with_reasoning_streaming.py; all original requests and parser/history semantics",
         "tensor_parallel_size": 1,
+        "enforce_eager": true,
         "seed": 7,
-        "temperature": 0,
+        "temperature": 0.0,
         "max_new_tokens": 2048,
+        "max_model_len": 4096,
         "attention_backend": "TRITON_ATTN",
         "reasoning_parser": "qwen3",
-        "tool_call_parser": "hermes"
+        "tool_call_parser": "hermes",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r60_native_reasoning",
-        "comparison": "Identical local checkpoint content, original client, FP16, public server parameters, TRITON_ATTN and physical GPU. Actual output differences and Responses turn2 history differences are retained."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r152_native_reasoning_originals_and_numeric",
+        "comparison": "Same actual checkpoint/dtype/public service config/GPU and original sources. Second-turn generated histories differ and are not same-input arithmetic comparisons."
       },
       "tolerances": {
-        "l2": "Descriptive first-Chat-question API Logprobs only; no bitwise or universal Max threshold. Tool/Responses claims concern protocol semantics."
+        "policy": "Existing descriptiveL2; no bitwise or uniform numerical threshold"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float16",
+        "fallback_count": 0,
+        "actual_jittor_variables": true,
+        "physical_GPU_identity": "Matched privately; UUID not published",
+        "Core_global_profile": null,
+        "Core_global_trace": null
       },
       "performance": {},
       "evidence": [
         "r60_native_reasoning",
         "r60_jittor_reasoning",
         "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json"
+        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
+        "r152_native_reasoning_originals_and_numeric",
+        "r152_jittor_reasoning_originals",
+        "r152_jittor_reasoning_numeric_stage",
+        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json"
       ],
       "limitations": [
-        "Only the declared Qwen3-8B/FP16/TP1/eager configuration with qwen3 reasoning and Hermes tool parsers. Other models, dtypes, parallel layouts, performance and reasoning-quality benchmarks are not claimed.",
-        "Both endpoints initially truncated ordinary Chat and stream at 1024 tokens without a final answer. Those two sources were completed at 2048; the complete Tool and Responses 1024 runs were reused. Original limited runs remain in evidence.",
-        "A long auxiliary Jittor Logprob request timed out after480s after both original clients had completed. This error and clean cleanup are retained. Numerical evidence is a separate matched128-token first-Chat-question request with returned Token IDs and selected/top2 Logprobs. Full Raw/Processed Logits, KV bytes and numeric traces of other original requests are NOT_COLLECTED.",
-        "Chat and Responses first-turn outputs differ across backends. Their original clients carry different generated history into turn2, so turn2 is not a same-input arithmetic comparison. Original full Token IDs and first divergence positions are NOT_COLLECTED; actual texts and reasoning are retained. A returned reasoning item may contain only a newline; this claim concerns API transport, not reasoning quality.",
-        "Tool calls verify function name and JSON arguments in all auto/named and stream/nonstream modes. The original client does not invoke an external weather service.",
-        "All actual model runs retain cb56b62 source identity. Current main changed only buffers.py N-gram metadata and compile-only warmup. Explicit FP16 source review and the actual da138 CUDA boundary regression support reuse; no historical run is relabeled."
+        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
+        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
+        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
+        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
+        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
+        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
+        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
+        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12716,9 +12784,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r152_jittor_reasoning_originals",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_NINE_ORIGINAL_REQUESTS_AND_PROTOCOL_ASSERTIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All four byte-identical official clients; all9 original requests per endpoint; uniform public2048 cap, FP16/TP1/eager/Qwen3-8B/qwen3 reasoning/Hermes tools; independent128-token first-question selected/top2 logprob sample. Raw/processed full logits NOT_COLLECTED. No numerical threshold/performance claim."
+          },
+          "selection": {
+            "reason": "Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors",
+            "target_level": "L2",
+            "command": "python <private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately",
+            "reference_command": "python <independent-private-controller> native native_03; all original Reasoning clients and independent128sample"
+          },
+          "scope": "Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
@@ -12751,17 +12834,7 @@
                 "dtype": "float16"
               }
             }
-          },
-          "selection": {
-            "reason": "Complete every original request and field assertion for the declared Qwen3 configuration",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py jittor jittor_2048_missing_01; exact environment and source selection in raw receipts",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py native native_2048_missing_01; exact environment and source selection in raw receipts"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r60_jittor_reasoning"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12781,6 +12854,14 @@
         "actual_cuda_zero_jittor_fallback",
         "api_and_real_enginecore_exit0",
         "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "validation_history": [
+        {
+          "reason": "Independent actual newFramework full Reasoning workload and existing descriptive numerical scope; original history and failed observer paths retained",
+          "actual_adapter": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+          "new_run_id": "r152_jittor_reasoning_originals",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
@@ -12789,10 +12870,10 @@
       "catalog_refs": [
         "example:examples/reasoning/openai_responses_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -12801,58 +12882,72 @@
       "models": [
         {
           "checkpoint": "Qwen3-8B",
-          "revision": "NOT_COLLECTED; exact local content hashes",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "e8528bad15e11c956e7982dd19d8f4435127a2448cffbe337a0945483a9ada05"
+          "revision": "NOT_COLLECTED; exact local checkpoint/Tokenizer file hashes",
+          "file_manifest_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
+          "file_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf"
         }
       ],
       "parameters": {
         "dtype": "float16",
-        "input": "Unmodified openai_responses_client.py; all its original requests and response semantics",
+        "input": "Unmodified openai_responses_client.py; all original requests and parser/history semantics",
         "tensor_parallel_size": 1,
+        "enforce_eager": true,
         "seed": 7,
-        "temperature": 0,
-        "max_new_tokens": 1024,
+        "temperature": 0.0,
+        "max_new_tokens": 2048,
+        "max_model_len": 4096,
         "attention_backend": "TRITON_ATTN",
         "reasoning_parser": "qwen3",
-        "tool_call_parser": "hermes"
+        "tool_call_parser": "hermes",
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/reasoning/openai_responses_client.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r60_native_reasoning",
-        "comparison": "Identical local checkpoint content, original client, FP16, public server parameters, TRITON_ATTN and physical GPU. Actual output differences and Responses turn2 history differences are retained."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r152_native_reasoning_originals_and_numeric",
+        "comparison": "Same actual checkpoint/dtype/public service config/GPU and original sources. Second-turn generated histories differ and are not same-input arithmetic comparisons."
       },
       "tolerances": {
-        "l2": "Descriptive first-Chat-question API Logprobs only; no bitwise or universal Max threshold. Tool/Responses claims concern protocol semantics."
+        "policy": "Existing descriptiveL2; no bitwise or uniform numerical threshold"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "dtype": "float16",
+        "fallback_count": 0,
+        "actual_jittor_variables": true,
+        "physical_GPU_identity": "Matched privately; UUID not published",
+        "Core_global_profile": null,
+        "Core_global_trace": null
       },
       "performance": {},
       "evidence": [
         "r60_native_reasoning",
         "r60_jittor_reasoning",
         "/home/chk/jittor-lab/_state/support-reasoning-b-r60/REASONING_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json"
+        "/home/chk/jittor-lab/_state/support-reasoning-b-r60/MODEL_IDENTITY.json",
+        "r152_native_reasoning_originals_and_numeric",
+        "r152_jittor_reasoning_originals",
+        "r152_jittor_reasoning_numeric_stage",
+        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json"
       ],
       "limitations": [
-        "Only the declared Qwen3-8B/FP16/TP1/eager configuration with qwen3 reasoning and Hermes tool parsers. Other models, dtypes, parallel layouts, performance and reasoning-quality benchmarks are not claimed.",
-        "Both endpoints initially truncated ordinary Chat and stream at 1024 tokens without a final answer. Those two sources were completed at 2048; the complete Tool and Responses 1024 runs were reused. Original limited runs remain in evidence.",
-        "A long auxiliary Jittor Logprob request timed out after480s after both original clients had completed. This error and clean cleanup are retained. Numerical evidence is a separate matched128-token first-Chat-question request with returned Token IDs and selected/top2 Logprobs. Full Raw/Processed Logits, KV bytes and numeric traces of other original requests are NOT_COLLECTED.",
-        "Chat and Responses first-turn outputs differ across backends. Their original clients carry different generated history into turn2, so turn2 is not a same-input arithmetic comparison. Original full Token IDs and first divergence positions are NOT_COLLECTED; actual texts and reasoning are retained. A returned reasoning item may contain only a newline; this claim concerns API transport, not reasoning quality.",
-        "Tool calls verify function name and JSON arguments in all auto/named and stream/nonstream modes. The original client does not invoke an external weather service.",
-        "All actual model runs retain cb56b62 source identity. Current main changed only buffers.py N-gram metadata and compile-only warmup. Explicit FP16 source review and the actual da138 CUDA boundary regression support reuse; no historical run is relabeled."
+        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
+        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
+        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
+        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
+        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
+        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
+        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
+        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12861,9 +12956,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r152_jittor_reasoning_originals",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_NINE_ORIGINAL_REQUESTS_AND_PROTOCOL_ASSERTIONS",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Original assertions cover reasoning/tool JSON/Responses history protocol; not model numerical accuracy. Actual original output differences retained; separate matched128 first-question Logprobs do not assert numeric coverage for these other inputs."
+          },
+          "selection": {
+            "reason": "Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors",
+            "target_level": "L1",
+            "command": "python <private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately",
+            "reference_command": "python <independent-private-controller> native native_03; all original Reasoning clients and independent128sample"
+          },
+          "scope": "Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "cb56b62f80ffca4572519f8c73e4e1cdd7c5abd9",
@@ -12896,17 +13006,7 @@
                 "dtype": "float16"
               }
             }
-          },
-          "selection": {
-            "reason": "Complete every original request and field assertion for the declared Qwen3 configuration",
-            "target_level": "L1",
-            "command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py jittor jittor_01; exact environment and source selection in raw receipts",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-reasoning-b-r60/run_reasoning.py native native_01; exact environment and source selection in raw receipts"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r60_jittor_reasoning"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12926,6 +13026,14 @@
         "actual_cuda_zero_jittor_fallback",
         "api_and_real_enginecore_exit0",
         "declared_numeric_sample_and_output_differences_recorded"
+      ],
+      "validation_history": [
+        {
+          "reason": "Independent actual newFramework full Reasoning workload and existing descriptive numerical scope; original history and failed observer paths retained",
+          "actual_adapter": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
+          "new_run_id": "r152_jittor_reasoning_originals",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
