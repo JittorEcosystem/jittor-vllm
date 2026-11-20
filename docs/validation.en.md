@@ -442,9 +442,21 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r173 jittor e5 v1 official](#execution-r173-jittor-e5-v1-official) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/basic/offline_inference/embed.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official text prompts; complete MEAN-pooled normalized4x384 final embedding vectors; no generation or token sampling", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384", "prompts": ["Hello, my name is", "The president of the United States is", "The capital of France is", "The future of AI is"], "runner": "pooling", "seed": 7, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Frozen actual c12 Native same original source, checkpoint/tokenizer/FP32/V1/config/prompts/GPU; full4x384 vectors", "run_id": "r166_native_e5_v1_official"}; {"l2": "Descriptive full-output L2; no threshold or bitwise promise"} | 98dff2a / 2e46cfc / d44a631 | ["Only the declared local E5-small-v2 FP32 TP1 eager V1 TRITON configuration, not default E5/V2 or the entire seven-source Embedding group.", "Descriptive full normalized 4x384 output-vector comparison; no numerical threshold or bitwise/quality/performance claim.", "Three generic API source workflows are NOT_RUN_NOW_ELIGIBLE_ON_CANDIDATE, not currently blocked by the resolved selected Bert warmup. Three Jina/Matryoshka workflows lack required dedicated checkpoint.", "Actual Native c12, historical Jittor c12 initialization failure, and current Jittor d44a identities remain distinct. Native does not load adapter; source/checkpoint/tokenizer/config/GPU/input equality and parent impact review permit frozen Native reuse."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/basic/offline_inference/embed.py` / cuda | reason: New exact candidate resolves selected Bert V1 warmup, original4prompt/embed logic preserved; full outputs independently compared; target_level: L2; command: Byte-preserved official embed.py with declared local E5-small-v2 FP32TP1eagerV1TRITON settings; reference_command: Same original script/model/config/prompts/GPU in frozen independent Native run | Partially verified; ["Only the declared local E5-small-v2 FP32 TP1 eager V1 TRITON configuration, not default E5/V2 or the entire seven-source Embedding group.", "Descriptive full normalized 4x384 output-vector comparison; no numerical threshold or bitwise/quality/performance claim.", "Three generic API source workflows are NOT_RUN_NOW_ELIGIBLE_ON_CANDIDATE, not currently blocked by the resolved selected Bert warmup. Three Jina/Matryoshka workflows lack required dedicated checkpoint.", "Actual Native c12, historical Jittor c12 initialization failure, and current Jittor d44a identities remain distinct. Native does not load adapter; source/checkpoint/tokenizer/config/GPU/input equality and parent impact review permit frozen Native reuse."]; Only this original source selected E5V1 config; not default V2 or seven-source whole group |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-pooling-score"></a>
 
@@ -1642,7 +1654,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`eb9a2ee`](https://github.com/JittorEcosystem/jittor-vllm/commit/eb9a2ee4b0471187635d92133ede5a9b04002c10)
+- vLLM integration: [`d44a631`](https://github.com/JittorEcosystem/jittor-vllm/commit/d44a631132e56e2466916f25545f667f1ef2f11a)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -9489,6 +9501,140 @@ Nonfinite: {"jittor": 0, "native": 0}
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r166-native-e5-v1-official"></a>
+
+### PyTorch — r166 native e5 v1 official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r166-jittor-e5-v1-initialization-failure"></a>
+
+### Jittor — r166 jittor e5 v1 initialization failure
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-r173-jittor-e5-v1-official"></a>
+
+### Jittor — r173 jittor e5 v1 official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All original four prompt inputs and all1536 normalized FP32 embedding elements; same checkpoint/tokenizer/inputIDs/config/GPU, exact original source. Descriptive full-vector L2 without threshold; no V2/online/other-model claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| full_normalized_embeddings (torch.float32 actual model and output;storedfloat32) | 7.351674139499664e-05 | 1.495262930006902e-05 | 5.4215686395764366e-05 | 1.9313811785376482e-05 | 0.020393038157168922 |
+
+Discrete: {"Raw_logits": "NOT_APPLICABLE: final pooling-vector interface", "all_outputs_finished": true, "all_prompt_TokenIDs_equal": true, "dimension": 384, "generated_TokenIDs": "NOT_APPLICABLE: pooling outputs embeddings, not generated tokens", "original_prompt_count": 4, "output_vector_count": 4}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r172-native-bert-storage-regressions"></a>
+
+### PyTorch — b r172 native bert storage regressions
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 9 |
+
+<a id="execution-b-r172-jittor-bert-storage-regressions"></a>
+
+### Jittor — b r172 jittor bert storage regressions
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 9 |
+
+<a id="execution-b-r172-jittor-existing-kv-attention"></a>
+
+### Jittor — b r172 jittor existing kv attention
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-b-r172-jittor-existing-kv-attention-float32"></a>
+
+### Jittor — b r172 jittor existing kv attention float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r172-jittor-existing-kv-attention-float16"></a>
+
+### Jittor — b r172 jittor existing kv attention float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r172-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor — b r172 jittor existing kv attention bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+  "adapter_code_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -66696,6 +66696,1085 @@
         "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
         "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
       }
+    },
+    "r166_native_e5_v1_official": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "c12ac9708ca1a81be922f796ca61129745bf1d6f",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/basic/offline_inference/embed.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/embed.py": "01b0ce28280a6c222b145b018479e65fd3133b4ae73a1a8777f7b0e88ff1f243"
+      },
+      "collected": [],
+      "passed": 1,
+      "passed_count_scope": "complete byte-preserved official-source workflow, not request count",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "official_requests_completed": 4,
+      "output_vector_count": 4,
+      "output_dimension": 384,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/native_official_v1_01/receipt.json",
+      "raw_sha256": "e94b8a4223aa21c76bb0be226cf824083788738c984a68b4f28b256dda6a9dcb",
+      "result": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/native_official_v1_01/result.json",
+        "sha256": "677ce6e91c0a86bda9aeb5eef62011f125a4f44480ba126741c146e1f34e6b45"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/native_official_v1_01/run.log",
+        "sha256": "30a21f6bbc6d295ec436f32f752c0f24bf518f376438eb5783ff18ffaeabe2df"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "7ac031f1a87c64bd9ab50afa9330ad5715ce5216d8ed372a26d8f8e4e7aa8d5b"
+      },
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "command": [
+        "<existing-isolated-model-python>",
+        "<private-official-runpy-controller>",
+        "--model",
+        "<existing-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--enforce-eager",
+        "--seed",
+        "7",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only the declared local E5-small-v2 FP32 TP1 eager V1 TRITON configuration, not default E5/V2 or the entire seven-source Embedding group.",
+        "Descriptive full normalized 4x384 output-vector comparison; no numerical threshold or bitwise/quality/performance claim.",
+        "Three generic API source workflows are NOT_RUN_NOW_ELIGIBLE_ON_CANDIDATE, not currently blocked by the resolved selected Bert warmup. Three Jina/Matryoshka workflows lack required dedicated checkpoint.",
+        "Actual Native c12, historical Jittor c12 initialization failure, and current Jittor d44a identities remain distinct. Native does not load adapter; source/checkpoint/tokenizer/config/GPU/input equality and parent impact review permit frozen Native reuse."
+      ],
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 149,
+      "input_prompt_TokenIDs": [
+        [
+          101,
+          7592,
+          1010,
+          2026,
+          2171,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2343,
+          1997,
+          1996,
+          2142,
+          2163,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          3007,
+          1997,
+          2605,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2925,
+          1997,
+          9932,
+          2003,
+          102
+        ]
+      ],
+      "input_output_count": 4,
+      "all_outputs_finished": true,
+      "output_finite": true,
+      "full_output_vectors": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/NATIVE_COMPLETE_EMBEDDINGS.npy",
+        "sha256": "576b2e7b38082c1b81ba7c75e3836d508c58980f0f3162ea862538abf7ea431a"
+      }
+    },
+    "r166_jittor_e5_v1_initialization_failure": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "NOT_COLLECTED_WORKER_NOT_READY",
+      "source_adapter_commit": "c12ac9708ca1a81be922f796ca61129745bf1d6f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/basic/offline_inference/embed.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/embed.py": "01b0ce28280a6c222b145b018479e65fd3133b4ae73a1a8777f7b0e88ff1f243"
+      },
+      "collected": [],
+      "passed": 0,
+      "passed_count_scope": "complete byte-preserved official-source workflow, not request count",
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": null,
+      "device_execution_verified": false,
+      "official_requests_completed": 0,
+      "output_vector_count": 0,
+      "output_dimension": null,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/jittor_official_v1_01/receipt.json",
+      "raw_sha256": "5ab4d621f5494091251f8301492c7df5818c5499edeff36bf60c2953a478516e",
+      "result": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/jittor_official_v1_01/result.json",
+        "sha256": "b5054aad10378fdcd5ac6bcaa2ab930b1fba26a2a375ad88f76d3288ab3e3fc2"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/jittor_official_v1_01/run.log",
+        "sha256": "5a2cceedf4a298cd8eaaa137117414cae10ccf8a8806e93ae5213569279d6de0"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "7ac031f1a87c64bd9ab50afa9330ad5715ce5216d8ed372a26d8f8e4e7aa8d5b"
+      },
+      "owned_Core_exit_codes": [
+        1
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 1,
+          "alive": false
+        }
+      ],
+      "command": [
+        "<existing-isolated-model-python>",
+        "<private-official-runpy-controller>",
+        "--model",
+        "<existing-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--enforce-eager",
+        "--seed",
+        "7",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only the declared local E5-small-v2 FP32 TP1 eager V1 TRITON configuration, not default E5/V2 or the entire seven-source Embedding group.",
+        "Descriptive full normalized 4x384 output-vector comparison; no numerical threshold or bitwise/quality/performance claim.",
+        "Three generic API source workflows are NOT_RUN_NOW_ELIGIBLE_ON_CANDIDATE, not currently blocked by the resolved selected Bert warmup. Three Jina/Matryoshka workflows lack required dedicated checkpoint.",
+        "Actual Native c12, historical Jittor c12 initialization failure, and current Jittor d44a identities remain distinct. Native does not load adapter; source/checkpoint/tokenizer/config/GPU/input equality and parent impact review permit frozen Native reuse."
+      ],
+      "failure_stage": "Weights loaded; actual V1 Bert warmup before ready or original embed requests",
+      "first_error": "AttributeError: 'Tensor' object has no attribute 'bitwise_and_'",
+      "fallback_before": "NOT_COLLECTED",
+      "fallback_final": "NOT_COLLECTED",
+      "actual_postload_parameter_RPC": "NOT_COLLECTED",
+      "actual_worker_Core_RPC": "NOT_COLLECTED",
+      "device_execution_scope": "Actual CUDA-enabled startup/weights and warmup logs only; no ready-worker parameter verification or completed inference claimed",
+      "l2_status": "NOT_COLLECTED_NO_JITTOR_VECTORS",
+      "historical_first_error_audit": {
+        "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/OFFICIAL_EMBEDDING_PAIR_AUDIT.json",
+        "sha256": "1aafe4ff976830d9967b6b2fc9417db9c8e4391ad20c0e763b7f31bea2bc0674"
+      },
+      "nonfatal_warning": "Caught DeepGemm libtorch import warning precedes fatal Bert error and is not the fatal cause"
+    },
+    "r173_jittor_e5_v1_official": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/basic/offline_inference/embed.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/embed.py": "01b0ce28280a6c222b145b018479e65fd3133b4ae73a1a8777f7b0e88ff1f243"
+      },
+      "collected": [],
+      "passed": 1,
+      "passed_count_scope": "complete byte-preserved official-source workflow, not request count",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "official_requests_completed": 4,
+      "output_vector_count": 4,
+      "output_dimension": 384,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-embedding-pr122-independent-b2-r173/jittor_official_v1_01/receipt.json",
+      "raw_sha256": "eed8c7a9e93a84fab183ba06fd2a891495e7f852cecf0f8243bccfd34d37ffaa",
+      "result": {
+        "artifact": "private-evidence:support-embedding-pr122-independent-b2-r173/jittor_official_v1_01/result.json",
+        "sha256": "12f1b22998a82ff218f5123720673ab7b049bd549437c401f65b0fde715aa0d1"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-pr122-independent-b2-r173/jittor_official_v1_01/run.log",
+        "sha256": "aca9c3e3c1dfe59b201ae110bf976cca7b11366844fbacefced66c163321d564"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-embedding-pr122-independent-b2-r173/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "7e573cc26ab3106870e0f96cfdc265d93c94197861e65685f94707c61edb8601"
+      },
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "command": [
+        "<existing-isolated-model-python>",
+        "<private-official-runpy-controller>",
+        "--model",
+        "<existing-e5-small-v2-checkpoint>",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--enforce-eager",
+        "--seed",
+        "7",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--attention-config",
+        "TRITON_ATTN",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only the declared local E5-small-v2 FP32 TP1 eager V1 TRITON configuration, not default E5/V2 or the entire seven-source Embedding group.",
+        "Descriptive full normalized 4x384 output-vector comparison; no numerical threshold or bitwise/quality/performance claim.",
+        "Three generic API source workflows are NOT_RUN_NOW_ELIGIBLE_ON_CANDIDATE, not currently blocked by the resolved selected Bert warmup. Three Jina/Matryoshka workflows lack required dedicated checkpoint.",
+        "Actual Native c12, historical Jittor c12 initialization failure, and current Jittor d44a identities remain distinct. Native does not load adapter; source/checkpoint/tokenizer/config/GPU/input equality and parent impact review permit frozen Native reuse."
+      ],
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 149,
+      "input_prompt_TokenIDs": [
+        [
+          101,
+          7592,
+          1010,
+          2026,
+          2171,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2343,
+          1997,
+          1996,
+          2142,
+          2163,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          3007,
+          1997,
+          2605,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2925,
+          1997,
+          9932,
+          2003,
+          102
+        ]
+      ],
+      "input_output_count": 4,
+      "all_outputs_finished": true,
+      "output_finite": true,
+      "full_output_vectors": {
+        "artifact": "private-evidence:support-embedding-pr122-independent-b2-r173/JITTOR_COMPLETE_EMBEDDINGS.npy",
+        "sha256": "887d54205ca2dfdd5530adcfc45f50c89b882c4ce00fd0da4e93cf20fdca9314"
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "passed_conditions": [],
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-pr122-independent-b2-r173/OFFICIAL_EMBEDDING_PAIR_AUDIT.json",
+        "sha256": "712ee0a68fcff9eb3182b99d665ec7176a639909ff633d4a74c2cc440a80e185"
+      },
+      "l2_audit": {
+        "reference_run_id": "r166_native_e5_v1_official",
+        "raw_artifact": "private-evidence:support-embedding-pr122-independent-b2-r173/OFFICIAL_EMBEDDING_PAIR_AUDIT.json",
+        "raw_sha256": "712ee0a68fcff9eb3182b99d665ec7176a639909ff633d4a74c2cc440a80e185",
+        "outputs": {
+          "full_normalized_embeddings": {
+            "dtype": "torch.float32 actual model and output;storedfloat32",
+            "shape": [
+              4,
+              384
+            ],
+            "elements": 1536,
+            "max_abs": 7.351674139499664e-05,
+            "mean_abs": 1.495262930006902e-05,
+            "p99_abs": 5.4215686395764366e-05,
+            "rmse": 1.9313811785376482e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+              "zero_reference_count": 0,
+              "max": 0.4130561567597919,
+              "mean": 0.001692491770138166,
+              "p99": 0.020393038157168922
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "normalization": "MEAN sentence pooling and configured activation normalization",
+            "native_norms": [
+              0.999999965667839,
+              0.9999999705824163,
+              0.9999999983531854,
+              1.0000000297105447
+            ],
+            "jittor_norms": [
+              1.0000000038731447,
+              0.9999999579592708,
+              1.000000014160127,
+              1.0000000057685035
+            ],
+            "per_request_metrics": [
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 2.983957529067993e-05,
+                "mean_abs": 8.737709852842576e-06,
+                "p99_abs": 2.5661438703536993e-05,
+                "rmse": 1.0653205831099567e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.04394670815934648,
+                  "mean": 0.0009301406373710559,
+                  "p99": 0.018222233519112882
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 6.84596598148346e-05,
+                "mean_abs": 1.767006396372987e-05,
+                "p99_abs": 5.96825778484345e-05,
+                "rmse": 2.260046951609788e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.035515892636902795,
+                  "mean": 0.0013075066148112377,
+                  "p99": 0.013975353584642148
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 6.045214831829071e-05,
+                "mean_abs": 1.570983992375356e-05,
+                "p99_abs": 5.081307142972947e-05,
+                "rmse": 1.9800198469983073e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.14767766688115289,
+                  "mean": 0.0018453603739259138,
+                  "p99": 0.015587326222141984
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 7.351674139499664e-05,
+                "mean_abs": 1.7692903459950077e-05,
+                "p99_abs": 5.764275789260868e-05,
+                "rmse": 2.1812231120296394e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+                  "zero_reference_count": 0,
+                  "max": 0.4130561567597919,
+                  "mean": 0.0026869594544444574,
+                  "p99": 0.0467478264103369
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              }
+            ]
+          }
+        },
+        "discrete": {
+          "original_prompt_count": 4,
+          "output_vector_count": 4,
+          "dimension": 384,
+          "all_prompt_TokenIDs_equal": true,
+          "all_outputs_finished": true,
+          "generated_TokenIDs": "NOT_APPLICABLE: pooling outputs embeddings, not generated tokens",
+          "Raw_logits": "NOT_APPLICABLE: final pooling-vector interface"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "model_manifest": {
+            "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+            "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "convert_type": "none",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+          "prompts": [
+            "Hello, my name is",
+            "The president of the United States is",
+            "The capital of France is",
+            "The future of AI is"
+          ],
+          "same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+        },
+        "scope": "All original four prompt inputs and all1536 normalized FP32 embedding elements; same checkpoint/tokenizer/inputIDs/config/GPU, exact original source. Descriptive full-vector L2 without threshold; no V2/online/other-model claim."
+      }
+    },
+    "b_r172_native_bert_storage_regressions": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_decode_retains_original_storage_and_token_type_readers[direct-dtype0]",
+        "::test_decode_retains_original_storage_and_token_type_readers[direct-dtype1]",
+        "::test_decode_retains_original_storage_and_token_type_readers[offset_view-dtype0]",
+        "::test_decode_retains_original_storage_and_token_type_readers[offset_view-dtype1]",
+        "::test_decode_retains_original_storage_and_token_type_readers[empty-dtype0]",
+        "::test_decode_retains_original_storage_and_token_type_readers[empty-dtype1]",
+        "::test_invalid_float_rejected_without_input_write",
+        "::test_strided_input_preserves_base_and_pending_token_type_reader[dtype0]",
+        "::test_strided_input_preserves_base_and_pending_token_type_reader[dtype1]"
+      ],
+      "official_nodes": [],
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "int32",
+          "int64"
+        ],
+        "device": "cuda",
+        "scope": "Seven Adapter Bert guards/storage cases plus two private nonunit-stride storage-reader cases; no new official pytest nodes"
+      },
+      "raw_artifact": "private-evidence:support-bert-token-independent-b-r172/native_cuda_01/evidence.json",
+      "raw_sha256": "6358f6d615fd41088d28858a8131d6e41bef3150cb18a235b9ca2e965a234b94",
+      "receipt": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/native_cuda_01/receipt.json",
+        "sha256": "458fce485afbfe556db98de4ca5214725bd4e244ca6d356b47dce1d596e5e736"
+      },
+      "stdout_sha256": "e973c9d1df92a3f54923a7276be6a285e5537fd2e61a08a50221e52b670030b7",
+      "command": [
+        "<isolated-existing-python>",
+        "<private-independent-Bert-storage-controller>",
+        "native"
+      ],
+      "command_redacted": true,
+      "scope": "Exact bit30 results, original input allocation/view mutation, offset and stride2 alias visibility, delayed token-type reader preservation, empty IDs and invalid float rejection. Not encoding/classifier or full task acceptance."
+    },
+    "b_r172_jittor_bert_storage_regressions": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_decode_retains_original_storage_and_token_type_readers[direct-dtype0]",
+        "::test_decode_retains_original_storage_and_token_type_readers[direct-dtype1]",
+        "::test_decode_retains_original_storage_and_token_type_readers[offset_view-dtype0]",
+        "::test_decode_retains_original_storage_and_token_type_readers[offset_view-dtype1]",
+        "::test_decode_retains_original_storage_and_token_type_readers[empty-dtype0]",
+        "::test_decode_retains_original_storage_and_token_type_readers[empty-dtype1]",
+        "::test_invalid_float_rejected_without_input_write",
+        "::test_strided_input_preserves_base_and_pending_token_type_reader[dtype0]",
+        "::test_strided_input_preserves_base_and_pending_token_type_reader[dtype1]"
+      ],
+      "official_nodes": [],
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "int32",
+          "int64"
+        ],
+        "device": "cuda",
+        "scope": "Seven Adapter Bert guards/storage cases plus two private nonunit-stride storage-reader cases; no new official pytest nodes"
+      },
+      "raw_artifact": "private-evidence:support-bert-token-independent-b-r172/jittor_cuda_01/evidence.json",
+      "raw_sha256": "783ac16734c362e69ec8ce8188a172c4c20abdc304e60e3c8ebb510963b5887d",
+      "receipt": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/jittor_cuda_01/receipt.json",
+        "sha256": "a26c7e10a0c5f05a6eb49049d00babc228fe29a8a20153cc37ee15520855b3d4"
+      },
+      "stdout_sha256": "1ef22f69bf2f77ff6199878e40b16e037daff22aab103250efea7a29513e80c2",
+      "command": [
+        "<isolated-existing-python>",
+        "<private-independent-Bert-storage-controller>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "scope": "Exact bit30 results, original input allocation/view mutation, offset and stride2 alias visibility, delayed token-type reader preservation, empty IDs and invalid float rejection. Not encoding/classifier or full task acceptance.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "global_Tensor_inplace_method_not_added": true
+    },
+    "b_r172_jittor_existing_kv_attention": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "Actual unchanged pinned unified_attention after KV writes and current bootstrap activation; six NHD/HND fixtures,129tokens/H2/D128/block128; no model/distributed run"
+      },
+      "raw_artifact": "private-evidence:support-bert-token-independent-b-r172/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "72b07daf30d58db31fab977f38f88b2b2e1887302b6337fbdaf9b45fca570afa",
+      "receipt": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/jittor_cuda_pipeline01/receipt.json",
+        "sha256": "172fa96f3143b35f1092b5f377708a9193c38d541816cef54df6e63e14b8ddb6"
+      },
+      "stdout_sha256": "3ece2484757eea108d55883c0d34e62f9d7ba39d27253672d457d9374fa61383",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/PRODUCT_STORAGE_AND_PIPELINE_AUDIT.json",
+        "sha256": "67649750f7537166762cf419e203328d5c21445017beafbb887a47259df88a81"
+      },
+      "reference_frozen_native_run_id": "b_r166_native_existing_kv_write_attention",
+      "Native_reference_scope": "Reuse actual unchanged Native fixture inputs/pinned kernel at eb9a; not a new Native execution or relabeled source",
+      "paired_case_metrics": [
+        {
+          "name": "float32_NHD",
+          "dtype": "torch.float32",
+          "cache": {
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "attention": {
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "native_reference_actual_source": "eb9a2ee4b0471187635d92133ede5a9b04002c10"
+        },
+        {
+          "name": "float32_HND",
+          "dtype": "torch.float32",
+          "cache": {
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "attention": {
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "native_reference_actual_source": "eb9a2ee4b0471187635d92133ede5a9b04002c10"
+        },
+        {
+          "name": "float16_NHD",
+          "dtype": "torch.float16",
+          "cache": {
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "attention": {
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "native_reference_actual_source": "eb9a2ee4b0471187635d92133ede5a9b04002c10"
+        },
+        {
+          "name": "float16_HND",
+          "dtype": "torch.float16",
+          "cache": {
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "attention": {
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "native_reference_actual_source": "eb9a2ee4b0471187635d92133ede5a9b04002c10"
+        },
+        {
+          "name": "bfloat16_NHD",
+          "dtype": "torch.bfloat16",
+          "cache": {
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "attention": {
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "native_reference_actual_source": "eb9a2ee4b0471187635d92133ede5a9b04002c10"
+        },
+        {
+          "name": "bfloat16_HND",
+          "dtype": "torch.bfloat16",
+          "cache": {
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "attention": {
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "native_reference_actual_source": "eb9a2ee4b0471187635d92133ede5a9b04002c10"
+        }
+      ],
+      "command": [
+        "<isolated-existing-python>",
+        "<private-existing-KVwrite-Attention-fixture>",
+        "jittor"
+      ],
+      "command_redacted": true
+    },
+    "b_r172_jittor_existing_kv_attention_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND KVwrite-to-pinnedAttention cases after current bootstrap activation; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r172_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r166_native_existing_kv_write_attention",
+      "raw_artifact": "private-evidence:support-bert-token-independent-b-r172/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "72b07daf30d58db31fab977f38f88b2b2e1887302b6337fbdaf9b45fca570afa",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/PRODUCT_STORAGE_AND_PIPELINE_AUDIT.json",
+        "sha256": "67649750f7537166762cf419e203328d5c21445017beafbb887a47259df88a81"
+      },
+      "scope": "Selected actual dtype subdivision of the one six-case Jittor process; not extra processes or official unique nodes"
+    },
+    "b_r172_jittor_existing_kv_attention_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND KVwrite-to-pinnedAttention cases after current bootstrap activation; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r172_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r166_native_existing_kv_write_attention",
+      "raw_artifact": "private-evidence:support-bert-token-independent-b-r172/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "72b07daf30d58db31fab977f38f88b2b2e1887302b6337fbdaf9b45fca570afa",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/PRODUCT_STORAGE_AND_PIPELINE_AUDIT.json",
+        "sha256": "67649750f7537166762cf419e203328d5c21445017beafbb887a47259df88a81"
+      },
+      "scope": "Selected actual dtype subdivision of the one six-case Jittor process; not extra processes or official unique nodes"
+    },
+    "b_r172_jittor_existing_kv_attention_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND KVwrite-to-pinnedAttention cases after current bootstrap activation; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r172_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r166_native_existing_kv_write_attention",
+      "raw_artifact": "private-evidence:support-bert-token-independent-b-r172/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "72b07daf30d58db31fab977f38f88b2b2e1887302b6337fbdaf9b45fca570afa",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/PRODUCT_STORAGE_AND_PIPELINE_AUDIT.json",
+        "sha256": "67649750f7537166762cf419e203328d5c21445017beafbb887a47259df88a81"
+      },
+      "scope": "Selected actual dtype subdivision of the one six-case Jittor process; not extra processes or official unique nodes"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -66816,7 +67895,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+    "current_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -67061,6 +68140,10 @@
       "eb9a2ee4b0471187635d92133ede5a9b04002c10": {
         "runtime_tree": "658078e074afa8b4f6f0317cc9ac96420110d634",
         "content_sha256": "5b82ac6e88f0fd8927867197d2566ee0ef073ae320250e96dfe4d0415d17cc5e"
+      },
+      "d44a631132e56e2466916f25545f667f1ef2f11a": {
+        "runtime_tree": "3d07189707d4f374902150127f2511cfddc161d8",
+        "content_sha256": "07d8fb986c9d605ded13cc9988207ce58aad04bdf325da583e011fb8c55eb0b6"
       }
     },
     "content_manifests": {
@@ -67946,13 +69029,54 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "07d8fb986c9d605ded13cc9988207ce58aad04bdf325da583e011fb8c55eb0b6": {
+        "runtime_files": {
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/bootstrap.py": "c308a2c784d2819485523aad965c6cc678086e54ffeab4ee5a8c88421ba62fa8",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/custom_ops.py": "dcf6d69e78d7a4556e36beae5dff8b309cc852466492f792627f9e9d19063284",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -67963,16 +69087,17 @@
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -67982,16 +69107,17 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_merge_attn_states.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68001,30 +69127,31 @@
         "case_reviews": {
           "offline-generation": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/basic/offline_inference/basic.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68033,30 +69160,31 @@
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68065,16 +69193,17 @@
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "44228aa3109237370403d5861dafc56a50158369": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68083,23 +69212,24 @@
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "3c338ddd67510341d92062c6b0204d88130a884f": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68108,39 +69238,40 @@
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float16"
+              "b_r172_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float16"
+              "b_r172_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68149,41 +69280,42 @@
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float16"
+              "b_r172_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float16"
+              "b_r172_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float16"
+              "b_r172_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float16"
+              "b_r172_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "70189818792b0c097e8181ad60ba64af840d93fa": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68192,16 +69324,17 @@
         "case_reviews": {
           "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "189a29f219d4265bb06276f8683d2f2cad1a84de": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
@@ -68210,55 +69343,59 @@
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "cd26b8a55433205c4353cdc9df24afb21a0eb72d": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/mla_query.py"
         ],
         "case_reviews": {
-          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
-            "scope": "cuda-recorded-dtype",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_bfloat16"
-            ],
-            "dtype": "bfloat16"
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           },
-          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
-            "scope": "cuda-fp32",
-            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
-            ]
+              "b_r172_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
-        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
         "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/mla_query.py"
@@ -68266,9 +69403,25 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_minimax_m3.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
             "regression_run_ids": [
-              "b_r166_jittor_existing_kv_attention_float32"
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "eb9a2ee4b0471187635d92133ede5a9b04002c10": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/test_concat_mla_q.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
             ]
           }
         }
@@ -71785,6 +72938,330 @@
             ]
           }
         }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "4d92262f63eb17d8acbbfca75921ef5607fe3908->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/batched_chat_completions_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "cd26b8a55433205c4353cdc9df24afb21a0eb72d->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          },
+          "example:examples/applications/chatbot/gradio_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/async_llm_streaming.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/generate/multimodal/vision_language_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "44228aa3109237370403d5861dafc56a50158369->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/structured_outputs/structured_outputs_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/structured_outputs/structured_outputs_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "8898bbcf9e849787a7a61e2edd651fcc2a54840d->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_minimax_m3.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de->eb9a2ee4b0471187635d92133ede5a9b04002c10-before-bert-decode": {
+        "target_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/openai_batch/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the preceding independently accepted runtime is exactly cache_ops.py extension and two new concatMLA modules. Existing reshape kernel, model logic, Attention math, cache allocator, buffers and dependency pins are unchanged. Concat publishes a separate private ABI; owned shared-library transaction second-operator failure rolls back both interfaces and reinstall succeeds. Actual current-candidate32original+4storage and six matching-dtype existing KVwrite→pinnedAttention fixtures verify activation, old binding storage and visibility after extension. Prior accepted older head/merge/RMSNorm/cache-binding deltas retain their reviews and true run identities. This is directed current-delta regression, not historical model re-execution.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
       }
     },
     "batched_rmsnorm_independent": {
@@ -72206,6 +73683,49 @@
         "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
         "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
       }
+    },
+    "bert_token_decode_independent": {
+      "candidate_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "product_runtime_files": [
+        "jittor_vllm/bootstrap.py",
+        "jittor_vllm/bert_tokens.py"
+      ],
+      "pins_unchanged": true,
+      "Bert_storage_actual_runs": {
+        "native": "b_r172_native_bert_storage_regressions",
+        "jittor": "b_r172_jittor_bert_storage_regressions"
+      },
+      "actual_current_KV_Attention_process": "b_r172_jittor_existing_kv_attention",
+      "directed_dtype_subdivisions": {
+        "float32": "b_r172_jittor_existing_kv_attention_float32",
+        "float16": "b_r172_jittor_existing_kv_attention_float16",
+        "bfloat16": "b_r172_jittor_existing_kv_attention_bfloat16"
+      },
+      "independent_E5_audit": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/INDEPENDENT_BERT_E5_AUDIT.json",
+        "sha256": "1e99508d13bae704757295743e1a89c3007836dbfd5146c8e28c5e2e8e8acfeb"
+      },
+      "independent_storage_and_pipeline_audit": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/PRODUCT_STORAGE_AND_PIPELINE_AUDIT.json",
+        "sha256": "67649750f7537166762cf419e203328d5c21445017beafbb887a47259df88a81"
+      },
+      "original8Hostfailures": {
+        "artifact": "private-evidence:support-bert-token-independent-b-r172/HOST_BEFORE.json",
+        "sha256": "2ff8201eca9e3baa9cd89c42bdcbf0cd5a952a232fff453943e9dffb16e876bc"
+      },
+      "old_run_objects_unchanged": 403,
+      "remaining_group": "1selectedE5originalPASS;3genericAPIclientsNOT_RUN_NOW_ELIGIBLE;3JinaMatryoshkaweightsmissing;wholePARTIAL",
+      "formal_support": "9/69 unchanged;oldFramework23/69 retained;unit-testsPARTIAL",
+      "not_fixed": [
+        "GeneralTensorAPI",
+        "Bertencodebitwise_or_",
+        "DefaultV2zeroKV",
+        "metaClassifyRAGReward",
+        "Corestabilityfailures"
+      ],
+      "Hosted_CI": "Inspect actual jobs;billingunstartednotPASS",
+      "server_CI": "private-evidence:support-bert-token-independent-b-r172/server_ci/receipt.json"
     }
   },
   "baseline_transition": {

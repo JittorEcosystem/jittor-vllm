@@ -81,3 +81,7 @@ CUDA私有`_C_cache_ops.reshape_and_cache_flash`经公开事务算子注册，�
 ## MLA Query拼接binding
 
 CUDA私有`_C_cache_ops.concat_mla_q`将FP16/BF16的512维NoPE和64维RoPE直接拷贝到调用方输出。按实际stride读取转置或split输入，允许输出Head填充和行间空隙；仅写入活跃Head，保留输出存储、偏移及其余字节。使用16位整数载入/存储保留NaN载荷等原始位模式，不引入浮点计算或完整拼接临时副本。输入与输出必须不重叠，与Native restrict Kernel约定相同。其他维度、dtype、设备及重叠行布局明确拒绝。此实现每次调用发射一个Triton Kernel；未作模型级性能或完整MLA模型验收，不改变Framework通用Tensor语义。
+
+## Bert持久输入的Token Type解码
+
+当Framework缺少`Tensor.bitwise_and_`时，Adapter仅替换固定vLLM Bert模型的`_decode_token_type_ids`。CUDA一维int32/int64输入先提取第30位，再通过公开`copy_`将掩码结果写回原Runner缓冲区，保留存储、别名及旧输入读者。补丁核验原helper源码哈希、签名与位移常量，并使用公开事务支持回滚；不新增全局Tensor方法。已有原位API时不安装，其他设备、dtype和维数保留原路径。相邻的Token Type编码及其他模型路径未修改；本次只声明E5 FP32、TP1、eager、V1代表配置的开发侧验证，不覆盖默认V2或整组Embedding验收。
