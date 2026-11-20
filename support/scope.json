@@ -2003,25 +2003,28 @@
       "catalog_refs": [
         "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "186515c4ec1f87e257bdf263afebb01d9ed2894b",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "gpu": "NVIDIA GeForce RTX 4090",
         "gradio": "6.32.0",
         "streamlit": "1.67.0",
-        "openai_client": "3.31.0"
+        "openai": "3.31.0",
+        "gradio_client": "2.7.2"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-chatbot-b-r73/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+          "file_manifest": {
+            "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+            "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+          }
         }
       ],
       "parameters": {
@@ -2033,91 +2036,73 @@
         "attention_backend": "TRITON_ATTN",
         "max_model_len": 2048,
         "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
         "kv_cache_memory_bytes": 536870912,
-        "actual_sampling_by_phase": {
-          "chat_turn1": [
-            {
-              "n": 1,
-              "temperature": 0.0,
-              "top_p": 1.0,
-              "top_k": 0,
-              "min_p": 0.0,
-              "seed": null,
-              "max_tokens": 128,
-              "stop": [],
-              "stop_token_ids": [],
-              "ignore_eos": false,
-              "repetition_penalty": 1.0,
-              "output_kind": "RequestOutputKind.DELTA"
-            }
-          ],
-          "chat_turn2": [
-            {
-              "n": 1,
-              "temperature": 0.0,
-              "top_p": 1.0,
-              "top_k": 0,
-              "min_p": 0.0,
-              "seed": null,
-              "max_tokens": 128,
-              "stop": [],
-              "stop_token_ids": [],
-              "ignore_eos": false,
-              "repetition_penalty": 1.0,
-              "output_kind": "RequestOutputKind.DELTA"
-            }
-          ]
+        "actual_UI_versions": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
         },
-        "client_environment": "Independent common UI Python, actual original functions/widgets and live model HTTP; no SDK/model responses mocked.",
-        "ui_deployment": "Original public builders/callbacks with real Gradio queue, loopback share=False; original Streamlit HTTP server and official AppTest where applicable.",
         "selected_request_summary": {
           "requests": 2,
           "full_token_matches": 2,
           "full_text_matches": 2,
-          "generated_tokens_each_backend": {
+          "tokens_each_backend": {
             "native": 15,
             "jittor": 15
           }
-        }
+        },
+        "client_environment": "Actual original publicUI functions/queues/AppTest and liveCUDAmodelHTTP; no mocked SDK orresponses",
+        "ui_deployment": "LoopbackshareFalse originalGradio builders; originalStreamlit health+publicAppTest; no publictunnel/browser claim"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/applications/chatbot/gradio_openai_chatbot_webserver.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r73_native_chatbot_chat",
-        "comparison": "Same checkpoint/tokenizer, dtype, actual sampling, seed, exact input histories, public versions and physical GPU. Complete actual Token/text and finish reasons retained. Raw arrays paired only after checking actual input tokens/positions."
+        "backend": "Independent NativePyTorch-vLLM0.29",
+        "run_id": "r160_native_chatbot_openai",
+        "comparison": "Same checkpoint/tokenizer,FP32,physicalCUDAdevice,config,actualsourceinputs/history and sampling; fullacceptedoutputs/firstRawdescriptiveaudit"
       },
       "tolerances": {
-        "l2": "Descriptive first-prefill Raw FP32 only; Max/Mean/P99/RMSE, relative errors, nonfinite counts, ranking and complete discrete outputs retained. No bitwise or universal numerical threshold. UI/history/session/lifecycle assertions remain exact."
+        "l2": "Existing descriptivepolicy; no new numericthreshold orbitwisepromise"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "parameter_dtype": "torch.float32",
+        "fallback_count": 0,
+        "all_parameters_jittor_vars": true,
+        "frontend_namespace_owner_verified": true,
+        "actual_owner_Core_UI_client_exit0": true,
+        "same_physical_GPU_verified_privately": true
       },
       "performance": {},
       "evidence": [
         "r73_native_chatbot_chat",
         "r73_jittor_chatbot_chat",
         "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_CONTRACT_REVIEW.json"
+        "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_CONTRACT_REVIEW.json",
+        "r160_native_chatbot_openai",
+        "r160_jittor_chatbot_openai",
+        "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json"
       ],
       "limitations": [
-        "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN scope. Original gated Llama defaults, default compilation, other models/dtypes/TP and performance remain unverified under the existing representative configuration policy.",
-        "The Gradio sources were exercised through their unchanged public parse/build/callback functions with a real queue and loopback launch share=False. Their __main__ share=True public-tunnel deployment was NOT_RUN. Browser rendering and public hosting are not claimed; Gradio session/API and original callbacks were real, not mocked.",
-        "Streamlit used its original run command and the official public AppTest for actual widgets, script/session execution and live vLLM calls. These are separate actual processes/sessions; a browser connection to the HTTP service is not claimed.",
-        "The selected OpenAI service defaults to Non-thinking and a 128-Token cap. Optional enabled-reasoning UI mode is not claimed; the original reasoning-support probe was actually executed. The legacy source retains its original temperature=1.0, stream=True and max_tokens=128 defaults.",
-        "L2 covers full first-prefill FP32 arrays for the explicitly recorded request phases at identical histories only. Later Raw, Processed Logits, Logprobs and KV bytes are NOT_COLLECTED. Complete Token sequences/text and first divergence are retained. Backward is not applicable to this inference/UI declaration.",
-        "The legacy demonstration server is a dependency for its original positive n=1 Chatbot workflow. Its separate API Server task and known predeclared n=2 failures remain unchanged; no claim that task is fixed. External controller public engine.shutdown cleanup is explicitly recorded.",
-        "A Native preparation attempt failed before any UI/model request because the B observer returned a TorchVersion subclass rejected by safe serialization. Original logs/exits are preserved; converting the observation to plain str resolved it without insecure serialization or product changes. Only complete accepted runs contribute PASS.",
-        "Known common post-SIGINT asynchronous EngineDeadError and Streamlit bare-mode context warnings remain in raw logs. All accepted requests finished before shutdown and actual server/EngineCore/UI/client exits were 0. No new shutdown fix is claimed."
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2126,9 +2111,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r160_jittor_chatbot_openai",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_ORIGINAL_CHATBOT_UI_WORKFLOW",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Complete chat originalUIworkflow; actual2request fullTokens/text and firstprefill151936-vocabFP32 perrequest. LaterRaw/Processed/Logprobs/KVbytesNOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Complete existing declared originalUI/history/session workflow with actualnewFramework2eCUDApair; prior0a23baselinepreserved",
+            "target_level": "L2",
+            "command": "Original gradio_openai_chatbot_webserver.py publicUIcallback/live service in declaredQwen3-0.6B FP32TP1eagerconfig; exactprivatecommands retained",
+            "reference_command": "Same unchangedsource/config/UIinputs in independentNativeCUDAservice"
+          },
+          "scope": "Only declared original chat workflow; no defaultmodel/publictunnel/browser/performance claim",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "186515c4ec1f87e257bdf263afebb01d9ed2894b",
@@ -2161,16 +2161,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "Complete original source UI/API behavior in the declared local workflow, including actual generation and history/session assertions where the source implements them.",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py jittor openai jittor_openai_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py native openai native_openai_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r73_jittor_chatbot_chat"
+          "version_review": {
+            "current_adapter_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2187,6 +2185,14 @@
         "nonempty_final_output_and_completeToken_lifecycle",
         "actualCUDA_zeroFallback_normalownerEngineCoreUIexit",
         "matchedNative_Jittor_fullToken_text_and_descriptiveRaw_audit"
+      ],
+      "validation_history": [
+        {
+          "reason": "Complete actualcd26/2e source workflow; currentthreefileconcatregistrationdelta reviewed with existingmatchingFP32fixture",
+          "actual_adapter": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+          "new_run_id": "r160_jittor_chatbot_openai",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
@@ -2195,25 +2201,28 @@
       "catalog_refs": [
         "example:examples/applications/chatbot/gradio_webserver.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "186515c4ec1f87e257bdf263afebb01d9ed2894b",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "gpu": "NVIDIA GeForce RTX 4090",
         "gradio": "6.32.0",
         "streamlit": "1.67.0",
-        "openai_client": "3.31.0"
+        "openai": "3.31.0",
+        "gradio_client": "2.7.2"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-chatbot-b-r73/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+          "file_manifest": {
+            "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+            "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+          }
         }
       ],
       "parameters": {
@@ -2225,91 +2234,73 @@
         "attention_backend": "TRITON_ATTN",
         "max_model_len": 2048,
         "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
         "kv_cache_memory_bytes": 536870912,
-        "actual_sampling_by_phase": {
-          "legacy_turn1": [
-            {
-              "n": 1,
-              "temperature": 1.0,
-              "top_p": 1.0,
-              "top_k": 0,
-              "min_p": 0.0,
-              "seed": null,
-              "max_tokens": 128,
-              "stop": [],
-              "stop_token_ids": [],
-              "ignore_eos": false,
-              "repetition_penalty": 1.0,
-              "output_kind": "RequestOutputKind.CUMULATIVE"
-            }
-          ],
-          "legacy_turn2": [
-            {
-              "n": 1,
-              "temperature": 1.0,
-              "top_p": 1.0,
-              "top_k": 0,
-              "min_p": 0.0,
-              "seed": null,
-              "max_tokens": 128,
-              "stop": [],
-              "stop_token_ids": [],
-              "ignore_eos": false,
-              "repetition_penalty": 1.0,
-              "output_kind": "RequestOutputKind.CUMULATIVE"
-            }
-          ]
+        "actual_UI_versions": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
         },
-        "client_environment": "Independent common UI Python, actual original functions/widgets and live model HTTP; no SDK/model responses mocked.",
-        "ui_deployment": "Original public builders/callbacks with real Gradio queue, loopback share=False; original Streamlit HTTP server and official AppTest where applicable.",
         "selected_request_summary": {
           "requests": 2,
           "full_token_matches": 2,
           "full_text_matches": 2,
-          "generated_tokens_each_backend": {
+          "tokens_each_backend": {
             "native": 256,
             "jittor": 256
           }
-        }
+        },
+        "client_environment": "Actual original publicUI functions/queues/AppTest and liveCUDAmodelHTTP; no mocked SDK orresponses",
+        "ui_deployment": "LoopbackshareFalse originalGradio builders; originalStreamlit health+publicAppTest; no publictunnel/browser claim"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/applications/chatbot/gradio_webserver.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r73_native_chatbot_legacy",
-        "comparison": "Same checkpoint/tokenizer, dtype, actual sampling, seed, exact input histories, public versions and physical GPU. Complete actual Token/text and finish reasons retained. Raw arrays paired only after checking actual input tokens/positions."
+        "backend": "Independent NativePyTorch-vLLM0.29",
+        "run_id": "r160_native_chatbot_legacy",
+        "comparison": "Same checkpoint/tokenizer,FP32,physicalCUDAdevice,config,actualsourceinputs/history and sampling; fullacceptedoutputs/firstRawdescriptiveaudit"
       },
       "tolerances": {
-        "l2": "Descriptive first-prefill Raw FP32 only; Max/Mean/P99/RMSE, relative errors, nonfinite counts, ranking and complete discrete outputs retained. No bitwise or universal numerical threshold. UI/history/session/lifecycle assertions remain exact."
+        "l2": "Existing descriptivepolicy; no new numericthreshold orbitwisepromise"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "parameter_dtype": "torch.float32",
+        "fallback_count": 0,
+        "all_parameters_jittor_vars": true,
+        "frontend_namespace_owner_verified": true,
+        "actual_owner_Core_UI_client_exit0": true,
+        "same_physical_GPU_verified_privately": true
       },
       "performance": {},
       "evidence": [
         "r73_native_chatbot_legacy",
         "r73_jittor_chatbot_legacy",
         "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_CONTRACT_REVIEW.json"
+        "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_CONTRACT_REVIEW.json",
+        "r160_native_chatbot_legacy",
+        "r160_jittor_chatbot_legacy",
+        "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json"
       ],
       "limitations": [
-        "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN scope. Original gated Llama defaults, default compilation, other models/dtypes/TP and performance remain unverified under the existing representative configuration policy.",
-        "The Gradio sources were exercised through their unchanged public parse/build/callback functions with a real queue and loopback launch share=False. Their __main__ share=True public-tunnel deployment was NOT_RUN. Browser rendering and public hosting are not claimed; Gradio session/API and original callbacks were real, not mocked.",
-        "Streamlit used its original run command and the official public AppTest for actual widgets, script/session execution and live vLLM calls. These are separate actual processes/sessions; a browser connection to the HTTP service is not claimed.",
-        "The selected OpenAI service defaults to Non-thinking and a 128-Token cap. Optional enabled-reasoning UI mode is not claimed; the original reasoning-support probe was actually executed. The legacy source retains its original temperature=1.0, stream=True and max_tokens=128 defaults.",
-        "L2 covers full first-prefill FP32 arrays for the explicitly recorded request phases at identical histories only. Later Raw, Processed Logits, Logprobs and KV bytes are NOT_COLLECTED. Complete Token sequences/text and first divergence are retained. Backward is not applicable to this inference/UI declaration.",
-        "The legacy demonstration server is a dependency for its original positive n=1 Chatbot workflow. Its separate API Server task and known predeclared n=2 failures remain unchanged; no claim that task is fixed. External controller public engine.shutdown cleanup is explicitly recorded.",
-        "A Native preparation attempt failed before any UI/model request because the B observer returned a TorchVersion subclass rejected by safe serialization. Original logs/exits are preserved; converting the observation to plain str resolved it without insecure serialization or product changes. Only complete accepted runs contribute PASS.",
-        "Known common post-SIGINT asynchronous EngineDeadError and Streamlit bare-mode context warnings remain in raw logs. All accepted requests finished before shutdown and actual server/EngineCore/UI/client exits were 0. No new shutdown fix is claimed."
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2318,9 +2309,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r160_jittor_chatbot_legacy",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_ORIGINAL_CHATBOT_UI_WORKFLOW",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Complete legacy originalUIworkflow; actual2request fullTokens/text and firstprefill151936-vocabFP32 perrequest. LaterRaw/Processed/Logprobs/KVbytesNOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Complete existing declared originalUI/history/session workflow with actualnewFramework2eCUDApair; prior0a23baselinepreserved",
+            "target_level": "L2",
+            "command": "Original gradio_webserver.py publicUIcallback/live service in declaredQwen3-0.6B FP32TP1eagerconfig; exactprivatecommands retained",
+            "reference_command": "Same unchangedsource/config/UIinputs in independentNativeCUDAservice"
+          },
+          "scope": "Only declared original legacy workflow; no defaultmodel/publictunnel/browser/performance claim",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "186515c4ec1f87e257bdf263afebb01d9ed2894b",
@@ -2353,16 +2359,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "Complete original source UI/API behavior in the declared local workflow, including actual generation and history/session assertions where the source implements them.",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py jittor legacy jittor_legacy_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py native legacy native_legacy_02"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r73_jittor_chatbot_legacy"
+          "version_review": {
+            "current_adapter_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2378,6 +2382,14 @@
         "parsed_incremental_output_and_final_prompt_plus_completion",
         "actualCUDA_zeroFallback_normalownerEngineCoreUIexit",
         "matchedNative_Jittor_fullToken_text_and_descriptiveRaw_audit"
+      ],
+      "validation_history": [
+        {
+          "reason": "Complete actualcd26/2e source workflow; currentthreefileconcatregistrationdelta reviewed with existingmatchingFP32fixture",
+          "actual_adapter": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+          "new_run_id": "r160_jittor_chatbot_legacy",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
@@ -82417,25 +82429,28 @@
       "catalog_refs": [
         "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "186515c4ec1f87e257bdf263afebb01d9ed2894b",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "gpu": "NVIDIA GeForce RTX 4090",
         "gradio": "6.32.0",
         "streamlit": "1.67.0",
-        "openai_client": "3.31.0"
+        "openai": "3.31.0",
+        "gradio_client": "2.7.2"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-chatbot-b-r73/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+          "file_manifest": {
+            "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+            "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+          }
         }
       ],
       "parameters": {
@@ -82447,107 +82462,73 @@
         "attention_backend": "TRITON_ATTN",
         "max_model_len": 2048,
         "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
         "kv_cache_memory_bytes": 536870912,
-        "actual_sampling_by_phase": {
-          "streamlit_initial_probe": [
-            {
-              "n": 1,
-              "temperature": 0.0,
-              "top_p": 1.0,
-              "top_k": 0,
-              "min_p": 0.0,
-              "seed": null,
-              "max_tokens": 128,
-              "stop": [],
-              "stop_token_ids": [],
-              "ignore_eos": false,
-              "repetition_penalty": 1.0,
-              "output_kind": "RequestOutputKind.FINAL_ONLY"
-            }
-          ],
-          "streamlit_turn1": [
-            {
-              "n": 1,
-              "temperature": 0.0,
-              "top_p": 1.0,
-              "top_k": 0,
-              "min_p": 0.0,
-              "seed": null,
-              "max_tokens": 128,
-              "stop": [],
-              "stop_token_ids": [],
-              "ignore_eos": false,
-              "repetition_penalty": 1.0,
-              "output_kind": "RequestOutputKind.DELTA"
-            }
-          ],
-          "streamlit_turn2": [
-            {
-              "n": 1,
-              "temperature": 0.0,
-              "top_p": 1.0,
-              "top_k": 0,
-              "min_p": 0.0,
-              "seed": null,
-              "max_tokens": 128,
-              "stop": [],
-              "stop_token_ids": [],
-              "ignore_eos": false,
-              "repetition_penalty": 1.0,
-              "output_kind": "RequestOutputKind.DELTA"
-            }
-          ]
+        "actual_UI_versions": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
         },
-        "client_environment": "Independent common UI Python, actual original functions/widgets and live model HTTP; no SDK/model responses mocked.",
-        "ui_deployment": "Original public builders/callbacks with real Gradio queue, loopback share=False; original Streamlit HTTP server and official AppTest where applicable.",
         "selected_request_summary": {
           "requests": 3,
           "full_token_matches": 3,
           "full_text_matches": 3,
-          "generated_tokens_each_backend": {
+          "tokens_each_backend": {
             "native": 21,
             "jittor": 21
           }
-        }
+        },
+        "client_environment": "Actual original publicUI functions/queues/AppTest and liveCUDAmodelHTTP; no mocked SDK orresponses",
+        "ui_deployment": "LoopbackshareFalse originalGradio builders; originalStreamlit health+publicAppTest; no publictunnel/browser claim"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r73_native_chatbot_streamlit",
-        "comparison": "Same checkpoint/tokenizer, dtype, actual sampling, seed, exact input histories, public versions and physical GPU. Complete actual Token/text and finish reasons retained. Raw arrays paired only after checking actual input tokens/positions."
+        "backend": "Independent NativePyTorch-vLLM0.29",
+        "run_id": "r160_native_chatbot_openai",
+        "comparison": "Same checkpoint/tokenizer,FP32,physicalCUDAdevice,config,actualsourceinputs/history and sampling; fullacceptedoutputs/firstRawdescriptiveaudit"
       },
       "tolerances": {
-        "l2": "Descriptive first-prefill Raw FP32 only; Max/Mean/P99/RMSE, relative errors, nonfinite counts, ranking and complete discrete outputs retained. No bitwise or universal numerical threshold. UI/history/session/lifecycle assertions remain exact."
+        "l2": "Existing descriptivepolicy; no new numericthreshold orbitwisepromise"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "parameter_dtype": "torch.float32",
+        "fallback_count": 0,
+        "all_parameters_jittor_vars": true,
+        "frontend_namespace_owner_verified": true,
+        "actual_owner_Core_UI_client_exit0": true,
+        "same_physical_GPU_verified_privately": true
       },
       "performance": {},
       "evidence": [
         "r73_native_chatbot_streamlit",
         "r73_jittor_chatbot_streamlit",
         "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_CONTRACT_REVIEW.json"
+        "/home/chk/jittor-lab/_state/support-chatbot-b-r73/CHATBOT_CONTRACT_REVIEW.json",
+        "r160_native_chatbot_openai",
+        "r160_jittor_chatbot_openai",
+        "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json"
       ],
       "limitations": [
-        "Selected Qwen3-0.6B FP32 TP1 eager TRITON_ATTN scope. Original gated Llama defaults, default compilation, other models/dtypes/TP and performance remain unverified under the existing representative configuration policy.",
-        "The Gradio sources were exercised through their unchanged public parse/build/callback functions with a real queue and loopback launch share=False. Their __main__ share=True public-tunnel deployment was NOT_RUN. Browser rendering and public hosting are not claimed; Gradio session/API and original callbacks were real, not mocked.",
-        "Streamlit used its original run command and the official public AppTest for actual widgets, script/session execution and live vLLM calls. These are separate actual processes/sessions; a browser connection to the HTTP service is not claimed.",
-        "The selected OpenAI service defaults to Non-thinking and a 128-Token cap. Optional enabled-reasoning UI mode is not claimed; the original reasoning-support probe was actually executed. The legacy source retains its original temperature=1.0, stream=True and max_tokens=128 defaults.",
-        "L2 covers full first-prefill FP32 arrays for the explicitly recorded request phases at identical histories only. Later Raw, Processed Logits, Logprobs and KV bytes are NOT_COLLECTED. Complete Token sequences/text and first divergence are retained. Backward is not applicable to this inference/UI declaration.",
-        "The legacy demonstration server is a dependency for its original positive n=1 Chatbot workflow. Its separate API Server task and known predeclared n=2 failures remain unchanged; no claim that task is fixed. External controller public engine.shutdown cleanup is explicitly recorded.",
-        "A Native preparation attempt failed before any UI/model request because the B observer returned a TorchVersion subclass rejected by safe serialization. Original logs/exits are preserved; converting the observation to plain str resolved it without insecure serialization or product changes. Only complete accepted runs contribute PASS.",
-        "Known common post-SIGINT asynchronous EngineDeadError and Streamlit bare-mode context warnings remain in raw logs. All accepted requests finished before shutdown and actual server/EngineCore/UI/client exits were 0. No new shutdown fix is claimed."
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -82556,9 +82537,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r160_jittor_chatbot_openai",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_ORIGINAL_CHATBOT_UI_WORKFLOW",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Complete streamlit originalUIworkflow; actual3request fullTokens/text and firstprefill151936-vocabFP32 perrequest. LaterRaw/Processed/Logprobs/KVbytesNOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Complete existing declared originalUI/history/session workflow with actualnewFramework2eCUDApair; prior0a23baselinepreserved",
+            "target_level": "L2",
+            "command": "Original streamlit_openai_chatbot_webserver.py publicUIcallback/live service in declaredQwen3-0.6B FP32TP1eagerconfig; exactprivatecommands retained",
+            "reference_command": "Same unchangedsource/config/UIinputs in independentNativeCUDAservice"
+          },
+          "scope": "Only declared original streamlit workflow; no defaultmodel/publictunnel/browser/performance claim",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "186515c4ec1f87e257bdf263afebb01d9ed2894b",
@@ -82591,16 +82587,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "Complete original source UI/API behavior in the declared local workflow, including actual generation and history/session assertions where the source implements them.",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py jittor openai jittor_openai_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-chatbot-b-r73/run_chatbot.py native openai native_openai_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r73_jittor_chatbot_streamlit"
+          "version_review": {
+            "current_adapter_commit": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -82620,6 +82614,14 @@
         "nonempty_final_output_and_no_AppTest_exception",
         "actualCUDA_zeroFallback_normalownerEngineCoreUIexit",
         "matchedNative_Jittor_fullToken_text_and_descriptiveRaw_audit"
+      ],
+      "validation_history": [
+        {
+          "reason": "Complete actualcd26/2e source workflow; currentthreefileconcatregistrationdelta reviewed with existingmatchingFP32fixture",
+          "actual_adapter": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+          "new_run_id": "r160_jittor_chatbot_openai",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
