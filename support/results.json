@@ -64026,6 +64026,506 @@
         },
         "scope": "Full151936-vocab FP32 compute_logits return at first scheduler step of each original generate call; each actually one request. Exact requestID/promptTokens/logicalpositions/computedcount/logitsindex/row/stage/dtype mapping retained privately. Complete all output TokenIDs/text/cachecounts separately audited. Later Raw/Processed/Logprobs/KVbytes NOT_COLLECTED."
       }
+    },
+    "r163_native_multimodal_online_skip_profile": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": "73ac7e4a70ab006b238789e56c5423be119b842779253ed70896470fe0a8a4e0"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "device_execution_scope": "Two complete real original single-image URL/base64 requests; actual CUDA vision and merge observed",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-recheck-b2-r163/MODEL_ASSET_IDENTITY_RECHECK.json",
+          "sha256": "ce790c174117498ce7e722f61f595a2a4fd2b978110b2d15799891597541bac3"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "bfloat16",
+        "workflow": "online_single_image_URL_and_base64",
+        "max_model_len": 4600,
+        "max_num_batched_tokens": 4600,
+        "max_num_seqs": 1,
+        "max_tokens": 32,
+        "sampling": "original source/model defaults; not forced greedy",
+        "skip_mm_profiling": true,
+        "original_source_sha256": "73ac7e4a70ab006b238789e56c5423be119b842779253ed70896470fe0a8a4e0"
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "official_requests_completed": 2,
+      "client_exit_code": 0,
+      "server_exit_code": 0,
+      "raw_artifact": "private-evidence:support-multimodal-recheck-b2-r163/native_online_skip_profile_01/receipt.json",
+      "raw_sha256": "990be226f99432bc161c3098d59de0d328940c6be59c9dea5b93b1a504c978f3",
+      "raw_frozen_manifest": "private-evidence:support-multimodal-recheck-b2-r163/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "beaa1de6d16cbc9b6b93a41d5980d1cec9b63be6bc3d03b89777b895c619011c",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/native_online_skip_profile_01/accepted_outputs.jsonl",
+        "sha256": "33ee8e005ee43edc10dab941334b59ed2eb95d03221e1e101ae689eb99f62c26"
+      },
+      "client_artifact": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/native_online_skip_profile_01/client_result.json",
+        "sha256": "b3339f869a9aeea33a2cb7dc1c02715634342798a98d36110b9fd526a30b6557"
+      },
+      "actual_vision_merge": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/native_online_skip_profile_01/local_observation.json",
+        "sha256": "6323220649187f7aa531373d308f6b9695b3d1387687fe493c8bcf64ca78a412"
+      },
+      "manager_artifact": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/native_online_skip_profile_01/manager.json",
+        "sha256": "a6d6df1d3d1db7859f7cb09fdc953a353c81e28c2756e4eefac90d2b50b3581a"
+      },
+      "primary_B_verification": {
+        "artifact": "private-evidence:support-multimodal-online-register-b-r164/PRIMARY_B_ONLINE_PAIR_VERIFICATION.json",
+        "sha256": "1cea5265d5101d3241010ed731b9c972e2b529c7065ed03f0f17c427b72542a7"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-client-against-isolated-CUDA-service>",
+        "--skip-mm-profiling"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "original_single_image_url_and_base64_client_complete",
+        "both_nonempty_complete_capped_sdk_completions",
+        "same_original_image_and_prompt_token_ids",
+        "actual_vision_cuda_and_inplace_embedding_merge",
+        "complete_generated_token_ids_text_and_finish_reason",
+        "zero_jittor_fallback",
+        "actual_parent_client_and_EngineCore_exit0"
+      ],
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct replacement, BF16 TP1 eager/TRITON_ATTN and TORCH_SDPA vision; exact original URL/base64 bytes,4176 inputTokens,max32/source-model sampling retained. DefaultLlava,otherchattypes,optional absentlocalfile,otherdtypes/defaultcompilation unverified.",
+        "Official skip-mm-profiling disables startup dummy visual memory profiling only. Actual two requests execute CUDA vision encoding and in-place embedding merge. OldR156 profiling/guard failures remain immutable; this is a distinct config/source/GPU pair, not a corrected label or proof of a unique memory root cause.",
+        "Exactly two complete first-generated-position Raw returns, BF16 compute_logits storedFP32,151936 values each. Full inputTokens/positions/actual acceptedrequest mapping/row/stage/dtype verified. LaterRaw/ProcessedLogits/Logprobs/KV/fullvisualvalues NOT_COLLECTED.",
+        "Complete generatedToken/text differences,firstdivergence,nearzero relativeerrors,nonfinite andfinishreasons retained without new thresholds or universal bitwise/quality/performance claim.",
+        "The shared Native Python original SDK client is a protocol consumer, not a Jittor-client compatibility claim. HTTP wire payload is not separately captured; source inputs,imagebytes,SDKresponses,acceptedengineTokens and matchedmodelinputs are retained.",
+        "All original32Token requests complete; length is a legitimate cap termination,not a natural-stop claim. Raw sampling defaults are preserved,not forced greedy.",
+        "Whole Multimodal remainsPARTIAL: five other official source members still have dedicatedmodel/audio prerequisites; completed single/multi/online visual configurations do not prove missingarchitectures."
+      ],
+      "scope": "Complete declared original single-image URL/base64 configuration; whole MultimodalPARTIAL"
+    },
+    "r163_jittor_multimodal_online_skip_profile": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": "73ac7e4a70ab006b238789e56c5423be119b842779253ed70896470fe0a8a4e0"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "device_execution_scope": "Two complete real original single-image URL/base64 requests; actual CUDA vision and merge observed",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-recheck-b2-r163/MODEL_ASSET_IDENTITY_RECHECK.json",
+          "sha256": "ce790c174117498ce7e722f61f595a2a4fd2b978110b2d15799891597541bac3"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "bfloat16",
+        "workflow": "online_single_image_URL_and_base64",
+        "max_model_len": 4600,
+        "max_num_batched_tokens": 4600,
+        "max_num_seqs": 1,
+        "max_tokens": 32,
+        "sampling": "original source/model defaults; not forced greedy",
+        "skip_mm_profiling": true,
+        "original_source_sha256": "73ac7e4a70ab006b238789e56c5423be119b842779253ed70896470fe0a8a4e0"
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "official_requests_completed": 2,
+      "client_exit_code": 0,
+      "server_exit_code": 0,
+      "raw_artifact": "private-evidence:support-multimodal-recheck-b2-r163/jittor_online_skip_profile_01/receipt.json",
+      "raw_sha256": "9faa1d693eb7c3b8950c83ab7ecb9236d719511abb72d5aeffa76bc79da2407f",
+      "raw_frozen_manifest": "private-evidence:support-multimodal-recheck-b2-r163/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "beaa1de6d16cbc9b6b93a41d5980d1cec9b63be6bc3d03b89777b895c619011c",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/jittor_online_skip_profile_01/accepted_outputs.jsonl",
+        "sha256": "b7543709a06515499fc6d1359e6f57ff1167dc49adf4f5569f410dc52bed3e15"
+      },
+      "client_artifact": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/jittor_online_skip_profile_01/client_result.json",
+        "sha256": "b4cf3be95b2d4b355cf671bd88a98626b2cf540903c0ea361dfcc5c8a787e3f0"
+      },
+      "actual_vision_merge": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/jittor_online_skip_profile_01/local_observation.json",
+        "sha256": "d34951b684fe77fa63578f44351f0505fd9a8b1be0c600124b3c47c783f80b07"
+      },
+      "manager_artifact": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/jittor_online_skip_profile_01/manager.json",
+        "sha256": "fe9d51ef02a35d504abfe4b7635ef1911e7d351a60fc0f1012c3ac84757ae524"
+      },
+      "primary_B_verification": {
+        "artifact": "private-evidence:support-multimodal-online-register-b-r164/PRIMARY_B_ONLINE_PAIR_VERIFICATION.json",
+        "sha256": "1cea5265d5101d3241010ed731b9c972e2b529c7065ed03f0f17c427b72542a7"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-client-against-isolated-CUDA-service>",
+        "--skip-mm-profiling"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "original_single_image_url_and_base64_client_complete",
+        "both_nonempty_complete_capped_sdk_completions",
+        "same_original_image_and_prompt_token_ids",
+        "actual_vision_cuda_and_inplace_embedding_merge",
+        "complete_generated_token_ids_text_and_finish_reason",
+        "zero_jittor_fallback",
+        "actual_parent_client_and_EngineCore_exit0"
+      ],
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct replacement, BF16 TP1 eager/TRITON_ATTN and TORCH_SDPA vision; exact original URL/base64 bytes,4176 inputTokens,max32/source-model sampling retained. DefaultLlava,otherchattypes,optional absentlocalfile,otherdtypes/defaultcompilation unverified.",
+        "Official skip-mm-profiling disables startup dummy visual memory profiling only. Actual two requests execute CUDA vision encoding and in-place embedding merge. OldR156 profiling/guard failures remain immutable; this is a distinct config/source/GPU pair, not a corrected label or proof of a unique memory root cause.",
+        "Exactly two complete first-generated-position Raw returns, BF16 compute_logits storedFP32,151936 values each. Full inputTokens/positions/actual acceptedrequest mapping/row/stage/dtype verified. LaterRaw/ProcessedLogits/Logprobs/KV/fullvisualvalues NOT_COLLECTED.",
+        "Complete generatedToken/text differences,firstdivergence,nearzero relativeerrors,nonfinite andfinishreasons retained without new thresholds or universal bitwise/quality/performance claim.",
+        "The shared Native Python original SDK client is a protocol consumer, not a Jittor-client compatibility claim. HTTP wire payload is not separately captured; source inputs,imagebytes,SDKresponses,acceptedengineTokens and matchedmodelinputs are retained.",
+        "All original32Token requests complete; length is a legitimate cap termination,not a natural-stop claim. Raw sampling defaults are preserved,not forced greedy.",
+        "Whole Multimodal remainsPARTIAL: five other official source members still have dedicatedmodel/audio prerequisites; completed single/multi/online visual configurations do not prove missingarchitectures."
+      ],
+      "scope": "Complete declared original single-image URL/base64 configuration; whole MultimodalPARTIAL",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "l2_audit": {
+        "reference_run_id": "r163_native_multimodal_online_skip_profile",
+        "raw_artifact": "private-evidence:support-multimodal-online-register-b-r164/PRIMARY_B_ONLINE_PAIR_VERIFICATION.json",
+        "raw_sha256": "1cea5265d5101d3241010ed731b9c972e2b529c7065ed03f0f17c427b72542a7",
+        "outputs": {
+          "first_prefill_0": {
+            "dtype": "BF16 compute_logits before sampler; storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "row": 0,
+            "stage": "model.compute_logits returned before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.34375,
+            "mean_abs": 0.0573294516064371,
+            "p99_abs": 0.1875,
+            "rmse": 0.07262379533368665,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 1936.7808219178082,
+              "mean": 0.12399438216099623,
+              "p99": 0.9586705800444029,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_prefill_1": {
+            "dtype": "BF16 compute_logits before sampler; storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "row": 0,
+            "stage": "model.compute_logits returned before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.34375,
+            "mean_abs": 0.0573294516064371,
+            "p99_abs": 0.1875,
+            "rmse": 0.07262379533368665,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 1936.7808219178082,
+              "mean": 0.12399438216099623,
+              "p99": 0.9586705800444029,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "0": {
+            "native_tokens": [
+              28715,
+              389,
+              279,
+              2168,
+              3897,
+              11,
+              1588,
+              374,
+              264,
+              11682,
+              4008,
+              315,
+              1181,
+              8794,
+              1447,
+              785,
+              2168,
+              40155,
+              264,
+              94763,
+              323,
+              73901,
+              5810,
+              18414,
+              11,
+              29701,
+              553,
+              264,
+              22360,
+              4479,
+              19059,
+              429
+            ],
+            "jittor_tokens": [
+              28715,
+              389,
+              279,
+              2168,
+              3897,
+              11,
+              1588,
+              374,
+              264,
+              11682,
+              4008,
+              315,
+              1181,
+              8794,
+              1447,
+              785,
+              2168,
+              40155,
+              264,
+              94763,
+              323,
+              60738,
+              5810,
+              18414,
+              11,
+              29701,
+              553,
+              264,
+              22360,
+              4479,
+              19059,
+              429
+            ],
+            "native_text": "Based on the image provided, here is a detailed description of its contents:\n\nThe image captures a serene and picturesque natural landscape, dominated by a wooden boardwalk that",
+            "jittor_text": "Based on the image provided, here is a detailed description of its contents:\n\nThe image captures a serene and expansive natural landscape, dominated by a wooden boardwalk that",
+            "tokens_equal": false,
+            "first_divergence_1based": 22,
+            "native_finish_reason": "length",
+            "jittor_finish_reason": "length"
+          },
+          "1": {
+            "native_tokens": [
+              1986,
+              2168,
+              40155,
+              264,
+              94763,
+              323,
+              73901,
+              5810,
+              18414,
+              13,
+              5692,
+              594,
+              264,
+              29985,
+              315,
+              1128,
+              594,
+              304,
+              279,
+              6109,
+              1447,
+              12,
+              3070,
+              785,
+              62492,
+              8751,
+              19059,
+              95518,
+              362,
+              22360,
+              4479,
+              19059
+            ],
+            "jittor_tokens": [
+              1986,
+              2168,
+              40155,
+              264,
+              94763,
+              323,
+              73901,
+              5810,
+              18414,
+              13,
+              5692,
+              594,
+              264,
+              11682,
+              29985,
+              315,
+              1128,
+              594,
+              304,
+              279,
+              6109,
+              1447,
+              12,
+              3070,
+              43403,
+              25806,
+              95518,
+              362,
+              22360,
+              4479,
+              19059,
+              476
+            ],
+            "native_text": "This image captures a serene and picturesque natural landscape. Here's a breakdown of what's in the scene:\n\n- **The Wooden Boardwalk**: A wooden boardwalk",
+            "jittor_text": "This image captures a serene and picturesque natural landscape. Here's a detailed breakdown of what's in the scene:\n\n- **Central Focus**: A wooden boardwalk or",
+            "tokens_equal": false,
+            "first_divergence_1based": 14,
+            "native_finish_reason": "length",
+            "jittor_finish_reason": "length"
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "model_manifest": {
+            "artifact": "private-evidence:support-multimodal-recheck-b2-r163/MODEL_ASSET_IDENTITY_RECHECK.json",
+            "sha256": "ce790c174117498ce7e722f61f595a2a4fd2b978110b2d15799891597541bac3"
+          },
+          "media_manifest": {
+            "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+            "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+          },
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "vision_attention_backend": "TORCH_SDPA",
+          "enforce_eager": true,
+          "seed": 7,
+          "kv_cache_memory_bytes": 536870912,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "same_physical_GPU_verified_privately": true,
+          "dtype": "bfloat16",
+          "workflow": "online_single_image_URL_and_base64",
+          "max_model_len": 4600,
+          "max_num_batched_tokens": 4600,
+          "max_num_seqs": 1,
+          "max_tokens": 32,
+          "sampling": "original source/model defaults; not forced greedy",
+          "skip_mm_profiling": true,
+          "original_source_sha256": "73ac7e4a70ab006b238789e56c5423be119b842779253ed70896470fe0a8a4e0"
+        },
+        "scope": "Two full first-generated-position BF16 Raw returns storedFP32, laterRaw/Processed/Logprobs/KV/visualfloats NOT_COLLECTED"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -64381,6 +64881,10 @@
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       },
       "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
+        "runtime_tree": "c779209ecbcffa2da30733058a3a8b1bceb56077",
+        "content_sha256": "5054980aa4c910cded4b55a7803c15da621ae691417732d8e39731202ae2f13d"
+      },
+      "cd26b8a55433205c4353cdc9df24afb21a0eb72d": {
         "runtime_tree": "c779209ecbcffa2da30733058a3a8b1bceb56077",
         "content_sha256": "5054980aa4c910cded4b55a7803c15da621ae691417732d8e39731202ae2f13d"
       }
@@ -69050,6 +69554,31 @@
         "sha256": "50c606557400b0eed60f7d10111c25345724df142342d28189ae7bf2b5f95877"
       },
       "scope": "Two original source workflows complete in declaredFP32 configuration;5actual firstschedulerstep rows,11complete outputs eachendpoint; not a current-target model rerun or supplemental explicit-off run"
+    },
+    "new_framework_multimodal_online_skip_profile": {
+      "actual_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "actual_run_ids": {
+        "native": "r163_native_multimodal_online_skip_profile",
+        "jittor": "r163_jittor_multimodal_online_skip_profile"
+      },
+      "primary_B_verification": {
+        "artifact": "private-evidence:support-multimodal-online-register-b-r164/PRIMARY_B_ONLINE_PAIR_VERIFICATION.json",
+        "sha256": "1cea5265d5101d3241010ed731b9c972e2b529c7065ed03f0f17c427b72542a7"
+      },
+      "frozen_receipt": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "beaa1de6d16cbc9b6b93a41d5980d1cec9b63be6bc3d03b89777b895c619011c"
+      },
+      "resource_configuration_plan": {
+        "artifact": "private-evidence:support-multimodal-recheck-b2-r163/OFFICIAL_SKIP_PROFILE_PAIR_PLAN.json",
+        "sha256": "d0c459e5134c32afd535fa31e89d414955c1c576bb753d1c5e38b1bd7ae07a57"
+      },
+      "complete_original_source_count": 3,
+      "remaining_source_count": 5,
+      "whole_task": "partial",
+      "old_R156_records_unchanged": true
     }
   },
   "baseline_transition": {
