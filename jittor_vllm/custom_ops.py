@@ -24,10 +24,14 @@ import os
 import jittor as jt
 
 from .attention_merge import merge_attn_states as _merge_attn_states
+from .vocab_embedding import vocab_parallel_embedding as _vocab_parallel_embedding
 
 # vLLM's own schema text, kept verbatim so the registered signature says the
 # same thing the compiled extension would have said.
 _OPERATORS = (
+    ("vocab_parallel_embedding", "vocab_parallel_embedding(Tensor! out, Tensor input_ids, "
+     "Tensor weight, int org_vocab_start_index, int org_vocab_end_index, "
+     "int num_org_vocab_padding, int added_vocab_start_index, int added_vocab_end_index) -> ()"),
     ("silu_and_mul", "silu_and_mul(Tensor! out, Tensor input) -> ()"),
     ("gelu_and_mul", "gelu_and_mul(Tensor! out, Tensor input) -> ()"),
     ("gelu_tanh_and_mul", "gelu_tanh_and_mul(Tensor! out, Tensor input) -> ()"),
@@ -196,6 +200,7 @@ def _weak_ref_tensor(tensor):
 
 
 _IMPLEMENTATIONS = {
+    "vocab_parallel_embedding": _vocab_parallel_embedding,
     "silu_and_mul": _silu_and_mul,
     "gelu_and_mul": _gelu_and_mul,
     "gelu_tanh_and_mul": _gelu_tanh_and_mul,
