@@ -73,3 +73,7 @@ CUDA未量化`_C.merge_attn_states`通过公开算子注册接入固定vLLM版�
 ## 批量权重RMSNorm
 
 vLLM私有`_C.rms_norm`的二维权重按输入最外层索引选择对应行，不能按普通广播解释。Adapter对该配置逐行调用已有一维权重实现，再写回原输出存储；保持FP32累加及仿射计算、原dtype输出和已有别名。一维权重路径不变。保守实现每个权重行增加一次算子调用，并产生与输出同规模的临时结果及合并结果；尚未进行模型级性能评测。此修复不改变Framework的通用RMSNorm或正式数值容差。
+
+## 独立K/V缓存写入binding
+
+CUDA私有`_C_cache_ops.reshape_and_cache_flash`经公开事务算子注册，调用固定vLLM版本已有的Triton缓存写入实现。当前仅支持`kv_cache_dtype="auto"`、匹配FP32/FP16/BF16、四维NHD/HND或独立K/V缓存，以及连续int64槽位。按实际stride和偏移原位写入，保留调用方存储与未写槽位；负槽位跳过。非负槽位必须在容量内且并发写入目标不能冲突，与Native调用约定相同。量化、不匹配stride及其他设备明确拒绝。该路径不复制整份缓存、不更换缓存布局，不修改旧索引别名阻塞；模型级性能及完整MiniMax推理尚未验收。
