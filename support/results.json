@@ -65622,6 +65622,1080 @@
         "sha256": "68209608987ebc500cac00ef1210b8bce9b965342dde6ca7156b83d3470aff3a"
       },
       "scope": "Two actual bfloat16 NHD/HND cases within the six-case process; not extra official coverage or extra processes"
+    },
+    "r160_native_chatbot_legacy": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/applications/chatbot/gradio_webserver.py"
+      ],
+      "official_source_sha256": {
+        "examples/applications/chatbot/gradio_webserver.py": "60bc74c90baa576deb6379aaff32d85ca59193380e361e93ccbb821daa56a690"
+      },
+      "collected": [],
+      "passed": 1,
+      "passed_count_scope": "complete selected official-source UI workflows; not requestcount",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "owner_UI_exit_codes": {
+        "server": 0,
+        "ui_legacy": 0
+      },
+      "client_exit_codes": [
+        0
+      ],
+      "official_requests_completed": 2,
+      "complete_generated_tokens": 256,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+          "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_chunked_prefill": false,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "family": "legacy",
+        "client_environment": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
+        },
+        "selected_same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+        "sampling_scope": "Original legacy streamTrue/max128/temperature1.0"
+      },
+      "raw_artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_02/receipt.json",
+      "raw_sha256": "7575fb6a2d11665429231f5f946f938f42693b1db1343a533c434b4854d51b68",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_02/accepted_outputs.jsonl",
+        "sha256": "36d46e36d7567d79536f0355ecdd8ddfd19852cb9e0af07840541fd7a9bf8734"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_02/raw_records.jsonl",
+        "sha256": "398203382c0437c029df9d339caf7947dcd3c99bf5595f0ab46adaa3af8d73cd"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "05d4b6ba2d8bfb015eab336125bc72d71b4e9f54998b0073474822ae91f4ec03"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "readonly_reverification": {
+        "artifact": "private-evidence:support-chatbot-registration-prep-b2-r168/READONLY_R160_VERIFICATION.json",
+        "sha256": "ac9d8b56ea94f076c1ec276668d5aa1d463288aa9915db1c8e33290369b11547"
+      },
+      "UI_artifacts": [
+        {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_02/client_legacy.json",
+          "sha256": "a1ba09d352146d75d4bf2fb737e56e91f79527268da42d2169f417b8da434f9a"
+        }
+      ],
+      "command": [
+        "<isolated-existing-model-python>",
+        "<exact-source-UI-and-service-controller>",
+        "legacy"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
+      ],
+      "scope": "Complete selected original legacy UI workflow(s) at actualcd26",
+      "primary_B_independent_verification": {
+        "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      }
+    },
+    "r160_jittor_chatbot_legacy": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/applications/chatbot/gradio_webserver.py"
+      ],
+      "official_source_sha256": {
+        "examples/applications/chatbot/gradio_webserver.py": "60bc74c90baa576deb6379aaff32d85ca59193380e361e93ccbb821daa56a690"
+      },
+      "collected": [],
+      "passed": 1,
+      "passed_count_scope": "complete selected official-source UI workflows; not requestcount",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "owner_UI_exit_codes": {
+        "server": 0,
+        "ui_legacy": 0
+      },
+      "client_exit_codes": [
+        0
+      ],
+      "official_requests_completed": 2,
+      "complete_generated_tokens": 256,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+          "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_chunked_prefill": false,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "family": "legacy",
+        "client_environment": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
+        },
+        "selected_same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+        "sampling_scope": "Original legacy streamTrue/max128/temperature1.0"
+      },
+      "raw_artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_legacy_02/receipt.json",
+      "raw_sha256": "017b7a3029c4f3ef93ec49441dce64f4a8bcfcf38526067df27274baaf0dbb11",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_legacy_02/accepted_outputs.jsonl",
+        "sha256": "aad245384d37e5049a7143eadd1b499b53c36faa7987bed2579f44c6be49689c"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_legacy_02/raw_records.jsonl",
+        "sha256": "8016c3e6766e35a4c0b592eb37c714486405f7e82a0743a893d640f6d82c309f"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "05d4b6ba2d8bfb015eab336125bc72d71b4e9f54998b0073474822ae91f4ec03"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "readonly_reverification": {
+        "artifact": "private-evidence:support-chatbot-registration-prep-b2-r168/READONLY_R160_VERIFICATION.json",
+        "sha256": "ac9d8b56ea94f076c1ec276668d5aa1d463288aa9915db1c8e33290369b11547"
+      },
+      "UI_artifacts": [
+        {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_legacy_02/client_legacy.json",
+          "sha256": "048bc9fafbd0ead40c393837eccedd707d6d9b60f2105fa8a23e1dc705e5feda"
+        }
+      ],
+      "command": [
+        "<isolated-existing-model-python>",
+        "<exact-source-UI-and-service-controller>",
+        "legacy"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
+      ],
+      "scope": "Complete selected original legacy UI workflow(s) at actualcd26",
+      "primary_B_independent_verification": {
+        "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "passed_conditions": [
+        "original_builder_and_http_bot_callback",
+        "real_Gradio_queue_HTTP_API_two_inputs",
+        "original_stream_true_max_tokens128_payload",
+        "parsed_incremental_output_and_final_prompt_plus_completion",
+        "actualCUDA_zeroFallback_normalownerEngineCoreUIexit",
+        "matchedNative_Jittor_fullToken_text_and_descriptiveRaw_audit"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r160_native_chatbot_legacy",
+        "raw_artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "raw_sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d",
+        "outputs": {
+          "legacy_turn1": {
+            "dtype": "torch.float32 fullcompute_logits returnedfirstprefill;storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "first actualrequestprefill returnedmodel.compute_logits before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "legacy_turn2": {
+            "dtype": "torch.float32 fullcompute_logits returnedfirstprefill;storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "first actualrequestprefill returnedmodel.compute_logits before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "legacy": [
+            {
+              "phase": "legacy_turn1",
+              "lengths": [
+                128,
+                128
+              ],
+              "finish_reasons": [
+                "length",
+                "length"
+              ],
+              "full_token_match": true,
+              "full_text_match": true,
+              "first_divergence_1based": null,
+              "complete_actual_TokenIDs_and_text": "Preserved in private audit/accepted-output receipts; not re-encoded"
+            },
+            {
+              "phase": "legacy_turn2",
+              "lengths": [
+                128,
+                128
+              ],
+              "finish_reasons": [
+                "length",
+                "length"
+              ],
+              "full_token_match": true,
+              "full_text_match": true,
+              "first_divergence_1based": null,
+              "complete_actual_TokenIDs_and_text": "Preserved in private audit/accepted-output receipts; not re-encoded"
+            }
+          ]
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "model_manifest": {
+            "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+            "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "max_model_len": 2048,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 2048,
+          "kv_cache_memory_bytes": 536870912,
+          "enable_chunked_prefill": false,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "family": "legacy",
+          "client_environment": {
+            "gradio": "6.32.0",
+            "streamlit": "1.67.0",
+            "openai": "3.31.0",
+            "gradio_client": "2.7.2"
+          },
+          "selected_same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+          "sampling_scope": "Original legacy streamTrue/max128/temperature1.0"
+        },
+        "scope": "Complete actualacceptedToken/text/finish history and originalUIconditions. 2 request-matched firstprefill151936-vocabFP32 rows; exactrequest/internalID/inputTokens/history/positions/row/stage/scheduling/dtype checkedprivately. LaterRaw/ProcessedLogits/Logprobs/KVbytes NOT_COLLECTED. No universal numerical threshold/bitwise/quality/performance promise."
+      }
+    },
+    "r160_native_chatbot_openai": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/applications/chatbot/gradio_openai_chatbot_webserver.py",
+        "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py"
+      ],
+      "official_source_sha256": {
+        "examples/applications/chatbot/gradio_openai_chatbot_webserver.py": "52e7cd6ba8c66e146eb1515d9c262a107ea1a7df8e7ed753e8463282655f852d",
+        "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": "e6f6ba0f9c1da34a05fb343d3f5075d1c89b3821dd1eff9f31bd6e3b9939ab07"
+      },
+      "collected": [],
+      "passed": 2,
+      "passed_count_scope": "complete selected official-source UI workflows; not requestcount",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "owner_UI_exit_codes": {
+        "server": 0,
+        "ui_chat": 0,
+        "ui_streamlit": 0
+      },
+      "client_exit_codes": [
+        0,
+        0
+      ],
+      "official_requests_completed": 5,
+      "complete_generated_tokens": 36,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+          "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_chunked_prefill": false,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "family": "openai",
+        "client_environment": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
+        },
+        "selected_same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+        "sampling_scope": "Original streaming OpenAI callbacks; selectedGradio temp0/empty stopIDs; serverNonThinking/max128/temp0; actualStreamlit reasoning-support probe retained"
+      },
+      "raw_artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_openai_01/receipt.json",
+      "raw_sha256": "2e0e29ec5bb6b304284ef0c473c3335b5145b40826c07996425e92251ad10cbd",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_openai_01/accepted_outputs.jsonl",
+        "sha256": "633ea04aac23a21db78ede81a2199fa30708d677a4452454f401c164d5d3a6d5"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_openai_01/raw_records.jsonl",
+        "sha256": "893ec7e1e8d36e52010b12e459f91c1e088da98d034df9830878c10e76e07ade"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "05d4b6ba2d8bfb015eab336125bc72d71b4e9f54998b0073474822ae91f4ec03"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "readonly_reverification": {
+        "artifact": "private-evidence:support-chatbot-registration-prep-b2-r168/READONLY_R160_VERIFICATION.json",
+        "sha256": "ac9d8b56ea94f076c1ec276668d5aa1d463288aa9915db1c8e33290369b11547"
+      },
+      "UI_artifacts": [
+        {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_openai_01/client_chat.json",
+          "sha256": "3265ac7de7e811c4c288cfad1ba444c7b1a555001fd0d70769be6c1b139ebfa8"
+        },
+        {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_openai_01/client_streamlit.json",
+          "sha256": "1c29ca3fc1c39236c1968d56983166a763178acb97174d4df5cc95bf5cfd31d0"
+        }
+      ],
+      "command": [
+        "<isolated-existing-model-python>",
+        "<exact-source-UI-and-service-controller>",
+        "openai"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
+      ],
+      "scope": "Complete selected original openai UI workflow(s) at actualcd26",
+      "primary_B_independent_verification": {
+        "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      }
+    },
+    "r160_jittor_chatbot_openai": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/applications/chatbot/gradio_openai_chatbot_webserver.py",
+        "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py"
+      ],
+      "official_source_sha256": {
+        "examples/applications/chatbot/gradio_openai_chatbot_webserver.py": "52e7cd6ba8c66e146eb1515d9c262a107ea1a7df8e7ed753e8463282655f852d",
+        "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": "e6f6ba0f9c1da34a05fb343d3f5075d1c89b3821dd1eff9f31bd6e3b9939ab07"
+      },
+      "collected": [],
+      "passed": 2,
+      "passed_count_scope": "complete selected official-source UI workflows; not requestcount",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "owner_UI_exit_codes": {
+        "server": 0,
+        "ui_chat": 0,
+        "ui_streamlit": 0
+      },
+      "client_exit_codes": [
+        0,
+        0
+      ],
+      "official_requests_completed": 5,
+      "complete_generated_tokens": 36,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+          "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_chunked_prefill": false,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "family": "openai",
+        "client_environment": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
+        },
+        "selected_same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+        "sampling_scope": "Original streaming OpenAI callbacks; selectedGradio temp0/empty stopIDs; serverNonThinking/max128/temp0; actualStreamlit reasoning-support probe retained"
+      },
+      "raw_artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_openai_01/receipt.json",
+      "raw_sha256": "c0f1542820a7224c15b90006010905dbaf6b38d0d696d21e2d9feb09ee398bc2",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_openai_01/accepted_outputs.jsonl",
+        "sha256": "baf7299699ed8a8f09c446d5a5adb69b5bd1c8a95150a53012d62826f72c4e21"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_openai_01/raw_records.jsonl",
+        "sha256": "96ba270343e8690ba949faa4449513b969a32cd61edb7942fb8600714f496810"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "05d4b6ba2d8bfb015eab336125bc72d71b4e9f54998b0073474822ae91f4ec03"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "readonly_reverification": {
+        "artifact": "private-evidence:support-chatbot-registration-prep-b2-r168/READONLY_R160_VERIFICATION.json",
+        "sha256": "ac9d8b56ea94f076c1ec276668d5aa1d463288aa9915db1c8e33290369b11547"
+      },
+      "UI_artifacts": [
+        {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_openai_01/client_chat.json",
+          "sha256": "de76435b72ed58e88831f03edecf70157b45c7c221b12a2790bace6bbb4e56e1"
+        },
+        {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/jittor_openai_01/client_streamlit.json",
+          "sha256": "a8dbb16ac3c127aa6a7aa9751bcec373faf0df2266a6757f40db3796b0bc58da"
+        }
+      ],
+      "command": [
+        "<isolated-existing-model-python>",
+        "<exact-source-UI-and-service-controller>",
+        "openai"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
+      ],
+      "scope": "Complete selected original openai UI workflow(s) at actualcd26",
+      "primary_B_independent_verification": {
+        "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "passed_conditions": [
+        "original_builder_and_predict_callback",
+        "real_Gradio_queue_HTTP_API",
+        "two_turn_system_user_assistant_user_history_forwarded",
+        "original_stream_true_repetition_penalty_and_selected_temp_stop_settings",
+        "nonempty_final_output_and_completeToken_lifecycle",
+        "actualCUDA_zeroFallback_normalownerEngineCoreUIexit",
+        "matchedNative_Jittor_fullToken_text_and_descriptiveRaw_audit",
+        "original_streamlit_run_server_health",
+        "official_public_AppTest_executes_original_script_with_live_model_API",
+        "actual_models_list_and_reasoning_support_probe",
+        "two_turn_live_streaming_chat_and_exact_history_forwarding",
+        "NewSession_clears_current_but_preserves_prior_session",
+        "sidebar_switch_restores_complete_history",
+        "API_base_setting_rerun_preserves_history",
+        "nonempty_final_output_and_no_AppTest_exception"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r160_native_chatbot_openai",
+        "raw_artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "raw_sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d",
+        "outputs": {
+          "chat_turn1": {
+            "dtype": "torch.float32 fullcompute_logits returnedfirstprefill;storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "first actualrequestprefill returnedmodel.compute_logits before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_turn2": {
+            "dtype": "torch.float32 fullcompute_logits returnedfirstprefill;storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "first actualrequestprefill returnedmodel.compute_logits before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "streamlit_initial_probe": {
+            "dtype": "torch.float32 fullcompute_logits returnedfirstprefill;storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "first actualrequestprefill returnedmodel.compute_logits before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "streamlit_turn1": {
+            "dtype": "torch.float32 fullcompute_logits returnedfirstprefill;storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "first actualrequestprefill returnedmodel.compute_logits before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "streamlit_turn2": {
+            "dtype": "torch.float32 fullcompute_logits returnedfirstprefill;storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "first actualrequestprefill returnedmodel.compute_logits before sampler",
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) where Native!=0; no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "chat": [
+            {
+              "phase": "chat_turn1",
+              "lengths": [
+                12,
+                12
+              ],
+              "finish_reasons": [
+                "stop",
+                "stop"
+              ],
+              "full_token_match": true,
+              "full_text_match": true,
+              "first_divergence_1based": null,
+              "complete_actual_TokenIDs_and_text": "Preserved in private audit/accepted-output receipts; not re-encoded"
+            },
+            {
+              "phase": "chat_turn2",
+              "lengths": [
+                3,
+                3
+              ],
+              "finish_reasons": [
+                "stop",
+                "stop"
+              ],
+              "full_token_match": true,
+              "full_text_match": true,
+              "first_divergence_1based": null,
+              "complete_actual_TokenIDs_and_text": "Preserved in private audit/accepted-output receipts; not re-encoded"
+            }
+          ],
+          "streamlit": [
+            {
+              "phase": "streamlit_initial_probe",
+              "lengths": [
+                10,
+                10
+              ],
+              "finish_reasons": [
+                "stop",
+                "stop"
+              ],
+              "full_token_match": true,
+              "full_text_match": true,
+              "first_divergence_1based": null,
+              "complete_actual_TokenIDs_and_text": "Preserved in private audit/accepted-output receipts; not re-encoded"
+            },
+            {
+              "phase": "streamlit_turn1",
+              "lengths": [
+                8,
+                8
+              ],
+              "finish_reasons": [
+                "stop",
+                "stop"
+              ],
+              "full_token_match": true,
+              "full_text_match": true,
+              "first_divergence_1based": null,
+              "complete_actual_TokenIDs_and_text": "Preserved in private audit/accepted-output receipts; not re-encoded"
+            },
+            {
+              "phase": "streamlit_turn2",
+              "lengths": [
+                3,
+                3
+              ],
+              "finish_reasons": [
+                "stop",
+                "stop"
+              ],
+              "full_token_match": true,
+              "full_text_match": true,
+              "first_divergence_1based": null,
+              "complete_actual_TokenIDs_and_text": "Preserved in private audit/accepted-output receipts; not re-encoded"
+            }
+          ]
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "model_manifest": {
+            "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+            "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "max_model_len": 2048,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 2048,
+          "kv_cache_memory_bytes": 536870912,
+          "enable_chunked_prefill": false,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "family": "openai",
+          "client_environment": {
+            "gradio": "6.32.0",
+            "streamlit": "1.67.0",
+            "openai": "3.31.0",
+            "gradio_client": "2.7.2"
+          },
+          "selected_same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+          "sampling_scope": "Original streaming OpenAI callbacks; selectedGradio temp0/empty stopIDs; serverNonThinking/max128/temp0; actualStreamlit reasoning-support probe retained"
+        },
+        "scope": "Complete actualacceptedToken/text/finish history and originalUIconditions. 5 request-matched firstprefill151936-vocabFP32 rows; exactrequest/internalID/inputTokens/history/positions/row/stage/scheduling/dtype checkedprivately. LaterRaw/ProcessedLogits/Logprobs/KVbytes NOT_COLLECTED. No universal numerical threshold/bitwise/quality/performance promise."
+      }
+    },
+    "r160_native_chatbot_legacy_supplemental": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/applications/chatbot/gradio_webserver.py"
+      ],
+      "official_source_sha256": {
+        "examples/applications/chatbot/gradio_webserver.py": "60bc74c90baa576deb6379aaff32d85ca59193380e361e93ccbb821daa56a690"
+      },
+      "collected": [],
+      "passed": 1,
+      "passed_count_scope": "complete selected official-source UI workflows; not requestcount",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "owner_UI_exit_codes": {
+        "server": 0,
+        "ui_legacy": 0
+      },
+      "client_exit_codes": [
+        0
+      ],
+      "official_requests_completed": 2,
+      "complete_generated_tokens": 256,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/MODEL_IDENTITY.json",
+          "sha256": "1db9d6594ee46fb012f32f138ab84fb467497e549ee37e54c23f2ec2da929dff"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_chunked_prefill": false,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "family": "legacy",
+        "client_environment": {
+          "gradio": "6.32.0",
+          "streamlit": "1.67.0",
+          "openai": "3.31.0",
+          "gradio_client": "2.7.2"
+        },
+        "selected_same_physical_GPU_verified_privately": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_adapter_source": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+        "sampling_scope": "Original legacy streamTrue/max128/temperature1.0"
+      },
+      "raw_artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_01/receipt.json",
+      "raw_sha256": "9157969991502ba3384dd9c7462b38b5c7ace8e41cf1f7a33929067ad77e9333",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_01/accepted_outputs.jsonl",
+        "sha256": "354355a21a007d01bcb7378941ca9dea97c8e67db292eb14b930acc534365fd8"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_01/raw_records.jsonl",
+        "sha256": "16be161c09ea799536d9e12ad9da44c017389afb400ccc0ebba0872a234d2278"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "05d4b6ba2d8bfb015eab336125bc72d71b4e9f54998b0073474822ae91f4ec03"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "readonly_reverification": {
+        "artifact": "private-evidence:support-chatbot-registration-prep-b2-r168/READONLY_R160_VERIFICATION.json",
+        "sha256": "ac9d8b56ea94f076c1ec276668d5aa1d463288aa9915db1c8e33290369b11547"
+      },
+      "UI_artifacts": [
+        {
+          "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/native_legacy_01/client_legacy.json",
+          "sha256": "d05e4e38e17c6c630407f8d99de7f788238b71b22296cc4e7b49bc0165907253"
+        }
+      ],
+      "command": [
+        "<isolated-existing-model-python>",
+        "<exact-source-UI-and-service-controller>",
+        "legacy"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.",
+        "Original Streamlit run health plus public AppTest live API execution; no browser session claim.",
+        "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.",
+        "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.",
+        "No numerical threshold, bitwise promise or quality/performance claim.",
+        "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.",
+        "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.",
+        "This private completion does not update public Support counts; primary B owns independent review/registration.",
+        "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.",
+        "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."
+      ],
+      "scope": "Supplemental complete Native legacy workflow on different physical GPU; preserved but not the selected paired reference",
+      "primary_B_independent_verification": {
+        "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -67158,6 +68232,27 @@
               "b_r166_jittor_existing_kv_attention_bfloat16"
             ],
             "dtype": "bfloat16"
+          },
+          "example:examples/applications/chatbot/gradio_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual Chatbot model/source cd26 uses ordinary Qwen3-0.6B MHA, not MLA. Current target eb9a adds concatMLA binding/modules and extends the owned cache-op registration; existing reshape kernel, Qwen MHA/model/UI mathematics, buffers, allocator and pins are unchanged. Current-candidate matching FP32 NHD/HND KVwrite-to-pinned-Triton-unified_attention fixtures verify old binding activation/storage/write-read visibility with fallback0 and exit0 after the registration extension. Existing public second-operator rollback/reinstall and concat tests retain their separate identities. This bounded current-delta review does not relabel the original complete cd26/2e Chatbot runs as eb9a model executions.",
+            "regression_run_ids": [
+              "b_r166_jittor_existing_kv_attention_float32"
+            ]
           }
         }
       },
@@ -71065,6 +72160,52 @@
       "formal_support": "No new whole-task PASS; currentFramework8/69 and oldFramework23/69; unit-testsPARTIAL",
       "hosted_CI": "Inspect actual GitHub zero-step billing annotations; notPASS",
       "server_CI": "private-evidence:support-concat-mla-independent-b-r166/server_ci/receipt.json"
+    },
+    "new_framework_chatbot": {
+      "actual_adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "selected_actual_run_ids": {
+        "native": {
+          "legacy": "r160_native_chatbot_legacy",
+          "openai": "r160_native_chatbot_openai"
+        },
+        "jittor": {
+          "legacy": "r160_jittor_chatbot_legacy",
+          "openai": "r160_jittor_chatbot_openai"
+        }
+      },
+      "supplemental_valid_Native_run_id": "r160_native_chatbot_legacy_supplemental",
+      "original_source_count": 3,
+      "selected_requests_each_backend": 7,
+      "selected_generated_tokens_each_backend": 292,
+      "firstprefill_full_Raw_rows_each_backend": 7,
+      "vocab_size": 151936,
+      "dtype": "float32",
+      "all_sampled_Max_Mean_P99_RMSE_relative_error": 0,
+      "nonfinite": {
+        "native": 0,
+        "jittor": 0
+      },
+      "current_delta_target": "eb9a2ee4b0471187635d92133ede5a9b04002c10",
+      "existing_matching_regression_run_id": "b_r166_jittor_existing_kv_attention_float32",
+      "full_original_audit": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-chatbot-new-pin-b2-r160/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "05d4b6ba2d8bfb015eab336125bc72d71b4e9f54998b0073474822ae91f4ec03"
+      },
+      "readonly_preparation": {
+        "artifact": "private-evidence:support-chatbot-registration-prep-b2-r168/READONLY_R160_VERIFICATION.json",
+        "sha256": "ac9d8b56ea94f076c1ec276668d5aa1d463288aa9915db1c8e33290369b11547"
+      },
+      "source_lifecycle_limits": "shareFalse localGradio; originalStreamlithealth/publicAppTest; seven firstprefillrows only; postshutdownmarkers preserved; prelaunch failuresnotproductruns",
+      "primary_B_independent_verification": {
+        "artifact": "private-evidence:support-chatbot-register-b-r170/PRIMARY_B_CHATBOT_COMPLETE_AUDIT.json",
+        "sha256": "11b9dee814944c588256bc25c91982b02add9cbd9ac77b809623aaf139e46c3d"
+      }
     }
   },
   "baseline_transition": {
