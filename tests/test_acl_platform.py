@@ -217,6 +217,84 @@ def test_default_platform_queries_use_current_device_not_implicit_zero(platform,
     assert calls == [None,None]
 
 
+@pytest.fixture
+def compute_runtime(platform, acl_env, monkeypatch):
+    def setup(*, user=0, physical=3, masked=True, error=0, count=24):
+        allocation = "3,6" if user == 1 else str(physical)
+        monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES", allocation)
+        if masked:
+            monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES", allocation)
+        else:
+            monkeypatch.delenv("ASCEND_RT_VISIBLE_DEVICES", raising=False)
+        monkeypatch.setattr(platform, "_require_acl", lambda: 2 if user == 1 else 8)
+        monkeypatch.setattr(platform.jt, "core", NS(current_device=lambda: user), raising=False)
+        library = fake_runtime(user=user, logical=physical, physical=physical)
+        def context(out):
+            out._obj.value = 123
+            return 0
+        def memory(attr, free, total):
+            assert attr == 1
+            free._obj.value, total._obj.value = 10, 20
+            return 0
+        calls = []
+        def capability(device, info, out):
+            calls.append((device, info))
+            assert isinstance(out._obj, ctypes.c_int64)
+            if device != user:
+                return 100000  # Exact SDK failure: physical3 is not visible user0.
+            if count is not None:
+                out._obj.value = count
+            return error
+        library.aclrtGetCurrentContext = context
+        library.aclrtGetMemInfo = memory
+        library.aclGetDeviceCapability = capability
+        monkeypatch.setattr(platform, "_runtime", lambda: library)
+        return library, calls
+    return setup
+
+
+@pytest.mark.parametrize("user,physical,masked,requested,count", [
+    (0, 3, True, 0, 24),
+    (0, 3, True, None, 16),
+    (1, 6, True, 1, 32),
+    (6, 6, False, 6, 20),
+])
+def test_compute_units_uses_verified_user_ordinal(platform, compute_runtime,
+                                                  user, physical, masked, requested, count):
+    _, calls = compute_runtime(user=user, physical=physical, masked=masked, count=count)
+    assert platform.AclPlatform.num_compute_units(requested) == count
+    assert calls == [(user, 0)]
+
+
+@pytest.mark.parametrize("error,count", [(100000, 24), (107001, 0),
+                                         (0, 0), (0, -1), (0, None)])
+def test_compute_units_sdk_failure_has_no_retry_or_fallback(platform, compute_runtime,
+                                                            error, count):
+    _, calls = compute_runtime(error=error, count=count)
+    with pytest.raises(RuntimeError, match="ACL AI Core count query failed"):
+        platform.AclPlatform.num_compute_units(0)
+    assert calls == [(0, 0)]
+
+
+@pytest.mark.parametrize("failure", ["physical_argument", "inverse", "context", "allocation"])
+def test_compute_units_keeps_identity_and_context_guards(platform, compute_runtime,
+                                                         monkeypatch, failure):
+    library, calls = compute_runtime()
+    requested = 0
+    if failure == "physical_argument":
+        requested = 3
+    elif failure == "inverse":
+        library.aclrtGetLogicDevIdByPhyDevId = lambda value, out: 107001
+    elif failure == "context":
+        library.aclrtGetCurrentContext = lambda out: 0  # Missing actual context.
+    else:
+        monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES", "6")
+        monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES", "6")
+    with pytest.raises((ValueError, RuntimeError)):
+        platform.AclPlatform.num_compute_units(requested)
+    assert calls == []
+
+
 def test_unallocated_device_rejected_before_scope_or_tensor(acl_env, monkeypatch):
     from jittor_vllm import runtime
     # This fake has no device APIs: even reading them before rejection is a bug.

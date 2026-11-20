@@ -2,6 +2,10 @@
 
 [English](acl_greedy.en.md)
 
+ModelRunner 查询 AI Core 数量时，`aclGetDeviceCapability` 使用已认证的当前用户
+设备 ordinal；例如 mask 为物理卡 3 时传入用户 0。SDK 物理映射与当前 Context
+检查继续执行；返回错误或非正数量仍拒绝，不用固定数量替代硬件查询。
+
 第一轮 warmup 的无 seed `q.exponential_()` 保留官方 compat 的
 `_exponential_values`：在 `q.device` 上以 `generator=None` 调用 `torch.rand`，
 再执行有界逆 CDF `-log(U)`。工厂在无 Generator 时走原实现；ACL 原生 `random`

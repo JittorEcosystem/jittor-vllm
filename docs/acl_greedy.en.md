@@ -2,6 +2,11 @@
 
 [中文](acl_greedy.md)
 
+ModelRunner's AI Core count query passes the certified current user ordinal to
+`aclGetDeviceCapability`: for example, user0 when visibility selects physical
+card3. SDK physical mapping and current-context checks remain mandatory. SDK
+errors and nonpositive counts still fail; no fixed hardware count is substituted.
+
 The pinned0.29.0+cpu artifact already has a legitimate `processed_logits` branch.
 Original profiling/warmup still runs its global `rand_like` and `exponential_`.
 Only the redundant second private-Generator warmup is omitted by its original

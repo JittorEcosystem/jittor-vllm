@@ -70,9 +70,10 @@ class AclPlatform(Platform):
     @classmethod
     def num_compute_units(cls, device_id=None):
         # CANN 9.0.1 acl_base_rt.h: ACL_DEVICE_INFO_AI_CORE_NUM = 0.
-        # vLLM calls this with the already mapped physical device index.
+        # vLLM passes self.device.index (a user ordinal). The capability API
+        # also uses the visible user domain, not the certified physical ID.
         _acl._current_memory(device_id)
-        device_id = _acl.device_identity(device_id)["physical_device"]
+        device_id = _acl.device_identity(device_id)["user_device"]
         count = ctypes.c_int64()
         error = _acl._runtime().aclGetDeviceCapability(device_id, 0,
                                                   ctypes.byref(count))
