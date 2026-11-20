@@ -60678,6 +60678,1058 @@
       "original_requests_completed": 0,
       "classification_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/CLIENT_OBSERVER_FIRST_ERROR.json",
       "classification_sha256": "7029cb964e2b9d70d108978d7161e68de7f923e5a1682cfdffe3d69ef86370a3"
+    },
+    "r156_native_multimodal_single": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/vision_language_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/vision_language_offline.py": "3bf35f7e39f845648693c933e22e22071be74a5f646023a5cdbebdc0f4a8c1b4"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+          "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "float16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": 4096,
+        "workflow": "single",
+        "sampling": {
+          "source": "unchanged original",
+          "max_tokens": 64,
+          "temperature": 0.2
+        },
+        "selected_methods": [
+          "SINGLE"
+        ]
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_single_02/receipt.json",
+      "raw_sha256": "52941ccffe7e83cbddd1865e119f3bbfeb2671d46f6421b9af7038206ffa59c5",
+      "raw_frozen_manifest": "private-evidence:support-multimodal-new-pin-b2-r156/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "06dbccedcc5787bc3409feed42586b3e0880001cc254c5ed33cb591de23fe557",
+      "component_receipts": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_single_02/receipt.json",
+          "sha256": "52941ccffe7e83cbddd1865e119f3bbfeb2671d46f6421b9af7038206ffa59c5"
+        }
+      ],
+      "component_audits": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/SINGLE_PAIR_AUDIT.json",
+          "sha256": "9c8513eb25bd6aee5d5bf6f9b9759c34c1f3d6f64ec5e9787e13adf42b805824"
+        }
+      ],
+      "passed_conditions": [
+        "original_main_complete",
+        "original_image_question_and_sampling_preserved",
+        "real_vision_output_on_CUDA",
+        "complete_generated_tokens_text_and_finish_reason",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "parent_and_EngineCore_exit0"
+      ],
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "single"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.",
+        "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.",
+        "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.",
+        "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.",
+        "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.",
+        "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.",
+        "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.",
+        "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.",
+        "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.",
+        "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."
+      ],
+      "scope": "Complete declared visual source selected configuration; not the8-source group."
+    },
+    "r156_jittor_multimodal_single": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/vision_language_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/vision_language_offline.py": "3bf35f7e39f845648693c933e22e22071be74a5f646023a5cdbebdc0f4a8c1b4"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+          "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "float16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": 4096,
+        "workflow": "single",
+        "sampling": {
+          "source": "unchanged original",
+          "max_tokens": 64,
+          "temperature": 0.2
+        },
+        "selected_methods": [
+          "SINGLE"
+        ]
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_single_01/receipt.json",
+      "raw_sha256": "ae86c8156471628d69e23fa78bc5c53afa03522a724b4acb2c07289b6b7374f4",
+      "raw_frozen_manifest": "private-evidence:support-multimodal-new-pin-b2-r156/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "06dbccedcc5787bc3409feed42586b3e0880001cc254c5ed33cb591de23fe557",
+      "component_receipts": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_single_01/receipt.json",
+          "sha256": "ae86c8156471628d69e23fa78bc5c53afa03522a724b4acb2c07289b6b7374f4"
+        }
+      ],
+      "component_audits": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/SINGLE_PAIR_AUDIT.json",
+          "sha256": "9c8513eb25bd6aee5d5bf6f9b9759c34c1f3d6f64ec5e9787e13adf42b805824"
+        }
+      ],
+      "passed_conditions": [
+        "original_main_complete",
+        "original_image_question_and_sampling_preserved",
+        "real_vision_output_on_CUDA",
+        "complete_generated_tokens_text_and_finish_reason",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "parent_and_EngineCore_exit0"
+      ],
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "single"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.",
+        "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.",
+        "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.",
+        "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.",
+        "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.",
+        "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.",
+        "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.",
+        "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.",
+        "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.",
+        "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."
+      ],
+      "scope": "Complete declared visual source selected configuration; not the8-source group.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "l2_audit": {
+        "reference_run_id": "r156_native_multimodal_single",
+        "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MULTIMODAL_PARTIAL_AUDIT.json",
+        "raw_sha256": "153e7b5229093bdb0fe677fa312d4307c6e4208323314db730680f15dbfced1f",
+        "outputs": {
+          "single_0": {
+            "dtype": "torch.float16 compute_logits return; storedfloat32",
+            "stage": "model.compute_logits returned before sampler",
+            "row": 0,
+            "shape": [
+              1,
+              151936
+            ],
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 1.109375,
+            "mean_abs": 0.10286457268301501,
+            "p99_abs": 0.353515625,
+            "rmse": 0.1313028244554337,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 7735.32,
+              "mean": 0.3721284068131674,
+              "p99": 2.2504590584878525,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "single": {
+            "native_tokens": 64,
+            "jittor_tokens": 64,
+            "tokens_equal": false,
+            "first_divergence_1based": 34
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "model_manifest": {
+            "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+            "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+          },
+          "media_manifest": {
+            "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+            "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+          },
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "vision_attention_backend": "TORCH_SDPA",
+          "enforce_eager": true,
+          "seed": 7,
+          "kv_cache_memory_bytes": 536870912,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "same_physical_GPU_verified_privately": true,
+          "dtype": "float16",
+          "max_model_len": 4096,
+          "max_num_batched_tokens": 4096,
+          "workflow": "single",
+          "sampling": {
+            "source": "unchanged original",
+            "max_tokens": 64,
+            "temperature": 0.2
+          },
+          "selected_methods": [
+            "SINGLE"
+          ]
+        },
+        "scope": "Full first-prefill vocab only for each identified original request; Actual FP16 return storedfloat32. Online has no paired audit. Actual complete generated Tokens/text/first divergence retained. Later Raw/Processed/Logprobs/internalMRoPE/KV/full vision values NOT_COLLECTED."
+      }
+    },
+    "r156_native_multimodal_multi": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/vision_language_multi_image_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/vision_language_multi_image_offline.py": "1b487ab9cf032ee142ac9b9489d3a688ba028c10e99ec29a40d755096b4c9241"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+          "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "float16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": 2048,
+        "workflow": "multi",
+        "sampling": {
+          "source": "unchanged original",
+          "max_tokens": 256,
+          "temperature": 0.0
+        },
+        "mm_processor_kwargs": {
+          "min_pixels": 1024,
+          "max_pixels": 524288
+        },
+        "selected_methods": [
+          "GENERATE",
+          "CHAT"
+        ]
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_multi_generate_01/receipt.json",
+      "raw_sha256": "9cad6b88e621277afad9d56712654455f1f7759469b28e2c18a5ad7ccb63837d",
+      "raw_frozen_manifest": "private-evidence:support-multimodal-new-pin-b2-r156/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "06dbccedcc5787bc3409feed42586b3e0880001cc254c5ed33cb591de23fe557",
+      "component_receipts": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_multi_generate_01/receipt.json",
+          "sha256": "9cad6b88e621277afad9d56712654455f1f7759469b28e2c18a5ad7ccb63837d"
+        },
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_multi_chat_01/receipt.json",
+          "sha256": "e426c3733ccd0c663b828725b9d7824a2b414639109804642d5de21dfca91797"
+        }
+      ],
+      "component_audits": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/GENERATE_PAIR_AUDIT.json",
+          "sha256": "362f5b4e4ff1659b27dc24dd8e751fb87bce4e5b0e567e43235038f3373527c7"
+        },
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/CHAT_PAIR_AUDIT.json",
+          "sha256": "508ba41cc93bd23dc23045d26772fe102d25964b2f3b2e201e864193868ae401"
+        }
+      ],
+      "passed_conditions": [
+        "both_original_methods_complete",
+        "two_original_images_computed_and_merged",
+        "real_cuda_fp16",
+        "zero_jittor_fallback",
+        "owner_core_exit0",
+        "full_tokens_and_first_raw_descriptive_audit",
+        "unchanged_official_source"
+      ],
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "multi"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.",
+        "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.",
+        "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.",
+        "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.",
+        "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.",
+        "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.",
+        "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.",
+        "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.",
+        "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.",
+        "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."
+      ],
+      "scope": "Generate and Chat are separately identified original invocations; both actual owner/Core exit0. Aggregate is not a single process.",
+      "run_type": "aggregate_actual_process_receipts"
+    },
+    "r156_jittor_multimodal_multi": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/vision_language_multi_image_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/vision_language_multi_image_offline.py": "1b487ab9cf032ee142ac9b9489d3a688ba028c10e99ec29a40d755096b4c9241"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+          "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "float16",
+        "max_model_len": 4096,
+        "max_num_batched_tokens": 2048,
+        "workflow": "multi",
+        "sampling": {
+          "source": "unchanged original",
+          "max_tokens": 256,
+          "temperature": 0.0
+        },
+        "mm_processor_kwargs": {
+          "min_pixels": 1024,
+          "max_pixels": 524288
+        },
+        "selected_methods": [
+          "GENERATE",
+          "CHAT"
+        ]
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_multi_generate_01/receipt.json",
+      "raw_sha256": "1bebe4089f37e678960c3eea66eb58c8fdbfad2edc3713bd1bf774363ef90d8f",
+      "raw_frozen_manifest": "private-evidence:support-multimodal-new-pin-b2-r156/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "06dbccedcc5787bc3409feed42586b3e0880001cc254c5ed33cb591de23fe557",
+      "component_receipts": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_multi_generate_01/receipt.json",
+          "sha256": "1bebe4089f37e678960c3eea66eb58c8fdbfad2edc3713bd1bf774363ef90d8f"
+        },
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_multi_chat_01/receipt.json",
+          "sha256": "6e193573128b8dc204a9ace03eef543aa5c62f3bba07c4cfea0288ba89f3d4b7"
+        }
+      ],
+      "component_audits": [
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/GENERATE_PAIR_AUDIT.json",
+          "sha256": "362f5b4e4ff1659b27dc24dd8e751fb87bce4e5b0e567e43235038f3373527c7"
+        },
+        {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/CHAT_PAIR_AUDIT.json",
+          "sha256": "508ba41cc93bd23dc23045d26772fe102d25964b2f3b2e201e864193868ae401"
+        }
+      ],
+      "passed_conditions": [
+        "both_original_methods_complete",
+        "two_original_images_computed_and_merged",
+        "real_cuda_fp16",
+        "zero_jittor_fallback",
+        "owner_core_exit0",
+        "full_tokens_and_first_raw_descriptive_audit",
+        "unchanged_official_source"
+      ],
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "multi"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.",
+        "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.",
+        "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.",
+        "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.",
+        "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.",
+        "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.",
+        "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.",
+        "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.",
+        "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.",
+        "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."
+      ],
+      "scope": "Generate and Chat are separately identified original invocations; both actual owner/Core exit0. Aggregate is not a single process.",
+      "run_type": "aggregate_actual_process_receipts",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "l2_audit": {
+        "reference_run_id": "r156_native_multimodal_multi",
+        "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MULTIMODAL_PARTIAL_AUDIT.json",
+        "raw_sha256": "153e7b5229093bdb0fe677fa312d4307c6e4208323314db730680f15dbfced1f",
+        "outputs": {
+          "generate_0": {
+            "dtype": "torch.float16 compute_logits return; storedfloat32",
+            "stage": "model.compute_logits returned before sampler",
+            "row": 0,
+            "shape": [
+              1,
+              151936
+            ],
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 2.767578125,
+            "mean_abs": 0.35121835226062825,
+            "p99_abs": 1.2088562011718729,
+            "rmse": 0.44758333854386856,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 25826.555555555555,
+              "mean": 1.223582944592681,
+              "p99": 7.897739124552866,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_0": {
+            "dtype": "torch.float16 compute_logits return; storedfloat32",
+            "stage": "model.compute_logits returned before sampler",
+            "row": 0,
+            "shape": [
+              1,
+              151936
+            ],
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 2.640625,
+            "mean_abs": 0.3822412619256613,
+            "p99_abs": 1.259765625,
+            "rmse": 0.4833092539750385,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 24365.23401360544,
+              "mean": 1.0463466465206324,
+              "p99": 8.121442872828258,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "generate": {
+            "native_tokens": 127,
+            "jittor_tokens": 119,
+            "tokens_equal": false,
+            "first_divergence_1based": 4
+          },
+          "chat": {
+            "native_tokens": 147,
+            "jittor_tokens": 95,
+            "tokens_equal": false,
+            "first_divergence_1based": 20
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "model_manifest": {
+            "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+            "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+          },
+          "media_manifest": {
+            "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+            "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+          },
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "vision_attention_backend": "TORCH_SDPA",
+          "enforce_eager": true,
+          "seed": 7,
+          "kv_cache_memory_bytes": 536870912,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "same_physical_GPU_verified_privately": true,
+          "dtype": "float16",
+          "max_model_len": 4096,
+          "max_num_batched_tokens": 2048,
+          "workflow": "multi",
+          "sampling": {
+            "source": "unchanged original",
+            "max_tokens": 256,
+            "temperature": 0.0
+          },
+          "mm_processor_kwargs": {
+            "min_pixels": 1024,
+            "max_pixels": 524288
+          },
+          "selected_methods": [
+            "GENERATE",
+            "CHAT"
+          ]
+        },
+        "scope": "Full first-prefill vocab only for each identified original request; Actual FP16 return storedfloat32. Online has no paired audit. Actual complete generated Tokens/text/first divergence retained. Later Raw/Processed/Logprobs/internalMRoPE/KV/full vision values NOT_COLLECTED."
+      }
+    },
+    "r156_native_multimodal_online_stage": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": "73ac7e4a70ab006b238789e56c5423be119b842779253ed70896470fe0a8a4e0"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "exit_code_scope": "Recovered actual official-stage API/client/Core",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "device_execution_scope": "Actual official inference",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+          "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "bfloat16",
+        "workflow": "online",
+        "max_model_len": 4600,
+        "max_num_batched_tokens": 4600,
+        "max_num_seqs": 1,
+        "max_tokens": 32,
+        "sampling": "original source/model defaults; not forced greedy"
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "official_requests_completed": 2,
+      "client_exit_code": 0,
+      "server_exit_code": 0,
+      "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_online_01/recovered_receipt.json",
+      "raw_sha256": "b373bd2bbbd0e9b296f60625d83319e6c31601286d94d017e8a835a00c994df0",
+      "client_artifact": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_online_01/client_result.json",
+        "sha256": "79decbbb004b487b36cc48c5ef8e77e94520bf36ccc84c9c9c4d9c061591885a"
+      },
+      "manager_artifact": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_online_01/manager.json",
+        "sha256": "27fdb69362506107647232664599bae1238f9bbd62e7c40a820e8295e21e699a"
+      },
+      "command": [
+        "<isolated-python>",
+        "<original-single-image-client-against-isolated-service>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.",
+        "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.",
+        "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.",
+        "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.",
+        "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.",
+        "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.",
+        "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.",
+        "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.",
+        "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.",
+        "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."
+      ],
+      "raw_frozen_manifest": "private-evidence:support-multimodal-new-pin-b2-r156/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "06dbccedcc5787bc3409feed42586b3e0880001cc254c5ed33cb591de23fe557",
+      "l2_status": "not_evaluated",
+      "scope": "Native-only original URL/base64 reference; two first-prefill Raw rows, no matching Jittor vectors",
+      "run_type": "recovered_official_stage_existing_service",
+      "original_controller_exit_code": 1,
+      "actual_API_exit_evidence": "Linux procfs raw exit_status0",
+      "original_requests_repeated": 0,
+      "model_reloads": 0,
+      "original_controller_receipt": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_online_01/receipt.json",
+        "sha256": "2017125f14da4273804e1674eaaae4a853487bbdb81316eb3d0fc109ce3ac0fa"
+      },
+      "torch_version": "2.13.0+cu130"
+    },
+    "r156_jittor_multimodal_online_stage": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": "73ac7e4a70ab006b238789e56c5423be119b842779253ed70896470fe0a8a4e0"
+      },
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "exit_code_scope": "Private controller and original client error; API process exit NOT_COLLECTED",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "device_execution_scope": "Actual initialized model/readiness RPC only; no official inference",
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "model_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MODEL_ASSET_IDENTITY.json",
+          "sha256": "139209d0ed72e2db0624a290be3ab0462657c5c27c93666faee4e2bc535dcd24"
+        },
+        "media_manifest": {
+          "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/OFFICIAL_MEDIA_IDENTITY.json",
+          "sha256": "eb288944f56a37cb9644e57b177daf0a3800fb26ff6265cb50e45486c4fa16e7"
+        },
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "enforce_eager": true,
+        "seed": 7,
+        "kv_cache_memory_bytes": 536870912,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "dtype": "bfloat16",
+        "workflow": "online",
+        "max_model_len": 4600,
+        "max_num_batched_tokens": 4600,
+        "max_num_seqs": 1,
+        "max_tokens": 32,
+        "sampling": "original source/model defaults; not forced greedy"
+      },
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "owned_Core_exit_codes": [
+        -15
+      ],
+      "official_requests_completed": 0,
+      "client_exit_code": 1,
+      "server_exit_code": null,
+      "raw_artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_online_02/receipt.json",
+      "raw_sha256": "19ae9e4d89b13d65a9439b02e7b53d6e78f44f3bc8f42c53799e9bf6fe428d97",
+      "client_artifact": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_online_02/client_result.json",
+        "sha256": "6b81075597467c1f9a09c1f4db707853dec7d296faf881246d30eb2f07df877d"
+      },
+      "manager_artifact": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_online_02/manager.json",
+        "sha256": "bc3154216fb793cf3d29f137ca7a642e22eb4614b4b4577251000b2ce3f211fd"
+      },
+      "command": [
+        "<isolated-python>",
+        "<original-single-image-client-against-isolated-service>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.",
+        "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.",
+        "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.",
+        "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.",
+        "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.",
+        "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.",
+        "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.",
+        "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.",
+        "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.",
+        "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."
+      ],
+      "raw_frozen_manifest": "private-evidence:support-multimodal-new-pin-b2-r156/FROZEN_EVIDENCE_MANIFEST.json",
+      "raw_frozen_manifest_sha256": "06dbccedcc5787bc3409feed42586b3e0880001cc254c5ed33cb591de23fe557",
+      "l2_status": "not_evaluated",
+      "scope": "BLOCKED_RESOURCE after readiness, before original inference; client connection refused after private protective interruption; not product correctness FAIL",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "initial_fallback_count": 0,
+      "final_fallback_count": null,
+      "ready_all_jittor_vars": true,
+      "resource_watch": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_online_02/resource_watch.json",
+        "sha256": "d79c516c4bb36cfe4afc7bc252082f6e102e44b56d09cc7a265c7698f0101be9"
+      },
+      "own_peak_MiB": 20848,
+      "minimum_free_MiB_observed": 115,
+      "product_failure_claimed": false,
+      "torch_version": "2.11.0"
+    },
+    "r136_native_encoder_decoder_multimodal_whisper_tiny": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "source_adapter_commit": "2d004071030cab805d7b91d9c6bbb7df22af0f28",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/encoder_decoder_multimodal_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/encoder_decoder_multimodal_offline.py": "03decb97be7cacaeb874ced9cf384339e52d88355a2a333815cec5aabefec18b"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "official_requests_completed": 2,
+      "actual_Core_exit_codes": [
+        0
+      ],
+      "raw_artifact": "private-evidence:support-multimodal-resume-b2-r136/native_encoder_decoder_03/receipt.json",
+      "raw_sha256": "f6877b092ccdec1b1ff691f6065cee99d7f9ac0feb52c4b941a881088787f3a4",
+      "result": {
+        "artifact": "private-evidence:support-multimodal-resume-b2-r136/native_encoder_decoder_03/result.json",
+        "sha256": "5351584cdbd7975581f92246fe83e849c233a387d768a29af37f32e14f742f1e"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-encoder-decoder-source>",
+        "--model-type",
+        "whisper"
+      ],
+      "command_redacted": true,
+      "config_identity": {
+        "model": "openai/whisper-tiny",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "kv_cache_memory_bytes": 268435456,
+        "actual_adapter_source": "2d004071030cab805d7b91d9c6bbb7df22af0f28",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "limits": [
+        "Official whisper branch with explicitly declared local Whisper-tiny family checkpoint replacing hardcoded turbo; FP16 TP1 eager TRITON_ATTN seed7 KV256MiB, original2audio/prompt structures and greedy64-token cap preserved. Not original turbo/default compilation/FireRedASR acceptance.",
+        "Actual2d004/public2e original run, not latest3c338 execution; no paired L2.",
+        "Jittor weight load completed then Conv1d cache-profile failed before original requests; actual input shape/device/final fallback/in-worker Core hash NOT_COLLECTED. Separate smoke result not substituted."
+      ],
+      "scope": "Two actual Native implicit/explicit audio requests",
+      "root_error": null,
+      "l2_status": "not_evaluated"
+    },
+    "r136_jittor_encoder_decoder_multimodal_whisper_tiny": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "source_adapter_commit": "2d004071030cab805d7b91d9c6bbb7df22af0f28",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/multimodal/encoder_decoder_multimodal_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/multimodal/encoder_decoder_multimodal_offline.py": "03decb97be7cacaeb874ced9cf384339e52d88355a2a333815cec5aabefec18b"
+      },
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "fallback_count": null,
+      "device_execution_verified": false,
+      "official_requests_completed": 0,
+      "actual_Core_exit_codes": [
+        1
+      ],
+      "raw_artifact": "private-evidence:support-multimodal-resume-b2-r136/jittor_encoder_decoder_04/receipt.json",
+      "raw_sha256": "2ff80c16fa2c8931de9113a14ea30137d9ff0c48c8f522df65e5b1963cfc61d8",
+      "result": {
+        "artifact": "private-evidence:support-multimodal-resume-b2-r136/jittor_encoder_decoder_04/result.json",
+        "sha256": "c2d352d1d53c9ab153885fa3dc0f9f780cdffddee8b084d15f94105a6e5a8129"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-encoder-decoder-source>",
+        "--model-type",
+        "whisper"
+      ],
+      "command_redacted": true,
+      "config_identity": {
+        "model": "openai/whisper-tiny",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "kv_cache_memory_bytes": 268435456,
+        "actual_adapter_source": "2d004071030cab805d7b91d9c6bbb7df22af0f28",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "limits": [
+        "Official whisper branch with explicitly declared local Whisper-tiny family checkpoint replacing hardcoded turbo; FP16 TP1 eager TRITON_ATTN seed7 KV256MiB, original2audio/prompt structures and greedy64-token cap preserved. Not original turbo/default compilation/FireRedASR acceptance.",
+        "Actual2d004/public2e original run, not latest3c338 execution; no paired L2.",
+        "Jittor weight load completed then Conv1d cache-profile failed before original requests; actual input shape/device/final fallback/in-worker Core hash NOT_COLLECTED. Separate smoke result not substituted."
+      ],
+      "scope": "BLOCKED_FRAMEWORK_CONV1D_INITIALIZATION; no official request submitted",
+      "root_error": "ValueError: Input shape must be `(N, C, L)`!",
+      "l2_status": "not_evaluated"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -60757,6 +61809,44 @@
       "original_requests_completed": 0,
       "product_failure_claimed": false,
       "preserved_native_cleanup_Core_exit": 0
+    },
+    {
+      "task": "examples/generate/multimodal",
+      "actual_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "classification": "DEPENDENCY_IMPORT_BEFORE_MODEL",
+      "product_failure_claimed": false,
+      "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_single_01/receipt.json",
+      "sha256": "c5337c55b2be0ffffebf6a09d8dc04ef5e0c6780964efa62509d7307a9f2641a",
+      "original_requests_completed_before_error": 0
+    },
+    {
+      "task": "examples/generate/multimodal",
+      "actual_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "classification": "HEALTH_BODY_CONTROLLER_ERROR_RECOVERED_SAME_SERVICE",
+      "product_failure_claimed": false,
+      "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/native_online_01/receipt.json",
+      "sha256": "2017125f14da4273804e1674eaaae4a853487bbdb81316eb3d0fc109ce3ac0fa",
+      "original_requests_completed_before_error": 0
+    },
+    {
+      "task": "examples/generate/multimodal",
+      "actual_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "classification": "PRIVATE_RESOURCE_GUARD_INTERRUPTION",
+      "product_failure_claimed": false,
+      "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/jittor_online_01/receipt.json",
+      "sha256": "dfa667873c7e630a98aef1c7a13a4b2e5ff0c455d09f38ab16f6c006574ec9eb",
+      "original_requests_completed_before_error": 0,
+      "actual_Core_exit_codes": [
+        1
+      ],
+      "final_fallback": "NOT_COLLECTED",
+      "guard_interruption": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/ONLINE_RESOURCE_GUARD_INTERRUPTION.json",
+        "sha256": "0caf447d9229b77348b7687abc0640c2546950998ab68fdab82d40ecd8439625"
+      }
     }
   ],
   "adapter_source_validation": {
@@ -60987,6 +62077,10 @@
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       },
       "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
+        "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
+        "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f": {
         "runtime_tree": "2cad7886b3aea94affec9f1cafabecad1b0b1626",
         "content_sha256": "93e95de783b4f9a9f009e91111abeb9366484c1bad9a810eac426d3f64e44c9b"
       }
@@ -65248,6 +66342,52 @@
       "private_harness_errors_not_product_FAIL": true,
       "server_CI": "private-evidence:support-reasoning-register-b-r152/server_ci/receipt.json",
       "hosted_CI": "Inspect actual PR status separately; unstarted jobs not PASS"
+    },
+    "new_framework_multimodal": {
+      "actual_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "visual_run_ids": {
+        "single": {
+          "native": "r156_native_multimodal_single",
+          "jittor": "r156_jittor_multimodal_single"
+        },
+        "multi": {
+          "native": "r156_native_multimodal_multi",
+          "jittor": "r156_jittor_multimodal_multi"
+        },
+        "online": {
+          "native": "r156_native_multimodal_online_stage",
+          "jittor": "r156_jittor_multimodal_online_stage"
+        }
+      },
+      "prior_audio_actual_adapter": "2d004071030cab805d7b91d9c6bbb7df22af0f28",
+      "prior_audio_run_ids": {
+        "native": "r136_native_encoder_decoder_multimodal_whisper_tiny",
+        "jittor": "r136_jittor_encoder_decoder_multimodal_whisper_tiny"
+      },
+      "audit": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/MULTIMODAL_PARTIAL_AUDIT.json",
+        "sha256": "153e7b5229093bdb0fe677fa312d4307c6e4208323314db730680f15dbfced1f"
+      },
+      "frozen_receipt": {
+        "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "06dbccedcc5787bc3409feed42586b3e0880001cc254c5ed33cb591de23fe557"
+      },
+      "independent_offline_verification": {
+        "artifact": "private-evidence:support-multimodal-register-b-r153/PRIMARY_B_OFFLINE_VERIFICATION.json",
+        "sha256": "76eab093492d01ef15ff830e20f225187510f669725763f3d98b4e16ade949b9"
+      },
+      "independent_online_verification": {
+        "artifact": "private-evidence:support-multimodal-register-b-r153/PRIMARY_B_ONLINE_VERIFICATION.json",
+        "sha256": "55334e4db6d14002ba58122b460f572f90180f44d3f409b74c16db7ebfec668e"
+      },
+      "LoRA_closure": {
+        "artifact": "private-evidence:support-multimodal-register-b-r153/LORA_BOUNDED_CLOSURE.json",
+        "sha256": "393225bd95eab2685896ed0a7c78158903f9a93b402a2e8da07cb3cf501d6c93"
+      },
+      "whole_task": "partial",
+      "server_CI": "private-evidence:support-multimodal-register-b-r153/server_ci/receipt.json",
+      "hosted_CI": "Inspect actual PR separately; unstarted billing jobs not PASS"
     }
   },
   "baseline_transition": {
