@@ -5245,101 +5245,84 @@
       "catalog_refs": [
         "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e702e8780ba16b823b1378eba1bab74c33cb366a",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090"
+        "GPU": "NVIDIA GeForce RTX 4090"
       },
       "models": [
         {
-          "checkpoint": "Qwen3-0.6B",
+          "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+          "file_manifest": {
+            "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+            "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+          }
         }
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "Original long-table two queries,100 outputtokens each",
+        "input": "Original long-table two full queries,100 outputTokens each",
         "tensor_parallel_size": 1,
         "seed": 7,
-        "sampling_temperature": 0,
-        "sampling_seed": null,
         "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
-        "constructors": [
-          {
-            "stage": "table",
-            "original_kwargs": {
-              "model": "lmsys/longchat-13b-16k",
-              "enable_prefix_caching": true
-            },
-            "effective_kwargs": {
-              "model": "/home/chk/models/Qwen3-0.6B",
-              "enable_prefix_caching": true,
-              "dtype": "float32",
-              "tensor_parallel_size": 1,
-              "enforce_eager": true,
-              "max_model_len": 2048,
-              "max_num_seqs": 1,
-              "seed": 7,
-              "gpu_memory_utilization": 0.5,
-              "attention_config": {
-                "backend": "TRITON_ATTN"
-              },
-              "kv_cache_memory_bytes": 536870912
-            },
-            "engine_config": {
-              "dtype": "torch.float32",
-              "seed": 7,
-              "enforce_eager": true,
-              "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
-              "tp": 1,
-              "enable_prefix_caching": true,
-              "block_size": 16
-            }
-          }
-        ]
+        "kv_cache_memory_bytes": 536870912,
+        "max_model_len": 2048,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "actual_enable_prefix_caching": true,
+        "sampling_temperature": 0.0,
+        "sampling_seed": null
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r62_native_apc_table",
-        "comparison": "Same complete checkpoint/tokenizer,FP32,all original prompts andSamplingParams,public constructor config andsamephysicalGPU;actual first-step modelinputtokens/positions matched."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r158_native_apc_table",
+        "comparison": "Matching model/tokenizer bytes,FP32,GPU,all original prompts/SamplingParams/seed/configuration; actual strictfirstschedulerstep inputs and complete outputs audited"
       },
       "tolerances": {
-        "l2": "Descriptive FP32 compute_logits return statistics only;no bitwise or universal error threshold"
+        "policy": "Existing descriptive L2; no uniform threshold, universal bitwise or performance acceptance"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "parameter_dtype": "torch.float32",
+        "fallback_count": 0,
+        "actual_owner_and_Core_exit0": true,
+        "same_physical_GPU_verified_privately": true
       },
       "performance": {},
       "evidence": [
         "r62_native_apc_table",
         "r62_jittor_apc_table",
         "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/TABLE_PAIR_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/APC_CONTRACT_REVIEW.json"
+        "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/APC_CONTRACT_REVIEW.json",
+        "r158_native_apc_table",
+        "r158_jittor_apc_table",
+        "private-evidence:support-apc-new-pin-b2-r158/APC_COMPLETE_AUDIT.json"
       ],
       "limitations": [
-        "Declared Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN representative configuration only. Official LongChat-13B or OPT-125M defaults,default compilation,other dtypes/parallel layouts remain NOT_RUN/UNVERIFIED.",
-        "Original source bytes,prompt strings,SamplingParams,call order and original assertions/prints preserved;model/dtype/eager/resource overrides are recorded explicitly. No timing or speedup acceptance.",
-        "Only first scheduler-step FP32 Raw Logits of every original generate call collected. Later Raw,Processed Logits,Logprobs,KV bytes andgradients NOT_COLLECTED. Full Token IDs are audited separately;token equality is not Logitsbitwise equality.",
-        "Original100-token limit intentionally reached for both requests,finish_reason=length on both backends. Repetitive generated age-answer text retained verbatim;this is cache/function validation,not model-answer quality or latency acceptance."
+        "Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.",
+        "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.",
+        "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.",
+        "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.",
+        "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.",
+        "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.",
+        "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.",
+        "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -5348,9 +5331,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r158_jittor_apc_table",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_ORIGINAL_APC_WORKFLOW",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full151936-vocab FP32 compute_logits return at first scheduler step of each original generate call; each actually one request. Exact requestID/promptTokens/logicalpositions/computedcount/logitsindex/row/stage/dtype mapping retained privately. Complete all output TokenIDs/text/cachecounts separately audited. Later Raw/Processed/Logprobs/KVbytes NOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Complete original source in explicitly recorded FP32 representative config; both source contracts/all original requests retained",
+            "target_level": "L2",
+            "command": "Unchanged official automatic_prefix_caching_offline.py via declared Qwen3-0.6B FP32 TP1 eager controller; exact private commands retained",
+            "reference_command": "Same unchanged original/configuration/inputs in independent Native CUDA environment"
+          },
+          "scope": "Complete declared table original workflow; no defaultmodel/defaultcompile/speedup claim",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "e702e8780ba16b823b1378eba1bab74c33cb366a",
@@ -5383,16 +5381,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "Complete this original APC source,all original requests andcache behavior in a contract permitted explicit representativeconfiguration",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py jittor table table_jittor_03",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py native table table_native_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r62_jittor_apc_table"
+          "version_review": {
+            "current_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -5414,6 +5410,14 @@
         "public_cleanup_and_actual_owner_exit0",
         "two_100_token_requests",
         "second_long_table_request_1600_cached_tokens"
+      ],
+      "validation_history": [
+        {
+          "reason": "NewFramework2e complete original APC execution at actual3c338; current delta reviewed through existing matchingFP32 fixture",
+          "actual_adapter": "3c338ddd67510341d92062c6b0204d88130a884f",
+          "new_run_id": "r158_jittor_apc_table",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {
@@ -5422,116 +5426,61 @@
       "catalog_refs": [
         "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e702e8780ba16b823b1378eba1bab74c33cb366a",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090"
+        "GPU": "NVIDIA GeForce RTX 4090"
       },
       "models": [
         {
-          "checkpoint": "Qwen3-0.6B",
+          "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb"
+          "file_manifest": {
+            "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+            "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+          }
         }
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "Original four shared-prefix prompts,baseline4,warmup1,cached4,originaldefault16 outputtokens",
+        "input": "Original four shared-prefix prompts: firstengine4,warmup1,cached4,default16 outputTokens",
         "tensor_parallel_size": 1,
         "seed": 7,
-        "sampling_temperature": 0,
-        "sampling_seed": null,
         "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
-        "constructors": [
-          {
-            "stage": "original_default",
-            "original_kwargs": {
-              "model": "facebook/opt-125m",
-              "gpu_memory_utilization": 0.4
-            },
-            "effective_kwargs": {
-              "model": "/home/chk/models/Qwen3-0.6B",
-              "gpu_memory_utilization": 0.4,
-              "dtype": "float32",
-              "tensor_parallel_size": 1,
-              "enforce_eager": true,
-              "max_model_len": 512,
-              "max_num_seqs": 4,
-              "seed": 7,
-              "attention_config": {
-                "backend": "TRITON_ATTN"
-              },
-              "kv_cache_memory_bytes": 536870912
-            },
-            "engine_config": {
-              "dtype": "torch.float32",
-              "seed": 7,
-              "enforce_eager": true,
-              "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
-              "tp": 1,
-              "enable_prefix_caching": true,
-              "block_size": 16
-            }
-          },
-          {
-            "stage": "explicit_cached",
-            "original_kwargs": {
-              "model": "facebook/opt-125m",
-              "enable_prefix_caching": true,
-              "gpu_memory_utilization": 0.4
-            },
-            "effective_kwargs": {
-              "model": "/home/chk/models/Qwen3-0.6B",
-              "enable_prefix_caching": true,
-              "gpu_memory_utilization": 0.4,
-              "dtype": "float32",
-              "tensor_parallel_size": 1,
-              "enforce_eager": true,
-              "max_model_len": 512,
-              "max_num_seqs": 4,
-              "seed": 7,
-              "attention_config": {
-                "backend": "TRITON_ATTN"
-              },
-              "kv_cache_memory_bytes": 536870912
-            },
-            "engine_config": {
-              "dtype": "torch.float32",
-              "seed": 7,
-              "enforce_eager": true,
-              "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
-              "tp": 1,
-              "enable_prefix_caching": true,
-              "block_size": 16
-            }
-          }
-        ]
+        "kv_cache_memory_bytes": 536870912,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "actual_enable_prefix_caching": true,
+        "sampling_temperature": 0.0,
+        "sampling_seed": null
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/automatic_prefix_caching/prefix_caching_offline.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r62_native_apc_second",
-        "comparison": "Same complete checkpoint/tokenizer,FP32,all original prompts andSamplingParams,public constructor config andsamephysicalGPU;actual first-step modelinputtokens/positions matched."
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "r158_native_apc_second",
+        "comparison": "Matching model/tokenizer bytes,FP32,GPU,all original prompts/SamplingParams/seed/configuration; actual strictfirstschedulerstep inputs and complete outputs audited"
       },
       "tolerances": {
-        "l2": "Descriptive FP32 compute_logits return statistics only;no bitwise or universal error threshold"
+        "policy": "Existing descriptive L2; no uniform threshold, universal bitwise or performance acceptance"
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "parameter_dtype": "torch.float32",
+        "fallback_count": 0,
+        "actual_owner_and_Core_exit0": true,
+        "same_physical_GPU_verified_privately": true
       },
       "performance": {},
       "evidence": [
@@ -5539,16 +5488,23 @@
         "r62_jittor_apc_second",
         "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/SECOND_PAIR_AUDIT.json",
         "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/APC_CONTRACT_REVIEW.json",
-        "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/SECOND_EXPLICIT_OFF_PAIR_AUDIT.json"
+        "/home/chk/jittor-lab/_state/support-prefix-cache-b-r62/SECOND_EXPLICIT_OFF_PAIR_AUDIT.json",
+        "r158_native_apc_second",
+        "r158_jittor_apc_second",
+        "private-evidence:support-apc-new-pin-b2-r158/APC_COMPLETE_AUDIT.json"
       ],
       "limitations": [
-        "Declared Qwen3-0.6B/FP32/TP1/eager/seed7/TRITON_ATTN representative configuration only. Official LongChat-13B or OPT-125M defaults,default compilation,other dtypes/parallel layouts remain NOT_RUN/UNVERIFIED.",
-        "Original source bytes,prompt strings,SamplingParams,call order and original assertions/prints preserved;model/dtype/eager/resource overrides are recorded explicitly. No timing or speedup acceptance.",
-        "Only first scheduler-step FP32 Raw Logits of every original generate call collected. Later Raw,Processed Logits,Logprobs,KV bytes andgradients NOT_COLLECTED. Full Token IDs are audited separately;token equality is not Logitsbitwise equality.",
-        "vLLM0.29 default enable_prefix_caching=True. The original regular constructor omits the flag,so both original engines actually enableAPC;do not claim original is a cache-disabled baseline. A separately labeled explicitFalse supplemental run verified zero cache hits versus real warm-cache hits and matching outputs on each backend. Supplemental raw receipts/vectors remain in SECOND_EXPLICIT_OFF_PAIR_AUDIT.json and are not relabeled as original-default executions."
+        "Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.",
+        "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.",
+        "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.",
+        "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.",
+        "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.",
+        "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.",
+        "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.",
+        "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-20",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -5557,9 +5513,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "r158_jittor_apc_second",
+          "coverage_complete": true,
+          "l1_status": "PASS_COMPLETE_DECLARED_ORIGINAL_APC_WORKFLOW",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full151936-vocab FP32 compute_logits return at first scheduler step of each original generate call; each actually one request. Exact requestID/promptTokens/logicalpositions/computedcount/logitsindex/row/stage/dtype mapping retained privately. Complete all output TokenIDs/text/cachecounts separately audited. Later Raw/Processed/Logprobs/KVbytes NOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Complete original source in explicitly recorded FP32 representative config; both source contracts/all original requests retained",
+            "target_level": "L2",
+            "command": "Unchanged official prefix_caching_offline.py via declared Qwen3-0.6B FP32 TP1 eager controller; exact private commands retained",
+            "reference_command": "Same unchanged original/configuration/inputs in independent Native CUDA environment"
+          },
+          "scope": "Complete declared second original workflow; no defaultmodel/defaultcompile/speedup claim",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "e702e8780ba16b823b1378eba1bab74c33cb366a",
@@ -5592,16 +5563,14 @@
               }
             }
           },
-          "selection": {
-            "reason": "Complete this original APC source,all original requests andcache behavior in a contract permitted explicit representativeconfiguration",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py jittor second second_jittor_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-prefix-cache-b-r62/run_apc.py native second second_native_01"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r62_jittor_apc_second"
+          "version_review": {
+            "current_adapter_commit": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -5625,6 +5594,14 @@
         "explicit_warmup_then_four_real_cache_hits",
         "original_generated_same_true",
         "actual_original_default_cache_enabled_not_misreported_as_disabled"
+      ],
+      "validation_history": [
+        {
+          "reason": "NewFramework2e complete original APC execution at actual3c338; current delta reviewed through existing matchingFP32 fixture",
+          "actual_adapter": "3c338ddd67510341d92062c6b0204d88130a884f",
+          "new_run_id": "r158_jittor_apc_second",
+          "previous_current_status": "unverified"
+        }
       ]
     },
     {

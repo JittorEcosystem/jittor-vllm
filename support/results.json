@@ -62909,6 +62909,1123 @@
         "numeric_source_run_id": "b_r154_jittor_kv_write_attention",
         "numeric_reference_run_id": "b_r154_native_kv_write_attention"
       }
+    },
+    "r158_native_apc_table": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": "29bf5318154e8b862ea7b79a7db7c88a29f0c8432ea53c70abed65e7d2ef8304"
+      },
+      "passed": 1,
+      "passed_count_scope": "one complete unchanged official-source workflow; requests counted separately",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "official_generation_calls": 2,
+      "official_requests_completed": 2,
+      "complete_generated_tokens": 200,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+          "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_temperature": 0.0,
+        "sampling_seed": null,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "async_scheduling": false,
+        "kv_cache_memory_bytes": 536870912,
+        "max_model_len": 2048,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "same_physical_GPU_verified_privately": true,
+        "workflow": "table",
+        "original_request_counts": [
+          1,
+          1
+        ],
+        "original_max_tokens": 100,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_enable_prefix_caching": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+      },
+      "constructors": [
+        {
+          "stage": "table",
+          "original_kwargs": {
+            "model": "lmsys/longchat-13b-16k",
+            "enable_prefix_caching": true
+          },
+          "effective_kwargs": {
+            "model": "Qwen/Qwen3-0.6B",
+            "enable_prefix_caching": true,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "enforce_eager": true,
+            "compilation_config": {
+              "mode": 0
+            },
+            "max_model_len": 2048,
+            "max_num_seqs": 1,
+            "max_num_batched_tokens": 2048,
+            "seed": 7,
+            "gpu_memory_utilization": 0.5,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "kv_cache_memory_bytes": 536870912,
+            "async_scheduling": false,
+            "worker_extension_cls": "apc_extension.APCEvidenceExtension"
+          },
+          "actual_config": {
+            "dtype": "torch.float32",
+            "enable_prefix_caching": true,
+            "block_size": 16,
+            "tp": 1,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "seed": 7
+          }
+        }
+      ],
+      "raw_artifact": "private-evidence:support-apc-new-pin-b2-r158/native_table_01/receipt.json",
+      "raw_sha256": "ab9ff4845f6a1ed728fb431f852af15f3ab43c1f8483cc2834c3c4b26e931a22",
+      "result_artifact": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/native_table_01/result.json",
+        "sha256": "ed62aaa4b927981c42fd8cadcc47cc0d7458b2528df7c2cfbe66afc5a7788634"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/native_table_01/raw_records.jsonl",
+        "sha256": "3ea04faa17652eab9e8e40c82827504d1dfeba70ba2e6af555c767ec9789572a"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "50c606557400b0eed60f7d10111c25345724df142342d28189ae7bf2b5f95877"
+      },
+      "component_audit": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/TABLE_PAIR_AUDIT.json",
+        "sha256": "b42761dbed8a6d750ac85a7132f9cd87e704207b69174eb457e796c77c3b0b1f"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "table"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.",
+        "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.",
+        "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.",
+        "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.",
+        "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.",
+        "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.",
+        "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.",
+        "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."
+      ],
+      "scope": "Complete selected original table workflow under declared representative config; actual source3c338 retained"
+    },
+    "r158_jittor_apc_table": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": "29bf5318154e8b862ea7b79a7db7c88a29f0c8432ea53c70abed65e7d2ef8304"
+      },
+      "passed": 1,
+      "passed_count_scope": "one complete unchanged official-source workflow; requests counted separately",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "official_generation_calls": 2,
+      "official_requests_completed": 2,
+      "complete_generated_tokens": 200,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+          "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_temperature": 0.0,
+        "sampling_seed": null,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "async_scheduling": false,
+        "kv_cache_memory_bytes": 536870912,
+        "max_model_len": 2048,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "same_physical_GPU_verified_privately": true,
+        "workflow": "table",
+        "original_request_counts": [
+          1,
+          1
+        ],
+        "original_max_tokens": 100,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_enable_prefix_caching": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+      },
+      "constructors": [
+        {
+          "stage": "table",
+          "original_kwargs": {
+            "model": "lmsys/longchat-13b-16k",
+            "enable_prefix_caching": true
+          },
+          "effective_kwargs": {
+            "model": "Qwen/Qwen3-0.6B",
+            "enable_prefix_caching": true,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "enforce_eager": true,
+            "compilation_config": {
+              "mode": 0
+            },
+            "max_model_len": 2048,
+            "max_num_seqs": 1,
+            "max_num_batched_tokens": 2048,
+            "seed": 7,
+            "gpu_memory_utilization": 0.5,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "kv_cache_memory_bytes": 536870912,
+            "async_scheduling": false,
+            "worker_extension_cls": "apc_extension.APCEvidenceExtension"
+          },
+          "actual_config": {
+            "dtype": "torch.float32",
+            "enable_prefix_caching": true,
+            "block_size": 16,
+            "tp": 1,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "seed": 7
+          }
+        }
+      ],
+      "raw_artifact": "private-evidence:support-apc-new-pin-b2-r158/jittor_table_01/receipt.json",
+      "raw_sha256": "e0d1202ff88552bbbacd517c7ff30cc6143608bb5ad76c740c8bdc4808455245",
+      "result_artifact": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/jittor_table_01/result.json",
+        "sha256": "96f6aaf7878387ef815cc5312b666fde7ba9add3f8c1e93d32f5787f4c60d5ab"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/jittor_table_01/raw_records.jsonl",
+        "sha256": "912bf17846b9c099ff87717420b3a88c075b496ae6eaaeaca48f9848dc802912"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "50c606557400b0eed60f7d10111c25345724df142342d28189ae7bf2b5f95877"
+      },
+      "component_audit": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/TABLE_PAIR_AUDIT.json",
+        "sha256": "b42761dbed8a6d750ac85a7132f9cd87e704207b69174eb457e796c77c3b0b1f"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "table"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.",
+        "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.",
+        "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.",
+        "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.",
+        "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.",
+        "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.",
+        "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.",
+        "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."
+      ],
+      "scope": "Complete selected original table workflow under declared representative config; actual source3c338 retained",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "passed_conditions": [
+        "byte_preserved_official_source",
+        "all_original_prompts_samplingparams_and_call_order",
+        "explicit_representative_constructor_configuration",
+        "complete_original_requests_and_output_tokens",
+        "real_prefix_cache_hit_counters_and_shared_blocks",
+        "paired_matching_fp32_first_scheduler_step_raw_vectors",
+        "matching_native_model_dtype_input_seed_config_gpu",
+        "real_cuda_float32_parameters",
+        "zero_jittor_fallback",
+        "public_cleanup_and_actual_owner_exit0",
+        "two_100_token_requests",
+        "second_long_table_request_1600_cached_tokens"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r158_native_apc_table",
+        "raw_artifact": "private-evidence:support-apc-new-pin-b2-r158/TABLE_PAIR_AUDIT.json",
+        "raw_sha256": "b42761dbed8a6d750ac85a7132f9cd87e704207b69174eb457e796c77c3b0b1f",
+        "outputs": {
+          "first_scheduler_step_0": {
+            "dtype": "torch.float32 compute_logits return; storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "model.compute_logits return before sampler; first scheduler step of generate",
+            "actual_request_rows": 1,
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_scheduler_step_1": {
+            "dtype": "torch.float32 compute_logits return; storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "model.compute_logits return before sampler; first scheduler step of generate",
+            "actual_request_rows": 1,
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": [
+            {
+              "stage": "table",
+              "call": 1,
+              "row": 0,
+              "cache_tokens": 0,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 100,
+              "jittor_tokens": 100,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "table",
+              "call": 2,
+              "row": 0,
+              "cache_tokens": 1600,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 100,
+              "jittor_tokens": 100,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            }
+          ],
+          "actual_sampled_scheduler_rows": [
+            1,
+            1
+          ],
+          "complete_original_requests": 2,
+          "complete_Token_IDs_and_text": "Retained verbatim in private pair audit/result; no re-encoding",
+          "cache": {
+            "table_cache_tokens": [
+              0,
+              1600
+            ],
+            "actual_shared_blocks": 100,
+            "block_size": 16
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "model_manifest": {
+            "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+            "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "sampling_temperature": 0.0,
+          "sampling_seed": null,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "async_scheduling": false,
+          "kv_cache_memory_bytes": 536870912,
+          "max_model_len": 2048,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 2048,
+          "same_physical_GPU_verified_privately": true,
+          "workflow": "table",
+          "original_request_counts": [
+            1,
+            1
+          ],
+          "original_max_tokens": 100,
+          "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "actual_enable_prefix_caching": true,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+        },
+        "scope": "Full151936-vocab FP32 compute_logits return at first scheduler step of each original generate call; each actually one request. Exact requestID/promptTokens/logicalpositions/computedcount/logitsindex/row/stage/dtype mapping retained privately. Complete all output TokenIDs/text/cachecounts separately audited. Later Raw/Processed/Logprobs/KVbytes NOT_COLLECTED."
+      }
+    },
+    "r158_native_apc_second": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/automatic_prefix_caching/prefix_caching_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/automatic_prefix_caching/prefix_caching_offline.py": "f3ff549a1ff2eff5fc34558ef4c97866380147f352eb7c45a358153846f70dba"
+      },
+      "passed": 1,
+      "passed_count_scope": "one complete unchanged official-source workflow; requests counted separately",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "official_generation_calls": 3,
+      "official_requests_completed": 9,
+      "complete_generated_tokens": 144,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+          "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_temperature": 0.0,
+        "sampling_seed": null,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "async_scheduling": false,
+        "kv_cache_memory_bytes": 536870912,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "same_physical_GPU_verified_privately": true,
+        "workflow": "second",
+        "original_request_counts": [
+          4,
+          1,
+          4
+        ],
+        "original_max_tokens": 16,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_enable_prefix_caching": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+      },
+      "constructors": [
+        {
+          "stage": "original_default",
+          "original_kwargs": {
+            "model": "facebook/opt-125m",
+            "gpu_memory_utilization": 0.4
+          },
+          "effective_kwargs": {
+            "model": "Qwen/Qwen3-0.6B",
+            "gpu_memory_utilization": 0.4,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "enforce_eager": true,
+            "compilation_config": {
+              "mode": 0
+            },
+            "max_model_len": 512,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 2048,
+            "seed": 7,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "kv_cache_memory_bytes": 536870912,
+            "async_scheduling": false,
+            "worker_extension_cls": "apc_extension.APCEvidenceExtension"
+          },
+          "actual_config": {
+            "dtype": "torch.float32",
+            "enable_prefix_caching": true,
+            "block_size": 16,
+            "tp": 1,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "seed": 7
+          }
+        },
+        {
+          "stage": "explicit_cached",
+          "original_kwargs": {
+            "model": "facebook/opt-125m",
+            "enable_prefix_caching": true,
+            "gpu_memory_utilization": 0.4
+          },
+          "effective_kwargs": {
+            "model": "Qwen/Qwen3-0.6B",
+            "enable_prefix_caching": true,
+            "gpu_memory_utilization": 0.4,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "enforce_eager": true,
+            "compilation_config": {
+              "mode": 0
+            },
+            "max_model_len": 512,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 2048,
+            "seed": 7,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "kv_cache_memory_bytes": 536870912,
+            "async_scheduling": false,
+            "worker_extension_cls": "apc_extension.APCEvidenceExtension"
+          },
+          "actual_config": {
+            "dtype": "torch.float32",
+            "enable_prefix_caching": true,
+            "block_size": 16,
+            "tp": 1,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "seed": 7
+          }
+        }
+      ],
+      "raw_artifact": "private-evidence:support-apc-new-pin-b2-r158/native_second_01/receipt.json",
+      "raw_sha256": "5d51461ee08bfe339f60a4567b9327497bfea1a85c90cc43aed4ed2baaf68566",
+      "result_artifact": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/native_second_01/result.json",
+        "sha256": "c30fc873dd941d64822ec7a4d02e875cb4292ebae3592fc8cf015633b0582877"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/native_second_01/raw_records.jsonl",
+        "sha256": "2703a36945dd6468ba101d07c7d85b4e7ad0dc019f06b52cf961a91f379c111f"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "50c606557400b0eed60f7d10111c25345724df142342d28189ae7bf2b5f95877"
+      },
+      "component_audit": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/SECOND_PAIR_AUDIT.json",
+        "sha256": "a910862918d84648ff67d844b6823aa63b48157fb5f1091615692bc43636e188"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "second"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.",
+        "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.",
+        "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.",
+        "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.",
+        "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.",
+        "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.",
+        "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.",
+        "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."
+      ],
+      "scope": "Complete selected original second workflow under declared representative config; actual source3c338 retained"
+    },
+    "r158_jittor_apc_second": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_dependency_framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/automatic_prefix_caching/prefix_caching_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/automatic_prefix_caching/prefix_caching_offline.py": "f3ff549a1ff2eff5fc34558ef4c97866380147f352eb7c45a358153846f70dba"
+      },
+      "passed": 1,
+      "passed_count_scope": "one complete unchanged official-source workflow; requests counted separately",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "official_generation_calls": 3,
+      "official_requests_completed": 9,
+      "complete_generated_tokens": 144,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+          "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "sampling_temperature": 0.0,
+        "sampling_seed": null,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "async_scheduling": false,
+        "kv_cache_memory_bytes": 536870912,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "same_physical_GPU_verified_privately": true,
+        "workflow": "second",
+        "original_request_counts": [
+          4,
+          1,
+          4
+        ],
+        "original_max_tokens": 16,
+        "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "actual_enable_prefix_caching": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+      },
+      "constructors": [
+        {
+          "stage": "original_default",
+          "original_kwargs": {
+            "model": "facebook/opt-125m",
+            "gpu_memory_utilization": 0.4
+          },
+          "effective_kwargs": {
+            "model": "Qwen/Qwen3-0.6B",
+            "gpu_memory_utilization": 0.4,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "enforce_eager": true,
+            "compilation_config": {
+              "mode": 0
+            },
+            "max_model_len": 512,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 2048,
+            "seed": 7,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "kv_cache_memory_bytes": 536870912,
+            "async_scheduling": false,
+            "worker_extension_cls": "apc_extension.APCEvidenceExtension"
+          },
+          "actual_config": {
+            "dtype": "torch.float32",
+            "enable_prefix_caching": true,
+            "block_size": 16,
+            "tp": 1,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "seed": 7
+          }
+        },
+        {
+          "stage": "explicit_cached",
+          "original_kwargs": {
+            "model": "facebook/opt-125m",
+            "enable_prefix_caching": true,
+            "gpu_memory_utilization": 0.4
+          },
+          "effective_kwargs": {
+            "model": "Qwen/Qwen3-0.6B",
+            "enable_prefix_caching": true,
+            "gpu_memory_utilization": 0.4,
+            "dtype": "float32",
+            "tensor_parallel_size": 1,
+            "enforce_eager": true,
+            "compilation_config": {
+              "mode": 0
+            },
+            "max_model_len": 512,
+            "max_num_seqs": 4,
+            "max_num_batched_tokens": 2048,
+            "seed": 7,
+            "attention_config": {
+              "backend": "TRITON_ATTN"
+            },
+            "kv_cache_memory_bytes": 536870912,
+            "async_scheduling": false,
+            "worker_extension_cls": "apc_extension.APCEvidenceExtension"
+          },
+          "actual_config": {
+            "dtype": "torch.float32",
+            "enable_prefix_caching": true,
+            "block_size": 16,
+            "tp": 1,
+            "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+            "seed": 7
+          }
+        }
+      ],
+      "raw_artifact": "private-evidence:support-apc-new-pin-b2-r158/jittor_second_01/receipt.json",
+      "raw_sha256": "439dfb11ab3e1bf115435b44e43e39ae5d75f7d6ba484a0823bcb41fa41ce43f",
+      "result_artifact": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/jittor_second_01/result.json",
+        "sha256": "755627b9d164457fade91dfee44ebe74c481c01b255925480fdfb64fda1da794"
+      },
+      "raw_records": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/jittor_second_01/raw_records.jsonl",
+        "sha256": "3a799ab31bfbda7d716211c70e5bd0eca4118faaa1a9aa4ea42cfa808800acaa"
+      },
+      "raw_frozen_manifest": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "50c606557400b0eed60f7d10111c25345724df142342d28189ae7bf2b5f95877"
+      },
+      "component_audit": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/SECOND_PAIR_AUDIT.json",
+        "sha256": "a910862918d84648ff67d844b6823aa63b48157fb5f1091615692bc43636e188"
+      },
+      "command": [
+        "<isolated-python>",
+        "<unchanged-official-source-via-private-controller>",
+        "second"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.",
+        "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.",
+        "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.",
+        "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.",
+        "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.",
+        "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.",
+        "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.",
+        "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."
+      ],
+      "scope": "Complete selected original second workflow under declared representative config; actual source3c338 retained",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "passed_conditions": [
+        "byte_preserved_official_source",
+        "all_original_prompts_samplingparams_and_call_order",
+        "explicit_representative_constructor_configuration",
+        "complete_original_requests_and_output_tokens",
+        "real_prefix_cache_hit_counters_and_shared_blocks",
+        "paired_matching_fp32_first_scheduler_step_raw_vectors",
+        "matching_native_model_dtype_input_seed_config_gpu",
+        "real_cuda_float32_parameters",
+        "zero_jittor_fallback",
+        "public_cleanup_and_actual_owner_exit0",
+        "two_original_engines_and_three_generate_calls_4_1_4_requests",
+        "explicit_warmup_then_four_real_cache_hits",
+        "original_generated_same_true",
+        "actual_original_default_cache_enabled_not_misreported_as_disabled"
+      ],
+      "l2_audit": {
+        "reference_run_id": "r158_native_apc_second",
+        "raw_artifact": "private-evidence:support-apc-new-pin-b2-r158/SECOND_PAIR_AUDIT.json",
+        "raw_sha256": "a910862918d84648ff67d844b6823aa63b48157fb5f1091615692bc43636e188",
+        "outputs": {
+          "first_scheduler_step_0": {
+            "dtype": "torch.float32 compute_logits return; storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "model.compute_logits return before sampler; first scheduler step of generate",
+            "actual_request_rows": 1,
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_scheduler_step_1": {
+            "dtype": "torch.float32 compute_logits return; storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "model.compute_logits return before sampler; first scheduler step of generate",
+            "actual_request_rows": 1,
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_scheduler_step_2": {
+            "dtype": "torch.float32 compute_logits return; storedfloat32",
+            "shape": [
+              1,
+              151936
+            ],
+            "stage": "model.compute_logits return before sampler; first scheduler step of generate",
+            "actual_request_rows": 1,
+            "elements": 151936,
+            "finite_pairs": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "max_abs_on_zero_reference": null
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": [
+            {
+              "stage": "original_default",
+              "call": 1,
+              "row": 0,
+              "cache_tokens": 0,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "original_default",
+              "call": 1,
+              "row": 1,
+              "cache_tokens": 112,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "original_default",
+              "call": 1,
+              "row": 2,
+              "cache_tokens": 112,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "original_default",
+              "call": 1,
+              "row": 3,
+              "cache_tokens": 112,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "explicit_cached",
+              "call": 1,
+              "row": 0,
+              "cache_tokens": 0,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "explicit_cached",
+              "call": 2,
+              "row": 0,
+              "cache_tokens": 112,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "explicit_cached",
+              "call": 2,
+              "row": 1,
+              "cache_tokens": 112,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "explicit_cached",
+              "call": 2,
+              "row": 2,
+              "cache_tokens": 112,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            },
+            {
+              "stage": "explicit_cached",
+              "call": 2,
+              "row": 3,
+              "cache_tokens": 112,
+              "native_finish": "length",
+              "jittor_finish": "length",
+              "text_equal": true,
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "first_divergence_1based": null
+            }
+          ],
+          "actual_sampled_scheduler_rows": [
+            1,
+            1,
+            1
+          ],
+          "complete_original_requests": 9,
+          "complete_Token_IDs_and_text": "Retained verbatim in private pair audit/result; no re-encoding",
+          "cache": {
+            "baseline_actual_APC": true,
+            "baseline_cache_tokens": [
+              0,
+              112,
+              112,
+              112
+            ],
+            "warmup_cache_tokens": 0,
+            "cached_tokens": [
+              112,
+              112,
+              112,
+              112
+            ],
+            "first_cached_scheduler_request_real_shared_blocks": 7,
+            "other_three_physical_block_IDs": "NOT_COLLECTED",
+            "original_generated_same": true
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "model_manifest": {
+            "artifact": "private-evidence:support-apc-new-pin-b2-r158/MODEL_IDENTITY.json",
+            "sha256": "f2946eb5197ec80b57178862376b4ffb26817148d0383acf40f5eb4497e299a0"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "sampling_temperature": 0.0,
+          "sampling_seed": null,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "async_scheduling": false,
+          "kv_cache_memory_bytes": 536870912,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 2048,
+          "same_physical_GPU_verified_privately": true,
+          "workflow": "second",
+          "original_request_counts": [
+            4,
+            1,
+            4
+          ],
+          "original_max_tokens": 16,
+          "actual_adapter_source": "3c338ddd67510341d92062c6b0204d88130a884f",
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "actual_enable_prefix_caching": true,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+        },
+        "scope": "Full151936-vocab FP32 compute_logits return at first scheduler step of each original generate call; each actually one request. Exact requestID/promptTokens/logicalpositions/computedcount/logitsindex/row/stage/dtype mapping retained privately. Complete all output TokenIDs/text/cachecounts separately audited. Later Raw/Processed/Logprobs/KVbytes NOT_COLLECTED."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -64273,6 +65390,20 @@
               "b_r154_jittor_kv_attention_float16"
             ],
             "dtype": "float16"
+          },
+          "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the APC execution source3c338 to accepted target8898 adds cache_ops.py and one bootstrap registration call. Existing APC scheduling, prefix allocator, Qwen model/Attention mathematics and pins are unchanged. The new separate-K/V ABI calls the unchanged pinned Triton write kernel and retains supplied storage/strides. Existing actual current-candidate FP32 KV-write-to-pinned-unified_attention NHD/HND fixtures verify write/read visibility, zero fallback and exit0. This directed current-delta review supplements the full original APC3c338/2e execution; it does not relabel that execution as target8898 or claim a new target-version full-model rerun.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta from the APC execution source3c338 to accepted target8898 adds cache_ops.py and one bootstrap registration call. Existing APC scheduling, prefix allocator, Qwen model/Attention mathematics and pins are unchanged. The new separate-K/V ABI calls the unchanged pinned Triton write kernel and retains supplied storage/strides. Existing actual current-candidate FP32 KV-write-to-pinned-unified_attention NHD/HND fixtures verify write/read visibility, zero fallback and exit0. This directed current-delta review supplements the full original APC3c338/2e execution; it does not relabel that execution as target8898 or claim a new target-version full-model rerun.",
+            "regression_run_ids": [
+              "b_r154_jittor_kv_attention_float32"
+            ]
           }
         }
       },
@@ -67889,6 +69020,36 @@
         "native": "b_r154_native_kv_acceptance_bundle",
         "jittor": "b_r154_jittor_kv_acceptance_bundle"
       }
+    },
+    "new_framework_apc": {
+      "actual_adapter_commit": "3c338ddd67510341d92062c6b0204d88130a884f",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "actual_original_run_ids": {
+        "table": {
+          "native": "r158_native_apc_table",
+          "jittor": "r158_jittor_apc_table"
+        },
+        "second": {
+          "native": "r158_native_apc_second",
+          "jittor": "r158_jittor_apc_second"
+        }
+      },
+      "source_impact_target": "8898bbcf9e849787a7a61e2edd651fcc2a54840d",
+      "matching_current_delta_regression_run_id": "b_r154_jittor_kv_attention_float32",
+      "primary_B_independent_verification": {
+        "artifact": "private-evidence:support-apc-register-b-r155/PRIMARY_B_APC_VERIFICATION.json",
+        "sha256": "a8295ee41687b1484ca1c86a03f2ded14d1f9f63df466fe5b92dfd6256cf4e9d"
+      },
+      "full_original_audit": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/APC_COMPLETE_AUDIT.json",
+        "sha256": "c2f21c796b7e1255b9805107b998002f0925ef6162a3ebed8e003e5f0943e976"
+      },
+      "frozen_receipt": {
+        "artifact": "private-evidence:support-apc-new-pin-b2-r158/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "50c606557400b0eed60f7d10111c25345724df142342d28189ae7bf2b5f95877"
+      },
+      "scope": "Two original source workflows complete in declaredFP32 configuration;5actual firstschedulerstep rows,11complete outputs eachendpoint; not a current-target model rerun or supplemental explicit-off run"
     }
   },
   "baseline_transition": {
