@@ -6,6 +6,8 @@ import inspect
 import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
+from .mla_query import concat_mla_q
+
 
 _NAME = "reshape_and_cache_flash"
 _SCHEMA = ("reshape_and_cache_flash(Tensor key, Tensor value, Tensor! key_cache, "
@@ -87,11 +89,14 @@ def register(torch_module):
     """Register only this vLLM ABI under the public transactional Library."""
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_C_cache_ops')
-    if namespace is not None and _NAME in vars(namespace).get('_ops', {}):
+    if namespace is not None and any(name in vars(namespace).get('_ops', {})
+                                     for name in (_NAME, 'concat_mla_q')):
         raise TransactionConflict('vLLM cannot replace an existing cache operator')
     fragment = torch_module.library.Library('_C_cache_ops', 'FRAGMENT')
     if not getattr(fragment, '_transactional_registry', False):
         raise RuntimeError('vLLM cache registration requires an owned registry')
     fragment.define(_SCHEMA)
     fragment.impl(_NAME, reshape_and_cache_flash)
-    return (_NAME,)
+    fragment.define("concat_mla_q(Tensor ql_nope, Tensor q_pe, Tensor! q_out) -> ()")
+    fragment.impl("concat_mla_q", concat_mla_q)
+    return (_NAME, "concat_mla_q")
