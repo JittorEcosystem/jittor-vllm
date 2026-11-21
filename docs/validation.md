@@ -838,9 +838,25 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r190 jittor logits custom](#execution-b-r190-jittor-logits-custom)<br>[Jittor：b r190 jittor logits custom req](#execution-b-r190-jittor-logits-custom-req)<br>[Jittor：b r190 jittor logits custom req init](#execution-b-r190-jittor-logits-custom-req-init) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/features/logits_processor/custom.py` | {"models": [{"checkpoint": "facebook/opt-125m", "file_manifest": {"artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json", "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"}, "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official text prompts; temperature0/default16Tokens; only requests0/2 target128/67. Full4responses; exactactualfirstscheduler1x50272 Raw/Processed plus boundedL1 andseparatelabeled4rowCUDA semantics.", "kv_cache_memory_bytes": 536870912, "max_model_len": 128, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "facebook/opt-125m", "model_manifest": {"artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json", "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"}, "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "official_source": "examples/features/logits_processor/custom.py", "prompts": ["Hello, my name is", "The president of the United States is", "The capital of France is", "The future of AI is"], "same_physical_GPU_verified_privately": true, "seed": 7, "target_tokens_by_original_request": [128, null, 67, null], "temperature": 0.0, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Same physical GPU, exact original OPT checkpoint/inputs/config/official source; complete four original outputs and actual first scheduler Raw/Processed row matched. Separate three-class no-model CUDA fixture verifies all unselected rows and original storage.", "run_id": "b_r190_native_logits_custom"}; {"policy": "Descriptive finiteintersection MaxMeanP99RMSE/relative; expectednegativeInf masks explicit; no newthreshold"} | 98dff2a / 2e46cfc / a586314 | ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."] |
+| `example:examples/features/logits_processor/custom_req.py` | {"models": [{"checkpoint": "facebook/opt-125m", "file_manifest": {"artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json", "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"}, "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official text prompts; temperature0/default16Tokens; only requests0/2 target128/67. Full4responses; exactactualfirstscheduler1x50272 Raw/Processed plus boundedL1 andseparatelabeled4rowCUDA semantics.", "kv_cache_memory_bytes": 536870912, "max_model_len": 128, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "facebook/opt-125m", "model_manifest": {"artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json", "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"}, "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "official_source": "examples/features/logits_processor/custom_req.py", "prompts": ["Hello, my name is", "The president of the United States is", "The capital of France is", "The future of AI is"], "same_physical_GPU_verified_privately": true, "seed": 7, "target_tokens_by_original_request": [128, null, 67, null], "temperature": 0.0, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Same physical GPU, exact original OPT checkpoint/inputs/config/official source; complete four original outputs and actual first scheduler Raw/Processed row matched. Separate three-class no-model CUDA fixture verifies all unselected rows and original storage.", "run_id": "b_r190_native_logits_custom_req"}; {"policy": "Descriptive finiteintersection MaxMeanP99RMSE/relative; expectednegativeInf masks explicit; no newthreshold"} | 98dff2a / 2e46cfc / a586314 | ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."] |
+| `example:examples/features/logits_processor/custom_req_init.py` | {"models": [{"checkpoint": "facebook/opt-125m", "file_manifest": {"artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json", "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"}, "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official text prompts; temperature0/default16Tokens; only requests0/2 target128/67. Full4responses; exactactualfirstscheduler1x50272 Raw/Processed plus boundedL1 andseparatelabeled4rowCUDA semantics.", "kv_cache_memory_bytes": 536870912, "max_model_len": 128, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "facebook/opt-125m", "model_manifest": {"artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json", "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"}, "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "official_source": "examples/features/logits_processor/custom_req_init.py", "prompts": ["Hello, my name is", "The president of the United States is", "The capital of France is", "The future of AI is"], "same_physical_GPU_verified_privately": true, "seed": 7, "target_tokens_by_original_request": [128, null, 67, null], "temperature": 0.0, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Same physical GPU, exact original OPT checkpoint/inputs/config/official source; complete four original outputs and actual first scheduler Raw/Processed row matched. Separate three-class no-model CUDA fixture verifies all unselected rows and original storage.", "run_id": "b_r190_native_logits_custom_req_init"}; {"policy": "Descriptive finiteintersection MaxMeanP99RMSE/relative; expectednegativeInf masks explicit; no newthreshold"} | 98dff2a / 2e46cfc / a586314 | ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/features/logits_processor/custom.py` / cuda | reason: MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig; target_level: L2; command: Byte-preserved examples/features/logits_processor/custom.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON; reference_command: Same originalsource/config/input/physicalGPU independent Native | 通过; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed |
+| `example:examples/features/logits_processor/custom_req.py` / cuda | reason: MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig; target_level: L2; command: Byte-preserved examples/features/logits_processor/custom_req.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON; reference_command: Same originalsource/config/input/physicalGPU independent Native | 通过; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed |
+| `example:examples/features/logits_processor/custom_req_init.py` / cuda | reason: MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig; target_level: L2; command: Byte-preserved examples/features/logits_processor/custom_req_init.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON; reference_command: Same originalsource/config/input/physicalGPU independent Native | 通过; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-features-pause-resume"></a>
 
@@ -10118,6 +10134,146 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r190-native-logits-custom"></a>
+
+### PyTorch：b r190 native logits custom
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r190-jittor-logits-custom"></a>
+
+### Jittor：b r190 jittor logits custom
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, exactallactual inputTokenIDs/positions/logitsindices/dtype/requestrowmapping. Processed50271expected-inf reported explicitly, only1finite target retained. Completeoriginal4x16Tokens/text/finishretained; laterL1/supplemental4rowCUDAarraystayedseparate.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_actualscheduler_full_Raw (torch.float32) | 0.00074005126953125 | 0.00012145953399338478 | 0.0004062652587890625 | 0.00015386072284049487 | 0.00033358841378592675 |
+| first_actualscheduler_postprocessor_finite_intersection (torch.float32) | 0.00021719932556152344 | 0.00021719932556152344 | 0.00021719932556152344 | 0.00021719932556152344 | 0.0001691364110219014 |
+
+离散输出：{"all4complete_Tokens_and_text_crossbackend_equal": true, "complete4originalresponses_retained": true, "complete_Token_counts": [16, 16, 16, 16], "expected_infmask_crossbackend_mismatches": 0, "finish_reasons": ["length", "length", "length", "length"], "first_Token_divergence_1based": [null, null, null, null], "firstscheduler_actual_request_indices": [0], "forced_targets": {"request0": [128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128], "request2": [67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67]}, "unselected_original_firstappearance_rows": "Notinoriginalfirstsnapshot; separatepairedoriginalclassCUDAfixture"}
+非有限值：{"Processed": {"jittor": {"NaN": 0, "finite": 1, "negative_infinity": 50271, "positive_infinity": 0}, "native": {"NaN": 0, "finite": 1, "negative_infinity": 50271, "positive_infinity": 0}}, "Raw": {"jittor": {"NaN": 0, "finite": 50272, "negative_infinity": 0, "positive_infinity": 0}, "native": {"NaN": 0, "finite": 50272, "negative_infinity": 0, "positive_infinity": 0}}, "expected_negative_inf_count_each_backend": 50271, "negative_inf_mask_mismatch_count": 0, "unexpected_NaN_or_positive_inf": 0}
+
+
+<a id="execution-b-r190-native-logits-custom-req"></a>
+
+### PyTorch：b r190 native logits custom req
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r190-jittor-logits-custom-req"></a>
+
+### Jittor：b r190 jittor logits custom req
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, exactallactual inputTokenIDs/positions/logitsindices/dtype/requestrowmapping. Processed50271expected-inf reported explicitly, only1finite target retained. Completeoriginal4x16Tokens/text/finishretained; laterL1/supplemental4rowCUDAarraystayedseparate.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_actualscheduler_full_Raw (torch.float32) | 0.00074005126953125 | 0.00012145953399338478 | 0.0004062652587890625 | 0.00015386072284049487 | 0.00033358841378592675 |
+| first_actualscheduler_postprocessor_finite_intersection (torch.float32) | 0.00021719932556152344 | 0.00021719932556152344 | 0.00021719932556152344 | 0.00021719932556152344 | 0.0001691364110219014 |
+
+离散输出：{"all4complete_Tokens_and_text_crossbackend_equal": true, "complete4originalresponses_retained": true, "complete_Token_counts": [16, 16, 16, 16], "expected_infmask_crossbackend_mismatches": 0, "finish_reasons": ["length", "length", "length", "length"], "first_Token_divergence_1based": [null, null, null, null], "firstscheduler_actual_request_indices": [0], "forced_targets": {"request0": [128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128], "request2": [67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67]}, "unselected_original_firstappearance_rows": "Rows1/3 actuallyobservedunchanged inlaterfirstappearance snapshot"}
+非有限值：{"Processed": {"jittor": {"NaN": 0, "finite": 1, "negative_infinity": 50271, "positive_infinity": 0}, "native": {"NaN": 0, "finite": 1, "negative_infinity": 50271, "positive_infinity": 0}}, "Raw": {"jittor": {"NaN": 0, "finite": 50272, "negative_infinity": 0, "positive_infinity": 0}, "native": {"NaN": 0, "finite": 50272, "negative_infinity": 0, "positive_infinity": 0}}, "expected_negative_inf_count_each_backend": 50271, "negative_inf_mask_mismatch_count": 0, "unexpected_NaN_or_positive_inf": 0}
+
+
+<a id="execution-b-r190-native-logits-custom-req-init"></a>
+
+### PyTorch：b r190 native logits custom req init
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r190-jittor-logits-custom-req-init"></a>
+
+### Jittor：b r190 jittor logits custom req init
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, exactallactual inputTokenIDs/positions/logitsindices/dtype/requestrowmapping. Processed50271expected-inf reported explicitly, only1finite target retained. Completeoriginal4x16Tokens/text/finishretained; laterL1/supplemental4rowCUDAarraystayedseparate.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_actualscheduler_full_Raw (torch.float32) | 0.00074005126953125 | 0.00012145953399338478 | 0.0004062652587890625 | 0.00015386072284049487 | 0.00033358841378592675 |
+| first_actualscheduler_postprocessor_finite_intersection (torch.float32) | 0.00021719932556152344 | 0.00021719932556152344 | 0.00021719932556152344 | 0.00021719932556152344 | 0.0001691364110219014 |
+
+离散输出：{"all4complete_Tokens_and_text_crossbackend_equal": true, "complete4originalresponses_retained": true, "complete_Token_counts": [16, 16, 16, 16], "expected_infmask_crossbackend_mismatches": 0, "finish_reasons": ["length", "length", "length", "length"], "first_Token_divergence_1based": [null, null, null, null], "firstscheduler_actual_request_indices": [0], "forced_targets": {"request0": [128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128], "request2": [67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67]}, "unselected_original_firstappearance_rows": "Rows1/3 actuallyobservedunchanged inlaterfirstappearance snapshot"}
+非有限值：{"Processed": {"jittor": {"NaN": 0, "finite": 1, "negative_infinity": 50271, "positive_infinity": 0}, "native": {"NaN": 0, "finite": 1, "negative_infinity": 50271, "positive_infinity": 0}}, "Raw": {"jittor": {"NaN": 0, "finite": 50272, "negative_infinity": 0, "positive_infinity": 0}, "native": {"NaN": 0, "finite": 50272, "negative_infinity": 0, "positive_infinity": 0}}, "expected_negative_inf_count_each_backend": 50271, "negative_inf_mask_mismatch_count": 0, "unexpected_NaN_or_positive_inf": 0}
+
+
+<a id="execution-b-r190-native-original-processor-cuda-semantics"></a>
+
+### PyTorch：b r190 native original processor CUDA semantics
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r190-jittor-original-processor-cuda-semantics"></a>
+
+### Jittor：b r190 jittor original processor CUDA semantics
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
