@@ -105,3 +105,7 @@ NewGELU保留其原有CUDA入口，调用已补齐的私有binding；不再将�
 ## Batched MoE块对齐binding
 
 CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Token数生成GEMM布局。两个整数Triton Kernel初始化完整输出与前缀和，再写入有效Token及块Expert ID；保留Native的padding sentinel、空Expert和调用方存储，最多使用4 KiB前缀临时量，不复制整输出。仅支持同设备、连续int32向量、1–1024个Expert及int32容量；输入计数须在`[0,max_tokens_per_batch]`内，与Native调用前提相同。输入输出不得重叠。此为独立batched入口，不增加普通`moe_align_block_size`、Router、GEMM或完整MoE模型支持；尚无性能结论。
+
+## 普通MoE路由块对齐
+
+私有`_moe_C.moe_align_block_size`使用三个CUDA Triton阶段完成路由计数、前缀/输出初始化和稳定Expert分组；原位写入输出，保留padding、无效路由过滤、可选本地Expert映射和原Token索引。只支持连续CUDA int32/int64路由、int32输出/映射及Native的1–992 Expert上限；map项须为-1或合法本地Expert。临时量仅每Expert一个int32，但保守实现扫描路由两次/Expert，工作量为O(路由数×Expert数)，未做模型吞吐验收。普通入口不改变已合并的batched/shuffle计算，也不处理权重布局、Router打分、GEMM或输出数值计算；原索引仅保证后续结果恢复所需的元数据。
