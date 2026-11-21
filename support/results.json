@@ -77550,6 +77550,478 @@
         "logprobs": "NOT_COLLECTED",
         "actual_Token_firstdiv": "NOT_COLLECTED_BY_ORIGINAL_CLIENT"
       }
+    },
+    "b_r200_native_reset_kv": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/features/reset_kv/reset_kv_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/reset_kv/reset_kv_offline.py": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One full unchanged original workflow; four requests/five completions are separate descriptive counts, not five official nodes.",
+      "exit_code": 0,
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "dtype": "torch.float32",
+        "seed": 7,
+        "tp": 1,
+        "enforce_eager": true,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "attention": "AttentionBackendEnum.TRITON_ATTN",
+        "use_v2_model_runner": true,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "input": "Four unchanged official requests: two identical451-token robot prompts with max16/logprobs1/prompt_logprobs1, top_k5+presence0.2 max128, n2+top_p0.95+frequency0.1 max128. Original step10 reset_running_requests=True.",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true
+      },
+      "raw_artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/native_reset_01/step_outputs.jsonl",
+      "raw_sha256": "60835640124b9c4df86bc1f772896f56c42ba5c78c5e2c98b33553cc22e13504",
+      "result": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/native_reset_01/result.json",
+        "sha256": "97f5a509d48095b841908865258cc3356121f5022114d68e1d153d60a4569b4a"
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/native_reset_01/receipt.json",
+        "sha256": "a6f51b67a65e601307508df3081a46a0227f9545a11943537c09e5dee4ebde2f"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/native_reset_01/run.log",
+        "sha256": "8319d88e5500de3e96392fbdc0019ef96879d00bb3b09df0c94676a21a4ca06f"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/RESET_KV_PAIR_AUDIT.json",
+        "sha256": "6587b59540e74fd7407d1c0dc8cb7ae9414559c37556f734a77654b998aec43e"
+      },
+      "full_printed_Logprob_audit": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/COMPLETE_PRINTED_LOGPROB_AUDIT.json",
+        "sha256": "079c784e399a0e6fc523f1d14abc4cb8ca559441426f9fa5370ecca90bf03689"
+      },
+      "first_Prefill_Raw_audit": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/FIRST_PREFILL_RAW_PAIR_AUDIT.json",
+        "sha256": "c2bd15c2ee1a06fe96e3a5ca07115bb14eb04db5d2dbdf8a3e762765329e67f1"
+      },
+      "actual_Raw_array": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/native_reset_01/first_prefill_raw.npy",
+        "sha256": "685f9a678c4b04164ff497abd3a409d89ed46814b54089cc0fafabda0bd3aad9"
+      },
+      "actual_Raw_metadata": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/native_reset_01/first_prefill_raw.json",
+        "sha256": "95568dac07bf7c2f8a2db5fbeebe4001ad342214e838c8bf79f45f5dcfd4222c"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/MODEL_IDENTITY.json",
+        "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f0c5bc3ca6851897d4bf22a5d9c95d866b8a2afefd31961e34b1a9744cfd74bb"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "returned_completion_sequences": 5,
+      "complete_original_generated_Tokens": 416,
+      "original_steps": 272,
+      "original_main_printed_finished_outputs": 4,
+      "n2_print_limitation": "Original main prints final request3 index1 only; full public step observation preserves index0 too without extra request.",
+      "reset_event": {
+        "step_index": 10,
+        "reset_running_requests": true,
+        "result": true,
+        "continued_generation": true
+      },
+      "all_five_actual_Tokens_and_text_equal": true,
+      "actual_Token_firstdiv_1based": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "all_printed_numeric_Logprob_values_audited": 954,
+      "l1_status": "PASS_ALL_EIGHT_ORIGINAL_CONDITIONS",
+      "peak_own_MiB": 3654,
+      "resource_guard_triggered": false,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<unchanged-official-reset-kv-source>",
+        "<declared-original-public-FP32-CLI-configuration>"
+      ],
+      "command_redacted": true,
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-reset-kv-register-b-r202/PRIMARY_B_RESET_KV_AUDIT.json",
+        "sha256": "1c2ee5580be777449e70793cdba272d5c637a4d183777f4a594940b8f74ee3ff"
+      },
+      "paired_numerical_summary": {
+        "status": "descriptive_complete",
+        "scope": "All954 printed logprob/cumulative values with exact request/Token/position keys, all5 accepted completion sequences, strict first originalrequest0 Prefill one151936-vocab FP32 row. No full KV-byte equality or other-request Raw claim.",
+        "printed_Logprob_metrics": {
+          "count": 954,
+          "finite_pairs": 954,
+          "absolute": {
+            "Max": 0.00034350058558629826,
+            "Mean": 8.281031323902395e-07,
+            "P99": 9.520712774246932e-07,
+            "RMSE": 1.5224853029007367e-05
+          },
+          "relative": {
+            "Max": 0.003941817069945656,
+            "Mean": 0.00019779360694619812,
+            "P99": 0.0024112713088245133,
+            "RMSE": 0.00045863246644760493
+          },
+          "relative_denominator": "max(abs(Native),1e-12); near-zero effects retained",
+          "nonfinite": {
+            "Native": {
+              "NaN": 0,
+              "positive_Inf": 0,
+              "negative_Inf": 0
+            },
+            "Jittor": {
+              "NaN": 0,
+              "positive_Inf": 0,
+              "negative_Inf": 0
+            }
+          },
+          "nonfinite_masks_mismatch": 0
+        },
+        "first_Prefill_Raw_metrics": {
+          "count": 151936,
+          "finite_pairs": 151936,
+          "absolute": {
+            "Max": 0.0,
+            "Mean": 0.0,
+            "P99": 0.0,
+            "RMSE": 0.0
+          },
+          "relative": {
+            "Max": 0.0,
+            "Mean": 0.0,
+            "P99": 0.0,
+            "RMSE": 0.0
+          },
+          "relative_denominator": "max(abs(Native),1e-12); near-zero effects retained",
+          "nonfinite": {
+            "Native": {
+              "NaN": 0,
+              "positive_Inf": 0,
+              "negative_Inf": 0
+            },
+            "Jittor": {
+              "NaN": 0,
+              "positive_Inf": 0,
+              "negative_Inf": 0
+            }
+          },
+          "nonfinite_masks_mismatch": 0
+        },
+        "rank_changes": 0,
+        "returned_candidate_set_changes": 0,
+        "threshold": null
+      }
+    },
+    "b_r200_jittor_reset_kv": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/features/reset_kv/reset_kv_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/reset_kv/reset_kv_offline.py": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One full unchanged original workflow; four requests/five completions are separate descriptive counts, not five official nodes.",
+      "exit_code": 0,
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "dtype": "torch.float32",
+        "seed": 7,
+        "tp": 1,
+        "enforce_eager": true,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "attention": "AttentionBackendEnum.TRITON_ATTN",
+        "use_v2_model_runner": true,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "input": "Four unchanged official requests: two identical451-token robot prompts with max16/logprobs1/prompt_logprobs1, top_k5+presence0.2 max128, n2+top_p0.95+frequency0.1 max128. Original step10 reset_running_requests=True.",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true
+      },
+      "raw_artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/jittor_reset_01/step_outputs.jsonl",
+      "raw_sha256": "8b932bc127bc0ebdbad17a68b6b629100f1bc23b58b34627014ddd3d9fd0f0a1",
+      "result": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/jittor_reset_01/result.json",
+        "sha256": "3f4520da3094b4c976eb01a6499eca57568ca4bf6c24ae65bfaac15373b133f9"
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/jittor_reset_01/receipt.json",
+        "sha256": "275e9ef659fd66e29820deef44cff9a0bf9d8d30adf15c13227abec536fa2832"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/jittor_reset_01/run.log",
+        "sha256": "c64caf42f996f9c2797341c4caec9e6192bbaaf2eeaacf49812805c75c214558"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/RESET_KV_PAIR_AUDIT.json",
+        "sha256": "6587b59540e74fd7407d1c0dc8cb7ae9414559c37556f734a77654b998aec43e"
+      },
+      "full_printed_Logprob_audit": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/COMPLETE_PRINTED_LOGPROB_AUDIT.json",
+        "sha256": "079c784e399a0e6fc523f1d14abc4cb8ca559441426f9fa5370ecca90bf03689"
+      },
+      "first_Prefill_Raw_audit": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/FIRST_PREFILL_RAW_PAIR_AUDIT.json",
+        "sha256": "c2bd15c2ee1a06fe96e3a5ca07115bb14eb04db5d2dbdf8a3e762765329e67f1"
+      },
+      "actual_Raw_array": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/jittor_reset_01/first_prefill_raw.npy",
+        "sha256": "685f9a678c4b04164ff497abd3a409d89ed46814b54089cc0fafabda0bd3aad9"
+      },
+      "actual_Raw_metadata": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/jittor_reset_01/first_prefill_raw.json",
+        "sha256": "e34b4aa0b9f3a204f6bfd7db95466e695c9397bb6f4c0ab066c7363a99d57c4d"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/MODEL_IDENTITY.json",
+        "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f0c5bc3ca6851897d4bf22a5d9c95d866b8a2afefd31961e34b1a9744cfd74bb"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "returned_completion_sequences": 5,
+      "complete_original_generated_Tokens": 416,
+      "original_steps": 272,
+      "original_main_printed_finished_outputs": 4,
+      "n2_print_limitation": "Original main prints final request3 index1 only; full public step observation preserves index0 too without extra request.",
+      "reset_event": {
+        "step_index": 10,
+        "reset_running_requests": true,
+        "result": true,
+        "continued_generation": true
+      },
+      "all_five_actual_Tokens_and_text_equal": true,
+      "actual_Token_firstdiv_1based": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "all_printed_numeric_Logprob_values_audited": 954,
+      "l1_status": "PASS_ALL_EIGHT_ORIGINAL_CONDITIONS",
+      "peak_own_MiB": 4732,
+      "resource_guard_triggered": false,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<unchanged-official-reset-kv-source>",
+        "<declared-original-public-FP32-CLI-configuration>"
+      ],
+      "command_redacted": true,
+      "reference_run_id": "b_r200_native_reset_kv",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "frontend_active": true,
+      "namespace_owner_is_jittor": true,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-reset-kv-register-b-r202/PRIMARY_B_RESET_KV_AUDIT.json",
+        "sha256": "1c2ee5580be777449e70793cdba272d5c637a4d183777f4a594940b8f74ee3ff"
+      },
+      "passed_conditions": [
+        "official_main_completed",
+        "four_official_requests_completed",
+        "two_repeated_long_prompts",
+        "reset_running_requests_at_step10",
+        "reset_success_and_generation_continues",
+        "all_printed_logprob_values_audited",
+        "native_token_and_output_comparison",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "private_numerical_summary_artifact": {
+        "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/RESET_KV_PAIR_AUDIT.json",
+        "sha256": "6587b59540e74fd7407d1c0dc8cb7ae9414559c37556f734a77654b998aec43e"
+      },
+      "l2_audit": {
+        "reference_run_id": "b_r200_native_reset_kv",
+        "raw_artifact": "private-evidence:support-reset-kv-register-b-r202/PRIMARY_B_RESET_KV_AUDIT.json",
+        "raw_sha256": "1c2ee5580be777449e70793cdba272d5c637a4d183777f4a594940b8f74ee3ff",
+        "outputs": {
+          "all954_original_printed_Logprob_values": {
+            "dtype": "original printed Pythonfloat logprobs",
+            "elements": 954,
+            "max_abs": 0.00034350058558629826,
+            "mean_abs": 8.281031323902395e-07,
+            "p99_abs": 9.520712774246932e-07,
+            "rmse": 1.5224853029007367e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.003941817069945656,
+              "mean": 0.00019779360694619812,
+              "p99": 0.0024112713088245133
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_actual_prefill_1x151936_Raw": {
+            "dtype": "FP32",
+            "elements": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "full_original_requests": 4,
+          "accepted_sequences": 5,
+          "complete_Tokens_each": 416,
+          "allcomplete_Tokens_andtext_equal": true,
+          "first_Token_divergences": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "rank_candidate_decodedToken_changes": 0,
+          "reset_running_requests_True_at_step10": true
+        },
+        "nonfinite": {
+          "all_printed_LP_and_first_Raw": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "tokenizer": "Qwen3-0.6B",
+          "dtype": "torch.float32",
+          "seed": 7,
+          "tp": 1,
+          "enforce_eager": true,
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 1024,
+          "attention": "AttentionBackendEnum.TRITON_ATTN",
+          "use_v2_model_runner": true,
+          "gpu_memory_utilization": 0.5,
+          "kv_cache_memory_bytes": 536870912,
+          "enable_prefix_caching": false,
+          "enable_chunked_prefill": false,
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "input": "Four unchanged official requests: two identical451-token robot prompts with max16/logprobs1/prompt_logprobs1, top_k5+presence0.2 max128, n2+top_p0.95+frequency0.1 max128. Original step10 reset_running_requests=True.",
+          "same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true
+        },
+        "scope": "All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequest0firstprefill451Tokens/positions0..450/index450/computed0/1x151936Raw;laterRaw/Processed/fullKVbytesNOTCOLLECTED. PrimaryB independentlyrebuiltall272steps;relativeNative!=0,nofloor;notthreshold."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -79577,6 +80049,13 @@
             "reason": "Actuala586DP4OPT125MFP16 run remainsoriginalSHA. Incremental currenta138delta only adds privateNewGELU and excludes exactNewGELU class fromfallback;OPTusesReLU,notNewGELU. CLI,pause/resume scheduler,worker memory code,KV/attention,distributedlifecycle and pinsunchanged. Currenta138actualFP16KVwrite→Attention activationregressionPASS supports oldrunreuse without unrelatedDP4rerun. Original source/rawrecords and all10conditions retained.",
             "regression_run_ids": [
               "b_r197_jittor_existing_kv_attention_float16"
+            ]
+          },
+          "example:examples/features/reset_kv/reset_kv_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actuala586/F2e Qwen3FP32ResetKVoriginalpair preserved originalrunSHA. Currenta138 productdeltaonlyownedNewGELU registration/exactclassfallbackexclusion;QwenusesSiLU,notNewGELU. ResetprefixAPI,scheduler,buffers,KV/Attention,LP,modelinputs andpinbytes unchanged. Roota138actualFP32NHD/HNDKVwrite→Attention regressionPASS supports impactreuse,all8originalconditions independentlyverified from48frozenfiles/272steps/5fullsequences/954LP/strictRaw;no modelrerun orfalsebyteequivalence.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }

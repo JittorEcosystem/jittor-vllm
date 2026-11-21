@@ -7878,10 +7878,10 @@
       "catalog_refs": [
         "example:examples/features/reset_kv/reset_kv_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -7891,12 +7891,36 @@
         {
           "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "fullfile_manifest": {
+            "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/MODEL_IDENTITY.json",
+            "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+          }
         }
       ],
       "parameters": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
         "dtype": "float32",
-        "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; two 451-token repeated prompts max_tokens16; top_k/presence request max_tokens128; n2/top_p/frequency request max_tokens128",
+        "seed": 7,
+        "tp": 1,
+        "enforce_eager": true,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "attention": "AttentionBackendEnum.TRITON_ATTN",
+        "use_v2_model_runner": true,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "input": "Four unchanged official requests: two identical451-token robot prompts with max16/logprobs1/prompt_logprobs1, top_k5+presence0.2 max128, n2+top_p0.95+frequency0.1 max128. Original step10 reset_running_requests=True.",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
         "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN"
       },
@@ -7905,19 +7929,24 @@
         "examples/features/reset_kv/reset_kv_offline.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r48_native_reset",
-        "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited"
+        "backend": "Independent Native PyTorch-vLLM0.29",
+        "run_id": "b_r200_native_reset_kv",
+        "comparison": "Same exact official source/model/tokenizer/FP32TP1eagerV2TRITON seed7/publicCLI/request inputs and physicalGPU. Full accepted sequences/printed Logprobs/strictfirstRaw."
       },
       "tolerances": {
-        "l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"
+        "l2": "Complete descriptive MaxMeanP99RMSE/relative/nonfinite audit, no numerical threshold or bitwise requirement."
       },
       "device_execution": {
-        "gpu_uuid": "GPU-4112d5a3-ffbb-2abb-bf34-2c5e5fdbdbb1",
         "parameter_devices": [
           "cuda:0"
         ],
-        "fallback_count": 0
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "parameter_count": 226,
+        "fallback_count": 0,
+        "actual_owner_and_Core_exit0": true,
+        "all_parameters_jittor_vars": true
       },
       "performance": {},
       "evidence": [
@@ -7928,15 +7957,40 @@
         "/home/chk/jittor-lab/_state/support-complete-tasks-b-r46/SOURCE_REUSE_PROOF.json",
         "r48_reset_api_numeric",
         "r48_native_reset",
-        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_RETURNED_NUMERICAL_AUDIT.json"
+        "/home/chk/jittor-lab/_state/support-online-current-main-b-r48/reset_RETURNED_NUMERICAL_AUDIT.json",
+        "b_r200_native_reset_kv",
+        "b_r200_jittor_reset_kv",
+        {
+          "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/RESET_KV_PAIR_AUDIT.json",
+          "sha256": "6587b59540e74fd7407d1c0dc8cb7ae9414559c37556f734a77654b998aec43e"
+        },
+        {
+          "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/FIRST_PREFILL_RAW_PAIR_AUDIT.json",
+          "sha256": "c2bd15c2ee1a06fe96e3a5ca07115bb14eb04db5d2dbdf8a3e762765329e67f1"
+        },
+        {
+          "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/COMPLETE_PRINTED_LOGPROB_AUDIT.json",
+          "sha256": "079c784e399a0e6fc523f1d14abc4cb8ca559441426f9fa5370ecca90bf03689"
+        },
+        {
+          "artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "f0c5bc3ca6851897d4bf22a5d9c95d866b8a2afefd31961e34b1a9744cfd74bb"
+        },
+        {
+          "artifact": "private-evidence:support-reset-kv-register-b-r202/PRIMARY_B_RESET_KV_AUDIT.json",
+          "sha256": "1c2ee5580be777449e70793cdba272d5c637a4d183777f4a594940b8f74ee3ff"
+        }
       ],
       "limitations": [
-        "Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.",
-        "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event.",
-        "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."
+        "Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON config, othermodels/dtypes/defaultcompilation unclaimed.",
+        "Original main prints four finished events and final n2 index1 only; all public step observations preserve five actual completion sequences, not an extra request.",
+        "954 printed logprob/cumulative values fully audited; small nonzero errors retained. Strict firstRaw151936 values exact in this observation only, not a broad bitwise claim.",
+        "Raw only original request0 firstPrefill/computed0/full451 inputIDs/positions/logitsindex450/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.",
+        "Actual modelrun remainsa586/F2e; NewGELU-only targeta138 impact adoption is separate primary review with current FP32 KVwrite->Attention regression. Old0a23 evidence stays at its original identity.",
+        "Primary B independently audited complete272stepreturns/5acceptedsequences and954printedLP;strictfirstRawonly1x151936actualprefill;laterRaw/Processed/fullKVbytesNOTCOLLECTED. OriginalNative!=0relativeformula shown without epsilonfloor;privateB2floorstatistics retained separately,notthreshold."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-11",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -7945,9 +7999,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "scope": "Complete declared original workflow only; not generic allmodels/dtypes/compilation",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "e86157d05050d69e5093fcd0a2dd80f4ca489c85",
@@ -7980,15 +8034,38 @@
             }
           },
           "selection": {
-            "reason": "Complete required original workflow on the recorded public runtime and hardware",
+            "reason": "Complete every unchanged original workflow condition on current2e with existing declared FP32model/config; independent sameGPU Native reference.",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py jittor reset reset_jittor_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native reset reset_native_01"
+            "command": "Unchanged examples/features/reset_kv/reset_kv_offline.py with recordedQwen3-0.6B FP32TP1eagerTRITON seed7 maxlen1024/maxseq2/KV512MiB original CLI",
+            "reference_command": "Same source/config/input/device independent Native"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r48_reset_api_numeric"
+          "run_id": "b_r200_jittor_reset_kv",
+          "passed_conditions": [
+            "official_main_completed",
+            "four_official_requests_completed",
+            "two_repeated_long_prompts",
+            "reset_running_requests_at_step10",
+            "reset_success_and_generation_continues",
+            "all_printed_logprob_values_audited",
+            "native_token_and_output_comparison",
+            "real_cuda_zero_fallback_exit0"
+          ],
+          "l1_status": "PASS_ALL_EIGHT_ORIGINAL_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "954 printed numericLP values+full5 accepted sequences+strict1x151936firstPrefillRaw, differences/nonfinite/ranks/context explicit"
+          },
+          "version_review": {
+            "current_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
