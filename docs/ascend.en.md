@@ -216,3 +216,31 @@ is not real-device communication, model loading or token-generation evidence.
 # Device labels in the Engine startup probe
 
 NPU runtime checks construct tensors through the logical `cuda:<user ordinal>` API; official compat reports `npu:<user ordinal>` for ACL backend 2. Probe, cumsum and dtype-view checks retain both the request API and observed label. Acceptance still requires the pinned `fb55605` getter source/object identity, real ACL residency, backend 2, user ordinal and SDK physical mapping. An `npu` string alone is insufficient. Numerical, shared-storage and zero-fallback checks remain in place. This correction does not establish native Engine or model acceptance.
+# Original OPT basic workflow candidate
+
+`JITTOR_VLLM_ACL_BASIC_ENGINE=1` adds an explicit opt-in for the original
+`facebook/opt-125m`, BF16, `raw_logprobs` profile on the existing ACL/V1
+single-process environment with `JITTOR_VLLM_ACL_GREEDY_ENGINE=1`.
+The latter reuses backend setup; it does not change requests to greedy.
+
+The public vLLM `apply_config_platform_defaults` hook selects eager execution,
+FLASH_ATTN, single-device uni, and synchronous one-sequence scheduling.
+The batch token budget retains the full model context length. Four original
+prompts run sequentially through the original scheduler. Model ID, tokenizer,
+temperature/top_p, request seed, max_tokens, and logprobs mode are unchanged.
+Do not edit the official `basic.py`.
+
+The first formal sampler warmup is unchanged. The second still runs the real
+native sampler, using public `torch.random.fork_rng` to save default state,
+seed 0, execute real unseeded exponential sampling, then restore state.
+Lazy operations are drained before snapshot and before restoration, including
+on failure. This scope is equivalent only for one initialization row whose
+output and temporary private owner are discarded. Multiple rows, existing
+seeded metadata, and non-initialization threads are rejected. Full Runner SHA,
+loaded-code and AST guards remain. No Torch function or Generator is fabricated.
+
+This does not implement private request Generators or offset rollback. CUDA,
+non-opt-in and existing Qwen3 profiles retain their previous paths. CPU control
+tests do not establish native OPT loading, warmup, four-prompt generation or
+natural shutdown. Resolve the original model ID using a valid offline Hub
+cache; do not substitute Qwen3 or a different model argument.

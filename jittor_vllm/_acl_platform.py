@@ -132,9 +132,23 @@ class AclPlatform(Platform):
         return "vllm.v1.attention.backends.flash_attn.FlashAttentionBackend"
 
     @classmethod
+    def apply_config_platform_defaults(cls, config):
+        from . import acl_basic
+        if acl_basic.selected():
+            acl_basic.apply_defaults(config)
+            return
+        return super().apply_config_platform_defaults(config)
+
+    @classmethod
     def check_and_update_config(cls, config):
         import os
         from .acl_greedy import FLAG, require_config, verify_sources
+        from . import acl_basic
+        if acl_basic.selected():
+            from importlib import metadata
+            acl_basic.require_config(config)
+            verify_sources(metadata.distribution("vllm").locate_file(""))
+            return
         if os.environ.get(FLAG) == "1":
             from importlib import metadata
             require_config(config)

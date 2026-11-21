@@ -173,3 +173,27 @@ CUDA及未选择此受限路径时不注册该适配。需要与`fb556055`匹配
 # Engine 启动探针的设备标签
 
 NPU运行时检查通过逻辑`cuda:<user ordinal>` API构造Tensor，官方compat对ACL backend 2报告`npu:<user ordinal>`。探针、cumsum和dtype view检查分别保留输入API及输出标签；输出仍须通过固定`fb55605`设备getter源码/对象身份、真实ACL驻留、backend 2、用户ordinal及SDK物理映射验证，不能只凭`npu`字符串通过。原数值、共享存储和零fallback检查不变。此修复不代表Engine或模型已完成设备验收。
+# 原始 OPT basic 工作流候选
+
+`JITTOR_VLLM_ACL_BASIC_ENGINE=1` 在既有 ACL/V1 单进程环境及
+`JITTOR_VLLM_ACL_GREEDY_ENGINE=1` 的底层接入上，单独准入原始
+`facebook/opt-125m`、BF16、`raw_logprobs`。前者是新的明确 opt-in；
+后者只复用已有后端安装开关，不把请求改为 greedy。
+
+使用 vLLM 的公开 `apply_config_platform_defaults` 选择 eager、FLASH_ATTN、
+单卡 uni、同步单序列调度；每批 token 预算为完整模型上下文长度，不截断上下文。
+四个原 prompt 通过原调度器逐个执行。模型 ID、Tokenizer、temperature/top_p、
+请求 seed、max_tokens 和 logprobs 模式不改；不要修改官方 `basic.py`。
+
+第一轮正式 sampler warmup 原样保留。第二轮仍执行原 native sampler，
+但在单行、初始化主线程内用公开 `torch.random.fork_rng` 保存默认状态、
+设置 seed 0、执行真实无显式 Generator 的指数采样并恢复状态。
+保存前及恢复前均同步惰性操作，异常也恢复并继续抛出。
+该作用域只等价于输出被丢弃、私有 owner 不再使用的单行 warmup；
+多行、已有 seeded metadata、非初始化线程均拒绝。保留完整 Runner SHA、
+实际加载代码及 AST 守卫；不注册 Torch 函数或虚构 Generator。
+
+这不是完整私有 Generator 支持。真实 seeded 请求和 offset 回退仍不支持；
+非 opt-in、CUDA 及既有 Qwen3 配置走原路径。CPU 控制验证不能代替
+OPT 模型、正式 warmup、四 prompt 实际生成和自然退出的 NPU 验收。
+离线资产应通过合法 Hub 缓存解析原 ID，不能以 Qwen3 或本地模型参数替换示例。
