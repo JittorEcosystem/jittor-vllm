@@ -69623,6 +69623,716 @@
         },
         "scope": "Every element of actual successful returned responses only; failed/not-run configurations have no fabricated vectors. SDK full returned response only, HTTP bytes NC; requests clients full wire independently decoded."
       }
+    },
+    "b_r179_native_e5_score_offline": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/basic/offline_inference/score.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/score.py": "c445d5719664fdb03a59257c74eec7ed3851e9fa9898c445ed8692d255ee435a"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One complete original-source workflow, not number of scores or underlying embedding requests",
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+        "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+        "official_source": "examples/basic/offline_inference/score.py",
+        "original_calls": 1,
+        "score_count": 2,
+        "input": "One France query and original Brazil/France document pair"
+      },
+      "raw_artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_offline_01/result.json",
+      "raw_sha256": "05e0ac00e63698597f23df53eb946e397c58d9a3d1d144c2ac439e171fc48aa2",
+      "receipt": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_offline_01/receipt.json",
+        "sha256": "25cd93baaa7274c20b4662b60366b9bb1db98e82083bc86a5de615aca31d8646"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_offline_01/run.log",
+        "sha256": "b364b2dc12115b4e71baad6a53ce7f0dd9b3b8ca8d9324e2fe32d2a6e6b97763"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "72670291fd4b9741a0cbd4c9f21328cf222dd33f01cb7630b22b18f6db701893"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+        "sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77"
+      },
+      "original_public_calls": 1,
+      "score_count": 2,
+      "actual_cosine_input_vectors": 3,
+      "actual_cosine_input_dimension": 384,
+      "owner_exit_code": 0,
+      "client_exit_code": "NOT_APPLICABLE_IN_PROCESS_OFFICIAL_WORKFLOW",
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "full_score_values": [
+        [
+          0.8323812484741211,
+          0.9356660842895508
+        ]
+      ],
+      "cosine_input_observations": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_offline_01/cosine_observations.jsonl",
+        "sha256": "38e48f0aaa388fda548e4c95635558c30890efdc5f7ab178ab504b2094a55c56"
+      },
+      "actual_returned_cosine_scores": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_offline_01/cosine_returned_scores.jsonl",
+        "sha256": "a98d6161328aa73ecf2befb5c17b85a6ec619ae53bb52800b4fb9f6d5ddc2949"
+      },
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-official-controller>",
+        "examples/basic/offline_inference/score.py",
+        "--model",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--dtype",
+        "float32",
+        "--enforce-eager"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared E5 bi-encoder via public model CLI; not original default BGE crossencoder,trained reranker,vision models,defaultV2 or full16-source group.",
+        "Complete final scores and actual cosine query/document vectors only; model-internal Raw/ProcessedLogits,Logprobs,KV bytes not collected. Generated tokens not applicable.",
+        "Online consumers use common Native CPU requests client against each real CUDA server; not Jittor-native client frontend acceptance."
+      ]
+    },
+    "b_r179_jittor_e5_score_offline": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/basic/offline_inference/score.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/score.py": "c445d5719664fdb03a59257c74eec7ed3851e9fa9898c445ed8692d255ee435a"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One complete original-source workflow, not number of scores or underlying embedding requests",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+        "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+        "official_source": "examples/basic/offline_inference/score.py",
+        "original_calls": 1,
+        "score_count": 2,
+        "input": "One France query and original Brazil/France document pair"
+      },
+      "raw_artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_offline_01/result.json",
+      "raw_sha256": "e56f8f1bc2edca6be91cd9435983614aafbc14788f08d33696b6a6ed9676fe31",
+      "receipt": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_offline_01/receipt.json",
+        "sha256": "3431a4e218b7305fd913ef5ead29e63cfd6ac4fbc7a6d1fdef7feecfb6658c41"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_offline_01/run.log",
+        "sha256": "96edb4fea0f945e4dcee94dee9c12fd46dac2ce7337d116d331105c6b58fb453"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "72670291fd4b9741a0cbd4c9f21328cf222dd33f01cb7630b22b18f6db701893"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+        "sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77"
+      },
+      "original_public_calls": 1,
+      "score_count": 2,
+      "actual_cosine_input_vectors": 3,
+      "actual_cosine_input_dimension": 384,
+      "owner_exit_code": 0,
+      "client_exit_code": "NOT_APPLICABLE_IN_PROCESS_OFFICIAL_WORKFLOW",
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "full_score_values": [
+        [
+          0.8323667049407959,
+          0.9356632828712463
+        ]
+      ],
+      "cosine_input_observations": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_offline_01/cosine_observations.jsonl",
+        "sha256": "410be597a467c1eae587e034d7723cdf187451e372f9eaaf704cf2805e2461cc"
+      },
+      "actual_returned_cosine_scores": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_offline_01/cosine_returned_scores.jsonl",
+        "sha256": "cc2ae2b63a4f6ff6dc95a0983a6619e3dce1287ce8dba7d6a997c73edba4801b"
+      },
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-official-controller>",
+        "examples/basic/offline_inference/score.py",
+        "--model",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--dtype",
+        "float32",
+        "--enforce-eager"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared E5 bi-encoder via public model CLI; not original default BGE crossencoder,trained reranker,vision models,defaultV2 or full16-source group.",
+        "Complete final scores and actual cosine query/document vectors only; model-internal Raw/ProcessedLogits,Logprobs,KV bytes not collected. Generated tokens not applicable.",
+        "Online consumers use common Native CPU requests client against each real CUDA server; not Jittor-native client frontend acceptance."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "l2_audit": {
+        "reference_run_id": "b_r179_native_e5_score_offline",
+        "raw_artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+        "raw_sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77",
+        "outputs": {
+          "complete_final_scores": {
+            "dtype": "FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64",
+            "shape": [
+              2
+            ],
+            "elements": 2,
+            "max_abs": 1.4543533325195312e-05,
+            "mean_abs": 8.672475814819336e-06,
+            "p99_abs": 1.4426112174987793e-05,
+            "rmse": 1.0472877018697798e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+              "zero_reference_count": 0,
+              "max": 1.7472202013026815e-05,
+              "mean": 1.0233119201081436e-05,
+              "p99": 1.7327420356787907e-05
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "actual_cosine_input_vectors": {
+            "dtype": "FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64",
+            "shape": [
+              3,
+              384
+            ],
+            "elements": 1152,
+            "max_abs": 5.713850259780884e-05,
+            "mean_abs": 1.4877905076420777e-05,
+            "p99_abs": 4.8443339765071875e-05,
+            "rmse": 1.8727690847743418e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+              "zero_reference_count": 0,
+              "max": 0.57557209870154,
+              "mean": 0.0019047682536908973,
+              "p99": 0.022500656458573208
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "source": "examples/basic/offline_inference/score.py",
+          "original_calls": 1,
+          "score_count": 2,
+          "score_shapes": [
+            2
+          ],
+          "actual_inputTokenIDs_match": true,
+          "query_document_pairing_matches": true,
+          "France_query_ranks_original_Paris_document_above_Brazil": true
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "model_manifest": {
+            "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+            "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "convert_type": "none",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+          "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+          "official_source": "examples/basic/offline_inference/score.py",
+          "original_calls": 1,
+          "score_count": 2,
+          "input": "One France query and original Brazil/France document pair"
+        },
+        "scope": "All original returned scores and all actual384D query/document vectors of this unchanged original declared E5 workflow. Original cosine math retained; Float64 independent recomputation residuals descriptive. No invented threshold."
+      }
+    },
+    "b_r179_native_e5_score_online": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/score/score_api_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/score/score_api_online.py": "8faad2eddc5514dc495d0424a04c8fae0949fea8004e07579720571129a65142"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One complete original-source workflow, not number of scores or underlying embedding requests",
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+        "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+        "official_source": "examples/pooling/score/score_api_online.py",
+        "original_calls": 3,
+        "score_count": 5,
+        "input": "Three unchanged query/document forms: one-to-one,one-to-many,two-to-two zip;1+2+2 scores"
+      },
+      "raw_artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_online_01/score_api_online/client_result.json",
+      "raw_sha256": "50d5b4cdf8ff4fa88b9f53513a73a8758561ca3698d4cb73004cb8dfc7ccab90",
+      "receipt": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_online_01/receipt.json",
+        "sha256": "caaad2280b24f758f3546b0cd9b33bc61378510fac7a57fc396d23fc91d8f563"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_online_01/score_api_online/client.log",
+        "sha256": "c36cf5c052f99d1052c553c8462ad71e61fc83f9c07005b949c0055abcc42a8f"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "72670291fd4b9741a0cbd4c9f21328cf222dd33f01cb7630b22b18f6db701893"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+        "sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77"
+      },
+      "original_public_calls": 3,
+      "score_count": 5,
+      "actual_cosine_input_vectors": 9,
+      "actual_cosine_input_dimension": 384,
+      "owner_exit_code": 0,
+      "client_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "full_score_values": [
+        [
+          0.937950849533081
+        ],
+        [
+          0.8323812484741211,
+          0.9356662034988403
+        ],
+        [
+          0.9379472732543945,
+          0.9356657862663269
+        ]
+      ],
+      "cosine_input_observations": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_online_01/cosine_observations.jsonl",
+        "sha256": "7f0744e327b1e9279e74af0e69d829d9042c96a221a9224cf70c1c9ed89d04a2"
+      },
+      "actual_returned_cosine_scores": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/native_online_01/cosine_returned_scores.jsonl",
+        "sha256": "4c68e3f0fbfa29d2b21fbcc0c3195383440c5e4855123bf9c769b418692db690"
+      },
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-official-controller>",
+        "examples/pooling/score/score_api_online.py",
+        "--model",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--dtype",
+        "float32",
+        "--enforce-eager"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared E5 bi-encoder via public model CLI; not original default BGE crossencoder,trained reranker,vision models,defaultV2 or full16-source group.",
+        "Complete final scores and actual cosine query/document vectors only; model-internal Raw/ProcessedLogits,Logprobs,KV bytes not collected. Generated tokens not applicable.",
+        "Online consumers use common Native CPU requests client against each real CUDA server; not Jittor-native client frontend acceptance."
+      ]
+    },
+    "b_r179_jittor_e5_score_online": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/score/score_api_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/score/score_api_online.py": "8faad2eddc5514dc495d0424a04c8fae0949fea8004e07579720571129a65142"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One complete original-source workflow, not number of scores or underlying embedding requests",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+        "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+        "official_source": "examples/pooling/score/score_api_online.py",
+        "original_calls": 3,
+        "score_count": 5,
+        "input": "Three unchanged query/document forms: one-to-one,one-to-many,two-to-two zip;1+2+2 scores"
+      },
+      "raw_artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_online_01/score_api_online/client_result.json",
+      "raw_sha256": "e9d9ba6c6ff3f90b7160a66d94036ea2b270d5b33ee85c787f450e7a30da7e6c",
+      "receipt": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_online_01/receipt.json",
+        "sha256": "7ac0c8d3bafdc9960452c13346504995932f3909cc47ee8951b4a6790852f257"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_online_01/score_api_online/client.log",
+        "sha256": "fa4929726d64f4b82ddd0f70b4520d96955c6d15daec9d642ed59aba87c52669"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "72670291fd4b9741a0cbd4c9f21328cf222dd33f01cb7630b22b18f6db701893"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+        "sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77"
+      },
+      "original_public_calls": 3,
+      "score_count": 5,
+      "actual_cosine_input_vectors": 9,
+      "actual_cosine_input_dimension": 384,
+      "owner_exit_code": 0,
+      "client_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "full_score_values": [
+        [
+          0.937951922416687
+        ],
+        [
+          0.8323803544044495,
+          0.9356560111045837
+        ],
+        [
+          0.9379689693450928,
+          0.9356628656387329
+        ]
+      ],
+      "cosine_input_observations": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_online_01/cosine_observations.jsonl",
+        "sha256": "529a2397f1a787db83dfb52ab7888afadef2d8a2a45f5d102a0a588c1fccc587"
+      },
+      "actual_returned_cosine_scores": {
+        "artifact": "private-evidence:support-score-bi-encoder-new-pin-b2-r179/jittor_online_01/cosine_returned_scores.jsonl",
+        "sha256": "8f652ba8ab61062b805932f14ce5c4dfebdc4a7b9a572283ccbf023604acd9a2"
+      },
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-official-controller>",
+        "examples/pooling/score/score_api_online.py",
+        "--model",
+        "<fixed-e5-small-v2-checkpoint>",
+        "--dtype",
+        "float32",
+        "--enforce-eager"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared E5 bi-encoder via public model CLI; not original default BGE crossencoder,trained reranker,vision models,defaultV2 or full16-source group.",
+        "Complete final scores and actual cosine query/document vectors only; model-internal Raw/ProcessedLogits,Logprobs,KV bytes not collected. Generated tokens not applicable.",
+        "Online consumers use common Native CPU requests client against each real CUDA server; not Jittor-native client frontend acceptance."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "l2_audit": {
+        "reference_run_id": "b_r179_native_e5_score_online",
+        "raw_artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+        "raw_sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77",
+        "outputs": {
+          "complete_final_scores": {
+            "dtype": "FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64",
+            "shape": [
+              5
+            ],
+            "elements": 5,
+            "max_abs": 2.1696090698242188e-05,
+            "mean_abs": 7.3552131652832035e-06,
+            "p99_abs": 2.123594284057617e-05,
+            "rmse": 1.081744662682112e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+              "zero_reference_count": 0,
+              "max": 2.3131460922065786e-05,
+              "mean": 7.87281376319023e-06,
+              "p99": 2.2641930278641045e-05
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "actual_cosine_input_vectors": {
+            "dtype": "FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64",
+            "shape": [
+              9,
+              384
+            ],
+            "elements": 3456,
+            "max_abs": 7.035816088318825e-05,
+            "mean_abs": 1.4344541027724147e-05,
+            "p99_abs": 5.046599544584751e-05,
+            "rmse": 1.8425000706304875e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor",
+              "zero_reference_count": 0,
+              "max": 0.5755749283132509,
+              "mean": 0.0016677027803777592,
+              "p99": 0.021940539099010378
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "source": "examples/pooling/score/score_api_online.py",
+          "original_calls": 3,
+          "score_count": 5,
+          "score_shapes": [
+            1,
+            2,
+            2
+          ],
+          "actual_inputTokenIDs_match": true,
+          "query_document_pairing_matches": true,
+          "France_query_ranks_original_Paris_document_above_Brazil": true
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "model_manifest": {
+            "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+            "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "convert_type": "none",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+          "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+          "official_source": "examples/pooling/score/score_api_online.py",
+          "original_calls": 3,
+          "score_count": 5,
+          "input": "Three unchanged query/document forms: one-to-one,one-to-many,two-to-two zip;1+2+2 scores"
+        },
+        "scope": "All original returned scores and all actual384D query/document vectors of this unchanged original declared E5 workflow. Original cosine math retained; Float64 independent recomputation residuals descriptive. No invented threshold."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -75597,6 +76307,27 @@
       "whole_group": "PARTIAL:SDK selectedPASS;base64 originalFAIL_Float8;bytes originalFAIL_NanoVector;3JinaMatryoshkaoriginalsblockedmodels",
       "old412runs_unchanged": true,
       "new_whole_task_PASS": 0
+    },
+    "e5_biencoder_score_originals": {
+      "actual_source": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "new_run_ids": [
+        "b_r179_native_e5_score_offline",
+        "b_r179_jittor_e5_score_offline",
+        "b_r179_native_e5_score_online",
+        "b_r179_jittor_e5_score_online"
+      ],
+      "runtime_and_pins_equal_existing_reviewed_target": "d44a631132e56e2466916f25545f667f1ef2f11a",
+      "audit": {
+        "artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+        "sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77"
+      },
+      "all16_source_index": {
+        "artifact": "private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json",
+        "sha256": "8b91fd4a3baffcb2c5e6de6fe956112f3011979311b957480fce5759f32c429d"
+      },
+      "previous418runobjects_unchanged": true,
+      "whole_group": "PARTIAL;2CUDA originals complete;1priorCPU conversion only;13other originals NOT_RUN prerequisite",
+      "formal_whole_task_PASS_added": 0
     }
   },
   "baseline_transition": {
