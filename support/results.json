@@ -82616,6 +82616,648 @@
         "artifact": "private-evidence:support-kimi-decode-independent-b-r224/PIPELINE_COMPLETE_AUDIT.json",
         "sha256": "e8b2c441cf106abf015fa3d47c008d33390beb959877623ae6b4c58c6450a104"
       }
+    },
+    "b_r221_native_prometheus_grafana": {
+      "run_type": "actual_complete_official_documented_monitoring_workflow",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/observability/prometheus_grafana/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/observability/prometheus_grafana/README.md": "d1c790a4770c1638c398455f3c53e7be23c388219e998d8ecbe43236576a05f6"
+      },
+      "official_workflow_resource_hashes": {
+        "grafana.json": "651f1cf353024072197214df101a6f641839099736939b22b2f46b11c9faf527",
+        "README.md": "d1c790a4770c1638c398455f3c53e7be23c388219e998d8ecbe43236576a05f6",
+        "docker-compose.yaml": "8817b1de7577c3893f8cbe1422837001c9b612ed262dbc5a07fcfa2a54764c63",
+        "prometheus.yaml": "b79f08eabe1c65c75388efbb055a2c1581467dda0448c54140f43ec31f8eb8bf"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One complete documented monitoring workflow/backend: one actualmodelservice, Prometheus andGrafana instances, fourofficialbenchrequests and27 originalpanelqueries; not pytestnodes.",
+      "passed_conditions": [
+        "official_documented_vllm_serve_and_bench_serve_workflow",
+        "real_CUDA_and_zero_jittor_fallback",
+        "same_checkpoint_dtype_sampling_physical_GPU_native_reference",
+        "Prometheus_real_5s_vllm_scrape_target_up",
+        "real_counter_histogram_observations_after_original_load",
+        "Grafana_datasource_save_and_test_OK",
+        "original_dashboard_import_success",
+        "all_original_panel_expressions_return_real_query_data",
+        "original_bounded_requests_complete_and_full_outputs_retained",
+        "server_EngineCore_Prometheus_Grafana_exit_verified",
+        "descriptive_first_actual_request_raw_tensor_audit"
+      ],
+      "actual_model_services": 1,
+      "actual_Prometheus_instances": 1,
+      "actual_Grafana_instances": 1,
+      "official_benchmark_exit_code": 0,
+      "original_scored_requests": 4,
+      "actual_input_Tokens": 496,
+      "actual_accepted_output_Tokens": 128,
+      "complete_accepted_Tokens": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/accepted_outputs.jsonl",
+        "sha256": "7e262c1e0d80cd7025fe860e508ec30104a6612be56c7c7b5ec2e32eaf2d38fa"
+      },
+      "benchmark_output": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/bench.json",
+        "sha256": "34c02b0841e16da046f3349ccbad0ad2e97fe228a7a6441d8201af4dd67b7007"
+      },
+      "benchmark_stdout": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/bench.log",
+        "sha256": "3769fc798c3496ba5a8c1ebe57b4630ca2a9bd04d9909244205d064ff1a3de33"
+      },
+      "exit_code": 0,
+      "model_owner_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "Prometheus_exit_code": 0,
+      "Grafana_exit_code": 0,
+      "watch_exit_code": 0,
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "benchmark_dataset": "Exact first32complete originalShareGPT records, pinned192ab2185289094fc556ec8ce5ce1e8e587154ca",
+        "benchmark_subset_sha256": "f41fb0a327c6dce151e493d10b1902f3d70646466f69c19d33fff21c15d6d9e7",
+        "benchmark_num_prompts": 4,
+        "benchmark_output_length_cap": 32,
+        "benchmark_temperature": 0,
+        "benchmark_seed": 7,
+        "request_rate": 3.0,
+        "benchmark_ready_check_default_timeout_sec": 0,
+        "extra_inference_probes": 0,
+        "input": "Unmodified official vllm bench serve ShareGPTworkflow, existing declaredsubset32/seed7 selects4 requests; all496 input/128 accepted outputTokens perbackend retained.",
+        "prometheus_scrape_interval": "5s",
+        "prometheus_evaluation_interval": "30s",
+        "grafana_dashboard_expressions": 27,
+        "deployment": "Existingofficial standalone release binaries permitted byREADME, private loopback translation only; originalexpressions unchanged.",
+        "same_physical_GPU_verified_privately": true
+      },
+      "raw_artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/MONITORING_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "460a794cba97a9194a98f0df18da5be9ffea074bf0cb65449b12bd7d04fb45de",
+      "receipt": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/receipt.json",
+        "sha256": "031bdd1e78afe8891e0cf3aef8b3114e9ca4a45112181831004a0d23b454b1c4"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/manager.json",
+        "sha256": "891e045b05e272b16385e2a5b5a0f138520e5a929d59fcea6ce7cea0e03fb32c"
+      },
+      "first_prefill_Raw_metadata": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/first_actual_request_prefill_raw.json",
+        "sha256": "263ef879423f59d438c2cc8b3d8a42ac1de964269eeae8499bdc5d6b27809297"
+      },
+      "first_prefill_Raw_array": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/first_actual_request_prefill_raw.npy",
+        "sha256": "1056f4beefedd9efcd05041789bc1e17a85233842d5edb75b6b55754eaf523f6"
+      },
+      "Prometheus_targets": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/targets_after.json",
+        "sha256": "0044bb739c804356b781f5958958b5b8db8de52e70f8b32c9a1a5dadf91d01fc"
+      },
+      "Prometheus_metrics_before": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/metrics_before.txt",
+        "sha256": "811581635a0e9e0c9df69872d711d3c4f1edfdfffb3fbd284466b5d0e7c129d2"
+      },
+      "Prometheus_metrics_after": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/metrics_after.txt",
+        "sha256": "77ee6cc77066170efe441cc774d125d23bb757f3039988d91e701f30ca963965"
+      },
+      "Grafana_datasource_health": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/grafana_datasource_health.json",
+        "sha256": "64ef1a0deb08d77d50f3e9976eda95fbdb1a93de354bb474f5b56cb9d71fff1e"
+      },
+      "Grafana_dashboard_import": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/grafana_dashboard_import.json",
+        "sha256": "8988bff14f08424616b09735fe23947ac1cb11b69b4fa61d5c18b7951e9cdb83"
+      },
+      "Grafana_persisted_dashboard": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/grafana_dashboard_saved.json",
+        "sha256": "9248de4a9df280fd29f2c894e3a4179a634fec1c77da0ebde2acc069cc2a952c"
+      },
+      "all27_panel_queries": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/native_monitoring_01/PANEL_QUERIES.json",
+        "sha256": "c034f5e3c7977dbd07505a4348f4d5e8871527ec8397396cbada2435df5d3a2a"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "5cbc869fd7aba95dc74aa9b69a4f24e87f417b2912a2dd0f5a4d37922caf8d35"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/MODEL_IDENTITY.json",
+        "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+      },
+      "monitoring_binary_plugin_dataset_identity": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/REUSED_RESOURCE_IDENTITY.json",
+        "sha256": "fab9610f7fedf22c05427d6647f0163957d1745e95ee2874e22d50c4e0f03666"
+      },
+      "l1_status": "PASS_ALL11_ORIGINAL_DECLARED_MONITORING_CONDITIONS",
+      "liveness_discrete": [
+        {
+          "request_index_by_actual_input": 0,
+          "prompt_Tokens": 29,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        },
+        {
+          "request_index_by_actual_input": 1,
+          "prompt_Tokens": 412,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        },
+        {
+          "request_index_by_actual_input": 2,
+          "prompt_Tokens": 50,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        },
+        {
+          "request_index_by_actual_input": 3,
+          "prompt_Tokens": 5,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        }
+      ],
+      "actual_Prometheus_counters": {
+        "vllm:prompt_tokens_total": 496.0,
+        "vllm:generation_tokens_total": 128.0,
+        "vllm:request_success_total": 4.0
+      },
+      "actual_positive_histogram_counts": {
+        "vllm:request_prompt_tokens_count": 4.0,
+        "vllm:request_generation_tokens_count": 4.0,
+        "vllm:iteration_tokens_total_count": 95.0,
+        "vllm:request_max_num_generation_tokens_count": 4.0,
+        "vllm:request_params_n_count": 4.0,
+        "vllm:request_params_max_tokens_count": 4.0,
+        "vllm:time_to_first_token_seconds_count": 4.0,
+        "vllm:inter_token_latency_seconds_count": 124.0,
+        "vllm:request_time_per_output_token_seconds_count": 4.0,
+        "vllm:e2e_request_latency_seconds_count": 4.0,
+        "vllm:request_queue_time_seconds_count": 4.0,
+        "vllm:request_inference_time_seconds_count": 4.0,
+        "vllm:request_prefill_time_seconds_count": 4.0,
+        "vllm:request_decode_time_seconds_count": 4.0,
+        "vllm:request_prefill_kv_computed_tokens_count": 4.0
+      },
+      "all27_original_Prometheus_and_Grafana_queries_finite": true,
+      "resource_guard_reason": null,
+      "observed_peak_MiB": 3464,
+      "global_profile_trace": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<held-Core-lifecycle-owner>",
+        "vllm serve Qwen3-0.6B FP32TP1/eagerTRITON/seed7/max2048/KV512MiB/noAPC/noasync/nochunked",
+        "official vllm bench serve --dataset-name sharegpt --num-prompts 4 --sharegpt-output-len 32 --request-rate 3 --seed 7 --temperature 0",
+        "existing officialPrometheus/Grafana standalone;5sscrape,datasource SaveTest,originaldashboard/all27queryexpressions"
+      ],
+      "full_actual_commands_in_receipt": true
+    },
+    "b_r221_jittor_prometheus_grafana": {
+      "run_type": "actual_complete_official_documented_monitoring_workflow",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/observability/prometheus_grafana/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/observability/prometheus_grafana/README.md": "d1c790a4770c1638c398455f3c53e7be23c388219e998d8ecbe43236576a05f6"
+      },
+      "official_workflow_resource_hashes": {
+        "grafana.json": "651f1cf353024072197214df101a6f641839099736939b22b2f46b11c9faf527",
+        "README.md": "d1c790a4770c1638c398455f3c53e7be23c388219e998d8ecbe43236576a05f6",
+        "docker-compose.yaml": "8817b1de7577c3893f8cbe1422837001c9b612ed262dbc5a07fcfa2a54764c63",
+        "prometheus.yaml": "b79f08eabe1c65c75388efbb055a2c1581467dda0448c54140f43ec31f8eb8bf"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One complete documented monitoring workflow/backend: one actualmodelservice, Prometheus andGrafana instances, fourofficialbenchrequests and27 originalpanelqueries; not pytestnodes.",
+      "passed_conditions": [
+        "official_documented_vllm_serve_and_bench_serve_workflow",
+        "real_CUDA_and_zero_jittor_fallback",
+        "same_checkpoint_dtype_sampling_physical_GPU_native_reference",
+        "Prometheus_real_5s_vllm_scrape_target_up",
+        "real_counter_histogram_observations_after_original_load",
+        "Grafana_datasource_save_and_test_OK",
+        "original_dashboard_import_success",
+        "all_original_panel_expressions_return_real_query_data",
+        "original_bounded_requests_complete_and_full_outputs_retained",
+        "server_EngineCore_Prometheus_Grafana_exit_verified",
+        "descriptive_first_actual_request_raw_tensor_audit"
+      ],
+      "actual_model_services": 1,
+      "actual_Prometheus_instances": 1,
+      "actual_Grafana_instances": 1,
+      "official_benchmark_exit_code": 0,
+      "original_scored_requests": 4,
+      "actual_input_Tokens": 496,
+      "actual_accepted_output_Tokens": 128,
+      "complete_accepted_Tokens": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/accepted_outputs.jsonl",
+        "sha256": "8be4b84c4a016371376969815422b0bb900a6afc1da26356e3e8d8ef0f3caa76"
+      },
+      "benchmark_output": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/bench.json",
+        "sha256": "36f7bfe1dfc39510bcdfae342ac155a31b141f28565feb504454f47bb2c4d773"
+      },
+      "benchmark_stdout": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/bench.log",
+        "sha256": "8317da35533dbe511cda6f0f58f82ceecc9ea397423b846d16df87dfbbb95f40"
+      },
+      "exit_code": 0,
+      "model_owner_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "Prometheus_exit_code": 0,
+      "Grafana_exit_code": 0,
+      "watch_exit_code": 0,
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "benchmark_dataset": "Exact first32complete originalShareGPT records, pinned192ab2185289094fc556ec8ce5ce1e8e587154ca",
+        "benchmark_subset_sha256": "f41fb0a327c6dce151e493d10b1902f3d70646466f69c19d33fff21c15d6d9e7",
+        "benchmark_num_prompts": 4,
+        "benchmark_output_length_cap": 32,
+        "benchmark_temperature": 0,
+        "benchmark_seed": 7,
+        "request_rate": 3.0,
+        "benchmark_ready_check_default_timeout_sec": 0,
+        "extra_inference_probes": 0,
+        "input": "Unmodified official vllm bench serve ShareGPTworkflow, existing declaredsubset32/seed7 selects4 requests; all496 input/128 accepted outputTokens perbackend retained.",
+        "prometheus_scrape_interval": "5s",
+        "prometheus_evaluation_interval": "30s",
+        "grafana_dashboard_expressions": 27,
+        "deployment": "Existingofficial standalone release binaries permitted byREADME, private loopback translation only; originalexpressions unchanged.",
+        "same_physical_GPU_verified_privately": true
+      },
+      "raw_artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/MONITORING_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "460a794cba97a9194a98f0df18da5be9ffea074bf0cb65449b12bd7d04fb45de",
+      "receipt": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/receipt.json",
+        "sha256": "ddb78efd262bfd6e3bba0a6201ca5233dc60fdd708106e4f1f8416654f5ec428"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/manager.json",
+        "sha256": "e009872e317efb7a02d3f850153d15c75e65820650788b96f011b5cfdbb5c33d"
+      },
+      "first_prefill_Raw_metadata": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/first_actual_request_prefill_raw.json",
+        "sha256": "01d83b8188e33ba1ff635f10a32a381791078b3b47ab62bb07a3a1d9a5c35a3f"
+      },
+      "first_prefill_Raw_array": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/first_actual_request_prefill_raw.npy",
+        "sha256": "1056f4beefedd9efcd05041789bc1e17a85233842d5edb75b6b55754eaf523f6"
+      },
+      "Prometheus_targets": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/targets_after.json",
+        "sha256": "d51ba1ecf7ae368d02f2e9d83939649464cadc2ffe0ccff3de2c199d199bf7d4"
+      },
+      "Prometheus_metrics_before": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/metrics_before.txt",
+        "sha256": "1250e6a8d3640e122a4bb6b5fbd0d6233f0844889797917756cbff4026f93489"
+      },
+      "Prometheus_metrics_after": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/metrics_after.txt",
+        "sha256": "a9974e3767c2b5b3f160e08db56bd6434b0ba7b34f287b311d2ca25df79ef40c"
+      },
+      "Grafana_datasource_health": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/grafana_datasource_health.json",
+        "sha256": "64ef1a0deb08d77d50f3e9976eda95fbdb1a93de354bb474f5b56cb9d71fff1e"
+      },
+      "Grafana_dashboard_import": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/grafana_dashboard_import.json",
+        "sha256": "680bb36d04c13a69f2fb51c2f245a44dba8b0da3975e67b6c89fcdea05c139af"
+      },
+      "Grafana_persisted_dashboard": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/grafana_dashboard_saved.json",
+        "sha256": "b114141812ea47da85937219b2db95ca39e92d98aea6b07d36d611ac544f60fd"
+      },
+      "all27_panel_queries": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/jittor_monitoring_01/PANEL_QUERIES.json",
+        "sha256": "e2874ea56baf231c888b44c81d4b3bdb5b2d1f3347fa9a0e41aa1cf4c8fae836"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "5cbc869fd7aba95dc74aa9b69a4f24e87f417b2912a2dd0f5a4d37922caf8d35"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/MODEL_IDENTITY.json",
+        "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+      },
+      "monitoring_binary_plugin_dataset_identity": {
+        "artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/REUSED_RESOURCE_IDENTITY.json",
+        "sha256": "fab9610f7fedf22c05427d6647f0163957d1745e95ee2874e22d50c4e0f03666"
+      },
+      "l1_status": "PASS_ALL11_ORIGINAL_DECLARED_MONITORING_CONDITIONS",
+      "liveness_discrete": [
+        {
+          "request_index_by_actual_input": 0,
+          "prompt_Tokens": 29,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        },
+        {
+          "request_index_by_actual_input": 1,
+          "prompt_Tokens": 412,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        },
+        {
+          "request_index_by_actual_input": 2,
+          "prompt_Tokens": 50,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        },
+        {
+          "request_index_by_actual_input": 3,
+          "prompt_Tokens": 5,
+          "Native_output_Tokens": 32,
+          "Jittor_output_Tokens": 32,
+          "TokenIDs_equal": true,
+          "text_equal": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length"
+        }
+      ],
+      "actual_Prometheus_counters": {
+        "vllm:prompt_tokens_total": 496.0,
+        "vllm:generation_tokens_total": 128.0,
+        "vllm:request_success_total": 4.0
+      },
+      "actual_positive_histogram_counts": {
+        "vllm:request_prompt_tokens_count": 4.0,
+        "vllm:request_generation_tokens_count": 4.0,
+        "vllm:iteration_tokens_total_count": 70.0,
+        "vllm:request_max_num_generation_tokens_count": 4.0,
+        "vllm:request_params_n_count": 4.0,
+        "vllm:request_params_max_tokens_count": 4.0,
+        "vllm:time_to_first_token_seconds_count": 4.0,
+        "vllm:inter_token_latency_seconds_count": 124.0,
+        "vllm:request_time_per_output_token_seconds_count": 4.0,
+        "vllm:e2e_request_latency_seconds_count": 4.0,
+        "vllm:request_queue_time_seconds_count": 4.0,
+        "vllm:request_inference_time_seconds_count": 4.0,
+        "vllm:request_prefill_time_seconds_count": 4.0,
+        "vllm:request_decode_time_seconds_count": 4.0,
+        "vllm:request_prefill_kv_computed_tokens_count": 4.0
+      },
+      "all27_original_Prometheus_and_Grafana_queries_finite": true,
+      "resource_guard_reason": null,
+      "observed_peak_MiB": 4722,
+      "global_profile_trace": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<held-Core-lifecycle-owner>",
+        "vllm serve Qwen3-0.6B FP32TP1/eagerTRITON/seed7/max2048/KV512MiB/noAPC/noasync/nochunked",
+        "official vllm bench serve --dataset-name sharegpt --num-prompts 4 --sharegpt-output-len 32 --request-rate 3 --seed 7 --temperature 0",
+        "existing officialPrometheus/Grafana standalone;5sscrape,datasource SaveTest,originaldashboard/all27queryexpressions"
+      ],
+      "full_actual_commands_in_receipt": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "frontend_active": true,
+      "namespace_owner_is_jittor": true,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r221_native_prometheus_grafana",
+        "raw_artifact": "private-evidence:support-prometheus-grafana-new-pin-b2-r221/MONITORING_COMPLETE_PAIR_AUDIT.json",
+        "raw_sha256": "460a794cba97a9194a98f0df18da5be9ffea074bf0cb65449b12bd7d04fb45de",
+        "outputs": {
+          "first_actual_scored_request_first_Prefill_Raw": {
+            "dtype": "float32",
+            "elements": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/max(abs(N),1e-12)",
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "rmse": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "request_index_by_actual_input": 0,
+            "prompt_Tokens": 29,
+            "Native_output_Tokens": 32,
+            "Jittor_output_Tokens": 32,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "first_divergence_1based": null,
+            "Native_finish": "length",
+            "Jittor_finish": "length"
+          },
+          {
+            "request_index_by_actual_input": 1,
+            "prompt_Tokens": 412,
+            "Native_output_Tokens": 32,
+            "Jittor_output_Tokens": 32,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "first_divergence_1based": null,
+            "Native_finish": "length",
+            "Jittor_finish": "length"
+          },
+          {
+            "request_index_by_actual_input": 2,
+            "prompt_Tokens": 50,
+            "Native_output_Tokens": 32,
+            "Jittor_output_Tokens": 32,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "first_divergence_1based": null,
+            "Native_finish": "length",
+            "Jittor_finish": "length"
+          },
+          {
+            "request_index_by_actual_input": 3,
+            "prompt_Tokens": 5,
+            "Native_output_Tokens": 32,
+            "Jittor_output_Tokens": 32,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "first_divergence_1based": null,
+            "Native_finish": "length",
+            "Jittor_finish": "length"
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "tokenizer": "Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 2048,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 2048,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "enable_prefix_caching": false,
+          "enable_chunked_prefill": false,
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true,
+          "benchmark_dataset": "Exact first32complete originalShareGPT records, pinned192ab2185289094fc556ec8ce5ce1e8e587154ca",
+          "benchmark_subset_sha256": "f41fb0a327c6dce151e493d10b1902f3d70646466f69c19d33fff21c15d6d9e7",
+          "benchmark_num_prompts": 4,
+          "benchmark_output_length_cap": 32,
+          "benchmark_temperature": 0,
+          "benchmark_seed": 7,
+          "request_rate": 3.0,
+          "benchmark_ready_check_default_timeout_sec": 0,
+          "extra_inference_probes": 0,
+          "input": "Unmodified official vllm bench serve ShareGPTworkflow, existing declaredsubset32/seed7 selects4 requests; all496 input/128 accepted outputTokens perbackend retained.",
+          "prometheus_scrape_interval": "5s",
+          "prometheus_evaluation_interval": "30s",
+          "grafana_dashboard_expressions": 27,
+          "deployment": "Existingofficial standalone release binaries permitted byREADME, private loopback translation only; originalexpressions unchanged.",
+          "same_physical_GPU_verified_privately": true
+        },
+        "scope": "DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selectedShareGPTrequests/max32/rate3; real5sscrape/datasource/import/all27originalexpr queries. Full151936FP32Raw firstactualrequest firstgeneratedposition only. LaterRaw/Processed/LP/KV NOT_COLLECTED. CompleteAPIaccepted4outputs retained; latencymetrics are observations not cleanperformance comparisons."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -83041,6 +83683,10 @@
       "474b78fc9d3796cf14c21387c76247a06ba32cef": {
         "runtime_tree": "9b2a0d46d63532be626a727390152fb3cd194859",
         "content_sha256": "cd436895d40d3922ba5d3a401d3f20b41f627a5432cf33c9187ae206d6118880"
+      },
+      "b42f1e4c824b4610ca0e81d0784114a8e6c76a50": {
+        "runtime_tree": "c2923c6e8dafbb607e6ed5030d83c585895515fb",
+        "content_sha256": "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe"
       }
     },
     "content_manifests": {
@@ -84138,41 +84784,41 @@
       },
       "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe": {
         "runtime_files": {
-          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
-          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
-          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
-          "jittor_vllm/bootstrap.py": "abebede84a2fba8fce94e6c8d3307c4730d1654bb11cb3efdd68c61483a006a4",
           "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
-          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
-          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
-          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
-          "jittor_vllm/custom_ops.py": "4d03e186792ec7f427c86dc95456137b9f93758eb51aeb127a48f3330b90c198",
-          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
-          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
-          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
-          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
-          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
-          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
-          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
-          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
-          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
-          "jittor_vllm/moe_ops.py": "ae10f4572065c296eb9daa6403e4134b0ca583d58e4ece663d1b7091c5cc00ca",
-          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
-          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
-          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
-          "jittor_vllm/cuda_batched_moe_alignment.py": "e01ce83d1d51f355440fa1a2e956b910cc00827647751f131e26475515cca243",
-          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
           "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
-          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
-          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
-          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
-          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
-          "jittor_vllm/layers.py": "a927cd1566fd059979ecc03c1bd012001df61905d7417bd68ce2a21ba8b11d23",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
           "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/bootstrap.py": "abebede84a2fba8fce94e6c8d3307c4730d1654bb11cb3efdd68c61483a006a4",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/cuda_batched_moe_alignment.py": "e01ce83d1d51f355440fa1a2e956b910cc00827647751f131e26475515cca243",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/custom_ops.py": "4d03e186792ec7f427c86dc95456137b9f93758eb51aeb127a48f3330b90c198",
           "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
           "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/layers.py": "a927cd1566fd059979ecc03c1bd012001df61905d7417bd68ce2a21ba8b11d23",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/moe_ops.py": "ae10f4572065c296eb9daa6403e4134b0ca583d58e4ece663d1b7091c5cc00ca",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
           "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
-          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192"
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba"
         },
         "pins": {
           "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
@@ -85073,6 +85719,25 @@
           "test_file:tests/kernels/attention/test_kimi_k3_mla_fused_epilogue.py": {
             "scope": "unchanged-api-contract",
             "reason": "Incremental accepted606b-to-integrated474b product delta is exactly cuda_kimi_decode.py, kimi_decode.py and custom_ops.py: one guarded owned no-RoPE unquantized query/cache copy ABI with integer16bit direct stores. Existing custom_ops computation function ASTs, Framework APIs, pins, model weights, Attention and sampling are unchanged. Partial registry failure rolls back and cleanly reinitializes. Exactccf7 independent1official+8local perbackend PASS;32fullbackingarrays/21424016bitunits exact, pointer/stride/padding/input/negative-slot checks passed. Integrated474b differs from ccf7 only by the two separately accepted ordinaryMoE files, Kimi threefiles exact. Actual474b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention currentactivation cases pass and match frozenNative. Prior full source-delta reviews archived; all actual historical run identities unchanged. No fullKimi/RoPE/quantized/performance claim.",
+            "regression_run_ids": [
+              "b_r224_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "b42f1e4c824b4610ca0e81d0784114a8e6c76a50": {
+        "target_commit": "474b78fc9d3796cf14c21387c76247a06ba32cef",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_kimi_decode.py",
+          "jittor_vllm/cuda_moe_alignment.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/kimi_decode.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/observability/prometheus_grafana/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "Actual monitoring source b42f retained with public2e Framework. Since that model workflow, current target474b adds only separately independently accepted ordinaryMoE route metadata and Kimi no-RoPE copy bindings (exact5runtimefiles). Existing computation function ASTs, model math, weights, sampler, HTTP output and metrics exporters are unchanged; new ABIs are unused by denseQwen0.6B FP32. Both private namespaces have real transaction rollback/reinitialize evidence. Actual474b public activation and existing KVwrite-to-Attention sixFP32/FP16/BF16 cases passed; same FP32 currenttarget regression is bound here. Full187frozen monitoringfiles rehashed; original4requests128Tokens/27queries/11conditions independently audited. Old0a23 history not promoted and all actualrun identities unchanged.",
             "regression_run_ids": [
               "b_r224_jittor_existing_kv_attention_float32"
             ]
