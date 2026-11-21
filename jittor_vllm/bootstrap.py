@@ -75,7 +75,7 @@ def install():
     if _installed:
         return False
     import torch
-    from . import aten_ops, cache_ops, cuda_utils_ops, custom_ops, flash_attn
+    from . import aten_ops, cache_ops, cuda_utils_ops, custom_ops, flash_attn, moe_ops
 
     # vLLM decides what it may use from `torch.__version__`, and needs the
     # torch API level there rather than Jittor's own version.
@@ -97,6 +97,7 @@ def install():
             active_transaction().replace_module(sys.modules, name, types.ModuleType(name))
     custom_ops.register(torch)
     cache_ops.register(torch)
+    moe_ops.register(torch)
     cuda_utils_ops.register(torch)
     aten_ops.register(torch)
     flash_attn.install()
