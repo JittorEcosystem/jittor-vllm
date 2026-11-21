@@ -36,6 +36,7 @@ HOST_FILES = frozenset((
     'tests/test_bert_token_type_contract.py',
     'tests/test_structured_output.py',
     'tests/test_prompt_embeds.py',
+    'tests/test_pooling_wire_shape_contract.py',
     'tests/test_fused_block_metadata.py',
     'tests/test_graph_teardown.py',
     'tests/test_model_loader.py',

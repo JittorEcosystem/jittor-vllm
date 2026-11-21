@@ -86,6 +86,10 @@ CUDA私有`_C_cache_ops.concat_mla_q`将FP16/BF16的512维NoPE和64维RoPE直接
 
 当Framework缺少`Tensor.bitwise_and_`时，Adapter仅替换固定vLLM Bert模型的`_decode_token_type_ids`。CUDA一维int32/int64输入先提取第30位，再通过公开`copy_`将掩码结果写回原Runner缓冲区，保留存储、别名及旧输入读者。补丁核验原helper源码哈希、签名与位移常量，并使用公开事务支持回滚；不新增全局Tensor方法。已有原位API时不安装，其他设备、dtype和维数保留原路径。相邻的Token Type编码及其他模型路径未修改；本次只声明E5 FP32、TP1、eager、V1代表配置的开发侧验证，不覆盖默认V2或整组Embedding验收。
 
+## Pooling bytes元数据
+
+固定vLLM的`encode_pooling_bytes`将Tensor shape放入HTTP元数据；Jittor的NanoVector不能直接被JSON编码。Adapter仅将该helper新建字典中的shape转换为整数tuple，保留原编码器生成的二进制payload、dtype、字节序及偏移。安装核验源码哈希和签名，通过公开事务支持回滚；不修改全局Tensor或JSON语义。此修改不增加FP8 wire dtype支持，不改变Embedding计算。
+
 ## MoE行重排binding
 
 CUDA私有`_moe_C.shuffle_rows`按int32目标到源行映射重排或复制连续FP16/BF16/FP32矩阵，负数及超出源行数的索引写零。独立Triton Kernel直接写调用方输出，使用整数载入/存储保留NaN载荷和有符号零；不复制整输入、不重绑输出、不使用CPU计算。仅支持同设备、连续且输出不与输入/映射重叠的布局，经公开事务注册与回滚。此为私有binding兼容，不声明完整MoE模型或量化路径验收，也未作模型级性能评测。
