@@ -1,10 +1,13 @@
-"""CUDA binding for vLLM's private MoE row permutation/expansion ABI."""
+"""CUDA bindings for vLLM's private MoE row and batched-layout ABIs."""
 from importlib import import_module
 
 import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
 _SCHEMA = 'shuffle_rows(Tensor input_tensor, Tensor dst2src_map, Tensor! output_tensor) -> ()'
+_BATCHED_SCHEMA = ('batched_moe_align_block_size(int max_tokens_per_batch, int block_size, '
+                   'Tensor expert_num_tokens, Tensor! sorted_token_ids, '
+                   'Tensor! experts_ids, Tensor! num_tokens_post_pad) -> ()')
 
 
 def _native_cuda():
@@ -49,14 +52,56 @@ def shuffle_rows(input_tensor, dst2src_map, output_tensor):
     return None
 
 
+def batched_moe_align_block_size(max_tokens_per_batch, block_size,
+                                 expert_num_tokens, sorted_token_ids,
+                                 experts_ids, num_tokens_post_pad):
+    """Pinned CUDA batched layout ABI; counts must be in [0, max_tokens]."""
+    tensors = (expert_num_tokens, sorted_token_ids, experts_ids, num_tokens_post_pad)
+    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
+        raise NotImplementedError('batched MoE alignment requires native CUDA tensors')
+    if any(t.device != expert_num_tokens.device for t in tensors):
+        raise ValueError('batched MoE alignment tensors must share a CUDA device')
+    if any(str(t.dtype).removeprefix('torch.') != 'int32' for t in tensors):
+        raise ValueError('batched MoE alignment requires int32 counts and outputs')
+    if any(len(t.shape) != 1 or not t.is_contiguous() for t in tensors):
+        raise ValueError('batched MoE alignment requires contiguous vectors')
+    if (type(max_tokens_per_batch) is not int or type(block_size) is not int
+            or max_tokens_per_batch < 0 or block_size <= 0
+            or max_tokens_per_batch > 2147483647 or block_size > 2147483647):
+        raise ValueError('batched MoE alignment requires nonnegative max tokens and positive block size')
+    experts = int(expert_num_tokens.shape[0])
+    # The pinned Native kernel uses one 1024-thread BlockScan.
+    if not 1 <= experts <= 1024:
+        raise NotImplementedError('batched MoE alignment supports 1..1024 experts')
+    capacity = experts * ((max_tokens_per_batch + block_size - 1) // block_size) * block_size
+    if capacity > 2147483647:
+        raise ValueError('batched MoE alignment capacity exceeds its int32 ABI')
+    if (tuple(sorted_token_ids.shape) != (capacity,)
+            or tuple(experts_ids.shape) != (capacity // block_size,)
+            or tuple(num_tokens_post_pad.shape) != (1,)):
+        raise ValueError('batched MoE alignment output shapes differ from the Native ABI')
+    # restrict inputs/outputs: initialization must not erase counts or aliases.
+    regions = [(t.data_ptr(), t.data_ptr() + t.numel() * t.element_size()) for t in tensors]
+    for i, (lo, hi) in enumerate(regions):
+        for other_lo, other_hi in regions[:i]:
+            if lo < hi and other_lo < other_hi and lo < other_hi and other_lo < hi:
+                raise ValueError('batched MoE alignment tensors must not overlap')
+    import_module('jittor_vllm.cuda_batched_moe_alignment').launch(
+        max_tokens_per_batch, block_size, *tensors)
+    return None
+
+
 def register(torch_module):
+    operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
+                 ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size))
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_moe_C')
-    if namespace is not None and 'shuffle_rows' in vars(namespace).get('_ops', {}):
-        raise TransactionConflict('vLLM cannot replace an existing MoE row operator')
+    if namespace is not None and any(name in vars(namespace).get('_ops', {}) for name, _, _ in operators):
+        raise TransactionConflict('vLLM cannot replace an existing MoE operator')
     fragment = torch_module.library.Library('_moe_C', 'FRAGMENT')
     if not getattr(fragment, '_transactional_registry', False):
         raise RuntimeError('vLLM MoE registration requires an owned registry')
-    fragment.define(_SCHEMA)
-    fragment.impl('shuffle_rows', shuffle_rows)
-    return ('shuffle_rows',)
+    for name, schema, implementation in operators:
+        fragment.define(schema)
+        fragment.impl(name, implementation)
+    return tuple(name for name, _, _ in operators)
