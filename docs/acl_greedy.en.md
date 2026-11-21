@@ -2,6 +2,14 @@
 
 [中文](acl_greedy.md)
 
+V1 slot mapping uses Host block-table metadata and explicit ACL transfer.
+Original registry registration, key expansion and formal warmup order remain.
+Its ACL compile hook warms the same provider with cross-block and padding
+samples, real transfer, synchronized ACL residency checks and readback validation.
+Unsupported context-parallel layouts still fail. Exact original-source SHA and
+callable-code checks bind this hook; no fake warmup is added to disabled Triton
+placeholders, and no ACL Triton compilation is claimed.
+
 ModelRunner's AI Core count query passes the certified current user ordinal to
 `aclGetDeviceCapability`: for example, user0 when visibility selects physical
 card3. SDK physical mapping and current-context checks remain mandatory. SDK

@@ -1025,17 +1025,18 @@ def patch_v1_block_table_metadata(module):
         if self.pcp_world_size != 1 or self.dcp_world_size != 1:
             raise NotImplementedError(
                 'Jittor ACL V1 slot mapping does not support context parallelism')
-        import torch
-        host = _acl_compute_v1_slot_mapping(
+        from .acl_slot_warmup import stage_slots
+        stage_slots(
             self.block_table.np[:num_reqs],
             self.num_blocks_per_row[:num_reqs],
             query_start_loc.cpu().numpy()[:num_reqs + 1],
             positions.cpu().numpy(),
             int(self.block_size), int(self.max_num_batched_tokens),
-            int(module.PAD_SLOT_ID))
-        self.slot_mapping.gpu.copy_(torch.from_numpy(host).to(self.device))
+            int(module.PAD_SLOT_ID), self.slot_mapping.gpu, self.device)
 
     set_attr(cls, 'compute_slot_mapping', compute_slot_mapping)
+    from .acl_slot_warmup import patch_slot_warmup
+    patch_slot_warmup(module)
     set_attr(cls, marker, True)
     return True
 

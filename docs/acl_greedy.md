@@ -2,6 +2,12 @@
 
 [English](acl_greedy.en.md)
 
+V1 slot mapping 已使用 Host block-table 元数据计算与显式 ACL 传输。
+它的原 registry 注册、key 展开及正式 warmup 顺序保留；ACL 的 compile 接入
+预热同一个 provider，计算跨块及 padding 样本、实际传输、同步检查 ACL 驻留并
+核对读回值。未支持的 Context Parallel 布局仍拒绝。此接入有固定原文件 SHA 和
+调用方代码检查，不给禁用的 Triton 占位函数补假 warmup，也不宣称 Triton ACL 编译。
+
 ModelRunner 查询 AI Core 数量时，`aclGetDeviceCapability` 使用已认证的当前用户
 设备 ordinal；例如 mask 为物理卡 3 时传入用户 0。SDK 物理映射与当前 Context
 检查继续执行；返回错误或非正数量仍拒绝，不用固定数量替代硬件查询。
