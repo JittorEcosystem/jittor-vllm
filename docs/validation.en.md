@@ -1694,7 +1694,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`ca19551`](https://github.com/JittorEcosystem/jittor-vllm/commit/ca1955175241ef4608b17bd79efeac5858255eed)
+- vLLM integration: [`606b120`](https://github.com/JittorEcosystem/jittor-vllm/commit/606b12033a6a581c58a8a1c085f431f5db18c99f)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -10810,6 +10810,133 @@ Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-b-r223-native-ordinary-moe-official"></a>
+
+### PyTorch — b r223 native ordinary moe official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_moe_align_block_size.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_moe_align_block_size.py) | 6 |
+
+<a id="execution-b-r223-native-ordinary-moe-storage"></a>
+
+### PyTorch — b r223 native ordinary moe storage
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 7 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 7 |
+
+<a id="execution-b-r223-jittor-ordinary-moe-official"></a>
+
+### Jittor — b r223 jittor ordinary moe official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_moe_align_block_size.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_moe_align_block_size.py) | 6 |
+
+<a id="execution-b-r223-jittor-ordinary-moe-storage"></a>
+
+### Jittor — b r223 jittor ordinary moe storage
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 7 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Six fixed NumPy-input local cases, two updates each plus public wrapper postmap. Native permits within-expert ordering differences; complete raw outputs retained. No Router/GEMM/fullmodel or performance claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| complete_expert_membership_padding_total_canonical_comparison (int32 routing metadata, canonicalized within each Expert only) | 0 | 0 | 0 | 0 | 0 |
+
+Discrete: {"arrays": 36, "complete_group_semantics_equal": true, "integer_elements": 59748, "raw_sorted_id_positions_different": 8110, "storage_guards_inputs_ptrs_and_immediate_read_passed": true}
+Nonfinite: {"jittor": 0, "native": 0}
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 7 |
+
+<a id="execution-b-r223-jittor-existing-kv-attention"></a>
+
+### Jittor — b r223 jittor existing kv attention
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r223-jittor-existing-kv-attention-float32"></a>
+
+### Jittor — b r223 jittor existing kv attention float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r223-jittor-existing-kv-attention-float16"></a>
+
+### Jittor — b r223 jittor existing kv attention float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r223-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor — b r223 jittor existing kv attention bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

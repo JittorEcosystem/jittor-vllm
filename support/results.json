@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+  "adapter_code_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -81946,6 +81946,361 @@
         "artifact": "private-evidence:support-logging-register-b-r220/PRIMARY_B_LOGGING_FOUR_MODE_AUDIT.json",
         "sha256": "b7957c82762da51ea8b9bcfc477ba464b3290b4d6e108f8885df680b37313b83"
       }
+    },
+    "b_r223_native_ordinary_moe_official": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size[False-32-32-2-3]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size[True-128-160-16-256]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size[False-32-257-2-256]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size_with_expert_map[True-64-8-4-32]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size_with_expert_map[False-64-64-2-16]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size_deterministic"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32/int64",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.moe_align_block_size",
+        "scope": "model-free route grouping, padding and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/native_official_selected_01/evidence.json",
+      "raw_sha256": "1842a0c570fe740244b48fa0d169c02ba8db3621d1f0a7c9e3c21b78fd7d3f1d",
+      "receipt": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/native_official_selected_01/receipt.json",
+        "sha256": "1dca6eae9f4d97814b3036ac1903a5c6d403a50f073fd096548b780ed3db7abd"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "86a1a20409b7e023433c034de7f4386133e44a7024db71dda610b4bb9f093e69"
+      },
+      "run_type": "actual_official_pytest_nodes",
+      "EngineCore": "NOT_APPLICABLE model-free CUDA pytest"
+    },
+    "b_r223_native_ordinary_moe_storage": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_grouping_storage_and_token_restoration[3-2-32-32-False-False-False]",
+        "::test_grouping_storage_and_token_restoration[17-3-8-4-True-False-True]",
+        "::test_grouping_storage_and_token_restoration[0-2-8-16-False-False-False]",
+        "::test_grouping_storage_and_token_restoration[33-4-8-64-False-True-False]",
+        "::test_grouping_storage_and_token_restoration[65-2-257-32-True-False-True]",
+        "::test_grouping_storage_and_token_restoration[256-16-160-128-True-False-False]",
+        "::test_public_wrapper_postmap_keeps_global_groups"
+      ],
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32/int64",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.moe_align_block_size",
+        "scope": "model-free route grouping, padding and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/native_runtime_storage_01/evidence.json",
+      "raw_sha256": "4aacb0dbe089d8cd12561f0756183140d9b2f1ecb648dc184af111ff4ee6aa9d",
+      "receipt": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/native_runtime_storage_01/receipt.json",
+        "sha256": "9e1935688c01230e2261bfd557f968123be899a86604841b8129a83dd0a8913b"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "86a1a20409b7e023433c034de7f4386133e44a7024db71dda610b4bb9f093e69"
+      },
+      "run_type": "actual_Adapter_CUDA_storage_regressions",
+      "EngineCore": "NOT_APPLICABLE model-free CUDA pytest"
+    },
+    "b_r223_jittor_ordinary_moe_official": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size[False-32-32-2-3]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size[True-128-160-16-256]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size[False-32-257-2-256]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size_with_expert_map[True-64-8-4-32]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size_with_expert_map[False-64-64-2-16]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_moe_align_block_size_deterministic"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32/int64",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.moe_align_block_size",
+        "scope": "model-free route grouping, padding and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_official_selected_01/evidence.json",
+      "raw_sha256": "0fefd5004db2428fb1d1fc17114a6e5f071f097f5b107c113ee981d2fa8a6be3",
+      "receipt": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_official_selected_01/receipt.json",
+        "sha256": "38bb403146066acd73038616637b608ac08d74d8cffa8d389e06c1f377868989"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "86a1a20409b7e023433c034de7f4386133e44a7024db71dda610b4bb9f093e69"
+      },
+      "run_type": "actual_official_pytest_nodes",
+      "EngineCore": "NOT_APPLICABLE model-free CUDA pytest",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
+    },
+    "b_r223_jittor_ordinary_moe_storage": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_grouping_storage_and_token_restoration[3-2-32-32-False-False-False]",
+        "::test_grouping_storage_and_token_restoration[17-3-8-4-True-False-True]",
+        "::test_grouping_storage_and_token_restoration[0-2-8-16-False-False-False]",
+        "::test_grouping_storage_and_token_restoration[33-4-8-64-False-True-False]",
+        "::test_grouping_storage_and_token_restoration[65-2-257-32-True-False-True]",
+        "::test_grouping_storage_and_token_restoration[256-16-160-128-True-False-False]",
+        "::test_public_wrapper_postmap_keeps_global_groups"
+      ],
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32/int64",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.moe_align_block_size",
+        "scope": "model-free route grouping, padding and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_runtime_storage_01/evidence.json",
+      "raw_sha256": "1348896504db61736f43dcb8df4951161392107224db052d57935509d1525022",
+      "receipt": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_runtime_storage_01/receipt.json",
+        "sha256": "ed2e5419fc0aeab69b3686ea8fe3cf7998892710e813051ee3bdb01156340884"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "86a1a20409b7e023433c034de7f4386133e44a7024db71dda610b4bb9f093e69"
+      },
+      "run_type": "actual_Adapter_CUDA_storage_regressions",
+      "EngineCore": "NOT_APPLICABLE model-free CUDA pytest",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "l2_audit": {
+        "reference_run_id": "b_r223_native_ordinary_moe_storage",
+        "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "raw_sha256": "86a1a20409b7e023433c034de7f4386133e44a7024db71dda610b4bb9f093e69",
+        "outputs": {
+          "complete_expert_membership_padding_total_canonical_comparison": {
+            "dtype": "int32 routing metadata, canonicalized within each Expert only",
+            "elements": 59748,
+            "max_abs": 0,
+            "mean_abs": 0,
+            "p99_abs": 0,
+            "rmse": 0,
+            "relative_error": {
+              "definition": "Canonical same-Expert membership/padding/total, nonzero reference only; no raw-order equivalence claim",
+              "max": 0,
+              "mean": 0,
+              "p99": 0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "arrays": 36,
+          "integer_elements": 59748,
+          "raw_sorted_id_positions_different": 8110,
+          "complete_group_semantics_equal": true,
+          "storage_guards_inputs_ptrs_and_immediate_read_passed": true
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "dtype": "int32/int64",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "operator": "_moe_C.moe_align_block_size",
+          "scope": "model-free route grouping, padding and caller storage"
+        },
+        "scope": "Six fixed NumPy-input local cases, two updates each plus public wrapper postmap. Native permits within-expert ordering differences; complete raw outputs retained. No Router/GEMM/fullmodel or performance claim."
+      }
+    },
+    "b_r223_jittor_existing_kv_attention": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "8d4117879394becadccb32c4f32f052cdc69a9926ad0bdf3293450f0536601e7",
+      "receipt": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_cuda_pipeline01/receipt.json",
+        "sha256": "a5f7e42043eee3b25c76eda7b6eda5d60f26e557958f3e473b0f61c21b1632a2"
+      },
+      "numerical_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "577bac6a2f446a4828464d57af743cf5cd467fdbefa9d6f496a8d9197a6dde57"
+      },
+      "reference_run_id": "b_r184_native_existing_kv_attention",
+      "scope": "One actual process, six existing KVwrite-to-Attention cases; not official nodes or model requests"
+    },
+    "b_r223_jittor_existing_kv_attention_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "parent_run_id": "b_r223_jittor_existing_kv_attention",
+      "run_type": "dtype_subdivision_of_one_actual_process_not_additional_execution",
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "8d4117879394becadccb32c4f32f052cdc69a9926ad0bdf3293450f0536601e7",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "577bac6a2f446a4828464d57af743cf5cd467fdbefa9d6f496a8d9197a6dde57"
+      }
+    },
+    "b_r223_jittor_existing_kv_attention_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "parent_run_id": "b_r223_jittor_existing_kv_attention",
+      "run_type": "dtype_subdivision_of_one_actual_process_not_additional_execution",
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "8d4117879394becadccb32c4f32f052cdc69a9926ad0bdf3293450f0536601e7",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "577bac6a2f446a4828464d57af743cf5cd467fdbefa9d6f496a8d9197a6dde57"
+      }
+    },
+    "b_r223_jittor_existing_kv_attention_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "parent_run_id": "b_r223_jittor_existing_kv_attention",
+      "run_type": "dtype_subdivision_of_one_actual_process_not_additional_execution",
+      "raw_artifact": "private-evidence:support-ordinary-moe-independent-b-r223/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "8d4117879394becadccb32c4f32f052cdc69a9926ad0bdf3293450f0536601e7",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "577bac6a2f446a4828464d57af743cf5cd467fdbefa9d6f496a8d9197a6dde57"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -82066,7 +82421,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+    "current_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -82359,6 +82714,10 @@
       "212df83428596c0511fb2a1efb428ab714bcf9b5": {
         "runtime_tree": "c2923c6e8dafbb607e6ed5030d83c585895515fb",
         "content_sha256": "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe"
+      },
+      "606b12033a6a581c58a8a1c085f431f5db18c99f": {
+        "runtime_tree": "56d42811c3ab27ce6185e868984a7fd28d4a8eaa",
+        "content_sha256": "f6006bc65986580f1408d7be19cc0c592fa67fd78f2a9212bcfc833a422d6139"
       }
     },
     "content_manifests": {
@@ -83497,11 +83856,56 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "f6006bc65986580f1408d7be19cc0c592fa67fd78f2a9212bcfc833a422d6139": {
+        "runtime_files": {
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/moe_ops.py": "bdc5db7a5e1a536dd26eaa5b4440de67201292f85a153eaa9967b140b8feeac2",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/layers.py": "a927cd1566fd059979ecc03c1bd012001df61905d7417bd68ce2a21ba8b11d23",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/bootstrap.py": "abebede84a2fba8fce94e6c8d3307c4730d1654bb11cb3efdd68c61483a006a4",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/custom_ops.py": "4d03e186792ec7f427c86dc95456137b9f93758eb51aeb127a48f3330b90c198",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/cuda_batched_moe_alignment.py": "e01ce83d1d51f355440fa1a2e956b910cc00827647751f131e26475515cca243",
+          "jittor_vllm/cuda_moe_alignment.py": "5d67867a9d3a4a826f6dc5c4a9687d56be42e3e17dc15fbe835f9de8aac496b3",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
           "jittor_vllm/bert_tokens.py",
@@ -83510,6 +83914,7 @@
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83520,21 +83925,22 @@
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83545,21 +83951,22 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_merge_attn_states.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83570,35 +83977,36 @@
         "case_reviews": {
           "offline-generation": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/basic/offline_inference/basic.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83609,35 +84017,36 @@
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83648,21 +84057,22 @@
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "44228aa3109237370403d5861dafc56a50158369": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83673,28 +84083,29 @@
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "3c338ddd67510341d92062c6b0204d88130a884f": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83705,44 +84116,45 @@
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83753,46 +84165,47 @@
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "70189818792b0c097e8181ad60ba64af840d93fa": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83803,21 +84216,22 @@
         "case_reviews": {
           "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "189a29f219d4265bb06276f8683d2f2cad1a84de": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83828,21 +84242,22 @@
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "cd26b8a55433205c4353cdc9df24afb21a0eb72d": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83853,43 +84268,44 @@
         "case_reviews": {
           "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_bfloat16"
+              "b_r223_jittor_existing_kv_attention_bfloat16"
             ],
             "dtype": "bfloat16"
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83900,19 +84316,20 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_minimax_m3.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "eb9a2ee4b0471187635d92133ede5a9b04002c10": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83922,18 +84339,19 @@
         "case_reviews": {
           "test_file:tests/kernels/test_concat_mla_q.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5768e9ced32accdb0c1ff96acdf546f0b7bb5964": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83943,33 +84361,34 @@
         "case_reviews": {
           "example:examples/basic/offline_inference/score.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/embed/openai_embedding_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/score/score_api_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "9aa889a82573d81c4345948911d44e24b6feab32": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -83979,27 +84398,28 @@
         "case_reviews": {
           "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/features/prompt_embed/prompt_embed_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "520ca7de6faae54f1b42d064a9de0258854fb5fd": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -84008,17 +84428,18 @@
         "case_reviews": {
           "example:examples/basic/offline_inference/embed.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "a5863142ecc075429007718769bf58ef828b06e0": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
           "jittor_vllm/moe_ops.py"
@@ -84026,78 +84447,153 @@
         "case_reviews": {
           "example:examples/features/logits_processor/custom.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/logits_processor/custom_req.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/logits_processor/custom_req_init.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/pause_resume/data_parallel_pause_resume.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float16"
+              "b_r223_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/moe_ops.py"
         ],
         "case_reviews": {
           "test_file:tests/entrypoints/llm/test_generate.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_bfloat16"
+              "b_r223_jittor_existing_kv_attention_bfloat16"
             ],
             "dtype": "bfloat16"
           }
         }
       },
       "deeb581a6ac548351584dfdabe51a1fb1828f713": {
-        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
         "changed_runtime_files": [
           "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_moe_alignment.py",
           "jittor_vllm/moe_ops.py"
         ],
         "case_reviews": {
           "example:examples/deployment/llm_engine_example.py": {
             "scope": "cuda-fp32",
-            "reason": "Actualdeeb/F2e denseQwen3FP32TP1eager original workflow matched declared contract; actualdeeb runtime/pins equal historicala138. Currentca195 delta exacttwoMoEfiles only guarded newprivatebatchedint32kernel/register; denseQwenSiLU/Attention/KV/LP/metrics/scheduler unchanged. Root independently reconstructed complete originaloutputs/numeric arrays, checked120frozenfiles, and PR133 actualca195 FP32NHD/HNDKVwrite→Attention plus transactionrollback passed. Historical actualrunSHA staysdeeb; no false fulltreeequivalence or newmodelruns.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/observability/metrics/offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Actualdeeb/F2e denseQwen3FP32TP1eager original workflow matched declared contract; actualdeeb runtime/pins equal historicala138. Currentca195 delta exacttwoMoEfiles only guarded newprivatebatchedint32kernel/register; denseQwenSiLU/Attention/KV/LP/metrics/scheduler unchanged. Root independently reconstructed complete originaloutputs/numeric arrays, checked120frozenfiles, and PR133 actualca195 FP32NHD/HNDKVwrite→Attention plus transactionrollback passed. Historical actualrunSHA staysdeeb; no false fulltreeequivalence or newmodelruns.",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
             "regression_run_ids": [
-              "b_r208_jittor_existing_kv_attention_float32"
+              "b_r223_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "0e9e9247159af3932e941e9e792d660c4c14c73b": {
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_moe_alignment.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/speculative_decoding/spec_decode_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
+            "regression_run_ids": [
+              "b_r223_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          },
+          "example:examples/tool_calling/openai_chat_completion_client_with_tools.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
+            "regression_run_ids": [
+              "b_r223_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/tool_calling/openai_chat_completion_client_with_tools_required.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
+            "regression_run_ids": [
+              "b_r223_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/tool_calling/openai_responses_client_with_tools.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
+            "regression_run_ids": [
+              "b_r223_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "ca1955175241ef4608b17bd79efeac5858255eed": {
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_moe_alignment.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/moe/test_moe_align_block_size.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
+            "regression_run_ids": [
+              "b_r223_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "212df83428596c0511fb2a1efb428ab714bcf9b5": {
+        "target_commit": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_moe_alignment.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/logging_configuration.md": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental ca195-to606b product delta is exactly cuda_moe_alignment.py and moe_ops.py: one new guarded ordinary-routing ABI and integer grouping Kernel. Existing shuffle_rows and batched computation ASTs are identical; global Framework/Tensor APIs, pins, dense model math, KV/Attention, weights and token sampling are untouched. Prior exact full source-delta reviews remain archived. Independent6official+7local perbackend PASS; all59748 output integers audited by complete Expert membership/padding/original-ID restoration, with8110 actual raw-order differences retained. Real public registry second-impl failure rolls back and reinitializes cleanly. Exact606b sixFP32/FP16/BF16 NHD/HND KVwrite-to-Attention cases pass and match frozenNative arrays. Historical actualrun SHAs are unchanged. New ordinary MoE ABI is unused by recorded dense Qwen/QwenVL/OPT/E5 configurations; no fullMoE model or performance certification.",
+            "regression_run_ids": [
+              "b_r223_jittor_existing_kv_attention_float32"
             ]
           }
         }
@@ -89729,6 +90225,608 @@
             ]
           }
         }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "4d92262f63eb17d8acbbfca75921ef5607fe3908->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/batched_chat_completions_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "cd26b8a55433205c4353cdc9df24afb21a0eb72d->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/gradio_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          },
+          "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "520ca7de6faae54f1b42d064a9de0258854fb5fd->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/embed.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5768e9ced32accdb0c1ff96acdf546f0b7bb5964->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/score.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/embed/openai_embedding_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/score/score_api_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/async_llm_streaming.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "deeb581a6ac548351584dfdabe51a1fb1828f713->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/llm_engine_example.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actualdeeb/F2e denseQwen3FP32TP1eager original workflow matched declared contract; actualdeeb runtime/pins equal historicala138. Currentca195 delta exacttwoMoEfiles only guarded newprivatebatchedint32kernel/register; denseQwenSiLU/Attention/KV/LP/metrics/scheduler unchanged. Root independently reconstructed complete originaloutputs/numeric arrays, checked120frozenfiles, and PR133 actualca195 FP32NHD/HNDKVwrite→Attention plus transactionrollback passed. Historical actualrunSHA staysdeeb; no false fulltreeequivalence or newmodelruns.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/observability/metrics/offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actualdeeb/F2e denseQwen3FP32TP1eager original workflow matched declared contract; actualdeeb runtime/pins equal historicala138. Currentca195 delta exacttwoMoEfiles only guarded newprivatebatchedint32kernel/register; denseQwenSiLU/Attention/KV/LP/metrics/scheduler unchanged. Root independently reconstructed complete originaloutputs/numeric arrays, checked120frozenfiles, and PR133 actualca195 FP32NHD/HNDKVwrite→Attention plus transactionrollback passed. Historical actualrunSHA staysdeeb; no false fulltreeequivalence or newmodelruns.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/generate/multimodal/vision_language_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "a5863142ecc075429007718769bf58ef828b06e0->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/logits_processor/custom.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/logits_processor/custom_req.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/logits_processor/custom_req_init.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/pause_resume/data_parallel_pause_resume.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/features/reset_kv/reset_kv_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "9aa889a82573d81c4345948911d44e24b6feab32->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/features/prompt_embed/prompt_embed_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "44228aa3109237370403d5861dafc56a50158369->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/structured_outputs/structured_outputs_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/structured_outputs/structured_outputs_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/entrypoints/llm/test_generate.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "8898bbcf9e849787a7a61e2edd651fcc2a54840d->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_minimax_m3.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "eb9a2ee4b0471187635d92133ede5a9b04002c10->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/test_concat_mla_q.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de->ca1955175241ef4608b17bd79efeac5858255eed-before-ordinary-moe": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/openai_batch/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
       }
     },
     "batched_rmsnorm_independent": {
@@ -90343,6 +91441,29 @@
       "old462runs_unchanged": true,
       "formal_task_increment": false,
       "hosted_Actions": "Billingzero-step notPASS;actualstatus retained separately"
+    },
+    "ordinary_moe_alignment_independent": {
+      "actual_candidate": "606b12033a6a581c58a8a1c085f431f5db18c99f",
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "official6perbackend": "b_r223_jittor_ordinary_moe_official",
+      "local7perbackend": "b_r223_jittor_ordinary_moe_storage",
+      "complete_arrays": 36,
+      "integer_elements": 59748,
+      "raw_order_positions_different": 8110,
+      "registry_failure_rollback": {
+        "artifact": "private-evidence:support-ordinary-moe-independent-b-r223/HOST_TRANSACTION_FAILURE_PROBE.json",
+        "sha256": "e8ba0beed2c81e168902b651921e25c7cb9abfc96dcaea071b3d341aab9d62a3"
+      },
+      "dtype_regressions": {
+        "float32": "b_r223_jittor_existing_kv_attention_float32",
+        "float16": "b_r223_jittor_existing_kv_attention_float16",
+        "bfloat16": "b_r223_jittor_existing_kv_attention_bfloat16"
+      },
+      "all481oldruns_unchanged": true,
+      "actual_new_processes": 5,
+      "new_records_including_dtype_subdivisions": 8,
+      "formal_task_increment": false,
+      "hosted_Actions": "Billing status retained separately, never claimedPASS"
     }
   },
   "baseline_transition": {
