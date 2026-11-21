@@ -472,9 +472,23 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — b r179 jittor e5 score offline](#execution-b-r179-jittor-e5-score-offline)<br>[Jittor — b r179 jittor e5 score online](#execution-b-r179-jittor-e5-score-online) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/basic/offline_inference/score.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "One France query and original Brazil/France document pair", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity", "official_source": "examples/basic/offline_inference/score.py", "original_calls": 1, "runner": "pooling", "score_count": 2, "seed": 7, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Same public original/model/tokenizer/CLI settings/inputs/GPU; strict actual query/doc vector and score mapping", "run_id": "b_r179_native_e5_score_offline"}; {"policy": "Descriptive complete score/input-vector Max/Mean/P99/RMSE,relative error,nonfinite; no new numerical threshold"} | 98dff2a / 2e46cfc / 5768e9c | ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."] |
+| `example:examples/pooling/score/score_api_online.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Three unchanged query/document forms: one-to-one,one-to-many,two-to-two zip;1+2+2 scores", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity", "official_source": "examples/pooling/score/score_api_online.py", "original_calls": 3, "runner": "pooling", "score_count": 5, "seed": 7, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Same public original/model/tokenizer/CLI settings/inputs/GPU; strict actual query/doc vector and score mapping", "run_id": "b_r179_native_e5_score_online"}; {"policy": "Descriptive complete score/input-vector Max/Mean/P99/RMSE,relative error,nonfinite; no new numerical threshold"} | 98dff2a / 2e46cfc / 5768e9c | ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/basic/offline_inference/score.py` / cuda | reason: The official model CLI supports this available E5 bi-encoder; selected Bert warmup was independently fixed,while crossencoder/meta and specialized architecture gaps remain separate; target_level: L2; command: Byte-preserved examples/basic/offline_inference/score.py with public --model E5-small-v2 and declared FP32 TP1 eager V1 TRITON configuration; reference_command: Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment | Partially verified; ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."] |
+| `example:examples/pooling/score/score_api_online.py` / cuda | reason: The official model CLI supports this available E5 bi-encoder; selected Bert warmup was independently fixed,while crossencoder/meta and specialized architecture gaps remain separate; target_level: L2; command: Byte-preserved examples/pooling/score/score_api_online.py with public --model E5-small-v2 and declared FP32 TP1 eager V1 TRITON configuration; reference_command: Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment | Partially verified; ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."] |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-features-automatic-prefix-caching"></a>
 
@@ -9729,6 +9743,82 @@ Every element of actual successful returned responses only; failed/not-run confi
 | complete_returned_vectors (FP32 model; original response formats decoded to FP32 final vectors) | 8.498318493366241e-05 | 1.547903794355913e-05 | 6.281718611717231e-05 | 2.0581637562940557e-05 | 0.01546834952293863 |
 
 Discrete: {"Jittor_attempted_requests": 1, "Jittor_returned_requests": 1, "Native_completed_requests": 1, "original_source": "examples/pooling/embed/openai_embedding_client.py", "output_dimension": 384, "per_response_matches": [{"body_bytes": null, "decoded_sha256": "3e7c01681ae3ed2c73660ecc0f980b0ac833792eada38945a5bba18eedf2ee69", "embed_dtype": "float32", "encoding_format": "SDK_default_returned_float_vectors_wire_NOT_COLLECTED", "endianness": "SDK_returned_list_not_wire", "index": 0, "input": ["Hello my name is", "The best thing about vLLM is that it supports many different models"], "jittor_decoded_sha256": "df5a1f88406b28cf227dbd0a4e417c60e714301dfa821ab2128d62559413c8fb", "jittor_wire_sha256": null, "metrics": {"elements": 768, "max_abs": 8.498318493366241e-05, "mean_abs": 1.547903794355913e-05, "nonfinite": {"jittor": 0, "native": 0}, "p99_abs": 6.281718611717231e-05, "relative_error": {"definition": "abs(J-N)/abs(N),Native!=0,no epsilon floor", "max": 0.24315287407588054, "mean": 0.0017482213389124026, "p99": 0.01546834952293863, "zero_reference_count": 0}, "rmse": 2.0581637562940557e-05, "shape": [2, 384]}, "wire_scope": "NOT_COLLECTED; SDK original response and original kwargs captured, transport observer not reached", "wire_sha256": null}], "unexecuted_original_requests": 0}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r179-native-e5-score-offline"></a>
+
+### PyTorch — b r179 native e5 score offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r179-jittor-e5-score-offline"></a>
+
+### Jittor — b r179 jittor e5 score offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All original returned scores and all actual384D query/document vectors of this unchanged original declared E5 workflow. Original cosine math retained; Float64 independent recomputation residuals descriptive. No invented threshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| complete_final_scores (FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64) | 1.4543533325195312e-05 | 8.672475814819336e-06 | 1.4426112174987793e-05 | 1.0472877018697798e-05 | 1.7327420356787907e-05 |
+| actual_cosine_input_vectors (FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64) | 5.713850259780884e-05 | 1.4877905076420777e-05 | 4.8443339765071875e-05 | 1.8727690847743418e-05 | 0.022500656458573208 |
+
+Discrete: {"France_query_ranks_original_Paris_document_above_Brazil": true, "actual_inputTokenIDs_match": true, "original_calls": 1, "query_document_pairing_matches": true, "score_count": 2, "score_shapes": [2], "source": "examples/basic/offline_inference/score.py"}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r179-native-e5-score-online"></a>
+
+### PyTorch — b r179 native e5 score online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r179-jittor-e5-score-online"></a>
+
+### Jittor — b r179 jittor e5 score online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All original returned scores and all actual384D query/document vectors of this unchanged original declared E5 workflow. Original cosine math retained; Float64 independent recomputation residuals descriptive. No invented threshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| complete_final_scores (FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64) | 2.1696090698242188e-05 | 7.3552131652832035e-06 | 2.123594284057617e-05 | 1.081744662682112e-05 | 2.2641930278641045e-05 |
+| actual_cosine_input_vectors (FP32 model/results;complete arrays stored FP32,descriptive arithmetic FP64) | 7.035816088318825e-05 | 1.4344541027724147e-05 | 5.046599544584751e-05 | 1.8425000706304875e-05 | 0.021940539099010378 |
+
+Discrete: {"France_query_ranks_original_Paris_document_above_Brazil": true, "actual_inputTokenIDs_match": true, "original_calls": 3, "query_document_pairing_matches": true, "score_count": 5, "score_shapes": [1, 2, 2], "source": "examples/pooling/score/score_api_online.py"}
 Nonfinite: {"jittor": 0, "native": 0}
 
 
