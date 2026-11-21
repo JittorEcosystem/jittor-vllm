@@ -893,7 +893,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r48 reset api numeric](#execution-r48-reset-api-numeric) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r200 jittor reset kv](#execution-b-r200-jittor-reset-kv) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -901,11 +901,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/features/reset_kv/reset_kv_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; two 451-token repeated prompts max_tokens16; top_k/presence request max_tokens128; n2/top_p/frequency request max_tokens128", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r48_native_reset"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / e86157d | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."] |
+| `example:examples/features/reset_kv/reset_kv_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "fullfile_manifest": {"artifact": "private-evidence:support-reset-kv-new-pin-b2-r200/MODEL_IDENTITY.json", "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"}, "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention": "AttentionBackendEnum.TRITON_ATTN", "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "disable_custom_all_reduce": true, "dtype": "float32", "enable_chunked_prefill": false, "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Four unchanged official requests: two identical451-token robot prompts with max16/logprobs1/prompt_logprobs1, top_k5+presence0.2 max128, n2+top_p0.95+frequency0.1 max128. Original step10 reset_running_requests=True.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_batched_tokens": 1024, "max_num_seqs": 2, "model": "Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tokenizer": "Qwen3-0.6B", "tp": 1, "use_v2_model_runner": true, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Same exact official source/model/tokenizer/FP32TP1eagerV2TRITON seed7/publicCLI/request inputs and physicalGPU. Full accepted sequences/printed Logprobs/strictfirstRaw.", "run_id": "b_r200_native_reset_kv"}; {"l2": "Complete descriptive MaxMeanP99RMSE/relative/nonfinite audit, no numerical threshold or bitwise requirement."} | 98dff2a / 2e46cfc / a586314 | ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON config, othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints four finished events and final n2 index1 only; all public step observations preserve five actual completion sequences, not an extra request.", "954 printed logprob/cumulative values fully audited; small nonzero errors retained. Strict firstRaw151936 values exact in this observation only, not a broad bitwise claim.", "Raw only original request0 firstPrefill/computed0/full451 inputIDs/positions/logitsindex450/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsa586/F2e; NewGELU-only targeta138 impact adoption is separate primary review with current FP32 KVwrite->Attention regression. Old0a23 evidence stays at its original identity.", "Primary B independently audited complete272stepreturns/5acceptedsequences and954printedLP;strictfirstRawonly1x151936actualprefill;laterRaw/Processed/fullKVbytesNOTCOLLECTED. OriginalNative!=0relativeformula shown without epsilonfloor;privateB2floorstatistics retained separately,notthreshold."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/features/reset_kv/reset_kv_offline.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py jittor reset reset_jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native reset reset_native_01 | Unverified (previous baseline: Verified); ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Four low-probability prompt-token rank differences are recorded; no top-1 candidate-set change, Token divergence or nonfinite value. The official main prints only the final n=2 completion event.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/reset_kv/reset_kv_offline.py` / cuda | reason: Complete every unchanged original workflow condition on current2e with existing declared FP32model/config; independent sameGPU Native reference.; target_level: L2; command: Unchanged examples/features/reset_kv/reset_kv_offline.py with recordedQwen3-0.6B FP32TP1eagerTRITON seed7 maxlen1024/maxseq2/KV512MiB original CLI; reference_command: Same source/config/input/device independent Native | Verified (previous baseline: Verified); ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON config, othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints four finished events and final n2 index1 only; all public step observations preserve five actual completion sequences, not an extra request.", "954 printed logprob/cumulative values fully audited; small nonzero errors retained. Strict firstRaw151936 values exact in this observation only, not a broad bitwise claim.", "Raw only original request0 firstPrefill/computed0/full451 inputIDs/positions/logitsindex450/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsa586/F2e; NewGELU-only targeta138 impact adoption is separate primary review with current FP32 KVwrite->Attention regression. Old0a23 evidence stays at its original identity.", "Primary B independently audited complete272stepreturns/5acceptedsequences and954printedLP;strictfirstRawonly1x151936actualprefill;laterRaw/Processed/fullKVbytesNOTCOLLECTED. OriginalNative!=0relativeformula shown without epsilonfloor;privateB2floorstatistics retained separately,notthreshold."]; Complete declared original workflow only; not generic allmodels/dtypes/compilation |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -10458,6 +10458,44 @@ Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-b-r200-native-reset-kv"></a>
+
+### PyTorch — b r200 native reset kv
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r200-jittor-reset-kv"></a>
+
+### Jittor — b r200 jittor reset kv
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequest0firstprefill451Tokens/positions0..450/index450/computed0/1x151936Raw;laterRaw/Processed/fullKVbytesNOTCOLLECTED. PrimaryB independentlyrebuiltall272steps;relativeNative!=0,nofloor;notthreshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all954_original_printed_Logprob_values (original printed Pythonfloat logprobs) | 0.00034350058558629826 | 8.281031323902395e-07 | 9.520712774246932e-07 | 1.5224853029007367e-05 | 0.0024112713088245133 |
+| first_actual_prefill_1x151936_Raw (FP32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"accepted_sequences": 5, "allcomplete_Tokens_andtext_equal": true, "complete_Tokens_each": 416, "first_Token_divergences": [null, null, null, null, null], "full_original_requests": 4, "rank_candidate_decodedToken_changes": 0, "reset_running_requests_True_at_step10": true}
+Nonfinite: {"all_printed_LP_and_first_Raw": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
