@@ -81204,6 +81204,748 @@
         "artifact": "private-evidence:support-tool-calling-register-b-r215/PRIMARY_B_TOOL_CALLING_AUDIT.json",
         "sha256": "80476424ce181347197ca49711375917e321dd659eb9d324e8d94c33efd0d5a7"
       }
+    },
+    "b_r217_native_logging_four_modes": {
+      "run_type": "aggregate_index_of_four_actual_mode_services_not_additional_execution",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/features/logging_configuration.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/logging_configuration.md": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f"
+      },
+      "collected": [],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Four required official documented logging modes, four actual separate service lifecycles/backend; not pytestnodes and not one service. Two aggregate indexes add no executions.",
+      "passed_conditions": [
+        "info",
+        "silence",
+        "disabled",
+        "access_filter"
+      ],
+      "actual_mode_service_count": 4,
+      "mode_services": {
+        "info": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": null,
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_info_01/receipt.json",
+            "sha256": "373c0fb152f26a595c6f9eee326b4e889c16f5c187654205a1f2e389149a7ca8"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_info_01/manager.json",
+            "sha256": "2e1ec5fe643f25040e9bd1239c2c5e5e76033972645a12ff9ef931c1190c63bb"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_info_01/server.log",
+            "sha256": "fb69f40653c5375497fab20a0bc357cd4f9255318edde7e1a7683e11d130e66d"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_info_01/accepted_outputs.jsonl",
+            "sha256": "410db76b4b1862ab2fe469a27b0675e476eccdba4fdf6ea3070f971cd03df721"
+          },
+          "condition": "info",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {
+            "VLLM_LOGGING_CONFIG_PATH": "<exact-official-JSON-config>"
+          },
+          "logging_config": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_info_01/logging.json",
+            "sha256": "661a5cc727cac1a95da9a2a6abb759f8fd709ee7519f970ff98b8eed552c65de"
+          },
+          "documented_mode_assertions": {
+            "exact_original_JSON": true,
+            "actual_root_INFO_JsonFormatter": true,
+            "actual_JSON_marker_emission": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        },
+        "silence": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": null,
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_silence_01/receipt.json",
+            "sha256": "8ae8395d46b07eb41a4df231db1c09a355fff1c1bed17ae2c5b1fadc5575e031"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_silence_01/manager.json",
+            "sha256": "8989b128d5eef531c430e67c305c539555da7a6dd0afb1d0821e48b544370258"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_silence_01/server.log",
+            "sha256": "161331007ff6bb003ee4350fa60e3f3ed657a39644ad2a0ebe49cad4037e1011"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_silence_01/accepted_outputs.jsonl",
+            "sha256": "594d90253b2025ab3df2f787795c2b3cf63728126bf92af76f03b1cf74d0674f"
+          },
+          "condition": "silence",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {
+            "VLLM_LOGGING_CONFIG_PATH": "<exact-official-JSON-config>"
+          },
+          "logging_config": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_silence_01/logging.json",
+            "sha256": "9c5922d4d8d41ae7ee50d33b6097da9024551d77cacc9472d99cd7d9f7f5ad27"
+          },
+          "documented_mode_assertions": {
+            "exact_original_JSON": true,
+            "actual_root_DEBUG_NewLineFormatter": true,
+            "actual_noisy_propagate_false": true,
+            "regular_emitted_noisy_suppressed": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        },
+        "disabled": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": null,
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_disabled_01/receipt.json",
+            "sha256": "54ed172b8118632bd5492cd3d0f4558e0d1fd207041955b07cefc23b142f2b7e"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_disabled_01/manager.json",
+            "sha256": "739397e2fcdc438da335152a2b3ccc71ef7abc539118926df8330298ccfde660"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_disabled_01/server.log",
+            "sha256": "05397af148606936ba6dc01786011667160883170e071aeb7e210ac312ccbaa2"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_disabled_01/accepted_outputs.jsonl",
+            "sha256": "cdb67584aebedbeb06a3fdb64216d6fafba9ee036e2404b872d5a35e8151284d"
+          },
+          "condition": "disabled",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {
+            "VLLM_CONFIGURE_LOGGING": "0"
+          },
+          "logging_config": null,
+          "documented_mode_assertions": {
+            "public_logging_env0_configpath_unset": true,
+            "actual_vllm_handlers_empty": true,
+            "vllm_INFO_markers_absent": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        },
+        "access_filter": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": null,
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_access_filter_01/receipt.json",
+            "sha256": "eb5c93e74fcb830a1c1eb09ae381d3d7e81c92b2fd30021ef6c1e0ed905d5143"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_access_filter_01/manager.json",
+            "sha256": "025b6afeaf488cb16f3290dff5e19240b01412b8a88c7e176dbb195e90f24268"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_access_filter_01/server.log",
+            "sha256": "702c6b8b651ce7d4e109641c16b15c7d13f69f6901f459c3de5bb51b10443e43"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/native_access_filter_01/accepted_outputs.jsonl",
+            "sha256": "826ecdc042236c62d8d285a9ffcc9f9a76c6515e03e3cf935cd8938a5ba6dc15"
+          },
+          "condition": "access_filter",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {},
+          "logging_config": null,
+          "documented_mode_assertions": {
+            "public_exact_path_filter": true,
+            "all6_real_HTTP200_paths_with_queries": true,
+            "all_filtered_GET_access_records_absent": true,
+            "completion_POST_access_record_retained": true,
+            "application_INFO_still_emitted": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7 --disable-access-log-for-endpoints /health,/metrics,/ping"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        }
+      },
+      "original_liveness_requests": 4,
+      "actual_accepted_output_Tokens": 12,
+      "exit_code": 0,
+      "aggregate_exit_code_policy": "All four actualmode controller/service-owner/real-Core exits0; no synthetic commonownerprocess claimed.",
+      "actual_owner_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "actual_Core_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "input": "Hello; max_tokens3/temperature0/ignore_eosTrue/logprobs2; one generation liveness request in each of four original logging modes.",
+        "logging_modes": [
+          "info",
+          "silence",
+          "disabled",
+          "access_filter"
+        ],
+        "same_physical_GPU_verified_privately": true
+      },
+      "raw_artifact": "private-evidence:support-logging-new-pin-b2-r217/LOGGING_FOUR_MODE_COMPLETE_AUDIT.json",
+      "raw_sha256": "4f6d24bda310b915d5230b265a9885ad9d16d464535377f77ddee6afe15992b7",
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logging-new-pin-b2-r217/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "0260e3f05285f7ed65dda74141a862a2d3e30f1cb9fe287913fc4387ba74341b"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-logging-new-pin-b2-r217/MODEL_IDENTITY.json",
+        "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+      },
+      "source_JSON_literal_blocks": [
+        {
+          "example": 1,
+          "sha256": "6b5398f1112f2bdc97bbafdca3e7706ac91179306ce441a7988af7e584db369d",
+          "literal_UTF8_bytes": 502
+        },
+        {
+          "example": 2,
+          "sha256": "36d0382559f3d2787dd55740ef1225d27b2b4b3223c151bc434be9627d5a4d17",
+          "literal_UTF8_bytes": 695
+        }
+      ],
+      "l1_status": "PASS_ALL_FOUR_REQUIRED_OFFICIAL_DOC_MODES",
+      "numerical_L2_status": "not_applicable",
+      "numerical_L2_reason": "Official task claims logging behavior and access filtering; generation is liveness. No Raw or floating-point correctness claim; fullactualaccepted Tokens/responseLP retained.",
+      "Raw": "NOT_COLLECTED not required by loggingcontract",
+      "liveness_discrete_comparison": {
+        "info": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        },
+        "silence": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        },
+        "disabled": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        },
+        "access_filter": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        }
+      },
+      "all_owned_model_processes_gone": true,
+      "original_conditions_unchanged": true,
+      "primary_B_independent_audit": {
+        "artifact": "private-evidence:support-logging-register-b-r220/PRIMARY_B_LOGGING_FOUR_MODE_AUDIT.json",
+        "sha256": "b7957c82762da51ea8b9bcfc477ba464b3290b4d6e108f8885df680b37313b83"
+      }
+    },
+    "b_r217_jittor_logging_four_modes": {
+      "run_type": "aggregate_index_of_four_actual_mode_services_not_additional_execution",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/features/logging_configuration.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/logging_configuration.md": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f"
+      },
+      "collected": [],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Four required official documented logging modes, four actual separate service lifecycles/backend; not pytestnodes and not one service. Two aggregate indexes add no executions.",
+      "passed_conditions": [
+        "info",
+        "silence",
+        "disabled",
+        "access_filter"
+      ],
+      "actual_mode_service_count": 4,
+      "mode_services": {
+        "info": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_info_01/receipt.json",
+            "sha256": "510ed79db288d59447a2b461f08a6b091920437383a40454139339c9bf31105d"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_info_01/manager.json",
+            "sha256": "e5096630ae811e971971883e3cba2f53ae09df9451c7c2f1a02e3c3e0110c0c2"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_info_01/server.log",
+            "sha256": "0c2efaae6f711011b248766c61d91dc7d79244f4a586a1bc149e10a3ac6234e7"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_info_01/accepted_outputs.jsonl",
+            "sha256": "67c8890a982e386a1b3e3eedc6ed56b27dc62cc4316aa39c118c4c5f684467a1"
+          },
+          "condition": "info",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {
+            "VLLM_LOGGING_CONFIG_PATH": "<exact-official-JSON-config>"
+          },
+          "logging_config": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_info_01/logging.json",
+            "sha256": "661a5cc727cac1a95da9a2a6abb759f8fd709ee7519f970ff98b8eed552c65de"
+          },
+          "documented_mode_assertions": {
+            "exact_original_JSON": true,
+            "actual_root_INFO_JsonFormatter": true,
+            "actual_JSON_marker_emission": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        },
+        "silence": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_silence_01/receipt.json",
+            "sha256": "01ee5a1326a2853c517b50cc02ec49aaa1348bfb5fb891b324f11728c98fb57e"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_silence_01/manager.json",
+            "sha256": "dc16bf534d0e0c3e5f223f6d9d03bf7de83b09760eca296017fe5b5f2d742403"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_silence_01/server.log",
+            "sha256": "f9690f4d9da6682c8323fb9a09e479faa51d9deab819ee5db90c260fecb90edf"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_silence_01/accepted_outputs.jsonl",
+            "sha256": "2924c68a6c1645698568cb8fe1676a26e18e1fcb638b878fdfcf97df9c17896d"
+          },
+          "condition": "silence",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {
+            "VLLM_LOGGING_CONFIG_PATH": "<exact-official-JSON-config>"
+          },
+          "logging_config": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_silence_01/logging.json",
+            "sha256": "9c5922d4d8d41ae7ee50d33b6097da9024551d77cacc9472d99cd7d9f7f5ad27"
+          },
+          "documented_mode_assertions": {
+            "exact_original_JSON": true,
+            "actual_root_DEBUG_NewLineFormatter": true,
+            "actual_noisy_propagate_false": true,
+            "regular_emitted_noisy_suppressed": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        },
+        "disabled": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_disabled_01/receipt.json",
+            "sha256": "5be62fb38ad2316fa97b14c954241863749dd94faf28ae63137df8133d9bed85"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_disabled_01/manager.json",
+            "sha256": "7ee6ed48bb787c80a10ebd43e955332bf2f6d01dbf795500d54eb879b869ac1b"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_disabled_01/server.log",
+            "sha256": "7e415b2167c3f4f5304d46092bd62414382d2e6b1141c1761ab2a5c1acc09121"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_disabled_01/accepted_outputs.jsonl",
+            "sha256": "6237eacea06680f3e928ff81160ddede4873dd8449627e1ba00da03226f3023f"
+          },
+          "condition": "disabled",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {
+            "VLLM_CONFIGURE_LOGGING": "0"
+          },
+          "logging_config": null,
+          "documented_mode_assertions": {
+            "public_logging_env0_configpath_unset": true,
+            "actual_vllm_handlers_empty": true,
+            "vllm_INFO_markers_absent": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        },
+        "access_filter": {
+          "actual_service": true,
+          "actual_source_adapter_commit": "212df83428596c0511fb2a1efb428ab714bcf9b5",
+          "actual_Framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "receipt": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_access_filter_01/receipt.json",
+            "sha256": "ac88e59d73f5015fb7346d87b69f222dc0a93edf53f2babbbd455aa05cff672a"
+          },
+          "manager": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_access_filter_01/manager.json",
+            "sha256": "b7f4908b67cceacdf07271ff41f06be4b216b615eb13a12367123d7793c56c7b"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_access_filter_01/server.log",
+            "sha256": "16a2e7cdfd235db5895b1a808b20494892b41c7c73f897d20844e19f073addc8"
+          },
+          "actual_accepted_Tokens": {
+            "artifact": "private-evidence:support-logging-new-pin-b2-r217/jittor_access_filter_01/accepted_outputs.jsonl",
+            "sha256": "a07f6f71476fcafbff2496be0c3d4ec41303f125bcd8ff2c0c5c59ce0be8d374"
+          },
+          "condition": "access_filter",
+          "status": "PASS",
+          "actual_owner_exit_code": 0,
+          "actual_Core_waits": [
+            {
+              "name": "EngineCore",
+              "exitcode": 0,
+              "alive": false
+            }
+          ],
+          "logging_env": {},
+          "logging_config": null,
+          "documented_mode_assertions": {
+            "public_exact_path_filter": true,
+            "all6_real_HTTP200_paths_with_queries": true,
+            "all_filtered_GET_access_records_absent": true,
+            "completion_POST_access_record_retained": true,
+            "application_INFO_still_emitted": true
+          },
+          "liveness_request_count": 1,
+          "actual_output_Token_count": 3,
+          "finish_reason": "length",
+          "command": [
+            "<existing-isolated-backend-python>",
+            "<held-Core-lifecycle-owner>",
+            "vllm serve Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --max-model-len 1024 --max-num-seqs 1 --max-num-batched-tokens 1024 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .5 --no-enable-prefix-caching --no-enable-chunked-prefill --no-async-scheduling --disable-custom-all-reduce --seed 7 --disable-access-log-for-endpoints /health,/metrics,/ping"
+          ],
+          "full_actual_command_saved_in_receipt": true
+        }
+      },
+      "original_liveness_requests": 4,
+      "actual_accepted_output_Tokens": 12,
+      "exit_code": 0,
+      "aggregate_exit_code_policy": "All four actualmode controller/service-owner/real-Core exits0; no synthetic commonownerprocess claimed.",
+      "actual_owner_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "actual_Core_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "input": "Hello; max_tokens3/temperature0/ignore_eosTrue/logprobs2; one generation liveness request in each of four original logging modes.",
+        "logging_modes": [
+          "info",
+          "silence",
+          "disabled",
+          "access_filter"
+        ],
+        "same_physical_GPU_verified_privately": true
+      },
+      "raw_artifact": "private-evidence:support-logging-new-pin-b2-r217/LOGGING_FOUR_MODE_COMPLETE_AUDIT.json",
+      "raw_sha256": "4f6d24bda310b915d5230b265a9885ad9d16d464535377f77ddee6afe15992b7",
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logging-new-pin-b2-r217/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "0260e3f05285f7ed65dda74141a862a2d3e30f1cb9fe287913fc4387ba74341b"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-logging-new-pin-b2-r217/MODEL_IDENTITY.json",
+        "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+      },
+      "source_JSON_literal_blocks": [
+        {
+          "example": 1,
+          "sha256": "6b5398f1112f2bdc97bbafdca3e7706ac91179306ce441a7988af7e584db369d",
+          "literal_UTF8_bytes": 502
+        },
+        {
+          "example": 2,
+          "sha256": "36d0382559f3d2787dd55740ef1225d27b2b4b3223c151bc434be9627d5a4d17",
+          "literal_UTF8_bytes": 695
+        }
+      ],
+      "l1_status": "PASS_ALL_FOUR_REQUIRED_OFFICIAL_DOC_MODES",
+      "numerical_L2_status": "not_applicable",
+      "numerical_L2_reason": "Official task claims logging behavior and access filtering; generation is liveness. No Raw or floating-point correctness claim; fullactualaccepted Tokens/responseLP retained.",
+      "Raw": "NOT_COLLECTED not required by loggingcontract",
+      "liveness_discrete_comparison": {
+        "info": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        },
+        "silence": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        },
+        "disabled": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        },
+        "access_filter": {
+          "same_input_TokenIDs": true,
+          "same_generated_TokenIDs": true,
+          "same_text": true,
+          "first_divergence_1based": null,
+          "Native_finish": "length",
+          "Jittor_finish": "length",
+          "same_physical_GPU": true
+        }
+      },
+      "all_owned_model_processes_gone": true,
+      "original_conditions_unchanged": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "frontend_active": true,
+      "namespace_owner_is_jittor": true,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "primary_B_independent_audit": {
+        "artifact": "private-evidence:support-logging-register-b-r220/PRIMARY_B_LOGGING_FOUR_MODE_AUDIT.json",
+        "sha256": "b7957c82762da51ea8b9bcfc477ba464b3290b4d6e108f8885df680b37313b83"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -81611,6 +82353,10 @@
         "content_sha256": "b0dc06700fbea6fcd1bafbeea20dfffa7faa2fb977bd000a27fd67f7bcc26cd0"
       },
       "0e9e9247159af3932e941e9e792d660c4c14c73b": {
+        "runtime_tree": "c2923c6e8dafbb607e6ed5030d83c585895515fb",
+        "content_sha256": "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe"
+      },
+      "212df83428596c0511fb2a1efb428ab714bcf9b5": {
         "runtime_tree": "c2923c6e8dafbb607e6ed5030d83c585895515fb",
         "content_sha256": "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe"
       }
