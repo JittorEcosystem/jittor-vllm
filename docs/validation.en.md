@@ -1169,7 +1169,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r93 jittor scale out text](#execution-r93-jittor-scale-out-text)<br>[Jittor — r94 jittor scale out mm](#execution-r94-jittor-scale-out-mm) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r226 jittor scale out mm](#execution-b-r226-jittor-scale-out-mm)<br>[Jittor — b r226 jittor scale out text](#execution-b-r226-jittor-scale-out-text) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -1177,13 +1177,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/scale_out/example_mm_serve.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Original224x224solid-redimage and one-word color question", "max_model_len": 4096, "sampling": {"max_tokens": 20, "temperature": 0.0}, "seed": 7, "tensor_parallel_size": 1, "vision_attention_backend": "TORCH_SDPA"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same checkpoint/tokenizer/image/prompt/model dtype and declared comparable execution config,all numeric and discrete differences preserved.", "run_id": "r94_native_scale_out_mm"}; {"L2": "Approved descriptive actual error audit only;no universal Max threshold/bitwise claim."} | 98dff2a / 0a23c24 / 41a7057 | ["Selected bfloat16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Historical R93 original placeholder/view failure retained unchanged;resolved only by exact PR71 candidate,not relabeled as old-run success.", "Common Native Python protocol client for both independent services;direct client underJittor Python not claimed."] |
-| `example:examples/scale_out/token_generation_client.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original31-token non-thinking EU question", "max_model_len": 2048, "sampling": {"detokenize": false, "max_tokens": 24, "temperature": 0.2}, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same exact official model,weights,tokenizer,input,configuration and GPU;preserve all actual numeric and discrete differences.", "run_id": "r93_native_scale_out_text"}; {"L2": "Descriptive actual first-step full-vocab errors,no universal numeric threshold;exact original API/composition/output/lifecycle checks retained."} | 98dff2a / 0a23c24 / 9d90097 | ["Selected original FP32 Qwen3-0.6B text token-generation workflow,original stochastic temperature0.2.", "Eager TP1 TRITON_ATTN;default compilation,other dtypes/models,distributed cluster/throughput/scaling claims NOT_TESTED.", "First-step complete Raw Logits only;later Raw,ProcessedLogits,Logprobs,KV bytes and vision intermediate tensors NOT_COLLECTED. Raw returned dtype recorded separately from stored float32 and model dtype.", "The common Native Python client constructs payloads for both servers. Jittor server/frontend/model execution is tested;direct client execution under Jittor Python NOT_RUN.", "Native and Jittor may log EngineDeadError during requested SIGINT shutdown;all requests finish first,actual owner/Core exits remain explicitly checked."] |
+| `example:examples/scale_out/example_mm_serve.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "fullfile_manifest": {"artifact": "private-evidence:support-scale-out-new-pin-b2-r226/MM_MODEL_IDENTITY.json", "sha256": "cfc51a76e7221cfd275e3a0f1e79fb58a3f249476a87966f391424bb142fbfda"}, "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "compilation_config": {"mode": 0}, "disable_custom_all_reduce": true, "dtype": "bfloat16", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Unchanged original224x224solid-redPNG/colorquestion;85renderedTokenIDs and complete serializedvisionfeatures directly passed togenerate.", "kv_cache_memory_bytes": 536870912, "limit_mm_per_prompt": {"image": 1, "video": 0}, "max_model_len": 4096, "max_num_batched_tokens": 4096, "max_num_seqs": 1, "model": "Qwen/Qwen3-VL-2B-Instruct", "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203", "same_physical_GPU_verified_privately": true, "sampling": {"max_tokens": 20, "temperature": 0.0}, "seed": 7, "skip_mm_profiling": true, "tensor_parallel_size": 1, "tokenizer": "Qwen/Qwen3-VL-2B-Instruct", "tp": 1, "vision_attention_backend": "TORCH_SDPA", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}} | {"backend": "IndependentNativePyTorch-vLLM", "comparison": "Sameunchangedoriginal/model/dtype/input/physicalGPU anddeclaredrepresentative; descriptivefirstRaw only.", "run_id": "b_r226_native_scale_out_mm"}; {"L2": "Approved descriptive actual error audit only;no universal Max threshold/bitwise claim."} | 98dff2a / 2e46cfc / b42f1e4 | ["Selected bfloat16 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately.", "Exactoriginalimage/question,allrenderfeaturebytes,TokenIDs andlinearbatchpositions match. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately.", "Publicskip-mm-profiling resource-only selection onbothnewservices; actualvisionCUDA/inplacemerge observed; noimagepixelreduction.", "BF16errors andlarge near-zero relativeerrors fullyretained, no numericalthreshold. Bothcurrentparameterdtypes BF16; historical0a23LayerNormdifference not current evidence."] |
+| `example:examples/scale_out/token_generation_client.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "fullfile_manifest": {"artifact": "private-evidence:support-scale-out-new-pin-b2-r226/TEXT_MODEL_IDENTITY.json", "sha256": "fc7f3ac612f66dbb2988a40d2b53865e4664926f968f739d9059d96cfee2c577"}, "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "compilation_config": {"mode": 0}, "disable_custom_all_reduce": true, "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Unchanged original31-token non-thinking EU question.", "kv_cache_memory_bytes": 536870912, "max_model_len": 2048, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "same_physical_GPU_verified_privately": true, "sampling": {"detokenize": false, "max_tokens": 24, "temperature": 0.2}, "seed": 7, "tensor_parallel_size": 1, "tokenizer": "Qwen/Qwen3-0.6B", "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "IndependentNativePyTorch-vLLM", "comparison": "Sameunchangedoriginal/model/dtype/input/physicalGPU anddeclaredrepresentative; descriptivefirstRaw only.", "run_id": "b_r226_native_scale_out_text"}; {"L2": "Descriptive actual first-step full-vocab errors,no universal numeric threshold;exact original API/composition/output/lifecycle checks retained."} | 98dff2a / 2e46cfc / b42f1e4 | ["Selected float32 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/scale_out/example_mm_serve.py` / cuda | reason: Both exact ScaleOut source members required and nowcomplete within declared representatives.; target_level: L2; command: Unmodified official example_mm_serve.py via recorded externalconfiguration;commands redacted inrun.; reference_command: Same original input and configuration on independent Native environment. | Unverified (previous baseline: Verified); ["Selected bfloat16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.", "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.", "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.", "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.", "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.", "Historical R93 original placeholder/view failure retained unchanged;resolved only by exact PR71 candidate,not relabeled as old-run success.", "Common Native Python protocol client for both independent services;direct client underJittor Python not claimed."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/scale_out/token_generation_client.py` / cuda | reason: Both exact official group originals required;all selected original model/workflow conditions complete,not one representative source alone.; target_level: L2; command: Original token_generation_client.py on Jittor CUDA service;redacted complete server/client commands and immutable hashes in matched run.; reference_command: Same unmodified original token_generation_client.py and configuration on independent Native CUDA service. | Unverified (previous baseline: Verified); ["Selected original FP32 Qwen3-0.6B text token-generation workflow,original stochastic temperature0.2.", "Eager TP1 TRITON_ATTN;default compilation,other dtypes/models,distributed cluster/throughput/scaling claims NOT_TESTED.", "First-step complete Raw Logits only;later Raw,ProcessedLogits,Logprobs,KV bytes and vision intermediate tensors NOT_COLLECTED. Raw returned dtype recorded separately from stored float32 and model dtype.", "The common Native Python client constructs payloads for both servers. Jittor server/frontend/model execution is tested;direct client execution under Jittor Python NOT_RUN.", "Native and Jittor may log EngineDeadError during requested SIGINT shutdown;all requests finish first,actual owner/Core exits remain explicitly checked."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/scale_out/example_mm_serve.py` / cuda | reason: Both exactofficialScaleOutmembers required; bothselectedfulloriginalworkflows complete onnewF2e.; target_level: L2; command: Unchangedofficial examples/scale_out/example_mm_serve.py againstJittorCUDA; exactcommandshashedprivately.; reference_command: Sameoriginal/config/physicalGPU onindependentNativeCUDA. | Verified (previous baseline: Verified); ["Selected bfloat16 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately.", "Exactoriginalimage/question,allrenderfeaturebytes,TokenIDs andlinearbatchpositions match. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately.", "Publicskip-mm-profiling resource-only selection onbothnewservices; actualvisionCUDA/inplacemerge observed; noimagepixelreduction.", "BF16errors andlarge near-zero relativeerrors fullyretained, no numericalthreshold. Bothcurrentparameterdtypes BF16; historical0a23LayerNormdifference not current evidence."]; Complete selectedoriginalworkflow; limits retained. |
+| `example:examples/scale_out/token_generation_client.py` / cuda | reason: Both exactofficialScaleOutmembers required; bothselectedfulloriginalworkflows complete onnewF2e.; target_level: L2; command: Unchangedofficial examples/scale_out/token_generation_client.py againstJittorCUDA; exactcommandshashedprivately.; reference_command: Sameoriginal/config/physicalGPU onindependentNativeCUDA. | Verified (previous baseline: Verified); ["Selected float32 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately."]; Complete selectedoriginalworkflow; limits retained. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -11090,6 +11090,80 @@ DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selecte
 | first_actual_scored_request_first_Prefill_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 
 Discrete: [{"Jittor_finish": "length", "Jittor_output_Tokens": 32, "Native_finish": "length", "Native_output_Tokens": 32, "TokenIDs_equal": true, "first_divergence_1based": null, "prompt_Tokens": 29, "request_index_by_actual_input": 0, "text_equal": true}, {"Jittor_finish": "length", "Jittor_output_Tokens": 32, "Native_finish": "length", "Native_output_Tokens": 32, "TokenIDs_equal": true, "first_divergence_1based": null, "prompt_Tokens": 412, "request_index_by_actual_input": 1, "text_equal": true}, {"Jittor_finish": "length", "Jittor_output_Tokens": 32, "Native_finish": "length", "Native_output_Tokens": 32, "TokenIDs_equal": true, "first_divergence_1based": null, "prompt_Tokens": 50, "request_index_by_actual_input": 2, "text_equal": true}, {"Jittor_finish": "length", "Jittor_output_Tokens": 32, "Native_finish": "length", "Native_output_Tokens": 32, "TokenIDs_equal": true, "first_divergence_1based": null, "prompt_Tokens": 5, "request_index_by_actual_input": 3, "text_equal": true}]
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r226-native-scale-out-text"></a>
+
+### PyTorch — b r226 native scale out text
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r226-jittor-scale-out-text"></a>
+
+### Jittor — b r226 jittor scale out text
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_actual_request_first_Prefill_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: [{"Jittor_finish": "stop", "Jittor_output_Tokens": 16, "Native_finish": "stop", "Native_output_Tokens": 16, "TokenIDs_equal": true, "first_divergence_1based": null, "prompt_Tokens": 31, "request_index": 0, "text_equal": true}]
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r226-native-scale-out-mm"></a>
+
+### PyTorch — b r226 native scale out mm
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r226-jittor-scale-out-mm"></a>
+
+### Jittor — b r226 jittor scale out mm
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_actual_request_first_Prefill_Raw (bfloat16) | 0.5 | 0.08592040171154729 | 0.2734375 | 0.10844020240045824 | 0.8970317460317442 |
+
+Discrete: [{"Jittor_finish": "stop", "Jittor_output_Tokens": 2, "Native_finish": "stop", "Native_output_Tokens": 2, "TokenIDs_equal": true, "first_divergence_1based": null, "prompt_Tokens": 85, "request_index": 0, "text_equal": true}]
 Nonfinite: {"jittor": 0, "native": 0}
 
 

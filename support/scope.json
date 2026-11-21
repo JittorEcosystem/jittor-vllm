@@ -15058,62 +15058,85 @@
       "catalog_refs": [
         "example:examples/scale_out/example_mm_serve.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "GPU": "NVIDIA GeForce RTX4090",
-        "execution": "Separate Native/Jittor environments,serial same physical GPU",
-        "cuda_library_preload": [
-          "libnvrtc.so.13",
-          "libcudart.so.13"
-        ]
+        "execution": "IndependentNative/Jittorservices,serialsamephysicalGPU"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-VL-2B-Instruct",
           "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
-          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "fullfile_manifest": {
+            "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/MM_MODEL_IDENTITY.json",
+            "sha256": "cfc51a76e7221cfd275e3a0f1e79fb58a3f249476a87966f391424bb142fbfda"
+          }
         }
       ],
       "parameters": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "tokenizer": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
         "dtype": "bfloat16",
-        "input": "Original224x224solid-redimage and one-word color question",
+        "tp": 1,
         "tensor_parallel_size": 1,
-        "seed": 7,
         "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
         "attention_backend": "TRITON_ATTN",
-        "vision_attention_backend": "TORCH_SDPA",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.35,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "same_physical_GPU_verified_privately": true,
         "sampling": {
           "max_tokens": 20,
           "temperature": 0.0
         },
-        "max_model_len": 4096,
-        "gpu_memory_utilization": 0.35
+        "input": "Unchanged original224x224solid-redPNG/colorquestion;85renderedTokenIDs and complete serializedvisionfeatures directly passed togenerate.",
+        "vision_attention_backend": "TORCH_SDPA",
+        "skip_mm_profiling": true,
+        "limit_mm_per_prompt": {
+          "image": 1,
+          "video": 0
+        }
       },
       "test_nodes": [],
       "official_examples": [
         "examples/scale_out/example_mm_serve.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r94_native_scale_out_mm",
-        "comparison": "Same checkpoint/tokenizer/image/prompt/model dtype and declared comparable execution config,all numeric and discrete differences preserved."
+        "backend": "IndependentNativePyTorch-vLLM",
+        "run_id": "b_r226_native_scale_out_mm",
+        "comparison": "Sameunchangedoriginal/model/dtype/input/physicalGPU anddeclaredrepresentative; descriptivefirstRaw only."
       },
       "tolerances": {
         "L2": "Approved descriptive actual error audit only;no universal Max threshold/bitwise claim."
       },
       "device_execution": {
+        "parameter_count": 541,
         "parameter_devices": [
           "cuda:0"
         ],
-        "matrix_weight_dtype": "torch.bfloat16",
-        "vision_output_dtype": "torch.bfloat16",
+        "parameter_dtypes": [
+          "torch.bfloat16"
+        ],
+        "all_parameters_jittor_vars": true,
         "fallback_count": 0,
-        "parent_Core_client_exit0": true
+        "client_API_EngineCore_exit0": true
       },
       "performance": {},
       "evidence": [
@@ -15124,19 +15147,34 @@
         "r94_native_scale_out_mm",
         "r94_jittor_scale_out_mm",
         "private-evidence:r94/MM_PAIR_COMPLETE_AUDIT.json",
-        "private-evidence:r94/NVRTC_LIBRARY_PREPARATION.json"
+        "private-evidence:r94/NVRTC_LIBRARY_PREPARATION.json",
+        "b_r226_native_scale_out_mm",
+        "b_r226_jittor_scale_out_mm",
+        {
+          "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/MM_PAIR_COMPLETE_AUDIT.json",
+          "sha256": "4f7af9519ca9042d22c869c8806f2c1e82a64e8cfe6afadaecfb8080c27c904b"
+        },
+        {
+          "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "3cfb3d613816483c857777fbeac7718b8910a1647e9d0db00935fee504af1ff6"
+        },
+        {
+          "artifact": "private-evidence:support-scale-out-register-b-r228/INDEPENDENT_SCALE_OUT_AUDIT.json",
+          "sha256": "2fe8b8a407f5513c4e6ba8eafcfe538201824c72355325d60770f04d15e5dba5"
+        }
       ],
       "limitations": [
-        "Selected bfloat16 TP1 eager TRITON_ATTN model attention/TORCH_SDPA vision;other dtypes/models/default compilation/video/multiple images/distributed scaling unverified.",
-        "First-generation-step Raw only;later Raw/ProcessedLogits/Logprobs/vision intermediate full tensors/KV bytes NOT_COLLECTED. Actual error and token divergence retained.",
-        "Normal visual LayerNorm parameter dtype differs between backends;Jittor FP32 vsNative model dtype;allmain matrix weights and actual vision output verified in model dtype.",
-        "Trusted CUDA SDK NVRTC and CUDART libraries explicitly preloaded for both backends;no Framework source/private patch.",
-        "All outputs completed before normal shutdown;known post-shutdown EngineDead logs retained alongside actual parent/Core exit0.",
-        "Historical R93 original placeholder/view failure retained unchanged;resolved only by exact PR71 candidate,not relabeled as old-run success.",
-        "Common Native Python protocol client for both independent services;direct client underJittor Python not claimed."
+        "Selected bfloat16 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.",
+        "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.",
+        "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.",
+        "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.",
+        "Old0a23R93/R94 baselines/conditions/results preserved separately.",
+        "Exactoriginalimage/question,allrenderfeaturebytes,TokenIDs andlinearbatchpositions match. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately.",
+        "Publicskip-mm-profiling resource-only selection onbothnewservices; actualvisionCUDA/inplacemerge observed; noimagepixelreduction.",
+        "BF16errors andlarge near-zero relativeerrors fullyretained, no numericalthreshold. Bothcurrentparameterdtypes BF16; historical0a23LayerNormdifference not current evidence."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-16",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -15145,9 +15183,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "scope": "Complete selectedoriginalworkflow; limits retained.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "41a7057bae4a0b1c524288dc1ee8ebe0954fe42a",
@@ -15182,15 +15220,28 @@
             }
           },
           "selection": {
-            "reason": "Both exact ScaleOut source members required and nowcomplete within declared representatives.",
+            "reason": "Both exactofficialScaleOutmembers required; bothselectedfulloriginalworkflows complete onnewF2e.",
             "target_level": "L2",
-            "command": "Unmodified official example_mm_serve.py via recorded externalconfiguration;commands redacted inrun.",
-            "reference_command": "Same original input and configuration on independent Native environment."
+            "command": "Unchangedofficial examples/scale_out/example_mm_serve.py againstJittorCUDA; exactcommandshashedprivately.",
+            "reference_command": "Sameoriginal/config/physicalGPU onindependentNativeCUDA."
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r94_jittor_scale_out_mm"
+          "run_id": "b_r226_jittor_scale_out_mm",
+          "l1_status": "PASS_ALL_EIGHT_SELECTED_ORIGINAL_WORKFLOW_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
+          },
+          "version_review": {
+            "current_adapter_commit": "474b78fc9d3796cf14c21387c76247a06ba32cef",
+            "kind": "cuda-recorded-dtype",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r224_jittor_existing_kv_attention_bfloat16"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -15216,72 +15267,111 @@
       "catalog_refs": [
         "example:examples/scale_out/token_generation_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "9d90097690413753afaa28a0d25cc6686a871d6e",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "GPU": "NVIDIA GeForce RTX4090",
-        "execution": "Separate Native/Jittor CUDA environments,serial same GPU"
+        "execution": "IndependentNative/Jittorservices,serialsamephysicalGPU"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "fullfile_manifest": {
+            "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/TEXT_MODEL_IDENTITY.json",
+            "sha256": "fc7f3ac612f66dbb2988a40d2b53865e4664926f968f739d9059d96cfee2c577"
+          }
         }
       ],
       "parameters": {
+        "model": "Qwen/Qwen3-0.6B",
+        "tokenizer": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
         "dtype": "float32",
-        "input": "Original31-token non-thinking EU question",
+        "tp": 1,
         "tensor_parallel_size": 1,
-        "seed": 7,
         "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
         "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.35,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "same_physical_GPU_verified_privately": true,
         "sampling": {
           "max_tokens": 24,
           "temperature": 0.2,
           "detokenize": false
         },
-        "max_model_len": 2048
+        "input": "Unchanged original31-token non-thinking EU question."
       },
       "test_nodes": [],
       "official_examples": [
         "examples/scale_out/token_generation_client.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r93_native_scale_out_text",
-        "comparison": "Same exact official model,weights,tokenizer,input,configuration and GPU;preserve all actual numeric and discrete differences."
+        "backend": "IndependentNativePyTorch-vLLM",
+        "run_id": "b_r226_native_scale_out_text",
+        "comparison": "Sameunchangedoriginal/model/dtype/input/physicalGPU anddeclaredrepresentative; descriptivefirstRaw only."
       },
       "tolerances": {
         "L2": "Descriptive actual first-step full-vocab errors,no universal numeric threshold;exact original API/composition/output/lifecycle checks retained."
       },
       "device_execution": {
+        "parameter_count": 226,
         "parameter_devices": [
           "cuda:0"
         ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameters_jittor_vars": true,
         "fallback_count": 0,
-        "normal_client_API_Core_exit": true
+        "client_API_EngineCore_exit0": true
       },
       "performance": {},
       "evidence": [
         "r93_native_scale_out_text",
         "r93_jittor_scale_out_text",
         "private-evidence:r93/TEXT_PAIR_COMPLETE_AUDIT.json",
-        "private-evidence:r93/SOURCE_IDENTITY_EQUIVALENCE.json"
+        "private-evidence:r93/SOURCE_IDENTITY_EQUIVALENCE.json",
+        "b_r226_native_scale_out_text",
+        "b_r226_jittor_scale_out_text",
+        {
+          "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/TEXT_PAIR_COMPLETE_AUDIT.json",
+          "sha256": "3bffa2bd3ead79879a46a2368e5e8382d9013a7f37c3a21088c47d308d84aec5"
+        },
+        {
+          "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "3cfb3d613816483c857777fbeac7718b8910a1647e9d0db00935fee504af1ff6"
+        },
+        {
+          "artifact": "private-evidence:support-scale-out-register-b-r228/INDEPENDENT_SCALE_OUT_AUDIT.json",
+          "sha256": "2fe8b8a407f5513c4e6ba8eafcfe538201824c72355325d60770f04d15e5dba5"
+        }
       ],
       "limitations": [
-        "Selected original FP32 Qwen3-0.6B text token-generation workflow,original stochastic temperature0.2.",
-        "Eager TP1 TRITON_ATTN;default compilation,other dtypes/models,distributed cluster/throughput/scaling claims NOT_TESTED.",
-        "First-step complete Raw Logits only;later Raw,ProcessedLogits,Logprobs,KV bytes and vision intermediate tensors NOT_COLLECTED. Raw returned dtype recorded separately from stored float32 and model dtype.",
-        "The common Native Python client constructs payloads for both servers. Jittor server/frontend/model execution is tested;direct client execution under Jittor Python NOT_RUN.",
-        "Native and Jittor may log EngineDeadError during requested SIGINT shutdown;all requests finish first,actual owner/Core exits remain explicitly checked."
+        "Selected float32 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.",
+        "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.",
+        "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.",
+        "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.",
+        "Old0a23R93/R94 baselines/conditions/results preserved separately."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-16",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -15290,9 +15380,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "scope": "Complete selectedoriginalworkflow; limits retained.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "9d90097690413753afaa28a0d25cc6686a871d6e",
@@ -15326,15 +15416,28 @@
             }
           },
           "selection": {
-            "reason": "Both exact official group originals required;all selected original model/workflow conditions complete,not one representative source alone.",
+            "reason": "Both exactofficialScaleOutmembers required; bothselectedfulloriginalworkflows complete onnewF2e.",
             "target_level": "L2",
-            "command": "Original token_generation_client.py on Jittor CUDA service;redacted complete server/client commands and immutable hashes in matched run.",
-            "reference_command": "Same unmodified original token_generation_client.py and configuration on independent Native CUDA service."
+            "command": "Unchangedofficial examples/scale_out/token_generation_client.py againstJittorCUDA; exactcommandshashedprivately.",
+            "reference_command": "Sameoriginal/config/physicalGPU onindependentNativeCUDA."
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r93_jittor_scale_out_text"
+          "run_id": "b_r226_jittor_scale_out_text",
+          "l1_status": "PASS_ALL_SELECTED_ORIGINAL_TEXT_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
+          },
+          "version_review": {
+            "current_adapter_commit": "474b78fc9d3796cf14c21387c76247a06ba32cef",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r224_jittor_existing_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"

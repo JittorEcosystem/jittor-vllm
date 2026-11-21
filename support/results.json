@@ -83258,6 +83258,739 @@
         },
         "scope": "DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selectedShareGPTrequests/max32/rate3; real5sscrape/datasource/import/all27originalexpr queries. Full151936FP32Raw firstactualrequest firstgeneratedposition only. LaterRaw/Processed/LP/KV NOT_COLLECTED. CompleteAPIaccepted4outputs retained; latencymetrics are observations not cleanperformance comparisons."
       }
+    },
+    "b_r226_native_scale_out_text": {
+      "run_type": "actual_single_CUDA_model_service_one_original_client",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/scale_out/token_generation_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/scale_out/token_generation_client.py": "cdf8e5eed4c2f71ea0e354c0fbbf4fbafe6d5d8ebfeef528d0d2ec95f7bad0f8"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneactualservice/oneunchangedofficialclientworkflow, notpytestnode. OneHTTPinference.",
+      "actual_model_services": 1,
+      "original_client_count": 1,
+      "original_HTTP_requests": 1,
+      "original_model_requests": 1,
+      "passed_conditions": [
+        "original_main_complete",
+        "original_HTTP200",
+        "original_non_thinking_prompt_and_sampling_preserved",
+        "full_returned_token_ids_and_decoded_text",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "client_API_EngineCore_exit0"
+      ],
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "tokenizer": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.35,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "same_physical_GPU_verified_privately": true,
+        "sampling": {
+          "max_tokens": 24,
+          "temperature": 0.2,
+          "detokenize": false
+        },
+        "input": "Unchanged original31-token non-thinking EU question."
+      },
+      "accepted_output_tokens": 16,
+      "complete_accepted_TokenIDs": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_text_01/accepted_outputs.jsonl",
+        "sha256": "0b14b9c350d82a55ce006378e7618dc4797f542174f0e74c9ec90d13b2546600"
+      },
+      "raw_artifact": "private-evidence:support-scale-out-new-pin-b2-r226/TEXT_PAIR_COMPLETE_AUDIT.json",
+      "raw_sha256": "3bffa2bd3ead79879a46a2368e5e8382d9013a7f37c3a21088c47d308d84aec5",
+      "command": [
+        "<existing-backend-python>",
+        "<held-Core-owner>",
+        "vllm serve Qwen/Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --kv-cache-memory-bytes 536870912 --seed 7"
+      ],
+      "client_identity": "CommonNativePython protocolconsumer; unchangedofficialrunpy; noJittorPythonconsumerclaim.",
+      "limitations": [
+        "Selected float32 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.",
+        "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.",
+        "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.",
+        "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.",
+        "Old0a23R93/R94 baselines/conditions/results preserved separately."
+      ],
+      "receipt": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_text_01/receipt.json",
+        "sha256": "6197d4a4e6e1499cadd10238ceeab0089dc655e26fefe049c4fe27a4a049359d"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_text_01/manager.json",
+        "sha256": "00ac2a07b8d76c3213ba98f55eb85e7bf04fc9cf569b4da543493e890ba12264"
+      },
+      "official_client_response": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_text_01/client_result.json",
+        "sha256": "902f015fdc8fbeb3bbe3e4a1a1fc38444afbf4c69f11ec8f0ae525999209db31"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_text_01/server.log",
+        "sha256": "774bda5383dd9a6125fa626fdef0aa16d7711b2753b20bfc05468e83662edcc2"
+      },
+      "first_actual_prefill_Raw_array": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_text_01/first_actual_request_prefill_raw.npy",
+        "sha256": "0aec2262508ad3c5604492af30f9072dd28ec7afd4b4283b61e4097f4fa660ed"
+      },
+      "first_actual_prefill_Raw_metadata": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_text_01/first_actual_request_prefill_raw.json",
+        "sha256": "d323bf021d924f0528774d371af99fb90717db0a7afb9379e0c3c616971d5d9c"
+      }
+    },
+    "b_r226_jittor_scale_out_text": {
+      "run_type": "actual_single_CUDA_model_service_one_original_client",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/scale_out/token_generation_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/scale_out/token_generation_client.py": "cdf8e5eed4c2f71ea0e354c0fbbf4fbafe6d5d8ebfeef528d0d2ec95f7bad0f8"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneactualservice/oneunchangedofficialclientworkflow, notpytestnode. OneHTTPinference.",
+      "actual_model_services": 1,
+      "original_client_count": 1,
+      "original_HTTP_requests": 1,
+      "original_model_requests": 1,
+      "passed_conditions": [
+        "original_main_complete",
+        "original_HTTP200",
+        "original_non_thinking_prompt_and_sampling_preserved",
+        "full_returned_token_ids_and_decoded_text",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "client_API_EngineCore_exit0"
+      ],
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "tokenizer": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.35,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "same_physical_GPU_verified_privately": true,
+        "sampling": {
+          "max_tokens": 24,
+          "temperature": 0.2,
+          "detokenize": false
+        },
+        "input": "Unchanged original31-token non-thinking EU question."
+      },
+      "accepted_output_tokens": 16,
+      "complete_accepted_TokenIDs": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_text_01/accepted_outputs.jsonl",
+        "sha256": "493084dce994765ffecdabeefa0a90a0efa92148779ecfb6c3a09bc3cd980cd2"
+      },
+      "raw_artifact": "private-evidence:support-scale-out-new-pin-b2-r226/TEXT_PAIR_COMPLETE_AUDIT.json",
+      "raw_sha256": "3bffa2bd3ead79879a46a2368e5e8382d9013a7f37c3a21088c47d308d84aec5",
+      "command": [
+        "<existing-backend-python>",
+        "<held-Core-owner>",
+        "vllm serve Qwen/Qwen3-0.6B --dtype float32 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --kv-cache-memory-bytes 536870912 --seed 7"
+      ],
+      "client_identity": "CommonNativePython protocolconsumer; unchangedofficialrunpy; noJittorPythonconsumerclaim.",
+      "limitations": [
+        "Selected float32 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.",
+        "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.",
+        "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.",
+        "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.",
+        "Old0a23R93/R94 baselines/conditions/results preserved separately."
+      ],
+      "receipt": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_text_01/receipt.json",
+        "sha256": "f509d1342114f5a8df2363b838b7d28a05bf40cb338fa451273c86220698637b"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_text_01/manager.json",
+        "sha256": "63ee5b1d1cb86a32cd4faa263c6eed98332b1ef0eb90aa45f46e8298eb64e11f"
+      },
+      "official_client_response": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_text_01/client_result.json",
+        "sha256": "a0d87a45d69894f86c27a477765fcf4551ef88f308e0793e9df067690f432e8d"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_text_01/server.log",
+        "sha256": "800091fd10d3b7ce5e2f209786865023d2c8f3897288913b72540eecef08c643"
+      },
+      "first_actual_prefill_Raw_array": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_text_01/first_actual_request_prefill_raw.npy",
+        "sha256": "0aec2262508ad3c5604492af30f9072dd28ec7afd4b4283b61e4097f4fa660ed"
+      },
+      "first_actual_prefill_Raw_metadata": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_text_01/first_actual_request_prefill_raw.json",
+        "sha256": "bccc7440380d9e33e8abf0d075eb4dcb797bc415501109353fc5292dd4b2ff99"
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "frontend_active": true,
+      "namespace_owner_is_jittor": true,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r226_native_scale_out_text",
+        "raw_artifact": "private-evidence:support-scale-out-new-pin-b2-r226/TEXT_PAIR_COMPLETE_AUDIT.json",
+        "raw_sha256": "3bffa2bd3ead79879a46a2368e5e8382d9013a7f37c3a21088c47d308d84aec5",
+        "outputs": {
+          "first_actual_request_first_Prefill_Raw": {
+            "dtype": "float32",
+            "elements": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),no floor,nonzero Native",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "request_index": 0,
+            "prompt_Tokens": 31,
+            "Native_output_Tokens": 16,
+            "Jittor_output_Tokens": 16,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "first_divergence_1based": null,
+            "Native_finish": "stop",
+            "Jittor_finish": "stop"
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "tokenizer": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "compilation_config": {
+            "mode": 0
+          },
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 2048,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 2048,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.35,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true,
+          "same_physical_GPU_verified_privately": true,
+          "sampling": {
+            "max_tokens": 24,
+            "temperature": 0.2,
+            "detokenize": false
+          },
+          "input": "Unchanged original31-token non-thinking EU question."
+        },
+        "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
+      }
+    },
+    "b_r226_native_scale_out_mm": {
+      "run_type": "actual_single_CUDA_model_service_one_original_client",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/scale_out/example_mm_serve.py"
+      ],
+      "official_source_sha256": {
+        "examples/scale_out/example_mm_serve.py": "b9c9b9eebb74f193c5aee8dd33b019e0594d3527c47552093f467036f20ffdf7"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneactualservice/oneunchangedofficialclientworkflow, notpytestnode. TwoHTTPcalls/oneinference.",
+      "actual_model_services": 1,
+      "original_client_count": 1,
+      "original_HTTP_requests": 2,
+      "original_model_requests": 1,
+      "passed_conditions": [
+        "original_main_complete",
+        "render_HTTP200_with_image_features",
+        "render_response_directly_passed_to_generate",
+        "generate_HTTP200_and_red_color_expected_output",
+        "full_returned_token_ids_and_decoded_text",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "client_API_EngineCore_exit0"
+      ],
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 541,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "tokenizer": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.35,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "same_physical_GPU_verified_privately": true,
+        "sampling": {
+          "max_tokens": 20,
+          "temperature": 0.0
+        },
+        "input": "Unchanged original224x224solid-redPNG/colorquestion;85renderedTokenIDs and complete serializedvisionfeatures directly passed togenerate.",
+        "vision_attention_backend": "TORCH_SDPA",
+        "skip_mm_profiling": true,
+        "limit_mm_per_prompt": {
+          "image": 1,
+          "video": 0
+        }
+      },
+      "accepted_output_tokens": 2,
+      "complete_accepted_TokenIDs": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/accepted_outputs.jsonl",
+        "sha256": "a8a0673664f01a44c9698c2648295107205db53bb71ebb82afefd20dff4dbaa0"
+      },
+      "raw_artifact": "private-evidence:support-scale-out-new-pin-b2-r226/MM_PAIR_COMPLETE_AUDIT.json",
+      "raw_sha256": "4f7af9519ca9042d22c869c8806f2c1e82a64e8cfe6afadaecfb8080c27c904b",
+      "command": [
+        "<existing-backend-python>",
+        "<held-Core-owner>",
+        "vllm serve Qwen/Qwen3-VL-2B-Instruct --dtype bfloat16 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --kv-cache-memory-bytes 536870912 --seed 7 --mm-encoder-attn-backend TORCH_SDPA --skip-mm-profiling"
+      ],
+      "client_identity": "CommonNativePython protocolconsumer; unchangedofficialrunpy; noJittorPythonconsumerclaim.",
+      "limitations": [
+        "Selected bfloat16 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.",
+        "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.",
+        "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.",
+        "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.",
+        "Old0a23R93/R94 baselines/conditions/results preserved separately.",
+        "Exactoriginalimage/question,allrenderfeaturebytes,TokenIDs andlinearbatchpositions match. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately.",
+        "Publicskip-mm-profiling resource-only selection onbothnewservices; actualvisionCUDA/inplacemerge observed; noimagepixelreduction.",
+        "BF16errors andlarge near-zero relativeerrors fullyretained, no numericalthreshold. Bothcurrentparameterdtypes BF16; historical0a23LayerNormdifference not current evidence."
+      ],
+      "receipt": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/receipt.json",
+        "sha256": "38d3b30bd3fabf6195a84d28e4d330712efe9b527e0b140c5cb1eb2169d5bed6"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/manager.json",
+        "sha256": "2d75c0f7b79a9156341607dd5574faf955d2cf92a11a1b3827230d4de80494d4"
+      },
+      "official_client_response": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/client_result.json",
+        "sha256": "09d275156ec75e45ebc162de9deda9fa2e4ea2e5e9b0d964765284c029993346"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/server.log",
+        "sha256": "c883d4cfb51c491fe177366195f52b21746bdc40fc3548193b21a4d95cb6ba66"
+      },
+      "first_actual_prefill_Raw_array": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/first_actual_request_prefill_raw.npy",
+        "sha256": "6ba8e451d36e9ba5e73ad7fffee5013f98368d4dcdcc1016cbd88bc04cca180d"
+      },
+      "first_actual_prefill_Raw_metadata": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/first_actual_request_prefill_raw.json",
+        "sha256": "6f29c26dacf5443f355ec1edb77808fe8c76cf010eb755e865455bae8a3eff4e"
+      },
+      "actual_vision_and_inplace_merge": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/native_mm_01/vision_observation.json",
+        "sha256": "9b8f27fcbe0a1846cb6a2f37fbb4f4451666d04496ed40dbb3f567b725c6d2b2"
+      }
+    },
+    "b_r226_jittor_scale_out_mm": {
+      "run_type": "actual_single_CUDA_model_service_one_original_client",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b42f1e4c824b4610ca0e81d0784114a8e6c76a50",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/scale_out/example_mm_serve.py"
+      ],
+      "official_source_sha256": {
+        "examples/scale_out/example_mm_serve.py": "b9c9b9eebb74f193c5aee8dd33b019e0594d3527c47552093f467036f20ffdf7"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneactualservice/oneunchangedofficialclientworkflow, notpytestnode. TwoHTTPcalls/oneinference.",
+      "actual_model_services": 1,
+      "original_client_count": 1,
+      "original_HTTP_requests": 2,
+      "original_model_requests": 1,
+      "passed_conditions": [
+        "original_main_complete",
+        "render_HTTP200_with_image_features",
+        "render_response_directly_passed_to_generate",
+        "generate_HTTP200_and_red_color_expected_output",
+        "full_returned_token_ids_and_decoded_text",
+        "actual_cuda_model_parameters",
+        "zero_jittor_fallback",
+        "client_API_EngineCore_exit0"
+      ],
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 541,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "tokenizer": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.35,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "same_physical_GPU_verified_privately": true,
+        "sampling": {
+          "max_tokens": 20,
+          "temperature": 0.0
+        },
+        "input": "Unchanged original224x224solid-redPNG/colorquestion;85renderedTokenIDs and complete serializedvisionfeatures directly passed togenerate.",
+        "vision_attention_backend": "TORCH_SDPA",
+        "skip_mm_profiling": true,
+        "limit_mm_per_prompt": {
+          "image": 1,
+          "video": 0
+        }
+      },
+      "accepted_output_tokens": 2,
+      "complete_accepted_TokenIDs": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/accepted_outputs.jsonl",
+        "sha256": "0ca3be846982e8149be203a007b7a740c6bad983d583e006f97b72023efa8b91"
+      },
+      "raw_artifact": "private-evidence:support-scale-out-new-pin-b2-r226/MM_PAIR_COMPLETE_AUDIT.json",
+      "raw_sha256": "4f7af9519ca9042d22c869c8806f2c1e82a64e8cfe6afadaecfb8080c27c904b",
+      "command": [
+        "<existing-backend-python>",
+        "<held-Core-owner>",
+        "vllm serve Qwen/Qwen3-VL-2B-Instruct --dtype bfloat16 --tensor-parallel-size 1 --enforce-eager --attention-config TRITON_ATTN --kv-cache-memory-bytes 536870912 --seed 7 --mm-encoder-attn-backend TORCH_SDPA --skip-mm-profiling"
+      ],
+      "client_identity": "CommonNativePython protocolconsumer; unchangedofficialrunpy; noJittorPythonconsumerclaim.",
+      "limitations": [
+        "Selected bfloat16 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.",
+        "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.",
+        "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.",
+        "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.",
+        "Old0a23R93/R94 baselines/conditions/results preserved separately.",
+        "Exactoriginalimage/question,allrenderfeaturebytes,TokenIDs andlinearbatchpositions match. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately.",
+        "Publicskip-mm-profiling resource-only selection onbothnewservices; actualvisionCUDA/inplacemerge observed; noimagepixelreduction.",
+        "BF16errors andlarge near-zero relativeerrors fullyretained, no numericalthreshold. Bothcurrentparameterdtypes BF16; historical0a23LayerNormdifference not current evidence."
+      ],
+      "receipt": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/receipt.json",
+        "sha256": "1ad2dd9676f96e52568ed9c3678cb4739918b9b2d80359ace2388fb7961280ff"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/manager.json",
+        "sha256": "af075780ff702b67b02579ac9c5c9d9e611df46e25911fc41abda4e7972884e9"
+      },
+      "official_client_response": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/client_result.json",
+        "sha256": "9b3232dfc77ca55d113cf09797cd9106ae6b6952ccd6d14f9b616a7f086870c9"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/server.log",
+        "sha256": "1d613e81622b6b8ed1d3f04b99b17c2342f3e951b66b01758c20897e89da3a79"
+      },
+      "first_actual_prefill_Raw_array": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/first_actual_request_prefill_raw.npy",
+        "sha256": "544c3e533dc3182de2f0938858a2a239b59de4dd3e749bca5f2bd1b1df3de565"
+      },
+      "first_actual_prefill_Raw_metadata": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/first_actual_request_prefill_raw.json",
+        "sha256": "cf4685fa72657b42b938be5d8d1b7fe9434340e069bc6b89e6aa85722a73a5dd"
+      },
+      "actual_vision_and_inplace_merge": {
+        "artifact": "private-evidence:support-scale-out-new-pin-b2-r226/jittor_mm_01/vision_observation.json",
+        "sha256": "672f99ce4e4d861e7b46c83cfd4411bc43530c16652b17ecdac0134bd5435c83"
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "frontend_active": true,
+      "namespace_owner_is_jittor": true,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r226_native_scale_out_mm",
+        "raw_artifact": "private-evidence:support-scale-out-new-pin-b2-r226/MM_PAIR_COMPLETE_AUDIT.json",
+        "raw_sha256": "4f7af9519ca9042d22c869c8806f2c1e82a64e8cfe6afadaecfb8080c27c904b",
+        "outputs": {
+          "first_actual_request_first_Prefill_Raw": {
+            "dtype": "bfloat16",
+            "elements": 151936,
+            "max_abs": 0.5,
+            "mean_abs": 0.08592040171154729,
+            "p99_abs": 0.2734375,
+            "rmse": 0.10844020240045824,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),nonzero Native,no floor",
+              "zero_reference_count": 0,
+              "max": 1781.8695652173913,
+              "mean": 0.12514204456272993,
+              "p99": 0.8970317460317442
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "request_index": 0,
+            "prompt_Tokens": 85,
+            "Native_output_Tokens": 2,
+            "Jittor_output_Tokens": 2,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "first_divergence_1based": null,
+            "Native_finish": "stop",
+            "Jittor_finish": "stop"
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "tokenizer": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "compilation_config": {
+            "mode": 0
+          },
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 4096,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 4096,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.35,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true,
+          "same_physical_GPU_verified_privately": true,
+          "sampling": {
+            "max_tokens": 20,
+            "temperature": 0.0
+          },
+          "input": "Unchanged original224x224solid-redPNG/colorquestion;85renderedTokenIDs and complete serializedvisionfeatures directly passed togenerate.",
+          "vision_attention_backend": "TORCH_SDPA",
+          "skip_mm_profiling": true,
+          "limit_mm_per_prompt": {
+            "image": 1,
+            "video": 0
+          }
+        },
+        "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -85741,6 +86474,21 @@
             "regression_run_ids": [
               "b_r224_jittor_existing_kv_attention_float32"
             ]
+          },
+          "example:examples/scale_out/token_generation_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual ScaleOut source b42f and public2e Framework are retained. Current474b adds exactly ordinaryMoE grouping and Kimi no-RoPE copy bindings (five precise runtimefiles); existing compute function ASTs, visionRoPE, inplace embedding merge, model weights, HTTP/render/generate and sampling remain unchanged. These new ABIs are unused by the recorded dense Qwen/QwenVL models. Independent product guard/storage/transaction tests pass; actual474b existing KVwrite-to-Attention regression matches this exact dtype, TP1 and TRITON_ATTN. Full104ScaleOut files independently rehashed; original text and image request payloads, serializedvisualfeatures, acceptedTokens, source/position/Raw-row mapping audited. BF16 firstRaw max0.5 retained descriptively; separately actualMRoPE matrix/laterRaw/Processed/Logprobs/KV NC, not asserted equal. No old0a23 history promotion or rewritten actualSHA.",
+            "regression_run_ids": [
+              "b_r224_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/scale_out/example_mm_serve.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Actual ScaleOut source b42f and public2e Framework are retained. Current474b adds exactly ordinaryMoE grouping and Kimi no-RoPE copy bindings (five precise runtimefiles); existing compute function ASTs, visionRoPE, inplace embedding merge, model weights, HTTP/render/generate and sampling remain unchanged. These new ABIs are unused by the recorded dense Qwen/QwenVL models. Independent product guard/storage/transaction tests pass; actual474b existing KVwrite-to-Attention regression matches this exact dtype, TP1 and TRITON_ATTN. Full104ScaleOut files independently rehashed; original text and image request payloads, serializedvisualfeatures, acceptedTokens, source/position/Raw-row mapping audited. BF16 firstRaw max0.5 retained descriptively; separately actualMRoPE matrix/laterRaw/Processed/Logprobs/KV NC, not asserted equal. No old0a23 history promotion or rewritten actualSHA.",
+            "regression_run_ids": [
+              "b_r224_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
           }
         }
       }
