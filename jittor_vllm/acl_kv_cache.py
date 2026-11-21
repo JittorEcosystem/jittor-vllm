@@ -56,8 +56,8 @@ def write_packed(key, value, cache, slot_mapping, slots=None):
             continue
         block, offset = divmod(slot, block_size)
         # Preserve all four logical axes and the existing K/V concatenation.
-        cache[block, :, offset, :dim] = key[token]
-        cache[block, :, offset, dim:] = value[token]
+        cache[block, :, offset, :dim].copy_(key[token])
+        cache[block, :, offset, dim:].copy_(value[token])
     return cache
 
 

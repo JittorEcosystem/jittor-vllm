@@ -24,6 +24,9 @@ def arrays(monkeypatch):
         def stride(self): return tuple(n // self.data.itemsize for n in self.data.strides)
         def __getitem__(self, key): return Tensor(self.data[key])
         def __setitem__(self, key, value): self.data[key] = value.data
+        def copy_(self, value):
+            self.data[...] = value.data
+            return self
         def cpu(self): return self
         def numpy(self): return self.data
         def reshape(self, shape): return Tensor(self.data.reshape(shape))
