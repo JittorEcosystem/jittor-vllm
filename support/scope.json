@@ -3144,25 +3144,100 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/score.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "framework_source": "2e46cfc373953940817450afa7354f696419bef2",
+        "runtime": "Public V1 GPU pooling runner; MEAN normalized embeddings and original bi-encoder cosine postprocessing"
+      },
+      "models": [
+        {
+          "checkpoint": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "file_manifest": {
+            "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+            "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+        "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+        "official_source": "examples/basic/offline_inference/score.py",
+        "original_calls": 1,
+        "score_count": 2,
+        "input": "One France query and original Brazil/France document pair"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/basic/offline_inference/score.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "b_r179_native_e5_score_offline",
+        "comparison": "Same public original/model/tokenizer/CLI settings/inputs/GPU; strict actual query/doc vector and score mapping"
+      },
+      "tolerances": {
+        "policy": "Descriptive complete score/input-vector Max/Mean/P99/RMSE,relative error,nonfinite; no new numerical threshold"
+      },
+      "device_execution": {
+        "parameter_count": 149,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameters_jittor_vars": true,
+        "fallback_count": 0,
+        "owner_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "run_id": "b_r179_jittor_e5_score_offline",
+          "reference_run_id": "b_r179_native_e5_score_offline",
+          "artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+          "sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77"
+        }
+      ],
+      "limitations": [
+        "Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.",
+        "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.",
+        "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.",
+        "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.",
+        "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -3171,7 +3246,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r179_jittor_e5_score_offline",
+          "coverage_complete": false,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_DECLARED_E5_BIENCODER",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All2 final FP32 scores and3 actual384D cosine-input vectors"
+          },
+          "selection": {
+            "reason": "The official model CLI supports this available E5 bi-encoder; selected Bert warmup was independently fixed,while crossencoder/meta and specialized architecture gaps remain separate",
+            "target_level": "L2",
+            "command": "Byte-preserved examples/basic/offline_inference/score.py with public --model E5-small-v2 and declared FP32 TP1 eager V1 TRITON configuration",
+            "reference_command": "Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -11433,7 +11524,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: BAAI/bge-reranker-base server+cohereSDK; defaultweightsabsent; zeroKVprecondition. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11476,7 +11570,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: realColBERT checkpoint e.ganswerai-colbert-small-v1/GTE-ModernColBERT/Jina-ColBERT required; absent. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11519,7 +11616,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: ModernVBERT/colmodernvbert-merged required; absent. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11562,7 +11662,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: athrael-soju/colqwen3.5-4.5B-v3 required; absent. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11605,7 +11708,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: TomoroAI/tomoro-colqwen3-embed-4b required; absent. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11648,7 +11754,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "Prior new-Framework CPU conversion workflow completed and retained in frozen evidence; not a new CUDA model run.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11691,7 +11800,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: trueQwen3-Reranker-0.6B orseqclscheckpoint required; localgenericLM not quality-equivalent. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11734,7 +11846,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: trueQwen3-Reranker/seqclscheckpoint andtemplate; absent; sharedzeroKV. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11777,7 +11892,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: declaredreranker server e.gBAAI-base; absentdefault; sharedzeroKV. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11804,25 +11922,100 @@
       "catalog_refs": [
         "example:examples/pooling/score/score_api_online.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "framework_source": "2e46cfc373953940817450afa7354f696419bef2",
+        "runtime": "Public V1 GPU pooling runner; MEAN normalized embeddings and original bi-encoder cosine postprocessing"
+      },
+      "models": [
+        {
+          "checkpoint": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "file_manifest": {
+            "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+            "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json",
+          "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "model_usage": "Unchanged vLLM public bi-encoder scoring: independent MEAN normalized embeddings then original FP32 F.cosine_similarity",
+        "client": "Owner official LLM.score for offline; common independent Native CPU official requests client for both online CUDA servers",
+        "official_source": "examples/pooling/score/score_api_online.py",
+        "original_calls": 3,
+        "score_count": 5,
+        "input": "Three unchanged query/document forms: one-to-one,one-to-many,two-to-two zip;1+2+2 scores"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/score/score_api_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "b_r179_native_e5_score_online",
+        "comparison": "Same public original/model/tokenizer/CLI settings/inputs/GPU; strict actual query/doc vector and score mapping"
+      },
+      "tolerances": {
+        "policy": "Descriptive complete score/input-vector Max/Mean/P99/RMSE,relative error,nonfinite; no new numerical threshold"
+      },
+      "device_execution": {
+        "parameter_count": 149,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameters_jittor_vars": true,
+        "fallback_count": 0,
+        "owner_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "run_id": "b_r179_jittor_e5_score_online",
+          "reference_run_id": "b_r179_native_e5_score_online",
+          "artifact": "private-evidence:support-score-register-b-r181/PRIMARY_B_SCORE_COMPLETE_AUDIT.json",
+          "sha256": "b188f530809ebe0ccf3f0d162f37d94b81af40a73cebaf6185b9c772d3410b77"
+        }
+      ],
+      "limitations": [
+        "Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.",
+        "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.",
+        "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.",
+        "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.",
+        "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -11831,7 +12024,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r179_jittor_e5_score_online",
+          "coverage_complete": false,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_DECLARED_E5_BIENCODER",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All5 final FP32 scores and9 actual384D cosine-input vectors"
+          },
+          "selection": {
+            "reason": "The official model CLI supports this available E5 bi-encoder; selected Bert warmup was independently fixed,while crossencoder/meta and specialized architecture gaps remain separate",
+            "target_level": "L2",
+            "command": "Byte-preserved examples/pooling/score/score_api_online.py with public --model E5-small-v2 and declared FP32 TP1 eager V1 TRITON configuration",
+            "reference_command": "Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -11863,7 +12072,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: defaultllama-nemotron-rerank-1b-v2 absent; template-selected genuine reranker needed. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11906,7 +12118,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: trainedBGE/Qwen3/mxbai/Nemotron templates/checkpoints absent; no genericLM qualityclaim. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11949,7 +12164,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: Jina-reranker-m0/Qwen3-VL-Reranker2B required; localQwen3-VL-Instruct not same scoring head. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -11992,7 +12210,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: Jina-reranker-m0 orQwen3-VL-Reranker2B absent; no inputimage generation substitute. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
@@ -12035,7 +12256,10 @@
       "device_execution": null,
       "performance": {},
       "evidence": [],
-      "limitations": [],
+      "limitations": [
+        "CUDA NOT_RUN prerequisite: actualJina/Qwen3VLrerankerweights absent; generativeVL not scoring checkpoint. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      ],
       "owner": null,
       "reviewed_at": null,
       "review_when": [
