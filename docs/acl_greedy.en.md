@@ -2,6 +2,13 @@
 
 [中文](acl_greedy.md)
 
+The current vLLM layer cache has logical shape `[B,H,N,2*D]`; physical strides
+may interleave layers or use a different H/N order. ACL writes the K/V halves
+using these four axes in the original allocation. Reads gather only blocks
+used by the current batch, convert to `[used_blocks,2,N,H,D]`, and remap a local
+block table for the original public paged attention. No K/V flattening masks
+shape errors, writes preserve storage/aliases, and Host work is integer metadata.
+
 V1 slot mapping uses Host block-table metadata and explicit ACL transfer.
 Original registry registration, key expansion and formal warmup order remain.
 Its ACL compile hook warms the same provider with cross-block and padding

@@ -147,6 +147,11 @@ def flash_attn_varlen_paged(query, kv_cache, cu_seqlens_q, seqused_k,
     What stays here is the vLLM-shaped signature and the host-side metadata the
     caller has already converted once for the whole forward pass.
     """
+    from .buffers import _acl_active
+    if _acl_active(jt) and len(kv_cache.shape) == 4:
+        from .acl_kv_cache import compact_for_attention
+        kv_cache, block_table = compact_for_attention(
+            query, kv_cache, seqused_k, block_table, key_lengths=sk)
     return jt.nn.paged_attention(
         query, kv_cache, cu_seqlens_q, seqused_k, block_table,
         scale=softmax_scale, causal=causal, query_lengths=cq, key_lengths=sk)
@@ -161,7 +166,12 @@ def reshape_and_cache_kv_v1(key, value, kv_cache, slot_mapping, slots=None,
     attention reads the current key/value directly and this write is only for
     the *next* token -- there the caller's own end-of-layer sync is enough.
     """
-    jt.nn.reshape_and_cache(key, value, kv_cache, slot_mapping, slots=slots)
+    from .buffers import _acl_active
+    if _acl_active(jt) and len(kv_cache.shape) == 4:
+        from .acl_kv_cache import write_packed
+        write_packed(key, value, kv_cache, slot_mapping, slots=slots)
+    else:
+        jt.nn.reshape_and_cache(key, value, kv_cache, slot_mapping, slots=slots)
     if no_sync:
         return
     jt.sync([kv_cache])

@@ -2,6 +2,12 @@
 
 [English](acl_greedy.en.md)
 
+当前 vLLM 每层缓存的逻辑布局为 `[B,H,N,2*D]`，物理 stride 可以跨层或采用
+不同的 H/N 顺序。ACL 接入直接按这四个轴写入原缓存的 K/V 两半，不把缓存换成
+Jittor 的五维布局。读取时只 gather 当前请求使用的物理块，转换为
+`[used_blocks,2,N,H,D]` 并重映射局部 block table，交给原公开 paged attention。
+不展平 K/V 来掩盖维度错误；写入保留原分配及别名，Host 只处理整数元数据。
+
 V1 slot mapping 已使用 Host block-table 元数据计算与显式 ACL 传输。
 它的原 registry 注册、key 展开及正式 warmup 顺序保留；ACL 的 compile 接入
 预热同一个 provider，计算跨块及 padding 样本、实际传输、同步检查 ACL 驻留并
