@@ -8438,46 +8438,125 @@
       "catalog_refs": [
         "example:examples/features/speculative_decoding/spec_decode_offline.py"
       ],
-      "status": "blocked",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "d4f1b6883e858318ea444bdcd060ee9857224d6e",
+      "adapter_commit": "0e9e9247159af3932e941e9e792d660c4c14c73b",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
-        "os": "Linux x86_64",
-        "gpu": "NVIDIA GeForce RTX 4090",
-        "driver": "580.178.04",
-        "cuda_toolkit": "13.0.88"
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
       },
       "models": [
-        "Qwen/Qwen3-0.6B"
+        {
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "fullfile_manifest": {
+            "artifact": "private-evidence:support-ngram-new-pin-b2-r211/MODEL_IDENTITY.json",
+            "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
+          }
+        }
       ],
       "parameters": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
         "dtype": "bfloat16",
-        "input": "Four original random 128-token prompts, 64 output tokens each, TP1, eager, N-gram k=2, lookup 1..4",
-        "attention_backend": "TRITON_ATTN"
+        "seed": 0,
+        "tp": 1,
+        "enforce_eager": true,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "attention": "AttentionBackendEnum.TRITON_ATTN",
+        "use_v2_model_runner": false,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": 536870912,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "log_stats": true,
+        "speculative_method": "ngram",
+        "num_speculative_tokens": 2,
+        "prompt_lookup_min": 1,
+        "prompt_lookup_max": 4,
+        "attention_backend": "TRITON_ATTN",
+        "dataset": "random",
+        "dataset_seed": 7,
+        "actual_engine_seed": 0,
+        "input": "Four unchanged official random128 inputToken requests, originalgreedy max64 outputs each; actual512 input/256 outputTokens each backend. Ngram k2/lookup1..4 selectedCLI, not scriptdefaults.",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "sampling_seed": null,
+        "sampling_temperature": 0,
+        "max_tokens": 64,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true,
+        "tensor_parallel_size": 1
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/speculative_decoding/spec_decode_offline.py"
       ],
-      "oracle": "Independent native vLLM 0.29.0 on the same RTX 4090 with the same attention backend.",
+      "oracle": {
+        "backend": "Independent NativePyTorch-vLLM0.29 actualowner1/privatefinalization",
+        "run_id": "b_r211_native_ngram_original_harness_finalize_error",
+        "comparison": "Completeoriginal4outputs/counters andRaw retained, independentexit0 formalreference NOT established."
+      },
       "tolerances": "Official script: exact complete output token sequences. Independent numerical audit: exact raw logits, public logprobs and ranks.",
-      "device_execution": "Jittor CUDA model parameters and zero runtime fallbacks verified in the worker.",
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.bfloat16"
+        ],
+        "parameter_count": 226,
+        "fallback_count": 0,
+        "all_parameters_jittor_vars": true,
+        "Jittor_owner_Core_exit0": true,
+        "Native_reference_owner_exit": 1,
+        "Native_final_Core_wait": "NOT_COLLECTED"
+      },
       "performance": "This installed-combination audit is for correctness; previous benchmark figures retain their original baseline.",
       "evidence": [
         "ngram_merged_official_jittor",
         "ngram_merged_official_native_triton",
-        "b_r139_jittor_ngram_impact_blocked"
+        "b_r139_jittor_ngram_impact_blocked",
+        "b_r211_native_ngram_original_harness_finalize_error",
+        "b_r211_jittor_ngram_original",
+        {
+          "artifact": "private-evidence:support-ngram-new-pin-b2-r211/NGRAM_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "b12fae1c2532f61970d088c59281eda46fa90ba433ab4cb287cb1ec4933cb7c3"
+        },
+        {
+          "artifact": "private-evidence:support-ngram-new-pin-b2-r211/REQUEST3_FIRST_RAW_WINNER_AUDIT.json",
+          "sha256": "d7eaaf949b0ac79cfc09b8a242ebed7bdc5d99842a45c534c413a2e2f319736d"
+        },
+        {
+          "artifact": "private-evidence:support-ngram-new-pin-b2-r211/NATIVE_ORIGINAL_COMPLETE_HARNESS_FINALIZATION_ERROR.json",
+          "sha256": "7a0df778875611f1de754bd14c490a1759d5e276a1a816964c4b6f22614df953"
+        },
+        {
+          "artifact": "private-evidence:support-ngram-new-pin-b2-r211/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "758aa409a9514e72e8579c595dde6f40dc1b34ea4b99d47cfbe9c479117cfc68"
+        },
+        {
+          "artifact": "private-evidence:support-ngram-partial-register-b-r213/PRIMARY_B_NGRAM_PARTIAL_AUDIT.json",
+          "sha256": "57460d6dd04eb39ee4bb7fad7290a4bd6ff230735de867ae62a86f827f447a8f"
+        }
       ],
       "limitations": [
-        "CUDA TP1 eager greedy N-gram only; the other speculative methods and chips were not rerun.",
-        "Native automatic attention selection and explicit TRITON_ATTN are separate comparisons.",
-        "Current independent candidate environment with FlashInfer0.6.18 cannot initialize its Sampler: torch.torch_version is absent. Official generation NOT_RUN. This does not rewrite or disprove the prior successful installation record.",
-        "Parent main and candidate both fail the same minimal FlashInfer import; the compatibility blocker is separate from FP32 LM Head math. No sampler override or unchecked package change was used."
+        "Selected Qwen3-0.6B BF16, TP1, eager, TRITON_ATTN configuration: four random 128-Token inputs and max64 output Tokens, ngram k2 and lookup1..4. These are selected existing CLI settings, not script defaults. Dataset seed7; original engine seed0 retained.",
+        "Native completed all four original outputs (256 Tokens) and printed speculative counters, then the private JSON finalizer failed on a tuple key. Actual owner exit1 is retained; final Native worker snapshot and Core wait were not collected. Jittor owner/Core exit0 and fallback0.",
+        "Formal L2 remains not_evaluated because the successful Native reference lifecycle gate is unmet. Complete private Token, first-Prefill Raw and counter comparisons are retained separately as numerical_comparison, without a formal descriptive_complete claim.",
+        "Three full 64-Token outputs match. Request3 diverges at Token1: Native Raw has an exact maximum tie (23364 and128076 at9.8125); Jittor has a unique maximum128076 at9.875. Both actual choices belong to their own Raw maximum set. Whole source-batch compositions differ; no Adapter bug or numerical cause is attributed.",
+        "The 607744 first-Prefill BF16 values are stored losslessly as FP32. Per-request input, positions, selected row, stage and dtype match; full source-batch differences are explicit. Later Raw, Processed Logits, logprobs and full KV were not collected.",
+        "Historical d4f1/F2e FlashInfer failure remains at its actual source. The current official sampler0 configuration is supported. The prior2ce116/F2e four-request publication is retained, but its external raw archive was unavailable to this bounded audit. Old 0a23 position49 and MaxAbs0.5078125 evidence is unchanged.",
+        "The whole three-source/four-case Speculative Decoding task remains PARTIAL. Hidden-state FX, MLP draft-model requirements and other Eagle/MTP/custom workflows are not covered. No general losslessness or performance claim."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-19",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -8486,23 +8565,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "blocked",
-          "run_id": "b_r139_jittor_ngram_impact_blocked",
+          "status": "partial",
+          "run_id": "b_r211_jittor_ngram_original",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
           "coverage_complete": false,
-          "l1_status": "BLOCKED_FRAMEWORK_API_BEFORE_GENERATION",
+          "l1_status": "JITTOR_ORIGINAL_WORKFLOW_COMPLETE_REFERENCE_FINALIZATION_GAP",
           "l2_audit": {
             "status": "not_evaluated",
-            "reason": "No generated outputs or Raw vectors in current failed initialization"
+            "reason": "Nativeactualprivateowner1 and missingfinalCorewait/worker_after prevent a formalexit0 reference; completeprivatenumericalcomparison exists separately."
           },
-          "scope": "Current independent environment only; prior successful configuration remains in validation_history with its actual source/run",
+          "scope": "SelectedNgramneworiginalresult only; wholeSpeculativePARTIAL, no formalL2pass",
           "selection": {
-            "reason": "Original N-gram script on the promoted defaults; separate frozen workload and long-input audit.",
+            "reason": "RevisitoldSampler-onlyblock via officialsampler0 and current2e existinglocalQwen; preserve published2ce record and Nativeharnessfinalizationgap.",
             "target_level": "L1",
-            "reference_command": "${NGRAM_STATE}/torch-reference/bin/python ${NGRAM_STATE}/checks_slurm/official_control.py ${NGRAM_STATE}/gpu-evidence/official-native-triton ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output",
-            "command": "${NGRAM_STATE}/jt-installed/bin/python ${NGRAM_STATE}/checks_slurm/observe_official.py ${NGRAM_STATE}/gpu-evidence/official-jittor ${NGRAM_STATE}/adapter/upstream/vllm/examples/features/speculative_decoding/spec_decode_offline.py --method ngram --model-dir ${NGRAM_STATE}/verified-model --dataset-name random --random-input-len 128 --random-output-len 64 --num-prompts 4 --output-len 64 --num-spec-tokens 2 --prompt-lookup-min 1 --prompt-lookup-max 4 --max-model-len 512 --tp 1 --seed 7 --enforce-eager --print-output"
+            "command": "Unchangedofficial spec_decode_offline.py; --methodngram/Qwen3-0.6B/random4x128/max64/k2/lookup1..4/TP1/eager/datasetseed7,declaredBF16TRITON/KV512MiB/batch512/util.5",
+            "reference_command": "Same source/config/GPU Nativeactualoriginalmaincompleted; owner1privatefinalization, not a formalpassingreference"
           },
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
@@ -8536,6 +8615,11 @@
                 "dtype": "bfloat16"
               }
             }
+          },
+          "version_review": {
+            "current_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+            "kind": "identical-runtime-source",
+            "actual_original_run_unchanged": true
           }
         },
         "rocm": {
