@@ -70,10 +70,12 @@ def test_public_registry_ownership_and_rollback(monkeypatch):
     dispatcher=api._OpsDispatcher(None)
     monkeypatch.setattr(api,'_library_state',lambda:{'dispatcher':dispatcher})
     target=SimpleNamespace(ops=dispatcher,library=api);name='moe-rows-'+uuid4().hex
-    with tx.runtime_hook(name):assert ops.register(target)==('shuffle_rows','batched_moe_align_block_size')
+    with tx.runtime_hook(name):assert ops.register(target)==('shuffle_rows','moe_align_block_size','batched_moe_align_block_size')
     bound=dispatcher._moe_C.shuffle_rows
     assert bound._schema=='_moe_C::'+ops._SCHEMA
     assert bound._implementations['CompositeExplicitAutograd'] is ops.shuffle_rows
+    assert dispatcher._moe_C.moe_align_block_size._schema=='_moe_C::'+ops._ALIGN_SCHEMA
+    assert dispatcher._moe_C.moe_align_block_size._implementations['CompositeExplicitAutograd'] is ops.moe_align_block_size
     assert dispatcher._moe_C.batched_moe_align_block_size._schema=='_moe_C::'+ops._BATCHED_SCHEMA
     assert dispatcher._moe_C.batched_moe_align_block_size._implementations['CompositeExplicitAutograd'] is ops.batched_moe_align_block_size
     tx.release_runtime_hooks(name)
