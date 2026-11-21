@@ -77080,6 +77080,476 @@
         "sha256": "f0429216ac79960ab5ae61fd4fa1d2b473fb3d278387d7ddd17168e32c7c8f22"
       },
       "scope": "2 cases per actualdtype in one process,not additionalexecution/model/officialnodes"
+    },
+    "b_r196_native_pause_dp4_half": {
+      "run_type": "actual_unchanged_official_DP4_pause_resume_workflow",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "hardware_device_count": 4,
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/features/pause_resume/data_parallel_pause_resume.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/data_parallel_pause_resume.py": "c8fc0f86187f1978a577a35fcdb3973f8bbeff4d15ced18c7a9b044c8a468454"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One unchanged original client workflow. Not four requests, not whole Pause group.",
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0",
+        "cuda:1",
+        "cuda:2",
+        "cuda:3"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "parameter_count_per_worker": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 4,
+        "enforce_eager": true,
+        "gpu_memory_utilization": 0.5,
+        "attention_backend": "automatic, actual Native FLASH_ATTN and Jittor TRITON_ATTN",
+        "model_runner": "automatic V2",
+        "kv_cache_memory_bytes": "original profile, no explicit override",
+        "seed": 0,
+        "input": "Unchanged official single streaming dragon-story prompt; max_tokens50, default original sampling, keep pause3s, original gap>=2.7",
+        "prompt": "Write a long story about a dragon. Once upon a time",
+        "max_tokens": 50,
+        "sampling": "Only model/prompt/max_tokens50/streamTrue explicitly set by unchanged client; no private temperature/seed override",
+        "same_physical_four_GPU_pair_verified_privately": true,
+        "original_base_URL": "http://localhost:8000 in separate network namespace because host8000 occupied",
+        "shared_consumer": "Native Python CPU client for both model services, no Jittor-local SDK coverage claim",
+        "numerical_L2": "not_applicable scheduler/protocol contract"
+      },
+      "raw_artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/client/client_result.json",
+      "raw_sha256": "85ba2bc5db4f42594c186ed2dd85ba592659ef007caaa621c35d3ba3dbf07223",
+      "receipt": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/receipt.json",
+        "sha256": "4407c97afec3bfef6de6202877b642df0c7811d94e21dfda01c66d4ed9100501"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/client/client.log",
+        "sha256": "20840633c6f13c59e1a8e3b7b537cf1e39bb2a6205ee4e788dec06f2d653f2d5"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/server.log",
+        "sha256": "5339baac802ce410249d75d9bdcbbdadfbb8eeb4d342f53b80043816a65387b5"
+      },
+      "manager_wait": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/manager_wait.json",
+        "sha256": "244620eb325b892f2f7882aa46e1b0f6d3c870ff27fdc08ceda794efed5fcc7d"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/DP4_PAIR_AUDIT.json",
+        "sha256": "cbf152773392b48e3e6a8de5f049a6e5ae93fb057cc907ebc85368cd07d3ef84"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "825def8a2496a054d6076fbb30a11aefa331d185fe5e30a00e205c93dfc27b74"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/MODEL_IDENTITY_FINAL_RECHECK.json",
+        "sha256": "50273dd5d45708f56c46020f267fe37d32f2635636161778260a80606e86ba6e"
+      },
+      "owner_exit_code": 0,
+      "client_exit_code": 0,
+      "actual_owned_process_waits": [
+        {
+          "name": "VLLM_DP_Coordinator",
+          "exitcode": -15,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP3",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_0",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_1",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_3",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_2",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP2",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP0",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP1",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "owned_API_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_DP_coordinator_exit_code": -15,
+      "nested_worker_OS_wait": "NOT_COLLECTED_DIRECT_WAIT; original graceful-worker-exit logs retained",
+      "original_request_count": 1,
+      "nonempty_text_chunks": 50,
+      "chunks_are_not_TokenIDs": true,
+      "accepted_Token_IDs": "NOT_COLLECTED_BY_ORIGINAL_CLIENT",
+      "finish_reason": "length",
+      "pause_keep_HTTP_status": 200,
+      "resume_HTTP_status": 200,
+      "original_stdout_pause_gap_s_rounded": 3.035,
+      "complete_output_text_retained_privately": true,
+      "four_rank_device_map": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/DP4_PAIR_AUDIT.json",
+        "sha256": "cbf152773392b48e3e6a8de5f049a6e5ae93fb057cc907ebc85368cd07d3ef84"
+      },
+      "worker_proofs": {
+        "before": [
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371045_before.json",
+            "sha256": "6561d5b75ad558627639c35a465c450ef357661b0ddc3f7e9fc21a88648cd699"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371050_before.json",
+            "sha256": "58bc87bebc309dbbef52bb55fe464418bf491cf504527df32c6c7b68ceef4f40"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371053_before.json",
+            "sha256": "cc061fe062ab09cb1bd660c671ad7844cc0c00449cb727896db435feca7006a4"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371055_before.json",
+            "sha256": "6ab28e74e8e13aa49e5c627f3804f8d0ca55b24f4ff2c1f27187f25f092699ab"
+          }
+        ],
+        "after": [
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371045_after.json",
+            "sha256": "e21c874b9f6880503687b42d32e195a5af4eb7c53477de59684750a2f70f6a2e"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371050_after.json",
+            "sha256": "6c68b11f0fc1ce4fb6882192d0326c2d62683c656b177e94fe0192b992ea4915"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371053_after.json",
+            "sha256": "ad3d03d8bd4d9c73c56eec5d86aa333cc5b2fad3e44a6f102315afc6885b4bbb"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/native_dp4_half_01/worker_2371055_after.json",
+            "sha256": "99b05a8d46dc33f2312f95b089ac2835216a79dc6e7b323e633a2edd4d51fab3"
+          }
+        ]
+      },
+      "l1_status": "PASS_ORIGINAL_DP4_KEEP_RESUME",
+      "resource_guard_triggered": false,
+      "peak_own_MiB_per_selected_physical_GPU_in_declared_order": [
+        11812,
+        11812,
+        11812,
+        11812
+      ],
+      "delays_note": "Jit gap15.100s retained; no maximum timing claim. Shared PR130 compilation lock wait and per-run/private-vs-shared cache state are explicit private evidence.",
+      "whole_task_count_contribution": "NONE_BY_THIS_RECORD; whole Pause group remainsPARTIAL due offline R195.",
+      "numerical_L2_applicability": {
+        "status": "not_applicable",
+        "reason": "Existing original scheduling/protocol contract: source/model/device/HTTP/timing/completion/lifecycle only. No new tensor accuracy threshold or Raw requirement.",
+        "raw_logits": "NOT_COLLECTED_NOT_APPLICABLE",
+        "processed_logits": "NOT_COLLECTED",
+        "logprobs": "NOT_COLLECTED",
+        "actual_Token_firstdiv": "NOT_COLLECTED_BY_ORIGINAL_CLIENT"
+      }
+    },
+    "b_r196_jittor_pause_dp4_half": {
+      "run_type": "actual_unchanged_official_DP4_pause_resume_workflow",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "hardware_device_count": 4,
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/features/pause_resume/data_parallel_pause_resume.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/data_parallel_pause_resume.py": "c8fc0f86187f1978a577a35fcdb3973f8bbeff4d15ced18c7a9b044c8a468454"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One unchanged original client workflow. Not four requests, not whole Pause group.",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0",
+        "cuda:1",
+        "cuda:2",
+        "cuda:3"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "parameter_count_per_worker": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 4,
+        "enforce_eager": true,
+        "gpu_memory_utilization": 0.5,
+        "attention_backend": "automatic, actual Native FLASH_ATTN and Jittor TRITON_ATTN",
+        "model_runner": "automatic V2",
+        "kv_cache_memory_bytes": "original profile, no explicit override",
+        "seed": 0,
+        "input": "Unchanged official single streaming dragon-story prompt; max_tokens50, default original sampling, keep pause3s, original gap>=2.7",
+        "prompt": "Write a long story about a dragon. Once upon a time",
+        "max_tokens": 50,
+        "sampling": "Only model/prompt/max_tokens50/streamTrue explicitly set by unchanged client; no private temperature/seed override",
+        "same_physical_four_GPU_pair_verified_privately": true,
+        "original_base_URL": "http://localhost:8000 in separate network namespace because host8000 occupied",
+        "shared_consumer": "Native Python CPU client for both model services, no Jittor-local SDK coverage claim",
+        "numerical_L2": "not_applicable scheduler/protocol contract"
+      },
+      "raw_artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/client/client_result.json",
+      "raw_sha256": "aee66cdc4920ea402904d213980bc3dd2b776d4c7a6010235d64bf71f4598c01",
+      "receipt": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/receipt.json",
+        "sha256": "d9dae802bdb8199bc8e99bfa35096749b55645d24d4f5cbd412c48afbcf3db02"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/client/client.log",
+        "sha256": "e83ea9c95f1010e4b7f8e81dcaae885759453d0279815da5ce4b8798fa3d48e7"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/server.log",
+        "sha256": "cccfb6f14243b0437a22195d9f509114aaa751e7a3fdae9f07daceffc5f363ce"
+      },
+      "manager_wait": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/manager_wait.json",
+        "sha256": "6070ff8025770b5874a0de3ad24a4d947ca8069f479e61908b5891a604799753"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/DP4_PAIR_AUDIT.json",
+        "sha256": "cbf152773392b48e3e6a8de5f049a6e5ae93fb057cc907ebc85368cd07d3ef84"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "825def8a2496a054d6076fbb30a11aefa331d185fe5e30a00e205c93dfc27b74"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/MODEL_IDENTITY_FINAL_RECHECK.json",
+        "sha256": "50273dd5d45708f56c46020f267fe37d32f2635636161778260a80606e86ba6e"
+      },
+      "owner_exit_code": 0,
+      "client_exit_code": 0,
+      "actual_owned_process_waits": [
+        {
+          "name": "VLLM_DP_Coordinator",
+          "exitcode": -15,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP1",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP0",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_3",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_1",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_2",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP3",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "ApiServer_0",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "name": "EngineCore_DP2",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "owned_API_exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_DP_coordinator_exit_code": -15,
+      "nested_worker_OS_wait": "NOT_COLLECTED_DIRECT_WAIT; original graceful-worker-exit logs retained",
+      "original_request_count": 1,
+      "nonempty_text_chunks": 42,
+      "chunks_are_not_TokenIDs": true,
+      "accepted_Token_IDs": "NOT_COLLECTED_BY_ORIGINAL_CLIENT",
+      "finish_reason": "stop",
+      "pause_keep_HTTP_status": 200,
+      "resume_HTTP_status": 200,
+      "original_stdout_pause_gap_s_rounded": 15.1,
+      "complete_output_text_retained_privately": true,
+      "four_rank_device_map": {
+        "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/DP4_PAIR_AUDIT.json",
+        "sha256": "cbf152773392b48e3e6a8de5f049a6e5ae93fb057cc907ebc85368cd07d3ef84"
+      },
+      "worker_proofs": {
+        "before": [
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2428153_before.json",
+            "sha256": "fa69739aa0ce896f0d50e4c12b4ab5ae02fe158eafb45a1dc7a529f8280a9346"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2428225_before.json",
+            "sha256": "a1e8f94e028ba28b76401e340adf1a781be769ab7db579022cfac0390c596d9f"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2428232_before.json",
+            "sha256": "56f0492adc8a1ef97d9d59cf6c8c754eb1cd0893c049e76d148b15cfc173d013"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2429963_before.json",
+            "sha256": "efccd52ea971611018623d72abc9781088dd55957d2f376d35ad7c6f27296ebc"
+          }
+        ],
+        "after": [
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2428153_after.json",
+            "sha256": "a7ffbd952d2b10047e19b675e59525f4846331c7bdc6129f6d935adc15af0ffc"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2428225_after.json",
+            "sha256": "d94d20037fc1d253ad8d6211ae0fd591157fdd53620f09bf4d8435374a7f0065"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2428232_after.json",
+            "sha256": "abeebe14c7ad40e640731864bb8b4322f3286e3a1d09cb15b6f73594a341d5f2"
+          },
+          {
+            "artifact": "private-evidence:support-pause-resume-dp4-new-pin-b2-r196/jittor_dp4_half_02/worker_2429963_after.json",
+            "sha256": "d0629945309aee8e5dd9500c068856847aa1c8deca80239636e6f056b13ce80d"
+          }
+        ]
+      },
+      "l1_status": "PASS_ORIGINAL_DP4_KEEP_RESUME",
+      "resource_guard_triggered": false,
+      "peak_own_MiB_per_selected_physical_GPU_in_declared_order": [
+        18236,
+        13446,
+        13446,
+        12636
+      ],
+      "delays_note": "Jit gap15.100s retained; no maximum timing claim. Shared PR130 compilation lock wait and per-run/private-vs-shared cache state are explicit private evidence.",
+      "whole_task_count_contribution": "NONE_BY_THIS_RECORD; whole Pause group remainsPARTIAL due offline R195.",
+      "reference_run_id": "b_r196_native_pause_dp4_half",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_are_jittor_vars": true,
+      "frontend_active": true,
+      "namespace_owner_is_jittor": true,
+      "fallback_after": 0,
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "all4_ranks_and4_CUDA_devices_verified",
+        "same_public_gpu_memory_utilization0_5",
+        "pause_resume_HTTP200_and_original_gap_assertion",
+        "raw_coordinator_SIGTERM_minus15_retained_on_both_sides"
+      ],
+      "primary_audit": {
+        "artifact": "private-evidence:support-pause-resume-register-b-r201/PRIMARY_B_DP4_AND_OFFLINE_AUDIT.json",
+        "sha256": "f6938089420c79a1e2491f4f9bda03b390368fc8d53dc679ff3bf95b93ff525c"
+      },
+      "numerical_L2_applicability": {
+        "status": "not_applicable",
+        "reason": "Existing original scheduling/protocol contract: source/model/device/HTTP/timing/completion/lifecycle only. No new tensor accuracy threshold or Raw requirement.",
+        "raw_logits": "NOT_COLLECTED_NOT_APPLICABLE",
+        "processed_logits": "NOT_COLLECTED",
+        "logprobs": "NOT_COLLECTED",
+        "actual_Token_firstdiv": "NOT_COLLECTED_BY_ORIGINAL_CLIENT"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -79099,6 +79569,14 @@
             "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
               "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/pause_resume/data_parallel_pause_resume.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "Actuala586DP4OPT125MFP16 run remainsoriginalSHA. Incremental currenta138delta only adds privateNewGELU and excludes exactNewGELU class fromfallback;OPTusesReLU,notNewGELU. CLI,pause/resume scheduler,worker memory code,KV/attention,distributedlifecycle and pinsunchanged. Currenta138actualFP16KVwrite→Attention activationregressionPASS supports oldrunreuse without unrelatedDP4rerun. Original source/rawrecords and all10conditions retained.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
             ]
           }
         }
