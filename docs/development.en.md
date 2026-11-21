@@ -124,6 +124,10 @@ The private CUDA `_C.gelu_new` delegates to public `jt.nn.gelu(..., approximate=
 
 NewGELU retains its original CUDA entry point and calls the supplied private binding, rather than the old low-precision plain-Torch compatibility expression. Other activation classes keep their existing routes.
 
+## Kimi decode no-RoPE concatenation/cache insertion
+
+The private CUDA `_C.fused_kimi_k3_mla_decode_q_concat_kv_cache_insert` supports only the unquantized, no-RoPE FP16/BF16 branch. One Triton kernel concatenates the 512+64 query and inserts the 512+64 latent at paged-cache slots using actual strides. Negative slots skip cache writes while query output remains produced; nonnegative slots must be valid and distinct, as for Native. Direct 16-bit copies preserve NaN payloads and signed zero, without a cache copy or tensor pointer substitution. Native-aligned transposed queries and padded key/cache rows are allowed; overlapping inputs/outputs are rejected. Position or cos/sin arguments explicitly reject the unvalidated rotary branch. No FP8, prefill, K-concat, full Kimi model or performance acceptance is claimed.
+
 ## Batched MoE block alignment binding
 
 The private CUDA `_moe_C.batched_moe_align_block_size` prepares the GEMM layout from each expert's valid token prefix length. Two integer Triton kernels initialize the complete output/prefix sums and then write valid tokens and expert block IDs. They preserve Native padding sentinels, empty experts and caller storage, using at most 4 KiB prefix scratch without copying entire outputs. Only same-device contiguous int32 vectors, 1–1024 experts and int32 capacities are supported. Counts must be in `[0,max_tokens_per_batch]`, as required by the Native caller contract; inputs and outputs must not overlap. This independent batched entry does not add regular `moe_align_block_size`, router, GEMM or complete MoE model support; no performance result is claimed.

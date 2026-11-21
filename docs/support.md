@@ -8,7 +8,7 @@
 
 | 项目 | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|
-| [单测](testing.md) | [部分验证](validation.md#unit-tests)<br>66 个选定节点 | [未验证](validation.md#unit-tests) | [未验证](validation.md#unit-tests) |
+| [单测](testing.md) | [部分验证](validation.md#unit-tests)<br>67 个选定节点 | [未验证](validation.md#unit-tests) | [未验证](validation.md#unit-tests) |
 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | [通过](validation.md#examples-basic-offline-inference)<br>3 个选定配置 | [未验证](validation.md#examples-basic-offline-inference) | [未验证](validation.md#examples-basic-offline-inference) |
 | [在线推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | [通过](validation.md#examples-basic-online-serving)<br>2 个选定配置 | [未验证](validation.md#examples-basic-online-serving) | [未验证](validation.md#examples-basic-online-serving) |
 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | [通过](validation.md#examples-generate-batched-chat-completions-online-py)<br>1 个选定配置 | [未验证](validation.md#examples-generate-batched-chat-completions-online-py) | [未验证](validation.md#examples-generate-batched-chat-completions-online-py) |
