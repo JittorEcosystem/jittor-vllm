@@ -85,3 +85,7 @@ CUDA私有`_C_cache_ops.concat_mla_q`将FP16/BF16的512维NoPE和64维RoPE直接
 ## Bert持久输入的Token Type解码
 
 当Framework缺少`Tensor.bitwise_and_`时，Adapter仅替换固定vLLM Bert模型的`_decode_token_type_ids`。CUDA一维int32/int64输入先提取第30位，再通过公开`copy_`将掩码结果写回原Runner缓冲区，保留存储、别名及旧输入读者。补丁核验原helper源码哈希、签名与位移常量，并使用公开事务支持回滚；不新增全局Tensor方法。已有原位API时不安装，其他设备、dtype和维数保留原路径。相邻的Token Type编码及其他模型路径未修改；本次只声明E5 FP32、TP1、eager、V1代表配置的开发侧验证，不覆盖默认V2或整组Embedding验收。
+
+## Pooling bytes元数据
+
+固定vLLM的`encode_pooling_bytes`将Tensor shape放入HTTP元数据；Jittor的NanoVector不能直接被JSON编码。Adapter仅将该helper新建字典中的shape转换为整数tuple，保留原编码器生成的二进制payload、dtype、字节序及偏移。安装核验源码哈希和签名，通过公开事务支持回滚；不修改全局Tensor或JSON语义。此修改不增加FP8 wire dtype支持，不改变Embedding计算。

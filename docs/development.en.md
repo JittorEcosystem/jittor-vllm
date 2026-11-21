@@ -107,3 +107,7 @@ The private CUDA `_C_cache_ops.concat_mla_q` copies FP16/BF16 512-dimensional No
 ## Bert token-type decode in persistent inputs
 
 When Framework lacks `Tensor.bitwise_and_`, the Adapter replaces only the pinned vLLM Bert `_decode_token_type_ids` helper. For one-dimensional CUDA int32/int64 inputs it extracts bit 30 and copies masked IDs back through public `copy_`, preserving the runner allocation, aliases and readers of the previous input. Original helper source hash, signature and shift constant are checked; public transactions own rollback. No global Tensor method is added. An available in-place API keeps the original helper, and other devices, dtypes and ranks retain upstream behavior. Adjacent token-type encoding and other model paths are unchanged. Development validation declares only the E5 FP32, TP1, eager, V1 representative configuration, not default V2 or whole-group Embedding acceptance.
+
+## Pooling bytes metadata
+
+The pinned vLLM `encode_pooling_bytes` puts tensor shapes in HTTP metadata; Jittor NanoVector cannot be encoded directly as JSON. The adapter converts only shapes in the helper's fresh dictionaries to integer tuples, preserving the original binary payload, dtype, endianness and offsets. Installation checks the source hash and signature and uses public transaction rollback. It changes neither global Tensor/JSON semantics nor embedding computation, and adds no FP8 wire dtype support.
