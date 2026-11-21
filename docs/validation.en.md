@@ -1028,7 +1028,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — jittor logging four modes](#execution-jittor-logging-four-modes) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r217 jittor logging four modes](#execution-b-r217-jittor-logging-four-modes) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -1036,11 +1036,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/features/logging_configuration.md` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Hello; max_tokens=3; four official logging modes", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same GPU, model, prompt, dtype and modes; logger state and completion text agree", "run_id": "torch_logging_four_modes"}; {"behavior": "exact documented logger state and access filtering", "numeric_l2": "not_applicable"} | 98dff2a / 0a23c24 / 30264bd | ["Other models, dtypes and multi-GPU configurations not claimed"] |
+| `example:examples/features/logging_configuration.md` | {"models": [{"checkpoint": "Qwen3-0.6B", "fullfile_manifest": {"artifact": "private-evidence:support-logging-new-pin-b2-r217/MODEL_IDENTITY.json", "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"}, "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "data_parallel_size": 1, "disable_custom_all_reduce": true, "dtype": "float32", "enable_chunked_prefill": false, "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Hello; max_tokens3/temperature0/ignore_eosTrue/logprobs2; one generation liveness request in each of four original logging modes.", "kv_cache_memory_bytes": 536870912, "logging_modes": ["info", "silence", "disabled", "access_filter"], "max_model_len": 1024, "max_num_batched_tokens": 1024, "max_num_seqs": 1, "model": "Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "pipeline_parallel_size": 1, "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tokenizer": "Qwen3-0.6B", "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent NativePyTorch-vLLM0.29.0", "comparison": "SamephysicalGPU/model/FP32/config/input/mode; actualloggerstate andliveness paired; fourrealindependent Native service lifecycles.", "run_id": "b_r217_native_logging_four_modes"}; {"behavior": "exact documented logger state and access filtering", "numeric_l2": "not_applicable"} | 98dff2a / 2e46cfc / 212df83 | ["Only selectedQwen3-0.6B FP32TP1eagerTRITON singleGPU; othermodel/dtype/multigpu not claimed.", "Exactly fouroriginal documentedlogging modes with original twoJSON configs; actual8services and2aggregateindexes, no additionalexecution or pytestnode claim.", "TaskL2not_applicable: generated3Tokens andlogprobs are originalliveness; completeAPIacceptedIDs retained, noRaw/numericalclaim or extraRawgate.", "Disabled prevents vLLM defaultloggerconfiguration; dependency/JittorCpp stdout is outside that documentedloggingcontract.", "Actualquerypath filtering checked withHTTP200; filteredGETaccessrecords absent, completionPOSTaccessrecord retained.", "Old30264/0a23 modeevidence andpreviousbaseline remainunchanged; allcurrentactualruns212df/F2e.", "Primary independent review reconstructs the two original JSON configurations and all eight actual service receipts: exact logger states/markers, health/metrics/ping query-path filtering, complete accepted Tokens, original client responses and actual owner/Core waits. Supplemental returned logprobs are compared without upgrading the original logging-only L2 not_applicable claim; Raw Logits were not collected."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/features/logging_configuration.md` / cuda | reason: Qwen3-0.6B fits RTX4090; all four modes documented in the official source; target_level: L1; command: python /home/chk/jittor-lab/_state/support-official-main-b-r43/run_logging.py logging &lt;run-id> &lt;mode>; reference_command: python /home/chk/jittor-lab/_state/support-official-main-b-r43/run_logging_native.py logging &lt;run-id> &lt;mode> | Unverified (previous baseline: Verified); ["Other models, dtypes and multi-GPU configurations not claimed"]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/logging_configuration.md` / cuda | reason: All four originaldoc modes on availabledeclaredQwen3-0.6B FP32; actualsameGPU Native/Jittor originalworkflow andrealCUDA/exit evidence.; target_level: L1; command: Four separate Jittor services, exactofficialJSON/publicenv/publicaccessfilterCLI; originalHello max3 liveness each.; reference_command: Four independentNative services, sameconfig/GPU/modes/Hello max3 liveness. | Verified (previous baseline: Verified); ["Only selectedQwen3-0.6B FP32TP1eagerTRITON singleGPU; othermodel/dtype/multigpu not claimed.", "Exactly fouroriginal documentedlogging modes with original twoJSON configs; actual8services and2aggregateindexes, no additionalexecution or pytestnode claim.", "TaskL2not_applicable: generated3Tokens andlogprobs are originalliveness; completeAPIacceptedIDs retained, noRaw/numericalclaim or extraRawgate.", "Disabled prevents vLLM defaultloggerconfiguration; dependency/JittorCpp stdout is outside that documentedloggingcontract.", "Actualquerypath filtering checked withHTTP200; filteredGETaccessrecords absent, completionPOSTaccessrecord retained.", "Old30264/0a23 modeevidence andpreviousbaseline remainunchanged; allcurrentactualruns212df/F2e.", "Primary independent review reconstructs the two original JSON configurations and all eight actual service receipts: exact logger states/markers, health/metrics/ping query-path filtering, complete accepted Tokens, original client responses and actual owner/Core waits. Supplemental returned logprobs are compared without upgrading the original logging-only L2 not_applicable claim; Raw Logits were not collected."]; Completefourmode declaredQwen3-0.6B FP32TP1 singleGPU officialloggingworkflow only. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -10784,6 +10784,32 @@ one strict matched first auto nonstream uncached first-prefill FP16 full-vocab r
 
 Discrete: [{"Jittor_finish": "stop", "Jittor_tokens": 160, "Native_finish": "stop", "Native_tokens": 160, "all_token_ids_equal": true, "call_index": 0, "case": "auto", "first_divergence_1based": null, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_tokens": 163, "Native_finish": "stop", "Native_tokens": 163, "all_token_ids_equal": true, "call_index": 1, "case": "auto", "first_divergence_1based": null, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_tokens": 139, "Native_finish": "stop", "Native_tokens": 158, "all_token_ids_equal": false, "call_index": 2, "case": "auto", "first_divergence_1based": 74, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_tokens": 34, "Native_finish": "stop", "Native_tokens": 34, "all_token_ids_equal": true, "call_index": 0, "case": "required", "first_divergence_1based": null, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_tokens": 34, "Native_finish": "stop", "Native_tokens": 34, "all_token_ids_equal": true, "call_index": 1, "case": "required", "first_divergence_1based": null, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_tokens": 37, "Native_finish": "stop", "Native_tokens": 37, "all_token_ids_equal": true, "call_index": 0, "case": "responses", "first_divergence_1based": null, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_tokens": 150, "Native_finish": "stop", "Native_tokens": 150, "all_token_ids_equal": true, "call_index": 1, "case": "responses", "first_divergence_1based": null, "prompt_token_ids_equal": true}]
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r217-native-logging-four-modes"></a>
+
+### PyTorch — b r217 native logging four modes
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r217-jittor-logging-four-modes"></a>
+
+### Jittor — b r217 jittor logging four modes
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
