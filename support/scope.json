@@ -6348,25 +6348,122 @@
       "catalog_refs": [
         "example:examples/features/logits_processor/custom.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "facebook/opt-125m",
+          "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "file_manifest": {
+            "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+            "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "input": "Four unchanged official text prompts; temperature0/default16Tokens; only requests0/2 target128/67. Full4responses; exactactualfirstscheduler1x50272 Raw/Processed plus boundedL1 andseparatelabeled4rowCUDA semantics."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/features/logits_processor/custom.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29",
+        "run_id": "b_r190_native_logits_custom",
+        "comparison": "Same physical GPU, exact original OPT checkpoint/inputs/config/official source; complete four original outputs and actual first scheduler Raw/Processed row matched. Separate three-class no-model CUDA fixture verifies all unselected rows and original storage."
+      },
+      "tolerances": {
+        "policy": "Descriptive finiteintersection MaxMeanP99RMSE/relative; expectednegativeInf masks explicit; no newthreshold"
+      },
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "parameter_count": 148,
+        "fallback_count": 0,
+        "actual_owner_and_Core_exit0": true,
+        "all_parameters_jittor_vars": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r190_native_logits_custom",
+        "b_r190_jittor_logits_custom",
+        "b_r190_jittor_original_processor_CUDA_semantics",
+        {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_PAIR_AUDIT.json",
+          "sha256": "60327c012896f7c367f20b25ca72d31ecadd205b926da9722f9fdc77b89ca7ed"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/SUPPLEMENTAL_CLASS_CUDA_PAIR_AUDIT.json",
+          "sha256": "baa2d536ffd5875a63e63f02301de1233df052bf1e0344c1f8c241774490fd47"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-independent-b-r191/PRIMARY_B_LOGITS_PROCESSOR_AUDIT.json",
+          "sha256": "b50a7ab54218bae8231b6fb596a220264982b52ccccfb7db473927508fe6084d"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-independent-b-r191/SOURCE_DERIVED_ACCEPTANCE_PLAN.json",
+          "sha256": "9a5c736e4f66b86002464fa867c3d405134af85bbfb622bc6bdc8fe4e9ae0f00"
+        }
+      ],
+      "limitations": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.",
+        "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6375,7 +6472,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r190_jittor_logits_custom",
+          "l1_status": "PASS_ALL_FOUR_ORIGINAL_REQUESTS_DECLARED_OPT_FP32_EAGER_V1",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Actualfirstscheduler1x50272Raw/Processed+complete4x16outputTokens/text/finish; expected-infmask separate; laterobservations/supplementalsemantics notfirstRaw"
+          },
+          "selection": {
+            "reason": "MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig",
+            "target_level": "L2",
+            "command": "Byte-preserved examples/features/logits_processor/custom.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON",
+            "reference_command": "Same originalsource/config/input/physicalGPU independent Native"
+          },
+          "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
+          "coverage_complete": true
         },
         "rocm": {
           "status": "unverified"
@@ -6383,7 +6497,17 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "byte_preserved_official_main_and_processor_implementation",
+        "original_OPT125M_checkpoint_and_four_prompts_temperature0_default_max16_targets128_67",
+        "original_four_requests_complete_tokens_text_finish_reasons_retained",
+        "targeted_requests0_and2_emit_only_target128_and67_at_each_actual_generation_step",
+        "untargeted_requests1_and3_not_modified_by_custom_processor",
+        "same_config_same_device_independent_Native_reference_actual_processor_row_mapping",
+        "descriptive_full_actual_first_step_Raw_and_processed_logits_with_expected_negative_infinity_masks_distinguished",
+        "actual_CUDA_zero_jittor_fallback_owner_and_EngineCore_normal_exit"
+      ]
     },
     {
       "id": "example:examples/features/logits_processor/custom_req.py",
@@ -6391,25 +6515,122 @@
       "catalog_refs": [
         "example:examples/features/logits_processor/custom_req.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "facebook/opt-125m",
+          "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "file_manifest": {
+            "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+            "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom_req.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "input": "Four unchanged official text prompts; temperature0/default16Tokens; only requests0/2 target128/67. Full4responses; exactactualfirstscheduler1x50272 Raw/Processed plus boundedL1 andseparatelabeled4rowCUDA semantics."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/features/logits_processor/custom_req.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29",
+        "run_id": "b_r190_native_logits_custom_req",
+        "comparison": "Same physical GPU, exact original OPT checkpoint/inputs/config/official source; complete four original outputs and actual first scheduler Raw/Processed row matched. Separate three-class no-model CUDA fixture verifies all unselected rows and original storage."
+      },
+      "tolerances": {
+        "policy": "Descriptive finiteintersection MaxMeanP99RMSE/relative; expectednegativeInf masks explicit; no newthreshold"
+      },
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "parameter_count": 148,
+        "fallback_count": 0,
+        "actual_owner_and_Core_exit0": true,
+        "all_parameters_jittor_vars": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r190_native_logits_custom_req",
+        "b_r190_jittor_logits_custom_req",
+        "b_r190_jittor_original_processor_CUDA_semantics",
+        {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_PAIR_AUDIT.json",
+          "sha256": "d5bd8c9907e19cdbe4af5c45d275bd2fb749a3c03244cb64dcc6debda05fb0f9"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/SUPPLEMENTAL_CLASS_CUDA_PAIR_AUDIT.json",
+          "sha256": "baa2d536ffd5875a63e63f02301de1233df052bf1e0344c1f8c241774490fd47"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-independent-b-r191/PRIMARY_B_LOGITS_PROCESSOR_AUDIT.json",
+          "sha256": "b50a7ab54218bae8231b6fb596a220264982b52ccccfb7db473927508fe6084d"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-independent-b-r191/SOURCE_DERIVED_ACCEPTANCE_PLAN.json",
+          "sha256": "9a5c736e4f66b86002464fa867c3d405134af85bbfb622bc6bdc8fe4e9ae0f00"
+        }
+      ],
+      "limitations": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.",
+        "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6418,7 +6639,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r190_jittor_logits_custom_req",
+          "l1_status": "PASS_ALL_FOUR_ORIGINAL_REQUESTS_DECLARED_OPT_FP32_EAGER_V1",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Actualfirstscheduler1x50272Raw/Processed+complete4x16outputTokens/text/finish; expected-infmask separate; laterobservations/supplementalsemantics notfirstRaw"
+          },
+          "selection": {
+            "reason": "MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig",
+            "target_level": "L2",
+            "command": "Byte-preserved examples/features/logits_processor/custom_req.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON",
+            "reference_command": "Same originalsource/config/input/physicalGPU independent Native"
+          },
+          "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
+          "coverage_complete": true
         },
         "rocm": {
           "status": "unverified"
@@ -6426,7 +6664,17 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "byte_preserved_official_main_and_processor_implementation",
+        "original_OPT125M_checkpoint_and_four_prompts_temperature0_default_max16_targets128_67",
+        "original_four_requests_complete_tokens_text_finish_reasons_retained",
+        "targeted_requests0_and2_emit_only_target128_and67_at_each_actual_generation_step",
+        "untargeted_requests1_and3_not_modified_by_custom_processor",
+        "same_config_same_device_independent_Native_reference_actual_processor_row_mapping",
+        "descriptive_full_actual_first_step_Raw_and_processed_logits_with_expected_negative_infinity_masks_distinguished",
+        "actual_CUDA_zero_jittor_fallback_owner_and_EngineCore_normal_exit"
+      ]
     },
     {
       "id": "example:examples/features/logits_processor/custom_req_init.py",
@@ -6434,25 +6682,122 @@
       "catalog_refs": [
         "example:examples/features/logits_processor/custom_req_init.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "facebook/opt-125m",
+          "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "file_manifest": {
+            "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+            "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom_req_init.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "input": "Four unchanged official text prompts; temperature0/default16Tokens; only requests0/2 target128/67. Full4responses; exactactualfirstscheduler1x50272 Raw/Processed plus boundedL1 andseparatelabeled4rowCUDA semantics."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/features/logits_processor/custom_req_init.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29",
+        "run_id": "b_r190_native_logits_custom_req_init",
+        "comparison": "Same physical GPU, exact original OPT checkpoint/inputs/config/official source; complete four original outputs and actual first scheduler Raw/Processed row matched. Separate three-class no-model CUDA fixture verifies all unselected rows and original storage."
+      },
+      "tolerances": {
+        "policy": "Descriptive finiteintersection MaxMeanP99RMSE/relative; expectednegativeInf masks explicit; no newthreshold"
+      },
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "parameter_count": 148,
+        "fallback_count": 0,
+        "actual_owner_and_Core_exit0": true,
+        "all_parameters_jittor_vars": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r190_native_logits_custom_req_init",
+        "b_r190_jittor_logits_custom_req_init",
+        "b_r190_jittor_original_processor_CUDA_semantics",
+        {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_INIT_PAIR_AUDIT.json",
+          "sha256": "9f67871f911cdceea8ed2a39de9a6a2eceef3ba8cc80ac8d75897b5645967837"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/SUPPLEMENTAL_CLASS_CUDA_PAIR_AUDIT.json",
+          "sha256": "baa2d536ffd5875a63e63f02301de1233df052bf1e0344c1f8c241774490fd47"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-independent-b-r191/PRIMARY_B_LOGITS_PROCESSOR_AUDIT.json",
+          "sha256": "b50a7ab54218bae8231b6fb596a220264982b52ccccfb7db473927508fe6084d"
+        },
+        {
+          "artifact": "private-evidence:support-logits-processor-independent-b-r191/SOURCE_DERIVED_ACCEPTANCE_PLAN.json",
+          "sha256": "9a5c736e4f66b86002464fa867c3d405134af85bbfb622bc6bdc8fe4e9ae0f00"
+        }
+      ],
+      "limitations": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.",
+        "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-21",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6461,7 +6806,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r190_jittor_logits_custom_req_init",
+          "l1_status": "PASS_ALL_FOUR_ORIGINAL_REQUESTS_DECLARED_OPT_FP32_EAGER_V1",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Actualfirstscheduler1x50272Raw/Processed+complete4x16outputTokens/text/finish; expected-infmask separate; laterobservations/supplementalsemantics notfirstRaw"
+          },
+          "selection": {
+            "reason": "MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig",
+            "target_level": "L2",
+            "command": "Byte-preserved examples/features/logits_processor/custom_req_init.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON",
+            "reference_command": "Same originalsource/config/input/physicalGPU independent Native"
+          },
+          "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
+          "coverage_complete": true
         },
         "rocm": {
           "status": "unverified"
@@ -6469,7 +6831,18 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "byte_preserved_official_main_and_processor_implementation",
+        "original_OPT125M_checkpoint_and_four_prompts_temperature0_default_max16_targets128_67",
+        "original_four_requests_complete_tokens_text_finish_reasons_retained",
+        "targeted_requests0_and2_emit_only_target128_and67_at_each_actual_generation_step",
+        "untargeted_requests1_and3_not_modified_by_custom_processor",
+        "original_wrapped_constructor_observes_cuda_device_and_enables_per_request_processor",
+        "same_config_same_device_independent_Native_reference_actual_processor_row_mapping",
+        "descriptive_full_actual_first_step_Raw_and_processed_logits_with_expected_negative_infinity_masks_distinguished",
+        "actual_CUDA_zero_jittor_fallback_owner_and_EngineCore_normal_exit"
+      ]
     },
     {
       "id": "example:examples/features/lora/lora_with_quantization_offline.py",

@@ -74314,6 +74314,1854 @@
         "sha256": "1b1e846504f69ae695c9649b110a9f2c5a5f6e9c36d6dfab137ee6582cbc2fb1"
       },
       "scope": "Subdivision of one actualJittorprocess, not extra execution or officialnodes"
+    },
+    "b_r190_native_logits_custom": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/features/logits_processor/custom.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/logits_processor/custom.py": "122d92c14cfdc17063950e378a3f839039bab4e01aa84b746f0ccd4f41f81732"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One complete unchanged original main workflow, not request/node count",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_02/result.json",
+      "raw_sha256": "e7f60675254a10e9b549925f75f0ba81476d314098abaed37b344f4d5a2cf89e",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_02/receipt.json",
+        "sha256": "275d50e56d277c8a351b1217a7d3e7d920affa37753459a71cb6ac9ffd9bf8ab"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_02/run.log",
+        "sha256": "8b62d4ea8ab1d3abd0a5949c713e87dca5d514ab045212b21849b6e0b9154cb5"
+      },
+      "first_step": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_02/first_step.json",
+        "sha256": "8d6518e9d755e3708239fefe0dd5fc9148caf744cfda31f43db356b9fa2b7a5a"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_PAIR_AUDIT.json",
+        "sha256": "60327c012896f7c367f20b25ca72d31ecadd205b926da9722f9fdc77b89ca7ed"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "complete_original_generated_Tokens": 64,
+      "all_outputs_finished": true,
+      "original_firstscheduler_Raw_rows": 1,
+      "firstscheduler_original_request_index": 0,
+      "Raw_shape": [
+        1,
+        50272
+      ],
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "peak_own_MiB": 1524,
+      "resource_guard_trigger": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<byte-preserved-official-module-main>",
+        "examples/features/logits_processor/custom.py",
+        "<declared-originalOPT-FP32-V1-eager-TRITON>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw."
+      ],
+      "passed_conditions_status": "PrimaryB independently reviews predeclared R1918/8/9sourceconditions before filling formal passed_conditions; B2doesnotinventorwriteSupportconditions"
+    },
+    "b_r190_jittor_logits_custom": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/features/logits_processor/custom.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/logits_processor/custom.py": "122d92c14cfdc17063950e378a3f839039bab4e01aa84b746f0ccd4f41f81732"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One complete unchanged original main workflow, not request/node count",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_01/result.json",
+      "raw_sha256": "df0f138baef86feb4cc043e1af7eca3ee4513561b2a470e96af4cf90be3fe7d7",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_01/receipt.json",
+        "sha256": "210d2fc7a30859d499de19d88a8be8712179a2b1df868021c5c664578e8ba851"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_01/run.log",
+        "sha256": "38c62f3f9bafabc4a325e9f29cbc0e439eb31bb3a62d4b5773235900edcf379b"
+      },
+      "first_step": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_01/first_step.json",
+        "sha256": "842cab26fa693a1b4008750d5ea84bcfb96d7de56477ce47bc7bb1f8462a0939"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_PAIR_AUDIT.json",
+        "sha256": "60327c012896f7c367f20b25ca72d31ecadd205b926da9722f9fdc77b89ca7ed"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "complete_original_generated_Tokens": 64,
+      "all_outputs_finished": true,
+      "original_firstscheduler_Raw_rows": 1,
+      "firstscheduler_original_request_index": 0,
+      "Raw_shape": [
+        1,
+        50272
+      ],
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "peak_own_MiB": 2292,
+      "resource_guard_trigger": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<byte-preserved-official-module-main>",
+        "examples/features/logits_processor/custom.py",
+        "<declared-originalOPT-FP32-V1-eager-TRITON>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw."
+      ],
+      "passed_conditions_status": "PrimaryB independently reviews predeclared R1918/8/9sourceconditions before filling formal passed_conditions; B2doesnotinventorwriteSupportconditions",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "supplemental_original_class_semantics_run_id": "b_r190_jittor_original_processor_CUDA_semantics",
+      "l2_audit": {
+        "reference_run_id": "b_r190_native_logits_custom",
+        "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_PAIR_AUDIT.json",
+        "raw_sha256": "60327c012896f7c367f20b25ca72d31ecadd205b926da9722f9fdc77b89ca7ed",
+        "outputs": {
+          "first_actualscheduler_full_Raw": {
+            "finite_intersection_elements": 50272,
+            "max_abs": 0.00074005126953125,
+            "mean_abs": 0.00012145953399338478,
+            "p99_abs": 0.0004062652587890625,
+            "rmse": 0.00015386072284049487,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.45199541448735403,
+              "mean": 6.424078070792257e-05,
+              "p99": 0.00033358841378592675,
+              "rmse": 0.0027591513361642154
+            },
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              50272
+            ],
+            "elements": 50272,
+            "nonfinite": {
+              "native": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 0,
+                "finite": 50272
+              },
+              "jittor": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 0,
+                "finite": 50272
+              }
+            }
+          },
+          "first_actualscheduler_postprocessor_finite_intersection": {
+            "finite_intersection_elements": 1,
+            "max_abs": 0.00021719932556152344,
+            "mean_abs": 0.00021719932556152344,
+            "p99_abs": 0.00021719932556152344,
+            "rmse": 0.00021719932556152344,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0001691364110219014,
+              "mean": 0.0001691364110219014,
+              "p99": 0.0001691364110219014,
+              "rmse": 0.0001691364110219014
+            },
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              50272
+            ],
+            "elements": 50272,
+            "nonfinite": {
+              "native": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 50271,
+                "finite": 1
+              },
+              "jittor": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 50271,
+                "finite": 1
+              }
+            }
+          }
+        },
+        "discrete": {
+          "complete4originalresponses_retained": true,
+          "complete_Token_counts": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "all4complete_Tokens_and_text_crossbackend_equal": true,
+          "first_Token_divergence_1based": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "finish_reasons": [
+            "length",
+            "length",
+            "length",
+            "length"
+          ],
+          "forced_targets": {
+            "request0": [
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128
+            ],
+            "request2": [
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67
+            ]
+          },
+          "firstscheduler_actual_request_indices": [
+            0
+          ],
+          "expected_infmask_crossbackend_mismatches": 0,
+          "unselected_original_firstappearance_rows": "Notinoriginalfirstsnapshot; separatepairedoriginalclassCUDAfixture"
+        },
+        "nonfinite": {
+          "Raw": {
+            "native": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 0,
+              "finite": 50272
+            },
+            "jittor": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 0,
+              "finite": 50272
+            }
+          },
+          "Processed": {
+            "native": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 50271,
+              "finite": 1
+            },
+            "jittor": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 50271,
+              "finite": 1
+            }
+          },
+          "expected_negative_inf_count_each_backend": 50271,
+          "unexpected_NaN_or_positive_inf": 0,
+          "negative_inf_mask_mismatch_count": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "facebook/opt-125m",
+          "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "model_manifest": {
+            "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+            "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "enforce_eager": true,
+          "use_v2_model_runner": false,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 128,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "temperature": 0.0,
+          "max_tokens": 16,
+          "target_tokens_by_original_request": [
+            128,
+            null,
+            67,
+            null
+          ],
+          "official_source": "examples/features/logits_processor/custom.py",
+          "same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "prompts": [
+            "Hello, my name is",
+            "The president of the United States is",
+            "The capital of France is",
+            "The future of AI is"
+          ]
+        },
+        "scope": "Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, exactallactual inputTokenIDs/positions/logitsindices/dtype/requestrowmapping. Processed50271expected-inf reported explicitly, only1finite target retained. Completeoriginal4x16Tokens/text/finishretained; laterL1/supplemental4rowCUDAarraystayedseparate."
+      },
+      "passed_conditions": [
+        "byte_preserved_official_main_and_processor_implementation",
+        "original_OPT125M_checkpoint_and_four_prompts_temperature0_default_max16_targets128_67",
+        "original_four_requests_complete_tokens_text_finish_reasons_retained",
+        "targeted_requests0_and2_emit_only_target128_and67_at_each_actual_generation_step",
+        "untargeted_requests1_and3_not_modified_by_custom_processor",
+        "same_config_same_device_independent_Native_reference_actual_processor_row_mapping",
+        "descriptive_full_actual_first_step_Raw_and_processed_logits_with_expected_negative_infinity_masks_distinguished",
+        "actual_CUDA_zero_jittor_fallback_owner_and_EngineCore_normal_exit"
+      ],
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-logits-processor-independent-b-r191/PRIMARY_B_LOGITS_PROCESSOR_AUDIT.json",
+        "sha256": "b50a7ab54218bae8231b6fb596a220264982b52ccccfb7db473927508fe6084d"
+      },
+      "source_derived_contract": {
+        "artifact": "private-evidence:support-logits-processor-independent-b-r191/SOURCE_DERIVED_ACCEPTANCE_PLAN.json",
+        "sha256": "9a5c736e4f66b86002464fa867c3d405134af85bbfb622bc6bdc8fe4e9ae0f00"
+      }
+    },
+    "b_r190_native_logits_custom_req": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/features/logits_processor/custom_req.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/logits_processor/custom_req.py": "6548fab2dbeed529a092461820254ed0a8bae03e379458593210d888b1acec48"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One complete unchanged original main workflow, not request/node count",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom_req.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_01/result.json",
+      "raw_sha256": "e70aaedb4f8a6de57baebc12cfd28d6c8da110697d486f87be6e0269735df845",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_01/receipt.json",
+        "sha256": "297cbc7d89f97689cc07396921e2ba81fcf93c94a52949ff06208e2e249f3f26"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_01/run.log",
+        "sha256": "a1d88279afeec012ea507f5b0ee308c0c25d9e3f38fc0c2a6535a29471b8f161"
+      },
+      "first_step": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_01/first_step.json",
+        "sha256": "41b8596ce0d103e6a8c701ef5cc5bd25dcab6e04d2dd06a590d9ce8534897af4"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_PAIR_AUDIT.json",
+        "sha256": "d5bd8c9907e19cdbe4af5c45d275bd2fb749a3c03244cb64dcc6debda05fb0f9"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "complete_original_generated_Tokens": 64,
+      "all_outputs_finished": true,
+      "original_firstscheduler_Raw_rows": 1,
+      "firstscheduler_original_request_index": 0,
+      "Raw_shape": [
+        1,
+        50272
+      ],
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "peak_own_MiB": 1524,
+      "resource_guard_trigger": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<byte-preserved-official-module-main>",
+        "examples/features/logits_processor/custom_req.py",
+        "<declared-originalOPT-FP32-V1-eager-TRITON>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw."
+      ],
+      "passed_conditions_status": "PrimaryB independently reviews predeclared R1918/8/9sourceconditions before filling formal passed_conditions; B2doesnotinventorwriteSupportconditions"
+    },
+    "b_r190_jittor_logits_custom_req": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/features/logits_processor/custom_req.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/logits_processor/custom_req.py": "6548fab2dbeed529a092461820254ed0a8bae03e379458593210d888b1acec48"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One complete unchanged original main workflow, not request/node count",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom_req.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_01/result.json",
+      "raw_sha256": "45d05edfb3bacd005d8e1b0f19ee22477c305cbf9bc3c4ae4a709c6ad6eb6a30",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_01/receipt.json",
+        "sha256": "b4c2c6fc0aaa6e36151cedc9aed345e7b7b9c7e351373a3bbcdfa15e50ab796c"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_01/run.log",
+        "sha256": "a76b386f47c0c14abb2e521dcfb8a0a9bca44e8efe9ece22ce47df8f8b7238f9"
+      },
+      "first_step": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_01/first_step.json",
+        "sha256": "f10570dbf6d5eccf4abf769e7002db2a117dc12f8c5b43d7c7faca6df21f0cb3"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_PAIR_AUDIT.json",
+        "sha256": "d5bd8c9907e19cdbe4af5c45d275bd2fb749a3c03244cb64dcc6debda05fb0f9"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "complete_original_generated_Tokens": 64,
+      "all_outputs_finished": true,
+      "original_firstscheduler_Raw_rows": 1,
+      "firstscheduler_original_request_index": 0,
+      "Raw_shape": [
+        1,
+        50272
+      ],
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "peak_own_MiB": 1906,
+      "resource_guard_trigger": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<byte-preserved-official-module-main>",
+        "examples/features/logits_processor/custom_req.py",
+        "<declared-originalOPT-FP32-V1-eager-TRITON>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw."
+      ],
+      "passed_conditions_status": "PrimaryB independently reviews predeclared R1918/8/9sourceconditions before filling formal passed_conditions; B2doesnotinventorwriteSupportconditions",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "supplemental_original_class_semantics_run_id": "b_r190_jittor_original_processor_CUDA_semantics",
+      "l2_audit": {
+        "reference_run_id": "b_r190_native_logits_custom_req",
+        "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_PAIR_AUDIT.json",
+        "raw_sha256": "d5bd8c9907e19cdbe4af5c45d275bd2fb749a3c03244cb64dcc6debda05fb0f9",
+        "outputs": {
+          "first_actualscheduler_full_Raw": {
+            "finite_intersection_elements": 50272,
+            "max_abs": 0.00074005126953125,
+            "mean_abs": 0.00012145953399338478,
+            "p99_abs": 0.0004062652587890625,
+            "rmse": 0.00015386072284049487,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.45199541448735403,
+              "mean": 6.424078070792257e-05,
+              "p99": 0.00033358841378592675,
+              "rmse": 0.0027591513361642154
+            },
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              50272
+            ],
+            "elements": 50272,
+            "nonfinite": {
+              "native": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 0,
+                "finite": 50272
+              },
+              "jittor": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 0,
+                "finite": 50272
+              }
+            }
+          },
+          "first_actualscheduler_postprocessor_finite_intersection": {
+            "finite_intersection_elements": 1,
+            "max_abs": 0.00021719932556152344,
+            "mean_abs": 0.00021719932556152344,
+            "p99_abs": 0.00021719932556152344,
+            "rmse": 0.00021719932556152344,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0001691364110219014,
+              "mean": 0.0001691364110219014,
+              "p99": 0.0001691364110219014,
+              "rmse": 0.0001691364110219014
+            },
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              50272
+            ],
+            "elements": 50272,
+            "nonfinite": {
+              "native": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 50271,
+                "finite": 1
+              },
+              "jittor": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 50271,
+                "finite": 1
+              }
+            }
+          }
+        },
+        "discrete": {
+          "complete4originalresponses_retained": true,
+          "complete_Token_counts": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "all4complete_Tokens_and_text_crossbackend_equal": true,
+          "first_Token_divergence_1based": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "finish_reasons": [
+            "length",
+            "length",
+            "length",
+            "length"
+          ],
+          "forced_targets": {
+            "request0": [
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128
+            ],
+            "request2": [
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67
+            ]
+          },
+          "firstscheduler_actual_request_indices": [
+            0
+          ],
+          "expected_infmask_crossbackend_mismatches": 0,
+          "unselected_original_firstappearance_rows": "Rows1/3 actuallyobservedunchanged inlaterfirstappearance snapshot"
+        },
+        "nonfinite": {
+          "Raw": {
+            "native": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 0,
+              "finite": 50272
+            },
+            "jittor": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 0,
+              "finite": 50272
+            }
+          },
+          "Processed": {
+            "native": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 50271,
+              "finite": 1
+            },
+            "jittor": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 50271,
+              "finite": 1
+            }
+          },
+          "expected_negative_inf_count_each_backend": 50271,
+          "unexpected_NaN_or_positive_inf": 0,
+          "negative_inf_mask_mismatch_count": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "facebook/opt-125m",
+          "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "model_manifest": {
+            "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+            "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "enforce_eager": true,
+          "use_v2_model_runner": false,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 128,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "temperature": 0.0,
+          "max_tokens": 16,
+          "target_tokens_by_original_request": [
+            128,
+            null,
+            67,
+            null
+          ],
+          "official_source": "examples/features/logits_processor/custom_req.py",
+          "same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "prompts": [
+            "Hello, my name is",
+            "The president of the United States is",
+            "The capital of France is",
+            "The future of AI is"
+          ]
+        },
+        "scope": "Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, exactallactual inputTokenIDs/positions/logitsindices/dtype/requestrowmapping. Processed50271expected-inf reported explicitly, only1finite target retained. Completeoriginal4x16Tokens/text/finishretained; laterL1/supplemental4rowCUDAarraystayedseparate."
+      },
+      "passed_conditions": [
+        "byte_preserved_official_main_and_processor_implementation",
+        "original_OPT125M_checkpoint_and_four_prompts_temperature0_default_max16_targets128_67",
+        "original_four_requests_complete_tokens_text_finish_reasons_retained",
+        "targeted_requests0_and2_emit_only_target128_and67_at_each_actual_generation_step",
+        "untargeted_requests1_and3_not_modified_by_custom_processor",
+        "same_config_same_device_independent_Native_reference_actual_processor_row_mapping",
+        "descriptive_full_actual_first_step_Raw_and_processed_logits_with_expected_negative_infinity_masks_distinguished",
+        "actual_CUDA_zero_jittor_fallback_owner_and_EngineCore_normal_exit"
+      ],
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-logits-processor-independent-b-r191/PRIMARY_B_LOGITS_PROCESSOR_AUDIT.json",
+        "sha256": "b50a7ab54218bae8231b6fb596a220264982b52ccccfb7db473927508fe6084d"
+      },
+      "source_derived_contract": {
+        "artifact": "private-evidence:support-logits-processor-independent-b-r191/SOURCE_DERIVED_ACCEPTANCE_PLAN.json",
+        "sha256": "9a5c736e4f66b86002464fa867c3d405134af85bbfb622bc6bdc8fe4e9ae0f00"
+      }
+    },
+    "b_r190_native_logits_custom_req_init": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/features/logits_processor/custom_req_init.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/logits_processor/custom_req_init.py": "b5ffd9ba9090c99558275702ad21a8249f256adb9dc8913fe8d1873793b5b017"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One complete unchanged original main workflow, not request/node count",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom_req_init.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_init_01/result.json",
+      "raw_sha256": "ba7f774e32131ba2de45a8c19548fd21ce45b3143fa5be26aa7fe912fb82a5a2",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_init_01/receipt.json",
+        "sha256": "6fd4a67d11bd5b66d68d4a4a04e52abc520e73eb6ec14712af657c0f06519c79"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_init_01/run.log",
+        "sha256": "c0afc290b93c56a9cd72def8332f159a7210bf5727116d64bee551421b2d59fc"
+      },
+      "first_step": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_custom_req_init_01/first_step.json",
+        "sha256": "87c4d330f3a561abc3937742959abbb8ad0c7f4d9220a8f411525200c0bf8a15"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_INIT_PAIR_AUDIT.json",
+        "sha256": "9f67871f911cdceea8ed2a39de9a6a2eceef3ba8cc80ac8d75897b5645967837"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "complete_original_generated_Tokens": 64,
+      "all_outputs_finished": true,
+      "original_firstscheduler_Raw_rows": 1,
+      "firstscheduler_original_request_index": 0,
+      "Raw_shape": [
+        1,
+        50272
+      ],
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "peak_own_MiB": 1524,
+      "resource_guard_trigger": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<byte-preserved-official-module-main>",
+        "examples/features/logits_processor/custom_req_init.py",
+        "<declared-originalOPT-FP32-V1-eager-TRITON>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw."
+      ],
+      "passed_conditions_status": "PrimaryB independently reviews predeclared R1918/8/9sourceconditions before filling formal passed_conditions; B2doesnotinventorwriteSupportconditions"
+    },
+    "b_r190_jittor_logits_custom_req_init": {
+      "run_type": "actual_unchanged_official_model_workflow",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/features/logits_processor/custom_req_init.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/logits_processor/custom_req_init.py": "b5ffd9ba9090c99558275702ad21a8249f256adb9dc8913fe8d1873793b5b017"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One complete unchanged original main workflow, not request/node count",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 148,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "model_manifest": {
+          "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+          "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "target_tokens_by_original_request": [
+          128,
+          null,
+          67,
+          null
+        ],
+        "official_source": "examples/features/logits_processor/custom_req_init.py",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ]
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_init_01/result.json",
+      "raw_sha256": "a02d2dcc46c306c6f71c119fe2f841a9bbfa2bc634dd2e0a73705b6d3313275b",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_init_01/receipt.json",
+        "sha256": "eeedfb9bf56e0836dce63599f85b587f70cc776211e2151c85eba94da8a30fda"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_init_01/run.log",
+        "sha256": "012a3ab56cc5788d0e1fe29d1e8386d6bf96113e9f19919971c92cdf328a070d"
+      },
+      "first_step": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_custom_req_init_01/first_step.json",
+        "sha256": "a1ec65cfa7cbba991dd4c5e4c4bffd7e295c77184982db7e8d89d16660019624"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_INIT_PAIR_AUDIT.json",
+        "sha256": "9f67871f911cdceea8ed2a39de9a6a2eceef3ba8cc80ac8d75897b5645967837"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "original_requests_completed": 4,
+      "complete_original_generated_Tokens": 64,
+      "all_outputs_finished": true,
+      "original_firstscheduler_Raw_rows": 1,
+      "firstscheduler_original_request_index": 0,
+      "Raw_shape": [
+        1,
+        50272
+      ],
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "peak_own_MiB": 1906,
+      "resource_guard_trigger": null,
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<byte-preserved-official-module-main>",
+        "examples/features/logits_processor/custom_req_init.py",
+        "<declared-originalOPT-FP32-V1-eager-TRITON>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.",
+        "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.",
+        "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.",
+        "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.",
+        "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw."
+      ],
+      "passed_conditions_status": "PrimaryB independently reviews predeclared R1918/8/9sourceconditions before filling formal passed_conditions; B2doesnotinventorwriteSupportconditions",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "supplemental_original_class_semantics_run_id": "b_r190_jittor_original_processor_CUDA_semantics",
+      "l2_audit": {
+        "reference_run_id": "b_r190_native_logits_custom_req_init",
+        "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/CUSTOM_REQ_INIT_PAIR_AUDIT.json",
+        "raw_sha256": "9f67871f911cdceea8ed2a39de9a6a2eceef3ba8cc80ac8d75897b5645967837",
+        "outputs": {
+          "first_actualscheduler_full_Raw": {
+            "finite_intersection_elements": 50272,
+            "max_abs": 0.00074005126953125,
+            "mean_abs": 0.00012145953399338478,
+            "p99_abs": 0.0004062652587890625,
+            "rmse": 0.00015386072284049487,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.45199541448735403,
+              "mean": 6.424078070792257e-05,
+              "p99": 0.00033358841378592675,
+              "rmse": 0.0027591513361642154
+            },
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              50272
+            ],
+            "elements": 50272,
+            "nonfinite": {
+              "native": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 0,
+                "finite": 50272
+              },
+              "jittor": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 0,
+                "finite": 50272
+              }
+            }
+          },
+          "first_actualscheduler_postprocessor_finite_intersection": {
+            "finite_intersection_elements": 1,
+            "max_abs": 0.00021719932556152344,
+            "mean_abs": 0.00021719932556152344,
+            "p99_abs": 0.00021719932556152344,
+            "rmse": 0.00021719932556152344,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0001691364110219014,
+              "mean": 0.0001691364110219014,
+              "p99": 0.0001691364110219014,
+              "rmse": 0.0001691364110219014
+            },
+            "dtype": "torch.float32",
+            "shape": [
+              1,
+              50272
+            ],
+            "elements": 50272,
+            "nonfinite": {
+              "native": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 50271,
+                "finite": 1
+              },
+              "jittor": {
+                "NaN": 0,
+                "positive_infinity": 0,
+                "negative_infinity": 50271,
+                "finite": 1
+              }
+            }
+          }
+        },
+        "discrete": {
+          "complete4originalresponses_retained": true,
+          "complete_Token_counts": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "all4complete_Tokens_and_text_crossbackend_equal": true,
+          "first_Token_divergence_1based": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "finish_reasons": [
+            "length",
+            "length",
+            "length",
+            "length"
+          ],
+          "forced_targets": {
+            "request0": [
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128,
+              128
+            ],
+            "request2": [
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67,
+              67
+            ]
+          },
+          "firstscheduler_actual_request_indices": [
+            0
+          ],
+          "expected_infmask_crossbackend_mismatches": 0,
+          "unselected_original_firstappearance_rows": "Rows1/3 actuallyobservedunchanged inlaterfirstappearance snapshot"
+        },
+        "nonfinite": {
+          "Raw": {
+            "native": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 0,
+              "finite": 50272
+            },
+            "jittor": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 0,
+              "finite": 50272
+            }
+          },
+          "Processed": {
+            "native": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 50271,
+              "finite": 1
+            },
+            "jittor": {
+              "NaN": 0,
+              "positive_infinity": 0,
+              "negative_infinity": 50271,
+              "finite": 1
+            }
+          },
+          "expected_negative_inf_count_each_backend": 50271,
+          "unexpected_NaN_or_positive_inf": 0,
+          "negative_inf_mask_mismatch_count": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "facebook/opt-125m",
+          "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "model_manifest": {
+            "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/MODEL_IDENTITY.json",
+            "sha256": "b002abba873a7aa55965564d138acdcebc8825f793b4c6c29c86dd65870f2cd5"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "enforce_eager": true,
+          "use_v2_model_runner": false,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 128,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "temperature": 0.0,
+          "max_tokens": 16,
+          "target_tokens_by_original_request": [
+            128,
+            null,
+            67,
+            null
+          ],
+          "official_source": "examples/features/logits_processor/custom_req_init.py",
+          "same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "prompts": [
+            "Hello, my name is",
+            "The president of the United States is",
+            "The capital of France is",
+            "The future of AI is"
+          ]
+        },
+        "scope": "Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, exactallactual inputTokenIDs/positions/logitsindices/dtype/requestrowmapping. Processed50271expected-inf reported explicitly, only1finite target retained. Completeoriginal4x16Tokens/text/finishretained; laterL1/supplemental4rowCUDAarraystayedseparate."
+      },
+      "passed_conditions": [
+        "byte_preserved_official_main_and_processor_implementation",
+        "original_OPT125M_checkpoint_and_four_prompts_temperature0_default_max16_targets128_67",
+        "original_four_requests_complete_tokens_text_finish_reasons_retained",
+        "targeted_requests0_and2_emit_only_target128_and67_at_each_actual_generation_step",
+        "untargeted_requests1_and3_not_modified_by_custom_processor",
+        "original_wrapped_constructor_observes_cuda_device_and_enables_per_request_processor",
+        "same_config_same_device_independent_Native_reference_actual_processor_row_mapping",
+        "descriptive_full_actual_first_step_Raw_and_processed_logits_with_expected_negative_infinity_masks_distinguished",
+        "actual_CUDA_zero_jittor_fallback_owner_and_EngineCore_normal_exit"
+      ],
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-logits-processor-independent-b-r191/PRIMARY_B_LOGITS_PROCESSOR_AUDIT.json",
+        "sha256": "b50a7ab54218bae8231b6fb596a220264982b52ccccfb7db473927508fe6084d"
+      },
+      "source_derived_contract": {
+        "artifact": "private-evidence:support-logits-processor-independent-b-r191/SOURCE_DERIVED_ACCEPTANCE_PLAN.json",
+        "sha256": "9a5c736e4f66b86002464fa867c3d405134af85bbfb622bc6bdc8fe4e9ae0f00"
+      }
+    },
+    "b_r190_native_original_processor_CUDA_semantics": {
+      "run_type": "supplemental_original_class_CUDA_semantics_no_model",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "device_execution_verified": true,
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One supplemental process with3classcases; zeroofficialmodelworkflows/requests/uniqueofficialnodes",
+      "exit_code": 0,
+      "fallback_count": null,
+      "config_identity": {
+        "scope": "Supplemental unchanged3classCUDA semantics, notmodel/originalrequest/node",
+        "dtype": "float32",
+        "shape": [
+          4,
+          50272
+        ],
+        "targets": {
+          "0": 128,
+          "2": 67
+        },
+        "pattern": "((arange%1009)-504)/128 exactlyrepresentableFP32",
+        "constructor_device": "cuda",
+        "actual_req_info": "Minimaloriginalclassstate; wrappedprocessors fromoriginalnew_req_logits_processor",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_semantic_fixture_01/result.json",
+      "raw_sha256": "dc7b22994d648fb6ed291b127d8a75629006eb05809e8c879a246508c927617e",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_semantic_fixture_01/receipt.json",
+        "sha256": "bbe24d08440ef2aa4c78ffce9488f397bc7029df79b2d6f34e5d7b721884ba68"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/native_semantic_fixture_01/run.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/SUPPLEMENTAL_CLASS_CUDA_PAIR_AUDIT.json",
+        "sha256": "baa2d536ffd5875a63e63f02301de1233df052bf1e0344c1f8c241774490fd47"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "supplemental_class_case_count": 3,
+      "original_model_requests": 0,
+      "EngineCore_exit": "NOT_APPLICABLE: no model/Coreprocess, actual loadedJittorCorebuildinowner only",
+      "storage_evidence": "Actualinput/outputnumericpointers andsameobject retained for3classes, originalapplyunchanged; empty-state no-op separatelychecked",
+      "expected_negative_inf_each_class": 100542,
+      "NaN_positive_inf": 0,
+      "scope_limits": [
+        "Supplemental4x50272classarrays are not original4rowRaw or extraofficialrequests.",
+        "Native/Jit deterministicarrays exactlyequal; no broader quality/performance/numericalthreshold claim."
+      ],
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<supplemental-original-class-CUDA-fixture>"
+      ],
+      "command_redacted": true
+    },
+    "b_r190_jittor_original_processor_CUDA_semantics": {
+      "run_type": "supplemental_original_class_CUDA_semantics_no_model",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "device_execution_verified": true,
+      "source_adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One supplemental process with3classcases; zeroofficialmodelworkflows/requests/uniqueofficialnodes",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "config_identity": {
+        "scope": "Supplemental unchanged3classCUDA semantics, notmodel/originalrequest/node",
+        "dtype": "float32",
+        "shape": [
+          4,
+          50272
+        ],
+        "targets": {
+          "0": 128,
+          "2": 67
+        },
+        "pattern": "((arange%1009)-504)/128 exactlyrepresentableFP32",
+        "constructor_device": "cuda",
+        "actual_req_info": "Minimaloriginalclassstate; wrappedprocessors fromoriginalnew_req_logits_processor",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_semantic_fixture_01/result.json",
+      "raw_sha256": "3b70dbabd19e98c2e03a266e35b5e928fd3f491b0b169a13d3ec732e6b391a99",
+      "receipt": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_semantic_fixture_01/receipt.json",
+        "sha256": "35dff5d6a01afff5e552dd5f82f67b2a40d9e3cba9682d8ae379017842e73387"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/jittor_semantic_fixture_01/run.log",
+        "sha256": "ccd16caadfe5d10c47375ff7f86fe548d5a58c93b9ce2876a7c914248b1a6013"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/SUPPLEMENTAL_CLASS_CUDA_PAIR_AUDIT.json",
+        "sha256": "baa2d536ffd5875a63e63f02301de1233df052bf1e0344c1f8c241774490fd47"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-logits-processor-new-pin-b2-r190/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "f8fee4c1c8ae4c6851b510cb4a3967664184ec7ad074ee3fad5991281a376c41"
+      },
+      "supplemental_class_case_count": 3,
+      "original_model_requests": 0,
+      "EngineCore_exit": "NOT_APPLICABLE: no model/Coreprocess, actual loadedJittorCorebuildinowner only",
+      "storage_evidence": "Actualinput/outputnumericpointers andsameobject retained for3classes, originalapplyunchanged; empty-state no-op separatelychecked",
+      "expected_negative_inf_each_class": 100542,
+      "NaN_positive_inf": 0,
+      "scope_limits": [
+        "Supplemental4x50272classarrays are not original4rowRaw or extraofficialrequests.",
+        "Native/Jit deterministicarrays exactlyequal; no broader quality/performance/numericalthreshold claim."
+      ],
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<supplemental-original-class-CUDA-fixture>"
+      ],
+      "command_redacted": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "reference_run_id": "b_r190_native_original_processor_CUDA_semantics",
+      "paired_class_metrics": [
+        {
+          "variant": "custom",
+          "shape": [
+            4,
+            50272
+          ],
+          "before_L2": {
+            "finite_intersection_elements": 201088,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 199,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "rmse": 0.0
+            }
+          },
+          "after_finite_L2": {
+            "finite_intersection_elements": 100546,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 100,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "rmse": 0.0
+            }
+          },
+          "native_after_nonfinite": {
+            "NaN": 0,
+            "positive_infinity": 0,
+            "negative_infinity": 100542,
+            "finite": 100546
+          },
+          "jittor_after_nonfinite": {
+            "NaN": 0,
+            "positive_infinity": 0,
+            "negative_infinity": 100542,
+            "finite": 100546
+          },
+          "negative_infinity_mask_mismatches": 0,
+          "all_unselected_values_and_target_values_exact": true,
+          "all_empty_state_values_exact": true
+        },
+        {
+          "variant": "custom_req",
+          "shape": [
+            4,
+            50272
+          ],
+          "before_L2": {
+            "finite_intersection_elements": 201088,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 199,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "rmse": 0.0
+            }
+          },
+          "after_finite_L2": {
+            "finite_intersection_elements": 100546,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 100,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "rmse": 0.0
+            }
+          },
+          "native_after_nonfinite": {
+            "NaN": 0,
+            "positive_infinity": 0,
+            "negative_infinity": 100542,
+            "finite": 100546
+          },
+          "jittor_after_nonfinite": {
+            "NaN": 0,
+            "positive_infinity": 0,
+            "negative_infinity": 100542,
+            "finite": 100546
+          },
+          "negative_infinity_mask_mismatches": 0,
+          "all_unselected_values_and_target_values_exact": true,
+          "all_empty_state_values_exact": true
+        },
+        {
+          "variant": "custom_req_init",
+          "shape": [
+            4,
+            50272
+          ],
+          "before_L2": {
+            "finite_intersection_elements": 201088,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 199,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "rmse": 0.0
+            }
+          },
+          "after_finite_L2": {
+            "finite_intersection_elements": 100546,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) on finiteintersection/Native!=0, noepsilonfloor",
+              "zero_reference_count": 100,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0,
+              "rmse": 0.0
+            }
+          },
+          "native_after_nonfinite": {
+            "NaN": 0,
+            "positive_infinity": 0,
+            "negative_infinity": 100542,
+            "finite": 100546
+          },
+          "jittor_after_nonfinite": {
+            "NaN": 0,
+            "positive_infinity": 0,
+            "negative_infinity": 100542,
+            "finite": 100546
+          },
+          "negative_infinity_mask_mismatches": 0,
+          "all_unselected_values_and_target_values_exact": true,
+          "all_empty_state_values_exact": true
+        }
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -74703,6 +76551,10 @@
       "01f754b36ac3a3affdec891539f36096c8ea7380": {
         "runtime_tree": "7659b0a27a2225636db43103ec1a11b818b522c7",
         "content_sha256": "e5e5479d73120eba898f7ba0655e26fc1b2851984b92d3022ce284312a84075a"
+      },
+      "a5863142ecc075429007718769bf58ef828b06e0": {
+        "runtime_tree": "a5d364593dc7db59fb64eb74c1b94aeabcd8e698",
+        "content_sha256": "2db3e203da6419464bff570fc2c4360f3f037762005c44cf0ec6677c9a2736dc"
       }
     },
     "content_manifests": {
