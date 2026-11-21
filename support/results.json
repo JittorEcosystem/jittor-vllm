@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+  "adapter_code_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -76162,6 +76162,924 @@
           "all_empty_state_values_exact": true
         }
       ]
+    },
+    "b_r197_native_gelu_runtime": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[4-128-dtype0]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[4-128-dtype1]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[4-128-dtype2]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[3-17-dtype0]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[3-17-dtype1]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[3-17-dtype2]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[2-513-dtype0]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[2-513-dtype1]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[2-513-dtype2]"
+      ],
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "9 Adapter CUDA method/storage fixtures,not extra officialpytest nodes"
+      },
+      "run_type": "actual_Adapter_CUDA_regression_suite",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/native_runtime_local_01/evidence.json",
+      "raw_sha256": "de05007ce035ec66745f143f7b058d821d6c1508df9736c928e88c7d5d30c116",
+      "receipt": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/native_runtime_local_01/receipt.json",
+        "sha256": "bbb4a6768032175ba5ed4aba809a7509b9eb38150a2b5ce01fb2a7c16bfa659f"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/native_runtime_local_01/run.log",
+        "sha256": "2c945dc24cc29c3cc14ca32ac1d2587eb210c959e3d0797fb6052e4553da77c1"
+      },
+      "command": [
+        "<isolated-existing-backend-python>",
+        "<private-reviewed-collector>"
+      ],
+      "command_redacted": true,
+      "complete_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/LOCAL_CUDA_INDEPENDENT_AUDIT.json",
+        "sha256": "e7c451055190b087b6043938a1fe85587ac08ecddd02b86514dd6e9ecbd8be89"
+      }
+    },
+    "b_r197_native_gelu_model": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/entrypoints/llm/test_generate.py::test_single_prompt_priority"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "distilbert/distilgpt2",
+        "model_revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+        "weight_sha256": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": true,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_memory_utilization": 0.1,
+        "max_num_batched_tokens": 4096,
+        "model_seed": 0,
+        "sampling": "Official sampling_params=None;temperature1/default16;actualrequestseed900450186894289455",
+        "prompt": "Hello, my name is",
+        "priority": [
+          0
+        ],
+        "flashinfer_sampler": 0
+      },
+      "run_type": "actual_official_pytest_node",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/native_model_official_01/evidence.json",
+      "raw_sha256": "76f3a38bde685a743c49086c91446c5de403ea3c6208f01c66001705f01f3509",
+      "receipt": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/native_model_official_01/receipt.json",
+        "sha256": "b522531317f12c2f9dc15d1118e1b5d88d063319128ff79daf8ca5ba66f92c4b"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/native_model_official_01/run.log",
+        "sha256": "a282ac6e735b12201b46037952ac20c8a5e7e26792883d91abfce2cc398c047f"
+      },
+      "command": [
+        "<isolated-existing-backend-python>",
+        "<private-reviewed-collector>"
+      ],
+      "command_redacted": true,
+      "complete_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/MODEL_RAW_PROCESSED_INDEPENDENT_AUDIT.json",
+        "sha256": "af5885da8041e4b6604c09d663929fab109200d11916e497ee3d97f97595dd67"
+      },
+      "actual_owner_exit0": true,
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "tokens": [
+        34542,
+        705,
+        43,
+        813,
+        4458,
+        3887,
+        640,
+        534,
+        8223,
+        3272,
+        21372,
+        287,
+        262,
+        22775,
+        11,
+        314
+      ],
+      "text": " Andromeda 'Lily'. Every time your horse crossroads in the wilderness, I",
+      "first_token_divergence_1based": 6,
+      "original_requests": 1,
+      "generated_tokens": 16,
+      "matched_Raw_rows": 6,
+      "later10_Raw_not_crosspaired": true,
+      "numerical_and_startup_limits": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/TOKEN_DIVERGENCE_AND_MERGE_SCOPE_REVIEW.json",
+        "sha256": "4f3675550314b772aef504eb2c2c1eef10488d63556e7811f77350f5eae2b591"
+      }
+    },
+    "b_r197_jittor_gelu_runtime": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[4-128-dtype0]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[4-128-dtype1]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[4-128-dtype2]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[3-17-dtype0]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[3-17-dtype1]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[3-17-dtype2]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[2-513-dtype0]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[2-513-dtype1]",
+        "::test_new_gelu_keeps_backing_and_matches_native_formula[2-513-dtype2]"
+      ],
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "9 Adapter CUDA method/storage fixtures,not extra officialpytest nodes"
+      },
+      "run_type": "actual_Adapter_CUDA_regression_suite",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_runtime_local_01/evidence.json",
+      "raw_sha256": "b5e4ade51e283836f5b071b654949fdfc4f67ed3a86536df79ed2f4a4b421722",
+      "receipt": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_runtime_local_01/receipt.json",
+        "sha256": "02bf8e441d06e836451a6b6bf2dcadc6325eafda26f0278742cb8e01f20cfc8c"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_runtime_local_01/run.log",
+        "sha256": "be931d8a19ac7d73e008b9a2df5a81948c0c31868d958b0b22ffce73ddff1ddc"
+      },
+      "command": [
+        "<isolated-existing-backend-python>",
+        "<private-reviewed-collector>"
+      ],
+      "command_redacted": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "complete_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/LOCAL_CUDA_INDEPENDENT_AUDIT.json",
+        "sha256": "e7c451055190b087b6043938a1fe85587ac08ecddd02b86514dd6e9ecbd8be89"
+      }
+    },
+    "b_r197_jittor_gelu_model": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/entrypoints/llm/test_generate.py::test_single_prompt_priority"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "distilbert/distilgpt2",
+        "model_revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+        "weight_sha256": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": true,
+        "attention_backend": "TRITON_ATTN",
+        "gpu_memory_utilization": 0.1,
+        "max_num_batched_tokens": 4096,
+        "model_seed": 0,
+        "sampling": "Official sampling_params=None;temperature1/default16;actualrequestseed900450186894289455",
+        "prompt": "Hello, my name is",
+        "priority": [
+          0
+        ],
+        "flashinfer_sampler": 0
+      },
+      "run_type": "actual_official_pytest_node",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_model_official_01/evidence.json",
+      "raw_sha256": "dc9a385af62af4cb189356a7e9cff6378686a23a6e2548a0f91b085f863d2125",
+      "receipt": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_model_official_01/receipt.json",
+        "sha256": "1584da92a12771596e9283ad00574eaee43c7adf6bd5aa051ce9aa36496aeb19"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_model_official_01/run.log",
+        "sha256": "28a05d295057711dc6f83185d6f11733922ef117058a9507fa11c075980cb93c"
+      },
+      "command": [
+        "<isolated-existing-backend-python>",
+        "<private-reviewed-collector>"
+      ],
+      "command_redacted": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "complete_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/MODEL_RAW_PROCESSED_INDEPENDENT_AUDIT.json",
+        "sha256": "af5885da8041e4b6604c09d663929fab109200d11916e497ee3d97f97595dd67"
+      },
+      "actual_owner_exit0": true,
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "tokens": [
+        34542,
+        705,
+        43,
+        813,
+        4458,
+        198,
+        198,
+        198,
+        3546,
+        23802,
+        878,
+        262,
+        599,
+        8597,
+        5284,
+        314
+      ],
+      "text": " Andromeda 'Lily'.\n\n\nImmediately before the spasm arrived I",
+      "first_token_divergence_1based": 6,
+      "original_requests": 1,
+      "generated_tokens": 16,
+      "matched_Raw_rows": 6,
+      "later10_Raw_not_crosspaired": true,
+      "numerical_and_startup_limits": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/TOKEN_DIVERGENCE_AND_MERGE_SCOPE_REVIEW.json",
+        "sha256": "4f3675550314b772aef504eb2c2c1eef10488d63556e7811f77350f5eae2b591"
+      },
+      "l2_audit": {
+        "reference_run_id": "b_r197_native_gelu_model",
+        "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/MODEL_RAW_PROCESSED_INDEPENDENT_AUDIT.json",
+        "raw_sha256": "af5885da8041e4b6604c09d663929fab109200d11916e497ee3d97f97595dd67",
+        "outputs": {
+          "step1_raw": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.5,
+            "mean_abs": 0.18452653361720756,
+            "p99_abs": 0.25,
+            "rmse": 0.21499110021093124,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0078125,
+              "mean": 0.0032546177073563866,
+              "p99": 0.005
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step1_processed": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.5,
+            "mean_abs": 0.18452653361720756,
+            "p99_abs": 0.25,
+            "rmse": 0.21499110021093124,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0078125,
+              "mean": 0.0032546177073563866,
+              "p99": 0.005
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step1_hidden": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 768,
+            "max_abs": 0.5,
+            "mean_abs": 0.003573912506302198,
+            "p99_abs": 0.015625,
+            "rmse": 0.020507912860567506,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 41.54945054945055,
+              "mean": 0.09808245070968825,
+              "p99": 0.8659275079758989
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step2_raw": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.25,
+            "mean_abs": 0.14616869291839943,
+            "p99_abs": 0.25,
+            "rmse": 0.19116007226824291,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.006944444444444444,
+              "mean": 0.0029693118949027826,
+              "p99": 0.005747126436781609
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step2_processed": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.25,
+            "mean_abs": 0.14616869291839943,
+            "p99_abs": 0.25,
+            "rmse": 0.19116007226824291,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.006944444444444444,
+              "mean": 0.0029693118949027826,
+              "p99": 0.005747126436781609
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step2_hidden": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 768,
+            "max_abs": 0.5,
+            "mean_abs": 0.00420248011747996,
+            "p99_abs": 0.02732421875000024,
+            "rmse": 0.019423609472529035,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 4.102564102564102,
+              "mean": 0.03487227708079908,
+              "p99": 0.46787622301599757
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step3_raw": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.5,
+            "mean_abs": 0.09110173707145273,
+            "p99_abs": 0.25,
+            "rmse": 0.15369153395579802,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.007751937984496124,
+              "mean": 0.0015042532306575789,
+              "p99": 0.0045662100456621
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step3_processed": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.5,
+            "mean_abs": 0.09110173707145273,
+            "p99_abs": 0.25,
+            "rmse": 0.15369153395579802,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.007751937984496124,
+              "mean": 0.0015042532306575789,
+              "p99": 0.0045662100456621
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step3_hidden": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 768,
+            "max_abs": 0.5,
+            "mean_abs": 0.004540076326520648,
+            "p99_abs": 0.03125,
+            "rmse": 0.01940885964260608,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 908.2746113989638,
+              "mean": 1.2481830803859677,
+              "p99": 1.2995881266765221
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step4_raw": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.25,
+            "mean_abs": 0.01372943072606801,
+            "p99_abs": 0.25,
+            "rmse": 0.05858632674538491,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.006756756756756757,
+              "mean": 0.0002867366544626668,
+              "p99": 0.005434782608695652
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step4_processed": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.25,
+            "mean_abs": 0.01372943072606801,
+            "p99_abs": 0.25,
+            "rmse": 0.05858632674538491,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.006756756756756757,
+              "mean": 0.0002867366544626668,
+              "p99": 0.005434782608695652
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step4_hidden": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 768,
+            "max_abs": 0.0625,
+            "mean_abs": 0.0035179927945137024,
+            "p99_abs": 0.01756835937500012,
+            "rmse": 0.005492360724671848,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 4.07488986784141,
+              "mean": 0.046657941674072334,
+              "p99": 0.8403373015873042
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step5_raw": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.25,
+            "mean_abs": 0.02542929343176075,
+            "p99_abs": 0.25,
+            "rmse": 0.07973282484610832,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.007042253521126761,
+              "mean": 0.000573034594475133,
+              "p99": 0.006060606060606061
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step5_processed": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.25,
+            "mean_abs": 0.02542929343176075,
+            "p99_abs": 0.25,
+            "rmse": 0.07973282484610832,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.007042253521126761,
+              "mean": 0.000573034594475133,
+              "p99": 0.006060606060606061
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step5_hidden": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 768,
+            "max_abs": 0.125,
+            "mean_abs": 0.0036280949910481772,
+            "p99_abs": 0.015625,
+            "rmse": 0.006987317608960734,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 6.337278106508876,
+              "mean": 0.05464961582484331,
+              "p99": 0.676456922520787
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step6_raw": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.5,
+            "mean_abs": 0.39844698250989913,
+            "p99_abs": 0.5,
+            "rmse": 0.446343194915184,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.00796812749003984,
+              "mean": 0.0051233045878268145,
+              "p99": 0.007042253521126761
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step6_processed": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 50257,
+            "max_abs": 0.5,
+            "mean_abs": 0.39844698250989913,
+            "p99_abs": 0.5,
+            "rmse": 0.446343194915184,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.00796812749003984,
+              "mean": 0.0051233045878268145,
+              "p99": 0.007042253521126761
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          },
+          "step6_hidden": {
+            "dtype": "bfloat16;storedfloat32",
+            "elements": 768,
+            "max_abs": 1.0,
+            "mean_abs": 0.0047334351887305575,
+            "p99_abs": 0.015625,
+            "rmse": 0.03876191828943553,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 70.92380952380952,
+              "mean": 0.13347680360536998,
+              "p99": 0.4472861952862026
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "nonfinite_masks_equal": true
+          }
+        },
+        "discrete": {
+          "native_tokens": [
+            34542,
+            705,
+            43,
+            813,
+            4458,
+            3887,
+            640,
+            534,
+            8223,
+            3272,
+            21372,
+            287,
+            262,
+            22775,
+            11,
+            314
+          ],
+          "jittor_tokens": [
+            34542,
+            705,
+            43,
+            813,
+            4458,
+            198,
+            198,
+            198,
+            3546,
+            23802,
+            878,
+            262,
+            599,
+            8597,
+            5284,
+            314
+          ],
+          "first_divergence_1based": 6,
+          "historical_A_first_divergence": 5,
+          "all32choices_match_native_kernel_frozen_replay": true
+        },
+        "nonfinite": {
+          "all6_commonprefix_Raw_Processed_prehead_rows": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "distilbert/distilgpt2",
+          "model_revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+          "weight_sha256": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "enforce_eager": true,
+          "use_v2_model_runner": true,
+          "attention_backend": "TRITON_ATTN",
+          "gpu_memory_utilization": 0.1,
+          "max_num_batched_tokens": 4096,
+          "model_seed": 0,
+          "sampling": "Official sampling_params=None;temperature1/default16;actualrequestseed900450186894289455",
+          "prompt": "Hello, my name is",
+          "priority": [
+            0
+          ],
+          "flashinfer_sampler": 0
+        },
+        "scope": "6 common-prefix rows x50257 Raw/Processed and768prehead elements; later10differentprefix notcrosspaired. Model/officialL1,notbitwise/numericthreshold/fullqualityclaim."
+      }
+    },
+    "b_r197_native_frozen_sampling_replay": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "scope": "32 frozen perbackend Processed rows through exact Native GumbelKernel,not newmodelrequests"
+      },
+      "run_type": "supplemental_no_model_frozen_sampler_replay",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/native_replay_frozen_01/evidence.json",
+      "raw_sha256": "30050df63caeecd7be16f2651136991591a9169e6f86306a32e0798c86835968",
+      "receipt": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/native_replay_frozen_01/receipt.json",
+        "sha256": "4c83cd90a87647d73b6562447d225a328f2410d44fb7c322087499a9f468a29b"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/native_replay_frozen_01/run.log",
+        "sha256": "b9d3e9321923892f831041bcec3964d283f293ceda2458f6a5a197bea848fcb4"
+      },
+      "command": [
+        "<isolated-existing-backend-python>",
+        "<private-reviewed-collector>"
+      ],
+      "command_redacted": true,
+      "comparison": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/TOKEN_DIVERGENCE_AND_MERGE_SCOPE_REVIEW.json",
+        "sha256": "4f3675550314b772aef504eb2c2c1eef10488d63556e7811f77350f5eae2b591"
+      }
+    },
+    "b_r197_jittor_existing_kv_attention": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "6 actual NHD/HND KVwrite→Attention fixtures aftercandidateactivation;notmodel/newofficialnodes"
+      },
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "f305db595daebb31be9cb9d97521a2a1c3244368e3abbf4df2e14e2e4a1006d0",
+      "receipt": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_cuda_pipeline01/receipt.json",
+        "sha256": "c0056ae3c4ec1787928e0603c2c3b6f2a2ed3bc70787bb932c3b1b053c60bd10"
+      },
+      "numerical_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "f0429216ac79960ab5ae61fd4fa1d2b473fb3d278387d7ddd17168e32c7c8f22"
+      },
+      "reference_run_id": "b_r184_native_existing_kv_attention",
+      "Native_reference_source": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "Native_reference_not_rerun": true
+    },
+    "b_r197_jittor_existing_kv_attention_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r197_jittor_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "f305db595daebb31be9cb9d97521a2a1c3244368e3abbf4df2e14e2e4a1006d0",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "f0429216ac79960ab5ae61fd4fa1d2b473fb3d278387d7ddd17168e32c7c8f22"
+      },
+      "scope": "2 cases per actualdtype in one process,not additionalexecution/model/officialnodes"
+    },
+    "b_r197_jittor_existing_kv_attention_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r197_jittor_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "f305db595daebb31be9cb9d97521a2a1c3244368e3abbf4df2e14e2e4a1006d0",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "f0429216ac79960ab5ae61fd4fa1d2b473fb3d278387d7ddd17168e32c7c8f22"
+      },
+      "scope": "2 cases per actualdtype in one process,not additionalexecution/model/officialnodes"
+    },
+    "b_r197_jittor_existing_kv_attention_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r197_jittor_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-gelu-new-independent-b-r197/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "f305db595daebb31be9cb9d97521a2a1c3244368e3abbf4df2e14e2e4a1006d0",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "f0429216ac79960ab5ae61fd4fa1d2b473fb3d278387d7ddd17168e32c7c8f22"
+      },
+      "scope": "2 cases per actualdtype in one process,not additionalexecution/model/officialnodes"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -76282,7 +77200,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+    "current_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -76555,6 +77473,10 @@
       "a5863142ecc075429007718769bf58ef828b06e0": {
         "runtime_tree": "a5d364593dc7db59fb64eb74c1b94aeabcd8e698",
         "content_sha256": "2db3e203da6419464bff570fc2c4360f3f037762005c44cf0ec6677c9a2736dc"
+      },
+      "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0": {
+        "runtime_tree": "a550f16f1ea19111f0d8ec6587adf5c960c2fe37",
+        "content_sha256": "b0dc06700fbea6fcd1bafbeea20dfffa7faa2fb977bd000a27fd67f7bcc26cd0"
       }
     },
     "content_manifests": {
@@ -77606,11 +78528,54 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "b0dc06700fbea6fcd1bafbeea20dfffa7faa2fb977bd000a27fd67f7bcc26cd0": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/moe_ops.py": "9ec7695e6f90ca78036f03891d0027685eb90674e347b25f111f8d5281d4e298",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/bootstrap.py": "abebede84a2fba8fce94e6c8d3307c4730d1654bb11cb3efdd68c61483a006a4",
+          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/layers.py": "a927cd1566fd059979ecc03c1bd012001df61905d7417bd68ce2a21ba8b11d23",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/custom_ops.py": "4d03e186792ec7f427c86dc95456137b9f93758eb51aeb127a48f3330b90c198",
+          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
           "jittor_vllm/bert_tokens.py",
@@ -77620,6 +78585,7 @@
           "jittor_vllm/cuda_merge_attn_states.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77627,15 +78593,15 @@
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
@@ -77643,6 +78609,7 @@
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77650,15 +78617,15 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_merge_attn_states.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
@@ -77666,6 +78633,7 @@
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77673,35 +78641,37 @@
         "case_reviews": {
           "offline-generation": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/basic/offline_inference/basic.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77709,35 +78679,37 @@
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77745,21 +78717,23 @@
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "44228aa3109237370403d5861dafc56a50158369": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77767,28 +78741,30 @@
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "3c338ddd67510341d92062c6b0204d88130a884f": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77796,44 +78772,46 @@
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77841,46 +78819,48 @@
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "70189818792b0c097e8181ad60ba64af840d93fa": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77888,21 +78868,23 @@
         "case_reviews": {
           "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "189a29f219d4265bb06276f8683d2f2cad1a84de": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77910,21 +78892,23 @@
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "cd26b8a55433205c4353cdc9df24afb21a0eb72d": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77932,43 +78916,45 @@
         "case_reviews": {
           "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_bfloat16"
+              "b_r197_jittor_existing_kv_attention_bfloat16"
             ],
             "dtype": "bfloat16"
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/mla_query.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
@@ -77976,105 +78962,143 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_minimax_m3.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "eb9a2ee4b0471187635d92133ede5a9b04002c10": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/test_concat_mla_q.py": {
             "scope": "unchanged-api-contract",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5768e9ced32accdb0c1ff96acdf546f0b7bb5964": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/basic/offline_inference/score.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/embed/openai_embedding_client.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/score/score_api_online.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "9aa889a82573d81c4345948911d44e24b6feab32": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/features/prompt_embed/prompt_embed_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float16"
+              "b_r197_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "520ca7de6faae54f1b42d064a9de0258854fb5fd": {
-        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
           "jittor_vllm/moe_ops.py"
         ],
         "case_reviews": {
           "example:examples/basic/offline_inference/embed.py": {
             "scope": "cuda-fp32",
-            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
             "regression_run_ids": [
-              "b_r188_jittor_existing_kv_attention_float32"
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "a5863142ecc075429007718769bf58ef828b06e0": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/logits_processor/custom.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/logits_processor/custom_req.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/logits_processor/custom_req_init.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
             ]
           }
         }
@@ -82692,6 +83716,476 @@
             ]
           }
         }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "4d92262f63eb17d8acbbfca75921ef5607fe3908->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/batched_chat_completions_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "cd26b8a55433205c4353cdc9df24afb21a0eb72d->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/gradio_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          },
+          "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "520ca7de6faae54f1b42d064a9de0258854fb5fd->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/embed.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5768e9ced32accdb0c1ff96acdf546f0b7bb5964->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/score.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/embed/openai_embedding_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/score/score_api_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/async_llm_streaming.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/generate/multimodal/vision_language_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "9aa889a82573d81c4345948911d44e24b6feab32->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/features/prompt_embed/prompt_embed_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "44228aa3109237370403d5861dafc56a50158369->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/structured_outputs/structured_outputs_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/structured_outputs/structured_outputs_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "8898bbcf9e849787a7a61e2edd651fcc2a54840d->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_minimax_m3.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "eb9a2ee4b0471187635d92133ede5a9b04002c10->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/test_concat_mla_q.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de->7d4fd4dde2355319c3d58e7fe603c22d92361e24-before-gelu-new": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/openai_batch/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
       }
     },
     "batched_rmsnorm_independent": {
@@ -83264,6 +84758,30 @@
       "formal_supported": "10/69 unchanged;oldFramework23/69 retained;unit-testsPARTIAL",
       "Hosted_CI": "Inspect actual jobs;billingzero-stepnotPASS",
       "server_CI": "private-evidence:support-moe-rows-independent-b-r188/server_ci/receipt.json"
+    },
+    "gelu_new_independent": {
+      "actual_candidate": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "local9pairs": "b_r197_jittor_gelu_runtime",
+      "originalnode_pair": "b_r197_jittor_gelu_model",
+      "frozen_sampling_replay": "b_r197_native_frozen_sampling_replay",
+      "source_regression_dtype_subdivisions": {
+        "float32": "b_r197_jittor_existing_kv_attention_float32",
+        "float16": "b_r197_jittor_existing_kv_attention_float16",
+        "bfloat16": "b_r197_jittor_existing_kv_attention_bfloat16"
+      },
+      "source_review": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/SOURCE_REVIEW.json",
+        "sha256": "23ea872307b1f658ea82c7f2554476d493136b901076b5a9dd15f3fcb0cd16a0"
+      },
+      "numerical_scope": {
+        "artifact": "private-evidence:support-gelu-new-independent-b-r197/TOKEN_DIVERGENCE_AND_MERGE_SCOPE_REVIEW.json",
+        "sha256": "4f3675550314b772aef504eb2c2c1eef10488d63556e7811f77350f5eae2b591"
+      },
+      "old449runobjects_unchanged": true,
+      "no_formal_task_increment": "11/69 remains;oldFramework23/69 historical;unit-testsPARTIAL",
+      "server_CI": "private-evidence:support-gelu-new-independent-b-r197/server_ci/receipt.json",
+      "hosted_Actions": "Actual status checked separately;zero-stepbillingisnotPASS"
     }
   },
   "baseline_transition": {

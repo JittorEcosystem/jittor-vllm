@@ -29,6 +29,7 @@ from .attention_merge import merge_attn_states as _merge_attn_states
 # same thing the compiled extension would have said.
 _OPERATORS = (
     ("silu_and_mul", "silu_and_mul(Tensor! out, Tensor input) -> ()"),
+    ("gelu_new", "gelu_new(Tensor! out, Tensor input) -> ()"),
     ("gelu_and_mul", "gelu_and_mul(Tensor! out, Tensor input) -> ()"),
     ("gelu_tanh_and_mul", "gelu_tanh_and_mul(Tensor! out, Tensor input) -> ()"),
     ("rms_norm",
@@ -96,6 +97,25 @@ def _unsupported_compute(name):
 
 def _silu_and_mul(out, x):
     out.assign(jt.nn.silu_and_mul(x))
+
+
+def _gelu_new(out, x):
+    """vLLM legacy NewGELU: preserve dtype rounding and original output."""
+    capability = jt.capability.accelerator('cuda')
+    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
+            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
+        raise NotImplementedError('vLLM gelu_new requires native CUDA tensors')
+    dtype = str(x.dtype).removeprefix('torch.')
+    if dtype not in ('float32', 'float16', 'bfloat16'):
+        raise NotImplementedError('vLLM gelu_new supports FP32/FP16/BF16')
+    if out.device != x.device or out.dtype != x.dtype or tuple(out.shape) != tuple(x.shape):
+        raise ValueError('gelu_new output must match input device, dtype and shape')
+    if not x.is_contiguous() or not out.is_contiguous():
+        raise NotImplementedError('vLLM gelu_new requires contiguous input/output')
+    # Legacy gelu_new rounds its low-precision intermediates. Unlike the
+    # gated gelu_tanh kernel, it does not promote the whole formula to FP32.
+    # The public primitive retains this order; never rebind the output.
+    out.copy_(jt.nn.gelu(x, approximate='tanh'))
 
 
 def _gelu_and_mul(out, x):
@@ -197,6 +217,7 @@ def _weak_ref_tensor(tensor):
 
 _IMPLEMENTATIONS = {
     "silu_and_mul": _silu_and_mul,
+    "gelu_new": _gelu_new,
     "gelu_and_mul": _gelu_and_mul,
     "gelu_tanh_and_mul": _gelu_tanh_and_mul,
     "rms_norm": _rms_norm,
