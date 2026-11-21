@@ -442,7 +442,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 4 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r176 jittor e5 online base64](#execution-b-r176-jittor-e5-online-base64)<br>[Jittor：b r176 jittor e5 online bytes](#execution-b-r176-jittor-e5-online-bytes)<br>[Jittor：b r176 jittor e5 online sdk](#execution-b-r176-jittor-e5-online-sdk)<br>[Jittor：r173 jittor e5 v1 official](#execution-r173-jittor-e5-v1-official) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 4 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r176 jittor e5 online base64](#execution-b-r176-jittor-e5-online-base64)<br>[Jittor：b r176 jittor e5 online sdk](#execution-b-r176-jittor-e5-online-sdk)<br>[Jittor：b r183 jittor e5 bytes gpu4](#execution-b-r183-jittor-e5-bytes-gpu4)<br>[Jittor：b r183 jittor e5 offline gpu4](#execution-b-r183-jittor-e5-offline-gpu4) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -450,16 +450,16 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/basic/offline_inference/embed.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official text prompts; complete MEAN-pooled normalized4x384 final embedding vectors; no generation or token sampling", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384", "prompts": ["Hello, my name is", "The president of the United States is", "The capital of France is", "The future of AI is"], "runner": "pooling", "seed": 7, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Frozen actual c12 Native same original source, checkpoint/tokenizer/FP32/V1/config/prompts/GPU; full4x384 vectors", "run_id": "r166_native_e5_v1_official"}; {"l2": "Descriptive full-output L2; no threshold or bitwise promise"} | 98dff2a / 2e46cfc / d44a631 | ["Only the declared local E5-small-v2 FP32 TP1 eager V1 TRITON configuration, not default E5/V2 or the entire seven-source Embedding group.", "Descriptive full normalized 4x384 output-vector comparison; no numerical threshold or bitwise/quality/performance claim.", "Current online followup: SDK original passed, base64 original failed at FP8 after9 combinations, bytes original failed on metadata serialization; three Jina/Matryoshka workflows still lack dedicated checkpoint. Offline actual run remains unchanged.", "Actual Native c12, historical Jittor c12 initialization failure, and current Jittor d44a identities remain distinct. Native does not load adapter; source/checkpoint/tokenizer/config/GPU/input equality and parent impact review permit frozen Native reuse."] |
+| `example:examples/basic/offline_inference/embed.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official prompts; complete MEAN-normalized4x384 FP32 vectors", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_manifest": {"artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json", "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"}, "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384", "prompts": ["Hello, my name is", "The president of the United States is", "The capital of France is", "The future of AI is"], "runner": "pooling", "same_physical_GPU_verified_privately": true, "seed": 7, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"comparison": "Independent Native same physicalGPU4, same checkpoint/tokenizer/config/input and byte-preserved source; every successful returned element compared", "run_id": "b_r183_native_e5_offline_gpu4"}; {"l2": "Descriptive full-output L2; no threshold or bitwise promise"} | 98dff2a / 2e46cfc / 520ca7d | ["Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.", "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.", "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.", "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged.", "Original offline workflow complete; existing no required_conditions field retained; coverage_completeFalse."] |
 | `example:examples/pooling/embed/embedding_requests_base64_online.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "consumer": "Common Native PyTorch CPU official client for both CUDA model services", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "encoding_scope": "base64;5serialization dtypes x3endianness", "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "15 original embedding requests with two unchanged texts each; complete384D final output vectors or exact first-error response", "input_count": 2, "input_texts": ["The best thing about vLLM is that it supports many different models", "The best thing about vLLM is that it supports many different models"], "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "official_source": "examples/pooling/embed/embedding_requests_base64_online.py", "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384", "runner": "pooling", "seed": 7, "tp": 1, "transport": "OpenAI-compatible HTTP embedding API", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | Independent Native PyTorch-vLLM same E5 checkpoint/config/official client; all successful complete vectors compared; {"policy": "Descriptive Max/Mean/P99/RMSE relative error and nonfinite; no new threshold or bitwise requirement"} | 98dff2a / 2e46cfc / 5768e9c | ["Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.", "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.", "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.", "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.", "Original Jittor client exits1 after9 successful float32/float16/bfloat16-endian combinations. First fp8_e4m3/native request returns501 because public Jittor FP8 dtype is metadata-only. Remaining5 original requests NOT_RUN; no loop skipping.", "L2 covers only9 successful2x384 responses; full original source L1 FAIL, not PASS."] |
-| `example:examples/pooling/embed/embedding_requests_bytes_online.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "consumer": "Common Native PyTorch CPU official client for both CUDA model services", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "encoding_scope": "bytes and bytes_only;2formats x5serialization dtypes x3endianness", "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "30 original embedding requests with two unchanged texts each; complete384D final output vectors or exact first-error response", "input_count": 2, "input_texts": ["The best thing about vLLM is that it supports many different models", "The best thing about vLLM is that it supports many different models"], "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py", "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384", "runner": "pooling", "seed": 7, "tp": 1, "transport": "OpenAI-compatible HTTP embedding API", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | Independent Native PyTorch-vLLM same E5 checkpoint/config/official client; all successful complete vectors compared; {"policy": "Descriptive Max/Mean/P99/RMSE relative error and nonfinite; no new threshold or bitwise requirement"} | 98dff2a / 2e46cfc / 5768e9c | ["Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.", "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.", "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.", "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.", "Original Jittor client exits1 on first float32/native bytes request HTTP400: NanoVector is not JSON serializable. No returned vectors; remaining29 original requests including bytes_only NOT_RUN. Native all30 passed.", "Likely vLLM pooling metadata shape normalization boundary; no Framework/global shape change or fix claimed."] |
+| `example:examples/pooling/embed/embedding_requests_bytes_online.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "consumer": "Common Native CPU PyTorch official consumer for both CUDA services", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "encoding_scope": "Original bytes then bytes_only; five wire dtypes times three endian values each; FP8 is CPU wire format, not model compute", "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Original two texts per request;30request loop unchanged;9successful bytes responses18x384 then firstFP8error;20remainingNOT_RUN", "input_count": 2, "input_texts": ["The best thing about vLLM is that it supports many different models", "The best thing about vLLM is that it supports many different models"], "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_manifest": {"artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json", "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"}, "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py", "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384", "runner": "pooling", "same_physical_GPU_verified_privately": true, "seed": 7, "tp": 1, "transport": "OpenAI-compatible embedding HTTP; public port18864", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"comparison": "Independent Native same physicalGPU4, same checkpoint/tokenizer/config/input and byte-preserved source; every successful returned element compared", "run_id": "b_r183_reused_a_native_e5_bytes_gpu4"}; {"policy": "Descriptive Max/Mean/P99/RMSE relative error and nonfinite; no new threshold or bitwise requirement"} | 98dff2a / 2e46cfc / 520ca7d | ["Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.", "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.", "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.", "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged.", "Metadata HTTP400 fixed for all9 preFP8 original bytes combinations; unchanged firstFP8HTTP501 makes whole original clientexit1. Remaining20includingbytes_onlyNOT_RUN. No whole-source PASS or positive coverage claim."] |
 | `example:examples/pooling/embed/openai_embedding_client.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "file_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "consumer": "Common Native PyTorch CPU official client for both CUDA model services", "convert_type": "none", "dtype": "float32", "enable_prefix_caching": false, "encoding_scope": "Original SDK returned vectors; HTTP bytes not collected", "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "1 original embedding requests with two unchanged texts each; complete384D final output vectors or exact first-error response", "input_count": 2, "input_texts": ["Hello my name is", "The best thing about vLLM is that it supports many different models"], "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "model_manifest": {"artifact": "private-evidence:support-embedding-v1-new-pin-b2-r166/MODEL_IDENTITY.json", "sha256": "8a0a097b30a84aa7a6234dbb462877c6320f7bc705cd40059bf167f4cd1cfe36"}, "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "official_source": "examples/pooling/embed/openai_embedding_client.py", "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384", "runner": "pooling", "seed": 7, "tp": 1, "transport": "OpenAI-compatible HTTP embedding API", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | Independent Native PyTorch-vLLM same E5 checkpoint/config/official client; all successful complete vectors compared; {"policy": "Descriptive Max/Mean/P99/RMSE relative error and nonfinite; no new threshold or bitwise requirement"} | 98dff2a / 2e46cfc / 5768e9c | ["Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.", "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.", "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.", "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.", "Original SDK models.list dependency and one dual-input embedding request complete;2x384 final vectors fully audited.", "Original case has no required_conditions field; coverage_complete remainsFalse under unchanged validator, no contract clauses invented."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/basic/offline_inference/embed.py` / cuda | reason: New exact candidate resolves selected Bert V1 warmup, original4prompt/embed logic preserved; full outputs independently compared; target_level: L2; command: Byte-preserved official embed.py with declared local E5-small-v2 FP32TP1eagerV1TRITON settings; reference_command: Same original script/model/config/prompts/GPU in frozen independent Native run | 部分验证; ["Only the declared local E5-small-v2 FP32 TP1 eager V1 TRITON configuration, not default E5/V2 or the entire seven-source Embedding group.", "Descriptive full normalized 4x384 output-vector comparison; no numerical threshold or bitwise/quality/performance claim.", "Current online followup: SDK original passed, base64 original failed at FP8 after9 combinations, bytes original failed on metadata serialization; three Jina/Matryoshka workflows still lack dedicated checkpoint. Offline actual run remains unchanged.", "Actual Native c12, historical Jittor c12 initialization failure, and current Jittor d44a identities remain distinct. Native does not load adapter; source/checkpoint/tokenizer/config/GPU/input equality and parent impact review permit frozen Native reuse."]; Only this original source selected E5V1 config; not default V2 or seven-source whole group |
+| `example:examples/basic/offline_inference/embed.py` / cuda | reason: ExactPR126 scoped metadata shape normalization regression; no original source modification; target_level: L2; command: Unchanged official examples/basic/offline_inference/embed.py; declaredE5FP32V1TRITON; reference_command: Same unchanged source/config/input on independent Native sameGPU4 | 部分验证; ["Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.", "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.", "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.", "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged.", "Original offline workflow complete; existing no required_conditions field retained; coverage_completeFalse."]; Selected E5V1 original only; whole seven-source task remainsPARTIAL |
 | `example:examples/pooling/embed/embedding_requests_base64_online.py` / cuda | reason: Continue remaining original generic embedding clients after independently merged scoped Bert decode fix; full original loops retained; target_level: L2; command: Byte-preserved examples/pooling/embed/embedding_requests_base64_online.py in common Native CPU client against declared Jittor E5V1 CUDA server; reference_command: Same source/config/input against independent Native CUDA server | 阻塞; ["Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.", "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.", "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.", "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.", "Original Jittor client exits1 after9 successful float32/float16/bfloat16-endian combinations. First fp8_e4m3/native request returns501 because public Jittor FP8 dtype is metadata-only. Remaining5 original requests NOT_RUN; no loop skipping.", "L2 covers only9 successful2x384 responses; full original source L1 FAIL, not PASS."] |
-| `example:examples/pooling/embed/embedding_requests_bytes_online.py` / cuda | reason: Continue remaining original generic embedding clients after independently merged scoped Bert decode fix; full original loops retained; target_level: L2; command: Byte-preserved examples/pooling/embed/embedding_requests_bytes_online.py in common Native CPU client against declared Jittor E5V1 CUDA server; reference_command: Same source/config/input against independent Native CUDA server | 阻塞; ["Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.", "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.", "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.", "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.", "Original Jittor client exits1 on first float32/native bytes request HTTP400: NanoVector is not JSON serializable. No returned vectors; remaining29 original requests including bytes_only NOT_RUN. Native all30 passed.", "Likely vLLM pooling metadata shape normalization boundary; no Framework/global shape change or fix claimed."] |
+| `example:examples/pooling/embed/embedding_requests_bytes_online.py` / cuda | reason: ExactPR126 scoped metadata shape normalization regression; no original source modification; target_level: L2; command: Unchanged official examples/pooling/embed/embedding_requests_bytes_online.py; declaredE5FP32V1TRITON; reference_command: Same unchanged source/config/input on independent Native sameGPU4 | 阻塞; ["Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.", "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.", "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.", "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged.", "Metadata HTTP400 fixed for all9 preFP8 original bytes combinations; unchanged firstFP8HTTP501 makes whole original clientexit1. Remaining20includingbytes_onlyNOT_RUN. No whole-source PASS or positive coverage claim."]; Selected E5V1 original only; whole seven-source task remainsPARTIAL |
 | `example:examples/pooling/embed/openai_embedding_client.py` / cuda | reason: Continue remaining original generic embedding clients after independently merged scoped Bert decode fix; full original loops retained; target_level: L2; command: Byte-preserved examples/pooling/embed/openai_embedding_client.py in common Native CPU client against declared Jittor E5V1 CUDA server; reference_command: Same source/config/input against independent Native CUDA server | 部分验证; ["Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.", "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.", "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.", "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.", "Original SDK models.list dependency and one dual-input embedding request complete;2x384 final vectors fully audited.", "Original case has no required_conditions field; coverage_complete remainsFalse under unchanged validator, no contract clauses invented."] |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
@@ -1674,7 +1674,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`d44a631`](https://github.com/JittorEcosystem/jittor-vllm/commit/d44a631132e56e2466916f25545f667f1ef2f11a)
+- vLLM 集成: [`520ca7d`](https://github.com/JittorEcosystem/jittor-vllm/commit/520ca7de6faae54f1b42d064a9de0258854fb5fd)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -9820,6 +9820,134 @@ All original returned scores and all actual384D query/document vectors of this u
 
 离散输出：{"France_query_ranks_original_Paris_document_above_Brazil": true, "actual_inputTokenIDs_match": true, "original_calls": 3, "query_document_pairing_matches": true, "score_count": 5, "score_shapes": [1, 2, 2], "source": "examples/pooling/score/score_api_online.py"}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r183-native-e5-offline-gpu4"></a>
+
+### PyTorch：b r183 native e5 offline gpu4
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r183-jittor-e5-offline-gpu4"></a>
+
+### Jittor：b r183 jittor e5 offline gpu4
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU4 match; independent newNativeGPU4 reference.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| complete_returned_vectors (FP32 compute and full MEAN-normalized final outputs) | 6.890296936035156e-05 | 1.2913375188124595e-05 | 4.7587510198354786e-05 | 1.6653005505027808e-05 | 0.01886529554249588 |
+
+离散输出：{"complete_vector_dimension": 384, "original_source": "examples/basic/offline_inference/embed.py", "paired_requests": 4, "remaining_requests_NOT_RUN": 0, "same_checkpoint_tokenizer_config_inputs_and_physical_GPU": true, "wire_metadata_shape_dtype_endian_and_decoded_values_verified": "NOT_APPLICABLE"}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r183-reused-a-native-e5-bytes-gpu4"></a>
+
+### PyTorch：b r183 reused a native e5 bytes gpu4
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r183-jittor-e5-bytes-gpu4"></a>
+
+### Jittor：b r183 jittor e5 bytes gpu4
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r184-native-existing-kv-attention"></a>
+
+### PyTorch：b r184 native existing kv attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r184-jittor-existing-kv-attention"></a>
+
+### Jittor：b r184 jittor existing kv attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-b-r184-jittor-existing-kv-attention-float32"></a>
+
+### Jittor：b r184 jittor existing kv attention float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r184-jittor-existing-kv-attention-float16"></a>
+
+### Jittor：b r184 jittor existing kv attention float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r184-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor：b r184 jittor existing kv attention bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
