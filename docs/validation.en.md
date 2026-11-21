@@ -980,7 +980,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r53 engine integrated](#execution-r53-engine-integrated) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r203 jittor llm engine](#execution-b-r203-jittor-llm-engine) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -988,11 +988,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/deployment/llm_engine_example.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Qwen3-0.6B FP32 TP1 TRITON_ATTN eager seed7; three original prompts, max_tokens=16; original SamplingParams", "numeric_audit_scope": "Every numeric value returned by the original workflow: 13 prompt logprobs, 16 generated logprobs, one cumulative logprob; four completed Token/text outputs. No internal Logits or holdout capture.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "same official source, checkpoint, FP32, TP1, seed, arguments and physical GPU; all returned numeric values audited", "run_id": "r48_native_engine"}; {"l2": "complete descriptive audit for required returned outputs; no atol/rtol or numerical threshold PASS"} | 98dff2a / 0a23c24 / 4290f5d | ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."] |
+| `example:examples/deployment/llm_engine_example.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "fullfile_manifest": {"artifact": "private-evidence:support-llm-engine-new-pin-b2-r203/MODEL_IDENTITY.json", "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"}, "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention": "AttentionBackendEnum.TRITON_ATTN", "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "disable_custom_all_reduce": true, "dtype": "float32", "enable_chunked_prefill": false, "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Three unchanged official prompts; default max_tokens16 each. Greedy logprobs1/prompt_logprobs1; top_k5/presence0.2; n2/top_p0.95/frequency0.1. Four actual completion sequences, 64 generated Tokens per backend.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_batched_tokens": 1024, "max_num_seqs": 2, "model": "Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "numeric_audit_scope": "Every numeric value returned by original main: 13prompt Logprobs +16generated Logprobs +1cumulative. All four accepted sequences, plus one strict firstPrefill Raw row151936.", "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tokenizer": "Qwen3-0.6B", "tp": 1, "use_v2_model_runner": true, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Same unchanged official source, complete checkpoint/tokenizer, FP32TP1eagerV2TRITON seed7/publicCLI, original3requests and physicalGPU. Complete returned numeric outputs and four sequences; optional strict firstRaw.", "run_id": "b_r203_native_llm_engine"}; {"l2": "Complete descriptive MaxMeanP99RMSE/relative/nonfinite audit, no numerical threshold or bitwise requirement."} | 98dff2a / 2e46cfc / deeb581 | ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON configuration; othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints three finished events and final n2 index1 only. Public step observation preserves both n2 indices and all four actual completion sequences without extra requests.", "All30 printed Logprob/cumulative numeric values audited, nonzero errors retained. FirstRaw151936 values exact in this observation only, no broad bitwise assertion.", "Raw only originalrequest0 firstPrefill/computed0/full9inputIDs/positions0..8/logitsindex8/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsdeeb/F2e. At actual modelrun time runtime/dependency bytes matched a138; currentca195 adds only reviewed batchedMoE, supported by actual matchingFP32regression; no modelSHA rewrite. Old0a23 evidence retained at original identity.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite.", "Actual scheduler steps Native44/Jittor41; scheduling order/count not required identical. All3request inputs/4complete sequences and strictfirstRawrow match. Earlier oral both44 summary was inaccurate; rawfiles were always44/41 and stay unchanged."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/deployment/llm_engine_example.py` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L2; command: python /home/chk/jittor-lab/_state/support-batched-chat-pr30-b-r53/run_engine.py jittor engine engine_integration_01; reference_command: python /home/chk/jittor-lab/_state/support-online-current-main-b-r48/run_engine.py native engine engine_native_01 | Unverified (previous baseline: Verified); ["Other models, dtypes, devices and internal full-vocabulary/KV-byte equality are not claimed; all required public-output conditions for the declared configuration are complete.", "Latest-main affected-path regression records public outputs only; internal Logits and independent holdout not collected. All original conditions retained. Prompt-token rank changes are recorded separately from selected Token equality."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/deployment/llm_engine_example.py` / cuda | reason: All nine unchanged original workflow conditions completed on current2e, using declared FP32config and independent sameGPU Native reference.; target_level: L2; command: Unchanged examples/deployment/llm_engine_example.py; Qwen3-0.6B FP32 TP1 eager V2 TRITON seed7 maxlen1024/maxseq2/batch1024/KV512MiB/noAPC/noasync/nochunked; original3prompts/default16 SamplingParams; reference_command: Same original source/config/input/device on independent Native PyTorch-vLLM0.29 | Verified (previous baseline: Verified); ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON configuration; othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints three finished events and final n2 index1 only. Public step observation preserves both n2 indices and all four actual completion sequences without extra requests.", "All30 printed Logprob/cumulative numeric values audited, nonzero errors retained. FirstRaw151936 values exact in this observation only, no broad bitwise assertion.", "Raw only originalrequest0 firstPrefill/computed0/full9inputIDs/positions0..8/logitsindex8/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsdeeb/F2e. At actual modelrun time runtime/dependency bytes matched a138; currentca195 adds only reviewed batchedMoE, supported by actual matchingFP32regression; no modelSHA rewrite. Old0a23 evidence retained at original identity.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite.", "Actual scheduler steps Native44/Jittor41; scheduling order/count not required identical. All3request inputs/4complete sequences and strictfirstRawrow match. Earlier oral both44 summary was inaccurate; rawfiles were always44/41 and stay unchanged."]; Complete single-source declared original LLMEngine workflow, not generic allmodels/dtypes/compilation |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -1004,7 +1004,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r64 jittor metrics](#execution-r64-jittor-metrics) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r205 jittor metrics](#execution-b-r205-jittor-metrics) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -1012,11 +1012,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/observability/metrics/offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-metrics-b-r64/MODEL_IDENTITY.json", "file_manifest_sha256": "8e1733dbd52590149f74fee8f938414233c5f888510db735ab5c42e0f57f78eb", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"actual_engine_config": {"attention_backend": "AttentionBackendEnum.TRITON_ATTN", "dtype": "torch.float32", "enforce_eager": true, "log_stats": true, "seed": 7, "tp": 1}, "attention_backend": "TRITON_ATTN", "disable_log_stats": false, "dtype": "float32", "effective_llm_kwargs": {"attention_config": {"backend": "TRITON_ATTN"}, "disable_log_stats": false, "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.5, "kv_cache_memory_bytes": 536870912, "max_model_len": 512, "max_num_seqs": 4, "model": "/home/chk/models/Qwen3-0.6B", "seed": 7, "tensor_parallel_size": 1}, "enforce_eager": true, "input": "Four original prompts and SamplingParams;original typed get_metrics snapshot after complete generation", "max_tokens": 16, "sampling_seed": null, "seed": 7, "temperature": 0.8, "tensor_parallel_size": 1, "top_p": 0.95}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same full checkpoint/tokenizer,FP32,original prompts and SamplingParams,public constructor settings and physical GPU. Actual first-step model input tokens/positions matched;metric counters checked against each backend actual complete outputs.", "run_id": "r64_native_metrics"}; {"l2": "Descriptive FP32 Raw output statistics only;no bitwise or universal numeric threshold. Metric durations are observations,not equal-valued correctness or performance thresholds."} | 98dff2a / 0a23c24 / 468226b | ["Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original OPT checkpoint,default compilation,other dtypes/layouts remain unverified.", "All actual returned Gauge/Counter/Histogram objects and histogram invariants audited. Non-speculative configuration emits no accepted-token-position Vector;the speculative Vector branch is not claimed.", "Full raw metric labels/values and timing histograms retained. No duration equality,latency/speedup or L4 performance acceptance claim.", "L2 samples full FP32 Raw vocab at first step for four original requests. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Original stochastic temperature0.8/top_p0.95 and sampling seedNone remain unchanged;all output differences are recorded descriptively.", "This offline Metrics workflow does not establish the separate Prometheus/Grafana,dashboard or distributed observability tasks."] |
+| `example:examples/observability/metrics/offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "fullfile_manifest": {"artifact": "private-evidence:support-metrics-new-pin-b2-r205/MODEL_IDENTITY.json", "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"}, "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": true, "attention": "AttentionBackendEnum.TRITON_ATTN", "attention_backend": "TRITON_ATTN", "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2", "disable_log_stats": false, "dtype": "float32", "enable_chunked_prefill": true, "enable_prefix_caching": true, "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Four unchanged official text prompts,22inputTokens total; original SamplingParams(temp0.8,top_p0.95,seedNone,default16). Complete4outputs/64generatedTokens,45actualtyped metricobjects incl labels and all hist buckets/count/sum.", "kv_cache_memory_bytes": 536870912, "log_stats": true, "max_model_len": 512, "max_num_batched_tokens": 2048, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "numeric_audit_scope": "Allfour originalrequest first-position FP32 Raw vocab rows, actual inputTokenIDs/positions/request/row/stage matched; completeactualtypedmetrics/hist invariants/counters and allreturned Token/text outputs; timings retained without equality threshold.", "same_physical_GPU_verified_privately": true, "sampling_seed": null, "sampling_temperature": 0.8, "sampling_top_p": 0.95, "seed": 7, "tensor_parallel_size": 1, "tokenizer": "Qwen3-0.6B", "tp": 1, "use_v2_model_runner": true, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29", "comparison": "Same completecheckpoint/tokenizer,FP32TP1eagerTRITON publicconstructor settings/physicalGPU, original4prompts/temp.8/topp.95/default16/seedNone. FourcompletefirstPrefill Raw rows strictlymatched; typedcounters checked against realoutputs.", "run_id": "b_r205_native_metrics_complete_capture"}; {"l2": "Complete descriptive Raw MaxMeanP99RMSE/relative/nonfinite, no threshold/bitwise requirement. Timing values observational, not equal-valued correctness or performance conditions."} | 98dff2a / 2e46cfc / deeb581 | ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON representativeconfiguration; originalOPT checkpoint/defaultcompilation/otherdtypes unverified.", "All45 actualGauge/Counter/Histogram objects and full labels/counts/sums/buckets retained. No speculativeVector emitted, Vector branch unclaimed.", "Allfour firstPrefill Raw rows compared. V2async real sourcebatches: request0 alone; requests2/3/1 firstprefill in a four-row batch with request0 decode. Actualbatchrow/fullinputs/positions retained and verified; not falsely one initial4prefill batch.", "Raw laterpositions/Processed/Logprobs/KVbytes NOT_COLLECTED. Duration metrics areobservations, no latency equality/speedup/L4 condition.", "Threeactualruns retained: initialNativeL1+oneRaw; one necessary Nativecapturecompletion+fourRaw; Jit original once+fourRaw. No product failure or Jit rerun.", "Actualdeeb/F2e identities preserved; runtime/pins match existinga138 certificate. Old0a23 baseline not promoted or overwritten.", "This offline Metrics original does not establish separate distributed Prometheus/Grafana/dashboard/deployment workflows.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/observability/metrics/offline.py` / cuda | reason: Complete original four-request offline Metrics workflow and actual typed snapshot under the existing representative-configuration contract; target_level: L2; command: python /home/chk/jittor-lab/_state/support-metrics-b-r64/run_metrics.py jittor jittor_01; reference_command: python /home/chk/jittor-lab/_state/support-metrics-b-r64/run_metrics.py native native_01 | Unverified (previous baseline: Verified); ["Declared Qwen3-0.6B/FP32/TP1/eager/TRITON_ATTN representative configuration only. Original OPT checkpoint,default compilation,other dtypes/layouts remain unverified.", "All actual returned Gauge/Counter/Histogram objects and histogram invariants audited. Non-speculative configuration emits no accepted-token-position Vector;the speculative Vector branch is not claimed.", "Full raw metric labels/values and timing histograms retained. No duration equality,latency/speedup or L4 performance acceptance claim.", "L2 samples full FP32 Raw vocab at first step for four original requests. Later Raw,Processed Logits,Logprobs and KV bytes NOT_COLLECTED;no backward claim. Original stochastic temperature0.8/top_p0.95 and sampling seedNone remain unchanged;all output differences are recorded descriptively.", "This offline Metrics workflow does not establish the separate Prometheus/Grafana,dashboard or distributed observability tasks."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/observability/metrics/offline.py` / cuda | reason: Complete all13 existing single-source Metrics conditions on current2e, using existingdeclared QwenFP32config and independent sameGPU Native fourRawreference.; target_level: L2; command: Byte-preserved examples/observability/metrics/offline.py; existingdeclared Qwen3-0.6B FP32TP1eagerTRITON seed7/maxlen512/maxseq4/KV512MiB/.5 with originaldisable_log_statsFalse; original4prompt/temp.8/topp.95/default16/seedNone; reference_command: Same original source/publicconstructorconfig/input/GPU with independent NativePyTorch-vLLM0.29; one necessary fourRaw collection-completion run, initialNativeL1 preserved | Verified (previous baseline: Verified); ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON representativeconfiguration; originalOPT checkpoint/defaultcompilation/otherdtypes unverified.", "All45 actualGauge/Counter/Histogram objects and full labels/counts/sums/buckets retained. No speculativeVector emitted, Vector branch unclaimed.", "Allfour firstPrefill Raw rows compared. V2async real sourcebatches: request0 alone; requests2/3/1 firstprefill in a four-row batch with request0 decode. Actualbatchrow/fullinputs/positions retained and verified; not falsely one initial4prefill batch.", "Raw laterpositions/Processed/Logprobs/KVbytes NOT_COLLECTED. Duration metrics areobservations, no latency equality/speedup/L4 condition.", "Threeactualruns retained: initialNativeL1+oneRaw; one necessary Nativecapturecompletion+fourRaw; Jit original once+fourRaw. No product failure or Jit rerun.", "Actualdeeb/F2e identities preserved; runtime/pins match existinga138 certificate. Old0a23 baseline not promoted or overwritten.", "This offline Metrics original does not establish separate distributed Prometheus/Grafana/dashboard/deployment workflows.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite."]; All declaredoriginal offline Metrics conditions only; separate observabilitydeployment workflows and otherconfigurations unclaimed. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -10624,6 +10624,102 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r203-native-llm-engine"></a>
+
+### PyTorch — b r203 native llm engine
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r203-jittor-llm-engine"></a>
+
+### Jittor — b r203 jittor llm engine
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All30 printed numeric Logprob/cumulative values; all4 complete returned sequences; one originalrequest0 strict firstPrefill FP32 row, full151936 values. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all_printed_Logprobs_and_cumulative (float32-returned-Python-float) | 0.004256639629602432 | 0.0002959442596572141 | 0.0034813129529356977 | 0.0008735066025091424 | 0.002516946481764311 |
+| strict_original_request0_first_Prefill_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| primary_B_complete_30Logprobs (original returned Logprob/cumulative Pythonfloat) | 0.004256639629602432 | 0.0002959442596572141 | 0.0034813129529356977 | 0.0008735066025091424 | 0.002516946481764311 |
+| primary_B_strict_first_Raw (FP32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"all_TokenIDs_equal": true, "all_text_equal": true, "complete_sequences": 4, "decoded_token_changes": 0, "first_divergence_1based": [null, null, null, null], "generated_Tokens_per_backend": 64, "original_requests": 3, "rank_changes": 0, "returned_candidate_set_changes": 0}
+Nonfinite: {"jittor": 0, "native": 0, "unexpected_nonfinite_mask_mismatches": 0}
+
+
+<a id="execution-b-r205-native-metrics-initial"></a>
+
+### PyTorch — b r205 native metrics initial
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r205-native-metrics-complete-capture"></a>
+
+### PyTorch — b r205 native metrics complete capture
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r205-jittor-metrics"></a>
+
+### Jittor — b r205 jittor metrics
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All four original prompts/default16/temp.8/topp.95/seedNone and actualtypedmetric snapshot. Counters against actualoutputs; hist buckets/count/sum finite and consistent. Only explicitly listed paired firstPrefill FP32 Raw rows matched by actualpromptIDs/positions/stage/dtype/logitsindices/selectedrow/requestIDs; every missingNative row is reported. LaterRaw/Processed/Logprobs/KVbytes NOT_COLLECTED. Duration values retained as observations without equality/performance conditions. Non-speculative Vector branch not claimed if noVector emitted.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| matched_first_Prefill_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| request_0_first_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| request_1_first_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| request_2_first_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| request_3_first_Raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| primary_B_four_request_Raw (FP32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| primary_B_complete_typed_metric_scalars (original typed Counter/Gauge/Histogram scalar numericvalues;duration differences descriptive) | 57.0 | 0.28187724320738955 | 4.0 | 3.3193105202416384 | 1.3605051363812737 |
+
+Discrete: {"four_original_outputs": [{"Raw_top1_top2": {"jittor": {"gap": 0.012769699096679688, "top1_id": 444, "top2_id": 40135}, "native": {"gap": 0.012769699096679688, "top1_id": 444, "top2_id": 40135}}, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "request_index": 0, "text_equal": true, "tokens_equal": true}, {"Raw_top1_top2": {"jittor": {"gap": 0.2746553421020508, "top1_id": 279, "top2_id": 264}, "native": {"gap": 0.2746553421020508, "top1_id": 279, "top2_id": 264}}, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "request_index": 1, "text_equal": true, "tokens_equal": true}, {"Raw_top1_top2": {"jittor": {"gap": 3.1725807189941406, "top1_id": 12095, "top2_id": 7407}, "native": {"gap": 3.1725807189941406, "top1_id": 12095, "top2_id": 7407}}, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "request_index": 2, "text_equal": true, "tokens_equal": true}, {"Raw_top1_top2": {"jittor": {"gap": 0.26845836639404297, "top1_id": 537, "top2_id": 264}, "native": {"gap": 0.26845836639404297, "top1_id": 537, "top2_id": 264}}, "first_divergence_1based": null, "jittor_finish_reason": "length", "jittor_tokens": 16, "native_finish_reason": "length", "native_tokens": 16, "request_index": 3, "text_equal": true, "tokens_equal": true}], "generated_Tokens_per_backend": 64, "histogram_invariants_all_pass": true, "metric_invariants": {"jittor": {"all_metric_values_finite": true, "generation_tokens": 64, "histogram_bucket_count_sum_invariants": true, "metric_objects": 45, "prompt_tokens": 22, "request_success": 4, "running": 0, "timing_scope": "Actual duration scalars/buckets retained; no cross-backend duration equality or L4/performance threshold.", "types": ["Counter", "Gauge", "Histogram"], "vector_emitted": false, "waiting": 0}, "native": {"all_metric_values_finite": true, "generation_tokens": 64, "histogram_bucket_count_sum_invariants": true, "metric_objects": 45, "prompt_tokens": 22, "request_success": 4, "running": 0, "timing_scope": "Actual duration scalars/buckets retained; no cross-backend duration equality or L4/performance threshold.", "types": ["Counter", "Gauge", "Histogram"], "vector_emitted": false, "waiting": 0}}, "original_requests_per_run": 4, "prompt_Tokens_per_backend": 22, "request_success_per_backend": 4, "running_and_waiting_per_backend": 0}
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
