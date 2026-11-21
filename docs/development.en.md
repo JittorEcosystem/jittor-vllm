@@ -111,3 +111,9 @@ When Framework lacks `Tensor.bitwise_and_`, the Adapter replaces only the pinned
 ## Pooling bytes metadata
 
 The pinned vLLM `encode_pooling_bytes` puts tensor shapes in HTTP metadata; Jittor NanoVector cannot be encoded directly as JSON. The adapter converts only shapes in the helper's fresh dictionaries to integer tuples, preserving the original binary payload, dtype, endianness and offsets. Installation checks the source hash and signature and uses public transaction rollback. It changes neither global Tensor/JSON semantics nor embedding computation, and adds no FP8 wire dtype support.
+
+## MoE row shuffle binding
+
+The private CUDA `_moe_C.shuffle_rows` permutes or duplicates contiguous FP16/BF16/FP32 rows using an int32 destination-to-source map. Negative and out-of-range indices produce zero rows. An independent Triton kernel stores directly into the caller's output, using integer copies to preserve NaN payloads and signed zero. It neither copies the full input nor rebinds the output or computes on CPU. Only same-device contiguous layouts with non-overlapping output and inputs are supported, through public transactional registration/rollback. This private binding does not establish full MoE model or quantized-path acceptance; model performance has not been measured.
+
+The Native 128-bit copy width restriction is retained: multiples of 8 for FP16/BF16 and 4 for FP32. The pinned official `test_shuffle_rows_edge_cases` width-1 case also fails on Native; this shared failure is preserved without editing the official test.

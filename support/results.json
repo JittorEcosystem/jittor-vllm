@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+  "adapter_code_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -73018,6 +73018,1302 @@
         },
         "scope": "Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish;2requestmatchedactualfirstschedulerFP16Rawrows. Offlineactualbatchfirststep1rownot3rows; onlineoriginal2rows andsupplemental2rowsseparate. ActualmodelFP16inputs/positions/requestmetadata strictmatches retainedprivately. LaterRaw/Processed/Logprobs/KVNOT_COLLECTED. No numericthreshold."
       }
+    },
+    "b_r188_native_moe_shuffle_runtime": {
+      "run_type": "actual_single_process_CUDA_fixture_runtime",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "device_execution_verified": true,
+      "source_adapter_commit": "01f754b36ac3a3affdec891539f36096c8ea7380",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_invalid_indices_are_zeroed",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype0]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype1]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype2]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_edge_cases",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-32]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-32]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-128]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype0]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype1]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype2]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype0]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype1]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype2]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype0]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype1]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype2]",
+        "::test_native_width_restriction_is_retained[1-dtype0]",
+        "::test_native_width_restriction_is_retained[1-dtype1]",
+        "::test_native_width_restriction_is_retained[1-dtype2]",
+        "::test_native_width_restriction_is_retained[37-dtype0]",
+        "::test_native_width_restriction_is_retained[37-dtype1]",
+        "::test_native_width_restriction_is_retained[37-dtype2]"
+      ],
+      "passed": 41,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "pytest_exit_code": 1,
+      "passed_count_scope": "Individual42 runtime nodes only;41 includes original invalid_indices target once. Suite incomplete because one common original width1 FAIL.",
+      "official_source_sha256": {
+        "tests/kernels/test_shuffle_rows.py": "904cc0163b08b36c9ee264be6b338c9630ec40dcfcf4deb7b155b75163b657d0"
+      },
+      "adapter_CUDA_source_sha256": {
+        "tests/test_shuffle_rows_cuda.py": "34f534523499be431fac2f3d4245db9b5efea08b1532f6f041258dbcd10b1c07"
+      },
+      "official_node_outcomes": [
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_invalid_indices_are_zeroed",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_edge_cases",
+          "when": "call",
+          "outcome": "failed",
+          "detail": "def test_shuffle_rows_edge_cases():\n        \"\"\"Test shuffle_rows with edge cases.\"\"\"\n        if not current_platform.is_cuda():\n            pytest.skip(\"shuffle_rows requires CUDA\")\n    \n        dtype = torch.float16\n    \n        # Test with single token\n        input_tensor = torch.randn(1, 128, device=\"cuda\", dtype=dtype)\n        dst2src_map = torch.tensor([0], device=\"cuda\", dtype=torch.int32)\n        output = shuffle_rows(input_tensor, dst2src_map)\n        torch.testing.assert_close(output, input_tensor, atol=0, rtol=0)\n    \n        # Test with single feature dimension\n        input_tensor = torch.randn(16, 1, device=\"cuda\", dtype=dtype)\n        dst2src_map = torch.arange(16, device=\"cuda\", dtype=torch.int32)\n>       output = shuffle_rows(input_tensor, dst2src_map)\n\ntests/kernels/test_shuffle_rows.py:171: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n../../../../cuda-support-offline-029-20261104-r1/r3/native/venv/lib/python3.11/site-packages/vllm/_custom_ops.py:998: in shuffle_rows\n    torch.ops._moe_C.shuffle_rows(input_tensor, dst2src_map, output_tensor)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <OpOverloadPacket(op='_moe_C.shuffle_rows')>\nargs = (tensor([[-0.0292],\n        [-0.8867],\n        [ 0.0869],\n        [ 0.8955],\n        [-0.8076],\n        [ 0.1576],\n   ...3320e-01],\n        [-1.8818e+00],\n        [-1.3390e+03],\n        [-1.9072e+00]], device='cuda:0', dtype=torch.float16))\nkwargs = {}\n\n    def __call__(self, /, *args: _P.args, **kwargs: _P.kwargs) -> _T:\n        # overloading __call__ to ensure torch.ops.foo.bar()\n        # is still callable from JIT\n        # We save the function ptr as the `op` attribute on\n        # OpOverloadPacket to access it here.\n    \n        # Directly calling OverloadPacket goes into C++, which will check\n        # the schema and cause an error for torchbind op when inputs consist of FakeScriptObject so we\n        # intercept it here and call TorchBindOpverload instead.\n        if self._has_torchbind_op_overload and _must_dispatch_in_python(args, kwargs):\n            # pyrefly: ignore [bad-argument-type]\n            return _call_overload_packet_from_python(self, *args, **kwargs)\n>       return self._op(*args, **kwargs)\nE       RuntimeError: shuffle_rows, /workspace/csrc/libtorch_stable/moe/moe_permute_unpermute_op.cu:261, num_cols must be divisible by 128 / input_tensor.element_size() / 8\n\n../../../../cuda-support-offline-029-20261104-r1/r3/native/venv/lib/python3.11/site-packages/torch/_ops.py:1279: RuntimeError"
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-32]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-32]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        }
+      ],
+      "adapter_node_outcomes": [
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[1-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[1-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[1-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[37-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[37-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[37-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        }
+      ],
+      "official_node_counts": {
+        "collected": 27,
+        "passed": 26,
+        "failed": 1,
+        "skipped": 0
+      },
+      "adapter_node_counts": {
+        "collected": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      "fallback_count": null,
+      "config_identity": {
+        "scope": "Fixture only: selected original27nodes and15 Adapter CUDA nodes; no suite/source/69task PASS or MoE model claim",
+        "compute_dtypes": [
+          "float16",
+          "bfloat16",
+          "float32"
+        ],
+        "tp": "NOT_APPLICABLE: single-device operator fixtures",
+        "deterministic_bit_case_widths": [
+          8,
+          40,
+          512
+        ],
+        "map_steps": 2,
+        "input_rows": 3,
+        "output_rows": 8,
+        "interfaces": [
+          "direct _moe_C.shuffle_rows outparameter",
+          "vLLM _custom_ops.shuffle_rows allocated output"
+        ],
+        "map0": [
+          -1,
+          2,
+          0,
+          3,
+          1,
+          1,
+          2147483647,
+          -2147483648
+        ],
+        "map1": [
+          2,
+          1,
+          -1,
+          0,
+          2,
+          3,
+          0,
+          1
+        ],
+        "explicit_rejected_widths": [
+          1,
+          37
+        ],
+        "pattern_scope": "Integer bit payloads include signed zero, NaN payloads, infinities, subnormal values; preserve bits, not floating arithmetic threshold",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true
+      },
+      "raw_artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/native_cuda_01/evidence.json",
+      "raw_sha256": "5c6aa003e4c60362a7dfc8733555129edcdfe295926639c309d91c2367b0ee15",
+      "receipt": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/native_cuda_01/receipt.json",
+        "sha256": "445098aa4e757dbcd1b18a7d4007b832809ebf548a8eb98b620d7d89fe9048b7"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/native_cuda_01/run.log",
+        "sha256": "bd1cd0c0b39616d2d276ff9a8c735f0f94cdd81e544fa2638ee9ba955142141b"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/COMPLETE_INDEPENDENT_CUDA_AUDIT.json",
+        "sha256": "7ad4431173b4124c6c0e56a9cbadeb7d3cb61b1c842ef6cd38735ddf254bfc22"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "de9458650cc4216cd69826f6fb56937520950565368e0aac96d5105ee2a7145e"
+      },
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<private-pytest-evidence-controller>",
+        "<unchanged-selected-official27nodes>",
+        "tests/test_shuffle_rows_cuda.py"
+      ],
+      "command_redacted": true,
+      "peak_own_MiB": 452,
+      "resource_guard_trigger": null,
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "bit_equality_audit": {
+        "status": "COMPLETE_ACTUAL_INTEGER_BITS_MATCH_REFERENCE",
+        "output_element_comparisons": 53760,
+        "output_element_mismatches": 0,
+        "actual_CPU_array_assertions": 90,
+        "complete_actual_and_expected_arrays": {
+          "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/COMPLETE_INDEPENDENT_CUDA_AUDIT.json",
+          "sha256": "7ad4431173b4124c6c0e56a9cbadeb7d3cb61b1c842ef6cd38735ddf254bfc22"
+        },
+        "all_arrays_integer_dtype": [
+          "int16",
+          "int32"
+        ],
+        "direct_and_wrapper_each_two_steps": true,
+        "native_jittor_all90_actual_arrays_equal": true,
+        "additional_backing_padding_input_map_assertions": 54,
+        "nonfinite_policy": "Intentional floating NaN/Inf bit patterns are part of the fixture. No claim of floating nonfinite0; integer arrays compare exact payloads."
+      },
+      "storage_evidence": {
+        "checks": "Unchanged fixture assert stable x/map/backing/output pointers; original backing padding and inputs/maps remain equal; immediate CUDA checksum equals expected; wrapper shape/dtype/contiguous and directNone return all pass",
+        "actual_numeric_pointer_values": "NOT_COLLECTED; witness is unchanged passed original fixture assertion, not invented pointer table"
+      },
+      "common_failure": {
+        "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_edge_cases",
+        "reason": "Unmodified official width1 rejected by pinned Native128-bit rowcopy alignment and by candidate. Actual failure detail in per-node reports; no skip/xfail/assertion change.",
+        "same_failure_Native_reference": "b_r188_native_moe_shuffle_runtime"
+      },
+      "limits": [
+        "No whole official file/runtime-suite PASS; real pytest and OSexit1 retained.",
+        "No MoE model, quantization, numerical performance, general Tensor API or69task coverage claim.",
+        "Private numpy assertion observer delegates original assertion first, observes existingCPU arrays only; no globalCoreprofile/trace.",
+        "Only originalnode subset selected; tests not selected are NOT_RUN. No new model requests or HostCI here."
+      ]
+    },
+    "b_r188_jittor_moe_shuffle_runtime": {
+      "run_type": "actual_single_process_CUDA_fixture_runtime",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "device_execution_verified": true,
+      "source_adapter_commit": "01f754b36ac3a3affdec891539f36096c8ea7380",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "collected": [
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_invalid_indices_are_zeroed",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype0]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype1]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype2]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_edge_cases",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-32]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-32]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-128]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-16]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-64]",
+        "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-128]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype0]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype1]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype2]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype0]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype1]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype2]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype0]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype1]",
+        "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype2]",
+        "::test_native_width_restriction_is_retained[1-dtype0]",
+        "::test_native_width_restriction_is_retained[1-dtype1]",
+        "::test_native_width_restriction_is_retained[1-dtype2]",
+        "::test_native_width_restriction_is_retained[37-dtype0]",
+        "::test_native_width_restriction_is_retained[37-dtype1]",
+        "::test_native_width_restriction_is_retained[37-dtype2]"
+      ],
+      "passed": 41,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "pytest_exit_code": 1,
+      "passed_count_scope": "Individual42 runtime nodes only;41 includes original invalid_indices target once. Suite incomplete because one common original width1 FAIL.",
+      "official_source_sha256": {
+        "tests/kernels/test_shuffle_rows.py": "904cc0163b08b36c9ee264be6b338c9630ec40dcfcf4deb7b155b75163b657d0"
+      },
+      "adapter_CUDA_source_sha256": {
+        "tests/test_shuffle_rows_cuda.py": "34f534523499be431fac2f3d4245db9b5efea08b1532f6f041258dbcd10b1c07"
+      },
+      "official_node_outcomes": [
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_invalid_indices_are_zeroed",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_dtype_consistency[dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_edge_cases",
+          "when": "call",
+          "outcome": "failed",
+          "detail": "def test_shuffle_rows_edge_cases():\n        \"\"\"Test shuffle_rows with edge cases.\"\"\"\n        if not current_platform.is_cuda():\n            pytest.skip(\"shuffle_rows requires CUDA\")\n    \n        dtype = torch.float16\n    \n        # Test with single token\n        input_tensor = torch.randn(1, 128, device=\"cuda\", dtype=dtype)\n        dst2src_map = torch.tensor([0], device=\"cuda\", dtype=torch.int32)\n        output = shuffle_rows(input_tensor, dst2src_map)\n        torch.testing.assert_close(output, input_tensor, atol=0, rtol=0)\n    \n        # Test with single feature dimension\n        input_tensor = torch.randn(16, 1, device=\"cuda\", dtype=dtype)\n        dst2src_map = torch.arange(16, device=\"cuda\", dtype=torch.int32)\n>       output = shuffle_rows(input_tensor, dst2src_map)\n\ntests/kernels/test_shuffle_rows.py:171: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n../../../../cuda-support-offline-029-20261104-r1/venv/lib/python3.11/site-packages/vllm/_custom_ops.py:998: in shuffle_rows\n    torch.ops._moe_C.shuffle_rows(input_tensor, dst2src_map, output_tensor)\n../../../../support-multimodal-resume-b2-r136/jittor_venv/lib/python3.11/site-packages/jittor/compat/torch/library.py:262: in __call__\n    return function(*args, **kwargs)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ninput_tensor = jt.Var([[-0.4429 ]\n        [-1.043  ]\n        [-1.343  ]\n        [-0.2917 ]\n        [ 0.9917 ]\n        [-1.609  ]\n    ....785  ]\n        [ 1.83   ]\n        [-0.3423 ]\n        [ 1.785  ]\n        [ 0.1903 ]\n        [ 1.561  ]], dtype=float16)\ndst2src_map = jt.Var([ 0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15], dtype=int32)\noutput_tensor = jt.Var([[-3.695e+00]\n        [ 1.757e+00]\n        [ 7.553e-03]\n        [-1.496e+00]\n        [ 7.050e-02]\n        [ 1.8...      [-1.789e+00]\n        [-8.712e+03]\n        [-1.877e+00]\n        [ 1.855e-03]\n        [ 1.939e+00]], dtype=float16)\n\n    def shuffle_rows(input_tensor, dst2src_map, output_tensor):\n        tensors = (input_tensor, dst2src_map, output_tensor)\n        if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):\n            raise NotImplementedError('vLLM shuffle_rows requires native CUDA tensors')\n        if any(t.device != input_tensor.device for t in tensors):\n            raise ValueError('shuffle_rows tensors must share a CUDA device')\n        dtype = str(input_tensor.dtype).removeprefix('torch.')\n        if dtype not in ('float16', 'bfloat16', 'float32') or str(output_tensor.dtype).removeprefix('torch.') != dtype:\n            raise NotImplementedError('shuffle_rows requires matching FP16/BF16/FP32 data')\n        if str(dst2src_map.dtype).removeprefix('torch.') != 'int32':\n            raise ValueError('shuffle_rows requires an int32 row map')\n        if (len(input_tensor.shape) != 2 or len(dst2src_map.shape) != 1\n                or len(output_tensor.shape) != 2\n                or output_tensor.shape[0] != dst2src_map.shape[0]\n                or output_tensor.shape[1] != input_tensor.shape[1]):\n            raise ValueError('shuffle_rows requires [input_rows, width], [output_rows], [output_rows, width]')\n        if any(not t.is_contiguous() for t in tensors):\n            raise NotImplementedError('shuffle_rows requires contiguous tensors')\n        rows, width = (int(n) for n in output_tensor.shape)\n        # Match the pinned Native 128-bit row-copy width restriction.\n        if width % (16 // input_tensor.element_size()):\n>           raise RuntimeError('num_cols must be divisible by 128 / input_tensor.element_size() / 8')\nE           RuntimeError: num_cols must be divisible by 128 / input_tensor.element_size() / 8\n\n../../jittor_vllm/moe_ops.py:36: RuntimeError"
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-32]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[256-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-32]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_expansion[512-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-128-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-512-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype0-1024-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-128-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-512-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-16]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-64]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_permutation[dtype1-1024-128]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        }
+      ],
+      "adapter_node_outcomes": [
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[8-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[40-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_shuffle_rows_bits_backing_and_repeated_map[512-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[1-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[1-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[1-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[37-dtype0]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[37-dtype1]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        },
+        {
+          "nodeid": "::test_native_width_restriction_is_retained[37-dtype2]",
+          "when": "call",
+          "outcome": "passed",
+          "detail": null
+        }
+      ],
+      "official_node_counts": {
+        "collected": 27,
+        "passed": 26,
+        "failed": 1,
+        "skipped": 0
+      },
+      "adapter_node_counts": {
+        "collected": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      "fallback_count": 0,
+      "config_identity": {
+        "scope": "Fixture only: selected original27nodes and15 Adapter CUDA nodes; no suite/source/69task PASS or MoE model claim",
+        "compute_dtypes": [
+          "float16",
+          "bfloat16",
+          "float32"
+        ],
+        "tp": "NOT_APPLICABLE: single-device operator fixtures",
+        "deterministic_bit_case_widths": [
+          8,
+          40,
+          512
+        ],
+        "map_steps": 2,
+        "input_rows": 3,
+        "output_rows": 8,
+        "interfaces": [
+          "direct _moe_C.shuffle_rows outparameter",
+          "vLLM _custom_ops.shuffle_rows allocated output"
+        ],
+        "map0": [
+          -1,
+          2,
+          0,
+          3,
+          1,
+          1,
+          2147483647,
+          -2147483648
+        ],
+        "map1": [
+          2,
+          1,
+          -1,
+          0,
+          2,
+          3,
+          0,
+          1
+        ],
+        "explicit_rejected_widths": [
+          1,
+          37
+        ],
+        "pattern_scope": "Integer bit payloads include signed zero, NaN payloads, infinities, subnormal values; preserve bits, not floating arithmetic threshold",
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "same_physical_GPU_verified_privately": true
+      },
+      "raw_artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/jittor_cuda_01/evidence.json",
+      "raw_sha256": "5b6743607f8a975094d6f0d11897f9bb5b0c1c064c6f54e047e9cdfe7acd380b",
+      "receipt": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/jittor_cuda_01/receipt.json",
+        "sha256": "7b633fa553efa0592171db2ba74e4104a7aac2dc3d5d1b543005c67af3c2c310"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/jittor_cuda_01/run.log",
+        "sha256": "09f269f9913db13814d0e5ce287112d894690125c8aa99d5042c5be1d9945584"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/COMPLETE_INDEPENDENT_CUDA_AUDIT.json",
+        "sha256": "7ad4431173b4124c6c0e56a9cbadeb7d3cb61b1c842ef6cd38735ddf254bfc22"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "de9458650cc4216cd69826f6fb56937520950565368e0aac96d5105ee2a7145e"
+      },
+      "command": [
+        "<existing-isolated-backend-python>",
+        "<private-pytest-evidence-controller>",
+        "<unchanged-selected-official27nodes>",
+        "tests/test_shuffle_rows_cuda.py"
+      ],
+      "command_redacted": true,
+      "peak_own_MiB": 402,
+      "resource_guard_trigger": null,
+      "observer_errors": [],
+      "global_profile": null,
+      "global_trace": null,
+      "bit_equality_audit": {
+        "status": "COMPLETE_ACTUAL_INTEGER_BITS_MATCH_REFERENCE",
+        "output_element_comparisons": 53760,
+        "output_element_mismatches": 0,
+        "actual_CPU_array_assertions": 90,
+        "complete_actual_and_expected_arrays": {
+          "artifact": "private-evidence:support-moe-shuffle-independent-b2-r188/COMPLETE_INDEPENDENT_CUDA_AUDIT.json",
+          "sha256": "7ad4431173b4124c6c0e56a9cbadeb7d3cb61b1c842ef6cd38735ddf254bfc22"
+        },
+        "all_arrays_integer_dtype": [
+          "int16",
+          "int32"
+        ],
+        "direct_and_wrapper_each_two_steps": true,
+        "native_jittor_all90_actual_arrays_equal": true,
+        "additional_backing_padding_input_map_assertions": 54,
+        "nonfinite_policy": "Intentional floating NaN/Inf bit patterns are part of the fixture. No claim of floating nonfinite0; integer arrays compare exact payloads."
+      },
+      "storage_evidence": {
+        "checks": "Unchanged fixture assert stable x/map/backing/output pointers; original backing padding and inputs/maps remain equal; immediate CUDA checksum equals expected; wrapper shape/dtype/contiguous and directNone return all pass",
+        "actual_numeric_pointer_values": "NOT_COLLECTED; witness is unchanged passed original fixture assertion, not invented pointer table"
+      },
+      "common_failure": {
+        "nodeid": "tests/kernels/test_shuffle_rows.py::test_shuffle_rows_edge_cases",
+        "reason": "Unmodified official width1 rejected by pinned Native128-bit rowcopy alignment and by candidate. Actual failure detail in per-node reports; no skip/xfail/assertion change.",
+        "same_failure_Native_reference": "b_r188_native_moe_shuffle_runtime"
+      },
+      "limits": [
+        "No whole official file/runtime-suite PASS; real pytest and OSexit1 retained.",
+        "No MoE model, quantization, numerical performance, general Tensor API or69task coverage claim.",
+        "Private numpy assertion observer delegates original assertion first, observes existingCPU arrays only; no globalCoreprofile/trace.",
+        "Only originalnode subset selected; tests not selected are NOT_RUN. No new model requests or HostCI here."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "reference_run_id": "b_r188_native_moe_shuffle_runtime"
+    },
+    "b_r188_jittor_existing_kv_attention": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "Six actual NHD/HND KVwrite-to-pinnedAttention fixtures after integrated bootstrap;129tokens/H2/D128/block128;not model/newofficialnodes"
+      },
+      "raw_artifact": "private-evidence:support-moe-rows-independent-b-r188/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "31841bcaa1be42ae9b46f012202db6d0ed3b105d212b88953cfd12a89d92cbc9",
+      "receipt": {
+        "artifact": "private-evidence:support-moe-rows-independent-b-r188/jittor_cuda_pipeline01/receipt.json",
+        "sha256": "34b1e5b8e34e6ed47a2344c4c22420b70f773c89241eab68ddd8a4191f65aa41"
+      },
+      "stdout_sha256": "fb88dc3b8983dde56eceb461a4e1fc1bed903eec97f80f571fa4abd28fa4d9b9",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-moe-rows-independent-b-r188/PRIMARY_B_MOE_AND_PIPELINE_AUDIT.json",
+        "sha256": "1b1e846504f69ae695c9649b110a9f2c5a5f6e9c36d6dfab137ee6582cbc2fb1"
+      },
+      "reference_run_id": "b_r184_native_existing_kv_attention",
+      "reference_scope": "Frozen actual520 same-device Native fixture; unchanged inputs/kernel; no Native rerun or relabel",
+      "paired_case_metrics": [
+        {
+          "name": "float32_NHD",
+          "dtype": "torch.float32",
+          "layout": "NHD",
+          "storage_ptrs_preserved": true,
+          "attention": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "float32_HND",
+          "dtype": "torch.float32",
+          "layout": "HND",
+          "storage_ptrs_preserved": true,
+          "attention": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "float16_NHD",
+          "dtype": "torch.float16",
+          "layout": "NHD",
+          "storage_ptrs_preserved": true,
+          "attention": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "float16_HND",
+          "dtype": "torch.float16",
+          "layout": "HND",
+          "storage_ptrs_preserved": true,
+          "attention": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "bfloat16_NHD",
+          "dtype": "torch.bfloat16",
+          "layout": "NHD",
+          "storage_ptrs_preserved": true,
+          "attention": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "bfloat16_HND",
+          "dtype": "torch.bfloat16",
+          "layout": "HND",
+          "storage_ptrs_preserved": true,
+          "attention": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,nofloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        }
+      ],
+      "command": [
+        "<isolated-existing-python>",
+        "<private-KVwrite-Attention-fixture>",
+        "jittor"
+      ],
+      "command_redacted": true
+    },
+    "b_r188_jittor_existing_kv_attention_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND integratedactivation KVwrite-to-Attention cases;not model"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r188_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r184_native_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-moe-rows-independent-b-r188/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "31841bcaa1be42ae9b46f012202db6d0ed3b105d212b88953cfd12a89d92cbc9",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-moe-rows-independent-b-r188/PRIMARY_B_MOE_AND_PIPELINE_AUDIT.json",
+        "sha256": "1b1e846504f69ae695c9649b110a9f2c5a5f6e9c36d6dfab137ee6582cbc2fb1"
+      },
+      "scope": "Subdivision of one actualJittorprocess, not extra execution or officialnodes"
+    },
+    "b_r188_jittor_existing_kv_attention_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND integratedactivation KVwrite-to-Attention cases;not model"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r188_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r184_native_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-moe-rows-independent-b-r188/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "31841bcaa1be42ae9b46f012202db6d0ed3b105d212b88953cfd12a89d92cbc9",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-moe-rows-independent-b-r188/PRIMARY_B_MOE_AND_PIPELINE_AUDIT.json",
+        "sha256": "1b1e846504f69ae695c9649b110a9f2c5a5f6e9c36d6dfab137ee6582cbc2fb1"
+      },
+      "scope": "Subdivision of one actualJittorprocess, not extra execution or officialnodes"
+    },
+    "b_r188_jittor_existing_kv_attention_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND integratedactivation KVwrite-to-Attention cases;not model"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r188_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r184_native_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-moe-rows-independent-b-r188/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "31841bcaa1be42ae9b46f012202db6d0ed3b105d212b88953cfd12a89d92cbc9",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-moe-rows-independent-b-r188/PRIMARY_B_MOE_AND_PIPELINE_AUDIT.json",
+        "sha256": "1b1e846504f69ae695c9649b110a9f2c5a5f6e9c36d6dfab137ee6582cbc2fb1"
+      },
+      "scope": "Subdivision of one actualJittorprocess, not extra execution or officialnodes"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -73138,7 +74434,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+    "current_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -73399,6 +74695,14 @@
       "9aa889a82573d81c4345948911d44e24b6feab32": {
         "runtime_tree": "658078e074afa8b4f6f0317cc9ac96420110d634",
         "content_sha256": "5b82ac6e88f0fd8927867197d2566ee0ef073ae320250e96dfe4d0415d17cc5e"
+      },
+      "7d4fd4dde2355319c3d58e7fe603c22d92361e24": {
+        "runtime_tree": "a5d364593dc7db59fb64eb74c1b94aeabcd8e698",
+        "content_sha256": "2db3e203da6419464bff570fc2c4360f3f037762005c44cf0ec6677c9a2736dc"
+      },
+      "01f754b36ac3a3affdec891539f36096c8ea7380": {
+        "runtime_tree": "7659b0a27a2225636db43103ec1a11b818b522c7",
+        "content_sha256": "e5e5479d73120eba898f7ba0655e26fc1b2851984b92d3022ce284312a84075a"
       }
     },
     "content_manifests": {
@@ -74365,11 +75669,96 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "2db3e203da6419464bff570fc2c4360f3f037762005c44cf0ec6677c9a2736dc": {
+        "runtime_files": {
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/custom_ops.py": "dcf6d69e78d7a4556e36beae5dff8b309cc852466492f792627f9e9d19063284",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/bootstrap.py": "abebede84a2fba8fce94e6c8d3307c4730d1654bb11cb3efdd68c61483a006a4",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/moe_ops.py": "9ec7695e6f90ca78036f03891d0027685eb90674e347b25f111f8d5281d4e298",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
+      },
+      "e5e5479d73120eba898f7ba0655e26fc1b2851984b92d3022ce284312a84075a": {
+        "runtime_files": {
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/bootstrap.py": "b163497f7e072944cd8d00446ed2873ba21f552a3d87b42d215151aeb164867f",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/custom_ops.py": "dcf6d69e78d7a4556e36beae5dff8b309cc852466492f792627f9e9d19063284",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/moe_ops.py": "9ec7695e6f90ca78036f03891d0027685eb90674e347b25f111f8d5281d4e298",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
           "jittor_vllm/bert_tokens.py",
@@ -74377,416 +75766,463 @@
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/attention/test_merge_attn_states.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "offline-generation": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/basic/offline_inference/basic.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "44228aa3109237370403d5861dafc56a50158369": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "3c338ddd67510341d92062c6b0204d88130a884f": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
+              "b_r188_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
+              "b_r188_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
+              "b_r188_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
+              "b_r188_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
+              "b_r188_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
+              "b_r188_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "70189818792b0c097e8181ad60ba64af840d93fa": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "189a29f219d4265bb06276f8683d2f2cad1a84de": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "cd26b8a55433205c4353cdc9df24afb21a0eb72d": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_bfloat16"
+              "b_r188_jittor_existing_kv_attention_bfloat16"
             ],
             "dtype": "bfloat16"
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/attention/test_minimax_m3.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "eb9a2ee4b0471187635d92133ede5a9b04002c10": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/test_concat_mla_q.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5768e9ced32accdb0c1ff96acdf546f0b7bb5964": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/basic/offline_inference/score.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/embed/openai_embedding_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/score/score_api_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float32"
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "9aa889a82573d81c4345948911d44e24b6feab32": {
-        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py",
           "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
             "scope": "cuda-recorded-dtype",
-            "dtype": "float16",
-            "reason": "Actual9aa PromptEmbedding uses ordinary Qwen3-0.6B FP16 MHA and prompt_embeds generation, not Bert or pooling-output bytes. Complete9aa-to520 runtime diff is bert_tokens.py, pooling_wire.py and bootstrap.py only: source-guarded Bert token-type decode and fresh pooling byte metadata shape normalization are owned after-import callbacks; Qwen/model/generation/prompt_embeds/buffers/attention mathematics and dependency pins are unchanged. Actual520 FP16 NHD/HND KVwrite-to-pinnedAttention fixture verifies shared activation, real cache write/read visibility, fallback0 and exit0. This is current target regression and source-impact review, not currenttarget PromptEmbedding model execution; original9aa identities remain unchanged. Prior R182 review to d44 and earlier public reviews remain available and unchanged.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
-            ]
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
           },
           "example:examples/features/prompt_embed/prompt_embed_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "dtype": "float16",
-            "reason": "Actual9aa PromptEmbedding uses ordinary Qwen3-0.6B FP16 MHA and prompt_embeds generation, not Bert or pooling-output bytes. Complete9aa-to520 runtime diff is bert_tokens.py, pooling_wire.py and bootstrap.py only: source-guarded Bert token-type decode and fresh pooling byte metadata shape normalization are owned after-import callbacks; Qwen/model/generation/prompt_embeds/buffers/attention mathematics and dependency pins are unchanged. Actual520 FP16 NHD/HND KVwrite-to-pinnedAttention fixture verifies shared activation, real cache write/read visibility, fallback0 and exit0. This is current target regression and source-impact review, not currenttarget PromptEmbedding model execution; original9aa identities remain unchanged. Prior R182 review to d44 and earlier public reviews remain available and unchanged.",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
             "regression_run_ids": [
-              "b_r184_jittor_existing_kv_attention_float16"
+              "b_r188_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "520ca7de6faae54f1b42d064a9de0258854fb5fd": {
+        "target_commit": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/embed.py": {
+            "scope": "cuda-fp32",
+            "reason": "The incremental product delta from previously reviewed520 is only owned private _moe_C.shuffle_rows registration, moe_ops.py and cuda_shuffle_rows.py. It adds guarded contiguous row-copy and invalid-sentinel-zero behavior without replacing existing operators, Framework APIs, generation/pooling/scoring math, buffers, attention kernels or dependency pins. Prior full source impact reviews are preserved in the archived review chain. Exact01f independent Native/Jittor row fixtures verify the new ABI/storage semantics (41PASS plus one explicitly Native-shared width1 failure). The actual integrated target activation completes six FP32/FP16/BF16 KVwrite-to-Attention fixtures with fallback0/exit0, preserving existing bootstrap registration. Historical declared Qwen/E5 models do not invoke the new MoE operator, so their frozen actual source/run objects remain unchanged rather than being relabeled as new model runs.",
+            "regression_run_ids": [
+              "b_r188_jittor_existing_kv_attention_float32"
             ]
           }
         }
@@ -78981,6 +80417,429 @@
             ]
           }
         }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "4d92262f63eb17d8acbbfca75921ef5607fe3908->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/batched_chat_completions_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "cd26b8a55433205c4353cdc9df24afb21a0eb72d->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/gradio_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          },
+          "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5768e9ced32accdb0c1ff96acdf546f0b7bb5964->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/score.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/embed/openai_embedding_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/score/score_api_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/async_llm_streaming.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/generate/multimodal/vision_language_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "9aa889a82573d81c4345948911d44e24b6feab32->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "Actual9aa PromptEmbedding uses ordinary Qwen3-0.6B FP16 MHA and prompt_embeds generation, not Bert or pooling-output bytes. Complete9aa-to520 runtime diff is bert_tokens.py, pooling_wire.py and bootstrap.py only: source-guarded Bert token-type decode and fresh pooling byte metadata shape normalization are owned after-import callbacks; Qwen/model/generation/prompt_embeds/buffers/attention mathematics and dependency pins are unchanged. Actual520 FP16 NHD/HND KVwrite-to-pinnedAttention fixture verifies shared activation, real cache write/read visibility, fallback0 and exit0. This is current target regression and source-impact review, not currenttarget PromptEmbedding model execution; original9aa identities remain unchanged. Prior R182 review to d44 and earlier public reviews remain available and unchanged.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ]
+          },
+          "example:examples/features/prompt_embed/prompt_embed_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "Actual9aa PromptEmbedding uses ordinary Qwen3-0.6B FP16 MHA and prompt_embeds generation, not Bert or pooling-output bytes. Complete9aa-to520 runtime diff is bert_tokens.py, pooling_wire.py and bootstrap.py only: source-guarded Bert token-type decode and fresh pooling byte metadata shape normalization are owned after-import callbacks; Qwen/model/generation/prompt_embeds/buffers/attention mathematics and dependency pins are unchanged. Actual520 FP16 NHD/HND KVwrite-to-pinnedAttention fixture verifies shared activation, real cache write/read visibility, fallback0 and exit0. This is current target regression and source-impact review, not currenttarget PromptEmbedding model execution; original9aa identities remain unchanged. Prior R182 review to d44 and earlier public reviews remain available and unchanged.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ]
+          }
+        }
+      },
+      "44228aa3109237370403d5861dafc56a50158369->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/structured_outputs/structured_outputs_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/structured_outputs/structured_outputs_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "8898bbcf9e849787a7a61e2edd651fcc2a54840d->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_minimax_m3.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "eb9a2ee4b0471187635d92133ede5a9b04002c10->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/test_concat_mla_q.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de->520ca7de6faae54f1b42d064a9de0258854fb5fd-before-moe-row-shuffle": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/openai_batch/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
       }
     },
     "batched_rmsnorm_independent": {
@@ -79520,6 +81379,39 @@
       "formal_support": "9/69 unchanged; oldFramework23/69 retained; unit-testsPARTIAL",
       "Hosted_CI": "Inspect actual jobs; billing unstarted not PASS",
       "server_CI": "private-evidence:support-pooling-wire-independent-b-r184/server_ci/receipt.json"
+    },
+    "moe_row_shuffle_independent": {
+      "actual_MoE_candidate": "01f754b36ac3a3affdec891539f36096c8ea7380",
+      "integrated_activation_target": "7d4fd4dde2355319c3d58e7fe603c22d92361e24",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "product_runtime_files": [
+        "jittor_vllm/bootstrap.py",
+        "jittor_vllm/moe_ops.py",
+        "jittor_vllm/cuda_shuffle_rows.py"
+      ],
+      "actual_model_runs": 0,
+      "actual_row_fixture_runs": [
+        "b_r188_native_moe_shuffle_runtime",
+        "b_r188_jittor_moe_shuffle_runtime"
+      ],
+      "actual_integration_pipeline": "b_r188_jittor_existing_kv_attention",
+      "dtype_subdivisions": {
+        "float32": "b_r188_jittor_existing_kv_attention_float32",
+        "float16": "b_r188_jittor_existing_kv_attention_float16",
+        "bfloat16": "b_r188_jittor_existing_kv_attention_bfloat16"
+      },
+      "primary_audit": {
+        "artifact": "private-evidence:support-moe-rows-independent-b-r188/PRIMARY_B_MOE_AND_PIPELINE_AUDIT.json",
+        "sha256": "1b1e846504f69ae695c9649b110a9f2c5a5f6e9c36d6dfab137ee6582cbc2fb1"
+      },
+      "original8Hostfailures": {
+        "artifact": "private-evidence:support-moe-rows-independent-b-r188/HOST_BEFORE.json",
+        "sha256": "52c80726ce09a60b6bb6fba3b5db603fab2d3183415f3e4b9b623f190d9f3c23"
+      },
+      "old435runobjects_unchanged": true,
+      "formal_supported": "10/69 unchanged;oldFramework23/69 retained;unit-testsPARTIAL",
+      "Hosted_CI": "Inspect actual jobs;billingzero-stepnotPASS",
+      "server_CI": "private-evidence:support-moe-rows-independent-b-r188/server_ci/receipt.json"
     }
   },
   "baseline_transition": {

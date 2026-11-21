@@ -89,3 +89,9 @@ CUDA私有`_C_cache_ops.concat_mla_q`将FP16/BF16的512维NoPE和64维RoPE直接
 ## Pooling bytes元数据
 
 固定vLLM的`encode_pooling_bytes`将Tensor shape放入HTTP元数据；Jittor的NanoVector不能直接被JSON编码。Adapter仅将该helper新建字典中的shape转换为整数tuple，保留原编码器生成的二进制payload、dtype、字节序及偏移。安装核验源码哈希和签名，通过公开事务支持回滚；不修改全局Tensor或JSON语义。此修改不增加FP8 wire dtype支持，不改变Embedding计算。
+
+## MoE行重排binding
+
+CUDA私有`_moe_C.shuffle_rows`按int32目标到源行映射重排或复制连续FP16/BF16/FP32矩阵，负数及超出源行数的索引写零。独立Triton Kernel直接写调用方输出，使用整数载入/存储保留NaN载荷和有符号零；不复制整输入、不重绑输出、不使用CPU计算。仅支持同设备、连续且输出不与输入/映射重叠的布局，经公开事务注册与回滚。此为私有binding兼容，不声明完整MoE模型或量化路径验收，也未作模型级性能评测。
+
+行宽保留Native的128位拷贝约束：FP16/BF16须为8的倍数，FP32须为4的倍数。固定上游`test_shuffle_rows_edge_cases`的宽度1配置在Native也失败，此共同失败独立保留，未修改官方原件。

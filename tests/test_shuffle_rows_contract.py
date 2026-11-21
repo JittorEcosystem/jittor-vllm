@@ -1,0 +1,87 @@
+"""Private MoE ABI guards and real transaction ownership; opaque tensors."""
+from types import SimpleNamespace
+from uuid import uuid4
+
+import jittor as jt
+import pytest
+from jittor.compat import transaction as tx
+from jittor_vllm import moe_ops as ops
+
+
+class Tensor(jt.Var):
+    def __init__(self, shape, dtype='float32', ptr=10000):
+        self.shape,self.dtype,self.ptr = shape,dtype,ptr
+        self.device,self.is_cuda,self.contiguous = 'cuda:0',True,True
+    def is_contiguous(self): return self.contiguous
+    def data_ptr(self): return self.ptr
+    def numel(self):
+        n=1
+        for x in self.shape:n*=x
+        return n
+    def element_size(self): return 4 if self.dtype in ('float32','int32') else 2
+
+
+def inputs():return [Tensor((3,40)),Tensor((8,),'int32',20000),Tensor((8,40),ptr=30000)]
+
+
+def test_original_storage_is_forwarded_without_rebinding(monkeypatch):
+    args=inputs();calls=[]
+    monkeypatch.setattr(ops,'_native_cuda',lambda:True)
+    monkeypatch.setattr(ops,'import_module',lambda name:SimpleNamespace(launch=lambda *xs:calls.append(xs)))
+    assert ops.shuffle_rows(*args) is None
+    assert calls==[tuple(args)] and [x.data_ptr()for x in args]==[10000,20000,30000]
+
+
+@pytest.mark.parametrize('case,error',[
+    ('backend',NotImplementedError),('cpu',NotImplementedError),('device',ValueError),
+    ('dtype',NotImplementedError),('mixed',NotImplementedError),('map_dtype',ValueError),
+    ('rank',ValueError),('rows',ValueError),('width',ValueError),
+    ('unaligned',RuntimeError),('stride',NotImplementedError),('overlap_input',ValueError),('overlap_map',ValueError)])
+def test_invalid_call_rejected_before_launch(monkeypatch,case,error):
+    args=inputs();monkeypatch.setattr(ops,'_native_cuda',lambda:case!='backend')
+    def refuse(name):raise AssertionError('invalid metadata reached launch')
+    monkeypatch.setattr(ops,'import_module',refuse)
+    if case=='cpu':args[0].is_cuda=False
+    if case=='device':args[1].device='cuda:1'
+    if case=='dtype':args[0].dtype=args[2].dtype='int32'
+    if case=='mixed':args[2].dtype='bfloat16'
+    if case=='map_dtype':args[1].dtype='int64'
+    if case=='rank':args[1].shape=(2,4)
+    if case=='rows':args[2].shape=(7,40)
+    if case=='width':args[2].shape=(8,48)
+    if case=='unaligned':args[0].shape=(3,37);args[2].shape=(8,37)
+    if case=='stride':args[0].contiguous=False
+    if case=='overlap_input':args[2].ptr=10004
+    if case=='overlap_map':args[2].ptr=20004
+    with pytest.raises(error):ops.shuffle_rows(*args)
+
+
+def test_zero_output_does_not_launch(monkeypatch):
+    args=[Tensor((3,40)),Tensor((0,),'int32',20000),Tensor((0,40),ptr=30000)]
+    monkeypatch.setattr(ops,'_native_cuda',lambda:True)
+    def refuse(name):raise AssertionError('empty output launched')
+    monkeypatch.setattr(ops,'import_module',refuse)
+    assert ops.shuffle_rows(*args) is None
+
+
+def test_public_registry_ownership_and_rollback(monkeypatch):
+    monkeypatch.setattr(jt,'Function',type('NoAutograd',(),{}),raising=False)
+    from jittor.compat.torch import library as api
+    dispatcher=api._OpsDispatcher(None)
+    monkeypatch.setattr(api,'_library_state',lambda:{'dispatcher':dispatcher})
+    target=SimpleNamespace(ops=dispatcher,library=api);name='moe-rows-'+uuid4().hex
+    with tx.runtime_hook(name):assert ops.register(target)==('shuffle_rows',)
+    bound=dispatcher._moe_C.shuffle_rows
+    assert bound._schema=='_moe_C::'+ops._SCHEMA
+    assert bound._implementations['CompositeExplicitAutograd'] is ops.shuffle_rows
+    tx.release_runtime_hooks(name)
+    assert dispatcher._namespaces=={}
+
+
+def test_foreign_registration_and_unowned_registry_rejected():
+    foreign=object();ns=SimpleNamespace(_ops={'shuffle_rows':foreign})
+    target=SimpleNamespace(ops=SimpleNamespace(_namespaces={'_moe_C':ns}))
+    with pytest.raises(tx.TransactionConflict):ops.register(target)
+    assert ns._ops['shuffle_rows']is foreign
+    target=SimpleNamespace(ops=SimpleNamespace(_namespaces={}),library=SimpleNamespace(Library=lambda *a:SimpleNamespace(_transactional_registry=False)))
+    with pytest.raises(RuntimeError,match='owned registry'):ops.register(target)
