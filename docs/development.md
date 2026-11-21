@@ -102,6 +102,10 @@ CUDA私有`_C.gelu_new`映射到公开`jt.nn.gelu(..., approximate="tanh")`，�
 
 NewGELU保留其原有CUDA入口，调用已补齐的私有binding；不再将该类重定向到低精度plain-Torch兼容表达式，其他激活类的既有路由不变。
 
+## Kimi Decode无RoPE拼接与缓存写入
+
+CUDA私有`_C.fused_kimi_k3_mla_decode_q_concat_kv_cache_insert`仅支持未量化、无RoPE的FP16/BF16分支：单Triton Kernel按实际stride拼接512+64 Query，并向指定分页缓存行写入512+64潜变量。负slot跳过缓存写入但保留Query输出；非负slot须合法且不重复，与Native调用前提相同。直接16位拷贝保留NaN载荷和符号零，不分配缓存副本，不替换Tensor指针；允许Native对齐的转置Query、padding key和cache行，拒绝重叠输入输出。提供position或cos/sin时明确拒绝未验收的RoPE分支，不声称FP8、prefill、K-concat、完整Kimi模型或性能通过。
+
 ## Batched MoE块对齐binding
 
 CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Token数生成GEMM布局。两个整数Triton Kernel初始化完整输出与前缀和，再写入有效Token及块Expert ID；保留Native的padding sentinel、空Expert和调用方存储，最多使用4 KiB前缀临时量，不复制整输出。仅支持同设备、连续int32向量、1–1024个Expert及int32容量；输入计数须在`[0,max_tokens_per_batch]`内，与Native调用前提相同。输入输出不得重叠。此为独立batched入口，不增加普通`moe_align_block_size`、Router、GEMM或完整MoE模型支持；尚无性能结论。
