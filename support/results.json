@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+  "adapter_code_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -70333,6 +70333,1818 @@
         },
         "scope": "All original returned scores and all actual384D query/document vectors of this unchanged original declared E5 workflow. Original cosine math retained; Float64 independent recomputation residuals descriptive. No invented threshold."
       }
+    },
+    "b_r183_native_e5_offline_gpu4": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/basic/offline_inference/embed.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/embed.py": "01b0ce28280a6c222b145b018479e65fd3133b4ae73a1a8777f7b0e88ff1f243"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One unchanged complete original workflow, not request count; failed bytes client remains failed despite valid prefix",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 149,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json",
+          "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-embedding-shape-independent-b2-r183/native_offline_01/result.json",
+      "raw_sha256": "6c2411c331523e7935b217e55a7785ea0de43f1a12b347292ddbc34bc4c306f7",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/native_offline_01/receipt.json",
+        "sha256": "75a257607224027e1aca3608cafb3fc9d2882a0875a04cb805c389ab55defa0f"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/native_offline_01/run.log",
+        "sha256": "7323dce7e18967d5956f32a14b8afbd974c3bf2877970819aa17ab9ebb409022"
+      },
+      "frozen_evidence_manifest": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "a1f91ac92f14b13894b3d3557594e2d7235be8798c4239359011648ef87b0f97"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/OFFLINE_REGRESSION_PAIR_AUDIT.json",
+        "sha256": "6019f8948749093603952a740d3e1453a26d6847ba4fc52ef49e465e1de2d9b7"
+      },
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PRIMARY_B_POOLING_WIRE_MODEL_AUDIT.json",
+        "sha256": "ac6d92acd937c2550f98d210872c8023e8c18ea2c7f62b3575e313731b86353a"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "output_dimension": 384,
+      "official_requests_attempted": 4,
+      "official_requests_completed": 4,
+      "output_vector_count": 4,
+      "unexecuted_remaining_original_requests": 0,
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-original-runpy-controller>",
+        "examples/basic/offline_inference/embed.py",
+        "--model",
+        "<fixed-e5-small-v2-checkpoint>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.",
+        "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.",
+        "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.",
+        "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged."
+      ],
+      "input_prompt_TokenIDs": [
+        [
+          101,
+          7592,
+          1010,
+          2026,
+          2171,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2343,
+          1997,
+          1996,
+          2142,
+          2163,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          3007,
+          1997,
+          2605,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2925,
+          1997,
+          9932,
+          2003,
+          102
+        ]
+      ],
+      "all_outputs_finished": true,
+      "output_finite": true,
+      "full_output_vectors": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/NATIVE_COMPLETE_EMBEDDINGS.npy",
+        "sha256": "ed1a52533494f983f345ba04692a8e3dd6beb8f6b64c822bf6c26bdc9cfa64de"
+      },
+      "result": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/native_offline_01/result.json",
+        "sha256": "6c2411c331523e7935b217e55a7785ea0de43f1a12b347292ddbc34bc4c306f7"
+      }
+    },
+    "b_r183_jittor_e5_offline_gpu4": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/basic/offline_inference/embed.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/embed.py": "01b0ce28280a6c222b145b018479e65fd3133b4ae73a1a8777f7b0e88ff1f243"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One unchanged complete original workflow, not request count; failed bytes client remains failed despite valid prefix",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 149,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json",
+          "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "prompts": [
+          "Hello, my name is",
+          "The president of the United States is",
+          "The capital of France is",
+          "The future of AI is"
+        ],
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+      },
+      "raw_artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_offline_01/result.json",
+      "raw_sha256": "a14a9e87993e08874505576fae2b3a96d961a45b1783b50f98bccce1480aa2be",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_offline_01/receipt.json",
+        "sha256": "599750a66746c073c304c6eaf5cd7187b082469e8d88f945d0b99afcf7495338"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_offline_01/run.log",
+        "sha256": "b37a6c0f2277633c9ef6a37d8fda88bb1c338877c9fdbfc0596f52667b4f46f9"
+      },
+      "frozen_evidence_manifest": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "a1f91ac92f14b13894b3d3557594e2d7235be8798c4239359011648ef87b0f97"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/OFFLINE_REGRESSION_PAIR_AUDIT.json",
+        "sha256": "6019f8948749093603952a740d3e1453a26d6847ba4fc52ef49e465e1de2d9b7"
+      },
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PRIMARY_B_POOLING_WIRE_MODEL_AUDIT.json",
+        "sha256": "ac6d92acd937c2550f98d210872c8023e8c18ea2c7f62b3575e313731b86353a"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "output_dimension": 384,
+      "official_requests_attempted": 4,
+      "official_requests_completed": 4,
+      "output_vector_count": 4,
+      "unexecuted_remaining_original_requests": 0,
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-original-runpy-controller>",
+        "examples/basic/offline_inference/embed.py",
+        "--model",
+        "<fixed-e5-small-v2-checkpoint>"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.",
+        "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.",
+        "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.",
+        "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "input_prompt_TokenIDs": [
+        [
+          101,
+          7592,
+          1010,
+          2026,
+          2171,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2343,
+          1997,
+          1996,
+          2142,
+          2163,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          3007,
+          1997,
+          2605,
+          2003,
+          102
+        ],
+        [
+          101,
+          1996,
+          2925,
+          1997,
+          9932,
+          2003,
+          102
+        ]
+      ],
+      "all_outputs_finished": true,
+      "output_finite": true,
+      "full_output_vectors": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/JITTOR_COMPLETE_EMBEDDINGS.npy",
+        "sha256": "57649c937cebab16ee38c55497466f836e3149e393fa5349d893307488cb8c3a"
+      },
+      "result": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_offline_01/result.json",
+        "sha256": "a14a9e87993e08874505576fae2b3a96d961a45b1783b50f98bccce1480aa2be"
+      },
+      "l2_audit": {
+        "reference_run_id": "b_r183_native_e5_offline_gpu4",
+        "raw_artifact": "private-evidence:support-embedding-shape-independent-b2-r183/OFFLINE_REGRESSION_PAIR_AUDIT.json",
+        "raw_sha256": "6019f8948749093603952a740d3e1453a26d6847ba4fc52ef49e465e1de2d9b7",
+        "outputs": {
+          "complete_returned_vectors": {
+            "shape": [
+              4,
+              384
+            ],
+            "elements": 1536,
+            "max_abs": 6.890296936035156e-05,
+            "mean_abs": 1.2913375188124595e-05,
+            "p99_abs": 4.7587510198354786e-05,
+            "rmse": 1.6653005505027808e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.26252869411041574,
+              "mean": 0.0014133465994477963,
+              "p99": 0.01886529554249588,
+              "rmse": 0.00858104546903643
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "dtype": "FP32 compute and full MEAN-normalized final outputs",
+            "native_norms": [
+              1.0000000491918462,
+              1.0000000558763023,
+              0.9999999992208807,
+              0.9999999799630307
+            ],
+            "jittor_norms": [
+              0.9999999651552234,
+              0.9999999465110566,
+              1.0000000071396757,
+              1.0000000025724194
+            ],
+            "per_request_metrics": [
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 4.377495497465134e-05,
+                "mean_abs": 1.076049234901196e-05,
+                "p99_abs": 3.1874068081378954e-05,
+                "rmse": 1.352451667474807e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+                  "zero_reference_count": 0,
+                  "max": 0.038874395270387274,
+                  "mean": 0.00102034752324519,
+                  "p99": 0.016422334302911422,
+                  "rmse": 0.003583603975014275
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 6.345286965370178e-05,
+                "mean_abs": 1.5536619628164772e-05,
+                "p99_abs": 4.809048026800157e-05,
+                "rmse": 1.9488298501092463e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+                  "zero_reference_count": 0,
+                  "max": 0.08699035645518825,
+                  "mean": 0.001397705698328083,
+                  "p99": 0.01914715368903411,
+                  "rmse": 0.0057313994250781574
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 6.890296936035156e-05,
+                "mean_abs": 1.6146002773590833e-05,
+                "p99_abs": 5.4762847721576694e-05,
+                "rmse": 2.0425794138005716e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+                  "zero_reference_count": 0,
+                  "max": 0.0864294061435149,
+                  "mean": 0.0016632952477625633,
+                  "p99": 0.027868046471652426,
+                  "rmse": 0.007194637919533671
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              },
+              {
+                "shape": [
+                  384
+                ],
+                "elements": 384,
+                "max_abs": 3.531738184392452e-05,
+                "mean_abs": 9.210386001730816e-06,
+                "p99_abs": 2.8466731309890756e-05,
+                "rmse": 1.1374136164146095e-05,
+                "relative_error": {
+                  "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+                  "zero_reference_count": 0,
+                  "max": 0.26252869411041574,
+                  "mean": 0.00157203792845535,
+                  "p99": 0.01594346623415828,
+                  "rmse": 0.014038639312766976
+                },
+                "nonfinite": {
+                  "native": 0,
+                  "jittor": 0
+                }
+              }
+            ]
+          }
+        },
+        "discrete": {
+          "original_source": "examples/basic/offline_inference/embed.py",
+          "complete_vector_dimension": 384,
+          "paired_requests": 4,
+          "same_checkpoint_tokenizer_config_inputs_and_physical_GPU": true,
+          "wire_metadata_shape_dtype_endian_and_decoded_values_verified": "NOT_APPLICABLE",
+          "remaining_requests_NOT_RUN": 0
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "model_manifest": {
+            "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json",
+            "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "convert_type": "none",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+          "prompts": [
+            "Hello, my name is",
+            "The president of the United States is",
+            "The capital of France is",
+            "The future of AI is"
+          ],
+          "same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2"
+        },
+        "scope": "Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU4 match; independent newNativeGPU4 reference."
+      }
+    },
+    "b_r183_reused_a_native_e5_bytes_gpu4": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "a937757429458a2a433294be6a6de546f1f11a83",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/embedding_requests_bytes_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/embedding_requests_bytes_online.py": "6c654745a9e43f8c0614a9484097beeddae32d31c389c22ef1283eeb2b41c6c5"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "passed_count_scope": "One unchanged complete original workflow, not request count; failed bytes client remains failed despite valid prefix",
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 149,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json",
+          "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible embedding HTTP; public port18864",
+        "consumer": "Common Native CPU PyTorch official consumer for both CUDA services",
+        "input_count": 2,
+        "input_texts": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ],
+        "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
+        "encoding_scope": "Original bytes then bytes_only; five wire dtypes times three endian values each; FP8 is CPU wire format, not model compute"
+      },
+      "raw_artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/client_result.json",
+      "raw_sha256": "9673a12ac6f36ff1b2aca4b9123e8b421a5c9230240cf044a09b417eeba1bf81",
+      "receipt": {
+        "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/receipt.json",
+        "sha256": "a29215aabe86ae9069f2423c5d8e320b09a6f95529284441479ea2412a418c4f"
+      },
+      "stdout": {
+        "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/client.log",
+        "sha256": "728887a14144e0f742f5fc11295b65b48b77fac4465737b2f3c43ff5804e532f"
+      },
+      "frozen_evidence_manifest": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "a1f91ac92f14b13894b3d3557594e2d7235be8798c4239359011648ef87b0f97"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/OFFICIAL_BYTES_PREFIX_PAIR_AUDIT.json",
+        "sha256": "a229dc7850e20c1b218c55992e481a2ab71fdea32e04492558ff66b51cf23e54"
+      },
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PRIMARY_B_POOLING_WIRE_MODEL_AUDIT.json",
+        "sha256": "ac6d92acd937c2550f98d210872c8023e8c18ea2c7f62b3575e313731b86353a"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "output_dimension": 384,
+      "official_requests_attempted": 30,
+      "official_requests_completed": 30,
+      "output_vector_count": 60,
+      "unexecuted_remaining_original_requests": 0,
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-original-runpy-controller>",
+        "examples/pooling/embed/embedding_requests_bytes_online.py",
+        "--port",
+        "18864"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.",
+        "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.",
+        "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.",
+        "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged."
+      ],
+      "client_environment": "Common Native CPU official client; no Jittor-local client frontend claim",
+      "server_stdout": {
+        "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/server.log",
+        "sha256": "c8bb5e1e0aa0ee04c4d2e78ba740416fd9ba0f78f871c691d38768757ce1aafa"
+      },
+      "server_exit_code": 0,
+      "client_exit_code": 0,
+      "full_vector_artifacts": [
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_0.npy",
+          "sha256": "8d76b9ce904632e77e7364739a2fd4f5396e1122750949fe387099ddf26dcfa3",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_1.npy",
+          "sha256": "8774f00df6a7ce675bbf914c4b40c0690149353d1588cf612bbcdb59ed884a0b",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_2.npy",
+          "sha256": "3f94430586f0fa7eb814b8ad5f1c90e479be8eb12db6ad34c7792856a81497f0",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_3.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_4.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_5.npy",
+          "sha256": "61984f8edf1904f575c9afc17419301f9c0de41abe4a2e5793534f73ee02c52d",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_6.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_7.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_8.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_9.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_10.npy",
+          "sha256": "1b3e044bcd21d8d58c899718b3ff9cd9eb5eed0e5701b491e7a70b7d66fa9a96",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_11.npy",
+          "sha256": "1b3e044bcd21d8d58c899718b3ff9cd9eb5eed0e5701b491e7a70b7d66fa9a96",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_12.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_13.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_14.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_15.npy",
+          "sha256": "f7167b1ec7881371381ffbf80263685cf0a47649f93be3d0dd23eb5cbe7ef829",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_16.npy",
+          "sha256": "2dfe4a9dc4a786253e006eb514c5e3dd715b95ac705fb815e793157c065922e5",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_17.npy",
+          "sha256": "6724da8b45e7487f3d66bbf2f40454949ba34a2b31f19d2693c8c4e734392c3b",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_18.npy",
+          "sha256": "bca2feb73d375fd4e66425752a21810f03677b3556edcf86109e740c2be0cc48",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_19.npy",
+          "sha256": "61984f8edf1904f575c9afc17419301f9c0de41abe4a2e5793534f73ee02c52d",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_20.npy",
+          "sha256": "61984f8edf1904f575c9afc17419301f9c0de41abe4a2e5793534f73ee02c52d",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_21.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_22.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_23.npy",
+          "sha256": "df947226ecc4af1ac181d1768f23debd807a7cdbe5735261a3875a75495bbc6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_24.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_25.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_26.npy",
+          "sha256": "8a8a33aed64a206ce325d30e7fe5de817218ef302178a733afaa438b61487f58",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_27.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_28.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/embedding_requests_bytes_online/decoded_29.npy",
+          "sha256": "f940a7a7b36e46830fccf9423e5c104aae6ad8b4d1be87a69309d605bb4c666a",
+          "shape": [
+            2,
+            384
+          ]
+        }
+      ],
+      "process_relation": "One actual server and one unchanged bytes official client. Native is A fresh complete30-request official execution reused verbatim; Jittor is independent B exactcandidate10attempts/9returns.",
+      "L1": "PASS_COMPLETE_ORIGINAL_30_REQUESTS",
+      "Native_source_identity_note": "Actual a937 source tree with dirty Adapter files retained in raw receipt/runtime hashes. Native model server and CPU client do not activate/import Adapter/Jittor; true NativeTorch2.13.0+cu130/vLLM0.29.0. Exact same checkpoint9hashes, original source, inputs, FP32V1 configuration and GPU4 as independent B Jittor.",
+      "actual_dirty_source_receipt": {
+        "artifact": "private-evidence:cuda-embedding-wire-shape-a-r1/native_online_bytes_r1/receipt.json",
+        "sha256": "a29215aabe86ae9069f2423c5d8e320b09a6f95529284441479ea2412a418c4f"
+      }
+    },
+    "b_r183_jittor_e5_bytes_gpu4": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/embed/embedding_requests_bytes_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/embedding_requests_bytes_online.py": "6c654745a9e43f8c0614a9484097beeddae32d31c389c22ef1283eeb2b41c6c5"
+      },
+      "collected": [],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "passed_count_scope": "One unchanged complete original workflow, not request count; failed bytes client remains failed despite valid prefix",
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "parameter_count": 149,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "model_manifest": {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json",
+          "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "convert_type": "none",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+        "same_physical_GPU_verified_privately": true,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "transport": "OpenAI-compatible embedding HTTP; public port18864",
+        "consumer": "Common Native CPU PyTorch official consumer for both CUDA services",
+        "input_count": 2,
+        "input_texts": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ],
+        "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
+        "encoding_scope": "Original bytes then bytes_only; five wire dtypes times three endian values each; FP8 is CPU wire format, not model compute"
+      },
+      "raw_artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/client_result.json",
+      "raw_sha256": "58b53894565dc20ae069c94316dc49eeaf037600d13bdd45fb7e311184f476b4",
+      "receipt": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/receipt.json",
+        "sha256": "d5d5ce21f94b6573211a22e81eab0e4b320c16ae570f04dc61a4e0f96e8d40c7"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/client.log",
+        "sha256": "a0f722a73c384ed45c0fc18d6dba9e357eb58bd4a9f5c9e56b6e43eac21d4202"
+      },
+      "frozen_evidence_manifest": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "a1f91ac92f14b13894b3d3557594e2d7235be8798c4239359011648ef87b0f97"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/OFFICIAL_BYTES_PREFIX_PAIR_AUDIT.json",
+        "sha256": "a229dc7850e20c1b218c55992e481a2ab71fdea32e04492558ff66b51cf23e54"
+      },
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PRIMARY_B_POOLING_WIRE_MODEL_AUDIT.json",
+        "sha256": "ac6d92acd937c2550f98d210872c8023e8c18ea2c7f62b3575e313731b86353a"
+      },
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_wait": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "output_dimension": 384,
+      "official_requests_attempted": 10,
+      "official_requests_completed": 9,
+      "output_vector_count": 18,
+      "unexecuted_remaining_original_requests": 20,
+      "command": [
+        "<existing-backend-python>",
+        "<byte-preserved-original-runpy-controller>",
+        "examples/pooling/embed/embedding_requests_bytes_online.py",
+        "--port",
+        "18864"
+      ],
+      "command_redacted": true,
+      "limits": [
+        "Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.",
+        "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.",
+        "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.",
+        "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged.",
+        "First9 bytes float32/float16/bfloat16 times native/big/little return HTTP200 and valid shape metadata,18x384 vectors. Tenth fp8_e4m3/native returns unchanged501; original natural clientexit1, remaining20requests including all15bytes_only NOT_RUN.",
+        "No extra probe request, loop skipping or whole-source PASS. Postrequested-shutdown EngineDeadError retained separate from actual owner/Core0."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "client_environment": "Common Native CPU official client; no Jittor-local client frontend claim",
+      "server_stdout": {
+        "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/server.log",
+        "sha256": "dca06017b4c31e44ebdbf7e5864e769946b2397dc0be2404fe58688affb54faa"
+      },
+      "server_exit_code": 0,
+      "client_exit_code": 1,
+      "full_vector_artifacts": [
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_0.npy",
+          "sha256": "c412357ae8b912b9754d2fcb7f19d83219f7eb3b39f0d580b7b0df88c1945d6a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_1.npy",
+          "sha256": "a63a528787202df7fa71accbb32a0f38eadd9ec2ff03af808f8b8ec0d499f1ee",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_2.npy",
+          "sha256": "c9d43bc5cd9820850de41aa505c1dbf8d69b16af206b4c2a2c139e7bba52c2f6",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_3.npy",
+          "sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_4.npy",
+          "sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_5.npy",
+          "sha256": "e4b9b5afb0ba40da4216d7a70351be4f0df43c48d12c2e1fcc0f6151397ac0aa",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_6.npy",
+          "sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_7.npy",
+          "sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a",
+          "shape": [
+            2,
+            384
+          ]
+        },
+        {
+          "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/jittor_online_01/embedding_requests_bytes_online/decoded_8.npy",
+          "sha256": "924276e476f1a490297aa80b935c51a238b5bef6fa0687545d89cb532753bf7a",
+          "shape": [
+            2,
+            384
+          ]
+        }
+      ],
+      "process_relation": "One actual server and one unchanged bytes official client. Native is A fresh complete30-request official execution reused verbatim; Jittor is independent B exactcandidate10attempts/9returns.",
+      "L1": "FAIL_ORIGINAL_CLIENT_UNCHANGED_FP8_AFTER9_SUCCESSFUL_CONFIGS",
+      "first_errors": [
+        {
+          "status_code": 501,
+          "request": {
+            "model": "intfloat/e5-small-v2",
+            "input": [
+              "The best thing about vLLM is that it supports many different models",
+              "The best thing about vLLM is that it supports many different models"
+            ],
+            "encoding_format": "bytes",
+            "embed_dtype": "fp8_e4m3",
+            "endianness": "native"
+          },
+          "response": {
+            "error": {
+              "message": "torch.float8_e4m3fn is a metadata-only dtype; Jittor has no computation or allocation support",
+              "type": "NotImplementedError",
+              "param": null,
+              "code": 501
+            }
+          },
+          "wire_sha256": "529d674ff029e40763c05f231628da0f98ae27baeb611935119fe2dc9f8b9b06"
+        }
+      ],
+      "bytes_only_status": "NOT_RUN: original loop stopped naturally at first FP8 error",
+      "partial_returned_response_L2": {
+        "reference_run_id": "b_r183_reused_a_native_e5_bytes_gpu4",
+        "raw_artifact": "private-evidence:support-embedding-shape-independent-b2-r183/OFFICIAL_BYTES_PREFIX_PAIR_AUDIT.json",
+        "raw_sha256": "a229dc7850e20c1b218c55992e481a2ab71fdea32e04492558ff66b51cf23e54",
+        "outputs": {
+          "complete_returned_vectors": {
+            "shape": [
+              9,
+              2,
+              384
+            ],
+            "elements": 6912,
+            "max_abs": 0.0009765625,
+            "mean_abs": 1.8408777961323556e-05,
+            "p99_abs": 0.000244140625,
+            "rmse": 5.3229311423126614e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 2.012452534831841,
+              "mean": 0.004376691535189874,
+              "p99": 0.030386332860250977,
+              "rmse": 0.06583384517438383
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "dtype": "FP32 compute; decoded original FP32/FP16/BF16 wire formats"
+          }
+        },
+        "discrete": {
+          "original_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
+          "complete_vector_dimension": 384,
+          "paired_requests": 9,
+          "same_checkpoint_tokenizer_config_inputs_and_physical_GPU": true,
+          "wire_metadata_shape_dtype_endian_and_decoded_values_verified": true,
+          "remaining_requests_NOT_RUN": 20
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 1,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "model_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "model_manifest": {
+            "artifact": "private-evidence:support-embedding-shape-independent-b2-r183/MODEL_IDENTITY_VERIFIED.json",
+            "sha256": "8f95f3ed1303f5acbd83aecaf5961bae4fe94a7eba3e96704173388c87aaefd4"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "convert_type": "none",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "pooling": "sentence-transformers MEAN then activation/normalization; full dimension384",
+          "same_physical_GPU_verified_privately": true,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "transport": "OpenAI-compatible embedding HTTP; public port18864",
+          "consumer": "Common Native CPU PyTorch official consumer for both CUDA services",
+          "input_count": 2,
+          "input_texts": [
+            "The best thing about vLLM is that it supports many different models",
+            "The best thing about vLLM is that it supports many different models"
+          ],
+          "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
+          "encoding_scope": "Original bytes then bytes_only; five wire dtypes times three endian values each; FP8 is CPU wire format, not model compute"
+        },
+        "scope": "Complete actual9successful2x384 returned byte responses only; failed/not-run requests have no fabricated vectors. SameGPU4 exactNativeA original reference."
+      }
+    },
+    "b_r184_native_existing_kv_attention": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "Six real NHD/HND KVwrite-to-pinnedAttention fixtures,129tokens/H2/D128/block128; no model or new official nodes"
+      },
+      "raw_artifact": "private-evidence:support-pooling-wire-independent-b-r184/native_cuda_pipeline01/evidence.json",
+      "raw_sha256": "9b5461356df926f8be7e83de40b75536453c208cd905757b74f9c10c483adaee",
+      "receipt": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/native_cuda_pipeline01/receipt.json",
+        "sha256": "6178ce724eb5c65bb41d7e9d8f7f9734bcac6eee5accf28ffcab09c240123576"
+      },
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "d8c700bb086f288c08f1a0f09e255a37aeda2d3b684f0e073dba0116d4959ec5"
+      },
+      "command": [
+        "<isolated-existing-python>",
+        "<private-KVwrite-Attention-fixture>",
+        "native"
+      ],
+      "command_redacted": true
+    },
+    "b_r184_jittor_existing_kv_attention": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "scope": "Six real NHD/HND KVwrite-to-pinnedAttention fixtures,129tokens/H2/D128/block128; no model or new official nodes"
+      },
+      "raw_artifact": "private-evidence:support-pooling-wire-independent-b-r184/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "3257ae8c6ce9edb234b16419931def4c809fa10499e5e8de98e1c9fb1e9f8720",
+      "receipt": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/jittor_cuda_pipeline01/receipt.json",
+        "sha256": "51c6c11e46f7be400d2d09f4f1302b940eedac58fe404bb1fa2e879808622526"
+      },
+      "stdout_sha256": "87f366f4d92fec865a2c4750b1703770db33af38d4da2c63dce8760dc1555fb6",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "d8c700bb086f288c08f1a0f09e255a37aeda2d3b684f0e073dba0116d4959ec5"
+      },
+      "command": [
+        "<isolated-existing-python>",
+        "<private-KVwrite-Attention-fixture>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "reference_run_id": "b_r184_native_existing_kv_attention",
+      "paired_case_metrics": [
+        {
+          "name": "float32_NHD",
+          "dtype": "torch.float32",
+          "layout": "NHD",
+          "cache_strides": [
+            [
+              65536,
+              512,
+              256,
+              1
+            ],
+            [
+              65536,
+              512,
+              256,
+              1
+            ]
+          ],
+          "storage_ptrs_preserved_each_backend": true,
+          "attention": {
+            "shape": [
+              1,
+              2,
+              128
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "shape": [
+              2,
+              2,
+              128,
+              256
+            ],
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "float32_HND",
+          "dtype": "torch.float32",
+          "layout": "HND",
+          "cache_strides": [
+            [
+              65536,
+              256,
+              32768,
+              1
+            ],
+            [
+              65536,
+              256,
+              32768,
+              1
+            ]
+          ],
+          "storage_ptrs_preserved_each_backend": true,
+          "attention": {
+            "shape": [
+              1,
+              2,
+              128
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "shape": [
+              2,
+              2,
+              128,
+              256
+            ],
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "float16_NHD",
+          "dtype": "torch.float16",
+          "layout": "NHD",
+          "cache_strides": [
+            [
+              65536,
+              512,
+              256,
+              1
+            ],
+            [
+              65536,
+              512,
+              256,
+              1
+            ]
+          ],
+          "storage_ptrs_preserved_each_backend": true,
+          "attention": {
+            "shape": [
+              1,
+              2,
+              128
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "shape": [
+              2,
+              2,
+              128,
+              256
+            ],
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "float16_HND",
+          "dtype": "torch.float16",
+          "layout": "HND",
+          "cache_strides": [
+            [
+              65536,
+              256,
+              32768,
+              1
+            ],
+            [
+              65536,
+              256,
+              32768,
+              1
+            ]
+          ],
+          "storage_ptrs_preserved_each_backend": true,
+          "attention": {
+            "shape": [
+              1,
+              2,
+              128
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "shape": [
+              2,
+              2,
+              128,
+              256
+            ],
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "bfloat16_NHD",
+          "dtype": "torch.bfloat16",
+          "layout": "NHD",
+          "cache_strides": [
+            [
+              65536,
+              512,
+              256,
+              1
+            ],
+            [
+              65536,
+              512,
+              256,
+              1
+            ]
+          ],
+          "storage_ptrs_preserved_each_backend": true,
+          "attention": {
+            "shape": [
+              1,
+              2,
+              128
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "shape": [
+              2,
+              2,
+              128,
+              256
+            ],
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        {
+          "name": "bfloat16_HND",
+          "dtype": "torch.bfloat16",
+          "layout": "HND",
+          "cache_strides": [
+            [
+              65536,
+              256,
+              32768,
+              1
+            ],
+            [
+              65536,
+              256,
+              32768,
+              1
+            ]
+          ],
+          "storage_ptrs_preserved_each_backend": true,
+          "attention": {
+            "shape": [
+              1,
+              2,
+              128
+            ],
+            "elements": 256,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "cache": {
+            "shape": [
+              2,
+              2,
+              128,
+              256
+            ],
+            "elements": 131072,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,noepsilonfloor",
+              "zero_reference_count": 893,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        }
+      ]
+    },
+    "b_r184_jittor_existing_kv_attention_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND KVwrite-to-Attention cases after current bootstrap; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r184_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r184_native_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-pooling-wire-independent-b-r184/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "3257ae8c6ce9edb234b16419931def4c809fa10499e5e8de98e1c9fb1e9f8720",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "d8c700bb086f288c08f1a0f09e255a37aeda2d3b684f0e073dba0116d4959ec5"
+      },
+      "scope": "Selected dtype subdivision of one six-case Jittor process; not extra execution or official unique nodes"
+    },
+    "b_r184_jittor_existing_kv_attention_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND KVwrite-to-Attention cases after current bootstrap; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r184_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r184_native_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-pooling-wire-independent-b-r184/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "3257ae8c6ce9edb234b16419931def4c809fa10499e5e8de98e1c9fb1e9f8720",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "d8c700bb086f288c08f1a0f09e255a37aeda2d3b684f0e073dba0116d4959ec5"
+      },
+      "scope": "Selected dtype subdivision of one six-case Jittor process; not extra execution or official unique nodes"
+    },
+    "b_r184_jittor_existing_kv_attention_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "attention_scope": "Two actual NHD/HND KVwrite-to-Attention cases after current bootstrap; not model inference"
+      },
+      "run_type": "selected_dtype_subdivision_of_actual_pipeline_process",
+      "parent_run_id": "b_r184_jittor_existing_kv_attention",
+      "reference_parent_run_id": "b_r184_native_existing_kv_attention",
+      "raw_artifact": "private-evidence:support-pooling-wire-independent-b-r184/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "3257ae8c6ce9edb234b16419931def4c809fa10499e5e8de98e1c9fb1e9f8720",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "d8c700bb086f288c08f1a0f09e255a37aeda2d3b684f0e073dba0116d4959ec5"
+      },
+      "scope": "Selected dtype subdivision of one six-case Jittor process; not extra execution or official unique nodes"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -70453,7 +72265,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+    "current_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -70706,6 +72518,10 @@
       "5768e9ced32accdb0c1ff96acdf546f0b7bb5964": {
         "runtime_tree": "3d07189707d4f374902150127f2511cfddc161d8",
         "content_sha256": "07d8fb986c9d605ded13cc9988207ce58aad04bdf325da583e011fb8c55eb0b6"
+      },
+      "520ca7de6faae54f1b42d064a9de0258854fb5fd": {
+        "runtime_tree": "4028f8c740215cec10b32119ca47c39d39c11714",
+        "content_sha256": "a7323cf1eedcc1af380cfbbb07c3b9a3d62517874189c4a17a6763813ea06886"
       }
     },
     "content_manifests": {
@@ -71631,11 +73447,52 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "a7323cf1eedcc1af380cfbbb07c3b9a3d62517874189c4a17a6763813ea06886": {
+        "runtime_files": {
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/custom_ops.py": "dcf6d69e78d7a4556e36beae5dff8b309cc852466492f792627f9e9d19063284",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/bootstrap.py": "6e5ff79a3bba9edd7f8924d2f2ade68eba43a03c8f25fdeb40786667808e5fda",
+          "jittor_vllm/layers.py": "cea8d8e30ae1204eb89137cd71441d3ebdbcdd810f4a99e9daa21f66e2b6d76b",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
           "jittor_vllm/bert_tokens.py",
@@ -71644,346 +73501,389 @@
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_merge_attn_states.py",
           "jittor_vllm/custom_ops.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/custom_ops.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/attention/test_merge_attn_states.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/custom_ops.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "offline-generation": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/basic/offline_inference/basic.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "44228aa3109237370403d5861dafc56a50158369": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "3c338ddd67510341d92062c6b0204d88130a884f": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float16"
+              "b_r184_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float16"
+              "b_r184_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float16"
+              "b_r184_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float16"
+              "b_r184_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float16"
+              "b_r184_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float16"
+              "b_r184_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "70189818792b0c097e8181ad60ba64af840d93fa": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "189a29f219d4265bb06276f8683d2f2cad1a84de": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "cd26b8a55433205c4353cdc9df24afb21a0eb72d": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_bfloat16"
+              "b_r184_jittor_existing_kv_attention_bfloat16"
             ],
             "dtype": "bfloat16"
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
           "jittor_vllm/cuda_concat_mla_q.py",
-          "jittor_vllm/mla_query.py"
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/attention/test_minimax_m3.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "eb9a2ee4b0471187635d92133ede5a9b04002c10": {
-        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
-          "jittor_vllm/bootstrap.py"
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/pooling_wire.py"
         ],
         "case_reviews": {
           "test_file:tests/kernels/test_concat_mla_q.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
             "regression_run_ids": [
-              "b_r172_jittor_existing_kv_attention_float32"
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5768e9ced32accdb0c1ff96acdf546f0b7bb5964": {
+        "target_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/score.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/embed/openai_embedding_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/score/score_api_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current product delta from the reviewed d44a target is only bootstrap ownership registration and pooling_wire.py: normalize fresh pooling bytes metadata shape to ordered Python integers after the exact original encoder returns. No global Tensor/JSON changes, payload conversion, generation/scoring/model math, existing kernels, storage or dependency pins change. Prior source reviews remain archived. Exact-candidate independent E5 offline full vectors, nine actual wire configurations and six paired FP32/FP16/BF16 KVwrite-to-Attention fixtures verify the affected boundary and normal bootstrap/runtime activation. Generation, multimodal and scoring histories do not execute this bytes metadata encoder. Historical actual source and raw runs remain unchanged; these are directed regressions, not rerun model claims or FP8 support.",
+            "regression_run_ids": [
+              "b_r184_jittor_existing_kv_attention_float32"
             ]
           }
         }
@@ -75824,6 +77724,360 @@
             ]
           }
         }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "4d92262f63eb17d8acbbfca75921ef5607fe3908->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/batched_chat_completions_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "cd26b8a55433205c4353cdc9df24afb21a0eb72d->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/gradio_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          },
+          "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/async_llm_streaming.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/generate/multimodal/vision_language_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "44228aa3109237370403d5861dafc56a50158369->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/structured_outputs/structured_outputs_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/structured_outputs/structured_outputs_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "8898bbcf9e849787a7a61e2edd651fcc2a54840d->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_minimax_m3.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "eb9a2ee4b0471187635d92133ede5a9b04002c10->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/test_concat_mla_q.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de->d44a631132e56e2466916f25545f667f1ef2f11a-before-pooling-wire-shape": {
+        "target_commit": "d44a631132e56e2466916f25545f667f1ef2f11a",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/mla_query.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/openai_batch/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "Current delta is only bootstrap.py registration of one owned after-import hook and new bert_tokens.py. Only pinned Bert packed-token-type decode on native CUDA1Dint32/int64 is substituted when the general inplace method is absent; no global Tensor API, other model math, encoding helper, buffers, allocator, existing kernels or dependency pins change. The real current-candidate E5V1 four-prompt model, nine exact Native/Jittor storage/alias-reader cases and six matching FP32/FP16/BF16 existing KVwrite-to-pinnedAttention fixtures independently verify the targeted helper and normal frontend/registration/write-read path. Ordinary Qwen MHA prior runs are unaffected by the Bert-only module hook. Historical actual model SHA/data remain unchanged; this directed review is not a historical model rerun, a classifier claim, or a repair of meta/Core/zeroKV/encoding issues.",
+            "regression_run_ids": [
+              "b_r172_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
       }
     },
     "batched_rmsnorm_independent": {
@@ -76328,6 +78582,41 @@
       "previous418runobjects_unchanged": true,
       "whole_group": "PARTIAL;2CUDA originals complete;1priorCPU conversion only;13other originals NOT_RUN prerequisite",
       "formal_whole_task_PASS_added": 0
+    },
+    "pooling_wire_shape_independent": {
+      "candidate_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "product_runtime_files": [
+        "jittor_vllm/bootstrap.py",
+        "jittor_vllm/pooling_wire.py"
+      ],
+      "pins_unchanged": true,
+      "actual_pipeline_runs": [
+        "b_r184_native_existing_kv_attention",
+        "b_r184_jittor_existing_kv_attention"
+      ],
+      "directed_dtype_subdivisions": {
+        "float32": "b_r184_jittor_existing_kv_attention_float32",
+        "float16": "b_r184_jittor_existing_kv_attention_float16",
+        "bfloat16": "b_r184_jittor_existing_kv_attention_bfloat16"
+      },
+      "independent_model_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PRIMARY_B_POOLING_WIRE_MODEL_AUDIT.json",
+        "sha256": "ac6d92acd937c2550f98d210872c8023e8c18ea2c7f62b3575e313731b86353a"
+      },
+      "pipeline_audit": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "d8c700bb086f288c08f1a0f09e255a37aeda2d3b684f0e073dba0116d4959ec5"
+      },
+      "original8Hostfailures": {
+        "artifact": "private-evidence:support-pooling-wire-independent-b-r184/HOST_BEFORE.json",
+        "sha256": "175482c6fda7fb8f312b87e49e255f6dc3b388425320cad5354ac2469518fd7a"
+      },
+      "old_run_objects_unchanged": 422,
+      "whole_embedding": "PARTIAL; bytes first9HTTP200 thenFP8HTTP501/client1;20remainingNOT_RUN;3dedicatedmodelsabsent",
+      "formal_support": "9/69 unchanged; oldFramework23/69 retained; unit-testsPARTIAL",
+      "Hosted_CI": "Inspect actual jobs; billing unstarted not PASS",
+      "server_CI": "private-evidence:support-pooling-wire-independent-b-r184/server_ci/receipt.json"
     }
   },
   "baseline_transition": {
