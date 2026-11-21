@@ -155,6 +155,7 @@ def patch_activations(module):
         set_attr(gated, "forward_cuda", staticmethod(_silu_and_mul_forward_cuda))
         set_attr(gated, _PATCHED, True)
         changed = True
+    new_gelu = getattr(module, 'NewGELU', None)
     for activation in vars(module).values():
         # Only the activations this module defines. Classes it merely imports
         # belong to their own module's patch, and taking their CUDA path away
@@ -162,6 +163,10 @@ def patch_activations(module):
         # activations -- measurably, on the decode step.
         if (isinstance(activation, type)
                 and getattr(activation, "__module__", None) == module.__name__
+                # NewGELU now has a real private CUDA binding; preserve its
+                # output-buffer and Native dtype-rounding path instead of the old
+                # low-precision plain-Torch compatibility fallback.
+                and activation is not new_gelu
                 and hasattr(activation, "forward_native")
                 and hasattr(activation, "forward_cuda")
                 and not getattr(activation, _PATCHED, False)):

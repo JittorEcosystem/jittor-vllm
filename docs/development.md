@@ -95,3 +95,9 @@ CUDA私有`_C_cache_ops.concat_mla_q`将FP16/BF16的512维NoPE和64维RoPE直接
 CUDA私有`_moe_C.shuffle_rows`按int32目标到源行映射重排或复制连续FP16/BF16/FP32矩阵，负数及超出源行数的索引写零。独立Triton Kernel直接写调用方输出，使用整数载入/存储保留NaN载荷和有符号零；不复制整输入、不重绑输出、不使用CPU计算。仅支持同设备、连续且输出不与输入/映射重叠的布局，经公开事务注册与回滚。此为私有binding兼容，不声明完整MoE模型或量化路径验收，也未作模型级性能评测。
 
 行宽保留Native的128位拷贝约束：FP16/BF16须为8的倍数，FP32须为4的倍数。固定上游`test_shuffle_rows_edge_cases`的宽度1配置在Native也失败，此共同失败独立保留，未修改官方原件。
+
+## GPT-2 NewGELU binding
+
+CUDA私有`_C.gelu_new`映射到公开`jt.nn.gelu(..., approximate="tanh")`，保留旧版Native `gelu_new`的原dtype中间舍入，再通过`copy_`写入原输出，不将整个公式提升至FP32。支持同设备、相同shape/dtype的连续FP32/FP16/BF16 Tensor，保留既有别名；不修改全局Tensor或Framework激活数学。此保守路径会产生与激活同规模的计算临时量，未作模型性能评测；注册、冲突拒绝及回滚沿用已有私有算子事务。
+
+NewGELU保留其原有CUDA入口，调用已补齐的私有binding；不再将该类重定向到低精度plain-Torch兼容表达式，其他激活类的既有路由不变。

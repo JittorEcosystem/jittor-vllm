@@ -117,3 +117,9 @@ The pinned vLLM `encode_pooling_bytes` puts tensor shapes in HTTP metadata; Jitt
 The private CUDA `_moe_C.shuffle_rows` permutes or duplicates contiguous FP16/BF16/FP32 rows using an int32 destination-to-source map. Negative and out-of-range indices produce zero rows. An independent Triton kernel stores directly into the caller's output, using integer copies to preserve NaN payloads and signed zero. It neither copies the full input nor rebinds the output or computes on CPU. Only same-device contiguous layouts with non-overlapping output and inputs are supported, through public transactional registration/rollback. This private binding does not establish full MoE model or quantized-path acceptance; model performance has not been measured.
 
 The Native 128-bit copy width restriction is retained: multiples of 8 for FP16/BF16 and 4 for FP32. The pinned official `test_shuffle_rows_edge_cases` width-1 case also fails on Native; this shared failure is preserved without editing the official test.
+
+## GPT-2 NewGELU binding
+
+The private CUDA `_C.gelu_new` delegates to public `jt.nn.gelu(..., approximate="tanh")`. It retains the legacy Native `gelu_new` intermediate rounding in the input dtype, then writes the original output with `copy_`; the whole formula is not promoted to FP32. It supports contiguous same-device FP32/FP16/BF16 tensors of matching shape/dtype and preserves existing aliases. No global Tensor or Framework activation math changes. This conservative route creates activation-sized compute temporaries; model performance has not been measured. Registration, conflict rejection and rollback use the existing private-operator transaction.
+
+NewGELU retains its original CUDA entry point and calls the supplied private binding, rather than the old low-precision plain-Torch compatibility expression. Other activation classes keep their existing routes.
