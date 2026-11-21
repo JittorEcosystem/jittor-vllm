@@ -13,7 +13,7 @@ Ordered by recommended implementation priority, matching the support matrix.
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 746 nodes; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | Unverified | [Jittor — b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor — b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor — b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor — b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor — b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor — b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor — b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor — b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor — b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor — b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor — b1 r138 jittor cpu attention 01](#execution-b1-r138-jittor-cpu-attention-01)<br>[Jittor — b1 r138 jittor cpu head 01](#execution-b1-r138-jittor-cpu-head-01)<br>[Jittor — b1 r139 jittor cpu 01](#execution-b1-r139-jittor-cpu-01)<br>[Jittor — b1 r140 jittor cpu 01](#execution-b1-r140-jittor-cpu-01)<br>[Jittor — b1 r143 jittor cpu 01](#execution-b1-r143-jittor-cpu-01)<br>[Jittor — b1 r144 jittor cpu 01](#execution-b1-r144-jittor-cpu-01)<br>[Jittor — b1 r145 jittor cpu 01](#execution-b1-r145-jittor-cpu-01)<br>[Jittor — b1 r146 jittor cpu 01](#execution-b1-r146-jittor-cpu-01)<br>[Jittor — b1 r147 jittor cpu 01](#execution-b1-r147-jittor-cpu-01)<br>[Jittor — b1 r148 jittor cpu 01](#execution-b1-r148-jittor-cpu-01)<br>[Jittor — b1 r150 jittor cpu 01](#execution-b1-r150-jittor-cpu-01)<br>[Jittor — b1 r156 jittor cpu 01](#execution-b1-r156-jittor-cpu-01)<br>[Jittor — b1 r157 jittor cpu 01](#execution-b1-r157-jittor-cpu-01)<br>[Jittor — b1 r158 jittor cpu 01](#execution-b1-r158-jittor-cpu-01)<br>[Jittor — Parameters and data structures](#execution-jittor-host)<br>[Jittor — r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor — r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor — r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor — r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor — r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor — r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor — r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor — r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor — r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | Other nodes, models and devices |
-| NVIDIA / CUDA | 172 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor — b r140 jittor merge cuda](#execution-b-r140-jittor-merge-cuda)<br>[Jittor — b r142 jittor batched rmsnorm](#execution-b-r142-jittor-batched-rmsnorm)<br>[Jittor — b r154 jittor kv acceptance bundle](#execution-b-r154-jittor-kv-acceptance-bundle)<br>[Jittor — b r166 jittor concat mla original storage](#execution-b-r166-jittor-concat-mla-original-storage)<br>[Jittor — b r188 jittor moe shuffle runtime](#execution-b-r188-jittor-moe-shuffle-runtime)<br>[Jittor — b r197 jittor gelu model](#execution-b-r197-jittor-gelu-model)<br>[Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor — r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor — r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor — r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor — r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
+| NVIDIA / CUDA | 176 nodes; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor — b r140 jittor merge cuda](#execution-b-r140-jittor-merge-cuda)<br>[Jittor — b r142 jittor batched rmsnorm](#execution-b-r142-jittor-batched-rmsnorm)<br>[Jittor — b r154 jittor kv acceptance bundle](#execution-b-r154-jittor-kv-acceptance-bundle)<br>[Jittor — b r166 jittor concat mla original storage](#execution-b-r166-jittor-concat-mla-original-storage)<br>[Jittor — b r188 jittor moe shuffle runtime](#execution-b-r188-jittor-moe-shuffle-runtime)<br>[Jittor — b r197 jittor gelu model](#execution-b-r197-jittor-gelu-model)<br>[Jittor — b r208 jittor batched moe official](#execution-b-r208-jittor-batched-moe-official)<br>[Jittor — Output contracts and comparison count](#execution-jittor-outputs)<br>[Jittor — r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor — r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor — r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor — r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor — r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor — r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor — r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor — r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor — r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -32,6 +32,7 @@ Ordered by recommended implementation priority, matching the support matrix.
 | tests/kernels/attention/test_merge_attn_states.py | 6 | NVIDIA / CUDA |
 | tests/kernels/attention/test_minimax_m3.py | 3 | NVIDIA / CUDA |
 | tests/kernels/core/test_batched_weight_rms_norm.py | 13 | NVIDIA / CUDA |
+| tests/kernels/moe/test_moe_align_block_size.py | 4 | NVIDIA / CUDA |
 | tests/kernels/test_concat_mla_q.py | 32 | NVIDIA / CUDA |
 | tests/kernels/test_shuffle_rows.py | 1 | NVIDIA / CUDA |
 | tests/model_executor/model_loader/test_checkpoint_weight_patch.py | 1 | CPU |
@@ -1693,7 +1694,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`a1383ef`](https://github.com/JittorEcosystem/jittor-vllm/commit/a1383ef9a47edb6d65ef82fc79f9d16766bd98d0)
+- vLLM integration: [`ca19551`](https://github.com/JittorEcosystem/jittor-vllm/commit/ca1955175241ef4608b17bd79efeac5858255eed)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -10496,6 +10497,133 @@ All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequ
 
 Discrete: {"accepted_sequences": 5, "allcomplete_Tokens_andtext_equal": true, "complete_Tokens_each": 416, "first_Token_divergences": [null, null, null, null, null], "full_original_requests": 4, "rank_candidate_decodedToken_changes": 0, "reset_running_requests_True_at_step10": true}
 Nonfinite: {"all_printed_LP_and_first_Raw": 0}
+
+
+<a id="execution-b-r208-native-batched-moe-official"></a>
+
+### PyTorch — b r208 native batched moe official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_moe_align_block_size.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_moe_align_block_size.py) | 4 |
+
+<a id="execution-b-r208-native-batched-moe-storage"></a>
+
+### PyTorch — b r208 native batched moe storage
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 8 |
+
+<a id="execution-b-r208-jittor-batched-moe-official"></a>
+
+### Jittor — b r208 jittor batched moe official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_moe_align_block_size.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_moe_align_block_size.py) | 4 |
+
+<a id="execution-b-r208-jittor-batched-moe-storage"></a>
+
+### Jittor — b r208 jittor batched moe storage
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Same-input local exact integer outputs; official random perbackend CPU preparation audited against original ownreferences, not claimed identical inputs. No router/GEMM/fullMoEmodel or performanceclaim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all48_complete_output_arrays (int32) | 0 | 0 | 0 | 0 | 0 |
+
+Discrete: {"arrays_exact": 48, "integer_elements": 91858, "same_inputs": "NumPyseed37eightcases/two writes", "storage_guards_input_and_ptrs_preserved": true}
+Nonfinite: {"jittor": 0, "native": 0}
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 8 |
+
+<a id="execution-b-r208-jittor-existing-kv-attention"></a>
+
+### Jittor — b r208 jittor existing kv attention
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r208-jittor-existing-kv-attention-float32"></a>
+
+### Jittor — b r208 jittor existing kv attention float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r208-jittor-existing-kv-attention-float16"></a>
+
+### Jittor — b r208 jittor existing kv attention float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r208-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor — b r208 jittor existing kv attention bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
-  "adapter_code_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+  "adapter_code_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -78022,6 +78022,358 @@
         },
         "scope": "All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequest0firstprefill451Tokens/positions0..450/index450/computed0/1x151936Raw;laterRaw/Processed/fullKVbytesNOTCOLLECTED. PrimaryB independentlyrebuiltall272steps;relativeNative!=0,nofloor;notthreshold."
       }
+    },
+    "b_r208_native_batched_moe_official": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[True-8-8-13]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[False-64-64-512]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[False-16-32-16]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[True-64-8-13]"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.batched_moe_align_block_size",
+        "scope": "model-free exact-integer layout and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/native_official_selected_01/evidence.json",
+      "raw_sha256": "3402db592acc586f0713bfa16d7e29bd7a0106ec69d10e25917e19630a09b3ae",
+      "receipt": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/native_official_selected_01/receipt.json",
+        "sha256": "3db1ab21e4faa37f5e3238a43d640262b845b09f98ec51771c959cb29dcb3c00"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "0de7bd16147bd5c33c14564a3c65e0f6dcf7935f0b3186d63a5b6b0f006e8ff3"
+      },
+      "run_type": "actual_official_pytest_nodes",
+      "EngineCore": "NOT_APPLICABLE model-freeCUDApytest"
+    },
+    "b_r208_native_batched_moe_storage": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_batched_layout_full_backing_and_repeated_writes[1-0-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[5-8-4]",
+        "::test_batched_layout_full_backing_and_repeated_writes[8-13-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[7-16-32]",
+        "::test_batched_layout_full_backing_and_repeated_writes[64-512-64]",
+        "::test_batched_layout_full_backing_and_repeated_writes[160-13-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[1024-1-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[3-33-7]"
+      ],
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.batched_moe_align_block_size",
+        "scope": "model-free exact-integer layout and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/native_runtime_storage_01/evidence.json",
+      "raw_sha256": "0432876b9b3d3ccae31cda549cb11a609ef700800498fd40159e1db3ee51003e",
+      "receipt": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/native_runtime_storage_01/receipt.json",
+        "sha256": "369967ca939efd8080710241374ea7bac33e46aad9a6319741c2a4965e4e1ccb"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "0de7bd16147bd5c33c14564a3c65e0f6dcf7935f0b3186d63a5b6b0f006e8ff3"
+      },
+      "run_type": "actual_Adapter_CUDA_storage_regressions",
+      "EngineCore": "NOT_APPLICABLE model-freeCUDApytest"
+    },
+    "b_r208_jittor_batched_moe_official": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[True-8-8-13]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[False-64-64-512]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[False-16-32-16]",
+        "tests/kernels/moe/test_moe_align_block_size.py::test_batched_moe_align_block_size[True-64-8-13]"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.batched_moe_align_block_size",
+        "scope": "model-free exact-integer layout and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_official_selected_01/evidence.json",
+      "raw_sha256": "3272e4b67908cd042e6564663d0158ee31c5dcef05dabe8c409184053f8efe33",
+      "receipt": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_official_selected_01/receipt.json",
+        "sha256": "97a92bfe1ad2278fd59124ce0e43797a46de02adc0d9e4dfa0f434c4631d003d"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "0de7bd16147bd5c33c14564a3c65e0f6dcf7935f0b3186d63a5b6b0f006e8ff3"
+      },
+      "run_type": "actual_official_pytest_nodes",
+      "EngineCore": "NOT_APPLICABLE model-freeCUDApytest",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
+    },
+    "b_r208_jittor_batched_moe_storage": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [
+        "::test_batched_layout_full_backing_and_repeated_writes[1-0-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[5-8-4]",
+        "::test_batched_layout_full_backing_and_repeated_writes[8-13-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[7-16-32]",
+        "::test_batched_layout_full_backing_and_repeated_writes[64-512-64]",
+        "::test_batched_layout_full_backing_and_repeated_writes[160-13-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[1024-1-8]",
+        "::test_batched_layout_full_backing_and_repeated_writes[3-33-7]"
+      ],
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "int32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "operator": "_moe_C.batched_moe_align_block_size",
+        "scope": "model-free exact-integer layout and caller storage"
+      },
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_runtime_storage_01/evidence.json",
+      "raw_sha256": "cc57f71b4090e787d54cae6368133f3947a860a4835cde01d2b5232324c0eb48",
+      "receipt": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_runtime_storage_01/receipt.json",
+        "sha256": "b23c8b458442e0715371d68754afc7db585562035654bd8072b5df4f986404b6"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "sha256": "0de7bd16147bd5c33c14564a3c65e0f6dcf7935f0b3186d63a5b6b0f006e8ff3"
+      },
+      "run_type": "actual_Adapter_CUDA_storage_regressions",
+      "EngineCore": "NOT_APPLICABLE model-freeCUDApytest",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "l2_audit": {
+        "reference_run_id": "b_r208_native_batched_moe_storage",
+        "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/INDEPENDENT_CUDA_PAIR_AUDIT.json",
+        "raw_sha256": "0de7bd16147bd5c33c14564a3c65e0f6dcf7935f0b3186d63a5b6b0f006e8ff3",
+        "outputs": {
+          "all48_complete_output_arrays": {
+            "dtype": "int32",
+            "elements": 91858,
+            "max_abs": 0,
+            "mean_abs": 0,
+            "p99_abs": 0,
+            "rmse": 0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no epsilonfloor",
+              "max": 0,
+              "mean": 0,
+              "p99": 0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "arrays_exact": 48,
+          "integer_elements": 91858,
+          "same_inputs": "NumPyseed37eightcases/two writes",
+          "storage_guards_input_and_ptrs_preserved": true
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "dtype": "int32",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "operator": "_moe_C.batched_moe_align_block_size",
+          "scope": "model-free exact-integer layout and caller storage"
+        },
+        "scope": "Same-input local exact integer outputs; official random perbackend CPU preparation audited against original ownreferences, not claimed identical inputs. No router/GEMM/fullMoEmodel or performanceclaim."
+      }
+    },
+    "b_r208_jittor_existing_kv_attention": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "config_identity": {
+        "dtype": [
+          "float32",
+          "float16",
+          "bfloat16"
+        ],
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "e95726cc3bd7a38d5d55e9925fdf6b2dffd598be6bb2fe6adb37f7c4a918a29f",
+      "receipt": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_cuda_pipeline01/receipt.json",
+        "sha256": "6b162e6b9f9530233acadf9b6932223b1aeec67502dcd9c237ac80a4b9c2edc6"
+      },
+      "numerical_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "bcf239b21959111b455910c0eb6134581eb765ef40e2cf29b471448bf91ed61c"
+      },
+      "reference_run_id": "b_r184_native_existing_kv_attention",
+      "scope": "6 real KVwrite→Attention cases after current activation, not new officialnodes or modelrequests"
+    },
+    "b_r208_jittor_existing_kv_attention_float32": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "parent_run_id": "b_r208_jittor_existing_kv_attention",
+      "run_type": "dtype_subdivision_of_one_actual_process_not_additional_execution",
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "e95726cc3bd7a38d5d55e9925fdf6b2dffd598be6bb2fe6adb37f7c4a918a29f",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "bcf239b21959111b455910c0eb6134581eb765ef40e2cf29b471448bf91ed61c"
+      }
+    },
+    "b_r208_jittor_existing_kv_attention_float16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "parent_run_id": "b_r208_jittor_existing_kv_attention",
+      "run_type": "dtype_subdivision_of_one_actual_process_not_additional_execution",
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "e95726cc3bd7a38d5d55e9925fdf6b2dffd598be6bb2fe6adb37f7c4a918a29f",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "bcf239b21959111b455910c0eb6134581eb765ef40e2cf29b471448bf91ed61c"
+      }
+    },
+    "b_r208_jittor_existing_kv_attention_bfloat16": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "dtype": "bfloat16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN"
+      },
+      "parent_run_id": "b_r208_jittor_existing_kv_attention",
+      "run_type": "dtype_subdivision_of_one_actual_process_not_additional_execution",
+      "raw_artifact": "private-evidence:support-batched-moe-independent-b-r208/jittor_cuda_pipeline01/evidence.json",
+      "raw_sha256": "e95726cc3bd7a38d5d55e9925fdf6b2dffd598be6bb2fe6adb37f7c4a918a29f",
+      "numerical_audit": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/PIPELINE_COMPLETE_AUDIT.json",
+        "sha256": "bcf239b21959111b455910c0eb6134581eb765ef40e2cf29b471448bf91ed61c"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -78142,7 +78494,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+    "current_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -78419,6 +78771,10 @@
       "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0": {
         "runtime_tree": "a550f16f1ea19111f0d8ec6587adf5c960c2fe37",
         "content_sha256": "b0dc06700fbea6fcd1bafbeea20dfffa7faa2fb977bd000a27fd67f7bcc26cd0"
+      },
+      "ca1955175241ef4608b17bd79efeac5858255eed": {
+        "runtime_tree": "c2923c6e8dafbb607e6ed5030d83c585895515fb",
+        "content_sha256": "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe"
       }
     },
     "content_manifests": {
@@ -79513,16 +79869,61 @@
           "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
+      },
+      "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe": {
+        "runtime_files": {
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/bootstrap.py": "abebede84a2fba8fce94e6c8d3307c4730d1654bb11cb3efdd68c61483a006a4",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
+          "jittor_vllm/model_loader.py": "dede715571dcf0e9b4e2670420b6bcc2416f8468543067892ccdeaef393f250e",
+          "jittor_vllm/custom_ops.py": "4d03e186792ec7f427c86dc95456137b9f93758eb51aeb127a48f3330b90c198",
+          "jittor_vllm/worker.py": "978cda188744da2e26d16dead26d87099538c831e3ee27f75a775fd7409d4dba",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/cache_ops.py": "42deb0f3f9f501c87b70f905906b0845b2a6c884575512899a256931647b6d88",
+          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/triton_attn.py": "e11340005c0d67373d547dacc3bca267b4eb2a29e965005604f8535c07ccd5f7",
+          "jittor_vllm/moe_ops.py": "ae10f4572065c296eb9daa6403e4134b0ca583d58e4ece663d1b7091c5cc00ca",
+          "jittor_vllm/cuda_rms_norm.py": "5bdf5885db29625b423dbfa18a8045e581f102767e5fb5bda65646f833d4850e",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/buffers.py": "f5e08cb07195de3fa7464230ea9f76cb9c672d00723e18ff3b979102af597732",
+          "jittor_vllm/cuda_batched_moe_alignment.py": "e01ce83d1d51f355440fa1a2e956b910cc00827647751f131e26475515cca243",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/async_output.py": "c665753933f2662c330c706beaffe4677f8066d6d70bbc4665d0d6d5e22d27c3",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/step_trim.py": "8d383082991894b6bbe33abf71c7889e154992b3422071cc86c3dab8837fb3b9",
+          "jittor_vllm/optional_imports.py": "8b7881c3b0e4a89d597a23e538cdf47afd1a49656af0cd163cc9eb71c18cd697",
+          "jittor_vllm/layers.py": "a927cd1566fd059979ecc03c1bd012001df61905d7417bd68ce2a21ba8b11d23",
+          "jittor_vllm/attention_merge.py": "3363ef9fe9c0feb4202a36ae4bd3cb1bc684ab3f10b1baf66d35033957d753c5",
+          "jittor_vllm/flash_attn.py": "63214cdc2cc6049e2978b0b43729bd5d53494612075346047635b4228c79cd99",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192"
+        },
+        "pins": {
+          "pyproject.toml": "9e73b93a30b233ee3668016ba1b9c72f6c1d7d30b0991d0771c96dc2215d1ad1",
+          "compatibility.json": "14d2191eb02e675e3f9fd24f4a1fc9fa0a2152cb1d8459543ce996f95e65d246",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
       }
     },
     "reviewed_changes": {
       "d4f1b6883e858318ea444bdcd060ee9857224d6e": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/attention_merge.py",
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_merge_attn_states.py",
           "jittor_vllm/cuda_shuffle_rows.py",
@@ -79535,19 +79936,20 @@
         "case_reviews": {
           "test_file:tests/v1/sample/test_head_dtype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "ad633520c4d5ffdc4ac9731f88c9f4553df65d21": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79559,19 +79961,20 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_merge_attn_states.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "b40ba99bdb342cc451c5b5e6f4ad73b069d88221": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79583,33 +79986,34 @@
         "case_reviews": {
           "offline-generation": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/basic/offline_inference/basic.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "4d92262f63eb17d8acbbfca75921ef5607fe3908": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79621,33 +80025,34 @@
         "case_reviews": {
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79659,19 +80064,20 @@
         "case_reviews": {
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "44228aa3109237370403d5861dafc56a50158369": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79683,26 +80089,27 @@
         "case_reviews": {
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "3c338ddd67510341d92062c6b0204d88130a884f": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79714,42 +80121,43 @@
         "case_reviews": {
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/generate/multimodal/vision_language_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "5f016efb082a1dee36fa19ade25ef92abca5c64c": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79761,44 +80169,45 @@
         "case_reviews": {
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/reasoning/openai_responses_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "70189818792b0c097e8181ad60ba64af840d93fa": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79810,19 +80219,20 @@
         "case_reviews": {
           "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "189a29f219d4265bb06276f8683d2f2cad1a84de": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79834,19 +80244,20 @@
         "case_reviews": {
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "cd26b8a55433205c4353cdc9df24afb21a0eb72d": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79858,41 +80269,42 @@
         "case_reviews": {
           "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/applications/chatbot/gradio_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_bfloat16"
+              "b_r208_jittor_existing_kv_attention_bfloat16"
             ],
             "dtype": "bfloat16"
           },
           "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "8898bbcf9e849787a7a61e2edd651fcc2a54840d": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
           "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_concat_mla_q.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
@@ -79904,18 +80316,19 @@
         "case_reviews": {
           "test_file:tests/kernels/attention/test_minimax_m3.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "eb9a2ee4b0471187635d92133ede5a9b04002c10": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -79925,17 +80338,18 @@
         "case_reviews": {
           "test_file:tests/kernels/test_concat_mla_q.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "5768e9ced32accdb0c1ff96acdf546f0b7bb5964": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -79945,32 +80359,33 @@
         "case_reviews": {
           "example:examples/basic/offline_inference/score.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/embed/openai_embedding_client.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/pooling/score/score_api_online.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "9aa889a82573d81c4345948911d44e24b6feab32": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bert_tokens.py",
           "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -79980,26 +80395,27 @@
         "case_reviews": {
           "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           },
           "example:examples/features/prompt_embed/prompt_embed_offline.py": {
             "scope": "cuda-recorded-dtype",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
+              "b_r208_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
           }
         }
       },
       "520ca7de6faae54f1b42d064a9de0258854fb5fd": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
           "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/cuda_shuffle_rows.py",
           "jittor_vllm/custom_ops.py",
           "jittor_vllm/layers.py",
@@ -80008,55 +80424,74 @@
         "case_reviews": {
           "example:examples/basic/offline_inference/embed.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           }
         }
       },
       "a5863142ecc075429007718769bf58ef828b06e0": {
-        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
         "changed_runtime_files": [
+          "jittor_vllm/cuda_batched_moe_alignment.py",
           "jittor_vllm/custom_ops.py",
-          "jittor_vllm/layers.py"
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py"
         ],
         "case_reviews": {
           "example:examples/features/logits_processor/custom.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/logits_processor/custom_req.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/logits_processor/custom_req_init.py": {
             "scope": "cuda-fp32",
-            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
           },
           "example:examples/features/pause_resume/data_parallel_pause_resume.py": {
             "scope": "cuda-recorded-dtype",
-            "dtype": "float16",
-            "reason": "Actuala586DP4OPT125MFP16 run remainsoriginalSHA. Incremental currenta138delta only adds privateNewGELU and excludes exactNewGELU class fromfallback;OPTusesReLU,notNewGELU. CLI,pause/resume scheduler,worker memory code,KV/attention,distributedlifecycle and pinsunchanged. Currenta138actualFP16KVwrite→Attention activationregressionPASS supports oldrunreuse without unrelatedDP4rerun. Original source/rawrecords and all10conditions retained.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float16"
-            ]
+              "b_r208_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
           },
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "Actuala586/F2e Qwen3FP32ResetKVoriginalpair preserved originalrunSHA. Currenta138 productdeltaonlyownedNewGELU registration/exactclassfallbackexclusion;QwenusesSiLU,notNewGELU. ResetprefixAPI,scheduler,buffers,KV/Attention,LP,modelinputs andpinbytes unchanged. Roota138actualFP32NHD/HNDKVwrite→Attention regressionPASS supports impactreuse,all8originalconditions independentlyverified from48frozenfiles/272steps/5fullsequences/954LP/strictRaw;no modelrerun orfalsebyteequivalence.",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
             "regression_run_ids": [
-              "b_r197_jittor_existing_kv_attention_float32"
+              "b_r208_jittor_existing_kv_attention_float32"
             ]
+          }
+        }
+      },
+      "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0": {
+        "target_commit": "ca1955175241ef4608b17bd79efeac5858255eed",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_batched_moe_alignment.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/entrypoints/llm/test_generate.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental delta after currenta138 is only new cuda_batched_moe_alignment.py plus moe_ops.py guarded integer batched layout binding/registration. Existing shuffle_rows computation byte-identical; public global Framework/Tensor APIs,pins,model math,KV/Attention/weights untouched. Historical declared dense Qwen/QwenVL/OPT/E5 do not invoke new batched MoE kernel. Registration now preflights both owned names; independent injected secondimpl failure proves complete rollback/reinitialize; original4official and8sameinputstoragecases perbackend PASS. Exact currentca195activation sixFP32/FP16/BF16 NHD/HNDKVwrite→Attention cases PASS/fallback0/exit0 and fullarrays identical frozenNative. Previous exactdelta reviews archived unmodified; historic actualSHAs/evidence unchanged, not tree-equivalent claims or wholeMoEmodel acceptance.",
+            "regression_run_ids": [
+              "b_r208_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
           }
         }
       }
@@ -85143,6 +85578,550 @@
             ]
           }
         }
+      },
+      "b40ba99bdb342cc451c5b5e6f4ad73b069d88221->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "offline-generation": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "offline-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/basic/offline_inference/basic.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "4d92262f63eb17d8acbbfca75921ef5607fe3908->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "http-chat": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "http-completions": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/batched_chat_completions_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "cd26b8a55433205c4353cdc9df24afb21a0eb72d->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/applications/chatbot/gradio_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_bfloat16"
+            ],
+            "dtype": "bfloat16"
+          },
+          "example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "520ca7de6faae54f1b42d064a9de0258854fb5fd->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/embed.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5768e9ced32accdb0c1ff96acdf546f0b7bb5964->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/score.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/embed/openai_embedding_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/score/score_api_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5839a6fcc9f7b18cae1675e2b017d4dfb518bc9c->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/deployment/async_llm_streaming.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "3c338ddd67510341d92062c6b0204d88130a884f->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/multimodal/vision_language_multi_image_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/generate/multimodal/vision_language_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "a5863142ecc075429007718769bf58ef828b06e0->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/logits_processor/custom.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/logits_processor/custom_req.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/logits_processor/custom_req_init.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/pause_resume/data_parallel_pause_resume.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "Actuala586DP4OPT125MFP16 run remainsoriginalSHA. Incremental currenta138delta only adds privateNewGELU and excludes exactNewGELU class fromfallback;OPTusesReLU,notNewGELU. CLI,pause/resume scheduler,worker memory code,KV/attention,distributedlifecycle and pinsunchanged. Currenta138actualFP16KVwrite→Attention activationregressionPASS supports oldrunreuse without unrelatedDP4rerun. Original source/rawrecords and all10conditions retained.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ]
+          },
+          "example:examples/features/reset_kv/reset_kv_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actuala586/F2e Qwen3FP32ResetKVoriginalpair preserved originalrunSHA. Currenta138 productdeltaonlyownedNewGELU registration/exactclassfallbackexclusion;QwenusesSiLU,notNewGELU. ResetprefixAPI,scheduler,buffers,KV/Attention,LP,modelinputs andpinbytes unchanged. Roota138actualFP32NHD/HNDKVwrite→Attention regressionPASS supports impactreuse,all8originalconditions independentlyverified from48frozenfiles/272steps/5fullsequences/954LP/strictRaw;no modelrerun orfalsebyteequivalence.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "9aa889a82573d81c4345948911d44e24b6feab32->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/features/prompt_embed/prompt_embed_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "44228aa3109237370403d5861dafc56a50158369->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/structured_outputs/structured_outputs_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/features/structured_outputs/structured_outputs_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5f016efb082a1dee36fa19ade25ef92abca5c64c->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          },
+          "example:examples/reasoning/openai_responses_client.py": {
+            "scope": "cuda-recorded-dtype",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float16"
+            ],
+            "dtype": "float16"
+          }
+        }
+      },
+      "ad633520c4d5ffdc4ac9731f88c9f4553df65d21->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_merge_attn_states.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "8898bbcf9e849787a7a61e2edd651fcc2a54840d->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/attention/test_minimax_m3.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "70189818792b0c097e8181ad60ba64af840d93fa->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/core/test_batched_weight_rms_norm.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "eb9a2ee4b0471187635d92133ede5a9b04002c10->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/kernels/test_concat_mla_q.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "d4f1b6883e858318ea444bdcd060ee9857224d6e->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/attention_merge.py",
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_merge_attn_states.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "test_file:tests/v1/sample/test_head_dtype.py": {
+            "scope": "unchanged-api-contract",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "189a29f219d4265bb06276f8683d2f2cad1a84de->a1383ef9a47edb6d65ef82fc79f9d16766bd98d0-before-batched-moe": {
+        "target_commit": "a1383ef9a47edb6d65ef82fc79f9d16766bd98d0",
+        "changed_runtime_files": [
+          "jittor_vllm/bert_tokens.py",
+          "jittor_vllm/bootstrap.py",
+          "jittor_vllm/cache_ops.py",
+          "jittor_vllm/cuda_concat_mla_q.py",
+          "jittor_vllm/cuda_shuffle_rows.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/mla_query.py",
+          "jittor_vllm/moe_ops.py",
+          "jittor_vllm/pooling_wire.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/openai_batch/README.md": {
+            "scope": "cuda-fp32",
+            "reason": "Incremental product delta after reviewed7d4/a586 is only custom_ops.py private NewGELU binding plus layers.py exclusion of the exact NewGELU class from generic fallback. Other activation classes/operators,Framework,pins,attention/buffers/pooling/scoring untouched. Selected historical Qwen/QwenVL use SiLU/QuickGELU,OPT uses ReLU,E5 uses GELU—not NewGELU. Earlier exact-delta reviews are archived unchanged. Candidate actual9FP32/FP16/BF16 NewGELU value/storage pairs passed,originalGPT2BF16node passed,6actualmatched-dtype KVwrite→Attention regressions passed.32frozen sampling choices reproduce in NativeKernel; currentmodeltoken6 numeric difference and A historic5/coldtimeout UNKNOWN retained,no wholeGPT2/bitwiseclaim. Historical modelrun identities remain original,not relabeled.",
+            "regression_run_ids": [
+              "b_r197_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
       }
     },
     "batched_rmsnorm_independent": {
@@ -85739,6 +86718,24 @@
       "no_formal_task_increment": "11/69 remains;oldFramework23/69 historical;unit-testsPARTIAL",
       "server_CI": "private-evidence:support-gelu-new-independent-b-r197/server_ci/receipt.json",
       "hosted_Actions": "Actual status checked separately;zero-stepbillingisnotPASS"
+    },
+    "batched_moe_alignment_independent": {
+      "actual_candidate": "ca1955175241ef4608b17bd79efeac5858255eed",
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "official4perbackend": "b_r208_jittor_batched_moe_official",
+      "sameinput48arrays91858integers": "b_r208_jittor_batched_moe_storage",
+      "registered_failure_rollback": {
+        "artifact": "private-evidence:support-batched-moe-independent-b-r208/HOST_TRANSACTION_FAILURE_PROBE.json",
+        "sha256": "506634a15dab8aae1b4e1582085581974de1ff2d96c3442432e7314912b4f333"
+      },
+      "dtype_regressions": {
+        "float32": "b_r208_jittor_existing_kv_attention_float32",
+        "float16": "b_r208_jittor_existing_kv_attention_float16",
+        "bfloat16": "b_r208_jittor_existing_kv_attention_bfloat16"
+      },
+      "old462runs_unchanged": true,
+      "formal_task_increment": false,
+      "hosted_Actions": "Billingzero-step notPASS;actualstatus retained separately"
     }
   },
   "baseline_transition": {

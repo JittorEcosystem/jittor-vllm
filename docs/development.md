@@ -101,3 +101,7 @@ CUDA私有`_moe_C.shuffle_rows`按int32目标到源行映射重排或复制连�
 CUDA私有`_C.gelu_new`映射到公开`jt.nn.gelu(..., approximate="tanh")`，保留旧版Native `gelu_new`的原dtype中间舍入，再通过`copy_`写入原输出，不将整个公式提升至FP32。支持同设备、相同shape/dtype的连续FP32/FP16/BF16 Tensor，保留既有别名；不修改全局Tensor或Framework激活数学。此保守路径会产生与激活同规模的计算临时量，未作模型性能评测；注册、冲突拒绝及回滚沿用已有私有算子事务。
 
 NewGELU保留其原有CUDA入口，调用已补齐的私有binding；不再将该类重定向到低精度plain-Torch兼容表达式，其他激活类的既有路由不变。
+
+## Batched MoE块对齐binding
+
+CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Token数生成GEMM布局。两个整数Triton Kernel初始化完整输出与前缀和，再写入有效Token及块Expert ID；保留Native的padding sentinel、空Expert和调用方存储，最多使用4 KiB前缀临时量，不复制整输出。仅支持同设备、连续int32向量、1–1024个Expert及int32容量；输入计数须在`[0,max_tokens_per_batch]`内，与Native调用前提相同。输入输出不得重叠。此为独立batched入口，不增加普通`moe_align_block_size`、Router、GEMM或完整MoE模型支持；尚无性能结论。
