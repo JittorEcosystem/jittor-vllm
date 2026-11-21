@@ -83991,6 +83991,647 @@
         },
         "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
       }
+    },
+    "b_r229_native_disagg_proxy_workflow": {
+      "run_type": "one_actual_backend_workflow_two_model_services_and_one_official_CPU_proxy",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py": "23cfb08258e98bad424151e1f094c1e25dc4db4ba3225f1e27f2a27d831a97bf"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One originalproxyworkflow containing4requestmodes,2actualmodelservices+1CPUproxy; notpytestnodes or extraexecutions.",
+      "actual_model_services": 2,
+      "actual_original_proxy_processes": 1,
+      "original_proxy_requests": 4,
+      "actual_model_requests": 8,
+      "returned_proxy_Token_counts": [
+        16,
+        16,
+        9,
+        9
+      ],
+      "exit_code": 0,
+      "exit_code_scope": "Realouterworkflowcontroller exited0 after expectedproxySIGINT-2 andbothmodelAPIowners0; proxyexitnotrewritten.",
+      "proxy_actual_exit_code": -2,
+      "model_API_owner_exit_codes": {
+        "prefill": 0,
+        "decode": 0
+      },
+      "actual_Core_waits": [
+        {
+          "role": "prefill",
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "role": "decode",
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "role_services": {
+        "prefill": {
+          "actual_model_service": true,
+          "owner_exit_code": 0,
+          "parameter_count": 226,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_before": null,
+          "fallback_after": null,
+          "manager": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/prefill/manager.json",
+            "sha256": "b785ce55b84451796b4d6c52e554c8e8270295a2664f7468b250c3da142f7ee9"
+          },
+          "worker_evidence": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/prefill/worker_evidence.json",
+            "sha256": "e9ea54c26badd7505b7c6f1ec5aa978df6443b138d25716228322dbb8355784e"
+          },
+          "actual_accepted_outputs": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/prefill/accepted_outputs.jsonl",
+            "sha256": "cbba4dc0543094ed4694e8444c3a9715f6abc5335bc97db5788f25046ec753e6"
+          },
+          "first_actual_Raw": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/prefill/first_actual_request_prefill_raw.npy",
+            "sha256": "ed41dbe5076b3a2a0e8c879762f6ae575cf305c3863e618b60b189ca30ac1b01"
+          },
+          "first_actual_Raw_metadata": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/prefill/first_actual_request_prefill_raw.json",
+            "sha256": "1f3f4124fd42871c95490ce3c9d2bd5bb2dcd68f00dea2d30a08c661ba93e854"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/prefill/run.log",
+            "sha256": "4a49a163614dcce79ca7f25c4ebb059e4b0c1c13ba84e32ac1d0db58d80e5bca"
+          },
+          "actual_disk_save_returns": 112,
+          "actual_disk_load_returns": 0,
+          "actual_external_cache_hits": 0,
+          "original_start_load_kv_successful_load_returns": 0
+        },
+        "decode": {
+          "actual_model_service": true,
+          "owner_exit_code": 0,
+          "parameter_count": 226,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_before": null,
+          "fallback_after": null,
+          "manager": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/decode/manager.json",
+            "sha256": "3cb0e9c152eaae934c7ec74808e297fc368fee5bacb466cd5f4ae5cd7b8d1ce6"
+          },
+          "worker_evidence": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/decode/worker_evidence.json",
+            "sha256": "1d40686d225e686cdc33ac8a18f5bff4aad001baaac0706d2270ad990b46e446"
+          },
+          "actual_accepted_outputs": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/decode/accepted_outputs.jsonl",
+            "sha256": "d31f3147c06bd19cdcb00e6058169c3433d39782b5388c49113582c81f78877d"
+          },
+          "first_actual_Raw": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/decode/first_actual_request_prefill_raw.npy",
+            "sha256": "88b7595ab173ef4eed1c1d85988285924fa4a7768272da6cec4f1e8e83c2954b"
+          },
+          "first_actual_Raw_metadata": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/decode/first_actual_request_prefill_raw.json",
+            "sha256": "e1b01ba028f7d53caeb23bc52c48e98c69b627ee986de956694f8b401d16f7a7"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/decode/run.log",
+            "sha256": "8f9232a27c47901e3c8820f24d87203e9992b65ce7beb7c132693ff39ca82884"
+          },
+          "actual_disk_save_returns": 0,
+          "actual_disk_load_returns": 112,
+          "actual_external_cache_hits": 4,
+          "original_start_load_kv_successful_load_returns": 4
+        }
+      },
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "tp": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes_each_service": 536870912,
+        "gpu_memory_utilization_each_service": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "seed": 7,
+        "topology": "1prefiller+1decoder on samephysicalGPU, independentprocesses",
+        "connector": "ExampleConnector originaldiskimplementation,kv_both",
+        "shared_storage_path": "Backend-private initiallyemptydirectory, sharedonlywithinthatbackendpair",
+        "same_physical_GPU_verified_privately": true,
+        "input": "Originalproxy publicCLI1P1D selectedworkflow: completionsnonstream/stream thenchatnonstream/stream, exactfourR107contextquestions preserved; temp0/max16/seed7/returnTokenIDsTrue, chatnonthinking."
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/receipt.json",
+        "sha256": "7267a59efc3f54b6eadfc3e32e7204ebcc00edb7b26fb70ef7f40cebc1c2ee30"
+      },
+      "raw_artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/DISAGG_PROXY_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "1d85b32a1386b1797e166b08ff3731613097f85e9a6daca83211cc6411e66c1f",
+      "command": [
+        "<existing-backend-python>",
+        "<private-workflow-controller>",
+        "two serialinitializations ofvllmserve Qwen3-0.6B FP32TP1eagerTRITON/KV512MiBeach, --kv-transfer-config ExampleConnector:kv_both",
+        "unchangedofficialdisagg_proxy_demo.py --model Qwen3-0.6B --prefill <privateprefill> --decode <privatedecode> --port <privateport>"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "actual_KV_files": {
+        "count": 112,
+        "hash_manifest": {
+          "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/native_01/receipt.json",
+          "sha256": "7267a59efc3f54b6eadfc3e32e7204ebcc00edb7b26fb70ef7f40cebc1c2ee30"
+        }
+      },
+      "KV_observation_scope": "112actualfileloadreturns +4normaloriginalstart_load returns/28layercandidates+4actualcachehits/injectionmessages. Source-path proof of112layerinjections, notdirectnestedcounter or destinationstorage snapshot. Complete112savedfiles/53215232FP32payload elements independentlyaudited, Native/Jittorbytes equal.",
+      "limitations": [
+        "OriginalCPUproxy actualSIGINT-2 retained; bothmodelAPIowners/realCores0, notallprocesses0.",
+        "Actual112save/loadfile returns and4successfuloriginal loadmethodreturns/28layercandidates,4cachehits/injectionmessages observed; nestedinjectfunction/KVstoragebytes notdirectlysampled.",
+        "Firstprefillcomputed0/decodecomputed224Raw strictsamefullprompt/residualinput/positions/row/stage/dtype. LaterRaw/Processed/LP/destinationCUDAKVbytecomparisonNOT_COLLECTED;completeon-diskKVpayloads nowindependentlyaudited.",
+        "SharedGPU observations notperformancebenchmark; no2P2D/multihost/defaultcompile/otherprecision claim.",
+        "SelectedQwenFP32TP1eagerTRITON1P1D only; not2P2D/multihost/defaultcompilation/othermodels/dtypes.",
+        "Otherfourofficialsourceconditions remain unmet; wholegroupPARTIAL, noformaltaskcountincrement.",
+        "CPUproxy usescommonNativePython; modelservices independentlyNative/Jittor; noJittorPythonproxydependencyclaim.",
+        "AllactualfirstRawerrors0 here, notuniversallaterRaw/KVbyteequality/performance claim."
+      ],
+      "independent_root_audit": {
+        "artifact": "private-evidence:support-disagg-proxy-register-b-r231/INDEPENDENT_DISK_KV_PROXY_AUDIT.json",
+        "sha256": "47201f9945c04ae4aa15f87ea3de30141038f8da56f47f2f40ce7d7a6a001d77"
+      },
+      "complete_on_disk_KV_payload_audit": {
+        "complete_files": 112,
+        "elements": 53215232,
+        "all_crossbackend_file_bytes_equal": true,
+        "nonfinite": 0,
+        "destination_CUDA_KV_bytes": "NOT_COLLECTED"
+      }
+    },
+    "b_r229_jittor_disagg_proxy_workflow": {
+      "run_type": "one_actual_backend_workflow_two_model_services_and_one_official_CPU_proxy",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py": "23cfb08258e98bad424151e1f094c1e25dc4db4ba3225f1e27f2a27d831a97bf"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One originalproxyworkflow containing4requestmodes,2actualmodelservices+1CPUproxy; notpytestnodes or extraexecutions.",
+      "actual_model_services": 2,
+      "actual_original_proxy_processes": 1,
+      "original_proxy_requests": 4,
+      "actual_model_requests": 8,
+      "returned_proxy_Token_counts": [
+        16,
+        16,
+        9,
+        9
+      ],
+      "exit_code": 0,
+      "exit_code_scope": "Realouterworkflowcontroller exited0 after expectedproxySIGINT-2 andbothmodelAPIowners0; proxyexitnotrewritten.",
+      "proxy_actual_exit_code": -2,
+      "model_API_owner_exit_codes": {
+        "prefill": 0,
+        "decode": 0
+      },
+      "actual_Core_waits": [
+        {
+          "role": "prefill",
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        },
+        {
+          "role": "decode",
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "role_services": {
+        "prefill": {
+          "actual_model_service": true,
+          "owner_exit_code": 0,
+          "parameter_count": 226,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_before": 0,
+          "fallback_after": 0,
+          "manager": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/prefill/manager.json",
+            "sha256": "c0397b23d87f2058bb0bd576ee023bfbed914820c5339cb893f53d49c0d72e95"
+          },
+          "worker_evidence": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/prefill/worker_evidence.json",
+            "sha256": "85278631a5c483f9e6d045bdd79d45c41d3a29f2964eaeb8c869c1ff39680f87"
+          },
+          "actual_accepted_outputs": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/prefill/accepted_outputs.jsonl",
+            "sha256": "525c4830eff648f381c13be5b4f846928a9e7f03297d4f5eb68fdbce510d9a3f"
+          },
+          "first_actual_Raw": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/prefill/first_actual_request_prefill_raw.npy",
+            "sha256": "ed41dbe5076b3a2a0e8c879762f6ae575cf305c3863e618b60b189ca30ac1b01"
+          },
+          "first_actual_Raw_metadata": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/prefill/first_actual_request_prefill_raw.json",
+            "sha256": "b9674565057ef14213625b0b63eab5aae81529ca23968d1cd4d3741beb66660a"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/prefill/run.log",
+            "sha256": "863c9c5cfd48886201435af6db7e452b79f04ce123833c757be146e81c2b1b02"
+          },
+          "actual_disk_save_returns": 112,
+          "actual_disk_load_returns": 0,
+          "actual_external_cache_hits": 0,
+          "original_start_load_kv_successful_load_returns": 0,
+          "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+          "all_parameters_jittor_vars": true,
+          "namespace_owner_is_jittor": true,
+          "frontend_active": true
+        },
+        "decode": {
+          "actual_model_service": true,
+          "owner_exit_code": 0,
+          "parameter_count": 226,
+          "parameter_devices": [
+            "cuda:0"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ],
+          "fallback_before": 0,
+          "fallback_after": 0,
+          "manager": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/decode/manager.json",
+            "sha256": "37807cb0da13f880a733b7596d26521d9f3563a3dfb1cab63bf13a54d19e9a78"
+          },
+          "worker_evidence": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/decode/worker_evidence.json",
+            "sha256": "5b761ee92464e4e7ee00b26c79b113b248dd469829821cdcb07cbc2b62ae831f"
+          },
+          "actual_accepted_outputs": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/decode/accepted_outputs.jsonl",
+            "sha256": "688400a956b437685881a0d59f4b2ae1aaf584c9133443f5f51e0430047ba1d5"
+          },
+          "first_actual_Raw": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/decode/first_actual_request_prefill_raw.npy",
+            "sha256": "88b7595ab173ef4eed1c1d85988285924fa4a7768272da6cec4f1e8e83c2954b"
+          },
+          "first_actual_Raw_metadata": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/decode/first_actual_request_prefill_raw.json",
+            "sha256": "e3725244830ce5e397b74dc0c3a2c568db413ac8491d3dc23f438b874bf88167"
+          },
+          "server_stdout": {
+            "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/decode/run.log",
+            "sha256": "748767b935c800846dc809b749b586a353e5c3d98fb524922eba325b96d3fc1a"
+          },
+          "actual_disk_save_returns": 0,
+          "actual_disk_load_returns": 112,
+          "actual_external_cache_hits": 4,
+          "original_start_load_kv_successful_load_returns": 4,
+          "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+          "all_parameters_jittor_vars": true,
+          "namespace_owner_is_jittor": true,
+          "frontend_active": true
+        }
+      },
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "tp": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 2048,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes_each_service": 536870912,
+        "gpu_memory_utilization_each_service": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "seed": 7,
+        "topology": "1prefiller+1decoder on samephysicalGPU, independentprocesses",
+        "connector": "ExampleConnector originaldiskimplementation,kv_both",
+        "shared_storage_path": "Backend-private initiallyemptydirectory, sharedonlywithinthatbackendpair",
+        "same_physical_GPU_verified_privately": true,
+        "input": "Originalproxy publicCLI1P1D selectedworkflow: completionsnonstream/stream thenchatnonstream/stream, exactfourR107contextquestions preserved; temp0/max16/seed7/returnTokenIDsTrue, chatnonthinking."
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/receipt.json",
+        "sha256": "36ff5c08b45e77036dc61935b5fcb0d066fa2816db924a1b37095dfcb756bc28"
+      },
+      "raw_artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/DISAGG_PROXY_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "1d85b32a1386b1797e166b08ff3731613097f85e9a6daca83211cc6411e66c1f",
+      "command": [
+        "<existing-backend-python>",
+        "<private-workflow-controller>",
+        "two serialinitializations ofvllmserve Qwen3-0.6B FP32TP1eagerTRITON/KV512MiBeach, --kv-transfer-config ExampleConnector:kv_both",
+        "unchangedofficialdisagg_proxy_demo.py --model Qwen3-0.6B --prefill <privateprefill> --decode <privatedecode> --port <privateport>"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "actual_KV_files": {
+        "count": 112,
+        "hash_manifest": {
+          "artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/jittor_01/receipt.json",
+          "sha256": "36ff5c08b45e77036dc61935b5fcb0d066fa2816db924a1b37095dfcb756bc28"
+        }
+      },
+      "KV_observation_scope": "112actualfileloadreturns +4normaloriginalstart_load returns/28layercandidates+4actualcachehits/injectionmessages. Source-path proof of112layerinjections, notdirectnestedcounter or destinationstorage snapshot. Complete112savedfiles/53215232FP32payload elements independentlyaudited, Native/Jittorbytes equal.",
+      "limitations": [
+        "OriginalCPUproxy actualSIGINT-2 retained; bothmodelAPIowners/realCores0, notallprocesses0.",
+        "Actual112save/loadfile returns and4successfuloriginal loadmethodreturns/28layercandidates,4cachehits/injectionmessages observed; nestedinjectfunction/KVstoragebytes notdirectlysampled.",
+        "Firstprefillcomputed0/decodecomputed224Raw strictsamefullprompt/residualinput/positions/row/stage/dtype. LaterRaw/Processed/LP/destinationCUDAKVbytecomparisonNOT_COLLECTED;completeon-diskKVpayloads nowindependentlyaudited.",
+        "SharedGPU observations notperformancebenchmark; no2P2D/multihost/defaultcompile/otherprecision claim.",
+        "SelectedQwenFP32TP1eagerTRITON1P1D only; not2P2D/multihost/defaultcompilation/othermodels/dtypes.",
+        "Otherfourofficialsourceconditions remain unmet; wholegroupPARTIAL, noformaltaskcountincrement.",
+        "CPUproxy usescommonNativePython; modelservices independentlyNative/Jittor; noJittorPythonproxydependencyclaim.",
+        "AllactualfirstRawerrors0 here, notuniversallaterRaw/KVbyteequality/performance claim."
+      ],
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r229_native_disagg_proxy_workflow",
+        "raw_artifact": "private-evidence:support-disagg-proxy-new-pin-b2-r229/DISAGG_PROXY_COMPLETE_PAIR_AUDIT.json",
+        "raw_sha256": "1d85b32a1386b1797e166b08ff3731613097f85e9a6daca83211cc6411e66c1f",
+        "outputs": {
+          "first_actual_prefill_Raw": {
+            "dtype": "float32",
+            "elements": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_actual_decode_Raw": {
+            "dtype": "float32",
+            "elements": 151936,
+            "max_abs": 0.0,
+            "mean_abs": 0.0,
+            "p99_abs": 0.0,
+            "rmse": 0.0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 0.0,
+              "mean": 0.0,
+              "p99": 0.0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "complete_on_disk_KV_payloads": {
+            "dtype": "float32",
+            "elements": 53215232,
+            "max_abs": 0,
+            "mean_abs": 0,
+            "p99_abs": 0,
+            "rmse": 0,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor; complete paired files identical",
+              "zero_reference_count": 0,
+              "max": 0,
+              "mean": 0,
+              "p99": 0
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "scope": "Complete112saved file payloads only. Destination CUDA cache bytes not sampled. Matching all file byte hashes proves equal saved payloads, separately from model Raw."
+          }
+        },
+        "discrete": [
+          {
+            "index": 0,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "Native_output_Tokens": 16,
+            "Jittor_output_Tokens": 16,
+            "first_divergence_1based": null,
+            "Native_finish_reasons": [
+              "length"
+            ],
+            "Jittor_finish_reasons": [
+              "length"
+            ]
+          },
+          {
+            "index": 1,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "Native_output_Tokens": 16,
+            "Jittor_output_Tokens": 16,
+            "first_divergence_1based": null,
+            "Native_finish_reasons": [
+              "length"
+            ],
+            "Jittor_finish_reasons": [
+              "length"
+            ]
+          },
+          {
+            "index": 2,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "Native_output_Tokens": 9,
+            "Jittor_output_Tokens": 9,
+            "first_divergence_1based": null,
+            "Native_finish_reasons": [
+              "stop"
+            ],
+            "Jittor_finish_reasons": [
+              "stop"
+            ]
+          },
+          {
+            "index": 3,
+            "TokenIDs_equal": true,
+            "text_equal": true,
+            "Native_output_Tokens": 9,
+            "Jittor_output_Tokens": 9,
+            "first_divergence_1based": null,
+            "Native_finish_reasons": [
+              "stop"
+            ],
+            "Jittor_finish_reasons": [
+              "stop"
+            ]
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "tokenizer": "Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "tp": 1,
+          "enforce_eager": true,
+          "compilation_config": {
+            "mode": 0
+          },
+          "attention_backend": "TRITON_ATTN",
+          "max_model_len": 2048,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 2048,
+          "kv_cache_memory_bytes_each_service": 536870912,
+          "gpu_memory_utilization_each_service": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "seed": 7,
+          "topology": "1prefiller+1decoder on samephysicalGPU, independentprocesses",
+          "connector": "ExampleConnector originaldiskimplementation,kv_both",
+          "shared_storage_path": "Backend-private initiallyemptydirectory, sharedonlywithinthatbackendpair",
+          "same_physical_GPU_verified_privately": true,
+          "input": "Originalproxy publicCLI1P1D selectedworkflow: completionsnonstream/stream thenchatnonstream/stream, exactfourR107contextquestions preserved; temp0/max16/seed7/returnTokenIDsTrue, chatnonthinking."
+        },
+        "scope": "Firstactualprefillcomputed0/decodecomputed224each151936FP32Raw, matchedfullprompt/residualinput/positions/row/stage/dtype; plus complete112paired on-diskKVpayloads/53215232FP32elements. Fourcompleteuseroutputs retained. LaterRaw/Processed/Logprobs/destinationCUDAKVbytes NOT_COLLECTED."
+      },
+      "independent_root_audit": {
+        "artifact": "private-evidence:support-disagg-proxy-register-b-r231/INDEPENDENT_DISK_KV_PROXY_AUDIT.json",
+        "sha256": "47201f9945c04ae4aa15f87ea3de30141038f8da56f47f2f40ce7d7a6a001d77"
+      },
+      "complete_on_disk_KV_payload_audit": {
+        "complete_files": 112,
+        "elements": 53215232,
+        "all_crossbackend_file_bytes_equal": true,
+        "nonfinite": 0,
+        "destination_CUDA_KV_bytes": "NOT_COLLECTED"
+      },
+      "passed_conditions": [
+        "unchanged_official_proxy_four_request_modes",
+        "all_full_output_IDs_text_finish_reasons_and_stream_DONE",
+        "real_four_external_KV_hits_and_112_layer_injections",
+        "all112_real_KV_files_hashed",
+        "actual_CUDA_parameters_both_model_roles",
+        "zero_Jittor_fallback_before_and_after",
+        "model_API_and_Core_owner_exits0",
+        "original_proxy_expected_SIGINT_exit_minus2_preserved",
+        "matched_actual_firstforward_inputs_and_descriptive_Raw_audit"
+      ],
+      "condition_proof_mapping": {
+        "observed_conditions": [
+          "unchanged_official_proxy_four_request_modes",
+          "all_full_output_IDs_text_finish_reasons_and_stream_DONE",
+          "all112_real_KV_files_hashed",
+          "actual_CUDA_parameters_both_model_roles",
+          "zero_Jittor_fallback_before_and_after",
+          "model_API_and_Core_owner_exits0",
+          "original_proxy_expected_SIGINT_exit_minus2_preserved",
+          "matched_actual_firstforward_inputs_and_descriptive_Raw_audit"
+        ],
+        "source_path_condition": "real_four_external_KV_hits_and_112_layer_injections",
+        "source_path_basis": "Source-path inference: actual112fileloads, four normal originalmethod returns, default denseV2 metadata dictionary builder and per-layer conditional injection path. Not a direct nestedcallback counter or destination-storage snapshot.",
+        "independent_review": {
+          "artifact": "private-evidence:support-disagg-proxy-register-b-r231/INDEPENDENT_DISK_KV_PROXY_AUDIT.json",
+          "sha256": "47201f9945c04ae4aa15f87ea3de30141038f8da56f47f2f40ce7d7a6a001d77"
+        }
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -84420,6 +85061,10 @@
       "b42f1e4c824b4610ca0e81d0784114a8e6c76a50": {
         "runtime_tree": "c2923c6e8dafbb607e6ed5030d83c585895515fb",
         "content_sha256": "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe"
+      },
+      "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12": {
+        "runtime_tree": "9b2a0d46d63532be626a727390152fb3cd194859",
+        "content_sha256": "cd436895d40d3922ba5d3a401d3f20b41f627a5432cf33c9187ae206d6118880"
       }
     },
     "content_manifests": {
