@@ -85991,6 +85991,1351 @@
         "actual_API_Core_supervisor_entrypoint_OS_exit_zero",
         "public_single_parent_supervision_configuration"
       ]
+    },
+    "b_r236_native_token_embed_offline": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/pooling/token_embed/multi_vector_retrieval_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_embed/multi_vector_retrieval_offline.py": "c5a33ba940216cf5eb6ccfb355dfc4f4525743807cedb0327fbfeb13a2b97c4b"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneactualofficialsourceworkflow/service, notpytestnodes. Fouractualmodelruns total. Offline2publiccalls encode4prompts+score1to2; onlineoriginal2HTTPcalls, failedJitonly1returnedresponse.",
+      "exit_code": 0,
+      "exit_code_scope": "Actualofflineowner oronlineAPIowner0, originalworkflow andheldCorewait0; onlineclient0.",
+      "actual_original_client_exit_code": null,
+      "actual_model_owner_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "fallback_before": null,
+      "fallback_after": null,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "tokenizer": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooler_config": {
+          "task": "token_embed"
+        },
+        "tok_pooling_type": "ALL",
+        "same_physical_GPU_verified_privately": true,
+        "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.",
+        "workflow": "offline"
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/native_offline_01/receipt.json",
+        "sha256": "9d2a976d466577e3170785c302e874f377946cf7cd7d76fd0041b27a8fd2cd7f"
+      },
+      "raw_artifact": "private-evidence:support-token-embed-new-pin-b2-r236/RETURNED_TOKEN_MATRIX_AND_SCORE_PAIR_AUDIT.json",
+      "raw_sha256": "a2f7d6c824ce36554b5717e9f6134fdc6e3e5d46d581fee6ab73de81bf0cb4dd",
+      "full_returned_vectors": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/ALL_NATIVE_OFFLINE_30x384_TOKEN_VECTORS.npy",
+        "sha256": "36b56f1c9a0436896f08e90cd8c96c4682e1065daba0b01deb540d14c8a59667"
+      },
+      "full_returned_vector_shape": [
+        30,
+        384
+      ],
+      "returned_MaxSim_scores": [
+        7.298615455627441,
+        8.212541580200195
+      ],
+      "global_profile": null,
+      "global_trace": null,
+      "command": [
+        "<existing-backend-python>",
+        "<privateofficialsource-runner>",
+        "unchanged examples/pooling/token_embed/multi_vector_retrieval_offline.py --model intfloat/e5-small-v2, declaredFP32TP1eagerV1TRITONconfig"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "limitations": [
+        "Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.",
+        "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.",
+        "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.",
+        "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.",
+        "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.",
+        "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."
+      ],
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "47b4fce8e808d5c167baaae1f3897cabd32a90b606b01153bf73eeae7c9993ca"
+      }
+    },
+    "b_r236_jittor_token_embed_offline": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/pooling/token_embed/multi_vector_retrieval_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_embed/multi_vector_retrieval_offline.py": "c5a33ba940216cf5eb6ccfb355dfc4f4525743807cedb0327fbfeb13a2b97c4b"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneactualofficialsourceworkflow/service, notpytestnodes. Fouractualmodelruns total. Offline2publiccalls encode4prompts+score1to2; onlineoriginal2HTTPcalls, failedJitonly1returnedresponse.",
+      "exit_code": 0,
+      "exit_code_scope": "Actualofflineowner oronlineAPIowner0, originalworkflow andheldCorewait0; onlineclient0.",
+      "actual_original_client_exit_code": null,
+      "actual_model_owner_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "tokenizer": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooler_config": {
+          "task": "token_embed"
+        },
+        "tok_pooling_type": "ALL",
+        "same_physical_GPU_verified_privately": true,
+        "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.",
+        "workflow": "offline"
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/jittor_offline_01/receipt.json",
+        "sha256": "0315913cda5cf3f72c0825e0d13390ef560dd02a434baa99549d1659d6d125ff"
+      },
+      "raw_artifact": "private-evidence:support-token-embed-new-pin-b2-r236/RETURNED_TOKEN_MATRIX_AND_SCORE_PAIR_AUDIT.json",
+      "raw_sha256": "a2f7d6c824ce36554b5717e9f6134fdc6e3e5d46d581fee6ab73de81bf0cb4dd",
+      "full_returned_vectors": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/ALL_JITTOR_OFFLINE_30x384_TOKEN_VECTORS.npy",
+        "sha256": "e7cf01e09ef73f4513ef538a11186b176ce83ff60937bf6c41db77b2f6ec7fcf"
+      },
+      "full_returned_vector_shape": [
+        30,
+        384
+      ],
+      "returned_MaxSim_scores": [
+        7.298714637756348,
+        8.212485313415527
+      ],
+      "global_profile": null,
+      "global_trace": null,
+      "command": [
+        "<existing-backend-python>",
+        "<privateofficialsource-runner>",
+        "unchanged examples/pooling/token_embed/multi_vector_retrieval_offline.py --model intfloat/e5-small-v2, declaredFP32TP1eagerV1TRITONconfig"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "limitations": [
+        "Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.",
+        "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.",
+        "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.",
+        "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.",
+        "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.",
+        "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."
+      ],
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "47b4fce8e808d5c167baaae1f3897cabd32a90b606b01153bf73eeae7c9993ca"
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_is_jittor": true,
+      "frontend_active": true,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r236_native_token_embed_offline",
+        "raw_artifact": "private-evidence:support-token-embed-new-pin-b2-r236/RETURNED_TOKEN_MATRIX_AND_SCORE_PAIR_AUDIT.json",
+        "raw_sha256": "a2f7d6c824ce36554b5717e9f6134fdc6e3e5d46d581fee6ab73de81bf0cb4dd",
+        "outputs": {
+          "all30x384_token_vectors": {
+            "dtype": "FP32 model returned numerical outputs; float64 descriptive calculation only",
+            "elements": 11520,
+            "shape": [
+              30,
+              384
+            ],
+            "max_abs": 8.388422429561615e-05,
+            "mean_abs": 1.3580390978034589e-05,
+            "p99_abs": 5.002569407224654e-05,
+            "rmse": 1.750116939218929e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "nonzero_reference_count": 11520,
+              "max": 29.129459637649216,
+              "mean": 0.006830111386109297,
+              "p99": 0.0226804606317893
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "first_nonidentical_array_coordinate": [
+              0,
+              0
+            ]
+          },
+          "two_returned_MaxSim_scores": {
+            "dtype": "FP32 model returned numerical outputs; float64 descriptive calculation only",
+            "elements": 2,
+            "shape": [
+              2
+            ],
+            "max_abs": 9.918212890625e-05,
+            "mean_abs": 7.772445678710938e-05,
+            "p99_abs": 9.875297546386718e-05,
+            "rmse": 8.063202140355765e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "nonzero_reference_count": 2,
+              "max": 1.3589170372002232e-05,
+              "mean": 1.0220247273583335e-05,
+              "p99": 1.3521791910033854e-05
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "first_nonidentical_array_coordinate": [
+              0
+            ]
+          }
+        },
+        "discrete": [
+          {
+            "input_token_IDs_equal": true,
+            "matrix_shapes_equal": true,
+            "all_original_outputs_returned": true,
+            "score_ranking_equal": true
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "tokenizer": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "use_v2_model_runner": false,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "pooler_config": {
+            "task": "token_embed"
+          },
+          "tok_pooling_type": "ALL",
+          "same_physical_GPU_verified_privately": true,
+          "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.",
+          "workflow": "offline"
+        },
+        "scope": "All11520returnedtokenmatrixelements and2MaxSim scores of unchanged selectedofflineoriginal, sameactualinputIDs/model/tokenizer/config/GPU. No querydocinternalmatrix reconstruction/threshold claim."
+      }
+    },
+    "b_r236_native_token_embed_online": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/pooling/token_embed/multi_vector_retrieval_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_embed/multi_vector_retrieval_online.py": "47fc54a90f5cba740f14be02b1717aac9f960168dbfa97b2e53f47cc6d8af991"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneactualofficialsourceworkflow/service, notpytestnodes. Fouractualmodelruns total. Offline2publiccalls encode4prompts+score1to2; onlineoriginal2HTTPcalls, failedJitonly1returnedresponse.",
+      "exit_code": 0,
+      "exit_code_scope": "Actualofflineowner oronlineAPIowner0, originalworkflow andheldCorewait0; onlineclient0.",
+      "actual_original_client_exit_code": 0,
+      "actual_model_owner_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "fallback_before": null,
+      "fallback_after": null,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "tokenizer": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooler_config": {
+          "task": "token_embed"
+        },
+        "tok_pooling_type": "ALL",
+        "same_physical_GPU_verified_privately": true,
+        "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.",
+        "workflow": "online",
+        "port": 8000,
+        "consumer_backend": "CommonindependentNativePythonCPU"
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/native_online_01/receipt.json",
+        "sha256": "c79adb9225841087acfa33815e6956bbae8b64ed1313c58a184ca99bf62541dd"
+      },
+      "raw_artifact": "private-evidence:support-token-embed-new-pin-b2-r236/RETURNED_TOKEN_MATRIX_AND_SCORE_PAIR_AUDIT.json",
+      "raw_sha256": "a2f7d6c824ce36554b5717e9f6134fdc6e3e5d46d581fee6ab73de81bf0cb4dd",
+      "full_returned_vectors": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/ALL_NATIVE_ONLINE_30x384_TOKEN_VECTORS.npy",
+        "sha256": "e7c56675ae0cd5925f5c2514432e8f5713abd8f9596f0662626d47873048257c"
+      },
+      "full_returned_vector_shape": [
+        30,
+        384
+      ],
+      "returned_MaxSim_scores": [
+        7.29865837097168,
+        8.21253490447998
+      ],
+      "global_profile": null,
+      "global_trace": null,
+      "command": [
+        "<existing-backend-python>",
+        "<privateofficialsource-runner>",
+        "unchanged examples/pooling/token_embed/multi_vector_retrieval_online.py --model intfloat/e5-small-v2, declaredFP32TP1eagerV1TRITONconfig"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "limitations": [
+        "Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.",
+        "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.",
+        "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.",
+        "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.",
+        "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.",
+        "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."
+      ],
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "47b4fce8e808d5c167baaae1f3897cabd32a90b606b01153bf73eeae7c9993ca"
+      }
+    },
+    "b_r236_jittor_token_embed_online": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/pooling/token_embed/multi_vector_retrieval_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_embed/multi_vector_retrieval_online.py": "47fc54a90f5cba740f14be02b1717aac9f960168dbfa97b2e53f47cc6d8af991"
+      },
+      "collected": [],
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "count_scope": "Oneactualofficialsourceworkflow/service, notpytestnodes. Fouractualmodelruns total. Offline2publiccalls encode4prompts+score1to2; onlineoriginal2HTTPcalls, failedJitonly1returnedresponse.",
+      "exit_code": 1,
+      "exit_code_scope": "ActualprivatecontrollerOS1; client/API/CorefinalOSwaitN/C, controlledAPIcleanupafterrealproductfailure.",
+      "actual_original_client_exit_code": null,
+      "actual_model_owner_exit_code": null,
+      "actual_Core_waits": [],
+      "owned_Core_exit_codes": [],
+      "device_execution_verified": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "fallback_before": 0,
+      "fallback_after": null,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "tokenizer": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "pooler_config": {
+          "task": "token_embed"
+        },
+        "tok_pooling_type": "ALL",
+        "same_physical_GPU_verified_privately": true,
+        "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.",
+        "workflow": "online",
+        "port": 8000,
+        "consumer_backend": "CommonindependentNativePythonCPU"
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/jittor_online_01/receipt.json",
+        "sha256": "cf22112c9f09e0554cd806a4b4011a1ba472abc2597189d111df4c4c232f1b6e"
+      },
+      "raw_artifact": "private-evidence:support-token-embed-new-pin-b2-r236/RETURNED_TOKEN_MATRIX_AND_SCORE_PAIR_AUDIT.json",
+      "raw_sha256": "a2f7d6c824ce36554b5717e9f6134fdc6e3e5d46d581fee6ab73de81bf0cb4dd",
+      "full_returned_vectors": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/ALL_JITTOR_ONLINE_30x384_TOKEN_VECTORS.npy",
+        "sha256": "2eb34fd264bcd144355e14ad83c3d29afeaed27cdd0fd31f23332af17920482a"
+      },
+      "full_returned_vector_shape": [
+        30,
+        384
+      ],
+      "returned_MaxSim_scores": null,
+      "global_profile": null,
+      "global_trace": null,
+      "command": [
+        "<existing-backend-python>",
+        "<privateofficialsource-runner>",
+        "unchanged examples/pooling/token_embed/multi_vector_retrieval_online.py --model intfloat/e5-small-v2, declaredFP32TP1eagerV1TRITONconfig"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "limitations": [
+        "Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.",
+        "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.",
+        "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.",
+        "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.",
+        "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.",
+        "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."
+      ],
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "47b4fce8e808d5c167baaae1f3897cabd32a90b606b01153bf73eeae7c9993ca"
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_is_jittor": true,
+      "frontend_active": true,
+      "numerical_comparison": {
+        "status": "descriptive_returned_prefix_only",
+        "reference_run_id": "b_r236_native_token_embed_online",
+        "token_matrix_metrics": {
+          "dtype": "FP32 model returned numerical outputs; float64 descriptive calculation only",
+          "elements": 11520,
+          "shape": [
+            30,
+            384
+          ],
+          "max_abs": 9.848177433013916e-05,
+          "mean_abs": 1.359283234310856e-05,
+          "p99_abs": 5.6569259613752256e-05,
+          "rmse": 1.830227489597747e-05,
+          "relative_error": {
+            "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+            "zero_reference_count": 0,
+            "nonzero_reference_count": 11520,
+            "max": 1.6926082260054394,
+            "mean": 0.0018429034621164353,
+            "p99": 0.018684006352039113
+          },
+          "nonfinite": {
+            "native": 0,
+            "jittor": 0
+          },
+          "first_nonidentical_array_coordinate": [
+            0,
+            0
+          ]
+        },
+        "returned_MaxSim_scores": null,
+        "source_audit": {
+          "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/RETURNED_TOKEN_MATRIX_AND_SCORE_PAIR_AUDIT.json",
+          "sha256": "a2f7d6c824ce36554b5717e9f6134fdc6e3e5d46d581fee6ab73de81bf0cb4dd"
+        }
+      },
+      "private_controller_completion": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/JITTOR_ONLINE_CONTROLLER_COMPLETION.json",
+        "sha256": "9847ff313906f5555129db93b0ba695c14bc81f94ed15fc73a202cc2951ae1a8"
+      },
+      "first_product_error": {
+        "artifact": "private-evidence:support-token-embed-new-pin-b2-r236/AGENT_A_TOKEN_EMBED_SCORE_SERIALIZATION_HANDOFF.json",
+        "sha256": "9fc57d77276077fb66f8c3a07a8fd3e9b1fcdec5391997c79fdb24d8bb6217ff"
+      },
+      "l2_status": "not_evaluated",
+      "l2_limitations": "Originalscorefailedafterreturnedpoolingprefix;2Jittorscores and finalfallback/ownerCorewaits N/C. Wholeworkflow notaccepted.",
+      "partial_returned_vector_audit": {
+        "artifact": "private-evidence:support-token-ner-independent-register-b-r271/INDEPENDENT_TOKEN_AND_NER_AUDIT.json",
+        "sha256": "b0d34d0c4430d4083abd697a061991cb9a3e9c12ce77da1d7cefdfa11a6e13a7",
+        "scope": "Actual returned pooling matrices only; missing online score outputs and missing final waits remain uncollected. No complete onlineL2 acceptance."
+      }
+    },
+    "b_r238_native_ner_offline": {
+      "run_type": "one_unchanged_original_ner_offline_main_one_actual_model",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/token_classify/ner_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_classify/ner_offline.py": "a255c6a7ccb6353cf551e7048e0727c449d33bb7831656651d8089fb426ee313"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged official main completed withoneactualmodelowner/Core; not14pytestnodes. Offline andonline areseparateactualruns.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_original_main_completed": true,
+      "actual_token_classification_requests": 1,
+      "actual_output_rows": 14,
+      "actual_output_classes": 37,
+      "actual_returned_elements": 518,
+      "exit_code": 0,
+      "original_client_exit_code": null,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 31,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "boltuix/NeuroBERT-NER",
+        "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+        "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "runner": "pooling",
+        "pooling_task": "token_classify",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "same_physical_GPU_privately_verified": true,
+        "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.",
+        "output_shape": [
+          14,
+          37
+        ],
+        "output_elements": 518,
+        "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.",
+        "tp": 1
+      },
+      "passed_conditions": [
+        "both_original_mains_complete",
+        "finite_full_per_token_scores_and_label_mapping",
+        "online_original_token_prediction_length_assertion",
+        "same_model_inputs_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ],
+      "passed_condition_evidence_scope": {
+        "both_original_mains_complete": "Thisactualrun plus samebackendcounterpart b_r238_native_ner_online;4actualrun auditretained",
+        "online_original_token_prediction_length_assertion": "Actualunchangedonlineclient assertion inonlinecounterpart for thisbackend; notclaimed asanofflineassertion",
+        "finite_full_per_token_scores_and_label_mapping": "Complete14x37actualreturnedmatrix and37labelmap/12originalprint rows",
+        "same_model_inputs_native_jittor_descriptive_audit": "SamephysicalGPU/model6hash/config/text; per-sourcepairedfullmatrixaudit",
+        "cuda_zero_fallback_normal_lifecycle": "Actualworkerbefore/after31CUDAFP32, owner/CoreOSwait0; Jittorfallback0"
+      },
+      "supporting_same_backend_counterpart_run_id": "b_r238_native_ner_online",
+      "full_score_matrix": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_NATIVE_OFFLINE_14x37_CLASS_SCORES.npy",
+        "sha256": "3854bbead67e291ec4d833cd3b927718a4d3deb1e1d73bb9e342ef6d7b1ee9fd"
+      },
+      "score_matrix_storage_dtype": "float32",
+      "original_printed_non_special_labels": 12,
+      "all14derived_argmax_labels_equal_to_native": true,
+      "original_prints_match_actual_score_argmax": true,
+      "original_online_length_assertion_passed": null,
+      "input_IDs_or_generation_Tokens": "OfflineactualinputIDs inprivateaudit; onlineinternalIDtensorNOT_COLLECTED; generationTokensnotapplicablepooling",
+      "global_profile_and_trace": "None verified inworkerbefore/after",
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/native_offline_01/receipt.json",
+          "sha256": "11cb135907b921507ed1cae64ec17ff754055c27e5a03e0448d93cad51724958"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/native_offline_01/result.json",
+          "sha256": "5369c0855b2a65e0b3065bb0a6e6934e27af1e8ece3f78fae91bae7d59e48dc2"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_NATIVE_OFFLINE_14x37_CLASS_SCORES.npy",
+          "sha256": "3854bbead67e291ec4d833cd3b927718a4d3deb1e1d73bb9e342ef6d7b1ee9fd"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/NER_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "589f6e53cf1d5d3cc24efea8919281bee6f33a071daf1f73bea3bea45f40f81a"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/MODEL_IDENTITY_REVERIFIED.json",
+          "sha256": "e6663751825f9d5a4c4b6be1044322d0c46d2346403f9f534a33042e86336280"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "6badb5313bf7210ffcad9a71a283f16e12538e90ad1fb4ff2326fb4207a513df"
+        }
+      ],
+      "torch_version": "2.13.0+cu130",
+      "receipt": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/native_offline_01/receipt.json",
+        "sha256": "11cb135907b921507ed1cae64ec17ff754055c27e5a03e0448d93cad51724958"
+      },
+      "raw_artifact": "private-evidence:support-ner-new-pin-b2-r238/native_offline_01/result.json",
+      "raw_sha256": "5369c0855b2a65e0b3065bb0a6e6934e27af1e8ece3f78fae91bae7d59e48dc2"
+    },
+    "b_r238_jittor_ner_offline": {
+      "run_type": "one_unchanged_original_ner_offline_main_one_actual_model",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/token_classify/ner_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_classify/ner_offline.py": "a255c6a7ccb6353cf551e7048e0727c449d33bb7831656651d8089fb426ee313"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged official main completed withoneactualmodelowner/Core; not14pytestnodes. Offline andonline areseparateactualruns.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_original_main_completed": true,
+      "actual_token_classification_requests": 1,
+      "actual_output_rows": 14,
+      "actual_output_classes": 37,
+      "actual_returned_elements": 518,
+      "exit_code": 0,
+      "original_client_exit_code": null,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 31,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "boltuix/NeuroBERT-NER",
+        "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+        "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "runner": "pooling",
+        "pooling_task": "token_classify",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "same_physical_GPU_privately_verified": true,
+        "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.",
+        "output_shape": [
+          14,
+          37
+        ],
+        "output_elements": 518,
+        "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.",
+        "tp": 1
+      },
+      "passed_conditions": [
+        "both_original_mains_complete",
+        "finite_full_per_token_scores_and_label_mapping",
+        "online_original_token_prediction_length_assertion",
+        "same_model_inputs_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ],
+      "passed_condition_evidence_scope": {
+        "both_original_mains_complete": "Thisactualrun plus samebackendcounterpart b_r238_jittor_ner_online;4actualrun auditretained",
+        "online_original_token_prediction_length_assertion": "Actualunchangedonlineclient assertion inonlinecounterpart for thisbackend; notclaimed asanofflineassertion",
+        "finite_full_per_token_scores_and_label_mapping": "Complete14x37actualreturnedmatrix and37labelmap/12originalprint rows",
+        "same_model_inputs_native_jittor_descriptive_audit": "SamephysicalGPU/model6hash/config/text; per-sourcepairedfullmatrixaudit",
+        "cuda_zero_fallback_normal_lifecycle": "Actualworkerbefore/after31CUDAFP32, owner/CoreOSwait0; Jittorfallback0"
+      },
+      "supporting_same_backend_counterpart_run_id": "b_r238_jittor_ner_online",
+      "full_score_matrix": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_JITTOR_OFFLINE_14x37_CLASS_SCORES.npy",
+        "sha256": "8d742255a81aa4046b16562eea66519f82914ddc40ae552728a99968e49cbed5"
+      },
+      "score_matrix_storage_dtype": "float32",
+      "original_printed_non_special_labels": 12,
+      "all14derived_argmax_labels_equal_to_native": true,
+      "original_prints_match_actual_score_argmax": true,
+      "original_online_length_assertion_passed": null,
+      "input_IDs_or_generation_Tokens": "OfflineactualinputIDs inprivateaudit; onlineinternalIDtensorNOT_COLLECTED; generationTokensnotapplicablepooling",
+      "global_profile_and_trace": "None verified inworkerbefore/after",
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_offline_01/receipt.json",
+          "sha256": "711694022e7d9c26da56021a836c8cad7362d140d28876017339f166f881ede5"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_offline_01/result.json",
+          "sha256": "06da3be6b470e8fd0d38776bd7c1a0dc0db84fabe61ed8e83da48764e989f7c0"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_JITTOR_OFFLINE_14x37_CLASS_SCORES.npy",
+          "sha256": "8d742255a81aa4046b16562eea66519f82914ddc40ae552728a99968e49cbed5"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/NER_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "589f6e53cf1d5d3cc24efea8919281bee6f33a071daf1f73bea3bea45f40f81a"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/MODEL_IDENTITY_REVERIFIED.json",
+          "sha256": "e6663751825f9d5a4c4b6be1044322d0c46d2346403f9f534a33042e86336280"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "6badb5313bf7210ffcad9a71a283f16e12538e90ad1fb4ff2326fb4207a513df"
+        }
+      ],
+      "torch_version": "2.11.0",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r238_native_ner_offline",
+        "selection": {
+          "reason": "Allreturned14positions x37classes, exactoriginaldefaultcheckpoint/input/labelmap andsameV1FP32configuration",
+          "target_level": "L2"
+        },
+        "scope": "Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim.",
+        "outputs": {
+          "all_token_classification_scores": {
+            "elements": 518,
+            "shape": [
+              14,
+              37
+            ],
+            "max_abs": 1.6614794731140137e-05,
+            "mean_abs": 1.5022132416933588e-07,
+            "p99_abs": 2.967473119497293e-06,
+            "rmse": 9.362538451642406e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0; nofloor",
+              "zero_reference_count": 0,
+              "nonzero_reference_count": 518,
+              "max": 0.0004524810139824704,
+              "mean": 3.384268253688123e-05,
+              "p99": 0.00019613409972974997
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "first_nonidentical_array_coordinate": [
+              0,
+              0
+            ],
+            "dtype": "float32",
+            "stored_array_dtype": "float32"
+          }
+        },
+        "discrete": {
+          "all14derived_argmax_labels_equal": true,
+          "all12actual_original_nonspecial_labels_equal": true,
+          "model_output_rows": 14,
+          "classes": 37,
+          "generation_token_first_divergence": "NOT_APPLICABLE_POOLING"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "raw_artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_JITTOR_OFFLINE_14x37_CLASS_SCORES.npy",
+        "raw_sha256": "8d742255a81aa4046b16562eea66519f82914ddc40ae552728a99968e49cbed5",
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "boltuix/NeuroBERT-NER",
+          "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+          "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82",
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "VLLM_USE_V2_MODEL_RUNNER": "0",
+          "use_v2_model_runner": false,
+          "runner": "pooling",
+          "pooling_task": "token_classify",
+          "seed": 7,
+          "max_model_len": 512,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "same_physical_GPU_privately_verified": true,
+          "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.",
+          "output_shape": [
+            14,
+            37
+          ],
+          "output_elements": 518,
+          "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.",
+          "tp": 1
+        }
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_offline_01/receipt.json",
+        "sha256": "711694022e7d9c26da56021a836c8cad7362d140d28876017339f166f881ede5"
+      },
+      "raw_artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_offline_01/result.json",
+      "raw_sha256": "06da3be6b470e8fd0d38776bd7c1a0dc0db84fabe61ed8e83da48764e989f7c0"
+    },
+    "b_r238_native_ner_online": {
+      "run_type": "one_unchanged_original_ner_online_client_one_actual_model_service",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/token_classify/ner_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_classify/ner_online.py": "17dae4ac742fd713223f191402df1e9c8d07a9d3f8cd8cc8b72e96d0718bbf2a"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged official main completed withoneactualmodelowner/Core; not14pytestnodes. Offline andonline areseparateactualruns.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_original_main_completed": true,
+      "actual_token_classification_requests": 1,
+      "actual_output_rows": 14,
+      "actual_output_classes": 37,
+      "actual_returned_elements": 518,
+      "exit_code": 0,
+      "original_client_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 31,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "boltuix/NeuroBERT-NER",
+        "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+        "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "runner": "pooling",
+        "pooling_task": "token_classify",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "same_physical_GPU_privately_verified": true,
+        "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.",
+        "output_shape": [
+          14,
+          37
+        ],
+        "output_elements": 518,
+        "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.",
+        "tp": 1
+      },
+      "passed_conditions": [
+        "both_original_mains_complete",
+        "finite_full_per_token_scores_and_label_mapping",
+        "online_original_token_prediction_length_assertion",
+        "same_model_inputs_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ],
+      "passed_condition_evidence_scope": {
+        "both_original_mains_complete": "Thisactualrun plus samebackendcounterpart b_r238_native_ner_offline;4actualrun auditretained",
+        "online_original_token_prediction_length_assertion": "Actualunchangedonlineclient assertion inonlinecounterpart for thisbackend; notclaimed asanofflineassertion",
+        "finite_full_per_token_scores_and_label_mapping": "Complete14x37actualreturnedmatrix and37labelmap/12originalprint rows",
+        "same_model_inputs_native_jittor_descriptive_audit": "SamephysicalGPU/model6hash/config/text; per-sourcepairedfullmatrixaudit",
+        "cuda_zero_fallback_normal_lifecycle": "Actualworkerbefore/after31CUDAFP32, owner/CoreOSwait0; Jittorfallback0"
+      },
+      "supporting_same_backend_counterpart_run_id": "b_r238_native_ner_offline",
+      "full_score_matrix": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_NATIVE_ONLINE_14x37_CLASS_SCORES.npy",
+        "sha256": "c7a6e2944794a548729856383ec3ba18c0dbb93baf0625a191f90a3ec7c9cc95"
+      },
+      "score_matrix_storage_dtype": "float64",
+      "original_printed_non_special_labels": 12,
+      "all14derived_argmax_labels_equal_to_native": true,
+      "original_prints_match_actual_score_argmax": true,
+      "original_online_length_assertion_passed": true,
+      "input_IDs_or_generation_Tokens": "OfflineactualinputIDs inprivateaudit; onlineinternalIDtensorNOT_COLLECTED; generationTokensnotapplicablepooling",
+      "global_profile_and_trace": "None verified inworkerbefore/after",
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/native_online_01/receipt.json",
+          "sha256": "7a4f55053e5814299c2b48b0f96640d210a16800de7af874085cc3545a281203"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/native_online_01/ner_online/client_result.json",
+          "sha256": "71f1f870f718cdbba24409bb68bd3cc5a490be2565bc9caf4d1867627be98a23"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_NATIVE_ONLINE_14x37_CLASS_SCORES.npy",
+          "sha256": "c7a6e2944794a548729856383ec3ba18c0dbb93baf0625a191f90a3ec7c9cc95"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/NER_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "589f6e53cf1d5d3cc24efea8919281bee6f33a071daf1f73bea3bea45f40f81a"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/MODEL_IDENTITY_REVERIFIED.json",
+          "sha256": "e6663751825f9d5a4c4b6be1044322d0c46d2346403f9f534a33042e86336280"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "6badb5313bf7210ffcad9a71a283f16e12538e90ad1fb4ff2326fb4207a513df"
+        }
+      ],
+      "consumer_identity": "Common independent NativePythonCPU originalclient againstbothCUDAmodelservers; noJittorlocalCPUconsumerAPIclaim",
+      "online_torch_version_direct_observation": "NOT_COLLECTED; actualserverpython/environmentcommand retainedprivately",
+      "receipt": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/native_online_01/receipt.json",
+        "sha256": "7a4f55053e5814299c2b48b0f96640d210a16800de7af874085cc3545a281203"
+      },
+      "raw_artifact": "private-evidence:support-ner-new-pin-b2-r238/native_online_01/ner_online/client_result.json",
+      "raw_sha256": "71f1f870f718cdbba24409bb68bd3cc5a490be2565bc9caf4d1867627be98a23"
+    },
+    "b_r238_jittor_ner_online": {
+      "run_type": "one_unchanged_original_ner_online_client_one_actual_model_service",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/token_classify/ner_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/token_classify/ner_online.py": "17dae4ac742fd713223f191402df1e9c8d07a9d3f8cd8cc8b72e96d0718bbf2a"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged official main completed withoneactualmodelowner/Core; not14pytestnodes. Offline andonline areseparateactualruns.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_original_main_completed": true,
+      "actual_token_classification_requests": 1,
+      "actual_output_rows": 14,
+      "actual_output_classes": 37,
+      "actual_returned_elements": 518,
+      "exit_code": 0,
+      "original_client_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 31,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "boltuix/NeuroBERT-NER",
+        "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+        "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "runner": "pooling",
+        "pooling_task": "token_classify",
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "same_physical_GPU_privately_verified": true,
+        "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.",
+        "output_shape": [
+          14,
+          37
+        ],
+        "output_elements": 518,
+        "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.",
+        "tp": 1
+      },
+      "passed_conditions": [
+        "both_original_mains_complete",
+        "finite_full_per_token_scores_and_label_mapping",
+        "online_original_token_prediction_length_assertion",
+        "same_model_inputs_native_jittor_descriptive_audit",
+        "cuda_zero_fallback_normal_lifecycle"
+      ],
+      "passed_condition_evidence_scope": {
+        "both_original_mains_complete": "Thisactualrun plus samebackendcounterpart b_r238_jittor_ner_offline;4actualrun auditretained",
+        "online_original_token_prediction_length_assertion": "Actualunchangedonlineclient assertion inonlinecounterpart for thisbackend; notclaimed asanofflineassertion",
+        "finite_full_per_token_scores_and_label_mapping": "Complete14x37actualreturnedmatrix and37labelmap/12originalprint rows",
+        "same_model_inputs_native_jittor_descriptive_audit": "SamephysicalGPU/model6hash/config/text; per-sourcepairedfullmatrixaudit",
+        "cuda_zero_fallback_normal_lifecycle": "Actualworkerbefore/after31CUDAFP32, owner/CoreOSwait0; Jittorfallback0"
+      },
+      "supporting_same_backend_counterpart_run_id": "b_r238_jittor_ner_offline",
+      "full_score_matrix": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_JITTOR_ONLINE_14x37_CLASS_SCORES.npy",
+        "sha256": "768b73b91ac3b4b2b8e0ea9db9dd320c9f0723b018417ebde008a14acaff57d4"
+      },
+      "score_matrix_storage_dtype": "float64",
+      "original_printed_non_special_labels": 12,
+      "all14derived_argmax_labels_equal_to_native": true,
+      "original_prints_match_actual_score_argmax": true,
+      "original_online_length_assertion_passed": true,
+      "input_IDs_or_generation_Tokens": "OfflineactualinputIDs inprivateaudit; onlineinternalIDtensorNOT_COLLECTED; generationTokensnotapplicablepooling",
+      "global_profile_and_trace": "None verified inworkerbefore/after",
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_online_01/receipt.json",
+          "sha256": "d3497c4b3078dc692b99b73d4beb82ee8c464380e51a634aafcae84bc408d519"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_online_01/ner_online/client_result.json",
+          "sha256": "6c1d8d892be1e883bf0006acd4ae41c4243ac8c6a55ab29fd68902fa298cb66f"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_JITTOR_ONLINE_14x37_CLASS_SCORES.npy",
+          "sha256": "768b73b91ac3b4b2b8e0ea9db9dd320c9f0723b018417ebde008a14acaff57d4"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/NER_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "589f6e53cf1d5d3cc24efea8919281bee6f33a071daf1f73bea3bea45f40f81a"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/MODEL_IDENTITY_REVERIFIED.json",
+          "sha256": "e6663751825f9d5a4c4b6be1044322d0c46d2346403f9f534a33042e86336280"
+        },
+        {
+          "artifact": "private-evidence:support-ner-new-pin-b2-r238/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "6badb5313bf7210ffcad9a71a283f16e12538e90ad1fb4ff2326fb4207a513df"
+        }
+      ],
+      "consumer_identity": "Common independent NativePythonCPU originalclient againstbothCUDAmodelservers; noJittorlocalCPUconsumerAPIclaim",
+      "online_torch_version_direct_observation": "NOT_COLLECTED; actualserverpython/environmentcommand retainedprivately",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r238_native_ner_online",
+        "selection": {
+          "reason": "Allreturned14positions x37classes, exactoriginaldefaultcheckpoint/input/labelmap andsameV1FP32configuration",
+          "target_level": "L2"
+        },
+        "scope": "Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim.",
+        "outputs": {
+          "all_token_classification_scores": {
+            "elements": 518,
+            "shape": [
+              14,
+              37
+            ],
+            "max_abs": 1.6510486602783203e-05,
+            "mean_abs": 1.4743960038622848e-07,
+            "p99_abs": 3.533605486154547e-06,
+            "rmse": 9.174494692469009e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0; nofloor",
+              "zero_reference_count": 0,
+              "nonzero_reference_count": 518,
+              "max": 0.00044584040302991665,
+              "mean": 3.451095052303505e-05,
+              "p99": 0.0001927905377540204
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "first_nonidentical_array_coordinate": [
+              0,
+              0
+            ],
+            "dtype": "float32",
+            "stored_array_dtype": "float64"
+          }
+        },
+        "discrete": {
+          "all14derived_argmax_labels_equal": true,
+          "all12actual_original_nonspecial_labels_equal": true,
+          "model_output_rows": 14,
+          "classes": 37,
+          "generation_token_first_divergence": "NOT_APPLICABLE_POOLING"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "raw_artifact": "private-evidence:support-ner-new-pin-b2-r238/ALL_JITTOR_ONLINE_14x37_CLASS_SCORES.npy",
+        "raw_sha256": "768b73b91ac3b4b2b8e0ea9db9dd320c9f0723b018417ebde008a14acaff57d4",
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "boltuix/NeuroBERT-NER",
+          "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93",
+          "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82",
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "VLLM_USE_V2_MODEL_RUNNER": "0",
+          "use_v2_model_runner": false,
+          "runner": "pooling",
+          "pooling_task": "token_classify",
+          "seed": 7,
+          "max_model_len": 512,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "same_physical_GPU_privately_verified": true,
+          "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.",
+          "output_shape": [
+            14,
+            37
+          ],
+          "output_elements": 518,
+          "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.",
+          "tp": 1
+        }
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_online_01/receipt.json",
+        "sha256": "d3497c4b3078dc692b99b73d4beb82ee8c464380e51a634aafcae84bc408d519"
+      },
+      "raw_artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_online_01/ner_online/client_result.json",
+      "raw_sha256": "6c1d8d892be1e883bf0006acd4ae41c4243ac8c6a55ab29fd68902fa298cb66f"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -88588,6 +89933,27 @@
               "b_r246_jittor_existing_kv_attention_float16"
             ],
             "dtype": "float16"
+          },
+          "example:examples/pooling/token_embed/multi_vector_retrieval_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual b501 FP32 model runs remain b501 and their raw data unchanged. The complete b501-to-current46af runtime difference is only model_loader.py StageMissingLayer metadata class-binding adaptation; pins and all kernels unchanged. Declared E5 token embedding and NeuroBERT token-classification full-model publicV1 paths do not create skipped-stage delegates. Their tokenization, Bert computation, pooler/MaxSim math, score/HTTP serialization, weights and public runner choices are unchanged. Independent PR144 CPU/CUDA actual vLLM initialization/weight-loading fixtures retain normal parameters/buffers/children, delegate lifetime, storage and rollback. The real exact46af FP32/TP1/TRITON CUDA NHD/HND KVwrite-to-Attention regression matches frozenNative arrays, fallback0/exit0, supplying the required same-dtype current-activation guard for this bounded unrelated metadata delta. Root independently rehashed171 frozenfiles and recomputed complete returned classification/token-vector/score arrays. Failed online score output and missing final waits remain failures/uncollected, not reused as PASS. This is explicit changed-source reuse, never equality or a new-SHA model claim.",
+            "regression_run_ids": [
+              "b_r246_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/token_classify/ner_offline.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual b501 FP32 model runs remain b501 and their raw data unchanged. The complete b501-to-current46af runtime difference is only model_loader.py StageMissingLayer metadata class-binding adaptation; pins and all kernels unchanged. Declared E5 token embedding and NeuroBERT token-classification full-model publicV1 paths do not create skipped-stage delegates. Their tokenization, Bert computation, pooler/MaxSim math, score/HTTP serialization, weights and public runner choices are unchanged. Independent PR144 CPU/CUDA actual vLLM initialization/weight-loading fixtures retain normal parameters/buffers/children, delegate lifetime, storage and rollback. The real exact46af FP32/TP1/TRITON CUDA NHD/HND KVwrite-to-Attention regression matches frozenNative arrays, fallback0/exit0, supplying the required same-dtype current-activation guard for this bounded unrelated metadata delta. Root independently rehashed171 frozenfiles and recomputed complete returned classification/token-vector/score arrays. Failed online score output and missing final waits remain failures/uncollected, not reused as PASS. This is explicit changed-source reuse, never equality or a new-SHA model claim.",
+            "regression_run_ids": [
+              "b_r246_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/pooling/token_classify/ner_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actual b501 FP32 model runs remain b501 and their raw data unchanged. The complete b501-to-current46af runtime difference is only model_loader.py StageMissingLayer metadata class-binding adaptation; pins and all kernels unchanged. Declared E5 token embedding and NeuroBERT token-classification full-model publicV1 paths do not create skipped-stage delegates. Their tokenization, Bert computation, pooler/MaxSim math, score/HTTP serialization, weights and public runner choices are unchanged. Independent PR144 CPU/CUDA actual vLLM initialization/weight-loading fixtures retain normal parameters/buffers/children, delegate lifetime, storage and rollback. The real exact46af FP32/TP1/TRITON CUDA NHD/HND KVwrite-to-Attention regression matches frozenNative arrays, fallback0/exit0, supplying the required same-dtype current-activation guard for this bounded unrelated metadata delta. Root independently rehashed171 frozenfiles and recomputed complete returned classification/token-vector/score arrays. Failed online score output and missing final waits remain failures/uncollected, not reused as PASS. This is explicit changed-source reuse, never equality or a new-SHA model claim.",
+            "regression_run_ids": [
+              "b_r246_jittor_existing_kv_attention_float32"
+            ]
           }
         }
       },
@@ -97044,6 +98410,24 @@
       "current_dtype_regression_run_id": "b_r246_jittor_existing_kv_attention_float32",
       "formal_task_increment": true,
       "prior_default_group_signal_failure_retained": true
+    },
+    "token_embed_and_ner_current_pin": {
+      "actual_model_source": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "current_certificate_target": "46af9538deaf31400989cabc990bc840f6821eaa",
+      "precise_changed_runtime_files": [
+        "jittor_vllm/model_loader.py"
+      ],
+      "current_FP32_regression": "b_r246_jittor_existing_kv_attention_float32",
+      "independent_complete_audit": {
+        "artifact": "private-evidence:support-token-ner-independent-register-b-r271/INDEPENDENT_TOKEN_AND_NER_AUDIT.json",
+        "sha256": "b0d34d0c4430d4083abd697a061991cb9a3e9c12ce77da1d7cefdfa11a6e13a7"
+      },
+      "new8records_describe8frozen_actual_model_runs": true,
+      "all515old_run_objects_unchanged": true,
+      "model_reruns_by_primary": 0,
+      "token_embed_group": "PARTIAL; offline selected complete, onlineflattenserializationfailed/3specializedcheckpointsabsent",
+      "ner_group": "Complete2original sources under prior declaredpublicV1FP32defaultmodel scope",
+      "formal_task_increment": 1
     }
   },
   "baseline_transition": {
