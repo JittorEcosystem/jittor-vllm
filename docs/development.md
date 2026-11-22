@@ -113,3 +113,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 ## 普通MoE路由块对齐
 
 私有`_moe_C.moe_align_block_size`使用三个CUDA Triton阶段完成路由计数、前缀/输出初始化和稳定Expert分组；原位写入输出，保留padding、无效路由过滤、可选本地Expert映射和原Token索引。只支持连续CUDA int32/int64路由、int32输出/映射及Native的1–992 Expert上限；map项须为-1或合法本地Expert。临时量仅每Expert一个int32，但保守实现扫描路由两次/Expert，工作量为O(路由数×Expert数)，未做模型吞吐验收。普通入口不改变已合并的batched/shuffle计算，也不处理权重布局、Router打分、GEMM或输出数值计算；原索引仅保证后续结果恢复所需的元数据。
+
+## 通用MoE sqrt-softplus路由binding
+
+私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支复用公开CUDA Tensor算子，保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；hash、uint32 ID及非有限bias明确拒绝。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。

@@ -4,6 +4,8 @@ from importlib import import_module
 import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
+from .moe_router import topk_softplus_sqrt
+
 _SCHEMA = 'shuffle_rows(Tensor input_tensor, Tensor dst2src_map, Tensor! output_tensor) -> ()'
 _BATCHED_SCHEMA = ('batched_moe_align_block_size(int max_tokens_per_batch, int block_size, '
                    'Tensor expert_num_tokens, Tensor! sorted_token_ids, '
@@ -12,6 +14,12 @@ _BATCHED_SCHEMA = ('batched_moe_align_block_size(int max_tokens_per_batch, int b
 _ALIGN_SCHEMA = ('moe_align_block_size(Tensor topk_ids, int num_experts, int block_size, '
                  'Tensor! sorted_token_ids, Tensor! experts_ids, '
                  'Tensor! num_tokens_post_pad, Tensor? maybe_expert_map) -> ()')
+
+_ROUTER_SCHEMA = ('topk_softplus_sqrt(Tensor! topk_weights, Tensor! topk_indices, '
+                  'Tensor! token_expert_indices, Tensor gating_output, bool renormalize, '
+                  'float routed_scaling_factor, Tensor? bias, Tensor? input_ids, '
+                  'Tensor? tid2eid, Tensor? is_padding) -> ()')
+
 
 def _native_cuda():
     capability = jt.capability.accelerator('cuda')
@@ -141,7 +149,8 @@ def batched_moe_align_block_size(max_tokens_per_batch, block_size,
 
 
 def register(torch_module):
-    operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
+    operators = (('topk_softplus_sqrt', _ROUTER_SCHEMA, topk_softplus_sqrt),
+                 ('shuffle_rows', _SCHEMA, shuffle_rows),
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size))
     namespaces = vars(torch_module.ops).get('_namespaces', {})

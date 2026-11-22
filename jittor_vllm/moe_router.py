@@ -1,0 +1,100 @@
+"""Generic non-hash vLLM sqrt-softplus MoE routing, using public CUDA ops.
+
+Native semantic reference: topk_softplus_sqrt_kernels.cu at
+98dff2a81d747d1dba01a47f939f48c3526d4206, SHA256
+ e1c9ada378e923e45e3f19b0fca888865ee8ce329771e9348da2f8982c16ac67.
+The original license is Apache-2.0; no Native source body is vendored here.
+"""
+from importlib import import_module
+import math
+import jittor as jt
+
+_EXPERTS = frozenset((1,2,4,8,16,32,64,128,192,256,320,384,448,512,576))
+
+
+def _native_cuda():
+    cap = jt.capability.accelerator('cuda')
+    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+
+
+def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,
+                       gating_output, renormalize, routed_scaling_factor,
+                       bias, input_ids, tid2eid, is_padding):
+    # Hash lookup is a distinct Native path; never ignore provided tables/IDs.
+    if input_ids is not None or tid2eid is not None:
+        raise NotImplementedError('generic MoE sqrt-softplus binding does not support hash routing')
+    tensors = (topk_weights, topk_indices, token_expert_indices, gating_output)
+    if bias is not None:tensors += (bias,)
+    if is_padding is not None:tensors += (is_padding,)
+    if not _native_cuda() or any(not isinstance(t,jt.Var) or not t.is_cuda for t in tensors):
+        raise NotImplementedError('MoE sqrt-softplus binding requires native CUDA tensors')
+    if any(t.device != gating_output.device for t in tensors):
+        raise ValueError('MoE router tensors must share a CUDA device')
+    if any(not t.is_contiguous() for t in tensors):
+        raise NotImplementedError('MoE router requires contiguous tensors')
+    dtype=lambda t:str(t.dtype).removeprefix('torch.')
+    if dtype(gating_output) not in ('float32','float16','bfloat16'):
+        raise NotImplementedError('MoE logits require FP32/FP16/BF16')
+    if dtype(topk_weights)!='float32' or dtype(token_expert_indices)!='int32':
+        raise ValueError('MoE weights and source rows require FP32 and int32')
+    if dtype(topk_indices) not in ('int32','int64'):
+        raise NotImplementedError('MoE expert IDs require int32/int64')
+    if len(gating_output.shape)!=2 or len(topk_weights.shape)!=2:
+        raise ValueError('MoE logits/outputs must be matrices')
+    rows,experts=(int(n) for n in gating_output.shape)
+    if rows<1 or experts not in _EXPERTS:
+        raise NotImplementedError('MoE requires nonempty rows and a Native supported expert count')
+    k=int(topk_weights.shape[1]);shape=(rows,k)
+    if (not 1<=k<=experts or tuple(topk_weights.shape)!=shape
+            or tuple(topk_indices.shape)!=shape or tuple(token_expert_indices.shape)!=shape
+            or rows*max(k,experts)>2147483647):
+        raise ValueError('MoE output shape or int32 capacity differs from Native ABI')
+    if bias is not None and (dtype(bias)!='float32' or tuple(bias.shape)!=(experts,)):
+        raise ValueError('MoE correction bias must be an FP32 expert vector')
+    if is_padding is not None and (dtype(is_padding)!='bool' or tuple(is_padding.shape)!=(rows,)):
+        raise ValueError('MoE padding must be a bool row vector')
+    if type(renormalize)is not bool or type(routed_scaling_factor)not in (float,int):
+        raise TypeError('MoE renormalize/scale must be a bool and real scalar')
+    if not math.isfinite(routed_scaling_factor) or abs(routed_scaling_factor)>3.4028234663852886e38:
+        raise ValueError('MoE routed scale must be finite FP32')
+    regions=[(t.data_ptr(),t.data_ptr()+t.numel()*t.element_size())for t in tensors]
+    for i in range(3):
+        lo,hi=regions[i]
+        if any(i!=j and lo<b and a<hi for j,(a,b)in enumerate(regions)):
+            raise ValueError('MoE output storage must not overlap inputs or other outputs')
+    _calculate(topk_weights,topk_indices,token_expert_indices,gating_output,
+               renormalize,routed_scaling_factor,bias,is_padding)
+    return None
+
+
+def _calculate(weights_out, ids_out, source_out, logits, renorm, factor, bias, padding):
+    torch = import_module('torch')
+    if bias is not None and not bool(torch.isfinite(bias).all().item()):
+        raise NotImplementedError('generic MoE router requires finite correction bias')
+    rows, experts = logits.shape
+    k = weights_out.shape[1]
+    x = logits.float()
+    # Native uses log(1+exp(x)), not log1p(exp(x)); preserve its FP32 cutoff.
+    raw = torch.sqrt(torch.where(x > 20., x, torch.log(1. + torch.exp(torch.clamp(x,max=20.)))))
+    raw = torch.where(torch.isnan(raw), 0., raw)
+    choose = raw if bias is None else raw + bias.reshape(1,experts)
+    if padding is not None:choose = torch.where(padding.reshape(rows,1),0.,choose)
+    columns = torch.arange(experts,device=logits.device,dtype=torch.int64).reshape(1,experts)
+    weights=[];indices=[];sources=[]
+    total=torch.zeros(rows,device=logits.device,dtype=torch.float32)
+    for rank in range(k):
+        selected=torch.argmax(choose,dim=1)
+        weight=torch.gather(choose,1,selected.reshape(rows,1)).reshape(rows)
+        if bias is not None:
+            correction=bias[selected]
+            if padding is not None:correction=torch.where(padding,0.,correction)
+            weight=weight-correction
+        weights.append(weight);indices.append(selected if padding is None else torch.where(padding,-1,selected))
+        sources.append(torch.arange(rows,device=logits.device,dtype=torch.int32)+rank*rows)
+        total=total+weight
+        choose=torch.where(columns==selected.reshape(rows,1),-10000.,choose)
+    scale=torch.full((rows,),factor,device=logits.device,dtype=torch.float32)
+    if renorm:scale=scale/torch.where(total>0.,total,1.)
+    weights_out.copy_(torch.stack(weights,dim=1)*scale.reshape(rows,1))
+    ids_out.copy_(torch.stack(indices,dim=1).to(ids_out.dtype))
+    source_out.copy_(torch.stack(sources,dim=1))
