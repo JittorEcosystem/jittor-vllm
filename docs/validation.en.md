@@ -1707,7 +1707,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`474b78f`](https://github.com/JittorEcosystem/jittor-vllm/commit/474b78fc9d3796cf14c21387c76247a06ba32cef)
+- vLLM integration: [`46af953`](https://github.com/JittorEcosystem/jittor-vllm/commit/46af9538deaf31400989cabc990bc840f6821eaa)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -11254,6 +11254,84 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 
 Discrete: [{"configuration": "PD_0", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "PD_1", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "E_primer_0", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "E_primer_1", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}]
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r246-native-stage-metadata-cuda"></a>
+
+### PyTorch — b r246 native stage metadata cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r246-jittor-stage-metadata-cuda"></a>
+
+### Jittor — b r246 jittor stage metadata cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r246-jittor-existing-kv-attention"></a>
+
+### Jittor — b r246 jittor existing kv attention
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r246-jittor-existing-kv-attention-float32"></a>
+
+### Jittor — b r246 jittor existing kv attention float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r246-jittor-existing-kv-attention-float16"></a>
+
+### Jittor — b r246 jittor existing kv attention float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r246-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor — b r246 jittor existing kv attention bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
