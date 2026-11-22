@@ -117,3 +117,9 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 ## 跳过阶段的元数据委托
 
 固定vLLM的`StageMissingLayer`把跳过的模型作为元数据保留，但其直接`__dict__`写入仍会被Jittor识别为子模块。Adapter仅替换该vLLM类绑定，通过非Module的强引用持有委托对象，保留`.module`身份、属性转发和禁止执行语义。正常模块的参数、Buffer及Framework遍历不变。安装核验原方法哈希和签名；事务回滚恢复原类绑定，已创建的占位实例仍可用。此修复不补齐媒体加载所需的稀疏合法性检查，不声明完整Encoder工作流通过。
+
+## FlashAttention公共分页入口
+
+固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。量化、窗口、ALiBi、softcap、LSE及FA3/4等未验收配置明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
+
+因果调用另发射一个小型Triton Kernel，仅将无可见Key的前缀行写零，以补齐Native FA2在Q长于KV时的语义；正常非空行不重算，不分配整输出副本。该额外发射尚未进行模型性能评估。
