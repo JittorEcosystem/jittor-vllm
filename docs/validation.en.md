@@ -1267,9 +1267,21 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — b r242 jittor encoder no rewrite](#execution-b-r242-jittor-encoder-no-rewrite) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"PD_ec_role": "ec_consumer", "PD_request_max_tokens": 16, "async_scheduling": false, "attention_backend": "TRITON_ATTN", "compilation_config": {"mode": 0}, "dtype": "float16", "enable_prefix_caching": false, "encoder_default_max_new_tokens": 1, "encoder_ec_role": "ec_both", "enforce_eager": true, "gpu_memory_utilization": 0.4, "input": "Original hato.jpg unchanged bytes, system You are a helpful assistant/user What is in this image?, one nonstream+one stream16cap request; public resized54visionrows; E rawimage primer1cap separately. Same public ECExampleConnector disk key across E and PD; 32768capacity is not an actual32Kinput test.", "kv_cache_memory_bytes": 4294967296, "max_model_len": 32768, "max_num_batched_tokens": 4600, "max_num_seqs": 1, "mm_processor_kwargs": {"max_pixels": 65536, "min_pixels": 1024}, "model": "Qwen/Qwen3-VL-2B-Instruct", "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203", "physical_GPU_pair_same_both_backends_verified_privately": true, "proxy_no_rewrite": true, "seed": 7, "skip_mm_profiling": true, "tensor_parallel_size": 1, "vision_attention_backend": "TORCH_SDPA", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}} | {"backend": "independent NativePyTorch-vLLM", "comparison": "Same selected publicec_both/no-rewrite/FP16/TP1/eager/resize/32768/KV4GiB/GPU5+6 pair; actualdiskEC save→PD CUDA load, PDvision0, fullToken anddescriptiveRaw/EC", "run_id": "b_r242_native_encoder_no_rewrite"}; Not recorded | 98dff2a / 2e46cfc / b50185b | ["Publicec_both full-language-modelE, notdedicatedencoder-only", "Publicno-rewrite; rawimagepreprocessingPDallowedbutactualvisionforwardcount0; realloadCUDAarrayexactlymatchesownDisk", "OriginalhatoJPEGbytesunchanged; publicprocessorresize min1024/max65536; no6MPuncappedrun", "32768capacity/4GiBKV each; actualshortprompt, notactual32Kcontextinput", "FirstPDprefillRawonly151936; actualV2batchpositionsonly; fullmodelMRoPEmatrix/laterRaw/Processed/logprobsNOT_COLLECTED", "EC442368values/Rawlargerrelativeerrorsnearzero kept; nodiffthreshold/bitwiseclaim", "FullshellVisionArenabenchNOT_RUN; R232pinnedtake1private timeoutnotoriginalbenchFAIL", "R240dedicatedproducerStage/media failures unchanged; privatee0291neverused", "1e1p1d NIXLhistoricalblock preserved notrerun", "Primary independently rehashed80 frozen files, all within-backend actual PD CUDA-loaded EC values equal own saved file. Two original shell workflows remain unaccepted; CPU-only R240 failures do not establish a CUDA model FAIL."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py` / cuda | reason: Legal public --no-rewrite proxy plus ec_both full-model E avoids known dedicated-producer Stage/media blockers and validates actual EC save/load without private product patches. Selected two local-image modes only; whole three-source group stays PARTIAL.; target_level: L2; command: python &lt;private-run_proxy.py> jittor jittor_01; reference_command: python &lt;private-run_proxy.py> native native_03 | Partially verified; ["Publicec_both full-language-modelE, notdedicatedencoder-only", "Publicno-rewrite; rawimagepreprocessingPDallowedbutactualvisionforwardcount0; realloadCUDAarrayexactlymatchesownDisk", "OriginalhatoJPEGbytesunchanged; publicprocessorresize min1024/max65536; no6MPuncappedrun", "32768capacity/4GiBKV each; actualshortprompt, notactual32Kcontextinput", "FirstPDprefillRawonly151936; actualV2batchpositionsonly; fullmodelMRoPEmatrix/laterRaw/Processed/logprobsNOT_COLLECTED", "EC442368values/Rawlargerrelativeerrorsnearzero kept; nodiffthreshold/bitwiseclaim", "FullshellVisionArenabenchNOT_RUN; R232pinnedtake1private timeoutnotoriginalbenchFAIL", "R240dedicatedproducerStage/media failures unchanged; privatee0291neverused", "1e1p1d NIXLhistoricalblock preserved notrerun", "Primary independently rehashed80 frozen files, all within-backend actual PD CUDA-loaded EC values equal own saved file. Two original shell workflows remain unaccepted; CPU-only R240 failures do not establish a CUDA model FAIL."]; Original --no-rewrite proxy; public ec_both full-model E + ec_consumer PD, Qwen3VL2BFP16TP1eager, same JPEG/processorresize,32768modelcapacity/4GiBKV each, E default1 and PD16cap/nonstream+stream. Not dedicated Encoder-only or either full shell/benchmark. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-disaggregated-lmcache-cpu-offload-lmcache-py"></a>
 
@@ -11203,6 +11215,44 @@ Firstactualprefillcomputed0/decodecomputed224each151936FP32Raw, matchedfullpromp
 | complete_on_disk_KV_payloads (float32) | 0 | 0 | 0 | 0 | 0 |
 
 Discrete: [{"Jittor_finish_reasons": ["length"], "Jittor_output_Tokens": 16, "Native_finish_reasons": ["length"], "Native_output_Tokens": 16, "TokenIDs_equal": true, "first_divergence_1based": null, "index": 0, "text_equal": true}, {"Jittor_finish_reasons": ["length"], "Jittor_output_Tokens": 16, "Native_finish_reasons": ["length"], "Native_output_Tokens": 16, "TokenIDs_equal": true, "first_divergence_1based": null, "index": 1, "text_equal": true}, {"Jittor_finish_reasons": ["stop"], "Jittor_output_Tokens": 9, "Native_finish_reasons": ["stop"], "Native_output_Tokens": 9, "TokenIDs_equal": true, "first_divergence_1based": null, "index": 2, "text_equal": true}, {"Jittor_finish_reasons": ["stop"], "Jittor_output_Tokens": 9, "Native_finish_reasons": ["stop"], "Native_output_Tokens": 9, "TokenIDs_equal": true, "first_divergence_1based": null, "index": 3, "text_equal": true}]
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r242-native-encoder-no-rewrite"></a>
+
+### PyTorch — b r242 native encoder no rewrite
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r242-jittor-encoder-no-rewrite"></a>
+
+### Jittor — b r242 jittor encoder no rewrite
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD outputs; sameinput/hato/resize/Egrid/cachekey/dtype/row; onlyV2batchpositionscaptured, fullmodelMRoPEmatrix NOT_COLLECTED. Nohiddeninputbitwiseclaim/laterRaw/Processed/logprob claim; no threshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_actual_PD_prefill_Raw_observed_scope (Actual returned torch.float16 Raw; float32stored andfloat64audit) | 1.951171875 | 0.2820376441496242 | 0.982421875 | 0.36006215807788633 | 5.875447188485683 |
+| complete_actual_EC_disk_values (Actual saved float16 EC; float64audit) | 7.3671875 | 0.1407505532995317 | 0.889729003906254 | 0.23388577442947975 | 24.772865482584137 |
+
+Discrete: [{"configuration": "PD_0", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "PD_1", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "E_primer_0", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "E_primer_1", "first_token_divergence_0based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}]
 Nonfinite: {"jittor": 0, "native": 0}
 
 
