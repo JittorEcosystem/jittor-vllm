@@ -139,3 +139,7 @@ The private `_moe_C.moe_align_block_size` uses three CUDA Triton stages for rout
 ## Metadata delegates for skipped stages
 
 The pinned vLLM `StageMissingLayer` retains a skipped model for metadata, but Jittor still discovers its direct `__dict__` entry as a child module. The adapter replaces only this vLLM class binding and retains the delegate through a strong, non-Module owner. It preserves `.module` identity, attribute forwarding and execution refusal. Normal parameters, buffers and Framework traversal stay unchanged. Installation checks method hashes and signatures; transaction rollback restores the original class binding while existing placeholder instances remain usable. This does not supply sparse invariant checking for media loading or establish full Encoder workflow support.
+
+## Msgpack byte export for scalar pooling results
+
+The public Framework still has a default `flatten()` semantic gap for zero-dimensional tensors. Only at the pinned vLLM `serial_utils.tensor_data` binding, the adapter passes a shared-storage one-element view of CPU FP32 scalar results from the native CUDA backend to the original byte-export helper. The encoder still receives the original scalar object: shape, dtype, thresholds, OOB consumer and wire format remain unchanged. Other shapes, dtypes, output devices and backends retain the original path. Installation checks the helper source/signature and uses transactional rollback; it does not modify Framework or global Tensor methods and does not claim a general flatten fix.

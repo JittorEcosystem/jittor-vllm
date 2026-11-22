@@ -117,3 +117,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 ## 跳过阶段的元数据委托
 
 固定vLLM的`StageMissingLayer`把跳过的模型作为元数据保留，但其直接`__dict__`写入仍会被Jittor识别为子模块。Adapter仅替换该vLLM类绑定，通过非Module的强引用持有委托对象，保留`.module`身份、属性转发和禁止执行语义。正常模块的参数、Buffer及Framework遍历不变。安装核验原方法哈希和签名；事务回滚恢复原类绑定，已创建的占位实例仍可用。此修复不补齐媒体加载所需的稀疏合法性检查，不声明完整Encoder工作流通过。
+
+## Pooling标量输出的Msgpack字节导出
+
+公开Framework对零维Tensor的默认`flatten()`仍有语义缺口。Adapter仅在固定vLLM的`serial_utils.tensor_data`局部绑定中，对原生CUDA后端产生的CPU FP32标量先构造共享存储的一元素视图，再调用原字节导出函数。编码器仍接收原零维对象，shape、dtype、阈值、OOB consumer及wire格式不变；其他shape、dtype、输出设备和后端保留原路径。安装核验固定helper源码与签名，支持事务回滚；不修改Framework或全局Tensor方法，不声明一般flatten问题已修复。
