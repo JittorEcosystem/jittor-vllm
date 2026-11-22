@@ -91092,6 +91092,316 @@
         "artifact": "private-evidence:support-batch-invariance-register-b-r287/INDEPENDENT_BATCH_INVARIANCE_AUDIT.json",
         "sha256": "46dac1b91f1fc5ae46baa16ebf059e9f470d11cc273d27d3d012c62fa0a24ee0"
       }
+    },
+    "b_r257_native_kv_events": {
+      "run_type": "one_real_model_server_and_one_unchanged_official_subscriber_full_cache_event_lifecycle",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/features/kv_events/kv_events_subscriber.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/kv_events/kv_events_subscriber.py": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One original subscriber workflow against one actual model service; seven model requests are protocol stimulus, not seven official pytest nodes",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_subscriber_processes": 1,
+      "actual_model_requests": 7,
+      "total_returned_Tokens": 112,
+      "exit_code": 0,
+      "subscriber_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "seed": 7,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "kv_events_config": {
+          "enable_kv_cache_events": true,
+          "publisher": "zmq",
+          "endpoint": "tcp://*:5557",
+          "replay_endpoint": "tcp://*:5558",
+          "topic": "kv-events"
+        },
+        "same_physical_GPU_privately_verified": true,
+        "input": "Seven greedy16-token cache stimulus requests: two identical251input-token prompts; four distinct706input-token pressure prompts; successful public reset and original251input-token prompt. Unchanged official subscriber(topic kv-events) and independent direct replay/live audit."
+      },
+      "event_batch_count": 15,
+      "event_types": {
+        "BlockStored": 13,
+        "BlockRemoved": 53,
+        "AllBlocksCleared": 1
+      },
+      "prefix_cache_hits": 240,
+      "prefix_cache_queries": 3577,
+      "reset_succeeded": true,
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/native_events_01/receipt.json",
+          "sha256": "b95417d14be39d4decbbbf893298f5531fd44b0b1e47b20844df3ba4b311b247"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/native_events_01/manager_wait.json",
+          "sha256": "82baeba02052dbe51e35328a16b23105413f54af5a092ff425756b32e6343ccd"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/native_events_01/subscriber.log",
+          "sha256": "819c03b7c4977459823e37374e78b4b415f80917b13f00eb983b82b67163ff91"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/native_events_01/live_wire.json",
+          "sha256": "f5e8048caed900690243737afa7dbf4b1e4aab7642a90a19bedf9797e8835784"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/native_events_01/replay_probe.json",
+          "sha256": "8ca849b18c5077813313a9244bf0cf14ede038cf678ecfbad20d38788d3deb08"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/native_events_01/accepted_outputs.jsonl",
+          "sha256": "aafb9de57865cc26b14ba0df1e3989173f3ef4ec590e20f275d2e35024cb5492"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/KV_EVENTS_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "0a3182589cb9079fbe2de2cb821a035d0928cee9b97cd59962143daf1383a786"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "96ada915ebcb6439ac91e11382965c27428198e3571b3a2fd2f1affbbd58763b"
+        }
+      ],
+      "l2_status": "not_applicable",
+      "l2_reason": "Existing task contract validates integer/string cache event protocol, real prefix caching/eviction/reset and direct replay; complete discrete event/Token comparison performed. No floating model accuracy or KV-byte numerical claim; Raw/Logprobs/tensor nonfinite NOT_COLLECTED, no new numeric threshold.",
+      "passed_conditions": [
+        "unchanged_original_subscriber_and_topic",
+        "all_three_real_kv_event_variants_decode",
+        "two_identical_long_prompt_requests_complete",
+        "real_prefix_hit_240_tokens",
+        "same_512mib_cache_capacity_eviction",
+        "successful_public_prefix_reset_and_new_store",
+        "replay_endpoint_sequences_and_contents_match_live",
+        "all_event_fields_match_independent_native",
+        "same_source_model_dtype_gpu_and_service_parameters",
+        "cuda_jittor_parameters_and_fallback_zero",
+        "subscriber_server_owned_engine_exit_zero",
+        "original_keyboard_interrupt_shutdown_without_decoding_errors"
+      ],
+      "raw_artifact": "private-evidence:support-kv-events-new-pin-b2-r257/KV_EVENTS_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "0a3182589cb9079fbe2de2cb821a035d0928cee9b97cd59962143daf1383a786",
+      "independent_root_audit": {
+        "artifact": "private-evidence:support-kv-events-register-b-r289/INDEPENDENT_KV_EVENTS_AUDIT.json",
+        "sha256": "ae23d407e8e3fd35356cdbfacbd013a4d27b6fbb47cd0ab86b3a54fd07233514"
+      },
+      "limitations": [
+        "Automatic missed-message recovery NOT_CLAIMED: unchanged official subscriber does not advance last_seq on ordinaryreceives; direct replay tested separately.",
+        "Common independent Native Python subscriber performs msgspec/ZMQ protocol only, not Jittor-local consumer API validation.",
+        "Declared Qwen3 FP32TP1eagerTRITON only; FP16/LoRA/offload/multiGPU notpromoted.",
+        "All requests intentionally finish length16; no answer-quality/finalsemanticcompletion claim."
+      ]
+    },
+    "b_r257_jittor_kv_events": {
+      "run_type": "one_real_model_server_and_one_unchanged_official_subscriber_full_cache_event_lifecycle",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/features/kv_events/kv_events_subscriber.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/kv_events/kv_events_subscriber.py": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One original subscriber workflow against one actual model service; seven model requests are protocol stimulus, not seven official pytest nodes",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_subscriber_processes": 1,
+      "actual_model_requests": 7,
+      "total_returned_Tokens": 112,
+      "exit_code": 0,
+      "subscriber_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "seed": 7,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "kv_events_config": {
+          "enable_kv_cache_events": true,
+          "publisher": "zmq",
+          "endpoint": "tcp://*:5557",
+          "replay_endpoint": "tcp://*:5558",
+          "topic": "kv-events"
+        },
+        "same_physical_GPU_privately_verified": true,
+        "input": "Seven greedy16-token cache stimulus requests: two identical251input-token prompts; four distinct706input-token pressure prompts; successful public reset and original251input-token prompt. Unchanged official subscriber(topic kv-events) and independent direct replay/live audit."
+      },
+      "event_batch_count": 15,
+      "event_types": {
+        "BlockStored": 13,
+        "BlockRemoved": 53,
+        "AllBlocksCleared": 1
+      },
+      "prefix_cache_hits": 240,
+      "prefix_cache_queries": 3577,
+      "reset_succeeded": true,
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/jittor_events_02/receipt.json",
+          "sha256": "39ca21fdf0b6a97669d5cc56cfd7ef2d5883c2b69b1315bfa27f3678b0a36cdd"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/jittor_events_02/manager_wait.json",
+          "sha256": "63af371ab3c7a012f247ca9d73418daa489b9864ca17eeb893ddc41de34a4346"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/jittor_events_02/subscriber.log",
+          "sha256": "4ad67008453c4d0be473ab3100a665c7c45c09487d703235b01a165b1d65e6e7"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/jittor_events_02/live_wire.json",
+          "sha256": "2902a66692c0fab1bfe8363e1bc7f6dee33344728e3ad99751a6d4e629508b27"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/jittor_events_02/replay_probe.json",
+          "sha256": "707d9b417c75e93e7019829e16e32479c4a1c0f736ff63b603a4969c04111a9b"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/jittor_events_02/accepted_outputs.jsonl",
+          "sha256": "dc0d0b449ecc79d93c59a529853314d9f5d5b0c6ee9e0d57992692c1c40896c2"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/KV_EVENTS_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "0a3182589cb9079fbe2de2cb821a035d0928cee9b97cd59962143daf1383a786"
+        },
+        {
+          "artifact": "private-evidence:support-kv-events-new-pin-b2-r257/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "96ada915ebcb6439ac91e11382965c27428198e3571b3a2fd2f1affbbd58763b"
+        }
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "l2_status": "not_applicable",
+      "l2_reason": "Existing task contract validates integer/string cache event protocol, real prefix caching/eviction/reset and direct replay; complete discrete event/Token comparison performed. No floating model accuracy or KV-byte numerical claim; Raw/Logprobs/tensor nonfinite NOT_COLLECTED, no new numeric threshold.",
+      "passed_conditions": [
+        "unchanged_original_subscriber_and_topic",
+        "all_three_real_kv_event_variants_decode",
+        "two_identical_long_prompt_requests_complete",
+        "real_prefix_hit_240_tokens",
+        "same_512mib_cache_capacity_eviction",
+        "successful_public_prefix_reset_and_new_store",
+        "replay_endpoint_sequences_and_contents_match_live",
+        "all_event_fields_match_independent_native",
+        "same_source_model_dtype_gpu_and_service_parameters",
+        "cuda_jittor_parameters_and_fallback_zero",
+        "subscriber_server_owned_engine_exit_zero",
+        "original_keyboard_interrupt_shutdown_without_decoding_errors"
+      ],
+      "raw_artifact": "private-evidence:support-kv-events-new-pin-b2-r257/KV_EVENTS_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "0a3182589cb9079fbe2de2cb821a035d0928cee9b97cd59962143daf1383a786",
+      "independent_root_audit": {
+        "artifact": "private-evidence:support-kv-events-register-b-r289/INDEPENDENT_KV_EVENTS_AUDIT.json",
+        "sha256": "ae23d407e8e3fd35356cdbfacbd013a4d27b6fbb47cd0ab86b3a54fd07233514"
+      },
+      "limitations": [
+        "Automatic missed-message recovery NOT_CLAIMED: unchanged official subscriber does not advance last_seq on ordinaryreceives; direct replay tested separately.",
+        "Common independent Native Python subscriber performs msgspec/ZMQ protocol only, not Jittor-local consumer API validation.",
+        "Declared Qwen3 FP32TP1eagerTRITON only; FP16/LoRA/offload/multiGPU notpromoted.",
+        "All requests intentionally finish length16; no answer-quality/finalsemanticcompletion claim."
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -94012,6 +94322,13 @@
             "reason": "Exact8e0-to-currentbee delta: existingflash_attn.py plus newflash_attn_paged.py/cuda_flash_attn_paged.py, and bootstrap.py/newpooling_serialization.py. PublicFA2paged routing does not affect original TRITON_ATTN model or PR99 step_trim mapping; step_trim/model/weights/runner/sampling files byte-identical across actual8e0 main and actualea55 supplemental. Scalarpooling bytehelper only gates CPUFP32scalar at vLLM serialization and delegates otherinputs; no generalmath or batchstate modifications. Independent actualea55 sameQwenFP16/TP1/eager/TRITON/BI1/MP0 four-request2step model naturally transitions idx[0,2,3,1]to[0,1,2,3], activegathered pages refresh in same storage, all8tokens/text equal Native, actual28CUDAFP16KVtensors observed, matchedtwoStepall4Rawrows audited, fallback0 and owner0/inprocpublicshutdownreturned. Currentbee FP16 NHD/HND KVwrite-to-Attention fullarray regressions separately pass with stablecallerstorage. The currentbytepatch was additionally accepted on exactbee realE5model and9protocolcases; officialoriginal12requests192Tokens eachbackends atactual8e0 retain fullfrozenidentities. Five originalconditionspassed, actualKVmetadata originalN/C is not retrofilled, defaultOPTcompile blocked by F2e fx import. This is scoped historicalchanged-source reuse with currentmatchingdtypeguard, not rerun/equalruntimeclaim or wholePASS.",
             "regression_run_ids": [
               "b_r283_jittor_existing_kv_attention_float16"
+            ]
+          },
+          "example:examples/features/kv_events/kv_events_subscriber.py": {
+            "scope": "cuda-fp32",
+            "reason": "Exact8e0-to-currentbee runtime delta remains the reviewed fivefiles: flash_attn.py/newflash_attn_paged.py/cuda_flash_attn_paged.py and bootstrap.py/newpooling_serialization.py. The publicFA2paged-keyword route is not used by this FP32TRITON serving configuration; existing packed/with_kvcache/rotary/KV paths unchanged. New localCPUFP32scalar byte-export wrapper is sourceguarded, transactional, preserves scalarshape/dtype/OOB/metadata and delegates nonscalars; no Framework/Tensor/state/cache/event publisher/subscriber/reset/replay code changes. Complete eventmodel actual8e0 source and all12 existingconditions independently reverified: two modelservices sevenrequests112tokens each, prefixhit240, same512MiB actual2336Token capacity, pressureeviction, resetclear/newstore,15ZMQbatches13Stored53Removed1Clear, allpayloadfields andfullreturnedToken/text equal Native, own live/replayfullenvelopes equal, officialsubscriber/API/heldCore0/fallback0. Currentexactbee realE5serialization and9protocolcases independently pass; FP32same-dtype NHD/HND KVwrite-to-TRITON-Attention fullarrays match frozenNative with storage/fallback0/exit0, providing currentCUDAactivationguard. HistoricalSHA8e0 retained, not relabeled as currentrun/equalruntime. No automaticmissedmessage or broaderdtype/multiGPU support promoted.",
+            "regression_run_ids": [
+              "b_r283_jittor_existing_kv_attention_float32"
             ]
           }
         }
@@ -104561,6 +104878,22 @@
       "private_preparation_failure_preserved": "Native01 private bootstrap0requests, not effective reference or product FAIL",
       "whole_task": "PARTIAL",
       "formal_PASS_increment": false
+    },
+    "KV_events_F2e_independent": {
+      "actual_source": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "independent_audit": {
+        "artifact": "private-evidence:support-kv-events-register-b-r289/INDEPENDENT_KV_EVENTS_AUDIT.json",
+        "sha256": "ae23d407e8e3fd35356cdbfacbd013a4d27b6fbb47cd0ab86b3a54fd07233514"
+      },
+      "all549oldrunobjects_unchanged": true,
+      "all12originalconditions_unchanged": true,
+      "new_actual_modelservices": 2,
+      "new_actual_originalsubscriber_processes": 2,
+      "l2_status": "not_applicable",
+      "l2_reason": "Existing task contract validates integer/string cache event protocol, real prefix caching/eviction/reset and direct replay; complete discrete event/Token comparison performed. No floating model accuracy or KV-byte numerical claim; Raw/Logprobs/tensor nonfinite NOT_COLLECTED, no new numeric threshold.",
+      "private_preparation_failure": "Earlier jittor_events_01 private port-bind error beforeserver/model launch, preserved; effective Jittor jittor_events_02 only",
+      "formal_supported_task": "examples/features/kv_events"
     }
   },
   "baseline_transition": {

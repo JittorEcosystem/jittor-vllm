@@ -1531,7 +1531,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r54 jittor kv events](#execution-r54-jittor-kv-events) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r257 jittor kv events](#execution-b-r257-jittor-kv-events) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1539,11 +1539,11 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/features/kv_events/kv_events_subscriber.py` | {"models": [{"checkpoint": "/home/chk/models/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "consumer": "Unmodified official subscriber in independent Native Python; protocol-only consumer, not a model backend claim.", "dtype": "float32", "endpoint": "tcp://*:5557", "input": "Two identical 251-token prompts; four distinct 706-token cache-pressure prompts; successful public cache reset and original prompt again. All 7 max_tokens=16, greedy. Original ZMQ consumer unchanged.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "prefix_caching": true, "publisher": "zmq", "replay_endpoint": "tcp://*:5558", "seed": 7, "tensor_parallel_size": 1, "topic": "kv-events"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same GPU/model/source/FP32/TP1/TRITON/config. Match every field of all 67 events in 15 batches, prefix hit 240/3577, seven output strings and actual normal exits. Direct replay contents equal the live event log.", "run_id": "r54_native_kv_events"}; 未记录 | 98dff2a / 0a23c24 / a4a0c8d | ["Complete declared live ZMQ subscription, real prefix hit/eviction/reset and all3 event variants on Qwen3 FP32 TP1. FP16, LoRA, KV offload and multi-GPU variants remain unverified.", "Direct replay endpoint is verified separately. Automatic missed-message recovery is not claimed: the unchanged pinned upstream consumer never updates last_seq on normal receives. No forced-loss recovery test, script patch or inference of recovery success.", "Common independent Native subscriber performs only msgspec/ZMQ protocol work and no model computation, as permitted by the official-example/API evidence contract. Direct import/run of this consumer under Jittor shim is not separately claimed.", "Model Logits/Logprobs, generated Token IDs and tensor NaN/Inf are NOT_COLLECTED. This task claims protocol/cache-event behavior, not model numerical accuracy; L2 not_applicable with reason. Each request intentionally reaches its fixed16-token cap; no final-answer completion claim.", "Actual model runs used a4a0c8d; subsequent PR30 bootstrap/CPU-grammar registration does not participate in these unconstrained requests. Bounded source review retains original SHA and reuses the genuine current4290 FP32 Engine regression."] |
+| `example:examples/features/kv_events/kv_events_subscriber.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "compilation_config": {"mode": 0}, "disable_custom_all_reduce": true, "dtype": "float32", "enable_chunked_prefill": false, "enable_prefix_caching": true, "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Seven greedy16-token cache stimulus requests: two identical251input-token prompts; four distinct706input-token pressure prompts; successful public reset and original251input-token prompt. Unchanged official subscriber(topic kv-events) and independent direct replay/live audit.", "kv_cache_memory_bytes": 536870912, "kv_events_config": {"enable_kv_cache_events": true, "endpoint": "tcp://*:5557", "publisher": "zmq", "replay_endpoint": "tcp://*:5558", "topic": "kv-events"}, "max_model_len": 1024, "max_num_batched_tokens": 1024, "max_num_seqs": 2, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "same_physical_GPU_privately_verified": true, "seed": 7, "tensor_parallel_size": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same source/checkpoint/tokenizer/GPU/FP32TP1eagerTRITON/512MiB cache; all event payload fields, 7fullinput/outputToken sequences/texts and actual shutdowns compared. Own live+replay full envelopes match including actual timestamps; interbackendtimestamps not equalized.", "run_id": "b_r257_native_kv_events"}; 未记录 | 98dff2a / 2e46cfc / 8e0c75b | ["Automatic missed-message recovery NOT_CLAIMED: unchanged official subscriber does not advance last_seq on ordinaryreceives; direct replay tested separately.", "Common independent Native Python subscriber performs msgspec/ZMQ protocol only, not Jittor-local consumer API validation.", "Declared Qwen3 FP32TP1eagerTRITON only; FP16/LoRA/offload/multiGPU notpromoted.", "All requests intentionally finish length16; no answer-quality/finalsemanticcompletion claim."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/kv_events/kv_events_subscriber.py` / cuda | reason: Complete original live subscriber with all3 actual event types, same-GPU producer comparison, real cache hit/eviction/reset and direct replay. No floating-accuracy claim.; target_level: L1; command: python /home/chk/jittor-lab/_state/support-kv-events-b-r54/run_lifecycle.py jittor jittor_lifecycle_01; reference_command: python /home/chk/jittor-lab/_state/support-kv-events-b-r54/run_lifecycle.py native native_lifecycle_01 | 未验证（旧基线：通过）; ["Complete declared live ZMQ subscription, real prefix hit/eviction/reset and all3 event variants on Qwen3 FP32 TP1. FP16, LoRA, KV offload and multi-GPU variants remain unverified.", "Direct replay endpoint is verified separately. Automatic missed-message recovery is not claimed: the unchanged pinned upstream consumer never updates last_seq on normal receives. No forced-loss recovery test, script patch or inference of recovery success.", "Common independent Native subscriber performs only msgspec/ZMQ protocol work and no model computation, as permitted by the official-example/API evidence contract. Direct import/run of this consumer under Jittor shim is not separately claimed.", "Model Logits/Logprobs, generated Token IDs and tensor NaN/Inf are NOT_COLLECTED. This task claims protocol/cache-event behavior, not model numerical accuracy; L2 not_applicable with reason. Each request intentionally reaches its fixed16-token cap; no final-answer completion claim.", "Actual model runs used a4a0c8d; subsequent PR30 bootstrap/CPU-grammar registration does not participate in these unconstrained requests. Bounded source review retains original SHA and reuses the genuine current4290 FP32 Engine regression."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/kv_events/kv_events_subscriber.py` / cuda | reason: Entire existing12-condition officialsubscriber/livecache workflow with same512MiB cache, publicreset and independentNativepair; frozen F2e actual model evidence reused without rerun.; target_level: L1; command: &lt;existing-Jittor-python> &lt;frozen-original-KV-events-service-runner> jittor &lt;fresh-output>; reference_command: &lt;existing-Native-python> &lt;frozen-original-KV-events-service-runner> native &lt;fresh-output> | 通过（旧基线：通过）; ["Automatic missed-message recovery NOT_CLAIMED: unchanged official subscriber does not advance last_seq on ordinaryreceives; direct replay tested separately.", "Common independent Native Python subscriber performs msgspec/ZMQ protocol only, not Jittor-local consumer API validation.", "Declared Qwen3 FP32TP1eagerTRITON only; FP16/LoRA/offload/multiGPU notpromoted.", "All requests intentionally finish length16; no answer-quality/finalsemanticcompletion claim."]; Complete existing single-source Qwen3 FP32TP1eagerTRITON liveZMQ cache lifecycle contract. Seven real requests, originalsubscriber,3eventtypes/directreplay, no automaticlostmessage recovery or numericalmodel claim. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -11942,6 +11942,32 @@ Only supplemental natural4-request prefill→decode order transition, two full R
 
 离散输出：{"complete_outputs": [{"Token_equal": true, "first_divergence_0based": null, "jittor": {"finish_reason": "length", "stop_reason": null, "text": " Emma.", "token_ids": [34935, 13]}, "native": {"finish_reason": "length", "stop_reason": null, "text": " Emma.", "token_ids": [34935, 13]}, "prompt": "Hello, my name is", "prompt_token_ids": [9707, 11, 847, 829, 374], "text_equal": true}, {"Token_equal": true, "first_divergence_0based": null, "jittor": {"finish_reason": "length", "stop_reason": null, "text": " the only", "token_ids": [279, 1172]}, "native": {"finish_reason": "length", "stop_reason": null, "text": " the only", "token_ids": [279, 1172]}, "prompt": "The president of the United States is", "prompt_token_ids": [785, 4767, 315, 279, 3639, 4180, 374], "text_equal": true}, {"Token_equal": true, "first_divergence_0based": null, "jittor": {"finish_reason": "length", "stop_reason": null, "text": " Paris.", "token_ids": [12095, 13]}, "native": {"finish_reason": "length", "stop_reason": null, "text": " Paris.", "token_ids": [12095, 13]}, "prompt": "The capital of France is", "prompt_token_ids": [785, 6722, 315, 9625, 374], "text_equal": true}, {"Token_equal": true, "first_divergence_0based": null, "jittor": {"finish_reason": "length", "stop_reason": null, "text": " not just", "token_ids": [537, 1101]}, "native": {"finish_reason": "length", "stop_reason": null, "text": " not just", "token_ids": [537, 1101]}, "prompt": "The future of AI is", "prompt_token_ids": [785, 3853, 315, 15235, 374], "text_equal": true}], "natural_same_count_order": [[0, 2, 3, 1], [0, 1, 2, 3]], "valid_gathered_first_columns": [[1, 3, 4, 2], [1, 2, 3, 4]]}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r257-native-kv-events"></a>
+
+### PyTorch：b r257 native kv events
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r257-jittor-kv-events"></a>
+
+### Jittor：b r257 jittor kv events
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
