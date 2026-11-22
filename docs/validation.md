@@ -1387,7 +1387,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r236 jittor token embed offline](#execution-b-r236-jittor-token-embed-offline)<br>[Jittor：b r236 jittor token embed online](#execution-b-r236-jittor-token-embed-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r236 jittor token embed offline](#execution-b-r236-jittor-token-embed-offline)<br>[Jittor：b r283 jittor token embed online](#execution-b-r283-jittor-token-embed-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1396,12 +1396,12 @@
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
 | `example:examples/pooling/token_embed/multi_vector_retrieval_offline.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "pooler_config": {"task": "token_embed"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tok_pooling_type": "ALL", "tokenizer": "intfloat/e5-small-v2", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1", "workflow": "offline"}} | {"backend": "independentNativePyTorch-vLLM", "comparison": "Sameoriginal/publicE5token_embed/FP32V1TP1eagerTRITON/model/tokenizer/inputs/GPU. Completeoffline outputs; onlineJit returnedprefix only, scoresN/C.", "run_id": "b_r236_native_token_embed_offline"}; 未记录 | 98dff2a / 2e46cfc / b50185b | ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."] |
-| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "consumer_backend": "CommonindependentNativePythonCPU", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "pooler_config": {"task": "token_embed"}, "port": 8000, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tok_pooling_type": "ALL", "tokenizer": "intfloat/e5-small-v2", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1", "workflow": "online"}} | {"backend": "independentNativePyTorch-vLLM", "comparison": "Sameoriginal/publicE5token_embed/FP32V1TP1eagerTRITON/model/tokenizer/inputs/GPU. Completeoffline outputs; onlineJit returnedprefix only, scoresN/C.", "run_id": "b_r236_native_token_embed_online"}; 未记录 | 98dff2a / 2e46cfc / b50185b | ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."] |
+| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "consumer_backend": "CommonindependentNativePythonCPU", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "pooler_config": {"task": "token_embed"}, "port_scope": "Separate private loopback ports, exact request bodies matched", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tok_pooling_type": "ALL", "tokenizer": "intfloat/e5-small-v2", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1", "workflow": "online"}} | {"backend": "independentNativePyTorch-vLLM", "comparison": "Exactsame E5 checkpoint/tokenizer, unmodifiedoriginal2requestbodies, FP32TP1eagerV1TRITON and physicalGPU. Fullreturned tokenmatrices andMaxSim scores compared.", "run_id": "b_r283_native_token_embed_online"}; 未记录 | 98dff2a / 2e46cfc / bee9899 | ["Only local vLLM tensor_data binding for observed CPU FP32 scalar under native CUDA backend; global flatten and other dtype/backend unchanged.", "Only returned4tokenmatrices and2MaxSim scores; raw logits, hidden states, actualengine tokenIDs, intermediatepositions and scoreinternal query/docvectors NOT_COLLECTED.", "OfficialCLI allows model override, selected public E5 is not proof of default BGE or four dedicated ColQwen/Jina checkpoints.", "Otherfour sources NOT_RUN missing exactspecializedmodels; whole TokenEmbedding remains PARTIAL; no numeric threshold/performance/general Tensor semantics claim.", "A original Runtime failure evidence and B1 scalarint64flatten officialFAIL retained; this patch does not fix general scalarflatten."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
 | `example:examples/pooling/token_embed/multi_vector_retrieval_offline.py` / cuda | reason: PublicmodelCLI E5selectedforgenericmulti-vectororiginal; exact4prompts/token_embedALL/1query2docs retained. Whole6sourcegroupPARTIAL,4specializedsourceconditions unmet.; target_level: L2; command: &lt;existing-python> &lt;private-runner> jittor offline; reference_command: &lt;existing-python> &lt;private-runner> native offline | 部分验证; ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."]; SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim. |
-| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` / cuda | reason: PublicmodelCLI E5selectedforgenericmulti-vectororiginal; exact4prompts/token_embedALL/1query2docs retained. Whole6sourcegroupPARTIAL,4specializedsourceconditions unmet.; target_level: L2; command: &lt;existing-python> &lt;private-runner> jittor online; reference_command: &lt;existing-python> &lt;private-runner> native online | 阻塞; ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."]; SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim. |
+| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` / cuda | reason: PublicmodelCLI E5selectedforgenericmulti-vectororiginal; exact4prompts/token_embedALL/1query2docs retained. Whole6sourcegroupPARTIAL,4specializedsourceconditions unmet.; target_level: L2; command: &lt;existing-python> &lt;private-runner> jittor online; reference_command: &lt;existing-python> &lt;private-runner> native online | 部分验证; ["Only local vLLM tensor_data binding for observed CPU FP32 scalar under native CUDA backend; global flatten and other dtype/backend unchanged.", "Only returned4tokenmatrices and2MaxSim scores; raw logits, hidden states, actualengine tokenIDs, intermediatepositions and scoreinternal query/docvectors NOT_COLLECTED.", "OfficialCLI allows model override, selected public E5 is not proof of default BGE or four dedicated ColQwen/Jina checkpoints.", "Otherfour sources NOT_RUN missing exactspecializedmodels; whole TokenEmbedding remains PARTIAL; no numeric threshold/performance/general Tensor semantics claim.", "A original Runtime failure evidence and B1 scalarint64flatten officialFAIL retained; this patch does not fix general scalarflatten."]; SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1721,7 +1721,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`83e192e`](https://github.com/JittorEcosystem/jittor-vllm/commit/83e192e4ea7c3af6f298b10440fd4fef7f47f2b6)
+- vLLM 集成: [`bee9899`](https://github.com/JittorEcosystem/jittor-vllm/commit/bee98995e40292fa1a7b95931c6848089221e425)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -11751,6 +11751,122 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-b-r283-native-scalar-protocol"></a>
+
+### PyTorch：b r283 native scalar protocol
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+设备记录：CPU FP32 serialized outputs under CUDA runtime admission; cpu.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r283-native-token-embed-online"></a>
+
+### PyTorch：b r283 native token embed online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r283-jittor-scalar-protocol"></a>
+
+### Jittor：b r283 jittor scalar protocol
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+设备记录：CPU FP32 serialized outputs under CUDA runtime admission; cpu.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r283-jittor-token-embed-online"></a>
+
+### Jittor：b r283 jittor token embed online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All11520 returned tokenmatrix values and2MaxSim scores in original unchanged genericonline client. No Raw, hiddenstates, intermediatepositions or scoreinternal query/docvectors collected.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| all_returned_token_vectors (API JSON numbers from actual CUDA FP32 compute; stored float64) | 7.701665163040161e-05 | 1.3626329556921174e-05 | 5.126301199197769e-05 | 1.7620977686736126e-05 | 0.020279976762728715 |
+| all_returned_MaxSim_scores (API JSON numbers from actual CUDA FP32 compute; stored float64) | 0.00019073486328125 | 0.0001811981201171875 | 0.00019054412841796876 | 0.00018144891348305175 | 2.3516227258607488e-05 |
+
+离散输出：{"France_document_ranked_first_both": true, "HTTP_statuses": [200, 200], "four_matrices_shapes": [[7, 384], [9, 384], [7, 384], [7, 384]], "pooling_input_reported_tokens": 30, "request_bodies_equal": true, "score_input_reported_tokens": 39}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r283-jittor-existing-kv-attention"></a>
+
+### Jittor：b r283 jittor existing kv attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r283-jittor-existing-kv-attention-float32"></a>
+
+### Jittor：b r283 jittor existing kv attention float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r283-jittor-existing-kv-attention-float16"></a>
+
+### Jittor：b r283 jittor existing kv attention float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r283-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor：b r283 jittor existing kv attention bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

@@ -123,3 +123,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。量化、窗口、ALiBi、softcap、LSE及FA3/4等未验收配置明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
 
 因果调用另发射一个小型Triton Kernel，仅将无可见Key的前缀行写零，以补齐Native FA2在Q长于KV时的语义；正常非空行不重算，不分配整输出副本。该额外发射尚未进行模型性能评估。
+
+## Pooling标量输出的Msgpack字节导出
+
+公开Framework对零维Tensor的默认`flatten()`仍有语义缺口。Adapter仅在固定vLLM的`serial_utils.tensor_data`局部绑定中，对原生CUDA后端产生的CPU FP32标量先构造共享存储的一元素视图，再调用原字节导出函数。编码器仍接收原零维对象，shape、dtype、阈值、OOB consumer及wire格式不变；其他shape、dtype、输出设备和后端保留原路径。安装核验固定helper源码与签名，支持事务回滚；不修改Framework或全局Tensor方法，不声明一般flatten问题已修复。
