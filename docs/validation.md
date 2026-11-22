@@ -1721,7 +1721,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`46af953`](https://github.com/JittorEcosystem/jittor-vllm/commit/46af9538deaf31400989cabc990bc840f6821eaa)
+- vLLM 集成: [`83e192e`](https://github.com/JittorEcosystem/jittor-vllm/commit/83e192e4ea7c3af6f298b10440fd4fef7f47f2b6)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -11571,6 +11571,160 @@ Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/
 
 离散输出：[{"common_top_k_count": 8, "configuration": "normal_greedy", "first_token_divergence": null, "jittor_finish": "length", "jittor_returned_top_k_count": 8, "native_finish": "length", "native_returned_top_k_count": 8, "rank_differences": [], "text_equal": true, "token_ids_equal": true}, {"common_top_k_count": 38, "configuration": "trace_replay", "first_token_divergence": null, "jittor_finish": "length", "jittor_returned_top_k_count": 40, "native_finish": "length", "native_returned_top_k_count": 40, "rank_differences": [{"jittor_rank": 1, "native_rank": 3, "step": 0, "token_id": 444}, {"jittor_rank": 3, "native_rank": 2, "step": 0, "token_id": 8515}, {"jittor_rank": 2, "native_rank": 1, "step": 0, "token_id": 40135}, {"jittor_rank": 4, "native_rank": 5, "step": 4, "token_id": 1366}, {"jittor_rank": 5, "native_rank": 4, "step": 4, "token_id": 4249}], "text_equal": true, "token_ids_equal": true}]
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r279-native-fa-official"></a>
+
+### PyTorch：b r279 native fa official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_flash_attn.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_flash_attn.py) | 1 |
+
+<a id="execution-b-r279-native-fa-minimal"></a>
+
+### PyTorch：b r279 native fa minimal
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r279-native-fa-regression"></a>
+
+### PyTorch：b r279 native fa regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r279-jittor-fa-official"></a>
+
+### Jittor：b r279 jittor fa official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_flash_attn.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_flash_attn.py) | 1 |
+
+<a id="execution-b-r279-jittor-fa-minimal"></a>
+
+### Jittor：b r279 jittor fa minimal
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance or generalbitwise support
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| float16_True_False (torch.float16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_True_True (torch.float16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_False_False (torch.float16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16_False_True (torch.float16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_True_False (torch.bfloat16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_True_True (torch.bfloat16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_False_False (torch.bfloat16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bfloat16_False_True (torch.bfloat16 output storedfloat32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"input_arrays_unchanged": true, "provided_output_storage_and_padding": true, "shape_dtype_QKV_hashes_match": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r279-jittor-fa-regression"></a>
+
+### Jittor：b r279 jittor fa regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r279-jittor-existing-kv-attention"></a>
+
+### Jittor：b r279 jittor existing kv attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r279-jittor-existing-kv-attention-float32"></a>
+
+### Jittor：b r279 jittor existing kv attention float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r279-jittor-existing-kv-attention-float16"></a>
+
+### Jittor：b r279 jittor existing kv attention float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r279-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor：b r279 jittor existing kv attention bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
