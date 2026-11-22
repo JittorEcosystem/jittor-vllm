@@ -6036,10 +6036,10 @@
       "catalog_refs": [
         "example:examples/features/batch_invariance/reproducibility_offline.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "9974a77d9142ff9c0c480bf66047ccee572ab281",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -6047,28 +6047,38 @@
       },
       "models": [
         {
-          "checkpoint": "Qwen3-0.6B",
+          "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
         }
       ],
       "parameters": {
         "dtype": "float16",
-        "input": "Four original prompts x16 Tokens;fixedseed42 full batch versus4 singletons",
         "tensor_parallel_size": 1,
-        "seed": 7,
         "enforce_eager": true,
-        "attention_backend": "TRITON_ATTN",
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_config": {
+          "backend": "TRITON_ATTN"
+        },
+        "max_model_len": 1024,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "enable_chunked_prefill": false,
         "enable_prefix_caching": false,
-        "original_effective_kwargs": {
-          "actual_kwargs": "{'model': '/home/chk/models/Qwen3-0.6B', 'dtype': 'float16', 'tensor_parallel_size': 1, 'enforce_eager': True, 'compilation_config': {'mode': 0}, 'attention_config': {'backend': 'TRITON_ATTN'}, 'max_model_len': 1024, 'max_num_seqs': 4, 'max_num_batched_tokens': 1024, 'kv_cache_memory_bytes': 536870912, 'gpu_memory_utilization': 0.5, 'enable_chunked_prefill': False, 'enable_prefix_caching': False, 'async_scheduling': False, 'disable_custom_all_reduce': True, 'seed': 7}",
-          "model": "/home/chk/models/Qwen3-0.6B",
-          "dtype": "torch.float16",
-          "max_num_seqs": 4,
-          "block_size": 16,
-          "enable_prefix_caching": false,
-          "gpu_memory_utilization": 0.5
-        }
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "seed": 7,
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "input": "Four unchanged official text prompts, original temperature.8/topP.95/default16 sampling; additional seed42 batch4 and four singleton generations declared separately",
+        "VLLM_BATCH_INVARIANT": "1",
+        "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+        "same_physical_GPU_privately_verified": true
       },
       "test_nodes": [],
       "official_examples": [
@@ -6076,8 +6086,8 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r66_native_batch_reference",
-        "comparison": "Same Qwen3 FP16 config,original prompts/SamplingParams andphysicalGPU;all official/fixedseedTokenIDs,text agree4/4."
+        "run_id": "b_r253_native_batch_invariance",
+        "comparison": "Same approved Qwen FP16 eager model/input/config/GPU; complete original4 and supplemental8 returned Token IDs/text. Only one strict first original Prefill Raw row captured."
       },
       "tolerances": {
         "l1": "Original generated requests and fixed-seed crossbatch assertions complete. No floating L2 output captured by this bounded acceptance."
@@ -6091,19 +6101,33 @@
       },
       "performance": {},
       "evidence": [
-        "r66_float16_bootstrap_regression",
-        "r66_native_batch_reference",
-        "/home/chk/jittor-lab/_state/support-batch-invariance-b-r66/BATCH_INVARIANCE_INDEPENDENT_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-batch-invariance-b-r66/PR42_SCOPE_REVIEW.json"
+        "b_r253_native_batch_invariance",
+        "b_r253_jittor_batch_invariance",
+        "private-evidence:support-batch-invariance-new-pin-b2-r253/BATCH_INVARIANCE_COMPLETE_PAIR_AUDIT.json",
+        "private-evidence:support-batch-invariance-new-pin-b2-r253/FROZEN_EVIDENCE_MANIFEST.json",
+        "b_r283_native_directed_batch_order",
+        "b_r283_jittor_directed_batch_order",
+        "private-evidence:support-batch-reorder-directed-b2-r283/DIRECTED_REORDER_COMPLETE_PAIR_AUDIT.json",
+        {
+          "artifact": "private-evidence:support-batch-invariance-register-b-r287/INDEPENDENT_BATCH_INVARIANCE_AUDIT.json",
+          "sha256": "46dac1b91f1fc5ae46baa16ebf059e9f470d11cc273d27d3d012c62fa0a24ee0"
+        }
       ],
       "limitations": [
-        "Qwen3-0.6B FP16 TP1 eager TRITON_ATTN representative L1 only;not whole-task Support PASS.",
-        "Official OPT-125M default Jittor compilation remains blocked at public Framework torch.fx._lazy_graph_module. Original A failure and runtime-tree equivalence retained in /home/chk/jittor-lab/_state/cuda-batch-invariance-a-r2/AGENT_B_HANDOFF.md;not rerun as a known blocker.",
-        "No new Raw Logits,Logprobs or tensor-valued L2 pair collected for Batch Invariance. Exact Token agreement is not a bitwise numerical claim.",
-        "Native/Jittor one independent process each in B;A repeated-process evidence retained with its actual SHA/environment,not relabeled as B runs."
+        "Default original OPT compilation remains blocked at required Framework interface; no current default OPT model run.",
+        "Direct actual KV tensor dtype/device metadata NOT_COLLECTED; FP16 CUDA model parameters do not replace KV observation.",
+        "Exactly two actual model owners with in-process EngineCore per original multiprocessing=0; no standalone CoreProcess exists to wait.",
+        "Raw only one first actual original request/prefill row, not all four original requests or supplemental batches.",
+        "Collector stage string inherited the word proxy; actual request identity/inputs/positions/row and unchanged original execution establish this Batch Invariance request. No proxy workflow is claimed.",
+        "Private first audit incorrectly compared random request UUIDs; corrected frozen audit compares actual ordered request ordinals [0,2,3,1], retains raw UUIDs, and is not a product failure.",
+        "Historical R253 actual KV dtype/device remains NOT_COLLECTED; this new matching-configuration directed run observes its own actual28 CUDA FP16 KV tensors.",
+        "No KV-value or alias/storage-byte numerical audit; only metadata shape/dtype/device/pointer.",
+        "Only two natural steps of this4x2 supplemental workflow; no injected permutation or broader scheduling matrix.",
+        "Default original OPT compilation remains blocked; group remains PARTIAL.",
+        "Native01 private pre-model bootstrap failure preserved independently, not effective Native reference or product FAIL."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-13",
+      "reviewed_at": "2026-11-22",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6112,9 +6136,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
+          "status": "partial",
           "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "scope": "Original4x16 plus fixedseed8x16 pass, original5/7conditions satisfied and actualKV notcollected for that oldrun. Separate actualea55 supplement4x2 observes its own28CUDAFP16KVtensors and same-count4 reorder; defaultOPT remainsNOT_RUN. WholePARTIAL.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "9974a77d9142ff9c0c480bf66047ccee572ab281",
@@ -6148,15 +6172,42 @@
             }
           },
           "selection": {
-            "reason": "Independent exact PR42 candidate acceptance;default OPT compile and full task remain incomplete",
-            "target_level": "L1",
-            "command": "python /home/chk/jittor-lab/_state/support-batch-invariance-b-r66/run_case.py jittor jittor_02",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-batch-invariance-b-r66/run_case.py native native_02"
+            "reason": "Original declared Qwen FP16 eager main plus fixedseed batch/singletons; current-source4x2 supplemental model confirms its own CUDA FP16 KV metadata and natural same-count reorder. Original7conditions unchanged; defaultOPTcompile remains blocked.",
+            "target_level": "L2",
+            "command": "python3 <R253>/run_batch.py jittor <fresh-output-tag>",
+            "reference_command": "python3 <R253>/run_batch.py native <fresh-output-tag>"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r66_float16_bootstrap_regression"
+          "run_id": "b_r253_jittor_batch_invariance",
+          "l1": "PASS_SELECTED_QWEN_FP16_ORIGINAL_AND_FIXED_SEED_WORKFLOWS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "one real first-prefill row, not all four original requests or supplemental batches; complete original4 and supplemental8 Token/text comparisons, no acceptance threshold or full-group/KV claim."
+          },
+          "unfulfilled_required_conditions": {
+            "batch_invariant_environment_and_actual_fp16_cuda_kv": "Batch-invariant flag1 and actual CUDA FP16 model parameters observed, but direct KV tensor dtype/device metadata NOT_COLLECTED; whole condition not fulfilled.",
+            "official_default_opt_compile_configuration_complete": "Original default OPT/default compilation NOT_RUN at current F2e because required torch.fx._lazy_graph_module interface is unavailable; no repeated model failure."
+          },
+          "fallback_count": 0,
+          "exit_code": 0,
+          "evidence": [
+            "b_r253_native_batch_invariance",
+            "b_r253_jittor_batch_invariance",
+            "private-evidence:support-batch-invariance-new-pin-b2-r253/BATCH_INVARIANCE_COMPLETE_PAIR_AUDIT.json",
+            "b_r283_native_directed_batch_order",
+            "b_r283_jittor_directed_batch_order"
+          ],
+          "version_review": {
+            "current_adapter_commit": "bee98995e40292fa1a7b95931c6848089221e425",
+            "kind": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r283_jittor_existing_kv_attention_float16"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
