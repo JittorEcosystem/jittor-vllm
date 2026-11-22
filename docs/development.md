@@ -113,3 +113,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 ## 普通MoE路由块对齐
 
 私有`_moe_C.moe_align_block_size`使用三个CUDA Triton阶段完成路由计数、前缀/输出初始化和稳定Expert分组；原位写入输出，保留padding、无效路由过滤、可选本地Expert映射和原Token索引。只支持连续CUDA int32/int64路由、int32输出/映射及Native的1–992 Expert上限；map项须为-1或合法本地Expert。临时量仅每Expert一个int32，但保守实现扫描路由两次/Expert，工作量为O(路由数×Expert数)，未做模型吞吐验收。普通入口不改变已合并的batched/shuffle计算，也不处理权重布局、Router打分、GEMM或输出数值计算；原索引仅保证后续结果恢复所需的元数据。
+
+## 跳过阶段的元数据委托
+
+固定vLLM的`StageMissingLayer`把跳过的模型作为元数据保留，但其直接`__dict__`写入仍会被Jittor识别为子模块。Adapter仅替换该vLLM类绑定，通过非Module的强引用持有委托对象，保留`.module`身份、属性转发和禁止执行语义。正常模块的参数、Buffer及Framework遍历不变。安装核验原方法哈希和签名；事务回滚恢复原类绑定，已创建的占位实例仍可用。此修复不补齐媒体加载所需的稀疏合法性检查，不声明完整Encoder工作流通过。
