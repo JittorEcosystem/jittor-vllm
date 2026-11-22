@@ -91402,6 +91402,446 @@
         "Declared Qwen3 FP32TP1eagerTRITON only; FP16/LoRA/offload/multiGPU notpromoted.",
         "All requests intentionally finish length16; no answer-quality/finalsemanticcompletion claim."
       ]
+    },
+    "b_r261_native_opentelemetry": {
+      "run_type": "one_original_OTLP_client_real_Beam_request_model_service_and_standard_collector",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/observability/opentelemetry/dummy_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/observability/opentelemetry/dummy_client.py": "4a3a68b469a6cea19b541d89718bb4446dd1de65cc22a2ff80eb8101134a755c"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged official client, one outerBeam request producing3final choices. Internal1Token beam requests and trace spans not extra official tests.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_outer_requests": 1,
+      "actual_internal_requests": 28,
+      "total_final_returned_Tokens": 30,
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "collector_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 148,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "seed": 7,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "input": "Byte-preserved official dummy_client: prompt San Francisco is a; n3, max_tokens10, use_beam_search string true, temperature0. Original trace context and real OTLP/gRPC protobuf export. One outerBeam call; complete internal request and3final choice TokenIDs retained.",
+        "same_physical_GPU_privately_verified": true,
+        "network_namespace": "Isolated loopback preserves original localhost8000 andgrpc endpoint; host service untouched",
+        "collector": "Standard OTLP/gRPC TraceService receiver preserving originalprotobuf",
+        "otlp_client_service": "client-service",
+        "otlp_server_service": "vllm-server"
+      },
+      "all_real_server_request_spans_linked_to_original_client": true,
+      "first_Raw_elements": 50272,
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/native_opt_02/receipt.json",
+          "sha256": "182859f24a3c1bc99c023d222a3724b3c43bee55f4a0d1c6e837ba9b39d126b6"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/native_opt_02/client.json",
+          "sha256": "daeeaa18f413d0b183e61b50bc91c7d0e4d454a02fa9dba95f31c3d1d1053253"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/native_opt_02/manager_wait.json",
+          "sha256": "de13c950f79872548f1be32f5d03ad287fb81fc43806fc8b83494a7b415b739c"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/native_opt_02/beam_final_outputs.jsonl",
+          "sha256": "a03a9ce228760e70674af4ec68176a683b1413ccd60f7446667b7bdf0328bf54"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/native_opt_02/accepted_outputs.jsonl",
+          "sha256": "2262f2798171520344ef9a5eb95be3c20b1fe5a22e91642386a59603298508a7"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/native_opt_02/first_actual_request_prefill_raw.npy",
+          "sha256": "4e97d59171d0d650f022f9e7d3969f63ce861bc0833d8666fff2c6753cdf7ad4"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/OPENTELEMETRY_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "3d05aa806a2733e634e129c13c447989a19a249b44af09b2b4a7dd483344f369"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "c2af2fa34088c72689eb50c53e610dd6dca130f28e4c43994d24f82b7fbbbb91"
+        }
+      ],
+      "passed_conditions": [
+        "byte_preserved_official_dummy_client",
+        "original_opt_checkpoint_tokenizer_and_payload",
+        "all_three_original_beam_results_complete_with_recorded_tokens_and_finish",
+        "valid_client_traceparent_and_real_otlp_export",
+        "server_request_spans_linked_to_same_client_trace_and_parent",
+        "correct_prompt_completion_counts_and_finite_trace_metadata",
+        "independent_native_matching_model_dtype_input_config_and_gpu",
+        "real_cuda_parameters_and_zero_jittor_fallback",
+        "client_server_enginecore_collector_normal_exit0",
+        "matched_first_beam_prefill_full_raw_fp32_descriptive_audit"
+      ],
+      "independent_root_audit": {
+        "artifact": "private-evidence:support-opentelemetry-register-b-r293/INDEPENDENT_OPENTELEMETRY_AUDIT.json",
+        "sha256": "7bacd0deb9b094ac5d13bacd8032da4a86e5d60612103d9db0f24e9cd909288f"
+      }
+    },
+    "b_r261_jittor_opentelemetry": {
+      "run_type": "one_original_OTLP_client_real_Beam_request_model_service_and_standard_collector",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/observability/opentelemetry/dummy_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/observability/opentelemetry/dummy_client.py": "4a3a68b469a6cea19b541d89718bb4446dd1de65cc22a2ff80eb8101134a755c"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged official client, one outerBeam request producing3final choices. Internal1Token beam requests and trace spans not extra official tests.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_outer_requests": 1,
+      "actual_internal_requests": 28,
+      "total_final_returned_Tokens": 30,
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "collector_exit_code": 0,
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 148,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "seed": 7,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "input": "Byte-preserved official dummy_client: prompt San Francisco is a; n3, max_tokens10, use_beam_search string true, temperature0. Original trace context and real OTLP/gRPC protobuf export. One outerBeam call; complete internal request and3final choice TokenIDs retained.",
+        "same_physical_GPU_privately_verified": true,
+        "network_namespace": "Isolated loopback preserves original localhost8000 andgrpc endpoint; host service untouched",
+        "collector": "Standard OTLP/gRPC TraceService receiver preserving originalprotobuf",
+        "otlp_client_service": "client-service",
+        "otlp_server_service": "vllm-server"
+      },
+      "all_real_server_request_spans_linked_to_original_client": true,
+      "first_Raw_elements": 50272,
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/jittor_opt_01/receipt.json",
+          "sha256": "1edd5248fc4a8da81a51eae7dbf06baa60b89fef50d82e774509f1cdf0d212d6"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/jittor_opt_01/client.json",
+          "sha256": "4477f5579f68cd03c8497eba15c54a225177898a62e7bcdece4a2e274a1f9076"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/jittor_opt_01/manager_wait.json",
+          "sha256": "a98c80b35de484cad1219aaeec7fd6d8f2119f95c63ae40cb8a85169dc31fb3f"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/jittor_opt_01/beam_final_outputs.jsonl",
+          "sha256": "93dc73909aa577dad1b43d05bb591992a37a33388c2cf9e129ac760a538f6deb"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/jittor_opt_01/accepted_outputs.jsonl",
+          "sha256": "bd14d2094b1a9cf6440dddefcb848842efb62fce8b0fa9e721a9c37d9d84c9c6"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/jittor_opt_01/first_actual_request_prefill_raw.npy",
+          "sha256": "9b71d536175992679a0d144a431d3c6aa77f36e5b5ed43de9d0277a5c9b4a828"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/OPENTELEMETRY_COMPLETE_PAIR_AUDIT.json",
+          "sha256": "3d05aa806a2733e634e129c13c447989a19a249b44af09b2b4a7dd483344f369"
+        },
+        {
+          "artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "c2af2fa34088c72689eb50c53e610dd6dca130f28e4c43994d24f82b7fbbbb91"
+        }
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r261_native_opentelemetry",
+        "scope": "Original firstbeam prefill, same5input IDs/positions/actualrow/stage/FP32/sameGPU; one50272-vocab Raw only; no laterRaw/Processed/KV equality claim",
+        "outputs": {
+          "first_beam_prefill_raw": {
+            "dtype": "float32",
+            "elements": 50272,
+            "max_abs": 0.00033664703369140625,
+            "mean_abs": 6.148974666992033e-05,
+            "p99_abs": 0.0002009868621826172,
+            "rmse": 7.733506796853688e-05,
+            "relative_error": {
+              "relative_floor": 1e-12,
+              "relative_max": 49.38461538461539,
+              "relative_mean": 0.0010470027238867834,
+              "relative_p99": 0.0003342339841160822,
+              "relative_rmse": 0.22028660477337836
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "choices": [
+            {
+              "choice": 0,
+              "Native_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                45
+              ],
+              "Jittor_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                45
+              ],
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_0based": null,
+              "Native_finish": "length",
+              "Jittor_finish": "length"
+            },
+            {
+              "choice": 1,
+              "Native_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                67
+              ],
+              "Jittor_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                67
+              ],
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_0based": null,
+              "Native_finish": "length",
+              "Jittor_finish": "length"
+            },
+            {
+              "choice": 2,
+              "Native_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                10
+              ],
+              "Jittor_tokens": [
+                372,
+                343,
+                7,
+                697,
+                11,
+                6,
+                53,
+                24,
+                18,
+                10
+              ],
+              "tokens_equal": true,
+              "text_equal": true,
+              "first_divergence_0based": null,
+              "Native_finish": "length",
+              "Jittor_finish": "length"
+            }
+          ]
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "raw_artifact": "private-evidence:support-opentelemetry-new-pin-b2-r261/OPENTELEMETRY_COMPLETE_PAIR_AUDIT.json",
+        "raw_sha256": "3d05aa806a2733e634e129c13c447989a19a249b44af09b2b4a7dd483344f369",
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "facebook/opt-125m",
+          "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "pipeline_parallel_size": 1,
+          "data_parallel_size": 1,
+          "enforce_eager": true,
+          "compilation_config": {
+            "mode": 0
+          },
+          "attention_backend": "TRITON_ATTN",
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 1024,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "seed": 7,
+          "enable_prefix_caching": false,
+          "enable_chunked_prefill": false,
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true,
+          "input": "Byte-preserved official dummy_client: prompt San Francisco is a; n3, max_tokens10, use_beam_search string true, temperature0. Original trace context and real OTLP/gRPC protobuf export. One outerBeam call; complete internal request and3final choice TokenIDs retained.",
+          "same_physical_GPU_privately_verified": true,
+          "network_namespace": "Isolated loopback preserves original localhost8000 andgrpc endpoint; host service untouched",
+          "collector": "Standard OTLP/gRPC TraceService receiver preserving originalprotobuf",
+          "otlp_client_service": "client-service",
+          "otlp_server_service": "vllm-server"
+        },
+        "independent_root_recomputation": {
+          "artifact": "private-evidence:support-opentelemetry-register-b-r293/INDEPENDENT_OPENTELEMETRY_AUDIT.json",
+          "sha256": "7bacd0deb9b094ac5d13bacd8032da4a86e5d60612103d9db0f24e9cd909288f"
+        }
+      },
+      "passed_conditions": [
+        "byte_preserved_official_dummy_client",
+        "original_opt_checkpoint_tokenizer_and_payload",
+        "all_three_original_beam_results_complete_with_recorded_tokens_and_finish",
+        "valid_client_traceparent_and_real_otlp_export",
+        "server_request_spans_linked_to_same_client_trace_and_parent",
+        "correct_prompt_completion_counts_and_finite_trace_metadata",
+        "independent_native_matching_model_dtype_input_config_and_gpu",
+        "real_cuda_parameters_and_zero_jittor_fallback",
+        "client_server_enginecore_collector_normal_exit0",
+        "matched_first_beam_prefill_full_raw_fp32_descriptive_audit"
+      ],
+      "independent_root_audit": {
+        "artifact": "private-evidence:support-opentelemetry-register-b-r293/INDEPENDENT_OPENTELEMETRY_AUDIT.json",
+        "sha256": "7bacd0deb9b094ac5d13bacd8032da4a86e5d60612103d9db0f24e9cd909288f"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -94327,6 +94767,13 @@
           "example:examples/features/kv_events/kv_events_subscriber.py": {
             "scope": "cuda-fp32",
             "reason": "Exact8e0-to-currentbee runtime delta remains the reviewed fivefiles: flash_attn.py/newflash_attn_paged.py/cuda_flash_attn_paged.py and bootstrap.py/newpooling_serialization.py. The publicFA2paged-keyword route is not used by this FP32TRITON serving configuration; existing packed/with_kvcache/rotary/KV paths unchanged. New localCPUFP32scalar byte-export wrapper is sourceguarded, transactional, preserves scalarshape/dtype/OOB/metadata and delegates nonscalars; no Framework/Tensor/state/cache/event publisher/subscriber/reset/replay code changes. Complete eventmodel actual8e0 source and all12 existingconditions independently reverified: two modelservices sevenrequests112tokens each, prefixhit240, same512MiB actual2336Token capacity, pressureeviction, resetclear/newstore,15ZMQbatches13Stored53Removed1Clear, allpayloadfields andfullreturnedToken/text equal Native, own live/replayfullenvelopes equal, officialsubscriber/API/heldCore0/fallback0. Currentexactbee realE5serialization and9protocolcases independently pass; FP32same-dtype NHD/HND KVwrite-to-TRITON-Attention fullarrays match frozenNative with storage/fallback0/exit0, providing currentCUDAactivationguard. HistoricalSHA8e0 retained, not relabeled as currentrun/equalruntime. No automaticmissedmessage or broaderdtype/multiGPU support promoted.",
+            "regression_run_ids": [
+              "b_r283_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/observability/opentelemetry/dummy_client.py": {
+            "scope": "cuda-fp32",
+            "reason": "Exact8e0-to-currentbee fivefile delta is acceptedflash_attn.py/newflash_attn_paged.py/cuda_flash_attn_paged.py plus bootstrap.py/newpooling_serialization.py. The declaredOPT FP32TP1eagerTRITON request/beam/tracing paths do not use publicFA2paged keyword routing; existingopt/model/runner/beam/sampling/OTLP/export/context/header/requestresponse code is unchanged. LocalCPUFP32scalarserialization calls originalexport on a same-storage1elementview, preserves encoder scalarshape/dtype/OOB/threshold and delegates allothers. Exactbee independent9protocolcases completewirebytes/transactions and realE5pooling+score pass with actualclient/API/Core0/fallback0; currentFP32 NHD/HND KVwrite-to-TRITON-Attention fullarrays match Native and preserve storage, serving as current same-dtype CUDAactivationguard. Originalactual8e0 F2e frozen117files independently rehashed and original10conditions fullyrecomputed: oneofficialBeamcall,3complete10Tokenchoices equalNative,28actualinternaloneTokenrequests with28llm_request spans eachoriginalclienttrace/parent,44totalspans,realOTLPgrpcprotobuf,client/API/heldCore/collector0/fallback0. Firstrealbeam50272FP32Raw sameinputIDs/positions/row/stage fullyaudited, noNF; laterbeamRaw/Processed/KVnotclaimed. HistoricalSHAretained; no relabeled execution or unchangedruntime claim; noJaegerUI/defaultcompile/othertransport/performance claim.",
             "regression_run_ids": [
               "b_r283_jittor_existing_kv_attention_float32"
             ]
@@ -104894,6 +105341,22 @@
       "l2_reason": "Existing task contract validates integer/string cache event protocol, real prefix caching/eviction/reset and direct replay; complete discrete event/Token comparison performed. No floating model accuracy or KV-byte numerical claim; Raw/Logprobs/tensor nonfinite NOT_COLLECTED, no new numeric threshold.",
       "private_preparation_failure": "Earlier jittor_events_01 private port-bind error beforeserver/model launch, preserved; effective Jittor jittor_events_02 only",
       "formal_supported_task": "examples/features/kv_events"
+    },
+    "opentelemetry_F2e_independent": {
+      "actual_source": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "independent_audit": {
+        "artifact": "private-evidence:support-opentelemetry-register-b-r293/INDEPENDENT_OPENTELEMETRY_AUDIT.json",
+        "sha256": "7bacd0deb9b094ac5d13bacd8032da4a86e5d60612103d9db0f24e9cd909288f"
+      },
+      "all551oldrunobjects_unchanged": true,
+      "all10originalconditions_unchanged": true,
+      "new_actual_modelservices": 2,
+      "new_actual_collectors": 2,
+      "new_originalclient_calls": 2,
+      "internal_requests_not_extra_officialcalls": true,
+      "formal_supported_task": "examples/observability/opentelemetry",
+      "original_Native01_preparation": "Host8000bind precheck abort0model/requests; effective Native02 usesisolatedloopbacknamespace preservingoriginalURL/hostlistener; no productFAIL"
     }
   },
   "baseline_transition": {
