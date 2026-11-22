@@ -1,4 +1,4 @@
-"""CUDA bindings for vLLM's private MoE row and batched-layout ABIs."""
+"""CUDA bindings for vLLM's private MoE layout and reduction ABIs."""
 from importlib import import_module
 
 import jittor as jt
@@ -12,6 +12,9 @@ _BATCHED_SCHEMA = ('batched_moe_align_block_size(int max_tokens_per_batch, int b
 _ALIGN_SCHEMA = ('moe_align_block_size(Tensor topk_ids, int num_experts, int block_size, '
                  'Tensor! sorted_token_ids, Tensor! experts_ids, '
                  'Tensor! num_tokens_post_pad, Tensor? maybe_expert_map) -> ()')
+
+_SUM_SCHEMA = ('moe_sum(Tensor input, Tensor! output, Tensor? topk_ids=None, '
+               'Tensor? expert_map=None) -> ()')
 
 def _native_cuda():
     capability = jt.capability.accelerator('cuda')
@@ -140,10 +143,60 @@ def batched_moe_align_block_size(max_tokens_per_batch, block_size,
     return None
 
 
+def moe_sum(input, output, topk_ids=None, expert_map=None):
+    """Dense output, ordered FP32 accumulation; optional pad-aware routes.
+
+    With a map, nonnegative route IDs must index that map, as in Native.
+    Input/output restrict regions must not overlap; no input copy is made.
+    """
+    tensors = (input, output)
+    if topk_ids is not None:
+        tensors += (topk_ids,)
+        if expert_map is not None:
+            tensors += (expert_map,)
+    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
+        raise NotImplementedError('moe_sum requires native CUDA tensors')
+    if any(t.device != input.device for t in tensors):
+        raise ValueError('moe_sum tensors must share a CUDA device')
+    dtype = str(input.dtype).removeprefix('torch.')
+    if dtype not in ('float16', 'bfloat16', 'float32') or str(output.dtype).removeprefix('torch.') != dtype:
+        raise NotImplementedError('moe_sum requires matching FP16/BF16/FP32 input and output')
+    if (len(input.shape) != 3 or len(output.shape) != 2
+            or tuple(output.shape) != (input.shape[0], input.shape[2])):
+        raise ValueError('moe_sum requires [tokens,topk,hidden] and [tokens,hidden]')
+    if not output.is_contiguous():
+        raise ValueError('moe_sum expects a contiguous output')
+    if topk_ids is not None:
+        if tuple(topk_ids.shape) != tuple(input.shape[:2]):
+            raise ValueError('moe_sum: topk_ids must have shape [num_tokens, topk]')
+        if str(topk_ids.dtype).removeprefix('torch.') not in ('int32', 'int64'):
+            raise ValueError('moe_sum topk_ids must be int32/int64')
+        if expert_map is not None and (len(expert_map.shape) != 1
+                or not expert_map.is_contiguous()
+                or str(expert_map.dtype).removeprefix('torch.') != 'int32'):
+            raise ValueError('moe_sum expert_map must be a contiguous int32 vector')
+    # Bound each actual strided read region, rather than numel * itemsize.
+    if any(any(s < 0 for s in t.stride()) for t in tensors):
+        raise NotImplementedError('moe_sum does not support negative strides')
+    lo = output.data_ptr()
+    hi = lo + output.numel() * output.element_size()
+    for source in (t for t in tensors if t is not output):
+        if source.numel():
+            start = source.data_ptr()
+            end = start + (1 + sum((int(n)-1)*int(s)
+                                  for n, s in zip(source.shape, source.stride()))) * source.element_size()
+            if lo < hi and lo < end and start < hi:
+                raise ValueError('moe_sum output must not overlap input or routing metadata')
+    if output.numel():
+        import_module('jittor_vllm.cuda_moe_sum').launch(input, output, topk_ids, expert_map)
+    return None
+
+
 def register(torch_module):
     operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
-                 ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size))
+                 ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),
+                 ('moe_sum', _SUM_SCHEMA, moe_sum))
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_moe_C')
     if namespace is not None and any(name in vars(namespace).get('_ops', {}) for name, _, _ in operators):

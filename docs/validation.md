@@ -1733,7 +1733,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`bee9899`](https://github.com/JittorEcosystem/jittor-vllm/commit/bee98995e40292fa1a7b95931c6848089221e425)
+- vLLM 集成: [`ee2ade0`](https://github.com/JittorEcosystem/jittor-vllm/commit/ee2ade0d91660d16a4513aa3ee5beefe399fbcaa)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -12062,6 +12062,150 @@ Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 element
 
 离散输出：{"full8outputs": [{"Jittor_tokens": [17599], "Native_tokens": [17599], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "prefill_example", "request": 0, "text_equal": true, "tokens_equal": true}, {"Jittor_tokens": [220], "Native_tokens": [220], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "prefill_example", "request": 1, "text_equal": true, "tokens_equal": true}, {"Jittor_tokens": [1112], "Native_tokens": [1112], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "prefill_example", "request": 2, "text_equal": true, "tokens_equal": true}, {"Jittor_tokens": [279], "Native_tokens": [279], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "prefill_example", "request": 3, "text_equal": true, "tokens_equal": true}, {"Jittor_tokens": [13, 358, 2776, 2087, 311, 1430, 311, 11625, 419, 3491], "Native_tokens": [13, 358, 2776, 2087, 311, 1430, 311, 11625, 419, 3491], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "decode_example", "request": 0, "text_equal": true, "tokens_equal": true}, {"Jittor_tokens": [220, 16, 15, 15, 15, 15, 15, 15, 15, 15], "Native_tokens": [220, 16, 15, 15, 15, 15, 15, 15, 15, 15], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "decode_example", "request": 1, "text_equal": true, "tokens_equal": true}, {"Jittor_tokens": [14019, 11, 358, 2776, 14589, 11, 358, 1744, 358, 28595], "Native_tokens": [14019, 11, 358, 2776, 14589, 11, 358, 1744, 358, 28595], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "decode_example", "request": 2, "text_equal": true, "tokens_equal": true}, {"Jittor_tokens": [6722, 315, 279, 3146, 13, 576, 6722, 315, 279, 3146], "Native_tokens": [6722, 315, 279, 3146, 13, 576, 6722, 315, 279, 3146], "finish_Jittor": "length", "finish_Native": "length", "first_divergence_0based": null, "phase": "decode_example", "request": 3, "text_equal": true, "tokens_equal": true}]}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r299-native-moe-sum-official"></a>
+
+### PyTorch：b r299 native moe sum official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/quantization/test_int4_emulation_moe.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_int4_emulation_moe.py) | 1 |
+
+<a id="execution-b-r299-native-moe-sum-runtime"></a>
+
+### PyTorch：b r299 native moe sum runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r299-jittor-moe-sum-official"></a>
+
+### Jittor：b r299 jittor moe sum official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/quantization/test_int4_emulation_moe.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_int4_emulation_moe.py) | 1 |
+
+<a id="execution-b-r299-jittor-moe-sum-runtime"></a>
+
+### Jittor：b r299 jittor moe sum runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All24 saved outputs/3492elements from identical NumPy-seeded input and matched dtype/layout/route-map/ordered reference; original upstream tiny random inputs are not treated as shared inter-framework arrays. Three unrouted nonfinite rejection tests additional finite-output assertions, not included in3492 saved values. No full quantized model/EP/performance claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| sum_torch.bfloat16_contig_2_none_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.bfloat16_contig_2_none_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.bfloat16_contig_9_map64_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.bfloat16_contig_9_map64_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.bfloat16_slice_8_map32_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.bfloat16_slice_8_map32_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.bfloat16_transpose_3_negative_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.bfloat16_transpose_3_negative_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_contig_2_none_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_contig_2_none_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_contig_9_map64_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_contig_9_map64_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_slice_8_map32_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_slice_8_map32_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_transpose_3_negative_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float16_transpose_3_negative_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_contig_2_none_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_contig_2_none_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_contig_9_map64_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_contig_9_map64_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_slice_8_map32_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_slice_8_map32_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_transpose_3_negative_0 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sum_torch.float32_transpose_3_negative_1 (actual CUDA FP32/FP16/BF16 converted float32 only for complete stored comparison) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"actual_rejected_invalid_cases": 7, "full_output_elements": 3492, "output_pointer_and_alias_preserved": true, "paired_arrays": 24, "runtime_nodes_each_backend": 15, "two_writes_and_immediate_consumer_and_guard_regions_PASS": true, "unrouted_nonfinite_assertions_PASS_each_dtype": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r299-jittor-existing-kv-attention"></a>
+
+### Jittor：b r299 jittor existing kv attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r299-jittor-existing-kv-attention-float32"></a>
+
+### Jittor：b r299 jittor existing kv attention float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r299-jittor-existing-kv-attention-float16"></a>
+
+### Jittor：b r299 jittor existing kv attention float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r299-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor：b r299 jittor existing kv attention bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
