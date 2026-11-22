@@ -1451,7 +1451,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r56 trace guard regression](#execution-r56-trace-guard-regression) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r245 jittor trace replay](#execution-b-r245-jittor-trace-replay) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1459,11 +1459,11 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/generate/trace_replay_offline.py` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_selection": "automatic, Native FLASH_ATTN and Jittor TRITON_ATTN", "dtype": "bfloat16", "input": "Original Hello, my name is prompt; normal greedy8/logprobs1 then exact8-token replay/logprobs5; identical original CLI. Auto implementation Native FLASH_ATTN / Jittor TRITON_ATTN recorded separately.", "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Identical checkpoint/input/original CLI/BF16/TP1/default seed0/same GPU4; exact trace assertion and all returned sparse logprob/rank/cumulative values audited; actual automatic implementations distinct.", "run_id": "r52_native_trace"}; {"l2": "Descriptive completion only; no numeric PASS threshold"} | 98dff2a / 0a23c24 / 37fe802 | ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."] |
+| `example:examples/generate/trace_replay_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_selection": "automatic; actualNativeFLASH_ATTN andJittorTRITON_ATTN recorded outsidecommonidentity", "dtype": "bfloat16", "dtype_selection": "originalLLMauto resolvesBF16", "enable_trace_replay": true, "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Unchanged Hello, my name is prompt; original normal greedy8/logprobs1 then original exact8-token replay/logprobs5 and assertion. Complete sampled/returnedtopK LP/rank/cumulative andToken/text, noadditionalrequest.", "max_model_len": 1024, "max_num_seqs": 2, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_GPU_same_verified_privately": true, "public_V2_runner": true, "seed": 0, "tensor_parallel_size": 1, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "independentNativePyTorch-vLLM", "comparison": "Sameoriginalsource/Qwen/BF16/TP1/eager/publicCLI/defaultseed0/sameGPU/prompt, alloriginalnormal/replayoutputs; autoactualattentionimplementationsdiffer andrecorded", "run_id": "b_r245_native_trace_replay"}; {"l2": "Descriptive completion only; no numeric PASS threshold"} | 98dff2a / 2e46cfc / b50185b | ["AutoNativeFLASH_ATTN versusJitTRITON_ATTN explicitlyrecorded; selectedBF16TP1eageronly", "DifferenttopKmembership/ranks, unmatchedvalues and fulloutputdifferences retained; no numericthreshold orbitwiseclaim", "Rawonlyfirstnormalprefill optional; laterRaw/Processed/KVNOT_COLLECTED", "Noadditionalinvalidcombination/performance/EOSmatrix beyond originaltwo workflows", "NormalfirstToken444 is actualRawmaximum inbothends. NativefirstRawties3[444,8515,40135], Jittorties2[444,40135]; replayrank3vs1 andtopKmembershipdifferentretained, notoverridden. NoProcessed or replayRawcollected; no causalproofbeyondfirstnormalrow.", "Collector stage string says proxy from reused generic label; actual original firstnormal TraceReplay call determined by postinitialization installation/firstsingleflight order and matchingprompt/row, not a proxy execution.", "Public request0 to random internal0-suffix correspondence is bounded order/prompt/prefix inference; no independent explicit public-internal map was collected.", "Later Raw, Processed, replay Raw and KV bytes NOT_COLLECTED; no Raw gate or numeric tolerance added."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/generate/trace_replay_offline.py` / cuda | reason: Complete original normal generation and exact trace-replay workflow on public-PR23 minimal integration; target_level: L2; command: python /home/chk/jittor-lab/_state/support-pause-resume-pr34-b-r56/run_trace.py jittor trace_guard_01; reference_command: python /home/chk/jittor-lab/_state/support-trace-replay-b-r52/run_trace.py native native_01 | 未验证（旧基线：通过）; ["Only the declared public Qwen3/BF16/TP1/eager automatic-backend configuration; other checkpoints/dtypes, invalid combinations, performance and full KV/logit equality not claimed.", "Both endpoints return40 replay top5 entries; errors use38 common keys. Two positions have different top5 membership,5 common-key rank changes; unmatched returned values are retained and the opposite value is NOT_RETURNED_TOP5. All8 positions have matching Top1/Top2 IDs and complete Token/text equality.", "Internal numeric tensor dtype and full-vocabulary Raw/Processed Logits NOT_COLLECTED. These are Python float API logprobs from a BF16 model, separate from R19/R22 FP32."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/generate/trace_replay_offline.py` / cuda | reason: Complete unchanged official normal generation and exact trace-replay workflow at the declared Qwen3 BF16 TP1 eager configuration.; target_level: L2; command: python3 &lt;R245>/run_trace.py jittor &lt;fresh-output-tag>; reference_command: python3 &lt;R245>/run_trace.py native &lt;fresh-output-tag> | 通过（旧基线：通过）; ["AutoNativeFLASH_ATTN versusJitTRITON_ATTN explicitlyrecorded; selectedBF16TP1eageronly", "DifferenttopKmembership/ranks, unmatchedvalues and fulloutputdifferences retained; no numericthreshold orbitwiseclaim", "Rawonlyfirstnormalprefill optional; laterRaw/Processed/KVNOT_COLLECTED", "Noadditionalinvalidcombination/performance/EOSmatrix beyond originaltwo workflows", "NormalfirstToken444 is actualRawmaximum inbothends. NativefirstRawties3[444,8515,40135], Jittorties2[444,40135]; replayrank3vs1 andtopKmembershipdifferentretained, notoverridden. NoProcessed or replayRawcollected; no causalproofbeyondfirstnormalrow.", "Collector stage string says proxy from reused generic label; actual original firstnormal TraceReplay call determined by postinitialization installation/firstsingleflight order and matchingprompt/row, not a proxy execution.", "Public request0 to random internal0-suffix correspondence is bounded order/prompt/prefix inference; no independent explicit public-internal map was collected.", "Later Raw, Processed, replay Raw and KV bytes NOT_COLLECTED; no Raw gate or numeric tolerance added."]; Oneoriginalsource+eightunchangedrequiredconditions fullycompleted atselectedpublicBF16TP1eagerautomatic-backendconfig |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -11527,6 +11527,49 @@ Completeactualreturned14x37classification probabilities, FP32modelcompute; onlin
 | all_token_classification_scores (float32) | 1.6510486602783203e-05 | 1.4743960038622848e-07 | 3.533605486154547e-06 | 9.174494692469009e-07 | 0.0001927905377540204 |
 
 离散输出：{"all12actual_original_nonspecial_labels_equal": true, "all14derived_argmax_labels_equal": true, "classes": 37, "generation_token_first_divergence": "NOT_APPLICABLE_POOLING", "model_output_rows": 14}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r245-native-trace-replay"></a>
+
+### PyTorch：b r245 native trace replay
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r245-jittor-trace-replay"></a>
+
+### Jittor：b r245 jittor trace replay
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 2.11.0.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/endpoint andranks/cumulative. Replay38commonkeys matchednumericmetrics, unmatched2keysretainedNOT_RETURNED_TOP_K,5rankchangesexplicit. OptionalfirstnormalBF16Raw151936only, notextraoriginalgate. No numericthreshold.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| normal_greedy_sampled_logprobs (Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED) | 0.03931450843811035 | 0.011325081810355186 | 0.037654856592416755 | 0.016569869792539507 | 0.0718678649672197 |
+| normal_greedy_common_returned_top_k (Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED) | 0.03931450843811035 | 0.011325081810355186 | 0.037654856592416755 | 0.016569869792539507 | 0.0718678649672197 |
+| normal_greedy_cumulative_logprob (Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED) | 0.029904529452323914 | 0.029904529452323914 | 0.029904529452323914 | 0.029904529452323914 | 0.0026787161497576783 |
+| trace_replay_sampled_logprobs (Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED) | 0.03931450843811035 | 0.011325081810355186 | 0.037654856592416755 | 0.016569869792539507 | 0.0718678649672197 |
+| trace_replay_common_returned_top_k (Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED) | 0.10939478874206543 | 0.020905404890838423 | 0.09781773328781136 | 0.033503165423080364 | 0.06128182936286092 |
+| trace_replay_cumulative_logprob (Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED) | 0.029904529452323914 | 0.029904529452323914 | 0.029904529452323914 | 0.029904529452323914 | 0.0026787161497576783 |
+| optional_first_normal_prefill_Raw (Actual BF16 Raw storedFP32, float64audit) | 0.109375 | 0.01736464662353407 | 0.0625 | 0.022706192812932114 | 0.4881025993358498 |
+
+离散输出：[{"common_top_k_count": 8, "configuration": "normal_greedy", "first_token_divergence": null, "jittor_finish": "length", "jittor_returned_top_k_count": 8, "native_finish": "length", "native_returned_top_k_count": 8, "rank_differences": [], "text_equal": true, "token_ids_equal": true}, {"common_top_k_count": 38, "configuration": "trace_replay", "first_token_divergence": null, "jittor_finish": "length", "jittor_returned_top_k_count": 40, "native_finish": "length", "native_returned_top_k_count": 40, "rank_differences": [{"jittor_rank": 1, "native_rank": 3, "step": 0, "token_id": 444}, {"jittor_rank": 3, "native_rank": 2, "step": 0, "token_id": 8515}, {"jittor_rank": 2, "native_rank": 1, "step": 0, "token_id": 40135}, {"jittor_rank": 4, "native_rank": 5, "step": 4, "token_id": 1366}, {"jittor_rank": 5, "native_rank": 4, "step": 4, "token_id": 4249}], "text_equal": true, "token_ids_equal": true}]
 非有限值：{"jittor": 0, "native": 0}
 
 

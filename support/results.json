@@ -87336,6 +87336,547 @@
       },
       "raw_artifact": "private-evidence:support-ner-new-pin-b2-r238/jittor_online_01/ner_online/client_result.json",
       "raw_sha256": "6c1d8d892be1e883bf0006acd4ae41c4243ac8c6a55ab29fd68902fa298cb66f"
+    },
+    "b_r245_native_trace_replay": {
+      "run_type": "one_unchanged_official_trace_replay_main_two_generate_calls",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/trace_replay_offline.py": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneofficialmain, oneLLM/actualEngineCore andtwooriginalgeneratecalls normal8+replay8. Notpytestnodes or8separatemodels.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_generate_calls": 2,
+      "returned_Token_counts": [
+        8,
+        8
+      ],
+      "total_returned_Tokens": 16,
+      "exit_code": 0,
+      "exit_code_scope": "Actualprivateowner/controller OS0, originalmain andoriginaltraceassertioncompleted; actualheldCorewait0",
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "fallback_count": null,
+      "actual_attention_implementation": "FLASH_ATTN",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "dtype_selection": "originalLLMauto resolvesBF16",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "gpu_memory_utilization": 0.5,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "seed": 0,
+        "enable_trace_replay": true,
+        "attention_selection": "automatic; actualNativeFLASH_ATTN andJittorTRITON_ATTN recorded outsidecommonidentity",
+        "public_V2_runner": true,
+        "physical_GPU_same_verified_privately": true,
+        "input": "Unchanged Hello, my name is prompt; original normal greedy8/logprobs1 then original exact8-token replay/logprobs5 and assertion. Complete sampled/returnedtopK LP/rank/cumulative andToken/text, noadditionalrequest.",
+        "tp": 1
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/native_01/receipt.json",
+        "sha256": "daa61fabfb4208d9d05f246d028830021c6b25116135a13be7d7b87d5ef959ad"
+      },
+      "result": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/native_01/result.json",
+        "sha256": "faa8e1138b2759f4da45c2c3fe21ebf7804e270b28cb35c50c74bad6e0a83e41"
+      },
+      "raw_artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/TRACE_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "fa8fbd4a305cea9ba30406355001c6c312e23ff13654043e46f274a759cd14b2",
+      "first_Raw": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/native_01/first_actual_request_prefill_raw.npy",
+        "sha256": "dfaccdd690ba58c7a9758b86ce9256afa669c36cfcd6422a8c2868022d187838"
+      },
+      "first_Raw_metadata": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/native_01/first_actual_request_prefill_raw.json",
+        "sha256": "97feeb336da006d6c50f2f413bcad2874c4837b939bbd7bb69992acee01b9586"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/ACTUAL_MODEL_IDENTITY.json",
+        "sha256": "f296176584d012ccc869045877e55661e40bad7387400d744ddeece131d1203b"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "03e42d022c229d4f88303b528b45b0a2c7ab4f6d16f0ef4265b46069d7e7da80"
+      },
+      "resource_peak_MiB": 11632,
+      "generation_summary": [
+        {
+          "token_ids": [
+            444,
+            2210,
+            13,
+            358,
+            2776,
+            264,
+            220,
+            17
+          ],
+          "text": " Lina. I'm a 2",
+          "finish_reason": "length",
+          "returned_LP_entries": 8
+        },
+        {
+          "token_ids": [
+            444,
+            2210,
+            13,
+            358,
+            2776,
+            264,
+            220,
+            17
+          ],
+          "text": " Lina. I'm a 2",
+          "finish_reason": "length",
+          "returned_LP_entries": 40
+        }
+      ],
+      "limitations": [
+        "AutoNativeFLASH_ATTN versusJitTRITON_ATTN explicitlyrecorded; selectedBF16TP1eageronly",
+        "DifferenttopKmembership/ranks, unmatchedvalues and fulloutputdifferences retained; no numericthreshold orbitwiseclaim",
+        "Rawonlyfirstnormalprefill optional; laterRaw/Processed/KVNOT_COLLECTED",
+        "Noadditionalinvalidcombination/performance/EOSmatrix beyond originaltwo workflows"
+      ],
+      "passed_conditions": [
+        "original_main_completed",
+        "normal_greedy_eight_tokens",
+        "replay_original_exact_token_assertion",
+        "normal_logprobs1_and_replay_top5_returned",
+        "matching_native_input_histories_and_descriptive_numeric_audit",
+        "all_returned_values_finite_and_output_differences_recorded",
+        "actual_cuda_model_bfloat16_zero_fallback",
+        "public_cleanup_and_real_owner_exit0"
+      ],
+      "independent_audit": {
+        "artifact": "private-evidence:support-trace-replay-independent-register-b-r274/INDEPENDENT_TRACE_REPLAY_AUDIT.json",
+        "sha256": "629ee2d9a4f0741d26e159702890a9de1a0c9f714b6f3c015830ddcd69f3eba3"
+      }
+    },
+    "b_r245_jittor_trace_replay": {
+      "run_type": "one_unchanged_official_trace_replay_main_two_generate_calls",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/trace_replay_offline.py": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "Oneofficialmain, oneLLM/actualEngineCore andtwooriginalgeneratecalls normal8+replay8. Notpytestnodes or8separatemodels.",
+      "actual_model_instances": 1,
+      "actual_EngineCore_processes": 1,
+      "actual_generate_calls": 2,
+      "returned_Token_counts": [
+        8,
+        8
+      ],
+      "total_returned_Tokens": 16,
+      "exit_code": 0,
+      "exit_code_scope": "Actualprivateowner/controller OS0, originalmain andoriginaltraceassertioncompleted; actualheldCorewait0",
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.bfloat16"
+      ],
+      "fallback_count": 0,
+      "actual_attention_implementation": "TRITON_ATTN",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "dtype_selection": "originalLLMauto resolvesBF16",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "gpu_memory_utilization": 0.5,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "seed": 0,
+        "enable_trace_replay": true,
+        "attention_selection": "automatic; actualNativeFLASH_ATTN andJittorTRITON_ATTN recorded outsidecommonidentity",
+        "public_V2_runner": true,
+        "physical_GPU_same_verified_privately": true,
+        "input": "Unchanged Hello, my name is prompt; original normal greedy8/logprobs1 then original exact8-token replay/logprobs5 and assertion. Complete sampled/returnedtopK LP/rank/cumulative andToken/text, noadditionalrequest.",
+        "tp": 1
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/jittor_01/receipt.json",
+        "sha256": "ab379bd2b595ace58ea55f6b482c37b05e20b47ceb00ccbcdf88d570bfc2ed29"
+      },
+      "result": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/jittor_01/result.json",
+        "sha256": "0974968d07a6fe829ab0701fbc8c9df1a53441d9089c225dc8604b040441629c"
+      },
+      "raw_artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/TRACE_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "fa8fbd4a305cea9ba30406355001c6c312e23ff13654043e46f274a759cd14b2",
+      "first_Raw": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/jittor_01/first_actual_request_prefill_raw.npy",
+        "sha256": "5bcfac3307e626bd95706ab26f27422d1e70ad43c377aa61ae8717282e643402"
+      },
+      "first_Raw_metadata": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/jittor_01/first_actual_request_prefill_raw.json",
+        "sha256": "4b019276ebafd936448615f035172652444aaba9d4eb77af2c0b4f8e30bc15a3"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/ACTUAL_MODEL_IDENTITY.json",
+        "sha256": "f296176584d012ccc869045877e55661e40bad7387400d744ddeece131d1203b"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "03e42d022c229d4f88303b528b45b0a2c7ab4f6d16f0ef4265b46069d7e7da80"
+      },
+      "resource_peak_MiB": 12420,
+      "generation_summary": [
+        {
+          "token_ids": [
+            444,
+            2210,
+            13,
+            358,
+            2776,
+            264,
+            220,
+            17
+          ],
+          "text": " Lina. I'm a 2",
+          "finish_reason": "length",
+          "returned_LP_entries": 8
+        },
+        {
+          "token_ids": [
+            444,
+            2210,
+            13,
+            358,
+            2776,
+            264,
+            220,
+            17
+          ],
+          "text": " Lina. I'm a 2",
+          "finish_reason": "length",
+          "returned_LP_entries": 40
+        }
+      ],
+      "limitations": [
+        "AutoNativeFLASH_ATTN versusJitTRITON_ATTN explicitlyrecorded; selectedBF16TP1eageronly",
+        "DifferenttopKmembership/ranks, unmatchedvalues and fulloutputdifferences retained; no numericthreshold orbitwiseclaim",
+        "Rawonlyfirstnormalprefill optional; laterRaw/Processed/KVNOT_COLLECTED",
+        "Noadditionalinvalidcombination/performance/EOSmatrix beyond originaltwo workflows"
+      ],
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r245_native_trace_replay",
+        "raw_artifact": "private-evidence:support-trace-replay-new-pin-b2-r245/TRACE_COMPLETE_PAIR_AUDIT.json",
+        "raw_sha256": "fa8fbd4a305cea9ba30406355001c6c312e23ff13654043e46f274a759cd14b2",
+        "outputs": {
+          "normal_greedy_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.03931450843811035,
+            "mean_abs": 0.011325081810355186,
+            "p99_abs": 0.037654856592416755,
+            "rmse": 0.016569869792539507,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) finiteNative!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 0.07554229024249776,
+              "mean": 0.01655708605816106,
+              "p99": 0.0718678649672197
+            }
+          },
+          "normal_greedy_common_returned_top_k": {
+            "dtype": "Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.03931450843811035,
+            "mean_abs": 0.011325081810355186,
+            "p99_abs": 0.037654856592416755,
+            "rmse": 0.016569869792539507,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) finiteNative!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 0.07554229024249776,
+              "mean": 0.01655708605816106,
+              "p99": 0.0718678649672197
+            }
+          },
+          "normal_greedy_cumulative_logprob": {
+            "dtype": "Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED",
+            "elements": 1,
+            "max_abs": 0.029904529452323914,
+            "mean_abs": 0.029904529452323914,
+            "p99_abs": 0.029904529452323914,
+            "rmse": 0.029904529452323914,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) finiteNative!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0026787161497576783,
+              "mean": 0.0026787161497576783,
+              "p99": 0.0026787161497576783
+            }
+          },
+          "trace_replay_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED",
+            "elements": 8,
+            "max_abs": 0.03931450843811035,
+            "mean_abs": 0.011325081810355186,
+            "p99_abs": 0.037654856592416755,
+            "rmse": 0.016569869792539507,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) finiteNative!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 0.07554229024249776,
+              "mean": 0.01655708605816106,
+              "p99": 0.0718678649672197
+            }
+          },
+          "trace_replay_common_returned_top_k": {
+            "dtype": "Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED",
+            "elements": 38,
+            "max_abs": 0.10939478874206543,
+            "mean_abs": 0.020905404890838423,
+            "p99_abs": 0.09781773328781136,
+            "rmse": 0.033503165423080364,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) finiteNative!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 0.07554229024249776,
+              "mean": 0.008982434470914258,
+              "p99": 0.06128182936286092
+            }
+          },
+          "trace_replay_cumulative_logprob": {
+            "dtype": "Public Python float Logprobs/cumulative values from BF16 model; numeric tensor dtype NOT_COLLECTED",
+            "elements": 1,
+            "max_abs": 0.029904529452323914,
+            "mean_abs": 0.029904529452323914,
+            "p99_abs": 0.029904529452323914,
+            "rmse": 0.029904529452323914,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) finiteNative!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 0.0026787161497576783,
+              "mean": 0.0026787161497576783,
+              "p99": 0.0026787161497576783
+            }
+          },
+          "optional_first_normal_prefill_Raw": {
+            "dtype": "Actual BF16 Raw storedFP32, float64audit",
+            "elements": 151936,
+            "max_abs": 0.109375,
+            "mean_abs": 0.01736464662353407,
+            "p99_abs": 0.0625,
+            "rmse": 0.022706192812932114,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) finiteNative!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 43009.0,
+              "mean": 0.36543435122968604,
+              "p99": 0.4881025993358498
+            }
+          }
+        },
+        "discrete": [
+          {
+            "configuration": "normal_greedy",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence": null,
+            "native_finish": "length",
+            "jittor_finish": "length",
+            "native_returned_top_k_count": 8,
+            "jittor_returned_top_k_count": 8,
+            "common_top_k_count": 8,
+            "rank_differences": []
+          },
+          {
+            "configuration": "trace_replay",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence": null,
+            "native_finish": "length",
+            "jittor_finish": "length",
+            "native_returned_top_k_count": 40,
+            "jittor_returned_top_k_count": 40,
+            "common_top_k_count": 38,
+            "rank_differences": [
+              {
+                "step": 0,
+                "token_id": 444,
+                "native_rank": 3,
+                "jittor_rank": 1
+              },
+              {
+                "step": 0,
+                "token_id": 8515,
+                "native_rank": 2,
+                "jittor_rank": 3
+              },
+              {
+                "step": 0,
+                "token_id": 40135,
+                "native_rank": 1,
+                "jittor_rank": 2
+              },
+              {
+                "step": 4,
+                "token_id": 1366,
+                "native_rank": 5,
+                "jittor_rank": 4
+              },
+              {
+                "step": 4,
+                "token_id": 4249,
+                "native_rank": 4,
+                "jittor_rank": 5
+              }
+            ]
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "bfloat16",
+          "dtype_selection": "originalLLMauto resolvesBF16",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "gpu_memory_utilization": 0.5,
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "seed": 0,
+          "enable_trace_replay": true,
+          "attention_selection": "automatic; actualNativeFLASH_ATTN andJittorTRITON_ATTN recorded outsidecommonidentity",
+          "public_V2_runner": true,
+          "physical_GPU_same_verified_privately": true,
+          "input": "Unchanged Hello, my name is prompt; original normal greedy8/logprobs1 then original exact8-token replay/logprobs5 and assertion. Complete sampled/returnedtopK LP/rank/cumulative andToken/text, noadditionalrequest.",
+          "tp": 1
+        },
+        "scope": "Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/endpoint andranks/cumulative. Replay38commonkeys matchednumericmetrics, unmatched2keysretainedNOT_RETURNED_TOP_K,5rankchangesexplicit. OptionalfirstnormalBF16Raw151936only, notextraoriginalgate. No numericthreshold.",
+        "independent_audit": {
+          "artifact": "private-evidence:support-trace-replay-independent-register-b-r274/INDEPENDENT_TRACE_REPLAY_AUDIT.json",
+          "sha256": "629ee2d9a4f0741d26e159702890a9de1a0c9f714b6f3c015830ddcd69f3eba3"
+        },
+        "limitations": [
+          "Collector stage string says proxy from reused generic label; actual original firstnormal TraceReplay call determined by postinitialization installation/firstsingleflight order and matchingprompt/row, not a proxy execution.",
+          "Public request0 to random internal0-suffix correspondence is bounded order/prompt/prefix inference; no independent explicit public-internal map was collected.",
+          "Later Raw, Processed, replay Raw and KV bytes NOT_COLLECTED; no Raw gate or numeric tolerance added."
+        ]
+      },
+      "passed_conditions": [
+        "original_main_completed",
+        "normal_greedy_eight_tokens",
+        "replay_original_exact_token_assertion",
+        "normal_logprobs1_and_replay_top5_returned",
+        "matching_native_input_histories_and_descriptive_numeric_audit",
+        "all_returned_values_finite_and_output_differences_recorded",
+        "actual_cuda_model_bfloat16_zero_fallback",
+        "public_cleanup_and_real_owner_exit0"
+      ],
+      "independent_audit": {
+        "artifact": "private-evidence:support-trace-replay-independent-register-b-r274/INDEPENDENT_TRACE_REPLAY_AUDIT.json",
+        "sha256": "629ee2d9a4f0741d26e159702890a9de1a0c9f714b6f3c015830ddcd69f3eba3"
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -89953,6 +90494,14 @@
             "reason": "Actual b501 FP32 model runs remain b501 and their raw data unchanged. The complete b501-to-current46af runtime difference is only model_loader.py StageMissingLayer metadata class-binding adaptation; pins and all kernels unchanged. Declared E5 token embedding and NeuroBERT token-classification full-model publicV1 paths do not create skipped-stage delegates. Their tokenization, Bert computation, pooler/MaxSim math, score/HTTP serialization, weights and public runner choices are unchanged. Independent PR144 CPU/CUDA actual vLLM initialization/weight-loading fixtures retain normal parameters/buffers/children, delegate lifetime, storage and rollback. The real exact46af FP32/TP1/TRITON CUDA NHD/HND KVwrite-to-Attention regression matches frozenNative arrays, fallback0/exit0, supplying the required same-dtype current-activation guard for this bounded unrelated metadata delta. Root independently rehashed171 frozenfiles and recomputed complete returned classification/token-vector/score arrays. Failed online score output and missing final waits remain failures/uncollected, not reused as PASS. This is explicit changed-source reuse, never equality or a new-SHA model claim.",
             "regression_run_ids": [
               "b_r246_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/generate/trace_replay_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "bfloat16",
+            "reason": "Actual b501 BF16 model runs and raw files remain b501, never relabeled. The complete b501-to-current46af runtime delta is only model_loader.py StageMissingLayer metadata class-binding adaptation; dependency/upstream pins and all kernels are unchanged. This full Qwen3 model uses no skipped-stage delegate. Weight loading, V2 request histories, trace injection, sampler/logprob/rank logic, CUDA Attention and returned outputs are unchanged. PR144 independent CPU/CUDA vLLM initialization and weight-loading fixtures preserve legal parameters, buffers, child traversal, storage, delegate lifetime and rollback. The real exact46af BF16/TP1/TRITON NHD/HND KVwrite-to-Attention regression matches frozenNative arrays with fallback0/exit0, supplying current same-dtype activation verification. Root independently rehashed26 frozen files, verified original source/assertion and actual owner/Core exits, and recomputed all sampled/common logprobs plus optional strictly matched firstprefill Raw. Auto NativeFLASH_ATTN versus JitTRITON, tie/rank/topK differences and uncollected laterRaw/Processed/KV remain explicit. This is bounded changed-source review, not source equality or a new-SHA model execution.",
+            "regression_run_ids": [
+              "b_r246_jittor_existing_kv_attention_bfloat16"
             ]
           }
         }
@@ -98427,6 +98976,25 @@
       "model_reruns_by_primary": 0,
       "token_embed_group": "PARTIAL; offline selected complete, onlineflattenserializationfailed/3specializedcheckpointsabsent",
       "ner_group": "Complete2original sources under prior declaredpublicV1FP32defaultmodel scope",
+      "formal_task_increment": 1
+    },
+    "trace_replay_current_pin": {
+      "actual_model_source": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "current_certificate_target": "46af9538deaf31400989cabc990bc840f6821eaa",
+      "precise_changed_runtime_files": [
+        "jittor_vllm/model_loader.py"
+      ],
+      "current_BF16_regression": "b_r246_jittor_existing_kv_attention_bfloat16",
+      "independent_complete_audit": {
+        "artifact": "private-evidence:support-trace-replay-independent-register-b-r274/INDEPENDENT_TRACE_REPLAY_AUDIT.json",
+        "sha256": "629ee2d9a4f0741d26e159702890a9de1a0c9f714b6f3c015830ddcd69f3eba3"
+      },
+      "all523old_run_objects_unchanged": true,
+      "new_records": [
+        "b_r245_native_trace_replay",
+        "b_r245_jittor_trace_replay"
+      ],
+      "primary_model_reruns": 0,
       "formal_task_increment": 1
     }
   },
