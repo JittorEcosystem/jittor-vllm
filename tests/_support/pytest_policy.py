@@ -74,6 +74,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_merge_attn_states_cuda.py',
     'tests/test_logprob_boundary.py',
     'tests/test_multigpu_metadata.py',
+    'tests/test_grouped_block_metadata.py',
     'tests/test_repetition_penalties.py',
     'tests/test_rms_norm_precision.py',
     'tests/test_batched_rms_norm_cuda.py',

@@ -438,7 +438,17 @@ def _native_cuda_active(jt):
 
 
 def _native_metadata_batch_eligible(num_reqs):
-    """Keep the newly widened batch-4 decode kernels experimental."""
+    """Which decode batch sizes may use the native metadata kernels.
+
+    ``num_reqs`` is baked into the kernel source, so a new batch size costs one
+    JIT compilation (~3 s, then cached on disk). n=1 is the request-free of that
+    and stays unconditional; n=4 is opt-in; ``JITTOR_VLLM_NATIVE_METADATA_ANY=1``
+    admits every size, which is what a batch-8 decode wants (+3.4% end to end).
+    """
+    if num_reqs <= 0:
+        return False
+    if os.environ.get('JITTOR_VLLM_NATIVE_METADATA_ANY') == '1':
+        return True
     return (num_reqs == 1 or
             (num_reqs == 4 and
              os.environ.get('JITTOR_VLLM_NATIVE_METADATA_BATCH4') == '1'))
@@ -1049,9 +1059,9 @@ def patch_block_table_metadata(module):
     within that paired call; standalone gather must publish its output before
     returning, as required by the persistent block-table contract.
 
-    Keep the optimization deliberately narrow: a single KV-cache group,
-    context parallelism disabled, and an unpadded request bucket.  All other
-    layouts retain vLLM's original kernels.
+    Fuse unpadded CUDA requests without context parallelism. Persistent
+    destinations belong to each KV-cache group; groups can have different
+    block sizes and disabled slot mappings.
     """
     cls = module.BlockTables
     marker = '_jittor_fused_decode_metadata'
@@ -1062,15 +1072,52 @@ def patch_block_table_metadata(module):
     enabled = os.environ.get('JITTOR_VLLM_FUSED_BLOCK_METADATA', '1') != '0'
     pending = WeakKeyDictionary()
 
-    def flush_gather(self):
+    def finish_gather(self, deferred):
+        idx_mapping, num_reqs_padded, reuse_rows = deferred
+        _flush_pending_combine(idx_mapping)
+        if not reuse_rows:
+            original_gather(self, idx_mapping, num_reqs_padded)
+
+    def defer_gather(self, idx_mapping, num_reqs_padded, reuse_rows=False):
+        import jittor as jt
+
+        if (not enabled
+                or getattr(_FUSED_BLOCK_METADATA_SCOPE, 'block_tables', None) is not self
+                or not isinstance(idx_mapping, jt.Var)
+                or not 1 <= self.num_kv_cache_groups <= 8 or self.cp_size != 1
+                or not _native_cuda_active(jt)):
+            return False
+        if self.num_kv_cache_groups > 1:
+            from jittor import kernels
+
+            # Bound outputs were published with CUDA CodeOp storage ordering.
+            # Earlier framework pins keep the original metadata launch path.
+            if not hasattr(kernels, "BoundOutput"):
+                return False
+        num_reqs = int(idx_mapping.shape[0])
+        # The wider metadata switch extends the existing batch 1 and 4 path.
+        if (int(num_reqs_padded) != num_reqs
+                or not (num_reqs in (1, 4) or _native_metadata_batch_eligible(num_reqs))):
+            return False
+        pending[self] = (idx_mapping, num_reqs, reuse_rows)
+        return True
+
+    def defer_cached_rows(self, idx_mapping, num_reqs_padded):
         deferred = pending.pop(self, None)
         if deferred is not None:
-            _flush_pending_combine(deferred[0])
-            original_gather(self, deferred[0], deferred[1])
+            finish_gather(self, deferred)
+        defer_gather(self, idx_mapping, num_reqs_padded, reuse_rows=True)
 
     @wraps(original_gather)
-    def gather_block_tables(self, idx_mapping, num_reqs_padded):
+    def gather_block_tables(self, idx_mapping, num_reqs_padded, out=None, out_ptrs=None):
         import jittor as jt
+
+        if out is not None or out_ptrs is not None:
+            deferred = pending.pop(self, None)
+            if deferred is not None:
+                finish_gather(self, deferred)
+            _flush_pending_combine(idx_mapping)
+            return original_gather(self, idx_mapping, num_reqs_padded, out=out, out_ptrs=out_ptrs)
 
         if _acl_active(jt):
             import torch
@@ -1090,29 +1137,26 @@ def patch_block_table_metadata(module):
             return tuple(bt[:num_reqs_padded]
                          for bt in self.input_block_tables)
 
-        flush_gather(self)
-        num_reqs = int(idx_mapping.shape[0])
-        eligible = (
-            enabled
-            and _native_cuda_active(jt)
-            and getattr(_FUSED_BLOCK_METADATA_SCOPE, 'block_tables', None) is self
-            and isinstance(idx_mapping, jt.Var)
-            and self.num_kv_cache_groups == 1
-            and self.cp_size == 1
-            # These are the fixed, real-engine-validated decode buckets.
-            and num_reqs in (1, 4)
-            and int(num_reqs_padded) == num_reqs
-        )
-        if not eligible:
+        deferred = pending.pop(self, None)
+        if deferred is not None:
+            finish_gather(self, deferred)
+        if not defer_gather(self, idx_mapping, num_reqs_padded):
             _flush_pending_combine(idx_mapping)
             return original_gather(self, idx_mapping, num_reqs_padded)
-        pending[self] = (idx_mapping, int(num_reqs_padded))
         return tuple(bt[:num_reqs_padded] for bt in self.input_block_tables)
 
     @wraps(original_slots)
     def compute_slot_mappings(self, idx_mapping, query_start_loc, positions,
-                              num_tokens_padded):
+                              num_tokens_padded, out=None):
         import jittor as jt
+
+        if out is not None:
+            deferred = pending.pop(self, None)
+            if deferred is not None:
+                finish_gather(self, deferred)
+            _flush_pending_combine(idx_mapping)
+            return original_slots(self, idx_mapping, query_start_loc, positions,
+                                  num_tokens_padded, out=out)
 
         if _acl_active(jt):
             import torch
@@ -1136,28 +1180,34 @@ def patch_block_table_metadata(module):
             return self.slot_mappings[:, :num_tokens_padded]
 
         deferred = pending.pop(self, None)
-        tensors = (idx_mapping, query_start_loc, positions,
-                   self.block_tables[0].gpu, self.num_blocks.gpu,
-                   self.input_block_tables[0], self.slot_mappings)
-        if (deferred is None or deferred[0] is not idx_mapping
-                or not _native_cuda_active(jt)
-                or not all(isinstance(value, jt.Var) for value in tensors)):
+        if deferred is None or deferred[0] is not idx_mapping or not _native_cuda_active(jt):
             if deferred is not None:
-                _flush_pending_combine(deferred[0])
-                original_gather(self, deferred[0], deferred[1])
+                finish_gather(self, deferred)
             else:
                 _flush_pending_combine(idx_mapping)
             return original_slots(
                 self, idx_mapping, query_start_loc, positions,
                 num_tokens_padded)
 
-        num_reqs = int(idx_mapping.shape[0])
+        if self.num_kv_cache_groups > 1:
+            from .grouped_block_metadata import submit_grouped_metadata
+
+            _flush_pending_combine(idx_mapping)
+            if submit_grouped_metadata(self, idx_mapping, query_start_loc, positions,
+                                       module.PAD_SLOT_ID, deferred[2]):
+                return self.slot_mappings[:, :num_tokens_padded]
+            finish_gather(self, deferred)
+            return original_slots(self, idx_mapping, query_start_loc, positions,
+                                  num_tokens_padded)
+
         src = self.block_tables[0].gpu
         dst = self.input_block_tables[0]
         slots = self.slot_mappings
-        src_stride = int(src.shape[1])
-        dst_stride = int(dst.shape[1])
-        max_num_tokens = int(self.max_num_batched_tokens)
+        if not all(isinstance(value, jt.Var) for value in
+                   (idx_mapping, query_start_loc, positions, src, self.num_blocks.gpu, dst, slots)):
+            finish_gather(self, deferred)
+            return original_slots(self, idx_mapping, query_start_loc, positions,
+                                  num_tokens_padded)
         block_size = int(self.kernel_block_sizes[0])
         pad_id = int(module.PAD_SLOT_ID)
         cuda_src = r'''
@@ -1168,24 +1218,28 @@ def patch_block_table_metadata(module):
                 const in3_type* src_block_table,
                 const in4_type* num_blocks,
                 out0_type* dst_block_table,
-                out1_type* slot_mappings) {
+                out1_type* slot_mappings,
+                int num_reqs, int max_num_tokens, int src_stride,
+                int dst_stride, bool reuse_rows) {
             int req = blockIdx.x;
-            if (req == %(num_reqs)d) {
-                int actual_tokens = int(query_start_loc[%(num_reqs)d]);
+            if (req == num_reqs) {
+                int actual_tokens = int(query_start_loc[num_reqs]);
                 for (int i = actual_tokens + threadIdx.x;
-                     i < %(max_num_tokens)d; i += blockDim.x)
+                     i < max_num_tokens; i += blockDim.x)
                     slot_mappings[i] = out1_type(%(pad_id)d);
                 return;
             }
 
             int state = int(idx_mapping[req]);
-            int count = int(num_blocks[state]);
             const in3_type* src =
-                src_block_table + (int64_t)state * %(src_stride)d;
-            out0_type* dst =
-                dst_block_table + (int64_t)req * %(dst_stride)d;
-            for (int i = threadIdx.x; i < count; i += blockDim.x)
-                dst[i] = out0_type(src[i]);
+                src_block_table + (int64_t)state * src_stride;
+            if (!reuse_rows) {
+                int count = int(num_blocks[state]);
+                out0_type* dst =
+                    dst_block_table + (int64_t)req * dst_stride;
+                for (int i = threadIdx.x; i < count; i += blockDim.x)
+                    dst[i] = out0_type(src[i]);
+            }
 
             int start = int(query_start_loc[req]);
             int end = int(query_start_loc[req + 1]);
@@ -1198,30 +1252,29 @@ def patch_block_table_metadata(module):
                     (int64_t)block_number * %(block_size)d + block_offset);
             }
         }
-        fused_block_metadata_native<<<%(blocks)d, 256>>>(
-            in0_p, in1_p, in2_p, in3_p, in4_p, out0_p, out1_p);
+        fused_block_metadata_native<<<in0_shape0 + 1, 256>>>(
+            in0_p, in1_p, in2_p, in3_p, in4_p, out0_p, out1_p,
+            in0_shape0, out1_shape1, in3_shape1, out0_shape1,
+            bool(data["reuse_rows"]));
         CHECK(0 == cudaGetLastError());
         ''' % {
-            'num_reqs': num_reqs,
-            'max_num_tokens': max_num_tokens,
             'pad_id': pad_id,
-            'src_stride': src_stride,
-            'dst_stride': dst_stride,
             'block_size': block_size,
-            'blocks': num_reqs + 1,
         }
         combine = _pop_pending_combine(idx_mapping)
         dependencies = [] if combine is None else [combine[2]]
         jt.code(
             inputs=[idx_mapping, query_start_loc, positions, src,
                     self.num_blocks.gpu] + dependencies,
-            outputs=[dst, slots], cuda_src=cuda_src)
+            outputs=[dst, slots], cuda_src=cuda_src,
+            data={"reuse_rows": float(deferred[2])})
         # CUDA graph replay consumes both persistent buffers by raw address,
         # which is invisible to the lazy dependency graph. Publish the op now;
         # False submits work without a host-side device wait.
         jt.sync([dst, slots], False)
         return slots[:, :num_tokens_padded]
 
+    gather_block_tables._jittor_defer_cached_rows = defer_cached_rows
     set_attr(cls, 'gather_block_tables', gather_block_tables)
     set_attr(cls, 'compute_slot_mappings', compute_slot_mappings)
     set_attr(cls, marker, True)
