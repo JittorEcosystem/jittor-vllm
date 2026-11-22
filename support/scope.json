@@ -9406,64 +9406,56 @@
       "catalog_refs": [
         "example:examples/features/tensorize_vllm_model.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": null,
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "tensorizer": "2.10.1"
+        "scope": "Existing Native/Jittor interpreter dependency metadata and static source/asset review only; no model, frontend activation, GPU or original client execution"
       },
-      "models": [
-        {
-          "checkpoint": "/home/chk/models/Qwen3-0.6B",
-          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
-        }
-      ],
+      "models": [],
       "parameters": {
-        "dtype": "float32",
-        "tensor_parallel_size": 1,
-        "enforce_eager": true,
-        "attention_backend": "TRITON_ATTN",
-        "input": "Official local unencrypted serialize command. No model inference input; deserialize and generated output NOT_RUN after Jittor save failure."
+        "input": "NOT_RUN_CURRENT_FRAMEWORK: required serialization or Prithvi model workflow prerequisites incomplete",
+        "dtype": "NOT_RUN"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/tensorize_vllm_model.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r75_native_tensorize_serialize",
-        "comparison": "Same Qwen checkpoint, FP32, TP1,eager,TRITON_ATTN,physicalGPU. Native completed save and CPU verified341stored tensors. Jittor save fails and pre-save state omits112private Attention scale buffers."
+        "backend": "Native PyTorch-vLLM",
+        "scope": "No current official model/output pair collected"
       },
-      "tolerances": {},
-      "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
-        "parameter_devices": [
-          "cuda:0"
-        ],
-        "fallback_count": 0
+      "tolerances": {
+        "l2": "Not evaluated: no comparable current outputs; no numerical threshold added"
       },
+      "device_execution": null,
       "performance": {},
       "evidence": [
-        "r75_native_tensorize_serialize",
-        "r75_jittor_tensorize_serialize",
-        "/home/chk/jittor-lab/_state/support-tensorize-b-r75/TENSORIZER_COMPLETE_FAILURE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-tensorize-b-r75/AGENT_A_TENSORIZER_HANDOFF.json"
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FINAL_TENSORIZER_PLUGIN_READINESS.json",
+          "sha256": "71d6f77922c170623da482785ede2f4cb051f73c3d24dd48200a14f449ea926d"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FROZEN_METADATA_MANIFEST.json",
+          "sha256": "da5469a016281833fb16f4d1debf1bac334dab7cabff54918112b1d89cc2560f"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/DEPENDENCY_CHECK_RECEIPT.json",
+          "sha256": "f890cba9a34e92063250e628cb6909a14ea2ae88332bcd2e0c66cd7f910b565b"
+        }
       ],
       "limitations": [
-        "L1 FAIL: Tensorizer2.10.1 iter(queue.get,None) compares a Jittor Tensor with None and raises __richcmp__ type error; official process exits1, EngineCore exits0, fallback remains0.",
-        "Independent CUDA tiny Module/sentinel probe reproduces Native success and Jittor failure without vLLM model generation. No Framework/private patch used.",
-        "Separate persistent-state blocker:112private Attention scale buffers omitted from public Framework traversal. Native pre-marker model state339 versus Jittor227. Fixing the sentinel alone cannot establish persistence correctness.",
-        "Native341stored tensors include serializer marker, nonpersistent traversal and a module-level tied alias; this is distinct from339pre-marker state entries. File hash verification is not model reload or generation.",
-        "Deserialize, restored generation, paired Logits/Logprobs and L2 statistics NOT_COLLECTED because Jittor save is incomplete. No invalid checkpoint used.",
-        "Official deserialize function does not forward dtype/eager/budget CLI values into LLM; a future run must record actual configuration. S3,encryption,LoRA,other dtype/TP and default compile NOT_RUN.",
-        "Initial Native absolute-path artifact metadata failure retained separately; explicit served-model-name and fixed revision resolve it using public CLI without modifying official source."
+        "BLOCKED_DEPENDENCY: Tensorizer module/distribution absent in both current existing interpreters; historical temporary interpreters no longer exist. No verified compatible current Tensorizer environment or complete save/restore path is established.",
+        "All five existing official selected local save/persistent private-state/restore/regeneration/CUDA conditions remain unchanged and NOT_RUN on F2e. Metadata probe exit0 is not model/client/Core exit0.",
+        "Old 0a Tensor/None comparison and 112 missing private-buffer measurements remain historical failures, not current F2e observations. Their original files were rehashed unchanged.",
+        "Current Framework module and Tensor implementation files differ from the old pin. Static traversal still excludes underscore-named attributes; name registration alone does not prove private scales are persisted. Current compiled Tensor==None and model-specific missing-buffer counts were not retested and remain UNKNOWN.",
+        "Official non-LoRA deserialize does not forward supplied dtype/eager/KV options; actual restore configuration and complete state must be observed if a future executable path is prepared. No blanket claim that every safe Adapter-local alternative is impossible."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -9472,9 +9464,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
+          "status": "blocked",
           "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "scope": "NOT_RUN_BLOCKED_DEPENDENCY",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
@@ -9500,15 +9492,16 @@
             }
           },
           "selection": {
-            "reason": "Complete selected local save/restore contract; actual first required operation fails, so record exact first error rather than assume restore succeeds.",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-tensorize-b-r75/run_tensorize.py jittor serialize jittor_serialize_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-tensorize-b-r75/run_tensorize.py native serialize native_serialize_02"
+            "reason": "Bounded prerequisite review in original Support order; preserve old baseline and every original condition, no unchanged failed-model retry.",
+            "target_level": "L1",
+            "command": "NOT_RUN: python examples/features/tensorize_vllm_model.py <original arguments>",
+            "reference_command": "NOT_RUN: same official workflow on Native; current required resources incomplete"
           },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r75_jittor_tensorize_serialize"
+          "l1_status": "NOT_RUN",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No new official model/request/output pair; numerical values, device execution, fallback and lifecycle NOT_COLLECTED."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -9523,7 +9516,19 @@
         "official_deserialize",
         "restored_generation_and_native_numerical_comparison",
         "cuda_zero_fallback_and_successful_exit"
-      ]
+      ],
+      "reviewed_source": {
+        "metadata_review_main": "dd245cdc1f4c216a5645bcd1921ee7e34f8c398e",
+        "registration_main": "9937ca734311038acc48b54a1914beb4c421c97e",
+        "execution_identity": "NOT_RUN; no new official model run or measured Core/fallback/exit claim"
+      },
+      "condition_states": {
+        "official_local_serialize": "NOT_RUN_CURRENT_F2E",
+        "complete_persistent_state_including_private_attention_buffers": "NOT_RUN_CURRENT_F2E",
+        "official_deserialize": "NOT_RUN_CURRENT_F2E",
+        "restored_generation_and_native_numerical_comparison": "NOT_RUN_CURRENT_F2E",
+        "cuda_zero_fallback_and_successful_exit": "NOT_RUN_CURRENT_F2E"
+      }
     },
     {
       "id": "example:examples/features/torchrun/torchrun_dp_example_offline.py",
@@ -12175,25 +12180,61 @@
       "catalog_refs": [
         "example:examples/pooling/plugin/prithvi_geospatial_mae_io_processor.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "scope": "Existing Native/Jittor interpreter dependency metadata and static source/asset review only; no model, frontend activation, GPU or original client execution"
+      },
+      "models": [
+        {
+          "checkpoint": "ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11",
+          "scope": "Required specialized architecture; not loaded or substituted"
+        }
+      ],
+      "parameters": {
+        "input": "NOT_RUN_CURRENT_FRAMEWORK: required serialization or Prithvi model workflow prerequisites incomplete",
+        "dtype": "NOT_RUN"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/plugin/prithvi_geospatial_mae_io_processor.py"
       ],
-      "oracle": null,
-      "tolerances": {},
+      "oracle": {
+        "backend": "Native PyTorch-vLLM",
+        "scope": "No current official model/output pair collected"
+      },
+      "tolerances": {
+        "l2": "Not evaluated: no comparable current outputs; no numerical threshold added"
+      },
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FINAL_TENSORIZER_PLUGIN_READINESS.json",
+          "sha256": "71d6f77922c170623da482785ede2f4cb051f73c3d24dd48200a14f449ea926d"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FROZEN_METADATA_MANIFEST.json",
+          "sha256": "da5469a016281833fb16f4d1debf1bac334dab7cabff54918112b1d89cc2560f"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/DEPENDENCY_CHECK_RECEIPT.json",
+          "sha256": "f890cba9a34e92063250e628cb6909a14ea2ae88332bcd2e0c66cd7f910b565b"
+        }
+      ],
+      "limitations": [
+        "BLOCKED_DEPENDENCY_AND_ASSETS: required Prithvi checkpoint not established in the three declared model/cache roots; TerraTorch/rasterio/albumentations absent in both current interpreters. No current model or server was started.",
+        "Local India GeoTIFF input and original Sen1Floods11 dataset root are absent in the checked locations. This is a bounded local asset snapshot, not proof that all machine or remote assets are unavailable.",
+        "The original remote Valencia GeoTIFF URL was not fetched; no remote-access failure is asserted. Dense Qwen or E5 are not substitutes for the required geospatial segmentation model.",
+        "Hardcoded specialized Prithvi; LLM model_impl=terratorch/io_processor_plugin=terratorch_segmentation, eager/enable_mm_embeds/maxseq32; original remote Valencia GeoTIFF URL; encode plugin then b64decode and write offline_prediction.tiff.",
+        "Online consumer requests/pybase64 metadata are present; missing TerraTorch is a server prerequisite, not an observed online-client import failure. No actual HTTP response, raster artifact, CUDA/fallback or model/Core lifecycle output was collected."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12202,7 +12243,20 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN",
+          "scope": "NOT_RUN_BLOCKED_REQUIRED_MODEL_DEPENDENCIES_AND_DATA",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No new official model/request/output pair; numerical values, device execution, fallback and lifecycle NOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Bounded prerequisite review in original Support order; preserve old baseline and every original condition, no unchanged failed-model retry.",
+            "target_level": "L1",
+            "command": "NOT_RUN: python examples/pooling/plugin/prithvi_geospatial_mae_io_processor.py <original arguments>",
+            "reference_command": "NOT_RUN: same official workflow on Native; current required resources incomplete"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12210,7 +12264,17 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "reviewed_source": {
+        "metadata_review_main": "dd245cdc1f4c216a5645bcd1921ee7e34f8c398e",
+        "registration_main": "9937ca734311038acc48b54a1914beb4c421c97e",
+        "execution_identity": "NOT_RUN; no new official model run or measured Core/fallback/exit claim"
+      },
+      "required_resources": [
+        "TerraTorch>=1.1",
+        "ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11",
+        "original6band GeoTIFF IO plugin/decoded TIFF artifact"
+      ]
     },
     {
       "id": "example:examples/pooling/plugin/prithvi_geospatial_mae_offline.py",
@@ -12218,25 +12282,61 @@
       "catalog_refs": [
         "example:examples/pooling/plugin/prithvi_geospatial_mae_offline.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "scope": "Existing Native/Jittor interpreter dependency metadata and static source/asset review only; no model, frontend activation, GPU or original client execution"
+      },
+      "models": [
+        {
+          "checkpoint": "ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11",
+          "scope": "Required specialized architecture; not loaded or substituted"
+        }
+      ],
+      "parameters": {
+        "input": "NOT_RUN_CURRENT_FRAMEWORK: required serialization or Prithvi model workflow prerequisites incomplete",
+        "dtype": "NOT_RUN"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/plugin/prithvi_geospatial_mae_offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
+      "oracle": {
+        "backend": "Native PyTorch-vLLM",
+        "scope": "No current official model/output pair collected"
+      },
+      "tolerances": {
+        "l2": "Not evaluated: no comparable current outputs; no numerical threshold added"
+      },
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FINAL_TENSORIZER_PLUGIN_READINESS.json",
+          "sha256": "71d6f77922c170623da482785ede2f4cb051f73c3d24dd48200a14f449ea926d"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FROZEN_METADATA_MANIFEST.json",
+          "sha256": "da5469a016281833fb16f4d1debf1bac334dab7cabff54918112b1d89cc2560f"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/DEPENDENCY_CHECK_RECEIPT.json",
+          "sha256": "f890cba9a34e92063250e628cb6909a14ea2ae88332bcd2e0c66cd7f910b565b"
+        }
+      ],
+      "limitations": [
+        "BLOCKED_DEPENDENCY_AND_ASSETS: required Prithvi checkpoint not established in the three declared model/cache roots; TerraTorch/rasterio/albumentations absent in both current interpreters. No current model or server was started.",
+        "Local India GeoTIFF input and original Sen1Floods11 dataset root are absent in the checked locations. This is a bounded local asset snapshot, not proof that all machine or remote assets are unavailable.",
+        "The original remote Valencia GeoTIFF URL was not fetched; no remote-access failure is asserted. Dense Qwen or E5 are not substitutes for the required geospatial segmentation model.",
+        "Public --model/default specialized Prithvi,--data_file,--output_dir,--input_indices(default[1,2,3,8,11,12]),--rgb_outputs. Original datamodule hardcodes Sen1Floods11 data_root. Real6bands input normalization, spatial sliding-window plugin inference, argmax/interpolation, full pred and RGB GeoTIFF files.",
+        "Online consumer requests/pybase64 metadata are present; missing TerraTorch is a server prerequisite, not an observed online-client import failure. No actual HTTP response, raster artifact, CUDA/fallback or model/Core lifecycle output was collected."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12245,7 +12345,20 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN",
+          "scope": "NOT_RUN_BLOCKED_REQUIRED_MODEL_DEPENDENCIES_AND_DATA",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No new official model/request/output pair; numerical values, device execution, fallback and lifecycle NOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Bounded prerequisite review in original Support order; preserve old baseline and every original condition, no unchanged failed-model retry.",
+            "target_level": "L1",
+            "command": "NOT_RUN: python examples/pooling/plugin/prithvi_geospatial_mae_offline.py <original arguments>",
+            "reference_command": "NOT_RUN: same official workflow on Native; current required resources incomplete"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12253,7 +12366,19 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "reviewed_source": {
+        "metadata_review_main": "dd245cdc1f4c216a5645bcd1921ee7e34f8c398e",
+        "registration_main": "9937ca734311038acc48b54a1914beb4c421c97e",
+        "execution_identity": "NOT_RUN; no new official model run or measured Core/fallback/exit claim"
+      },
+      "required_resources": [
+        "TerraTorch datamodule",
+        "albumentations/rasterio",
+        "specialized Prithvi compatible architecture",
+        "India_900498_S2Hand.tif or legal explicit equivalent GeoTIFF CLI input",
+        "Sen1Floods11 original data_root"
+      ]
     },
     {
       "id": "example:examples/pooling/plugin/prithvi_geospatial_mae_online.py",
@@ -12261,25 +12386,61 @@
       "catalog_refs": [
         "example:examples/pooling/plugin/prithvi_geospatial_mae_online.py"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
       "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "scope": "Existing Native/Jittor interpreter dependency metadata and static source/asset review only; no model, frontend activation, GPU or original client execution"
+      },
+      "models": [
+        {
+          "checkpoint": "ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11",
+          "scope": "Required specialized architecture; not loaded or substituted"
+        }
+      ],
+      "parameters": {
+        "input": "NOT_RUN_CURRENT_FRAMEWORK: required serialization or Prithvi model workflow prerequisites incomplete",
+        "dtype": "NOT_RUN"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/plugin/prithvi_geospatial_mae_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
+      "oracle": {
+        "backend": "Native PyTorch-vLLM",
+        "scope": "No current official model/output pair collected"
+      },
+      "tolerances": {
+        "l2": "Not evaluated: no comparable current outputs; no numerical threshold added"
+      },
       "device_execution": null,
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FINAL_TENSORIZER_PLUGIN_READINESS.json",
+          "sha256": "71d6f77922c170623da482785ede2f4cb051f73c3d24dd48200a14f449ea926d"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FROZEN_METADATA_MANIFEST.json",
+          "sha256": "da5469a016281833fb16f4d1debf1bac334dab7cabff54918112b1d89cc2560f"
+        },
+        {
+          "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/DEPENDENCY_CHECK_RECEIPT.json",
+          "sha256": "f890cba9a34e92063250e628cb6909a14ea2ae88332bcd2e0c66cd7f910b565b"
+        }
+      ],
+      "limitations": [
+        "BLOCKED_DEPENDENCY_AND_ASSETS: required Prithvi checkpoint not established in the three declared model/cache roots; TerraTorch/rasterio/albumentations absent in both current interpreters. No current model or server was started.",
+        "Local India GeoTIFF input and original Sen1Floods11 dataset root are absent in the checked locations. This is a bounded local asset snapshot, not proof that all machine or remote assets are unavailable.",
+        "The original remote Valencia GeoTIFF URL was not fetched; no remote-access failure is asserted. Dense Qwen or E5 are not substitutes for the required geospatial segmentation model.",
+        "Original Native-compatible CPU requests/pybase64 consumer prerequisites available by metadata; actual localhost8000/pooling server requires specialized Prithvi/TerraTorch IO plugin. Original hardcoded model+URLpayload; b64decode returned image and write online_prediction.tiff. HTTP200 alone insufficient.",
+        "Online consumer requests/pybase64 metadata are present; missing TerraTorch is a server prerequisite, not an observed online-client import failure. No actual HTTP response, raster artifact, CUDA/fallback or model/Core lifecycle output was collected."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12288,7 +12449,20 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "coverage_complete": false,
+          "l1_status": "NOT_RUN",
+          "scope": "NOT_RUN_BLOCKED_REQUIRED_MODEL_DEPENDENCIES_AND_DATA",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No new official model/request/output pair; numerical values, device execution, fallback and lifecycle NOT_COLLECTED."
+          },
+          "selection": {
+            "reason": "Bounded prerequisite review in original Support order; preserve old baseline and every original condition, no unchanged failed-model retry.",
+            "target_level": "L1",
+            "command": "NOT_RUN: python examples/pooling/plugin/prithvi_geospatial_mae_online.py <original arguments>",
+            "reference_command": "NOT_RUN: same official workflow on Native; current required resources incomplete"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -12296,7 +12470,18 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "reviewed_source": {
+        "metadata_review_main": "dd245cdc1f4c216a5645bcd1921ee7e34f8c398e",
+        "registration_main": "9937ca734311038acc48b54a1914beb4c421c97e",
+        "execution_identity": "NOT_RUN; no new official model run or measured Core/fallback/exit claim"
+      },
+      "required_resources": [
+        "specialized Prithvi server",
+        "TerraTorch>=1.1 with terratorch_segmentation plugin",
+        "original Valencia GeoTIFF URL",
+        "valid full response decode and generated TIFF"
+      ]
     },
     {
       "id": "example:examples/pooling/reward/sequence_reward_offline.py",
