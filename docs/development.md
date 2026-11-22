@@ -131,3 +131,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 ## MoE专家输出归约binding
 
 CUDA私有`_moe_C.moe_sum`按Token和Hidden读取实际输入stride，沿TopK顺序以FP32累加后一次转换回匹配的FP32/FP16/BF16输出。可选int32/int64路由跳过负ID，int32 Expert映射跳过非本地Expert；没有路由时忽略映射，与固定Native入口一致。原位写入调用方连续输出，保留存储、偏移及既有别名，不分配整输入/输出临时副本。输入输出不可重叠；非负路由须能合法索引提供的映射，与Native调用前提相同。一个Triton Kernel提供保守的逐元素归约，不修改通用Tensor或Framework；尚无模型吞吐、分布式EP或完整量化MoE模型验收结论。
+
+## 默认MoE Softmax路由binding
+
+CUDA私有`_moe_C.topk_softmax`对FP32/FP16/BF16 logits以FP32计算Softmax、选择TopK并按需重归一化。保留低Expert ID优先的并列规则、Softmax之后的NaN/Inf钳零、未加bias的输出权重、source-row映射和原输出存储；padding及选择哨兵分别遵循固定Native的专用/工作区分支，不将两者擅自统一。支持连续同设备矩阵、int32/int64 Expert ID、1–1024 Expert和最多32个TopK；可选bias须为有限FP32向量，其检查增加一次设备归约和Host同步。一个Triton Kernel直接写入调用方三个互不重叠的输出，无整份logits或输出临时副本。其他打分函数、uint32输出、分布式EP、模型吞吐和完整MoE模型未在本项验收。

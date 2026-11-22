@@ -16,6 +16,10 @@ _ALIGN_SCHEMA = ('moe_align_block_size(Tensor topk_ids, int num_experts, int blo
 _SUM_SCHEMA = ('moe_sum(Tensor input, Tensor! output, Tensor? topk_ids=None, '
                'Tensor? expert_map=None) -> ()')
 
+_TOPK_SOFTMAX_SCHEMA = ('topk_softmax(Tensor! topk_weights, Tensor! topk_indices, '
+                        'Tensor! token_expert_indices, Tensor gating_output, '
+                        'bool renormalize, Tensor? bias, Tensor? is_padding) -> ()')
+
 def _native_cuda():
     capability = jt.capability.accelerator('cuda')
     return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
@@ -192,11 +196,66 @@ def moe_sum(input, output, topk_ids=None, expert_map=None):
     return None
 
 
+def topk_softmax(topk_weights, topk_indices, token_expert_indices,
+                 gating_output, renormalize, bias, is_padding):
+    """Default MoE softmax router; preserve pinned Native selection semantics."""
+    outputs = (topk_weights, topk_indices, token_expert_indices)
+    tensors = outputs + (gating_output,)
+    if bias is not None:
+        tensors += (bias,)
+    if is_padding is not None:
+        tensors += (is_padding,)
+    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
+        raise NotImplementedError('topk_softmax requires native CUDA tensors')
+    if any(t.device != gating_output.device for t in tensors):
+        raise ValueError('topk_softmax tensors must share a CUDA device')
+    if any(not t.is_contiguous() for t in tensors):
+        raise NotImplementedError('topk_softmax requires contiguous tensors')
+    dtype = lambda t: str(t.dtype).removeprefix('torch.')
+    if dtype(gating_output) not in ('float32', 'float16', 'bfloat16'):
+        raise NotImplementedError('topk_softmax logits require FP32/FP16/BF16')
+    if dtype(topk_weights) != 'float32' or dtype(token_expert_indices) != 'int32':
+        raise ValueError('topk_softmax weights/source rows require FP32/int32')
+    if dtype(topk_indices) not in ('int32', 'int64'):
+        raise NotImplementedError('topk_softmax expert IDs require int32/int64')
+    if len(gating_output.shape) != 2 or len(topk_weights.shape) != 2:
+        raise ValueError('topk_softmax logits and outputs must be matrices')
+    rows, experts = (int(n) for n in gating_output.shape)
+    k = int(topk_weights.shape[1])
+    shape = (rows, k)
+    if not 1 <= experts <= 1024 or not 1 <= k <= min(experts, 32):
+        raise NotImplementedError('topk_softmax supports 1..1024 experts and TopK up to 32')
+    if (any(tuple(t.shape) != shape for t in outputs)
+            or rows * max(k, experts) > 2147483647):
+        raise ValueError('topk_softmax output shape or int32 capacity differs from Native ABI')
+    if bias is not None and (dtype(bias) != 'float32' or tuple(bias.shape) != (experts,)):
+        raise ValueError('topk_softmax bias must be an FP32 expert vector')
+    if is_padding is not None and (dtype(is_padding) != 'bool' or tuple(is_padding.shape) != (rows,)):
+        raise ValueError('topk_softmax padding must be a bool row vector')
+    if type(renormalize) is not bool:
+        raise TypeError('topk_softmax renormalize must be bool')
+    regions = [(t.data_ptr(), t.data_ptr()+t.numel()*t.element_size()) for t in tensors]
+    for i in range(3):
+        lo, hi = regions[i]
+        if any(i != j and lo < hi and a < b and lo < b and a < hi
+               for j, (a, b) in enumerate(regions)):
+            raise ValueError('topk_softmax outputs must not overlap inputs or other outputs')
+    if bias is not None:
+        torch = import_module('torch')
+        if not bool(torch.isfinite(bias).all().item()):
+            raise NotImplementedError('topk_softmax requires finite correction bias')
+    if rows:
+        import_module('jittor_vllm.cuda_topk_softmax').launch(
+            *outputs, gating_output, renormalize, bias, is_padding)
+    return None
+
+
 def register(torch_module):
     operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),
-                 ('moe_sum', _SUM_SCHEMA, moe_sum))
+                 ('moe_sum', _SUM_SCHEMA, moe_sum),
+                 ('topk_softmax', _TOPK_SOFTMAX_SCHEMA, topk_softmax))
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_moe_C')
     if namespace is not None and any(name in vars(namespace).get('_ops', {}) for name, _, _ in operators):
