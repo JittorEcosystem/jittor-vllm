@@ -5,6 +5,7 @@ contracts. Import is inert. Native Torch is never replaced by this plugin.
 """
 import atexit
 from contextlib import ExitStack
+from multiprocessing import current_process
 import os
 import sys
 
@@ -23,6 +24,25 @@ def _close_scope():
         _SCOPE.close()
     _SCOPE = None
     _STATE = None
+
+
+def _configure_engine_thread_scheduling(scope):
+    """Allow vLLM's socket threads to run during Python-heavy submission."""
+    name = current_process().name
+    if name != "EngineCore" and not (
+            name.startswith("EngineCore_DP") and name.removeprefix("EngineCore_DP").isdigit()):
+        return
+    previous = sys.getswitchinterval()
+    if previous != 0.005:
+        return
+    interval = 0.0005
+    sys.setswitchinterval(interval)
+
+    def restore():
+        if sys.getswitchinterval() == interval:
+            sys.setswitchinterval(previous)
+
+    scope.callback(restore)
 
 
 def bootstrap():
@@ -65,6 +85,7 @@ def bootstrap():
         contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
         if not contracts["ok"]:
             raise runtime.PrerequisiteError("Worker runtime contracts failed: %r" % contracts["checks"])
+        _configure_engine_thread_scheduling(scope)
     except BaseException:
         scope.close()
         raise
@@ -103,6 +124,7 @@ def _bootstrap_upstream():
         contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
         if not contracts["ok"]:
             raise runtime.PrerequisiteError("Runtime contracts failed: %r" % contracts["checks"])
+        _configure_engine_thread_scheduling(scope)
     except BaseException:
         scope.close()
         raise
