@@ -1136,17 +1136,21 @@ def patch_block_table_metadata(module):
             return self.slot_mappings[:, :num_tokens_padded]
 
         deferred = pending.pop(self, None)
+        # The unfused upstream path also owns zero-KV pooling models. Do not
+        # inspect single-group fusion operands before a gather was deferred.
+        if deferred is None:
+            _flush_pending_combine(idx_mapping)
+            return original_slots(
+                self, idx_mapping, query_start_loc, positions,
+                num_tokens_padded)
         tensors = (idx_mapping, query_start_loc, positions,
                    self.block_tables[0].gpu, self.num_blocks.gpu,
                    self.input_block_tables[0], self.slot_mappings)
-        if (deferred is None or deferred[0] is not idx_mapping
+        if (deferred[0] is not idx_mapping
                 or not _native_cuda_active(jt)
                 or not all(isinstance(value, jt.Var) for value in tensors)):
-            if deferred is not None:
-                _flush_pending_combine(deferred[0])
-                original_gather(self, deferred[0], deferred[1])
-            else:
-                _flush_pending_combine(idx_mapping)
+            _flush_pending_combine(deferred[0])
+            original_gather(self, deferred[0], deferred[1])
             return original_slots(
                 self, idx_mapping, query_start_loc, positions,
                 num_tokens_padded)

@@ -117,3 +117,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 ## 跳过阶段的元数据委托
 
 固定vLLM的`StageMissingLayer`把跳过的模型作为元数据保留，但其直接`__dict__`写入仍会被Jittor识别为子模块。Adapter仅替换该vLLM类绑定，通过非Module的强引用持有委托对象，保留`.module`身份、属性转发和禁止执行语义。正常模块的参数、Buffer及Framework遍历不变。安装核验原方法哈希和签名；事务回滚恢复原类绑定，已创建的占位实例仍可用。此修复不补齐媒体加载所需的稀疏合法性检查，不声明完整Encoder工作流通过。
+
+## 无KV Cache的Pooling预热
+
+V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读取融合操作数。没有待执行Gather的普通调用直接保留上游Slot Mapping路径，因此零KV组返回原来的空slot张量，不虚构块表或缓存。已有单组融合Kernel、Runner作用域及其他设备路径不变；本修复不增加计算或同步，也不宣称模型性能提升。
