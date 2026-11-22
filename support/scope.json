@@ -6195,10 +6195,10 @@
       "catalog_refs": [
         "example:examples/features/context_extension/context_extension_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "7c50d0dbf5eec6ccaa4071c3fddd7ffb6440c7c8",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -6206,99 +6206,79 @@
       },
       "models": [
         {
-          "checkpoint": "Qwen3-0.6B",
+          "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
         }
       ],
       "parameters": {
         "dtype": "float16",
-        "input": "Original 37-token three-message chat and SamplingParams. Separately identified 32,769 and 40,961 token probes are supplemental.",
-        "tensor_parallel_size": 1,
-        "enforce_eager": true,
+        "max_model_len": 131072,
         "seed": 7,
+        "tp": 1,
+        "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
-        "effective_llm_kwargs": {
-          "model": "/home/chk/models/Qwen3-0.6B",
-          "hf_overrides": {
-            "rope_parameters": {
-              "rope_theta": 1000000,
-              "rope_type": "yarn",
-              "factor": 4.0,
-              "original_max_position_embeddings": 32768
-            },
-            "max_model_len": 131072
-          },
-          "dtype": "float16",
-          "tensor_parallel_size": 1,
-          "enforce_eager": true,
-          "seed": 7,
-          "attention_config": {
-            "backend": "TRITON_ATTN"
-          },
-          "kv_cache_memory_bytes": 17179869184,
-          "gpu_memory_utilization": 0.8,
-          "max_num_seqs": 1,
-          "max_num_batched_tokens": 2048,
-          "enable_chunked_prefill": true
+        "rope_parameters": {
+          "rope_theta": 1000000,
+          "rope_type": "yarn",
+          "factor": 4.0,
+          "original_max_position_embeddings": 32768
         },
-        "actual_engine_config": {
-          "dtype": "torch.float16",
-          "max_model_len": 131072,
-          "seed": 7,
-          "tp": 1,
-          "enforce_eager": true,
-          "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
-          "rope_parameters": {
-            "rope_theta": 1000000,
-            "rope_type": "yarn",
-            "factor": 4.0,
-            "original_max_position_embeddings": 32768
-          },
-          "block_size": 16,
-          "num_gpu_blocks": 9362,
-          "kv_cache_memory_bytes": 17179869184
-        }
+        "block_size": 16,
+        "num_gpu_blocks": 9362,
+        "kv_cache_memory_bytes": 17179869184,
+        "async_scheduling": false,
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "tensor_parallel_size": 1,
+        "input": "Unmodified original37Token three-messagechat,temp0.8/top_p0.95/max128; no new long-input probe."
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/context_extension/context_extension_offline.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r67_native_context_official",
-        "comparison": "Frozen Native source382f retained;adapter not imported inNative. Same10-filecheckpoint,23relevantupstreamwheelRECORDfiles,physicalGPU,inputs,dtype,YaRN,constructor andSamplingParams. NewJittor source7c50d."
+        "backend": "Native PyTorch-vLLM",
+        "run_id": "b_r159_native_context_original",
+        "comparison": "Same checkpoint, actualFP16/TP1/eager/TRITON/YaRN/sampling, prompt37 and physicalGPU; matched fullfirstRaw."
       },
       "tolerances": {
         "l2": "Descriptive Raw FP16 first generated position audit only;no bitwise or universal numerical threshold."
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
         "parameter_devices": [
           "cuda:0"
         ],
+        "parameter_dtypes": [
+          "torch.float16"
+        ],
+        "same_physical_GPU_verified_privately": true,
         "fallback_count": 0
       },
       "performance": {},
       "evidence": [
-        "r68_jittor_context_official",
-        "r68_jittor_context_checkpoint_cap",
-        "r67_native_context_official",
-        "r67_native_context_long",
-        "r67_native_context_checkpoint_cap",
-        "/home/chk/jittor-lab/_state/support-context-current-main-b-r68/CURRENT_CONTEXT_INDEPENDENT_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-context-extension-b-r67/CONTEXT_INDEPENDENT_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-context-extension-b-r67/CONTEXT_GROUP_CONTRACT_REVIEW.json"
+        "b_r159_native_context_original",
+        "b_r159_jittor_context_original",
+        {
+          "artifact": "private-evidence:support-second-round-ngram-reference-b-r307/INDEPENDENT_CONTEXT_FROZEN_PAIR_AUDIT.json",
+          "sha256": "80c97ea66d7be41608f72017dd341f1177f574f7b18f227f7218a497c811bc47"
+        },
+        {
+          "artifact": "private-evidence:support-context-new-pin-b2-r159/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "f11bd605e34842c2b8f7f6161237a35663f3abe3428bb38dabfd1254559445a1"
+        }
       ],
       "limitations": [
-        "This official source is complete for the original Qwen3-0.6B FP16 TP1 eager TRITON_ATTN declaration. The whole Context group remains PARTIAL because the separate official qwen_1m_offline.py is blocked.",
-        "The official input is 37 tokens. max_model_len=131072 and actual KV capacity=149792 do not prove a full-length input. The 32769-token probe exceeds the YaRN original value 32768; only the separate 40961-token probe exceeds the checkpoint native limit 40960. Both probes are supplemental; neither replaces the official original or 1M workflow.",
-        "Full-vocabulary Raw FP16 at the first generated position only. Later 11 Raw positions, Processed Logits, Logprobs, Attention intermediate outputs and elementwise KV outputs are NOT_COLLECTED. Token equality does not imply bitwise tensor equality.",
-        "Default compilation, other dtypes/models and full 131K/1M inputs remain unverified. Qwen3-0.6B is the original model for this source.",
-        "The complete frozen pair at 382f38c is retained separately from the latest 7c50d0d regression. Old run SHAs and raw outputs are preserved."
+        "ActualoriginalQwen3-0.6B FP16TP1 eagerTRITON_ATTN seed7, original37tokenChat/temp0.8/top_p0.95/max128; no added131Krequirement or input truncation.",
+        "Configurationmaxlen131072 and actualKVcapacity149792 verified; short37token generation is not full131K or beyondcheckpoint input evidence. Old32769/40961 probes remain historical and separate, not currentruns.",
+        "Full151936vocabRaw atfirstgeneratedposition only, actualFP16storedfloat32. LaterRaw/ProcessedLogits/Logprobs/Attentionintermediates/elementwiseKV NOT_COLLECTED.",
+        "Exactmatchedoriginalinput/row/position/stage/dtype; completeactualToken IDs/finish retained. No universalbitwise/tolerance/quality/performance claim.",
+        "WholeContextExtension remainsPARTIAL: mandatoryqwen_1m source lacks required7B1Mcheckpoint; oldseparateGloo evidence not relabeled as new2e source-specific failure.",
+        "No Framework/product/formalcontract edit, globalCoreprofile/trace, longprobe or modeldownload."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-13",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6307,9 +6287,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "scope": "This original short-chat source complete; whole Context Extension remains PARTIAL pending separate required7B1M source.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "7c50d0dbf5eec6ccaa4071c3fddd7ffb6440c7c8",
@@ -6344,15 +6324,28 @@
             }
           },
           "selection": {
-            "reason": "Completefirstofficialsource;secondgroupmemberblocked,so no whole-taskPASS.",
+            "reason": "Complete existing seven-condition original short-chat declaration; reuse real F2e frozen pair, no repeated model. Separate1M source not covered.",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-context-current-main-b-r68/run_case.py jittor jittor_official_03",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-context-extension-b-r67/run_case.py native native_official_02"
+            "command": "<JITTOR_PYTHON> -B <FROZEN_R159>/run_context.py jittor jittor_official_01",
+            "reference_command": "<NATIVE_PYTHON> -B <FROZEN_R159>/run_context.py native native_official_01"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r68_jittor_context_official"
+          "run_id": "b_r159_jittor_context_original",
+          "l1_status": "PASS_ALL7_EXISTING_ORIGINAL_SHORT_CHAT_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full151936vocabulary first generated-position actualFP16 Raw only, matched original37Token prompt/positions0..36/row0/stage/dtype. Later Raw/Processed/Logprobs/KV NOT_COLLECTED; no fresh long input or full131K/1M proof."
+          },
+          "version_review": {
+            "current_adapter_commit": "ee2ade0d91660d16a4513aa3ee5beefe399fbcaa",
+            "kind": "cuda-recorded-dtype",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r299_jittor_existing_kv_attention_float16"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -8738,17 +8731,18 @@
         "sampling_temperature": 0,
         "max_tokens": 64,
         "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
-        "same_physical_GPU_verified_privately": true,
-        "tensor_parallel_size": 1
+        "same_physical_GPU_verified_privately": false,
+        "tensor_parallel_size": 1,
+        "comparison_device_scope": "Native GPU0 vs frozen Jittor GPU4; distinct physical RTX4090/SM89 cards, disclosed rather than presumed same UUID."
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/speculative_decoding/spec_decode_offline.py"
       ],
       "oracle": {
-        "backend": "Independent NativePyTorch-vLLM0.29 actualowner1/privatefinalization",
-        "run_id": "b_r211_native_ngram_original_harness_finalize_error",
-        "comparison": "Completeoriginal4outputs/counters andRaw retained, independentexit0 formalreference NOT established."
+        "backend": "Native PyTorch-vLLM",
+        "run_id": "b_r307_native_ngram_lifecycle_reference",
+        "comparison": "Same actual checkpoint/tokenizer, public engine configuration, prompts and sampling; distinct physical RTX4090 cards and full source-batch differences disclosed."
       },
       "tolerances": "Official script: exact complete output token sequences. Independent numerical audit: exact raw logits, public logprobs and ranks.",
       "device_execution": {
@@ -8762,8 +8756,15 @@
         "fallback_count": 0,
         "all_parameters_jittor_vars": true,
         "Jittor_owner_Core_exit0": true,
-        "Native_reference_owner_exit": 1,
-        "Native_final_Core_wait": "NOT_COLLECTED"
+        "Native_reference_owner_exit": 0,
+        "Native_final_Core_wait": [
+          {
+            "name": "EngineCore",
+            "exitcode": 0,
+            "alive": false
+          }
+        ],
+        "Native_reference_run_id": "b_r307_native_ngram_lifecycle_reference"
       },
       "performance": "This installed-combination audit is for correctness; previous benchmark figures retain their original baseline.",
       "evidence": [
@@ -8791,19 +8792,24 @@
         {
           "artifact": "private-evidence:support-ngram-partial-register-b-r213/PRIMARY_B_NGRAM_PARTIAL_AUDIT.json",
           "sha256": "57460d6dd04eb39ee4bb7fad7290a4bd6ff230735de867ae62a86f827f447a8f"
+        },
+        "b_r307_native_ngram_lifecycle_reference",
+        "b_r307_jittor_ngram_frozen_reanalysis",
+        {
+          "artifact": "private-evidence:support-second-round-ngram-reference-b-r307/INDEPENDENT_NGRAM_NEW_REFERENCE_AUDIT.json",
+          "sha256": "835ac02424995242dd7c3249e8dd51feaba8beb7ae54725c8f1408cb63509f34"
         }
       ],
       "limitations": [
-        "Selected Qwen3-0.6B BF16, TP1, eager, TRITON_ATTN configuration: four random 128-Token inputs and max64 output Tokens, ngram k2 and lookup1..4. These are selected existing CLI settings, not script defaults. Dataset seed7; original engine seed0 retained.",
-        "Native completed all four original outputs (256 Tokens) and printed speculative counters, then the private JSON finalizer failed on a tuple key. Actual owner exit1 is retained; final Native worker snapshot and Core wait were not collected. Jittor owner/Core exit0 and fallback0.",
-        "Formal L2 remains not_evaluated because the successful Native reference lifecycle gate is unmet. Complete private Token, first-Prefill Raw and counter comparisons are retained separately as numerical_comparison, without a formal descriptive_complete claim.",
-        "Three full 64-Token outputs match. Request3 diverges at Token1: Native Raw has an exact maximum tie (23364 and128076 at9.8125); Jittor has a unique maximum128076 at9.875. Both actual choices belong to their own Raw maximum set. Whole source-batch compositions differ; no Adapter bug or numerical cause is attributed.",
-        "The 607744 first-Prefill BF16 values are stored losslessly as FP32. Per-request input, positions, selected row, stage and dtype match; full source-batch differences are explicit. Later Raw, Processed Logits, logprobs and full KV were not collected.",
-        "Historical d4f1/F2e FlashInfer failure remains at its actual source. The current official sampler0 configuration is supported. The prior2ce116/F2e four-request publication is retained, but its external raw archive was unavailable to this bounded audit. Old 0a23 position49 and MaxAbs0.5078125 evidence is unchanged.",
-        "The whole three-source/four-case Speculative Decoding task remains PARTIAL. Hidden-state FX, MLP draft-model requirements and other Eagle/MTP/custom workflows are not covered. No general losslessness or performance claim."
+        "Only selected official Ngram Qwen0.6B BF16 TP1 eager V1 TRITON k2/lookup1..4 random128x4/max64. Hidden-state FX and MLP dedicated checkpoints remain separate blockers; whole Speculative Decoding staysPARTIAL.",
+        "New Native GPU0 and frozen Jittor GPU4 are distinct physical RTX4090 cards; same CUDA/SM89 family, not falsely same UUID. This difference and actual source-batch composition are disclosed; no identical hardware placement or full batch peer equality claim.",
+        "Strict per-request first-prefill input/position/row/stage/dtype matched; complete source batch metadata and differences retained. Only four complete first-Prefill BF16 arrays, storedFP32; laterRaw/Processed/logprobs/KV NOT_COLLECTED.",
+        "Three full64Token outputs equal; request3 firstToken differs, both selections belong to their own exact Raw maximum sets. No new threshold, forced sampler, semantic quality equivalence or numerical rootcause claim.",
+        "Original Native R211 owner1/private finalization failure remains unchanged; new successful reference uses already verified private JSON-only fix, not a relabeled exit. No successful Jittor/context/model rerun.",
+        "Old Native owner1 and missing durable Core wait remain in the immutable R211 record; new Native owner/Core0 is a separate execution, frozen Jittor reanalysis is not another model run."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-21",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -8813,22 +8819,22 @@
         },
         "cuda": {
           "status": "partial",
-          "run_id": "b_r211_jittor_ngram_original",
+          "run_id": "b_r307_jittor_ngram_frozen_reanalysis",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
           "coverage_complete": false,
-          "l1_status": "JITTOR_ORIGINAL_WORKFLOW_COMPLETE_REFERENCE_FINALIZATION_GAP",
+          "l1_status": "PASS_SELECTED_ORIGINAL_NGRAM_NEW_NATIVE_REFERENCE_LIFECYCLE_COMPLETE",
           "l2_audit": {
-            "status": "not_evaluated",
-            "reason": "Nativeactualprivateowner1 and missingfinalCorewait/worker_after prevent a formalexit0 reference; completeprivatenumericalcomparison exists separately."
+            "status": "descriptive_complete",
+            "scope": "Four complete matched original first-Prefill BF16 Raw rows,607744values storedFP32; same per-request token history/position/row/stage/dtype and public runtime configuration. Full actual source-batch compositions differ and are disclosed, not asserted identical. Distinct physical RTX4090 cards. Later Raw/Processed/logprobs/KV NOT_COLLECTED. Three64Tokenoutputs equal; request3 firstToken differs and each actual selection belongs to own exact Raw maximum set. No numeric threshold or performance claim."
           },
-          "scope": "SelectedNgramneworiginalresult only; wholeSpeculativePARTIAL, no formalL2pass",
+          "scope": "Selected official Ngram workflow with complete Native/Jittor lifecycle; whole speculative task PARTIAL.",
           "selection": {
-            "reason": "RevisitoldSampler-onlyblock via officialsampler0 and current2e existinglocalQwen; preserve published2ce record and Nativeharnessfinalizationgap.",
-            "target_level": "L1",
-            "command": "Unchangedofficial spec_decode_offline.py; --methodngram/Qwen3-0.6B/random4x128/max64/k2/lookup1..4/TP1/eager/datasetseed7,declaredBF16TRITON/KV512MiB/batch512/util.5",
-            "reference_command": "Same source/config/GPU Nativeactualoriginalmaincompleted; owner1privatefinalization, not a formalpassingreference"
+            "reason": "Only fill prior Native actualowner1/formal reference gap; frozen successful Jittor reused, whole speculative group still incomplete.",
+            "target_level": "L2",
+            "command": "Reuse frozen R211 original Jittor CLI workflow; postprocess only, no new Jittor execution.",
+            "reference_command": "<NATIVE_PYTHON> -B <R307>/run_ngram.py native native_ngram_reference_01"
           },
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
