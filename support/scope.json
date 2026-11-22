@@ -83573,10 +83573,10 @@
       "catalog_refs": [
         "example:examples/deployment/sagemaker-entrypoint.sh"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -83584,24 +83584,41 @@
       },
       "models": [
         {
-          "checkpoint": "/home/chk/models/Qwen3-0.6B",
+          "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
         }
       ],
       "parameters": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
         "dtype": "float32",
-        "input": "Original SageMaker shell maps SM_VLLM_* arguments. GET/POST ping; Completion/Chat x nonstream/stream invocations, fixed original request payloads,16-token cap, greedy, return_token_ids and Top2 Logprobs; chat nonthinking.",
         "tensor_parallel_size": 1,
+        "tp": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
         "attention_backend": "TRITON_ATTN",
         "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
         "port": 8080,
         "supervisor_configuration": {
           "autorestart": true,
           "stopasgroup": false,
-          "killasgroup": false,
-          "reason": "vLLM API owner manages EngineCore shutdown; prevent a duplicate group SIGTERM"
-        }
+          "killasgroup": false
+        },
+        "same_physical_GPU_verified_privately": true,
+        "input": "Original SageMaker shell maps SM_VLLM_* scalar/emptyflag/JSON arguments. GET/POST ping; fixed four completion/chat nonstream/stream invocations, original prompts, greedy16cap/returnTokenIDs/top2LP, chat nonthinking."
       },
       "test_nodes": [],
       "official_examples": [
@@ -83609,12 +83626,11 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r55_native_sagemaker",
-        "comparison": "Same original shell/checkpoint/FP32/TP1/TRITON/seed7/GPU0/supervisor deployment config. All4 Token sequences/text exact; sampled and Top2 returned Logprob metrics, finite values and all OS exits audited."
+        "run_id": "b_r233_native_sagemaker",
+        "comparison": "Same unchanged original shell/model/tokenizer/FP32/TP1/TRITON/seed7/GPU/public supervision/resource selection, all4 invocations and full accepted histories. Returned LP descriptive audit; real actual exits0."
       },
       "tolerances": {},
       "device_execution": {
-        "gpu_uuid": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
         "parameter_devices": [
           "cuda:0"
         ],
@@ -83622,19 +83638,23 @@
       },
       "performance": {},
       "evidence": [
-        "r55_native_sagemaker",
-        "r55_jittor_sagemaker",
-        "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/SAGEMAKER_FULL_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/SAGEMAKER_FINAL_PLAN.json",
-        "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/SAGEMAKER_SETUP_REVIEW.json"
+        "b_r233_native_sagemaker",
+        "b_r233_jittor_sagemaker",
+        "private-evidence:support-sagemaker-new-pin-b2-r233/SAGEMAKER_FULL_AUDIT.json",
+        "private-evidence:support-sagemaker-new-pin-b2-r233/FROZEN_EVIDENCE_MANIFEST.json",
+        {
+          "artifact": "private-evidence:support-sagemaker-independent-register-b-r245/INDEPENDENT_SAGEMAKER_COMPLETE_AUDIT.json",
+          "sha256": "eaf53975da97270271dde79656a6cc144d800708b87c722fb294aed8436b6383"
+        }
       ],
       "limitations": [
-        "Complete selected local SageMaker entrypoint/API workflow, FP32 TP1 with real supervision. No AWS cloud provisioning, S3 model download or crash-recovery policy claim.",
-        "Requires public supervisor program stopasgroup=false and killasgroup=false so vLLM API owner manages EngineCore shutdown. Default group-signaling Native run native_sagemaker_03 remains FAIL: API/supervisor0 but Core-15 from repeated SIGTERM; never relabeled PASS. Initial controller attempts01/02 also retained, not acceptance samples.",
-        "Only returned API sampled/Top2 Logprobs and Token IDs audited. Raw/Processed Logits, prompt Logprobs and KV bytes NOT_COLLECTED. No numerical threshold or otherdtype/multiGPU claim."
+        "Selected local official SageMaker shell workflow only; no AWS cloud provisioning/S3 download/crash-recovery acceptance.",
+        "All returned sampled/commonTop2 LP at equal Token history; optional Raw only first5-input completion row full151936FP32; laterRaw/Processed/internalKV NOT_COLLECTED.",
+        "No numerical threshold, otherdtype/multiGPU/defaultcompilation or performance claim.",
+        "No globalprofile/trace; observation install/JSON Host tooling corrected before model launch, no failed model run or extra request."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-12",
+      "reviewed_at": "2026-11-22",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -83643,9 +83663,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "scope": "Selected local SageMaker model deployment workflow. No AWS cloud provisioning/S3/crash-recovery or default group-signaling/default compilation claim.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "88e2c05f87764c51a2d3ab5c48d5579129291e1d",
@@ -83679,15 +83699,28 @@
             }
           },
           "selection": {
-            "reason": "Complete original environment-to-CLI task with all4 APIs and real supervisor lifecycle. Public single-parent stop configuration; all required assertions remain, including every OS exit0.",
+            "reason": "Full unchanged official local SageMaker shell workflow and original11 conditions, real installed supervisor, all four invocations and process lifecycle, new independently paired F2e representative. Public .25 resource selection+manual512MiBKV declared and identical on both backends.",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_sagemaker.py jittor jittor_sagemaker_01",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_sagemaker.py native native_sagemaker_04"
+            "command": "<existing-python> <private-run_sagemaker.py> jittor jittor_01",
+            "reference_command": "<existing-python> <private-run_sagemaker.py> native native_01"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r55_jittor_sagemaker"
+          "run_id": "b_r233_jittor_sagemaker",
+          "l1_status": "PASS_COMPLETE_SELECTED_LOCAL_ENTRYPOINT",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All156 actual returned sampled/commonTop2 Logprob numeric elements across four invocations, strict matching full generated Token IDs and prompt/history. No threshold, no laterRaw/Processed/KV claim."
+          },
+          "version_review": {
+            "current_adapter_commit": "46af9538deaf31400989cabc990bc840f6821eaa",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r246_jittor_existing_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"

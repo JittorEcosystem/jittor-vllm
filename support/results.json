@@ -85415,6 +85415,582 @@
         "artifact": "private-evidence:support-stage-metadata-independent-b-r246/INDEPENDENT_STAGE_AND_PIPELINE_AUDIT.json",
         "sha256": "435f2b8beeaf5d768a59a7c62c6dd2b23af1d60ce97757a7ef765a78f486a1bf"
       }
+    },
+    "b_r233_native_sagemaker": {
+      "run_type": "one_actual_original_SageMaker_entrypoint_with_one_model_service_and_real_supervisor",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/sagemaker-entrypoint.sh": "7f57f57a836ef14fc110f9e4d4c241b824b18ecd16d066743a6386895b4611aa"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged shell deployment workflow, four invocation request modes and GET/POST ping; not pytest nodes or six executions. Two backend records represent two actual services total.",
+      "actual_model_services": 1,
+      "actual_original_entrypoint_processes": 1,
+      "actual_invocation_requests": 4,
+      "returned_Token_counts": [
+        16,
+        16,
+        10,
+        10
+      ],
+      "total_returned_Tokens": 52,
+      "exit_code": 0,
+      "exit_code_scope": "Actual original shell exec standard-supervisor process returned0; actual private controller also returned0. Real supervisor/API and held Core process separately verified0.",
+      "API_owner_exit_code": 0,
+      "supervisor_exit_codes": [
+        0
+      ],
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "tp": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "port": 8080,
+        "supervisor_configuration": {
+          "autorestart": true,
+          "stopasgroup": false,
+          "killasgroup": false
+        },
+        "same_physical_GPU_verified_privately": true,
+        "input": "Original SageMaker shell maps SM_VLLM_* scalar/emptyflag/JSON arguments. GET/POST ping; fixed four completion/chat nonstream/stream invocations, original prompts, greedy16cap/returnTokenIDs/top2LP, chat nonthinking."
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/native_01/receipt.json",
+        "sha256": "93a91181ac963c560c053f8017a9a4f3a557ff913b50b3db0a4703c94740e67c"
+      },
+      "raw_artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/SAGEMAKER_FULL_AUDIT.json",
+      "raw_sha256": "356f73b2678fc7ffc27b6f1188ca1442935d4d9f170d40cf20c6b850dc01d793",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/native_01/accepted_outputs.jsonl",
+        "sha256": "e213bcd4a3f72a9a5d3803fe9465c6e40e59cef1d5b398d46b94dd6e4eb1d157"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/native_01/manager.json",
+        "sha256": "f2e2cccee4c3b7bc3180ad8b4939358b61e60541cd47216632e61ab6f9528e29"
+      },
+      "supervisor_wait": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/native_01/supervisor_wait.json",
+        "sha256": "015a8d35a1fbff1a48cea1cd6542367eadf7dc8bd36d7e665a345e0ecb58ec7f"
+      },
+      "supervisor_configuration_artifact": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/native_01/supervisord.conf",
+        "sha256": "1a28944b5c72291af5696a8297bdfbd41b6de83213c11e621206a1cfdfd6b0b1"
+      },
+      "server_log": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/native_01/stdout.log",
+        "sha256": "3f6be867443d3113a2f91f5dae7afde6ca38913966f45afec9d4a93b786f90fa"
+      },
+      "resource_watch": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/native_01/resource_watch.json",
+        "sha256": "e348a227e2e4ee26427dc44cc055e6e8f812412a2fe19e88515f8a0a1807ab0b"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/MODEL_ACTUAL_FILE_IDENTITY.json",
+        "sha256": "6c93fe166767f42674610fdf23b543003d5e2bc7eafd330e1cc96b4cdf86c573"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "6773d9fb7069a6ebe0a531e6052b188b0be4c5e47b5f94e71af601d5cb95ccc6"
+      },
+      "global_profile": null,
+      "global_trace": null,
+      "command": [
+        "/bin/bash",
+        "-x",
+        "<unchanged-official-sagemaker-entrypoint.sh>"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "limitations": [
+        "Selected local official SageMaker shell workflow only; no AWS cloud provisioning/S3 download/crash-recovery acceptance.",
+        "All returned sampled/commonTop2 LP at equal Token history; optional Raw only first5-input completion row full151936FP32; laterRaw/Processed/internalKV NOT_COLLECTED.",
+        "No numerical threshold, otherdtype/multiGPU/defaultcompilation or performance claim.",
+        "No globalprofile/trace; observation install/JSON Host tooling corrected before model launch, no failed model run or extra request."
+      ],
+      "numerical_comparison_summary": {
+        "role": "Independent actual exit0 Native reference; full audit attached only to Jittor run.",
+        "paired_run_id": "b_r233_jittor_sagemaker"
+      }
+    },
+    "b_r233_jittor_sagemaker": {
+      "run_type": "one_actual_original_SageMaker_entrypoint_with_one_model_service_and_real_supervisor",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "official_source_sha256": {
+        "examples/deployment/sagemaker-entrypoint.sh": "7f57f57a836ef14fc110f9e4d4c241b824b18ecd16d066743a6386895b4611aa"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One unchanged shell deployment workflow, four invocation request modes and GET/POST ping; not pytest nodes or six executions. Two backend records represent two actual services total.",
+      "actual_model_services": 1,
+      "actual_original_entrypoint_processes": 1,
+      "actual_invocation_requests": 4,
+      "returned_Token_counts": [
+        16,
+        16,
+        10,
+        10
+      ],
+      "total_returned_Tokens": 52,
+      "exit_code": 0,
+      "exit_code_scope": "Actual original shell exec standard-supervisor process returned0; actual private controller also returned0. Real supervisor/API and held Core process separately verified0.",
+      "API_owner_exit_code": 0,
+      "supervisor_exit_codes": [
+        0
+      ],
+      "actual_Core_waits": [
+        {
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count": 226,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen3-0.6B",
+        "tokenizer": "Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "tp": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.25,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "port": 8080,
+        "supervisor_configuration": {
+          "autorestart": true,
+          "stopasgroup": false,
+          "killasgroup": false
+        },
+        "same_physical_GPU_verified_privately": true,
+        "input": "Original SageMaker shell maps SM_VLLM_* scalar/emptyflag/JSON arguments. GET/POST ping; fixed four completion/chat nonstream/stream invocations, original prompts, greedy16cap/returnTokenIDs/top2LP, chat nonthinking."
+      },
+      "receipt": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/jittor_01/receipt.json",
+        "sha256": "28a9f1f7227b2df0bc70714ea1810398807451ff4e8b7a75e158b7e09ca818b4"
+      },
+      "raw_artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/SAGEMAKER_FULL_AUDIT.json",
+      "raw_sha256": "356f73b2678fc7ffc27b6f1188ca1442935d4d9f170d40cf20c6b850dc01d793",
+      "accepted_outputs": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/jittor_01/accepted_outputs.jsonl",
+        "sha256": "651a69f02207ec462374ef1ab7ecc912e94857ee375ba709d7532866abf21177"
+      },
+      "manager": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/jittor_01/manager.json",
+        "sha256": "fd08303ff76a88e83d4cf33bbea0a86fa0947eceb4e81785ed597586767a8a15"
+      },
+      "supervisor_wait": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/jittor_01/supervisor_wait.json",
+        "sha256": "6fde057d61dc1d8a05527b8f128040d66ce42bce21d8695a7419e7cd49bef9c7"
+      },
+      "supervisor_configuration_artifact": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/jittor_01/supervisord.conf",
+        "sha256": "6f263918c612d01d07aa20160e9e2336fadc14ee97aad76c9a9f22d71af43d50"
+      },
+      "server_log": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/jittor_01/stdout.log",
+        "sha256": "d81253ebd95315455a40a8f07087f127ab3beb6307298392bf13dded847a8494"
+      },
+      "resource_watch": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/jittor_01/resource_watch.json",
+        "sha256": "50479a60f08cbfc5cdd8a17b48c2eb4935c17bd3c6c7d8c07eba1ac87f16a428"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/MODEL_ACTUAL_FILE_IDENTITY.json",
+        "sha256": "6c93fe166767f42674610fdf23b543003d5e2bc7eafd330e1cc96b4cdf86c573"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "6773d9fb7069a6ebe0a531e6052b188b0be4c5e47b5f94e71af601d5cb95ccc6"
+      },
+      "global_profile": null,
+      "global_trace": null,
+      "command": [
+        "/bin/bash",
+        "-x",
+        "<unchanged-official-sagemaker-entrypoint.sh>"
+      ],
+      "full_exact_commands_in_receipt": true,
+      "limitations": [
+        "Selected local official SageMaker shell workflow only; no AWS cloud provisioning/S3 download/crash-recovery acceptance.",
+        "All returned sampled/commonTop2 LP at equal Token history; optional Raw only first5-input completion row full151936FP32; laterRaw/Processed/internalKV NOT_COLLECTED.",
+        "No numerical threshold, otherdtype/multiGPU/defaultcompilation or performance claim.",
+        "No globalprofile/trace; observation install/JSON Host tooling corrected before model launch, no failed model run or extra request."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_is_jittor": true,
+      "frontend_active": true,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r233_native_sagemaker",
+        "raw_artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/SAGEMAKER_FULL_AUDIT.json",
+        "raw_sha256": "356f73b2678fc7ffc27b6f1188ca1442935d4d9f170d40cf20c6b850dc01d793",
+        "outputs": {
+          "completion_nonstream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 2.3655593395233154e-07,
+            "mean_abs": 9.371433407068253e-08,
+            "p99_abs": 2.3599714040756226e-07,
+            "rmse": 1.2050374839384606e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 3.5905538747412665e-05,
+              "mean": 3.815711169407716e-06,
+              "p99": 3.171057890745536e-05
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "completion_nonstream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 32,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 1.1204974725842476e-07,
+            "p99_abs": 4.76837158203125e-07,
+            "rmse": 1.80789059271848e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 32,
+              "zero_reference_count": 0,
+              "max": 3.5905538747412665e-05,
+              "mean": 1.924566080186127e-06,
+              "p99": 2.7235955078167617e-05
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "completion_stream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 16,
+            "max_abs": 2.3655593395233154e-07,
+            "mean_abs": 9.371433407068253e-08,
+            "p99_abs": 2.3599714040756226e-07,
+            "rmse": 1.2050374839384606e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 16,
+              "zero_reference_count": 0,
+              "max": 3.5905538747412665e-05,
+              "mean": 3.815711169407716e-06,
+              "p99": 3.171057890745536e-05
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "completion_stream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 32,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 1.1204974725842476e-07,
+            "p99_abs": 4.76837158203125e-07,
+            "rmse": 1.80789059271848e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 32,
+              "zero_reference_count": 0,
+              "max": 3.5905538747412665e-05,
+              "mean": 1.924566080186127e-06,
+              "p99": 2.7235955078167617e-05
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_nonstream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 10,
+            "max_abs": 2.3096799850463867e-07,
+            "mean_abs": 7.971448212629184e-08,
+            "p99_abs": 2.209095509897452e-07,
+            "rmse": 1.0850028065112327e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 10,
+              "zero_reference_count": 0,
+              "max": 0.007999937499534603,
+              "mean": 0.0009489974710623894,
+              "p99": 0.0073920213518299995
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_nonstream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 20,
+            "max_abs": 2.384185791015625e-07,
+            "mean_abs": 6.965956345084123e-08,
+            "p99_abs": 2.384185791015625e-07,
+            "rmse": 1.1081985414413411e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 20,
+              "zero_reference_count": 0,
+              "max": 0.007999937499534603,
+              "mean": 0.0004745086181198898,
+              "p99": 0.006716558965491541
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_stream_sampled_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 10,
+            "max_abs": 2.3096799850463867e-07,
+            "mean_abs": 7.971448212629184e-08,
+            "p99_abs": 2.209095509897452e-07,
+            "rmse": 1.0850028065112327e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 10,
+              "zero_reference_count": 0,
+              "max": 0.007999937499534603,
+              "mean": 0.0009489974710623894,
+              "p99": 0.0073920213518299995
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "chat_stream_returned_top_logprobs": {
+            "dtype": "Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED",
+            "elements": 20,
+            "max_abs": 2.384185791015625e-07,
+            "mean_abs": 6.965956345084123e-08,
+            "p99_abs": 2.384185791015625e-07,
+            "rmse": 1.1081985414413411e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), N!=0; no floor",
+              "nonzero_reference_count": 20,
+              "zero_reference_count": 0,
+              "max": 0.007999937499534603,
+              "mean": 0.0004745086181198898,
+              "p99": 0.006716558965491541
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "configuration": "completion_nonstream",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_1based": null,
+            "native_finish": "length",
+            "jittor_finish": "length"
+          },
+          {
+            "configuration": "completion_stream",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_1based": null,
+            "native_finish": "length",
+            "jittor_finish": "length"
+          },
+          {
+            "configuration": "chat_nonstream",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_1based": null,
+            "native_finish": "stop",
+            "jittor_finish": "stop"
+          },
+          {
+            "configuration": "chat_stream",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_1based": null,
+            "native_finish": "stop",
+            "jittor_finish": "stop"
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen3-0.6B",
+          "tokenizer": "Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tensor_parallel_size": 1,
+          "tp": 1,
+          "enforce_eager": true,
+          "compilation_config": {
+            "mode": 0
+          },
+          "attention_backend": "TRITON_ATTN",
+          "seed": 7,
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 1024,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.25,
+          "enable_prefix_caching": false,
+          "enable_chunked_prefill": false,
+          "async_scheduling": false,
+          "port": 8080,
+          "supervisor_configuration": {
+            "autorestart": true,
+            "stopasgroup": false,
+            "killasgroup": false
+          },
+          "same_physical_GPU_verified_privately": true,
+          "input": "Original SageMaker shell maps SM_VLLM_* scalar/emptyflag/JSON arguments. GET/POST ping; fixed four completion/chat nonstream/stream invocations, original prompts, greedy16cap/returnTokenIDs/top2LP, chat nonthinking."
+        },
+        "scope": "All156 actual returned sampled/commonTop2 Logprob numeric elements across four invocations, strict matching full generated Token IDs and prompt/history. No threshold, no laterRaw/Processed/KV claim."
+      },
+      "optional_first_prefill_Raw": {
+        "dtype": "torch.float32",
+        "elements": 151936,
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "p99_abs": 0.0,
+        "rmse": 0.0,
+        "relative_error": {
+          "definition": "abs(J-N)/abs(N), N!=0; no floor",
+          "nonzero_reference_count": 151936,
+          "zero_reference_count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "p99": 0.0
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "evidence": {
+          "artifact": "private-evidence:support-sagemaker-new-pin-b2-r233/OPTIONAL_FIRST_RAW_PAIR_AUDIT.json",
+          "sha256": "7df412e311692f86cb083ca13b531dfefdb735231f212c47703707dd6b04b9e0"
+        },
+        "scope": "Only first actual completion_nonstream, 5 promptTokens/positions0..4, full151936 FP32 row; optional description, not an added gate."
+      },
+      "passed_conditions": [
+        "unchanged_official_shell_and_real_supervisor",
+        "SM_environment_scalar_empty_flag_JSON_arguments",
+        "fixed8080_and_GET_POST_ping",
+        "all4_invocations_completion_chat_stream_nonstream",
+        "same_gpu_model_weights_dtype_seed_sampling_native_pair",
+        "all_returned_logprobs_descriptive_audit",
+        "matched_generated_token_ids_and_input_histories",
+        "finite_returned_numerical_values",
+        "real_cuda_and_fallback_zero",
+        "actual_API_Core_supervisor_entrypoint_OS_exit_zero",
+        "public_single_parent_supervision_configuration"
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -88024,6 +88600,13 @@
           "example:examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py": {
             "scope": "cuda-fp32",
             "reason": "Incremental current474b-to-candidate46af runtime change is only model_loader.py. It adds a pinned source/signature-guarded StageMissingLayer class-binding patch, retaining skipped delegates in a strong non-Module metadata owner. Existing original class, global Module traversal, tensor/weight math, normal child registration, Attention, sampling, buffers, kernels and pins are unchanged. CPU actual original reproduces leaked skipped.module.weight/buffer; actual installed vLLM no_init_weights/AutoWeightsLoader Native/Jittor CPU and CUDA fixtures preserve all legal live weights/buffers and stable storage, real transaction rollback keeps existing delegates usable and supports reinstall. Complete tiny live numeric values match, but meta/no-allocation semantics and full Encoder are not claimed. Exact46af current activation also passes six FP32/FP16/BF16 NHD/HND KVwrite-to-Attention fixtures against frozen Native arrays, fallback0/exit0. Previously reviewed source-to474b full delta and case justifications are retained in archived reviews; each new reviewed_changes entry enumerates its precise complete historical-source-to46af file difference. Historical original runs and all raw evidence keep their actual SHAs. Original declared ordinary models/operators do not use the skipped-language placeholder, while the selected Encoder proxy uses public full-model ec_both and no-rewrite; dedicated Encoder paths remain blocked and are not promoted.",
+            "regression_run_ids": [
+              "b_r246_jittor_existing_kv_attention_float32"
+            ]
+          },
+          "example:examples/deployment/sagemaker-entrypoint.sh": {
+            "scope": "cuda-fp32",
+            "reason": "Actual SageMaker b566 runtime/pins equal the prior474b content and remain recorded as b566; the sole complete source delta to current46af is model_loader.py StageMissingLayer metadata class-binding adaptation. The declared Qwen3 full-model FP32/TP1 eager SageMaker service uses no skipped-stage placeholder; official shell, standard supervisor, SM argument mapping, four HTTP invocation semantics, generation/logprob computations, weights, attention and dependency pins are unchanged. PR144 independent actual CPU/CUDA vLLM initialization/weight loading confirms legal parameters/buffers/child registration, delegate identity and lifetime, original call refusal, stable storage and rollback. The current46af FP32 NHD/HND KVwrite-to-Attention regression is realCUDA/TP1/TRITON/fallback0/exit0 and matches complete frozen Native arrays. It supplies the required same-dtype activation regression while the source review bounds this unrelated metadata change. Full R233 response/SSE/request-history/Logprob/optionalRaw/process evidence is independently rehashed/recomputed with no model rerun. This is changed-source reviewed reuse, not source equality and not a new-sha relabel of actual model runs.",
             "regression_run_ids": [
               "b_r246_jittor_existing_kv_attention_float32"
             ]
@@ -96439,6 +97022,28 @@
       "separate_Framework_sparse_API_gap": "NOT_FIXED",
       "full_Encoder_group": "PARTIAL; no whole-model acceptance",
       "hosted_Actions": "Inspect actual final head; billing zero-step refusal is not PASS"
+    },
+    "sagemaker_current_pin_complete": {
+      "actual_model_source": "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12",
+      "current_certificate_target": "46af9538deaf31400989cabc990bc840f6821eaa",
+      "changed_runtime_files": [
+        "jittor_vllm/model_loader.py"
+      ],
+      "independent_audit": {
+        "artifact": "private-evidence:support-sagemaker-independent-register-b-r245/INDEPENDENT_SAGEMAKER_COMPLETE_AUDIT.json",
+        "sha256": "eaf53975da97270271dde79656a6cc144d800708b87c722fb294aed8436b6383"
+      },
+      "original_conditions_unchanged": 11,
+      "actual_new_model_execution_in_this_registration": 0,
+      "actual_frozen_pair_records": [
+        "b_r233_native_sagemaker",
+        "b_r233_jittor_sagemaker"
+      ],
+      "all513old_runs_unchanged": true,
+      "source_review_scope": "cuda-fp32",
+      "current_dtype_regression_run_id": "b_r246_jittor_existing_kv_attention_float32",
+      "formal_task_increment": true,
+      "prior_default_group_signal_failure_retained": true
     }
   },
   "baseline_transition": {

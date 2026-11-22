@@ -1363,7 +1363,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r55 jittor sagemaker](#execution-r55-jittor-sagemaker) | Other nodes, models and devices |
+| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r233 jittor sagemaker](#execution-b-r233-jittor-sagemaker) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -1371,11 +1371,11 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/deployment/sagemaker-entrypoint.sh` | {"models": [{"checkpoint": "/home/chk/models/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "input": "Original SageMaker shell maps SM_VLLM_* arguments. GET/POST ping; Completion/Chat x nonstream/stream invocations, fixed original request payloads,16-token cap, greedy, return_token_ids and Top2 Logprobs; chat nonthinking.", "port": 8080, "seed": 7, "supervisor_configuration": {"autorestart": true, "killasgroup": false, "reason": "vLLM API owner manages EngineCore shutdown; prevent a duplicate group SIGTERM", "stopasgroup": false}, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same original shell/checkpoint/FP32/TP1/TRITON/seed7/GPU0/supervisor deployment config. All4 Token sequences/text exact; sampled and Top2 returned Logprob metrics, finite values and all OS exits audited.", "run_id": "r55_native_sagemaker"}; Not recorded | 98dff2a / 0a23c24 / 88e2c05 | ["Complete selected local SageMaker entrypoint/API workflow, FP32 TP1 with real supervision. No AWS cloud provisioning, S3 model download or crash-recovery policy claim.", "Requires public supervisor program stopasgroup=false and killasgroup=false so vLLM API owner manages EngineCore shutdown. Default group-signaling Native run native_sagemaker_03 remains FAIL: API/supervisor0 but Core-15 from repeated SIGTERM; never relabeled PASS. Initial controller attempts01/02 also retained, not acceptance samples.", "Only returned API sampled/Top2 Logprobs and Token IDs audited. Raw/Processed Logits, prompt Logprobs and KV bytes NOT_COLLECTED. No numerical threshold or otherdtype/multiGPU claim."] |
+| `example:examples/deployment/sagemaker-entrypoint.sh` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "compilation_config": {"mode": 0}, "dtype": "float32", "enable_chunked_prefill": false, "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Original SageMaker shell maps SM_VLLM_* scalar/emptyflag/JSON arguments. GET/POST ping; fixed four completion/chat nonstream/stream invocations, original prompts, greedy16cap/returnTokenIDs/top2LP, chat nonthinking.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_batched_tokens": 1024, "max_num_seqs": 2, "model": "Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "port": 8080, "same_physical_GPU_verified_privately": true, "seed": 7, "supervisor_configuration": {"autorestart": true, "killasgroup": false, "stopasgroup": false}, "tensor_parallel_size": 1, "tokenizer": "Qwen3-0.6B", "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same unchanged original shell/model/tokenizer/FP32/TP1/TRITON/seed7/GPU/public supervision/resource selection, all4 invocations and full accepted histories. Returned LP descriptive audit; real actual exits0.", "run_id": "b_r233_native_sagemaker"}; Not recorded | 98dff2a / 2e46cfc / b5668ef | ["Selected local official SageMaker shell workflow only; no AWS cloud provisioning/S3 download/crash-recovery acceptance.", "All returned sampled/commonTop2 LP at equal Token history; optional Raw only first5-input completion row full151936FP32; laterRaw/Processed/internalKV NOT_COLLECTED.", "No numerical threshold, otherdtype/multiGPU/defaultcompilation or performance claim.", "No globalprofile/trace; observation install/JSON Host tooling corrected before model launch, no failed model run or extra request."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/deployment/sagemaker-entrypoint.sh` / cuda | reason: Complete original environment-to-CLI task with all4 APIs and real supervisor lifecycle. Public single-parent stop configuration; all required assertions remain, including every OS exit0.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_sagemaker.py jittor jittor_sagemaker_01; reference_command: python /home/chk/jittor-lab/_state/support-next-tasks-b-r55/run_sagemaker.py native native_sagemaker_04 | Unverified (previous baseline: Verified); ["Complete selected local SageMaker entrypoint/API workflow, FP32 TP1 with real supervision. No AWS cloud provisioning, S3 model download or crash-recovery policy claim.", "Requires public supervisor program stopasgroup=false and killasgroup=false so vLLM API owner manages EngineCore shutdown. Default group-signaling Native run native_sagemaker_03 remains FAIL: API/supervisor0 but Core-15 from repeated SIGTERM; never relabeled PASS. Initial controller attempts01/02 also retained, not acceptance samples.", "Only returned API sampled/Top2 Logprobs and Token IDs audited. Raw/Processed Logits, prompt Logprobs and KV bytes NOT_COLLECTED. No numerical threshold or otherdtype/multiGPU claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/deployment/sagemaker-entrypoint.sh` / cuda | reason: Full unchanged official local SageMaker shell workflow and original11 conditions, real installed supervisor, all four invocations and process lifecycle, new independently paired F2e representative. Public .25 resource selection+manual512MiBKV declared and identical on both backends.; target_level: L2; command: &lt;existing-python> &lt;private-run_sagemaker.py> jittor jittor_01; reference_command: &lt;existing-python> &lt;private-run_sagemaker.py> native native_01 | Verified (previous baseline: Verified); ["Selected local official SageMaker shell workflow only; no AWS cloud provisioning/S3 download/crash-recovery acceptance.", "All returned sampled/commonTop2 LP at equal Token history; optional Raw only first5-input completion row full151936FP32; laterRaw/Processed/internalKV NOT_COLLECTED.", "No numerical threshold, otherdtype/multiGPU/defaultcompilation or performance claim.", "No globalprofile/trace; observation install/JSON Host tooling corrected before model launch, no failed model run or extra request."]; Selected local SageMaker model deployment workflow. No AWS cloud provisioning/S3/crash-recovery or default group-signaling/default compilation claim. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -11332,6 +11332,50 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r233-native-sagemaker"></a>
+
+### PyTorch — b r233 native sagemaker
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r233-jittor-sagemaker"></a>
+
+### Jittor — b r233 jittor sagemaker
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All156 actual returned sampled/commonTop2 Logprob numeric elements across four invocations, strict matching full generated Token IDs and prompt/history. No threshold, no laterRaw/Processed/KV claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| completion_nonstream_sampled_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 2.3655593395233154e-07 | 9.371433407068253e-08 | 2.3599714040756226e-07 | 1.2050374839384606e-07 | 3.171057890745536e-05 |
+| completion_nonstream_returned_top_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 4.76837158203125e-07 | 1.1204974725842476e-07 | 4.76837158203125e-07 | 1.80789059271848e-07 | 2.7235955078167617e-05 |
+| completion_stream_sampled_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 2.3655593395233154e-07 | 9.371433407068253e-08 | 2.3599714040756226e-07 | 1.2050374839384606e-07 | 3.171057890745536e-05 |
+| completion_stream_returned_top_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 4.76837158203125e-07 | 1.1204974725842476e-07 | 4.76837158203125e-07 | 1.80789059271848e-07 | 2.7235955078167617e-05 |
+| chat_nonstream_sampled_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 2.3096799850463867e-07 | 7.971448212629184e-08 | 2.209095509897452e-07 | 1.0850028065112327e-07 | 0.0073920213518299995 |
+| chat_nonstream_returned_top_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 2.384185791015625e-07 | 6.965956345084123e-08 | 2.384185791015625e-07 | 1.1081985414413411e-07 | 0.006716558965491541 |
+| chat_stream_sampled_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 2.3096799850463867e-07 | 7.971448212629184e-08 | 2.209095509897452e-07 | 1.0850028065112327e-07 | 0.0073920213518299995 |
+| chat_stream_returned_top_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 2.384185791015625e-07 | 6.965956345084123e-08 | 2.384185791015625e-07 | 1.1081985414413411e-07 | 0.006716558965491541 |
+
+Discrete: [{"configuration": "completion_nonstream", "first_token_divergence_1based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "completion_stream", "first_token_divergence_1based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "chat_nonstream", "first_token_divergence_1based": null, "jittor_finish": "stop", "native_finish": "stop", "text_equal": true, "token_ids_equal": true}, {"configuration": "chat_stream", "first_token_divergence_1based": null, "jittor_finish": "stop", "native_finish": "stop", "text_equal": true, "token_ids_equal": true}]
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
