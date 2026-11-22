@@ -127,3 +127,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 ## Pooling标量输出的Msgpack字节导出
 
 公开Framework对零维Tensor的默认`flatten()`仍有语义缺口。Adapter仅在固定vLLM的`serial_utils.tensor_data`局部绑定中，对原生CUDA后端产生的CPU FP32标量先构造共享存储的一元素视图，再调用原字节导出函数。编码器仍接收原零维对象，shape、dtype、阈值、OOB consumer及wire格式不变；其他shape、dtype、输出设备和后端保留原路径。安装核验固定helper源码与签名，支持事务回滚；不修改Framework或全局Tensor方法，不声明一般flatten问题已修复。
+
+## MoE专家输出归约binding
+
+CUDA私有`_moe_C.moe_sum`按Token和Hidden读取实际输入stride，沿TopK顺序以FP32累加后一次转换回匹配的FP32/FP16/BF16输出。可选int32/int64路由跳过负ID，int32 Expert映射跳过非本地Expert；没有路由时忽略映射，与固定Native入口一致。原位写入调用方连续输出，保留存储、偏移及既有别名，不分配整输入/输出临时副本。输入输出不可重叠；非负路由须能合法索引提供的映射，与Native调用前提相同。一个Triton Kernel提供保守的逐元素归约，不修改通用Tensor或Framework；尚无模型吞吐、分布式EP或完整量化MoE模型验收结论。
