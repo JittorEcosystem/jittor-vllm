@@ -84561,10 +84561,10 @@
       "catalog_refs": [
         "example:examples/observability/opentelemetry/dummy_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "157c56ce23932cb5323dd16486226b6030769853",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "8e0c75b9464d94fb5cd52e21896c5d173c58d593",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
@@ -84574,25 +84574,38 @@
         {
           "checkpoint": "facebook/opt-125m",
           "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
-          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "f443003abed31de6f57aa68f37355e586405b7ed697d921c10bb3acfa1e742dc"
+          "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"
         }
       ],
       "parameters": {
+        "model": "facebook/opt-125m",
+        "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
         "dtype": "float32",
-        "input": "Original prompt San Francisco is a;original Beam Search n=3,max_tokens=10,temperature=0.0,use_beam_search string true. No payload edits.",
         "tensor_parallel_size": 1,
-        "seed": 7,
+        "pipeline_parallel_size": 1,
+        "data_parallel_size": 1,
         "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
         "attention_backend": "TRITON_ATTN",
         "max_model_len": 1024,
-        "kv_cache_memory_bytes": 536870912,
         "max_num_seqs": 2,
-        "otlp_traces_endpoint": "grpc://127.0.0.1:15317",
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "seed": 7,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "input": "Byte-preserved official dummy_client: prompt San Francisco is a; n3, max_tokens10, use_beam_search string true, temperature0. Original trace context and real OTLP/gRPC protobuf export. One outerBeam call; complete internal request and3final choice TokenIDs retained.",
+        "same_physical_GPU_privately_verified": true,
+        "network_namespace": "Isolated loopback preserves original localhost8000 andgrpc endpoint; host service untouched",
+        "collector": "Standard OTLP/gRPC TraceService receiver preserving originalprotobuf",
         "otlp_client_service": "client-service",
-        "otlp_server_service": "vllm-server",
-        "collector": "Standard OTLP/gRPC TraceService protocol receiver,raw original protobuf retained"
+        "otlp_server_service": "vllm-server"
       },
       "test_nodes": [],
       "official_examples": [
@@ -84600,17 +84613,21 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r69_native_opentelemetry",
-        "comparison": "Same original OPT weights/tokenizer, dtype, payload, Beam parameters and physical GPU. Actual first Raw input tokens/positions match. Original Trace/parent identities are checked within each run; full final Token/text differences and floating errors are retained."
+        "run_id": "b_r261_native_opentelemetry",
+        "comparison": "Same byte-preserved client/payload, OPT FP32 eager TRITON/model config/GPU; per-backend real trace+parent linkage and complete3Beam choices, strict same-input first-prefill Raw only."
       },
       "tolerances": {
         "l2": "Descriptive first beam-prefill Raw FP32 only;no universal threshold orbitwise requirement. Trace identity/parent linkage,metadata structure/counts,finitevalues,HTTP andoriginalworkflow conditions asserted independently."
       },
       "device_execution": {
-        "gpu_uuid": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "parameter_count": 148,
         "parameter_devices": [
           "cuda:0"
         ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "same_GPU_verified_privately": true,
         "fallback_count": 0
       },
       "performance": {
@@ -84621,24 +84638,28 @@
         "followup_artifact": "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/AGENT_A_BEAM_AND_SHUTDOWN_FOLLOWUP.json"
       },
       "evidence": [
-        "r69_native_opentelemetry",
-        "r69_jittor_opentelemetry",
-        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/OPENTELEMETRY_COMPLETE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/OPENTELEMETRY_CONTRACT_REVIEW.json",
-        "/home/chk/jittor-lab/_state/support-opentelemetry-b-r69/FIRST_JITTOR_TIMEOUT.json"
+        "b_r261_native_opentelemetry",
+        "b_r261_jittor_opentelemetry",
+        "private-evidence:support-opentelemetry-new-pin-b2-r261/OPENTELEMETRY_COMPLETE_PAIR_AUDIT.json",
+        "private-evidence:support-opentelemetry-new-pin-b2-r261/FROZEN_EVIDENCE_MANIFEST.json",
+        {
+          "artifact": "private-evidence:support-opentelemetry-register-b-r293/INDEPENDENT_OPENTELEMETRY_AUDIT.json",
+          "sha256": "7bacd0deb9b094ac5d13bacd8032da4a86e5d60612103d9db0f24e9cd909288f"
+        }
       ],
       "limitations": [
-        "Original OPT-125M FP32 TP1 eager TRITON_ATTN, one official client source and OTLP/gRPC declaration only. Default compilation and other model/dtype/TP configurations remain unverified.",
-        "A real standard OTLP TraceService receiver was used. Jaeger UI/deployment, HTTP/protobuf transport and FastAPI automatic instrumentation were not tested. The client, exporter, server and protocol were not mocked or modified.",
-        "Full 50,272-element first beam-prefill Raw FP32 output at identical five input tokens/positions only. Later Raw, Processed Logits, beam Logprobs and elementwise KV arrays are NOT_COLLECTED. All three final Token sequences, texts, finish reasons and trace messages are retained.",
-        "The first Jittor attempt hit the B controller 180-second deadline and remains INCOMPLETE. A single bounded 600-second retry completed without changing the workflow. Native was not repeated. Observed client-span duration: Native 0.878773479 s, completed Jittor retry 40.883731877 s. These instrumented runs and legal warm-cache reuse are not a clean performance benchmark; the slow Beam path needs separate attribution.",
-        "Both Native and Jittor log EngineDeadError from the asynchronous output handler after requested SIGINT shutdown. No request-stage ERROR occurred. Original HTTP output and all Trace exports completed before shutdown; Worker/Core shutdown returned normally, and server, EngineCore, client and collector exited 0. This common upstream shutdown log anomaly is preserved, not hidden.",
-        "The launcher fixed the same physical GPU UUID through CUDA_VISIBLE_DEVICES before CUDA initialization; actual parameters on cuda:0 were verified. Native additionally exposes worker environment and PCI identity. The Jittor worker RPC does not itself expose a PCI/UUID field.",
-        "The task has one official runnable source per tools/example_tasks.py. Its complete selected workflow is covered. This actual outer Beam request returns three 10-Token results and creates 28 internal one-Token requests; startup spans are kept separate. No bitwise or universal numeric threshold is applied.",
-        "Both backends emit the upstream warning that disabling chunked prefill is not officially supported for this model. The selected five-token input completes; long inputs and alternate prefill/scheduling modes are not claimed."
+        "Approved standard OTLP/gRPC receiver, not Jaeger UI/deployment",
+        "Default compilation, HTTP/protobuf, automatic FastAPI instrumentation not claimed",
+        "First original beam-prefill Raw only; no later Raw/Processed/elementwiseKV claim",
+        "One outerBeam call per backend, not28 independent official client runs",
+        "Beam histories can diverge, later internal LP not claimed same-input floating samples",
+        "Common Native Python executes unchanged client and standard OTLP/gRPC receiver for both model backends; no claim Jittor-local OpenTelemetry SDK behavior.",
+        "Post-requested-shutdown EngineDead messages occur after explicit cleanup; actual server/client/Core/collector exits0 retained.",
+        "Collector export counts differ because of batching (Native11/Jittor23); 44 actual spans per backend including28 request spans. No equal-time/performance/export-batching claim.",
+        "Inherited optional Raw stage text contains proxy; actual matched5inputTokens/positions/beam0 row and original request establish this first Beam Prefill, not a proxy run."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-22",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -84647,9 +84668,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "scope": "One unchanged dummy_client and approved standardOTLP/gRPC representative; one outerBeam request,3final choices and28 internal oneToken requests per backend, not28 official client runs.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "157c56ce23932cb5323dd16486226b6030769853",
@@ -84683,15 +84704,34 @@
             }
           },
           "selection": {
-            "reason": "Complete byte-preserved official OTLP client workflow,not only HTTP200;allparent/trace metadata andlifecycle assertions audited.",
+            "reason": "All10 original declared OTLP/gRPC conditions: unchanged official OPT Beam client, real protobuf collector and server spans, complete final outputs and matching first Prefill Raw.",
             "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-opentelemetry-b-r69/run_otel.py jittor jittor_opt_02",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-opentelemetry-b-r69/run_otel.py native native_opt_02"
+            "command": "unshare -Urn sh -c \"ip link set lo up; exec <native-controller-python> <R261>/run_otel.py jittor <fresh-output-tag>\"",
+            "reference_command": "unshare -Urn sh -c \"ip link set lo up; exec <native-controller-python> <R261>/run_otel.py native <fresh-output-tag>\""
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "r69_jittor_opentelemetry"
+          "run_id": "b_r261_jittor_opentelemetry",
+          "l1": "PASS_ALL_TEN_ORIGINAL_DECLARED_OTLP_GRPC_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Original firstbeam prefill, same5input IDs/positions/actualrow/stage/FP32/sameGPU; one50272-vocab Raw only; no laterRaw/Processed/KV equality claim"
+          },
+          "fallback_count": 0,
+          "exit_code": 0,
+          "evidence": [
+            "b_r261_native_opentelemetry",
+            "b_r261_jittor_opentelemetry"
+          ],
+          "version_review": {
+            "current_adapter_commit": "bee98995e40292fa1a7b95931c6848089221e425",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r283_jittor_existing_kv_attention_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
