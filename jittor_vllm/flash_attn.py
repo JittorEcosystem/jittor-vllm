@@ -76,7 +76,8 @@ def host_lengths(tensor):
         return [int(value) for value in tensor]
 
 
-def flash_attn_varlen_func(query, key, value, cu_seqlens_q, cu_seqlens_k,
+def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
+                           cu_seqlens_k=None,
                            max_seqlen_q=None, max_seqlen_k=None,
                            softmax_scale=None, causal=False, window_size=None,
                            alibi_slopes=None, softcap=0.0, out=None,
@@ -87,6 +88,25 @@ def flash_attn_varlen_func(query, key, value, cu_seqlens_q, cu_seqlens_k,
     say where each sequence starts. Grouped-query attention arrives as fewer
     key/value heads than query heads, repeated to match.
     """
+    # The public vLLM 0.29 entry point uses q/k/v keywords and seqused_k
+    # for paged caches. Keep the older packed positional calls intact.
+    resolved = []
+    for name, tensor in (("q", query), ("k", key), ("v", value)):
+        if name in kwargs:
+            if tensor is not None:
+                raise TypeError("multiple values for " + name)
+            tensor = kwargs.pop(name)
+        if tensor is None:
+            raise TypeError("missing required FlashAttention tensor: " + name)
+        resolved.append(tensor)
+    query, key, value = resolved
+    if block_table is not None:
+        from .flash_attn_paged import attention
+        return attention(
+            query, key, value, cu_seqlens_q, cu_seqlens_k,
+            max_seqlen_q, max_seqlen_k, softmax_scale, causal,
+            window_size, alibi_slopes, softcap, out, block_table, **kwargs)
+
     import torch
     import torch.nn.functional as functional
 
