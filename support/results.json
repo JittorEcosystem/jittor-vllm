@@ -108245,6 +108245,26 @@
       "whole_Formal_Support_increment": false,
       "host_before_certificate": "633PASS8sourceidentityFAIL18deselected",
       "hosted_Actions": "Inspect actual final head; billing zero-step refusal is not PASS"
+    },
+    "tensorizer_and_pooling_plugin_F2e_prerequisites": {
+      "audit": {
+        "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FINAL_TENSORIZER_PLUGIN_READINESS.json",
+        "sha256": "71d6f77922c170623da482785ede2f4cb051f73c3d24dd48200a14f449ea926d"
+      },
+      "metadata_manifest": {
+        "artifact": "private-evidence:support-tensorizer-plugin-readiness-b2-r301/FROZEN_METADATA_MANIFEST.json",
+        "sha256": "da5469a016281833fb16f4d1debf1bac334dab7cabff54918112b1d89cc2560f"
+      },
+      "reviewed_main": "dd245cdc1f4c216a5645bcd1921ee7e34f8c398e",
+      "registration_main": "9937ca734311038acc48b54a1914beb4c421c97e",
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "new_model_runs": 0,
+      "actual_GPU_runs": 0,
+      "new_accepted_requests": 0,
+      "new_model_fallback_and_Core_exit": "NOT_COLLECTED / NOT_APPLICABLE no model",
+      "current_product_verdict": "No new product FAIL or PASS; prerequisite-blocked",
+      "historical_0a_evidence": "Rehashed and preserved without relabeling as F2e",
+      "unchanged_all563_oldruns_and_baseline": true
     }
   },
   "baseline_transition": {
