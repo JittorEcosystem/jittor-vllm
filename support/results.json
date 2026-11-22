@@ -84632,6 +84632,562 @@
           "sha256": "47201f9945c04ae4aa15f87ea3de30141038f8da56f47f2f40ce7d7a6a001d77"
         }
       }
+    },
+    "b_r242_native_encoder_no_rewrite": {
+      "run_type": "one_actual_official_proxy_workflow_with_two_actual_model_services",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py": "c5d413aa1bd9bc88247a91596a9922548bb6fc805369d25b17b2cbd3e76bec8d"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One selected original proxy workflow, two model services and one CPUproxy process; two userrequests plus two internalEprimers. Notpytestnodes/fullshell/defaultencoderonly.",
+      "actual_model_services": 2,
+      "actual_proxy_processes": 1,
+      "actual_user_requests": 2,
+      "actual_E_primer_requests": 2,
+      "PD_returned_Token_counts": [
+        16,
+        16
+      ],
+      "PD_total_returned_Tokens": 32,
+      "E_primer_returned_Token_counts": [
+        1,
+        1
+      ],
+      "E_primer_total_returned_Tokens": 2,
+      "exit_code": 0,
+      "exit_code_scope": "Actual privateworkflow controller exit0; bothmodelowners and heldCorewaits0; originalproxy actual0 separately",
+      "model_owner_exit_codes": {
+        "encoder": 0,
+        "pd": 0
+      },
+      "proxy_exit_code": 0,
+      "actual_Core_waits": {
+        "encoder": [
+          {
+            "name": "EngineCore",
+            "exitcode": 0,
+            "alive": false
+          }
+        ],
+        "pd": [
+          {
+            "name": "EngineCore",
+            "exitcode": 0,
+            "alive": false
+          }
+        ]
+      },
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count_per_service": 541,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "fallback_count": null,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "seed": 7,
+        "max_model_len": 32768,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4600,
+        "kv_cache_memory_bytes": 4294967296,
+        "gpu_memory_utilization": 0.4,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "skip_mm_profiling": true,
+        "mm_processor_kwargs": {
+          "min_pixels": 1024,
+          "max_pixels": 65536
+        },
+        "proxy_no_rewrite": true,
+        "encoder_ec_role": "ec_both",
+        "PD_ec_role": "ec_consumer",
+        "encoder_default_max_new_tokens": 1,
+        "PD_request_max_tokens": 16,
+        "physical_GPU_pair_same_both_backends_verified_privately": true,
+        "input": "Original hato.jpg unchanged bytes, system You are a helpful assistant/user What is in this image?, one nonstream+one stream16cap request; public resized54visionrows; E rawimage primer1cap separately. Same public ECExampleConnector disk key across E and PD; 32768capacity is not an actual32Kinput test."
+      },
+      "actual_E_vision_calls": 1,
+      "actual_PD_vision_calls": 0,
+      "actual_EC_shape": [
+        54,
+        8192
+      ],
+      "actual_EC_elements": 442368,
+      "actual_EC_file_bytes": 884816,
+      "actual_PD_loaded_CUDA_array_equals_own_disk_exactly": true,
+      "receipt": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/receipt.json",
+        "sha256": "2b21e57816542ed447d35f35ad30b491efffa278701e183655f6223432eb8d10"
+      },
+      "managers": {
+        "encoder": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/encoder/manager.json",
+          "sha256": "9ab97007184ebc1bfc37d029a886df430cd765f9ad1608b49083428549eff230"
+        },
+        "pd": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/pd/manager.json",
+          "sha256": "5ed8d5d87ab903910b2aab62b2c64bf786f95b74016ab3af6854f5a5e070aa1d"
+        }
+      },
+      "worker_evidence": {
+        "encoder": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/encoder/worker_evidence.json",
+          "sha256": "f45603165e967631e37b73244c85712318e083bb55db946339c938fb9eedcc06"
+        },
+        "pd": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/pd/worker_evidence.json",
+          "sha256": "d2a18e7341b4439ef7f3f26082cf58eaaa1eec209a9ac90c0740bf582ae71cb4"
+        }
+      },
+      "accepted_outputs": {
+        "encoder": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/encoder/accepted_outputs.jsonl",
+          "sha256": "f481bc0cef8b9eebdba4a9ea7fe0cdf38c268dbccee2db3dafa180204001cb50"
+        },
+        "pd": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/pd/accepted_outputs.jsonl",
+          "sha256": "f546d3254f7a1bf20079c1796a3112aa2d2228bf065c45e42ca594d93c35c489"
+        }
+      },
+      "raw_artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/EC_PROXY_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "2a8e8bf0a28f7b91c62b71c5a3aa9bc8426cf517aed3c213ae7852f8b8a73a6c",
+      "first_PD_Raw": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/pd/first_actual_request_prefill_raw.npy",
+        "sha256": "44b2769855f9449b726b7a00242dad815c163be02580581a24969cf3e334edc2"
+      },
+      "first_PD_Raw_metadata": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/pd/first_actual_request_prefill_raw.json",
+        "sha256": "365e7773b83b7bae26a10ce9520d981e80c7af5a13abb4889fd149e60c84d1a1"
+      },
+      "actual_loaded_EC_array": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/pd/actual_loaded_3a29a88f87477bb1.npy",
+        "sha256": "540709dfb39c4e19c7d63829e7425fc7ee9469f8afbd242ba964e72ee820550d"
+      },
+      "actual_EC_disk_file": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/native_03/ec_cache/54c651987460caf661bfd820ab9b624c868513fea22bedebf8f5ba4a2f0d3988/encoder_cache.safetensors",
+        "sha256": "2e8b7456eb77819004997145ba849424db061b310a319a5372c8aa4d8e6694b1"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/ACTUAL_MODEL_AND_IMAGE_IDENTITY.json",
+        "sha256": "826191548748f6573b81b7e9de83871f951e8dfb778690476ab695ce15837d79"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "6bff072db9607b0da31e6c2277e1e4029c1f8cb92dc7d14d9cc0da4baee050c6"
+      },
+      "limitations": [
+        "Publicec_both full-language-modelE, notdedicatedencoder-only",
+        "Publicno-rewrite; rawimagepreprocessingPDallowedbutactualvisionforwardcount0; realloadCUDAarrayexactlymatchesownDisk",
+        "OriginalhatoJPEGbytesunchanged; publicprocessorresize min1024/max65536; no6MPuncappedrun",
+        "32768capacity/4GiBKV each; actualshortprompt, notactual32Kcontextinput",
+        "FirstPDprefillRawonly151936; actualV2batchpositionsonly; fullmodelMRoPEmatrix/laterRaw/Processed/logprobsNOT_COLLECTED",
+        "EC442368values/Rawlargerrelativeerrorsnearzero kept; nodiffthreshold/bitwiseclaim",
+        "FullshellVisionArenabenchNOT_RUN; R232pinnedtake1private timeoutnotoriginalbenchFAIL",
+        "R240dedicatedproducerStage/media failures unchanged; privatee0291neverused",
+        "1e1p1d NIXLhistoricalblock preserved notrerun"
+      ],
+      "E_primer_outputs": [
+        {
+          "token_ids": [
+            28715
+          ],
+          "text": "Based",
+          "finish_reason": "length"
+        },
+        {
+          "token_ids": [
+            28715
+          ],
+          "text": "Based",
+          "finish_reason": "length"
+        }
+      ],
+      "proxy_consumer_identity": "CommonNativePythonCPU originalproxy and urllibclient bothbackends; modelservices actualrespectivebackend; notJittorPythonlocalclientcoverage",
+      "independent_primary_review": {
+        "artifact": "private-evidence:support-disagg-encoder-register-b-r244/INDEPENDENT_ENCODER_PROXY_AUDIT.json",
+        "sha256": "2a4b3434550b16028299606c3a70ac33db22b2b717d73729101786b694835f62"
+      },
+      "actual_generated_Token_count_including_internal_E": 34,
+      "prior_private_preparation_attempts": "Three actual model services in two invalid Native preparation/collector attempts are separately frozen, never effective paired samples or Jittor product failures."
+    },
+    "b_r242_jittor_encoder_no_rewrite": {
+      "run_type": "one_actual_official_proxy_workflow_with_two_actual_model_services",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py": "c5d413aa1bd9bc88247a91596a9922548bb6fc805369d25b17b2cbd3e76bec8d"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "One selected original proxy workflow, two model services and one CPUproxy process; two userrequests plus two internalEprimers. Notpytestnodes/fullshell/defaultencoderonly.",
+      "actual_model_services": 2,
+      "actual_proxy_processes": 1,
+      "actual_user_requests": 2,
+      "actual_E_primer_requests": 2,
+      "PD_returned_Token_counts": [
+        16,
+        16
+      ],
+      "PD_total_returned_Tokens": 32,
+      "E_primer_returned_Token_counts": [
+        1,
+        1
+      ],
+      "E_primer_total_returned_Tokens": 2,
+      "exit_code": 0,
+      "exit_code_scope": "Actual privateworkflow controller exit0; bothmodelowners and heldCorewaits0; originalproxy actual0 separately",
+      "model_owner_exit_codes": {
+        "encoder": 0,
+        "pd": 0
+      },
+      "proxy_exit_code": 0,
+      "actual_Core_waits": {
+        "encoder": [
+          {
+            "name": "EngineCore",
+            "exitcode": 0,
+            "alive": false
+          }
+        ],
+        "pd": [
+          {
+            "name": "EngineCore",
+            "exitcode": 0,
+            "alive": false
+          }
+        ]
+      },
+      "owned_Core_exit_codes": [
+        0,
+        0
+      ],
+      "device_execution_verified": true,
+      "parameter_count_per_service": 541,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "fallback_count": 0,
+      "config_identity": {
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "seed": 7,
+        "max_model_len": 32768,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4600,
+        "kv_cache_memory_bytes": 4294967296,
+        "gpu_memory_utilization": 0.4,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "skip_mm_profiling": true,
+        "mm_processor_kwargs": {
+          "min_pixels": 1024,
+          "max_pixels": 65536
+        },
+        "proxy_no_rewrite": true,
+        "encoder_ec_role": "ec_both",
+        "PD_ec_role": "ec_consumer",
+        "encoder_default_max_new_tokens": 1,
+        "PD_request_max_tokens": 16,
+        "physical_GPU_pair_same_both_backends_verified_privately": true,
+        "input": "Original hato.jpg unchanged bytes, system You are a helpful assistant/user What is in this image?, one nonstream+one stream16cap request; public resized54visionrows; E rawimage primer1cap separately. Same public ECExampleConnector disk key across E and PD; 32768capacity is not an actual32Kinput test."
+      },
+      "actual_E_vision_calls": 1,
+      "actual_PD_vision_calls": 0,
+      "actual_EC_shape": [
+        54,
+        8192
+      ],
+      "actual_EC_elements": 442368,
+      "actual_EC_file_bytes": 884816,
+      "actual_PD_loaded_CUDA_array_equals_own_disk_exactly": true,
+      "receipt": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/receipt.json",
+        "sha256": "f6a2710fe4c89677222eb81c9eb09bf9957b5af576bdc742bd70a81544cdb1fb"
+      },
+      "managers": {
+        "encoder": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/encoder/manager.json",
+          "sha256": "09156e1105f34bc4b9d972bb87ab5eb96a937ac45b44930a4718348e1bbe6a64"
+        },
+        "pd": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/pd/manager.json",
+          "sha256": "429449efdf0fbcdbca3aae3d00384fe36ece6b732317789fef4ccdd9c4c9bbad"
+        }
+      },
+      "worker_evidence": {
+        "encoder": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/encoder/worker_evidence.json",
+          "sha256": "49b986e2fb909930f697cdf0a06c253e69d7f70f1d1b115b15584225efa15e15"
+        },
+        "pd": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/pd/worker_evidence.json",
+          "sha256": "a6d293147ebcccb350820e9d6a92e17a692384ba081213b8d4f4f43862e8d4c8"
+        }
+      },
+      "accepted_outputs": {
+        "encoder": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/encoder/accepted_outputs.jsonl",
+          "sha256": "1380324615c719bb293621061716f9b246113b259eb25f432f5b9f7bb58f786a"
+        },
+        "pd": {
+          "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/pd/accepted_outputs.jsonl",
+          "sha256": "206ecc841f642f3813f8bd60c551d10cef7d6dd6209e69aa2b9196f508c8ecb0"
+        }
+      },
+      "raw_artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/EC_PROXY_COMPLETE_PAIR_AUDIT.json",
+      "raw_sha256": "2a8e8bf0a28f7b91c62b71c5a3aa9bc8426cf517aed3c213ae7852f8b8a73a6c",
+      "first_PD_Raw": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/pd/first_actual_request_prefill_raw.npy",
+        "sha256": "3f547e438f3abde7aece68d81d3c0a6b45a85a03015f9b553bbb101ff91c8e29"
+      },
+      "first_PD_Raw_metadata": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/pd/first_actual_request_prefill_raw.json",
+        "sha256": "6f945b4452fdaa0d01bd8e92e6777696c5d70bc5753e6ce8d6eb9222e65ec37c"
+      },
+      "actual_loaded_EC_array": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/pd/actual_loaded_3a29a88f87477bb1.npy",
+        "sha256": "5afd2064e7f4656a3f80f52a3eb3a5dafb81e5061de8aefc7c86c9ebfd76a669"
+      },
+      "actual_EC_disk_file": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/jittor_01/ec_cache/54c651987460caf661bfd820ab9b624c868513fea22bedebf8f5ba4a2f0d3988/encoder_cache.safetensors",
+        "sha256": "1889f7127ed4f4cba04d8e93fc40455efdd53ada293ef1a8dbcd1df55ab1be29"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/ACTUAL_MODEL_AND_IMAGE_IDENTITY.json",
+        "sha256": "826191548748f6573b81b7e9de83871f951e8dfb778690476ab695ce15837d79"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "6bff072db9607b0da31e6c2277e1e4029c1f8cb92dc7d14d9cc0da4baee050c6"
+      },
+      "limitations": [
+        "Publicec_both full-language-modelE, notdedicatedencoder-only",
+        "Publicno-rewrite; rawimagepreprocessingPDallowedbutactualvisionforwardcount0; realloadCUDAarrayexactlymatchesownDisk",
+        "OriginalhatoJPEGbytesunchanged; publicprocessorresize min1024/max65536; no6MPuncappedrun",
+        "32768capacity/4GiBKV each; actualshortprompt, notactual32Kcontextinput",
+        "FirstPDprefillRawonly151936; actualV2batchpositionsonly; fullmodelMRoPEmatrix/laterRaw/Processed/logprobsNOT_COLLECTED",
+        "EC442368values/Rawlargerrelativeerrorsnearzero kept; nodiffthreshold/bitwiseclaim",
+        "FullshellVisionArenabenchNOT_RUN; R232pinnedtake1private timeoutnotoriginalbenchFAIL",
+        "R240dedicatedproducerStage/media failures unchanged; privatee0291neverused",
+        "1e1p1d NIXLhistoricalblock preserved notrerun"
+      ],
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r242_native_encoder_no_rewrite",
+        "raw_artifact": "private-evidence:support-disagg-encoder-no-rewrite-b2-r242/EC_PROXY_COMPLETE_PAIR_AUDIT.json",
+        "raw_sha256": "2a8e8bf0a28f7b91c62b71c5a3aa9bc8426cf517aed3c213ae7852f8b8a73a6c",
+        "outputs": {
+          "first_actual_PD_prefill_Raw_observed_scope": {
+            "shape": [
+              151936
+            ],
+            "elements": 151936,
+            "max_abs": 1.951171875,
+            "mean_abs": 0.2820376441496242,
+            "p99_abs": 0.982421875,
+            "rmse": 0.36006215807788633,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0, nofloor",
+              "zero_reference_count": 0,
+              "max": 6383.509316770186,
+              "mean": 0.706745471496998,
+              "p99": 5.875447188485683
+            },
+            "dtype": "Actual returned torch.float16 Raw; float32stored andfloat64audit"
+          },
+          "complete_actual_EC_disk_values": {
+            "shape": [
+              54,
+              8192
+            ],
+            "elements": 442368,
+            "max_abs": 7.3671875,
+            "mean_abs": 0.1407505532995317,
+            "p99_abs": 0.889729003906254,
+            "rmse": 0.23388577442947975,
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0, nofloor",
+              "zero_reference_count": 3,
+              "max": 81919.0,
+              "mean": 3.1531462012837093,
+              "p99": 24.772865482584137
+            },
+            "dtype": "Actual saved float16 EC; float64audit"
+          }
+        },
+        "discrete": [
+          {
+            "configuration": "PD_0",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_0based": null,
+            "native_finish": "length",
+            "jittor_finish": "length"
+          },
+          {
+            "configuration": "PD_1",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_0based": null,
+            "native_finish": "length",
+            "jittor_finish": "length"
+          },
+          {
+            "configuration": "E_primer_0",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_0based": null,
+            "native_finish": "length",
+            "jittor_finish": "length"
+          },
+          {
+            "configuration": "E_primer_1",
+            "token_ids_equal": true,
+            "text_equal": true,
+            "first_token_divergence_0based": null,
+            "native_finish": "length",
+            "jittor_finish": "length"
+          }
+        ],
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "dtype": "float16",
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "compilation_config": {
+            "mode": 0
+          },
+          "attention_backend": "TRITON_ATTN",
+          "vision_attention_backend": "TORCH_SDPA",
+          "seed": 7,
+          "max_model_len": 32768,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 4600,
+          "kv_cache_memory_bytes": 4294967296,
+          "gpu_memory_utilization": 0.4,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "skip_mm_profiling": true,
+          "mm_processor_kwargs": {
+            "min_pixels": 1024,
+            "max_pixels": 65536
+          },
+          "proxy_no_rewrite": true,
+          "encoder_ec_role": "ec_both",
+          "PD_ec_role": "ec_consumer",
+          "encoder_default_max_new_tokens": 1,
+          "PD_request_max_tokens": 16,
+          "physical_GPU_pair_same_both_backends_verified_privately": true,
+          "input": "Original hato.jpg unchanged bytes, system You are a helpful assistant/user What is in this image?, one nonstream+one stream16cap request; public resized54visionrows; E rawimage primer1cap separately. Same public ECExampleConnector disk key across E and PD; 32768capacity is not an actual32Kinput test."
+        },
+        "scope": "ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD outputs; sameinput/hato/resize/Egrid/cachekey/dtype/row; onlyV2batchpositionscaptured, fullmodelMRoPEmatrix NOT_COLLECTED. Nohiddeninputbitwiseclaim/laterRaw/Processed/logprob claim; no threshold.",
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "independent_primary_review": {
+          "artifact": "private-evidence:support-disagg-encoder-register-b-r244/INDEPENDENT_ENCODER_PROXY_AUDIT.json",
+          "sha256": "2a4b3434550b16028299606c3a70ac33db22b2b717d73729101786b694835f62"
+        },
+        "actual_CUDA_loaded_EC_roundtrip": "Both actual first PD CUDA-loaded full arrays exactly equal their own saved FP16 file values; this is within-backend transfer integrity, not crossbackend bitwise equality."
+      },
+      "E_primer_outputs": [
+        {
+          "token_ids": [
+            28715
+          ],
+          "text": "Based",
+          "finish_reason": "length"
+        },
+        {
+          "token_ids": [
+            28715
+          ],
+          "text": "Based",
+          "finish_reason": "length"
+        }
+      ],
+      "proxy_consumer_identity": "CommonNativePythonCPU originalproxy and urllibclient bothbackends; modelservices actualrespectivebackend; notJittorPythonlocalclientcoverage",
+      "independent_primary_review": {
+        "artifact": "private-evidence:support-disagg-encoder-register-b-r244/INDEPENDENT_ENCODER_PROXY_AUDIT.json",
+        "sha256": "2a4b3434550b16028299606c3a70ac33db22b2b717d73729101786b694835f62"
+      },
+      "actual_generated_Token_count_including_internal_E": 34,
+      "prior_private_preparation_attempts": "Three actual model services in two invalid Native preparation/collector attempts are separately frozen, never effective paired samples or Jittor product failures."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -85063,6 +85619,10 @@
         "content_sha256": "e584f3679ebcc488c9d088006159eeab5043f92412316eccb85be0e2e546f1fe"
       },
       "b5668ef56eed844ec5dcd6b4ab348e5ad6a0cd12": {
+        "runtime_tree": "9b2a0d46d63532be626a727390152fb3cd194859",
+        "content_sha256": "cd436895d40d3922ba5d3a401d3f20b41f627a5432cf33c9187ae206d6118880"
+      },
+      "b50185ba9af97d3cbf71cab5dc0a20d5f655e0ca": {
         "runtime_tree": "9b2a0d46d63532be626a727390152fb3cd194859",
         "content_sha256": "cd436895d40d3922ba5d3a401d3f20b41f627a5432cf33c9187ae206d6118880"
       }
