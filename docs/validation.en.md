@@ -1387,9 +1387,23 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — b r236 jittor token embed offline](#execution-b-r236-jittor-token-embed-offline)<br>[Jittor — b r236 jittor token embed online](#execution-b-r236-jittor-token-embed-online) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/pooling/token_embed/multi_vector_retrieval_offline.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "pooler_config": {"task": "token_embed"}, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tok_pooling_type": "ALL", "tokenizer": "intfloat/e5-small-v2", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1", "workflow": "offline"}} | {"backend": "independentNativePyTorch-vLLM", "comparison": "Sameoriginal/publicE5token_embed/FP32V1TP1eagerTRITON/model/tokenizer/inputs/GPU. Completeoffline outputs; onlineJit returnedprefix only, scoresN/C.", "run_id": "b_r236_native_token_embed_offline"}; Not recorded | 98dff2a / 2e46cfc / b50185b | ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."] |
+| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "consumer_backend": "CommonindependentNativePythonCPU", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official textprompts returning7/9/7/7 perToken384vectors, followed originalcapitalFrancequery andBrazil/Francedocuments. token_embed selects lateinteractionMaxSim; no cosine substitution.", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "model": "intfloat/e5-small-v2", "pooler_config": {"task": "token_embed"}, "port": 8000, "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "same_physical_GPU_verified_privately": true, "seed": 7, "tensor_parallel_size": 1, "tok_pooling_type": "ALL", "tokenizer": "intfloat/e5-small-v2", "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1", "workflow": "online"}} | {"backend": "independentNativePyTorch-vLLM", "comparison": "Sameoriginal/publicE5token_embed/FP32V1TP1eagerTRITON/model/tokenizer/inputs/GPU. Completeoffline outputs; onlineJit returnedprefix only, scoresN/C.", "run_id": "b_r236_native_token_embed_online"}; Not recorded | 98dff2a / 2e46cfc / b50185b | ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/pooling/token_embed/multi_vector_retrieval_offline.py` / cuda | reason: PublicmodelCLI E5selectedforgenericmulti-vectororiginal; exact4prompts/token_embedALL/1query2docs retained. Whole6sourcegroupPARTIAL,4specializedsourceconditions unmet.; target_level: L2; command: &lt;existing-python> &lt;private-runner> jittor offline; reference_command: &lt;existing-python> &lt;private-runner> native offline | Partially verified; ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."]; SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim. |
+| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` / cuda | reason: PublicmodelCLI E5selectedforgenericmulti-vectororiginal; exact4prompts/token_embedALL/1query2docs retained. Whole6sourcegroupPARTIAL,4specializedsourceconditions unmet.; target_level: L2; command: &lt;existing-python> &lt;private-runner> jittor online; reference_command: &lt;existing-python> &lt;private-runner> native online | Blocked; ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."]; SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-pooling-token-classify"></a>
 
@@ -1399,7 +1413,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r89 jittor ner offline prerequisite](#execution-r89-jittor-ner-offline-prerequisite) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r238 jittor ner offline](#execution-b-r238-jittor-ner-offline)<br>[Jittor — b r238 jittor ner online](#execution-b-r238-jittor-ner-online) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -1407,13 +1421,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/pooling/token_classify/ner_offline.py` | {"models": [{"checkpoint": "boltuix/NeuroBERT-NER", "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unchanged official Barack Obama/Microsoft/Seattle/January2025 sentence,14 input tokens including special tokens", "max_model_len": 512, "max_num_seqs": 1, "pooling_task": "token_classify", "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete and return full14x37FP32 finite matrices/labels;Jittor has no returned matrix.", "run_id": "r89_native_ner_offline"}; {"l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."} | 98dff2a / 0a23c24 / 8b1e7a8 | ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."] |
-| `example:examples/pooling/token_classify/ner_online.py` | {"models": [{"checkpoint": "boltuix/NeuroBERT-NER", "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unchanged official Barack Obama/Microsoft/Seattle/January2025 sentence,14 input tokens including special tokens", "max_model_len": 512, "max_num_seqs": 1, "pooling_task": "token_classify", "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete and return full14x37FP32 finite matrices/labels;Jittor has no returned matrix.", "run_id": "r89_native_ner_online"}; {"l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."} | 98dff2a / 0a23c24 / 8b1e7a8 | ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."] |
+| `example:examples/pooling/token_classify/ner_offline.py` | {"models": [{"checkpoint": "boltuix/NeuroBERT-NER", "file_manifest": {"artifact": "private-evidence:support-ner-new-pin-b2-r238/MODEL_IDENTITY_REVERIFIED.json", "sha256": "e6663751825f9d5a4c4b6be1044322d0c46d2346403f9f534a33042e86336280"}, "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "async_scheduling": false, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.", "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 1, "model": "boltuix/NeuroBERT-NER", "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "original_source_mode": "offline", "output_elements": 518, "output_shape": [14, 37], "pooling_task": "token_classify", "runner": "pooling", "same_physical_GPU_privately_verified": true, "seed": 7, "tensor_parallel_size": 1, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Exact original default NeuroBERT and input, public V1/FP32/TP1/eager/TRITON; complete returned14x37scores and37labelmap, original online length assertion and actual exits", "run_id": "b_r238_native_ner_offline"}; {"l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."} | 98dff2a / 2e46cfc / b50185b | ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."] |
+| `example:examples/pooling/token_classify/ner_online.py` | {"models": [{"checkpoint": "boltuix/NeuroBERT-NER", "file_manifest": {"artifact": "private-evidence:support-ner-new-pin-b2-r238/MODEL_IDENTITY_REVERIFIED.json", "sha256": "e6663751825f9d5a4c4b6be1044322d0c46d2346403f9f534a33042e86336280"}, "revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "async_scheduling": false, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enable_prefix_caching": false, "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Unchanged original sentence: Barack Obama visited Microsoft headquarters in Seattle on January 2025. Fourteen tokenizer input positions including specialtokens, complete37class scores perposition andoriginalid2label mapping; original12nonspecialtoken labelprints retained. Online originallen(tokens)==len(predictions) assertion passed.", "input_identity_scope": "Offlineactual14inputIDs retained; onlineoriginalrequest text/same6fileTokenizer identity/14usage/outputrows; onlineinternalIDtensor andpositions notcollected.", "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 1, "model": "boltuix/NeuroBERT-NER", "model_revision": "fdc13cd31d4abc10b1b54df348caf10727a1ad93", "original_source_mode": "online", "output_elements": 518, "output_shape": [14, 37], "pooling_task": "token_classify", "runner": "pooling", "same_physical_GPU_privately_verified": true, "seed": 7, "tensor_parallel_size": 1, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "47d98fff2eb6555e3f6cdc652d7f71fc514482bdfe2e455deaa001590ad23e82"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Exact original default NeuroBERT and input, public V1/FP32/TP1/eager/TRITON; complete returned14x37scores and37labelmap, original online length assertion and actual exits", "run_id": "b_r238_native_ner_online"}; {"l2": "NOT_EVALUATED;Jittor token scores NOT_COLLECTED. Native Offline/Online equality is self-end API consistency,not cross-end numerical acceptance."} | 98dff2a / 2e46cfc / b50185b | ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/pooling/token_classify/ner_offline.py` / cuda | reason: Complete official NER Offline/Online task selected with exact default checkpoint;Native control complete,shared Jittor zero-KV startup product error bounded and retained.; target_level: L2; command: Unmodified official ner_offline.py with original CLI;ner_online.py NOT_RUN after same failed model startup;exact redacted argv in runs; reference_command: Unmodified official ner_offline.py plus ner_online.py against Native CUDA service,original model mapped to local identical checkpoint | Unverified (previous baseline: Blocked); ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/pooling/token_classify/ner_online.py` / cuda | reason: Complete official NER Offline/Online task selected with exact default checkpoint;Native control complete,shared Jittor zero-KV startup product error bounded and retained.; target_level: L2; command: Unmodified official ner_offline.py with original CLI;ner_online.py NOT_RUN after same failed model startup;exact redacted argv in runs; reference_command: Unmodified official ner_offline.py plus ner_online.py against Native CUDA service,original model mapped to local identical checkpoint | Unverified (previous baseline: Blocked); ["Adapter product initialization failure on zero-KV encoder:compute_slot_mappings indexes empty block_tables[0]. This is not a missing-model,Framework meta-device or Gloo error.", "Offline Jittor original really executed and failed before encode;Online Jittor client NOT_RUN after identical model initialization prerequisite. Do not count it as a second executed FAIL.", "Jittor parent/Core exit1,notSIGSEGV in this run;metadata RPC never reached,so no parameter-placement/fallback0 claim or paired score audit.", "Native both unchanged originals completed:14inputtokens x37 class scores each,allfinite;Online original len(tokens)==len(predictions) assertion satisfied. Full matrices/inputIDs/labels and hashes retained privately.", "Read-only PR56 diff contains zero-group guard matching this access,but candidateNER was not executed and no candidate safety/success claim is made. Its independent Core SIGSEGV risk remains unresolved;no repeated stability matrix.", "Exact default NeuroBERT model used;other models/dtypes/default resource budgets,NER quality/performance are unverified. No gold-label threshold invented;generationToken/RawLogits not applicable to this pooling API."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/token_classify/ner_offline.py` / cuda | reason: Completeexacttwo-sourceNERtask, originaldefaultmodelandsentence; full14x37scores independentlypaired; target_level: L2; command: &lt;existing-Jittor-python> &lt;private-original-ner-offline-runner>; reference_command: &lt;existing-Native-python> &lt;private-original-ner-offline-runner> | Verified (previous baseline: Blocked); ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."]; PublicV1flag0 FP32TP1eagerTRITON only; notdefaultV2zeroKVfix orallmodel/dtype/defaultcompileclaim |
+| `example:examples/pooling/token_classify/ner_online.py` / cuda | reason: Completeexacttwo-sourceNERtask, originaldefaultmodelandsentence; full14x37scores independentlypaired; target_level: L2; command: &lt;existing-Jittor-python> &lt;private-original-ner-online-runner>; reference_command: &lt;existing-Native-python> &lt;private-original-ner-online-runner> | Verified (previous baseline: Blocked); ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."]; PublicV1flag0 FP32TP1eagerTRITON only; notdefaultV2zeroKVfix orallmodel/dtype/defaultcompileclaim |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -11375,6 +11389,144 @@ All156 actual returned sampled/commonTop2 Logprob numeric elements across four i
 | chat_stream_returned_top_logprobs (Public Python float Logprobs from FP32 model; internal Logprob tensor dtype NOT_COLLECTED) | 2.384185791015625e-07 | 6.965956345084123e-08 | 2.384185791015625e-07 | 1.1081985414413411e-07 | 0.006716558965491541 |
 
 Discrete: [{"configuration": "completion_nonstream", "first_token_divergence_1based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "completion_stream", "first_token_divergence_1based": null, "jittor_finish": "length", "native_finish": "length", "text_equal": true, "token_ids_equal": true}, {"configuration": "chat_nonstream", "first_token_divergence_1based": null, "jittor_finish": "stop", "native_finish": "stop", "text_equal": true, "token_ids_equal": true}, {"configuration": "chat_stream", "first_token_divergence_1based": null, "jittor_finish": "stop", "native_finish": "stop", "text_equal": true, "token_ids_equal": true}]
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r236-native-token-embed-offline"></a>
+
+### PyTorch — b r236 native token embed offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r236-jittor-token-embed-offline"></a>
+
+### Jittor — b r236 jittor token embed offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All11520returnedtokenmatrixelements and2MaxSim scores of unchanged selectedofflineoriginal, sameactualinputIDs/model/tokenizer/config/GPU. No querydocinternalmatrix reconstruction/threshold claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all30x384_token_vectors (FP32 model returned numerical outputs; float64 descriptive calculation only) | 8.388422429561615e-05 | 1.3580390978034589e-05 | 5.002569407224654e-05 | 1.750116939218929e-05 | 0.0226804606317893 |
+| two_returned_MaxSim_scores (FP32 model returned numerical outputs; float64 descriptive calculation only) | 9.918212890625e-05 | 7.772445678710938e-05 | 9.875297546386718e-05 | 8.063202140355765e-05 | 1.3521791910033854e-05 |
+
+Discrete: [{"all_original_outputs_returned": true, "input_token_IDs_equal": true, "matrix_shapes_equal": true, "score_ranking_equal": true}]
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r236-native-token-embed-online"></a>
+
+### PyTorch — b r236 native token embed online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r236-jittor-token-embed-online"></a>
+
+### Jittor — b r236 jittor token embed online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+
+<a id="execution-b-r238-native-ner-offline"></a>
+
+### PyTorch — b r238 native ner offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-b-r238-jittor-ner-offline"></a>
+
+### Jittor — b r238 jittor ner offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API 2.11.0.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all_token_classification_scores (float32) | 1.6614794731140137e-05 | 1.5022132416933588e-07 | 2.967473119497293e-06 | 9.362538451642406e-07 | 0.00019613409972974997 |
+
+Discrete: {"all12actual_original_nonspecial_labels_equal": true, "all14derived_argmax_labels_equal": true, "classes": 37, "generation_token_first_divergence": "NOT_APPLICABLE_POOLING", "model_output_rows": 14}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r238-native-ner-online"></a>
+
+### PyTorch — b r238 native ner online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r238-jittor-ner-online"></a>
+
+### Jittor — b r238 jittor ner online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all_token_classification_scores (float32) | 1.6510486602783203e-05 | 1.4743960038622848e-07 | 3.533605486154547e-06 | 9.174494692469009e-07 | 0.0001927905377540204 |
+
+Discrete: {"all12actual_original_nonspecial_labels_equal": true, "all14derived_argmax_labels_equal": true, "classes": 37, "generation_token_first_divergence": "NOT_APPLICABLE_POOLING", "model_output_rows": 14}
 Nonfinite: {"jittor": 0, "native": 0}
 
 
