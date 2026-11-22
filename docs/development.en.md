@@ -139,3 +139,9 @@ The private `_moe_C.moe_align_block_size` uses three CUDA Triton stages for rout
 ## Metadata delegates for skipped stages
 
 The pinned vLLM `StageMissingLayer` retains a skipped model for metadata, but Jittor still discovers its direct `__dict__` entry as a child module. The adapter replaces only this vLLM class binding and retains the delegate through a strong, non-Module owner. It preserves `.module` identity, attribute forwarding and execution refusal. Normal parameters, buffers and Framework traversal stay unchanged. Installation checks method hashes and signatures; transaction rollback restores the original class binding while existing placeholder instances remain usable. This does not supply sparse invariant checking for media loading or establish full Encoder workflow support.
+
+## FlashAttention public paged entry point
+
+The pinned vLLM `flash_attn_varlen_func` accepts `q/k/v` keywords and `seqused_k` used lengths. For contiguous CUDA FP16/BF16 tensors, int32 paged metadata and global FA2 attention, the adapter reuses the pinned upstream `unified_attention` Triton implementation. It reads separate four-dimensional K/V caches through the original page table and preserves bottom-right causal alignment, GQA and caller-owned output storage, without copying the full cache or modifying Framework. The existing three-dimensional packed positional path remains. Unvalidated quantization, windows, ALiBi, softcap, LSE and FA3/4 configurations fail explicitly. Local interface validation does not establish full FlashAttention backend, model performance or whole-task Support acceptance.
+
+Causal calls launch one additional small Triton kernel that zeros only prefix rows with no visible key, matching Native FA2 when Q is longer than KV. Nonempty rows are not recomputed, and no full output copy is allocated. This extra launch has not been assessed for model performance.
