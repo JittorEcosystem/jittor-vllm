@@ -143,10 +143,9 @@ def _silu_and_mul_forward_cuda(x):
 def patch_activations(module):
     """Route the gated activation through jt.nn, and the rest to plain torch.
 
-    Every activation here is a vLLM ``CustomOp`` whose CUDA path calls a kernel
-    this backend does not have. SiluAndMul is the one worth fusing -- it runs
-    once per decoder layer; the others only need to stop reaching for a kernel
-    that is not there.
+    Keep CUDA methods with a real private binding; route other unavailable
+    activation kernels to their plain Torch expression. SiluAndMul uses the
+    existing fused Jittor primitive once per decoder layer.
     """
 
     changed = False
@@ -156,6 +155,7 @@ def patch_activations(module):
         set_attr(gated, _PATCHED, True)
         changed = True
     new_gelu = getattr(module, 'NewGELU', None)
+    packed_clamp = getattr(module, 'SiluAndMulWithClamp', None)
     for activation in vars(module).values():
         # Only the activations this module defines. Classes it merely imports
         # belong to their own module's patch, and taking their CUDA path away
@@ -167,6 +167,8 @@ def patch_activations(module):
                 # output-buffer and Native dtype-rounding path instead of the old
                 # low-precision plain-Torch compatibility fallback.
                 and activation is not new_gelu
+                # Preserve the packed clamp binding's low-dtype rounding.
+                and activation is not packed_clamp
                 and hasattr(activation, "forward_native")
                 and hasattr(activation, "forward_cuda")
                 and not getattr(activation, _PATCHED, False)):

@@ -70,6 +70,10 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 CUDA未量化`_C.merge_attn_states`通过公开算子注册接入固定vLLM版本已有的Triton实现，保留输出与可选LSE的原始存储，并转发前缀截止位置。支持匹配的FP32/FP16/BF16输出、打包的Token/Head行及FP32 LSE；FP8缩放、其他设备和不支持的布局明确拒绝。本接口不新增Attention数学实现，也不修改Framework通用算子。
 两侧LSE皆为空时，派生的固定上游Triton Kernel按Native CUDA语义直接写入prefix输出；其余合并数学保持原样。原始许可证、来源及文件哈希保留在Kernel模块中，不增加整输出或KV临时拷贝。
 
+## Packed SwiGLU clamp
+
+CUDA私有`_C.silu_and_mul_with_clamp`读取连续的两半gate/up输入，支持FP32/FP16/BF16并写入调用方原输出存储。按Native顺序，gate截断后舍入至输入dtype，SiLU计算后再次舍入至输入dtype，最后与FP32的`up+beta`相乘；不产生整激活临时副本。参数先窄化到FP32；当前接受有限正`limit`/`alpha`和有限`beta`，低精度输入的`limit`必须可由输入dtype精确表示，否则明确拒绝。这使Native标量与向量分支在接受范围内一致，无须猜测编译CUDA版本。输入输出不得重叠。共享MoE与`SiluAndMulWithClamp.forward_cuda`使用同一binding。
+
 ## 批量权重RMSNorm
 
 vLLM私有`_C.rms_norm`的二维权重按输入最外层索引选择对应行，不能按普通广播解释。Adapter对该配置逐行调用已有一维权重实现，再写回原输出存储；保持FP32累加及仿射计算、原dtype输出和已有别名。一维权重路径不变。保守实现每个权重行增加一次算子调用，并产生与输出同规模的临时结果及合并结果；尚未进行模型级性能评测。此修复不改变Framework的通用RMSNorm或正式数值容差。
