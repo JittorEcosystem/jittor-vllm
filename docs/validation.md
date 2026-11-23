@@ -1749,7 +1749,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`ee2ade0`](https://github.com/JittorEcosystem/jittor-vllm/commit/ee2ade0d91660d16a4513aa3ee5beefe399fbcaa)
+- vLLM 集成: [`b84ba52`](https://github.com/JittorEcosystem/jittor-vllm/commit/b84ba52173e6b1fb018e30af9264e9a06e6d9dda)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -12300,6 +12300,127 @@ Full151936vocabulary first generated-position actualFP16 Raw only, matched origi
 
 离散输出：{"first_divergence_1based": null, "jittor_finish": "stop", "jittor_tokens": 12, "native_finish": "stop", "native_tokens": 12, "text_equal": true, "tokens_equal": true}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r308-native-topk-softmax-official"></a>
+
+### PyTorch：b r308 native topk softmax official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_fused_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_fused_topk.py) | 1 |
+
+<a id="execution-b-r308-native-topk-softmax-runtime"></a>
+
+### PyTorch：b r308 native topk softmax runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 28 | 0 | 1 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r308-jittor-topk-softmax-official"></a>
+
+### Jittor：b r308 jittor topk softmax official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_fused_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_fused_topk.py) | 1 |
+
+<a id="execution-b-r308-jittor-topk-softmax-runtime"></a>
+
+### Jittor：b r308 jittor topk softmax runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 29 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios/56writes. LogitFP32FP16BF16 inputs strictlymatchedincludingNF, paddedrows/bias/renorm/ties/specialized-vsworkspace sentinels. No completeMoE model/EP/performance claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| complete_router_weights (actual CUDA FP32 router weights; complete stored float32) | 1.1920928955078125e-07 | 2.00300537231478e-09 | 2.9802322387695312e-08 | 7.928493025341078e-09 | 7.515165282590262e-07 |
+
+离散输出：{"Jittor_Adapter_guard_actual_rejection_PASS": 1, "Native_Adapter_guard_SKIP": 1, "all_comparison_arrays": 224, "full_ExpertIDs_sourceRows_equal": true, "numeric_scenarios": 28, "output_arrays": 168, "pointers_aliases_guards_immediateconsumer_repeatedwrites_PASS": true, "weight_arrays": 56, "weight_elements": 2112, "writes_each": 2}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention"></a>
+
+### Jittor：b r308 jittor existing kv attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention-float32"></a>
+
+### Jittor：b r308 jittor existing kv attention float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention-float16"></a>
+
+### Jittor：b r308 jittor existing kv attention float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor：b r308 jittor existing kv attention bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
