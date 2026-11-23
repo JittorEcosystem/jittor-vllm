@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`87c2ec4`](https://github.com/JittorEcosystem/jittor-vllm/commit/87c2ec4372d5ad17a44724d4ce96a4cf7251a986)
+- vLLM 集成: [`cce16b4`](https://github.com/JittorEcosystem/jittor-vllm/commit/cce16b41a732246908301d9a752daf8f1d8ea4f2)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -13046,6 +13046,142 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 
 离散输出：{"class_argmax_equal": true, "classification_rows": 8, "complete_input_IDs_equal": true, "generated_language_Tokens": "not_applicable_pooling_classification", "online_labels_equal": true}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r338-native-weightless-rmsnorm-official"></a>
+
+### PyTorch：b r338 native weightless rmsnorm official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r338-native-weightless-rmsnorm-runtime"></a>
+
+### PyTorch：b r338 native weightless rmsnorm runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r338-native-weightless-rmsnorm-product"></a>
+
+### PyTorch：b r338 native weightless rmsnorm product
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-official"></a>
+
+### Jittor：b r338 jittor weightless rmsnorm official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-runtime"></a>
+
+### Jittor：b r338 jittor weightless rmsnorm runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+6sharedinput tests x2writes; primary12outputs plus unit/class comparisons; descriptive errors only.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| bfloat16 (bfloat16 CUDA input/output;FP32 RMSNorm accumulate;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16 (float16 CUDA input/output;FP32 RMSNorm accumulate;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32 (float32 CUDA input/output;FP32 RMSNorm accumulate;stored float32) | 2.384185791015625e-07 | 1.8305573141273305e-08 | 2.384185791015625e-07 | 4.970273399853677e-08 | 1.7760769494769817e-07 |
+
+离散输出：{"FP16_BF16_exact_for_primary_outputs": true, "complete_arrays_each_backend": 48, "matched_inputs": 12, "original_output_alias_guard_consumer_and_repeatedwrites_PASS": true}
+非有限值：All shared finite primary outputs contain no NaN/Inf. Separate3dtype guard preserves expected matching NaN masks; masks and full arrays retained.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product"></a>
+
+### Jittor：b r338 jittor weightless rmsnorm product
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product-float32"></a>
+
+### Jittor：b r338 jittor weightless rmsnorm product float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product-float16"></a>
+
+### Jittor：b r338 jittor weightless rmsnorm product float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product-bfloat16"></a>
+
+### Jittor：b r338 jittor weightless rmsnorm product bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

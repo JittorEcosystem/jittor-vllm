@@ -78,6 +78,10 @@ CUDA私有`_C.silu_and_mul_with_clamp`读取连续的两半gate/up输入，支�
 
 CUDA私有`_C.swigluoai_and_mul`按交错的gate/up读取连续FP32/FP16/BF16输入，按Native顺序在FP32中截断并计算，再写入调用方原输出存储；`alpha`和`limit`保留上游默认值1.702和7，当前接受有限正FP32参数。gate仅有上限，up双向截断，线性偏移固定为1。输入与输出不得重叠，不产生整激活临时副本；共享MoE与`SwigluOAIAndMul.forward_cuda`使用同一binding。
 
+## 无权重RMSNorm
+
+私有`_C.rms_norm`收到`weight=None`时，Adapter每次按输入dtype、显式在输入设备上创建hidden长度的一维全1权重，复用已有归约与输出写回。FP16/BF16仍在FP32中归约并转换回输入dtype，`out.copy_`保留调用方存储与别名；已有权重、二维权重和残差融合路径未改。此补偿不缓存权重、不分配激活大小的全1张量，也不新增通用RMSNorm数学实现。
+
 ## 批量权重RMSNorm
 
 vLLM私有`_C.rms_norm`的二维权重按输入最外层索引选择对应行，不能按普通广播解释。Adapter对该配置逐行调用已有一维权重实现，再写回原输出存储；保持FP32累加及仿射计算、原dtype输出和已有别名。一维权重路径不变。保守实现每个权重行增加一次算子调用，并产生与输出同规模的临时结果及合并结果；尚未进行模型级性能评测。此修复不改变Framework的通用RMSNorm或正式数值容差。

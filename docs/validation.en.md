@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`87c2ec4`](https://github.com/JittorEcosystem/jittor-vllm/commit/87c2ec4372d5ad17a44724d4ce96a4cf7251a986)
+- vLLM integration: [`cce16b4`](https://github.com/JittorEcosystem/jittor-vllm/commit/cce16b41a732246908301d9a752daf8f1d8ea4f2)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -13046,6 +13046,142 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 
 Discrete: {"class_argmax_equal": true, "classification_rows": 8, "complete_input_IDs_equal": true, "generated_language_Tokens": "not_applicable_pooling_classification", "online_labels_equal": true}
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r338-native-weightless-rmsnorm-official"></a>
+
+### PyTorch — b r338 native weightless rmsnorm official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r338-native-weightless-rmsnorm-runtime"></a>
+
+### PyTorch — b r338 native weightless rmsnorm runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r338-native-weightless-rmsnorm-product"></a>
+
+### PyTorch — b r338 native weightless rmsnorm product
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-official"></a>
+
+### Jittor — b r338 jittor weightless rmsnorm official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-runtime"></a>
+
+### Jittor — b r338 jittor weightless rmsnorm runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+6sharedinput tests x2writes; primary12outputs plus unit/class comparisons; descriptive errors only.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| bfloat16 (bfloat16 CUDA input/output;FP32 RMSNorm accumulate;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16 (float16 CUDA input/output;FP32 RMSNorm accumulate;stored float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32 (float32 CUDA input/output;FP32 RMSNorm accumulate;stored float32) | 2.384185791015625e-07 | 1.8305573141273305e-08 | 2.384185791015625e-07 | 4.970273399853677e-08 | 1.7760769494769817e-07 |
+
+Discrete: {"FP16_BF16_exact_for_primary_outputs": true, "complete_arrays_each_backend": 48, "matched_inputs": 12, "original_output_alias_guard_consumer_and_repeatedwrites_PASS": true}
+Nonfinite: All shared finite primary outputs contain no NaN/Inf. Separate3dtype guard preserves expected matching NaN masks; masks and full arrays retained.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product"></a>
+
+### Jittor — b r338 jittor weightless rmsnorm product
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 15 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product-float32"></a>
+
+### Jittor — b r338 jittor weightless rmsnorm product float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product-float16"></a>
+
+### Jittor — b r338 jittor weightless rmsnorm product float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r338-jittor-weightless-rmsnorm-product-bfloat16"></a>
+
+### Jittor — b r338 jittor weightless rmsnorm product bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
