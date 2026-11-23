@@ -104,6 +104,10 @@ The private CUDA `_C.swigluoai_and_mul` reads contiguous interleaved gate/up FP3
 
 When the private `_C.rms_norm` receives `weight=None`, the adapter creates a fresh one-dimensional unit weight of hidden size, with the input dtype and explicit input device, and reuses the existing normalization and output write. FP16/BF16 still accumulate in FP32 and cast back to the input dtype; `out.copy_` retains caller storage and aliases. Existing weights, two-dimensional weights and the fused residual path are unchanged. This compensation caches no weight, allocates no activation-sized unit tensor and adds no general RMSNorm math implementation.
 
+## Fused RMSNorm output storage
+
+The private `_C.fused_add_rms_norm` writes the existing primitive's two outputs into the original input and residual storage through public `copy_`, preserving materialized parent/sibling aliases and old readers. The adapter adds no synchronization, cloning or Framework state changes; the public write interface waits for existing readers. Development validation targets weighted, eager, no-gradient CUDA FP32/FP16/BF16 execution and the IR default/in-place call relationship. Copying both outputs back and waiting for readers may add overhead; model performance has not been measured.
+
 ## Batched-weight RMSNorm
 
 The private vLLM `_C.rms_norm` selects a two-dimensional weight row by the outermost input index, rather than ordinary broadcasting. For this configuration, the adapter invokes the existing one-dimensional-weight implementation per row and copies the combined result into the original output storage. It retains FP32 accumulation and affine computation, the output dtype and existing aliases. The one-dimensional-weight path is unchanged. This conservative implementation adds one operator call per weight row and output-sized intermediate row and concatenation results; model-level performance has not been measured. It changes neither general Framework RMSNorm semantics nor formal numerical tolerances.
