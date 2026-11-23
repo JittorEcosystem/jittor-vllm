@@ -691,9 +691,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r321 jittor longtext originals](#execution-b-r321-jittor-longtext-originals) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/pooling/embed/openai_embedding_long_text/client.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enable_chunked_processing": true, "enforce_eager": true, "gpu_memory_utilization": 0.9, "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks", "max_embed_len": 3072000, "max_model_len": 512, "model": "intfloat/e5-small-v2", "original_sampling": "N/A embedding API, no sampling algorithm override", "pooling_type": "MEAN", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "seed": 0, "served_alias": "multilingual-e5-large (alias only)", "tp": 1, "use_activation": true, "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Exact same originalservice/client/model/input/dtype/device; full17vectorsand94chunkTokenownership independentlycompared, no bitwise requirement.", "run_id": "b_r321_native_longtext_originals"}; {"l2": "Descriptive Max/Mean/P99/RMSE/relativeerror/nonfinite for6528finalFP32elements; no new threshold."} | 98dff2a / 2e46cfc / fa6a755 | ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."] |
+| `example:examples/pooling/embed/openai_embedding_long_text/service.sh` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enable_chunked_processing": true, "enforce_eager": true, "gpu_memory_utilization": 0.9, "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks", "max_embed_len": 3072000, "max_model_len": 512, "model": "intfloat/e5-small-v2", "original_sampling": "N/A embedding API, no sampling algorithm override", "pooling_type": "MEAN", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "seed": 0, "served_alias": "multilingual-e5-large (alias only)", "tp": 1, "use_activation": true, "use_v2_model_runner": false, "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Exact same originalservice/client/model/input/dtype/device; full17vectorsand94chunkTokenownership independentlycompared, no bitwise requirement.", "run_id": "b_r321_native_longtext_originals"}; {"l2": "Descriptive Max/Mean/P99/RMSE/relativeerror/nonfinite for6528finalFP32elements; no new threshold."} | 98dff2a / 2e46cfc / fa6a755 | ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/pooling/embed/openai_embedding_long_text/client.py` / cuda | reason: OfficialREADMEandserviceenv allowMODEL_NAME/MODEL_CODE; existingE5smallselectedandexplicitlydistinctfromservedalias/defaultlargemodel. Entireclientmainandoriginalserviceexecuted, notoneexampleinput.; target_level: L2; command: MODEL_NAME=&lt;same-local-E5-checkpoint> MODEL_CODE=multilingual-e5-large GPU_COUNT=1 bash &lt;original>/service.sh; &lt;NATIVE_CLIENT_PYTHON> &lt;private-runpy-observer> &lt;original>/client.py; backendJittor, declaredFP32/V1/TRITON/eager/default0.9; reference_command: Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged. | 通过; ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."]; Complete2unchangedoriginals underpublicE5-small-v2 selectedcheckpoint/MEAN/FP32TP1eagerV1TRITON;9HTTP17vectors94chunks,largest14002Tokens;notdefaultlargecheckpoint/full3Minput. |
+| `example:examples/pooling/embed/openai_embedding_long_text/service.sh` / cuda | reason: OfficialREADMEandserviceenv allowMODEL_NAME/MODEL_CODE; existingE5smallselectedandexplicitlydistinctfromservedalias/defaultlargemodel. Entireclientmainandoriginalserviceexecuted, notoneexampleinput.; target_level: L2; command: MODEL_NAME=&lt;same-local-E5-checkpoint> MODEL_CODE=multilingual-e5-large GPU_COUNT=1 bash &lt;original>/service.sh; &lt;NATIVE_CLIENT_PYTHON> &lt;private-runpy-observer> &lt;original>/client.py; backendJittor, declaredFP32/V1/TRITON/eager/default0.9; reference_command: Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged. | 通过; ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."]; Complete2unchangedoriginals underpublicE5-small-v2 selectedcheckpoint/MEAN/FP32TP1eagerV1TRITON;9HTTP17vectors94chunks,largest14002Tokens;notdefaultlargecheckpoint/full3Minput. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-pooling-classify"></a>
 
@@ -12590,6 +12604,56 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-b-r321-native-longtext-originals"></a>
+
+### PyTorch：b r321 native longtext originals
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r321-jittor-longtext-originals"></a>
+
+### Jittor：b r321 jittor longtext originals
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All17x384=6528finalembeddingelements with matching requests/responseindices. ActualFP32CUDA, complete post-pooling wirefloat vectors; Max/Mean/P99/RMSE/relativeerror/no NF. Original crossdocumentcosine>.9warnings retained onboth; no new tolerance or semanticquality assertion. Raw/Processedlogits N/AembeddingAPI; internalKV/activations NC, backward/training N/A.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| all_final_embedding_vectors (Actual model CUDA FP32; complete final embedding vectors stored losslessly as float32 from HTTPfloat output) | 8.644908666610718e-05 | 8.555309333822678e-06 | 4.7321440652012807e-05 | 1.3426818568089022e-05 | 0.009938445243232478 |
+
+离散输出：{"HTTP200_requests_each_backend": 9, "actual_lifecycle_exit_codes": [0, 0, 0, 0], "all_original_Tokens_covered_in_order": true, "dimension": 384, "full_response_rows_each_backend": 17, "largest_actual_Tokens": 14002, "mixed_batches_and_chunkIDs_unique": true, "original_cosine_observations": {"jittor": {"different_long_documents": [0.9255428479495004, 0.9449708900919171, 0.9295598500675069], "repeats": [0.9999999999999836, 0.9999999976066843, 0.9999999976064512]}, "native": {"different_long_documents": [0.9255465469721589, 0.944979061625032, 0.9295533743115475], "repeats": [0.9999999968946378, 0.9999999968953681, 0.9999999999999932]}}, "real_chunks_each_backend": 94, "same_original_payloads_and_full_TokenIDs": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r320-native-longtext-first-private-capture-failure"></a>
+
+### PyTorch：b r320 native longtext first private capture failure
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 0 | 0 | 1 |
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
