@@ -70,7 +70,7 @@ def test_public_registry_ownership_and_rollback(monkeypatch):
     dispatcher=api._OpsDispatcher(None)
     monkeypatch.setattr(api,'_library_state',lambda:{'dispatcher':dispatcher})
     target=SimpleNamespace(ops=dispatcher,library=api);name='moe-rows-'+uuid4().hex
-    with tx.runtime_hook(name):assert ops.register(target)==('shuffle_rows','moe_align_block_size','batched_moe_align_block_size','moe_sum','topk_softmax')
+    with tx.runtime_hook(name):assert ops.register(target)==('shuffle_rows','moe_align_block_size','batched_moe_align_block_size','moe_sum','topk_softmax','topk_sigmoid')
     bound=dispatcher._moe_C.shuffle_rows
     assert bound._schema=='_moe_C::'+ops._SCHEMA
     assert bound._implementations['CompositeExplicitAutograd'] is ops.shuffle_rows
@@ -82,6 +82,8 @@ def test_public_registry_ownership_and_rollback(monkeypatch):
     assert dispatcher._moe_C.moe_sum._implementations['CompositeExplicitAutograd'] is ops.moe_sum
     assert dispatcher._moe_C.topk_softmax._schema=='_moe_C::'+ops._TOPK_SOFTMAX_SCHEMA
     assert dispatcher._moe_C.topk_softmax._implementations['CompositeExplicitAutograd'] is ops.topk_softmax
+    assert dispatcher._moe_C.topk_sigmoid._schema=='_moe_C::'+ops.TOPK_SIGMOID_SCHEMA
+    assert dispatcher._moe_C.topk_sigmoid._implementations['CompositeExplicitAutograd'] is ops.topk_sigmoid
     tx.release_runtime_hooks(name)
     assert dispatcher._namespaces=={}
 
