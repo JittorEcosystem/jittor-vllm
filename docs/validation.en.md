@@ -717,7 +717,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r76 jittor classification offline](#execution-r76-jittor-classification-offline) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r333 jittor classification v1 offline](#execution-b-r333-jittor-classification-v1-offline)<br>[Jittor — b r333 jittor classification v1 online](#execution-b-r333-jittor-classification-v1-online) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -725,11 +725,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/basic/offline_inference/classify.py` | {"models": [{"checkpoint": "philschmid/tiny-bert-sst2-distilled", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/MODEL_IDENTITY.json", "file_manifest_sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc", "revision": "874eb28543ea7a7df80b6158bbf772d203efcab6", "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original four classification prompts,trained TinyBERT SST2 two-class checkpoint,FP32 TP1 eager pooling;Online original string/Token-ID client NOT_RUN.", "max_model_len": 128, "max_num_seqs": 2, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same frozen model/tokenizer and GPU4. Native four requests and two-class probabilities complete. Jittor has no probability outputs due engine initialization failure; no numerical equality or L2 completion claim.", "run_id": "r76_native_classification_offline"}; Not recorded | 98dff2a / 0a23c24 / 556b63d | ["L1 FAIL in Adapter buffers.py combined CUDA slot mapping:valid encoder-only pooling has num_kv_cache_groups0 and empty block tables,but wrapper indexes block_tables[0]. Native original explicitly handles zero groups.", "Native original four FP32 classification results,full input Token IDs,model parameter hashes and successful cleanup retained. Jittor33parameters are on CUDA,fallback0beforefailure;owner and EngineCore exit1.", "Official Online classification client is NOT_RUN because shared pooling EngineCore initialization fails. It is not recorded as an executed Online FAIL. No whole-task PASS.", "Jittor class probabilities and paired numerical differences NOT_COLLECTED;L2 NOT_EVALUATED. Classification outputs are probabilities/labels,not generated language Tokens.", "Native first run produced actual four outputs but B collector then failed; interrupted Jittor first supervisor lacks a final exit receipt. These attempts remain intact and are not used as successful official runs.", "Selected tiny trained SST2 checkpoint scope only;defaultQwen2.5-1.5B-apeach,othermodels/dtypes,visionclassification and performance not covered. No Framework or product fix included."] |
+| `example:examples/basic/offline_inference/classify.py` | {"models": [{"checkpoint": "philschmid/tiny-bert-sst2-distilled", "file_manifest": {"artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/MODEL_IDENTITY_VERIFIED.json", "sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc"}, "revision": "874eb28543ea7a7df80b6158bbf772d203efcab6", "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner", "attention_backend": "TRITON_ATTN", "convert_type": "none", "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official prompts", "max_model_len": 128, "max_num_batched_tokens": 256, "max_num_seqs": 4, "model": "philschmid/tiny-bert-sst2-distilled", "model_class": "BertForSequenceClassification", "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6", "original_source": "examples/basic/offline_inference/classify.py", "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0", "runner": "pooling", "same_physical_GPU_privately_verified": true, "seed": 7, "tensor_parallel_size": 1, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Exact frozen trained model/tokenizer and full official inputs, same physicalGPU and V1 configuration", "run_id": "b_r333_native_classification_v1_offline"}; {"policy": "DescriptiveL2 only; no official quantitative threshold and no new tolerance"} | 98dff2a / 2e46cfc / befc9a1 | ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."] |
+| `example:examples/pooling/classify/classification_online.py` | {"models": [{"checkpoint": "philschmid/tiny-bert-sst2-distilled", "file_manifest": {"artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/MODEL_IDENTITY_VERIFIED.json", "sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc"}, "revision": "874eb28543ea7a7df80b6158bbf772d203efcab6", "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner", "attention_backend": "TRITON_ATTN", "convert_type": "none", "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.25, "input": "Four unchanged official strings and same four tokenized TokenID lists; /models,/classify,/tokenize workflow", "max_model_len": 128, "max_num_batched_tokens": 256, "max_num_seqs": 4, "model": "philschmid/tiny-bert-sst2-distilled", "model_class": "BertForSequenceClassification", "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6", "original_source": "examples/pooling/classify/classification_online.py", "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0", "runner": "pooling", "same_physical_GPU_privately_verified": true, "seed": 7, "tensor_parallel_size": 1, "tp": 1, "use_v2_model_runner": false, "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b"}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Exact frozen trained model/tokenizer and full official inputs, same physicalGPU and V1 configuration", "run_id": "b_r333_native_classification_v1_online"}; {"policy": "DescriptiveL2 only; no official quantitative threshold and no new tolerance"} | 98dff2a / 2e46cfc / befc9a1 | ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/basic/offline_inference/classify.py` / cuda | reason: Execute complete selected offline original before online;actual Adapter no-KV bug blocks engine initialization.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py jittor offline jittor_offline_02; reference_command: python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py native offline native_offline_02 | Unverified (previous baseline: Unsupported); ["L1 FAIL in Adapter buffers.py combined CUDA slot mapping:valid encoder-only pooling has num_kv_cache_groups0 and empty block tables,but wrapper indexes block_tables[0]. Native original explicitly handles zero groups.", "Native original four FP32 classification results,full input Token IDs,model parameter hashes and successful cleanup retained. Jittor33parameters are on CUDA,fallback0beforefailure;owner and EngineCore exit1.", "Official Online classification client is NOT_RUN because shared pooling EngineCore initialization fails. It is not recorded as an executed Online FAIL. No whole-task PASS.", "Jittor class probabilities and paired numerical differences NOT_COLLECTED;L2 NOT_EVALUATED. Classification outputs are probabilities/labels,not generated language Tokens.", "Native first run produced actual four outputs but B collector then failed; interrupted Jittor first supervisor lacks a final exit receipt. These attempts remain intact and are not used as successful official runs.", "Selected tiny trained SST2 checkpoint scope only;defaultQwen2.5-1.5B-apeach,othermodels/dtypes,visionclassification and performance not covered. No Framework or product fix included."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/basic/offline_inference/classify.py` / cuda | reason: Original CLI permits actual trained classification model override; complete both task originals under declared publicV1 FP32TP1eager configuration; target_level: L2; command: Unmodified official examples/basic/offline_inference/classify.py with verified TinyBERT checkpoint/publicV1 FP32 TP1 eager pooling; exact private command in hashed receipt; reference_command: Independent Native same original/checkpoint/input/config | Verified (previous baseline: Unsupported); ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."]; TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim |
+| `example:examples/pooling/classify/classification_online.py` / cuda | reason: Original CLI permits actual trained classification model override; complete both task originals under declared publicV1 FP32TP1eager configuration; target_level: L2; command: Unmodified official examples/pooling/classify/classification_online.py with verified TinyBERT checkpoint/publicV1 FP32 TP1 eager pooling; exact private command in hashed receipt; reference_command: Independent Native same original/checkpoint/input/config | Verified; ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."]; TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -12969,6 +12971,81 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r333-native-classification-v1-offline"></a>
+
+### PyTorch — b r333 native classification v1 offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r333-jittor-classification-v1-offline"></a>
+
+### Jittor — b r333 jittor classification v1 offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classification labels/IDs and input tokenization matched. No numerical threshold added; historicalV2/Corefailure unchanged.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| offline (FP32 model/public class probabilities; complete JSON values; binary64 descriptive statistics) | 4.544854164123535e-07 | 1.471489667892456e-07 | 4.477053880691528e-07 | 2.213023117226235e-07 | 5.099791508773401e-06 |
+
+Discrete: {"class_argmax_equal": true, "classification_rows": 4, "complete_input_IDs_equal": true, "generated_language_Tokens": "not_applicable_pooling_classification", "online_labels_equal": "not_applicable"}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r333-native-classification-v1-online"></a>
+
+### PyTorch — b r333 native classification v1 online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r333-jittor-classification-v1-online"></a>
+
+### Jittor — b r333 jittor classification v1 online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classification labels/IDs and input tokenization matched. No numerical threshold added; historicalV2/Corefailure unchanged.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| online_text (FP32 model/public class probabilities; complete JSON values; binary64 descriptive statistics) | 5.289912223815918e-07 | 1.475855242460966e-07 | 5.253404378890991e-07 | 2.5455238347733216e-07 | 5.89696235800122e-06 |
+| online_TokenID (FP32 model/public class probabilities; complete JSON values; binary64 descriptive statistics) | 4.544854164123535e-07 | 1.7415732145309448e-07 | 4.477053880691528e-07 | 2.470656788642888e-07 | 5.099791508773401e-06 |
+
+Discrete: {"class_argmax_equal": true, "classification_rows": 8, "complete_input_IDs_equal": true, "generated_language_Tokens": "not_applicable_pooling_classification", "online_labels_equal": true}
+Nonfinite: {"jittor": 0, "native": 0}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
