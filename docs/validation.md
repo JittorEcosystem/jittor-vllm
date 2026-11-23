@@ -1763,7 +1763,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`a7beb91`](https://github.com/JittorEcosystem/jittor-vllm/commit/a7beb91e272c537c1c8fe7a9beb55b59be282127)
+- vLLM 集成: [`87c2ec4`](https://github.com/JittorEcosystem/jittor-vllm/commit/87c2ec4372d5ad17a44724d4ce96a4cf7251a986)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -12829,6 +12829,142 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r331-native-packed-clamp-official"></a>
+
+### PyTorch：b r331 native packed clamp official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 1 |
+
+<a id="execution-b-r331-native-packed-clamp-runtime"></a>
+
+### PyTorch：b r331 native packed clamp runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 17 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r331-jittor-packed-clamp-official"></a>
+
+### Jittor：b r331 jittor packed clamp official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 1 |
+
+<a id="execution-b-r331-jittor-packed-clamp-runtime"></a>
+
+### Jittor：b r331 jittor packed clamp runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 17 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+12numeric cases +3empty +2nonexact-limit capability-boundary cases; numeric cases x 2writes, 24matched inputs +24operator outputs +24class outputs per backend. Aggregates include operator and class copies; expected nonfinite masks compared, not suppressed. Only finite errors enter descriptive arithmetic.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| bfloat16 (bfloat16 CUDA compute/output;stored float32, operator+class included) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16 (float16 CUDA compute/output;stored float32, operator+class included) | 6.103515625e-05 | 1.3479495638250883e-08 | 0.0 | 9.070408604091858e-07 | 0.0 |
+| float32 (float32 CUDA compute/output;stored float32, operator+class included) | 3.814697265625e-06 | 1.6385523373151073e-08 | 4.76837158203125e-07 | 1.5155762790161137e-07 | 1.1416545210193645e-06 |
+
+离散输出：{"alias_guard_pointers_input_storage_and_consumers_PASS": true, "bf16_exact": true, "class_arrays": 24, "complete_arrays_each_backend": 72, "fp16_small_descriptive_error_not_exact": true, "input_arrays": 24, "operator_arrays": 24, "shared_cases": 12, "writes_each": 2}
+非有限值：Expected NaN masks match per full array; per-dtype aggregates retain4NaNs counting both operator+class, not globally finite. All finite errors descriptive.
+
+
+<a id="execution-b-r331-native-combined-moe-activation"></a>
+
+### PyTorch：b r331 native combined moe activation
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 21 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-b-r331-jittor-combined-kv-moe-activation"></a>
+
+### Jittor：b r331 jittor combined kv moe activation
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 27 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r331-jittor-combined-kv-moe-activation-float32"></a>
+
+### Jittor：b r331 jittor combined kv moe activation float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r331-jittor-combined-kv-moe-activation-float16"></a>
+
+### Jittor：b r331 jittor combined kv moe activation float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r331-jittor-combined-kv-moe-activation-bfloat16"></a>
+
+### Jittor：b r331 jittor combined kv moe activation bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
