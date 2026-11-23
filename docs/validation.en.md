@@ -1763,7 +1763,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`75fa2fa`](https://github.com/JittorEcosystem/jittor-vllm/commit/75fa2fa7805738c54efa37ba303a7a0e6ccbcbd8)
+- vLLM integration: [`61b93b6`](https://github.com/JittorEcosystem/jittor-vllm/commit/61b93b6798bb9f5e8a4ba9f67971cf91c2687b54)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -12658,6 +12658,45 @@ Nonfinite: {"jittor": 0, "native": 0}
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-gather-call-contract-float32-regression"></a>
+
+### Jittor — gather call contract float32 regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-gather-call-contract-float16-regression"></a>
+
+### Jittor — gather call contract float16 regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-gather-call-contract-bfloat16-regression"></a>
+
+### Jittor — gather call contract bfloat16 regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
