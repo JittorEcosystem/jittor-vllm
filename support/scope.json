@@ -17173,7 +17173,7 @@
         "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.",
         "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.",
         "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.",
-        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline andxLAM2 lackdedicated checkpoints.",
+        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.",
         "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."
       ],
       "owner": "Agent B",
@@ -17352,7 +17352,7 @@
         "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.",
         "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.",
         "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.",
-        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline andxLAM2 lackdedicated checkpoints.",
+        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.",
         "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."
       ],
       "owner": "Agent B",
@@ -17429,30 +17429,97 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py"
       ],
-      "status": "blocked",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "78c6a272d480ff8024f6772e076f28bbb0e39c46",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Same physical CUDA verified privately; independent Native/Jittor sequential shared-service executions"
+      },
+      "models": [
+        {
+          "checkpoint": "Salesforce/xLAM-2-3b-fc-r",
+          "revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+          "verified_files": 10,
+          "file_manifest": {
+            "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+            "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "Salesforce/xLAM-2-3b-fc-r",
+        "revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "V1",
+        "tool_call_parser": "xlam",
+        "enable_auto_tool_choice": true,
+        "seed": 7,
+        "gpu_memory_utilization": 0.4,
+        "max_model_len": 8192,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "sampling": "Original model defaults:temperature0.7,top_k20,top_p0.8,repetition_penalty1.05;do_sample=true;no greedy override",
+        "input": "Two unchanged official xLAM clients,4queries each,initial+tool-result followup;identical request kwargs per corresponding backend",
+        "observation_delta": "Public return_token_ids=true response extension added by external transport. echo=false; Host proves SamplingParams/ChatParams/TokenizeParams identical; streaming includes extra empty metadata chunks. No HTTP/SSE byte-equivalence claim.",
+        "endpoint": "Original localhost endpoint mapped externally to one isolated owned service; same mapping on both backends"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b_r345_native_xlam_two_originals"
+      },
+      "tolerances": {
+        "L2": "Descriptive actual errors;no invented threshold or bitwise equivalence"
+      },
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_count": 254,
+        "dtype": "float16",
+        "all_parameters_jittor_vars": true,
+        "fallback_count": 0,
+        "Core_actual_wait_exit": 0
+      },
       "performance": {},
       "evidence": [
-        "private-evidence:r124/CURRENT_MISTRAL_XLAM_MODEL_ADMISSION.json"
+        "private-evidence:r124/CURRENT_MISTRAL_XLAM_MODEL_ADMISSION.json",
+        "b_r345_native_xlam_two_originals",
+        "b_r345_jittor_xlam_two_originals",
+        {
+          "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+        },
+        {
+          "artifact": "private-evidence:support-tool-calling-unblock-b-r341/INDEPENDENT_XLAM_EXECUTION_AUDIT.json",
+          "sha256": "8640110c0179706011c593b22977fcb93736be70fec504cc5d45857eaf4063a7"
+        },
+        {
+          "artifact": "private-evidence:support-tool-calling-unblock-b-r341/FINAL_ANSWER_QUALITY_BOUNDARY.json",
+          "sha256": "6222ce2993376684f2f822ae629fae2c651de6ba066585d8efd32ef4322e7f81"
+        }
       ],
       "limitations": [
-        "BLOCKED_MISSING_XLAM_MODEL; no false xlam-parserQwen substitution",
-        "No successful model run or Jittor product failure inferred."
+        "All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.",
+        "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.",
+        "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.",
+        "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.",
+        "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.",
+        "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.",
+        "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-18",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -17461,12 +17528,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "blocked",
+          "status": "partial",
           "coverage_complete": false,
-          "l1_status": "NOT_RUN_MISSING_REQUIRED_MODEL",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r345_jittor_xlam_two_originals",
+          "l1_status": "PARTIAL_FINAL_ANSWER_QUALITY;official_main_and_actual_tool_roundtrips_complete",
+          "selection": {
+            "reason": "Earliest model-resource unblock;authorized official-supported xLAM3B model restored and verified",
+            "target_level": "L2",
+            "command": "Isolated Jittor xLAM3B FP16TP1eagerV1 service; unchanged official examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py;external endpoint mapping and declared response-token metadata flag",
+            "reference_command": "Independent Native same model/GPU/config and same source;no Native repeat"
+          },
           "l2_audit": {
-            "status": "not_evaluated"
-          }
+            "status": "descriptive_complete",
+            "scope": "Combined two-original service workflow15/16 strictly full-prompt-matched firstRaw plus32 complete output Token sequences;not full decode/Processed/KV"
+          },
+          "scope": "Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL."
         },
         "rocm": {
           "status": "unverified"
@@ -17482,30 +17561,97 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py"
       ],
-      "status": "blocked",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "78c6a272d480ff8024f6772e076f28bbb0e39c46",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Same physical CUDA verified privately; independent Native/Jittor sequential shared-service executions"
+      },
+      "models": [
+        {
+          "checkpoint": "Salesforce/xLAM-2-3b-fc-r",
+          "revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+          "verified_files": 10,
+          "file_manifest": {
+            "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+            "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "Salesforce/xLAM-2-3b-fc-r",
+        "revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "V1",
+        "tool_call_parser": "xlam",
+        "enable_auto_tool_choice": true,
+        "seed": 7,
+        "gpu_memory_utilization": 0.4,
+        "max_model_len": 8192,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "sampling": "Original model defaults:temperature0.7,top_k20,top_p0.8,repetition_penalty1.05;do_sample=true;no greedy override",
+        "input": "Two unchanged official xLAM clients,4queries each,initial+tool-result followup;identical request kwargs per corresponding backend",
+        "observation_delta": "Public return_token_ids=true response extension added by external transport. echo=false; Host proves SamplingParams/ChatParams/TokenizeParams identical; streaming includes extra empty metadata chunks. No HTTP/SSE byte-equivalence claim.",
+        "endpoint": "Original localhost endpoint mapped externally to one isolated owned service; same mapping on both backends"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM0.29.0",
+        "run_id": "b_r345_native_xlam_two_originals"
+      },
+      "tolerances": {
+        "L2": "Descriptive actual errors;no invented threshold or bitwise equivalence"
+      },
+      "device_execution": {
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_count": 254,
+        "dtype": "float16",
+        "all_parameters_jittor_vars": true,
+        "fallback_count": 0,
+        "Core_actual_wait_exit": 0
+      },
       "performance": {},
       "evidence": [
-        "private-evidence:r124/CURRENT_MISTRAL_XLAM_MODEL_ADMISSION.json"
+        "private-evidence:r124/CURRENT_MISTRAL_XLAM_MODEL_ADMISSION.json",
+        "b_r345_native_xlam_two_originals",
+        "b_r345_jittor_xlam_two_originals",
+        {
+          "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+        },
+        {
+          "artifact": "private-evidence:support-tool-calling-unblock-b-r341/INDEPENDENT_XLAM_EXECUTION_AUDIT.json",
+          "sha256": "8640110c0179706011c593b22977fcb93736be70fec504cc5d45857eaf4063a7"
+        },
+        {
+          "artifact": "private-evidence:support-tool-calling-unblock-b-r341/FINAL_ANSWER_QUALITY_BOUNDARY.json",
+          "sha256": "6222ce2993376684f2f822ae629fae2c651de6ba066585d8efd32ef4322e7f81"
+        }
       ],
       "limitations": [
-        "BLOCKED_MISSING_XLAM_MODEL",
-        "No successful model run or Jittor product failure inferred."
+        "All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.",
+        "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.",
+        "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.",
+        "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.",
+        "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.",
+        "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.",
+        "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-18",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -17514,12 +17660,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "blocked",
+          "status": "partial",
           "coverage_complete": false,
-          "l1_status": "NOT_RUN_MISSING_REQUIRED_MODEL",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r345_jittor_xlam_two_originals",
+          "l1_status": "PARTIAL_FINAL_ANSWER_QUALITY;official_main_and_actual_tool_roundtrips_complete",
+          "selection": {
+            "reason": "Earliest model-resource unblock;authorized official-supported xLAM3B model restored and verified",
+            "target_level": "L2",
+            "command": "Isolated Jittor xLAM3B FP16TP1eagerV1 service; unchanged official examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py;external endpoint mapping and declared response-token metadata flag",
+            "reference_command": "Independent Native same model/GPU/config and same source;no Native repeat"
+          },
           "l2_audit": {
-            "status": "not_evaluated"
-          }
+            "status": "descriptive_complete",
+            "scope": "Combined two-original service workflow15/16 strictly full-prompt-matched firstRaw plus32 complete output Token sequences;not full decode/Processed/KV"
+          },
+          "scope": "Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL."
         },
         "rocm": {
           "status": "unverified"
@@ -17680,7 +17838,7 @@
         "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.",
         "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.",
         "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.",
-        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline andxLAM2 lackdedicated checkpoints.",
+        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.",
         "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."
       ],
       "owner": "Agent B",
