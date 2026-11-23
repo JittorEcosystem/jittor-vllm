@@ -7286,7 +7286,7 @@
         "Current2eDP4publicutil.5passed;default.92notvalidatednewbaseline.",
         "Newcoldresume15.100s retained;Native3.035s;streamchunks50vs42 notTokenIDcount;finishlengthvsstop allowedbyoriginalmax50/EOS.",
         "All4API/4Coreeachbackendexit0;upstreamCoordinatorSIGTERM-15retained.",
-        "R195offlineJitresourceblockedwith0requests;entirePauseResumePARTIAL.",
+        "Historical R195 offline Jittor resourceblocked0requests remainsunchanged; R309/R310 nowcomplete separateofflinepublic0.5. DP4 actualnumbers/source/reference unchanged.",
         "InterruptedDP4Jit01ownerexitNOT_COLLECTED;successful02notbackfilled;privateguardestimation/sharinglocktiming limitations retained."
       ],
       "owner": "Agent B",
@@ -7301,7 +7301,7 @@
         "cuda": {
           "status": "supported",
           "coverage_complete": true,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "scope": "Complete selected newFramework DP4/TP1 originalHTTPkeep/resume atpublic0.5; originalactualsource andrawCoordinator-15 preserved, frozenproofreused.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
@@ -7336,7 +7336,7 @@
             }
           },
           "selection": {
-            "reason": "Complete existing all10conditions for originalDP4 in publicutil.5;offline sibling independentlyblocked",
+            "reason": "Complete existingDP4all10condition declaredpublic0.5 workflow; originalsuccessreused, missingoffline sibling independentlycompletedR309/R310 withoutDP4rerun.",
             "target_level": "L1",
             "command": "<isolatedexistingJittorPython> <officialDP4CLI+bytepreservedoriginalclient;OPT125MautoFP16eager/util.5>",
             "reference_command": "<independentNativePython> <sameofficialDP4configuration+originalclient>"
@@ -7384,9 +7384,9 @@
       "catalog_refs": [
         "example:examples/features/pause_resume/pause_resume_offline.py"
       ],
-      "status": "blocked",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "a5863142ecc075429007718769bf58ef828b06e0",
+      "adapter_commit": "5378688d428f58f56ec078f55b35f972565f1a7b",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -7401,28 +7401,46 @@
         }
       ],
       "parameters": {
+        "model": "facebook/opt-125m",
+        "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
         "dtype": "float16",
-        "input": "Unmodified official offline main; original story prompt,30-token ignore_eos SamplingParams(temperature1),engine seed0,autoFP16/TP1/eager,original3-second pause keep/resume with gap>=2.7. Actual matched GPU4 Native/Jittor.",
-        "tensor_parallel_size": 1,
-        "data_parallel_size": 1,
+        "tp": 1,
+        "dp": 1,
         "enforce_eager": true,
-        "seed": 0
+        "use_v2_model_runner": true,
+        "seed": 0,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": null,
+        "max_model_len": 2048,
+        "sampling": "Originaltemperature1/max30/ignore_eosTrue/no requestseed",
+        "input": "Same originalstory prompt; original3secondpause keep/resume andgap>=2.7; publicbudget0.5 only."
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/pause_resume/pause_resume_offline.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r56_native_pause_offline",
-        "comparison": "Same official source/checkpoint/tokenizer,input,autoFP16,TP,eager,seed,DP/resource options andphysical GPU set. Compare pause/complete behavior andretain all actual output/lifecycle differences; no model-accuracy claim."
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "b_r309_native_pause_offline_half",
+        "comparison": "Same originalsource/model/tokenizer/config/input/physicalGPU; publicmemoryutil0.5; scheduling/assertions/lifecycle only. Originalstochasticoutputs retained, firstdifferenceToken8."
       },
       "tolerances": {},
       "device_execution": {
-        "gpu_uuids": [
-          "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9"
+        "parameter_devices": [
+          "cuda:0"
         ],
-        "fallback_count": 0
+        "parameter_dtypes": [
+          "torch.float16"
+        ],
+        "parameter_count": 148,
+        "fallback_count": 0,
+        "all_model_parameters_are_Jittor_Vars": true,
+        "same_physical_GPU_verified_privately": true,
+        "owner_Core_exit_codes": [
+          0,
+          0
+        ]
       },
       "performance": {},
       "evidence": [
@@ -7441,19 +7459,33 @@
         {
           "artifact": "private-evidence:support-pause-resume-new-pin-b2-r195/RESOURCE_INITIALIZATION_HANDOFF.json",
           "sha256": "76773f7064944170bb9b533cbad49b897aca634f2da79b84b1b6d20a7fc80892"
+        },
+        "b_r309_native_pause_offline_half",
+        "b_r309_jittor_pause_offline_half",
+        "b_r310_jittor_pause_offline_warm",
+        {
+          "artifact": "private-evidence:support-pause-resume-second-round-register-b-r311/PRIMARY_B_PAUSE_RESUME_AUDIT.json",
+          "sha256": "cc4c3f330535ba797d0cae06900b8d3076e36488f39817009cc38943eaa4e2fd"
+        },
+        {
+          "artifact": "private-evidence:support-pause-resume-second-round-b2-r309/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "76e2cd214f9c1b119c8a7d6956e7b439365bc399efb547044092034989617a4a"
+        },
+        {
+          "artifact": "private-evidence:support-pause-resume-warm-completion-b2-r310/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "142efa9d1f8bef89be8a77a2fa693d0f0db4a6f8e2eced7020adcaef5fbaeea3"
         }
       ],
       "limitations": [
-        "Official default offline workflow completely passes. Native/Jittor sampled outputs first differ at token8; all30 tokens and texts retained. Jittor observed repeats exact; Native self-repeat NOT_RUN. After divergence later token differences are not independent arithmetic-error samples.",
-        "Cold Jittor run01 gap16.99782s/elapsed310.36s, warm run02 gap3.09610s/elapsed68.49s; instrumented run03 gap3.26359s/elapsed106.78s. These include process/import/observer overhead and are not isolated kernel timings or performance acceptance.",
-        "No Humming background GPU build processes observed; actual worker memory snapshots satisfy the unchanged safety inequality. Foreground NVRTC source build succeeds. Broader Humming launcher foreground load fails on both public main and candidate; this unquantized OPT/TRITON route does not use it.",
-        "Task scope is scheduling/protocol behavior. Model Logits/Logprobs,tensor NaN/Inf andKV byte identity NOT_COLLECTED; numerical L2 not_applicable with reason,not descriptive_complete or threshold PASS. Other models/dtypes/TP andL3/L4 remain unverified.",
-        "Current2eR195originaldefault.92profiling passed,butsubsequentwarmup/importmemory exceeds safephysicalheadroom;TVMCUDAbuilder386MiBobserved,notclaimed solecause.",
-        "Two resource-abortedJit attempts,0officialrequests,owner/Core1fromguardSIGINT;Native30Token/gap3.042/ownerCore0retained.",
-        "Do not reuse old37fe/0a23success as2ePASS;DP4laterR196 success doesnotcomplete thisoffline source."
+        "Complete selected original30Tokenkeep/resume at publicgpu_memory_utilization0.5, originalmodel/autoFP16/TP1/eagerV2/maxlen2048/temperature1 unchanged. No fixedKVbytes ormemoryprofile/assertionbypass. Default0.92 currentFramework resourceguard failures remainin originalR195runs and are not promoted bythisresourceconfiguration.",
+        "Native/Jit complete30Token outputs firstdifferToken8 underoriginaltemperature1/no requestseed; fulltokens/text retained. Jitfresh/warmcomplete30Tokens equal; this is not fullRawmodelnumericalequivalence.",
+        "FreshprivateCUDA/Tritoncache Jitgap18.921s, resume-return-to-first-output15.8880065s, elapsed79.5456577s. Necessary independent copied-warmcache Jitgap3.083s, resumed-output0.0548019s, elapsed37.0702124s. ValidatedJITTOR_HOME/Core alreadywarm inboth, no all-stackcold/performanceequivalence ornewlatencythreshold claim.",
+        "Actualmemorysnapshotbytes andoriginalfree-memory safetyassertion retained. No backgroundHummingGPUbuilder observed by1ssampling; a process entirelybetweensamples cannotbeexcluded. Productdisableflagrecorded, no externalfakeflag or globalFrame/APIchange.",
+        "Native originalmain/publicshutdown/actualCorewait andowner all0; interpreter-finalization AsyncLLM.__del__ TypeError diagnostic retained, also present inhistoricalR195Native. Jit optionaldeep_gemm/TVM warnings preserved; no advancedkernelavailability claim.",
+        "TaskL2 not_applicable existing scheduling/protocolscope; Raw/Processed/Logprobs/KVarrays/nonfinite modeltensorstatus NOT_COLLECTED. No modelaccuracy or throughput PASS. SeparateDP4 uses its originalSDK/noTokenIDs,4API/4Coreexit0 andactualCoordinatorSIGTERM-15 retained."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-21",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -7462,9 +7494,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "blocked",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "scope": "Complete existing10condition originaloffline declaration at public0.5, pairedfreshNative/Jit plusnecessarywarmJit. Default0.92notPASS.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "37fe8022f84e6578da4abfa0ba755b247473f58c",
@@ -7499,15 +7531,29 @@
             }
           },
           "selection": {
-            "reason": "Originaloffline default.92 NativePASS;Jittor0requests resource-interrupted,old0a23runnotcurrent2eevidence",
+            "reason": "Complete missingoffline source with legitimatepublic0.5resourceconfiguration; preserveoriginalassertions/default0.92failure; reusedcompleteDP4source enableswholegroup.",
             "target_level": "L1",
-            "command": "<existingJittorPython> <bytepreservedofficialoffline;originaldefaultKV.92>",
-            "reference_command": "<independentNativePython> <sameoriginalofflineconfiguration>"
+            "command": "<JITTOR_PYTHON> <R309>/run_offline.py jittor fresh; <R310>/run_offline.py jittor warm",
+            "reference_command": "<NATIVE_PYTHON> <R309>/run_offline.py native fresh"
           },
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "reason": "BLOCKED_RESOURCE_CURRENT2E;Nativeoriginal30Tokenvalid,Jit0requests;own22224MiB/free297min500guard;notproductFAIL;finalfallbackNOT_COLLECTED"
+          "run_id": "b_r310_jittor_pause_offline_warm",
+          "l1_status": "PASS_ALL10_EXISTING_CONDITIONS_PUBLIC_MEMORY_BUDGET0_5",
+          "l2_audit": {
+            "status": "not_applicable",
+            "reason": "Existing scheduling/protocol contract. No Raw/Processed/logprobs/KVarrays collected and no modelnumericalaccuracy assertion. FullTokens/text/control/timing/lifecycle retained; originalstochasticdifferences not thresholdFAIL."
+          },
+          "version_review": {
+            "current_adapter_commit": "b84ba52173e6b1fb018e30af9264e9a06e6d9dda",
+            "kind": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r308_jittor_existing_kv_attention_float16"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
