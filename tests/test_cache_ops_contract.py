@@ -82,16 +82,18 @@ def test_registration_uses_real_public_ledger_and_rolls_back(monkeypatch):
     target=SimpleNamespace(ops=dispatcher, library=api)
     name='test_cache_binding_'+uuid.uuid4().hex
     with tx.runtime_hook(name):
-        assert cache.register(target)==('reshape_and_cache_flash','concat_mla_q')
+        assert cache.register(target)==('reshape_and_cache_flash','concat_mla_q',cache._GATHER_NAME)
     op=dispatcher._C_cache_ops.reshape_and_cache_flash
     assert op._schema=='_C_cache_ops::'+cache._SCHEMA
     assert op._implementations['CompositeExplicitAutograd'] is cache.reshape_and_cache_flash
     assert dispatcher._C_cache_ops.concat_mla_q._implementations['CompositeExplicitAutograd'] is cache.concat_mla_q
+    assert dispatcher._C_cache_ops.gather_and_maybe_dequant_cache._implementations['CompositeExplicitAutograd'] is cache.gather_cache
+    assert dispatcher._C_cache_ops.gather_and_maybe_dequant_cache._schema == '_C_cache_ops::'+cache._GATHER_SCHEMA
     tx.release_runtime_hooks(name)
     assert dispatcher._namespaces=={}
 
 
-@pytest.mark.parametrize('name',[cache._NAME,'concat_mla_q'])
+@pytest.mark.parametrize('name',[cache._NAME,'concat_mla_q',cache._GATHER_NAME])
 def test_foreign_operator_is_not_replaced(name):
     foreign=object();ops=SimpleNamespace(_namespaces={'_C_cache_ops':SimpleNamespace(_ops={name:foreign})})
     with pytest.raises(tx.TransactionConflict,match='existing cache operator'):

@@ -7,6 +7,7 @@ import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
 from .mla_query import concat_mla_q
+from .mla_cache_gather import NAME as _GATHER_NAME, SCHEMA as _GATHER_SCHEMA, gather as gather_cache
 
 
 _NAME = "reshape_and_cache_flash"
@@ -90,7 +91,7 @@ def register(torch_module):
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_C_cache_ops')
     if namespace is not None and any(name in vars(namespace).get('_ops', {})
-                                     for name in (_NAME, 'concat_mla_q')):
+                                     for name in (_NAME, 'concat_mla_q', _GATHER_NAME)):
         raise TransactionConflict('vLLM cannot replace an existing cache operator')
     fragment = torch_module.library.Library('_C_cache_ops', 'FRAGMENT')
     if not getattr(fragment, '_transactional_registry', False):
@@ -99,4 +100,6 @@ def register(torch_module):
     fragment.impl(_NAME, reshape_and_cache_flash)
     fragment.define("concat_mla_q(Tensor ql_nope, Tensor q_pe, Tensor! q_out) -> ()")
     fragment.impl("concat_mla_q", concat_mla_q)
-    return (_NAME, "concat_mla_q")
+    fragment.define(_GATHER_SCHEMA)
+    fragment.impl(_GATHER_NAME, gather_cache)
+    return (_NAME, "concat_mla_q", _GATHER_NAME)
