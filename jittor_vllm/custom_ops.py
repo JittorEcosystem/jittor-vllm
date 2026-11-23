@@ -140,6 +140,9 @@ def _gelu_tanh_and_mul(out, x):
 
 
 def _rms_norm_value(x, weight, epsilon):
+    if weight is None:
+        import torch
+        weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
     # The compiled vLLM operator multiplies the affine weight in FP32 before
     # its final low-precision cast. Preserve the existing one-weight path.
     if str(x.dtype) in ("float16", "bfloat16", "torch.float16", "torch.bfloat16"):
