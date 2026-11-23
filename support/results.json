@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-11-18",
+  "date": "2026-11-23",
   "status": "bounded_ngram_pass",
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
@@ -99490,6 +99490,26 @@
         "artifact": "private-evidence:support-multimodal-new-pin-b2-r156/ONLINE_RESOURCE_GUARD_INTERRUPTION.json",
         "sha256": "0caf447d9229b77348b7687abc0640c2546950998ab68fdab82d40ecd8439625"
       }
+    },
+    {
+      "task": "examples/disaggregated/ec_both_encoder",
+      "classification": "BLOCKED_DATA_PREREQUISITE",
+      "reviewed_adapter_commit": "1606e0f2178e9077d94513ab5cf07ae44d11a8ab",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "evidence_actual_adapter_context": "923ac67724543b7cad08c06d14b60565e10aec75",
+      "artifact": "private-evidence:support-ec-both-data-blocked-register-b-r358/DATA_PREREQUISITE_REVIEW.json",
+      "sha256": "50ec25d7abb32798a987f7c4328721a110c1238c6a0d29f8a3a0c706e5227e5e",
+      "original_A_handoff": {
+        "artifact": "private-evidence:cuda-ec-both-data-recovery-a-r2/AGENT_B2_DATA_RECOVERY_HANDOFF.json",
+        "sha256": "95dcdf0db5c8ebadcf820d9b909b98b9774065f2d6be78f7370589a363ef7552"
+      },
+      "new_model_runs": 0,
+      "new_CUDA_runs": 0,
+      "new_network_probes": 0,
+      "used_for_pass": false,
+      "product_failure_claimed": false,
+      "L1": "NOT_RUN_DATA_PREREQUISITE",
+      "L2": "NOT_COLLECTED_NO_PAIR"
     }
   ],
   "adapter_source_validation": {
