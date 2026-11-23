@@ -256,3 +256,8 @@ Engine configuration or device acceptance.
 Single-rank initialization selects the strict OPT configuration guard for the
 explicit basic opt-in; otherwise it retains the Qwen3 guard. Shared source,
 namespace, device, rank/backend and transaction protections remain unchanged.
+
+ACL packed KV reads use basic slices of this batch's blocks inside a local
+`no_grad` scope, then public `concat` creates the compact copy without gather's
+whole strided-cache materialization. Full cache allocation, writes, block order
+and local table mapping are preserved. CPU checks do not establish device acceptance.

@@ -206,3 +206,7 @@ OPT 模型、正式 warmup、四 prompt 实际生成和自然退出的 NPU 验�
 
 单 rank 初始化按显式 basic opt-in 选择严格 OPT 配置守卫，否则保持 Qwen3
 守卫；共同的源身份、命名空间、设备、rank/backend 与事务保护不变。
+
+ACL packed KV 读取在局部 `no_grad` 作用域内只基本切片本批使用的 block，
+再用公开 `concat` 生成紧凑副本，避免 gather 对完整 strided cache 的连续化。
+完整 cache 分配、写入、block 顺序及局部表映射保持原样；CPU 检查不代表设备验收。

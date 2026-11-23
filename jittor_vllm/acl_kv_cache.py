@@ -1,6 +1,6 @@
 """Bridge vLLM's logical [B,H,N,2*D] cache to public Jittor attention.
 
-Writes keep vLLM's original strided allocation. Reads gather only blocks used
+Writes keep vLLM's original strided allocation. Reads copy only blocks used
 by this batch, then form Jittor's [B,2,N,H,D] input. No whole-cache reshape,
 replacement storage or Host key/value arithmetic is involved.
 """
@@ -104,9 +104,10 @@ def compact_for_attention(query, cache, seq_lens, block_table, key_lengths=None)
     table = block_table[:len(lengths), :width].cpu().numpy()
     rows, local = block_plan(table, lengths, block_size, int(cache.shape[0]))
     device = "cuda:%d" % int(cache.device_id)  # API spelling, certified user ordinal.
-    index = torch.tensor(rows, device=device, dtype=torch.int32)
-    index = index.reshape((-1, 1, 1, 1)).broadcast((len(rows),) + tuple(cache.shape[1:]))
-    packed = jt.gather(cache, 0, index)
+    # ACL basic slicing is a view under no_grad. Concat materializes only
+    # these used rows, avoiding gather's whole strided-cache dense input.
+    with jt.no_grad():
+        packed = jt.concat([cache[row:row + 1] for row in rows], dim=0)
     # This is a read-only compact conversion, never a view used for cache writes.
     keys = packed[:, :, :, :dim].transpose(0, 2, 1, 3)
     values = packed[:, :, :, dim:].transpose(0, 2, 1, 3)
