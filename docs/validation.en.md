@@ -1763,7 +1763,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`61b93b6`](https://github.com/JittorEcosystem/jittor-vllm/commit/61b93b6798bb9f5e8a4ba9f67971cf91c2687b54)
+- vLLM integration: [`a7beb91`](https://github.com/JittorEcosystem/jittor-vllm/commit/a7beb91e272c537c1c8fe7a9beb55b59be282127)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -12697,6 +12697,142 @@ Recorded versions: vLLM 0.29.0, torch API Not recorded.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r325-native-swiglu-oai-official"></a>
+
+### PyTorch — b r325 native swiglu oai official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 1 |
+
+<a id="execution-b-r325-native-swiglu-oai-runtime"></a>
+
+### PyTorch — b r325 native swiglu oai runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r325-jittor-swiglu-oai-official"></a>
+
+### Jittor — b r325 jittor swiglu oai official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 1 |
+
+<a id="execution-b-r325-jittor-swiglu-oai-runtime"></a>
+
+### Jittor — b r325 jittor swiglu oai runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+12cases x 2writes, 24matched inputs +24operator outputs +24class outputs per backend. Aggregates include operator and class copies; expected nonfinite masks compared, not suppressed. Only finite errors enter descriptive arithmetic.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| bfloat16 (bfloat16 CUDA compute/output; stored float32, operator and class outputs both included) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float16 (float16 CUDA compute/output; stored float32, operator and class outputs both included) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| float32 (float32 CUDA compute/output; stored float32, operator and class outputs both included) | 3.814697265625e-06 | 5.3263193125250395e-08 | 1.9073486328125e-06 | 3.947165619321284e-07 | 1.4706904551105797e-06 |
+
+Discrete: {"alias_guard_pointers_input_storage_and_consumers_PASS": true, "class_arrays": 24, "complete_arrays_each_backend": 72, "fp16_bf16_exact": true, "input_arrays": 24, "operator_arrays": 24, "shared_cases": 12, "writes_each": 2}
+Nonfinite: Expected NaN masks match per full array; per-dtype aggregates retain4NaNs counting both operator+class, not globally finite. All finite errors descriptive.
+
+
+<a id="execution-b-r325-native-combined-moe-activation"></a>
+
+### PyTorch — b r325 native combined moe activation
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 18 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-b-r325-jittor-combined-kv-moe-activation"></a>
+
+### Jittor — b r325 jittor combined kv moe activation
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 24 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r325-jittor-combined-kv-moe-activation-float32"></a>
+
+### Jittor — b r325 jittor combined kv moe activation float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r325-jittor-combined-kv-moe-activation-float16"></a>
+
+### Jittor — b r325 jittor combined kv moe activation float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r325-jittor-combined-kv-moe-activation-bfloat16"></a>
+
+### Jittor — b r325 jittor combined kv moe activation bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

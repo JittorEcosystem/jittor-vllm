@@ -156,6 +156,8 @@ def patch_activations(module):
         changed = True
     new_gelu = getattr(module, 'NewGELU', None)
     packed_clamp = getattr(module, 'SiluAndMulWithClamp', None)
+
+    swiglu_oai = getattr(module, 'SwigluOAIAndMul', None)
     for activation in vars(module).values():
         # Only the activations this module defines. Classes it merely imports
         # belong to their own module's patch, and taking their CUDA path away
@@ -169,6 +171,9 @@ def patch_activations(module):
                 and activation is not new_gelu
                 # Preserve the packed clamp binding's low-dtype rounding.
                 and activation is not packed_clamp
+
+                # This class shares the real interleaved MoE output binding.
+                and activation is not swiglu_oai
                 and hasattr(activation, "forward_native")
                 and hasattr(activation, "forward_cuda")
                 and not getattr(activation, _PATCHED, False)):
