@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`cce16b4`](https://github.com/JittorEcosystem/jittor-vllm/commit/cce16b41a732246908301d9a752daf8f1d8ea4f2)
+- vLLM 集成: [`6c0638f`](https://github.com/JittorEcosystem/jittor-vllm/commit/6c0638f3891d99cf6a3b171cf3bb39424449ae17)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -13224,6 +13224,115 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 
 离散输出：{"complete_Token_evidence": [{"artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/NATIVE_NONSTREAM_8_COMPLETIONS_FULL_TOKENS.json", "sha256": "e6e1a2fb1420970169a6da2da83307f405d15d77e861c8160c4e03d038ce0009"}, {"artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/NATIVE_STREAM_8_COMPLETIONS_FULL_TOKENS.json", "sha256": "52e26f9654ceffee9adf05720299e7fb15590b91a68147773df3b869dfa48050"}, {"artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/JITTOR_NONSTREAM_8_COMPLETIONS_FULL_TOKENS.json", "sha256": "617451870603bdc3f8414c715db779fdc13f004d9a3a05bedda30607303706dc"}, {"artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/JITTOR_STREAM_8_COMPLETIONS_FULL_TOKENS.json", "sha256": "220ca81c68dc17f281d735c2fe572ea5e885da2c6703f5a736678a7371c30bc2"}], "complete_generated_sequences_saved": 32, "excluded_request_indices": [1], "matched_first_Raw_argmax_equal": 15, "matched_full_prompts": 15, "per_original_full_Tokens_and_first_divergences": {"artifact": "private-evidence:support-xlam-partial-registration-summary-b2-r347/PER_ORIGINAL_8_FULL_TOKEN_PAIRS_AND_FIRST_DIVERGENCES.json", "sha256": "cf453d253a88b8607a4236a5fe5b1b949540913dd360f5f0ed1fc63c0a9ce7e2"}, "quality_cause": "UNKNOWN;no numericalPASS or sampling-onlycause claim", "sequence_pairs_compared": 16, "sequence_pairs_equal": 12}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r350-native-int8-group-quant-official"></a>
+
+### PyTorch：b r350 native int8 group quant official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/quantization/test_per_token_group_quant.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_per_token_group_quant.py) | 6 |
+
+<a id="execution-b-r350-native-int8-group-quant-runtime"></a>
+
+### PyTorch：b r350 native int8 group quant runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r350-jittor-int8-group-quant-official"></a>
+
+### Jittor：b r350 jittor int8 group quant official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/quantization/test_per_token_group_quant.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_per_token_group_quant.py) | 6 |
+
+<a id="execution-b-r350-jittor-int8-group-quant-runtime"></a>
+
+### Jittor：b r350 jittor int8 group quant runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+6dtype/group cases x2writes;entireq9216/scales96 elements;unchanged officialq.15/scales.01tol retained,no new numericalthreshold orbitwiseclaim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| q (signedINT8) | 1.0 | 0.0006510416666666666 | 0.0 | 0.02551551815399144 | 0.0 |
+| scale (FP32 scale) | 5.421010862427522e-20 | 2.710505431213761e-20 | 5.421010862427522e-20 | 3.8332335417084355e-20 | 6.884683479430906e-08 |
+
+离散输出：{"frozen_input_elements": 9216, "full_arrays_each_backend": 36, "identical_inputs": true, "original_storage_parent_siblingaliases_guard_and_tworepeatedwrites_allpassed": true, "q_different_elements": 6, "q_exact_difference_locations_recorded": true, "q_max_abs": 1.0}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r350-jittor-int8-group-quant-runtime-float32"></a>
+
+### Jittor：b r350 jittor int8 group quant runtime float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r350-jittor-int8-group-quant-runtime-float16"></a>
+
+### Jittor：b r350 jittor int8 group quant runtime float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r350-jittor-int8-group-quant-runtime-bfloat16"></a>
+
+### Jittor：b r350 jittor int8 group quant runtime bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
