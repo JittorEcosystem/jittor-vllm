@@ -96209,6 +96209,420 @@
         "artifact": "private-evidence:support-topk-sigmoid-independent-b-r319/INDEPENDENT_TOPK_SIGMOID_ACCEPTANCE.json",
         "sha256": "44641f3349dd434722ed5639b90ec0259f3cb91ea93a359a0d3838f60edae2ab"
       }
+    },
+    "b_r321_native_longtext_originals": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "fa6a755d1967e5d400807c6454a9d0b9fd3a82be",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/pooling/embed/openai_embedding_long_text/service.sh",
+        "examples/pooling/embed/openai_embedding_long_text/client.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/openai_embedding_long_text/service.sh": "7a7590dcfa994d430e5e802a7a49631c349c2026028204ec61ea66fe7b79c722",
+        "examples/pooling/embed/openai_embedding_long_text/client.py": "e227e4de127cf4c40af401fb74059a3dc8b8b972d5fb185da50111e59f0840ed"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "shell_exit_code": 0,
+      "API_main_returned": true,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "served_alias": "multilingual-e5-large (alias only)",
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 0,
+        "gpu_memory_utilization": 0.9,
+        "pooling_type": "MEAN",
+        "use_activation": true,
+        "enable_chunked_processing": true,
+        "max_model_len": 512,
+        "max_embed_len": 3072000,
+        "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks",
+        "original_sampling": "N/A embedding API, no sampling algorithm override"
+      },
+      "raw_artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/native_01/client_receipt.json",
+      "raw_sha256": "36d02ace5dedeeadf03b0e27ddc7a3ae748dc2a9cfdcff884f3efbe3bb6b360a",
+      "server_receipt": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/native_01/receipt.json",
+        "sha256": "f71ec639bd14134190847ddd709386c5047e01b01d549217a2d7edc846567b5f"
+      },
+      "held_Core_receipt": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/native_01/manager.json",
+        "sha256": "0a5d02285737612ab82bd8655d3a78866abe72a1391fdd40a0b8a5045eff6ce9"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/native_01/client.log",
+        "sha256": "09aea9e9d1d713d4f751c6146af30281b2ef492bfbd0ada29cef1d670a3fe187"
+      },
+      "source_model_Framework_identity": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/SOURCE_MODEL_FRAMEWORK_IDENTITY.json",
+        "sha256": "346aa4eb69eb54e5cfc0adfb6a4a60289d545414c2e8638f2ed27ffd002288fb"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-longtext-register-b-r322/INDEPENDENT_LONGTEXT_ACCEPTANCE.json",
+        "sha256": "9d7ae09638ebf01925ab9221f41539b6491cd984aec601d2bf55dcdb6c79d522"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "316ad19189b27696c059f12be89eeb95ff7f1f8a0288c31a5cd52edf45c16fbe"
+      },
+      "passed_conditions": [
+        "both_unmodified_official_service_and_client_complete",
+        "declared_public_model_and_pooler_configuration",
+        "all9_HTTP200_with17_finite384D_vectors",
+        "all94_chunks_cover_matching_original_Tokens_without_truncation",
+        "mixed_batch_order_and_unique_chunk_ownership",
+        "original_repeat_consistency_and_cross_document_warnings_retained",
+        "matching_Native_Jittor_complete_vector_descriptive_L2",
+        "real_CUDA_zero_Jittor_fallback",
+        "client_API_shell_and_held_Core_normal_completion"
+      ],
+      "actual_HTTP200_requests": 9,
+      "actual_vector_shape": [
+        17,
+        384
+      ],
+      "actual_chunk_count": 94,
+      "maximum_actual_input_Tokens": 14002,
+      "complete_vectors": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/native_all17_vectors.npy",
+        "sha256": "7acaf58bc5e6b11d9db8a85c55a1144eeabf43a6ef7bac120a799ff36295ead3"
+      },
+      "original_TokenIDs_and_chunk_association": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/native_01/chunks.jsonl",
+        "sha256": "ef934d50466b02d3072df242a8eb8088eaed571d886a678ff2f4c2abc491b169"
+      },
+      "original_cosines": {
+        "repeats": [
+          0.9999999968946378,
+          0.9999999968953681,
+          0.9999999999999932
+        ],
+        "different_long_documents": [
+          0.9255465469721589,
+          0.944979061625032,
+          0.9295533743115475
+        ]
+      },
+      "scope": "Complete declared originalservice+client publicE5-small-v2 FP32TP1eagerV1TRITON configuration; not default multilingual-e5-largeweights, otherpoolers,100K/3Mactualinput, semanticquality or performance claim."
+    },
+    "b_r321_jittor_longtext_originals": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "fa6a755d1967e5d400807c6454a9d0b9fd3a82be",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/pooling/embed/openai_embedding_long_text/service.sh",
+        "examples/pooling/embed/openai_embedding_long_text/client.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/openai_embedding_long_text/service.sh": "7a7590dcfa994d430e5e802a7a49631c349c2026028204ec61ea66fe7b79c722",
+        "examples/pooling/embed/openai_embedding_long_text/client.py": "e227e4de127cf4c40af401fb74059a3dc8b8b972d5fb185da50111e59f0840ed"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "client_exit_code": 0,
+      "shell_exit_code": 0,
+      "API_main_returned": true,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_count": 149,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "served_alias": "multilingual-e5-large (alias only)",
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 0,
+        "gpu_memory_utilization": 0.9,
+        "pooling_type": "MEAN",
+        "use_activation": true,
+        "enable_chunked_processing": true,
+        "max_model_len": 512,
+        "max_embed_len": 3072000,
+        "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks",
+        "original_sampling": "N/A embedding API, no sampling algorithm override"
+      },
+      "raw_artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/jittor_01/client_receipt.json",
+      "raw_sha256": "8c4703c5ff3793ba97fad8c5214640dd8f05810735af29a8dcd5fff6233cf389",
+      "server_receipt": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/jittor_01/receipt.json",
+        "sha256": "1cbf3804fc8759e3342bd5255978abb99f81e3412f07acbaa1c8a72117813b8d"
+      },
+      "held_Core_receipt": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/jittor_01/manager.json",
+        "sha256": "ebe8870a08a93de808bf6f5cd1dd1cfe20a64578bc528427132e16091923d2c2"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/jittor_01/client.log",
+        "sha256": "ca56ac28933310b66f17db5bb6c6c863b7520aa34f6fc63c83fa8b627b41b2b8"
+      },
+      "source_model_Framework_identity": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/SOURCE_MODEL_FRAMEWORK_IDENTITY.json",
+        "sha256": "346aa4eb69eb54e5cfc0adfb6a4a60289d545414c2e8638f2ed27ffd002288fb"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-longtext-register-b-r322/INDEPENDENT_LONGTEXT_ACCEPTANCE.json",
+        "sha256": "9d7ae09638ebf01925ab9221f41539b6491cd984aec601d2bf55dcdb6c79d522"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "316ad19189b27696c059f12be89eeb95ff7f1f8a0288c31a5cd52edf45c16fbe"
+      },
+      "passed_conditions": [
+        "both_unmodified_official_service_and_client_complete",
+        "declared_public_model_and_pooler_configuration",
+        "all9_HTTP200_with17_finite384D_vectors",
+        "all94_chunks_cover_matching_original_Tokens_without_truncation",
+        "mixed_batch_order_and_unique_chunk_ownership",
+        "original_repeat_consistency_and_cross_document_warnings_retained",
+        "matching_Native_Jittor_complete_vector_descriptive_L2",
+        "real_CUDA_zero_Jittor_fallback",
+        "client_API_shell_and_held_Core_normal_completion"
+      ],
+      "actual_HTTP200_requests": 9,
+      "actual_vector_shape": [
+        17,
+        384
+      ],
+      "actual_chunk_count": 94,
+      "maximum_actual_input_Tokens": 14002,
+      "complete_vectors": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/jittor_all17_vectors.npy",
+        "sha256": "5030be6f69d07e08ac282852dcb578af855634df1923e58254fcfff696e49560"
+      },
+      "original_TokenIDs_and_chunk_association": {
+        "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/jittor_01/chunks.jsonl",
+        "sha256": "89e324bdf0d41fbf02725ca82cada2e5bbcb8c6f49e675ad2162c2072d95b739"
+      },
+      "original_cosines": {
+        "repeats": [
+          0.9999999999999836,
+          0.9999999976066843,
+          0.9999999976064512
+        ],
+        "different_long_documents": [
+          0.9255428479495004,
+          0.9449708900919171,
+          0.9295598500675069
+        ]
+      },
+      "scope": "Complete declared originalservice+client publicE5-small-v2 FP32TP1eagerV1TRITON configuration; not default multilingual-e5-largeweights, otherpoolers,100K/3Mactualinput, semanticquality or performance claim.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_model_parameters_are_Jittor_Vars": true,
+      "reference_run_id": "b_r321_native_longtext_originals",
+      "l1_status": "PASS_COMPLETE_DECLARED_TWO_ORIGINALS",
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r321_native_longtext_originals",
+        "raw_artifact": "private-evidence:support-longtext-register-b-r322/INDEPENDENT_LONGTEXT_ACCEPTANCE.json",
+        "raw_sha256": "9d7ae09638ebf01925ab9221f41539b6491cd984aec601d2bf55dcdb6c79d522",
+        "config_identity": {
+          "model": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+          "served_alias": "multilingual-e5-large (alias only)",
+          "dtype": "float32",
+          "tp": 1,
+          "enforce_eager": true,
+          "use_v2_model_runner": false,
+          "attention_backend": "TRITON_ATTN",
+          "seed": 0,
+          "gpu_memory_utilization": 0.9,
+          "pooling_type": "MEAN",
+          "use_activation": true,
+          "enable_chunked_processing": true,
+          "max_model_len": 512,
+          "max_embed_len": 3072000,
+          "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks",
+          "original_sampling": "N/A embedding API, no sampling algorithm override"
+        },
+        "outputs": {
+          "all_final_embedding_vectors": {
+            "dtype": "Actual model CUDA FP32; complete final embedding vectors stored losslessly as float32 from HTTPfloat output",
+            "elements": 6528,
+            "max_abs": 8.644908666610718e-05,
+            "mean_abs": 8.555309333822678e-06,
+            "p99_abs": 4.7321440652012807e-05,
+            "rmse": 1.3426818568089022e-05,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 2.5822726624990886,
+              "mean": 0.0012154841998134479,
+              "p99": 0.009938445243232478
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "HTTP200_requests_each_backend": 9,
+          "full_response_rows_each_backend": 17,
+          "dimension": 384,
+          "same_original_payloads_and_full_TokenIDs": true,
+          "real_chunks_each_backend": 94,
+          "all_original_Tokens_covered_in_order": true,
+          "mixed_batches_and_chunkIDs_unique": true,
+          "largest_actual_Tokens": 14002,
+          "actual_lifecycle_exit_codes": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "original_cosine_observations": {
+            "native": {
+              "repeats": [
+                0.9999999968946378,
+                0.9999999968953681,
+                0.9999999999999932
+              ],
+              "different_long_documents": [
+                0.9255465469721589,
+                0.944979061625032,
+                0.9295533743115475
+              ]
+            },
+            "jittor": {
+              "repeats": [
+                0.9999999999999836,
+                0.9999999976066843,
+                0.9999999976064512
+              ],
+              "different_long_documents": [
+                0.9255428479495004,
+                0.9449708900919171,
+                0.9295598500675069
+              ]
+            }
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "All17x384=6528finalembeddingelements with matching requests/responseindices. ActualFP32CUDA, complete post-pooling wirefloat vectors; Max/Mean/P99/RMSE/relativeerror/no NF. Original crossdocumentcosine>.9warnings retained onboth; no new tolerance or semanticquality assertion. Raw/Processedlogits N/AembeddingAPI; internalKV/activations NC, backward/training N/A."
+      }
+    },
+    "b_r320_native_longtext_first_private_capture_failure": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "fa6a755d1967e5d400807c6454a9d0b9fd3a82be",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "collected": [],
+      "official_examples": [
+        "examples/pooling/embed/openai_embedding_long_text/service.sh",
+        "examples/pooling/embed/openai_embedding_long_text/client.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/embed/openai_embedding_long_text/service.sh": "7a7590dcfa994d430e5e802a7a49631c349c2026028204ec61ea66fe7b79c722",
+        "examples/pooling/embed/openai_embedding_long_text/client.py": "e227e4de127cf4c40af401fb74059a3dc8b8b972d5fb185da50111e59f0840ed"
+      },
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 1,
+      "client_wrapper_exit_code": 1,
+      "shell_exit_code": 0,
+      "owned_Core_exit_codes": [
+        -15
+      ],
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "served_alias": "multilingual-e5-large (alias only)",
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 0,
+        "gpu_memory_utilization": 0.9,
+        "pooling_type": "MEAN",
+        "use_activation": true,
+        "enable_chunked_processing": true,
+        "max_model_len": 512,
+        "max_embed_len": 3072000,
+        "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks",
+        "original_sampling": "N/A embedding API, no sampling algorithm override"
+      },
+      "raw_artifact": "private-evidence:support-longtext-embedding-execution-b2-r320/native_01/client_receipt.json",
+      "raw_sha256": "53cda0a1ce0a45ccf77b49eb386039de73f4b2939cc8ff5d10cf72f3f51b74e8",
+      "server_receipt": {
+        "artifact": "private-evidence:support-longtext-embedding-execution-b2-r320/native_01/receipt.json",
+        "sha256": "d983d12af426685f6c2ba9aace3d5f5e6b7fbf1a66bb1527ced01ba927906968"
+      },
+      "held_Core_receipt": {
+        "artifact": "private-evidence:support-longtext-embedding-execution-b2-r320/native_01/manager.json",
+        "sha256": "212a2e435cd780343b97cf645cf863b3cacf51e8f09c7ac9682ec8cd30a87a15"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-longtext-embedding-execution-b2-r320/native_01/client.log",
+        "sha256": "1cb24bfa001534465299570a91733cfa56215538fc0ccb5975ecb9a521c285b3"
+      },
+      "run_status": "INCOMPLETE_PRIVATE_NUMERICAL_CAPTURE_AND_NONZERO_CLEANUP",
+      "official_main_returned": true,
+      "scope": "Initial Native original completed9client calls/94chunks, but privateobserver patched httpx while SDK useshttpx2: no fullvectorscaptured, postassertionfailed and cleanupCoreSIGTERM-15. Not a Native official assertion FAIL, no pairedL2 or naturalCore0 claim. Original files unchanged; one necessary corrected Native reference collected only after firstJittor completed."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -96684,6 +97098,10 @@
         "content_sha256": "04acec0761bb028b8b24fab1eb09f1ce8938e1a7b7fe5210ce9a99bae86df7ae"
       },
       "75fa2fa7805738c54efa37ba303a7a0e6ccbcbd8": {
+        "runtime_tree": "c39732799cf7344fe71b6f3f8dc75240e8987e60",
+        "content_sha256": "afcb1737ed565783c5779d2cc268eba50e4fc70fbcd6468c2a915d7821742c04"
+      },
+      "fa6a755d1967e5d400807c6454a9d0b9fd3a82be": {
         "runtime_tree": "c39732799cf7344fe71b6f3f8dc75240e8987e60",
         "content_sha256": "afcb1737ed565783c5779d2cc268eba50e4fc70fbcd6468c2a915d7821742c04"
       }
@@ -113609,6 +114027,43 @@
       "whole_Formal_Support_increment": false,
       "host_before_certificate": "676PASS8sourceidentityFAIL18deselected",
       "hosted_Actions": "Inspect actual final head; billing zero-step refusal is not PASS"
+    },
+    "longtext_two_originals_newFramework_completed": {
+      "actual_source": "fa6a755d1967e5d400807c6454a9d0b9fd3a82be",
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "primary_independent_audit": {
+        "artifact": "private-evidence:support-longtext-register-b-r322/INDEPENDENT_LONGTEXT_ACCEPTANCE.json",
+        "sha256": "9d7ae09638ebf01925ab9221f41539b6491cd984aec601d2bf55dcdb6c79d522"
+      },
+      "frozen_files": 42,
+      "original_initial_Native_files_retained": 19,
+      "actual_backend_bundles": {
+        "Native_initial_private_capture_failure": 1,
+        "Jittor_complete": 1,
+        "Native_necessary_complete_vector_reference": 1
+      },
+      "accepted_pair": {
+        "Native": 1,
+        "Jittor": 1,
+        "actual_requests_each": 9,
+        "vectors_each": [
+          17,
+          384
+        ],
+        "chunks_each": 94
+      },
+      "all587oldrunobjects_unchanged": true,
+      "no_product_Framework_official_assertion_validator_or_tolerance_change": true,
+      "proposed_formal_Support": "25/69 pendingnormalresultPRmerge",
+      "RAG_bounded_closeout": {
+        "status": "PARTIAL functionalstage; publicnewbaselinecasesnotpromotedbythisPR",
+        "responsibility": "SelectedE5+unmodifiedLangChain cl100kclientIDcompatibility beforebackendcompute, no Adapterfirsterror",
+        "independent_Host_audit": {
+          "artifact": "private-evidence:support-rag-langchain-closeout-independent-b-r320/INDEPENDENT_RAG_LANGCHAIN_CLOSEOUT.json",
+          "sha256": "0f43af85b6580b1013685a7f9134861283e4350387df237d2f288ac3a11fbf13"
+        },
+        "existing_LlamaIndex_success_not_reexecuted": true
+      }
     }
   },
   "baseline_transition": {

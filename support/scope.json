@@ -11884,25 +11884,94 @@
       "catalog_refs": [
         "example:examples/pooling/embed/openai_embedding_long_text/client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "fa6a755d1967e5d400807c6454a9d0b9fd3a82be",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "Framework": "public2e46cfc3,339installedPythonfilesmatcharchive,Coref998 verified; originalCLIvisibilityGPU2selected,publicdefaultmemory0.9; bothbackendsonsamephysicalGPU"
+      },
+      "models": [
+        {
+          "checkpoint": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"
+        }
+      ],
+      "parameters": {
+        "model": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "served_alias": "multilingual-e5-large (alias only)",
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 0,
+        "gpu_memory_utilization": 0.9,
+        "pooling_type": "MEAN",
+        "use_activation": true,
+        "enable_chunked_processing": true,
+        "max_model_len": 512,
+        "max_embed_len": 3072000,
+        "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks",
+        "original_sampling": "N/A embedding API, no sampling algorithm override"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/embed/openai_embedding_long_text/client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
-      "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "b_r321_native_longtext_originals",
+        "comparison": "Exact same originalservice/client/model/input/dtype/device; full17vectorsand94chunkTokenownership independentlycompared, no bitwise requirement."
+      },
+      "tolerances": {
+        "l2": "Descriptive Max/Mean/P99/RMSE/relativeerror/nonfinite for6528finalFP32elements; no new threshold."
+      },
+      "device_execution": {
+        "parameters": 149,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_Jittor_Vars": true,
+        "fallback_count": 0,
+        "held_Core_exit": 0,
+        "same_physical_GPU_verified_privately": true
+      },
+      "performance": {
+        "scope": "Unsynchronized observedclientelapsed andownedpeakmemory retained privately; no L4/performance-equivalence claim"
+      },
+      "evidence": [
+        "b_r321_native_longtext_originals",
+        "b_r321_jittor_longtext_originals",
+        "b_r320_native_longtext_first_private_capture_failure",
+        {
+          "artifact": "private-evidence:support-longtext-register-b-r322/INDEPENDENT_LONGTEXT_ACCEPTANCE.json",
+          "sha256": "9d7ae09638ebf01925ab9221f41539b6491cd984aec601d2bf55dcdb6c79d522"
+        },
+        {
+          "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "316ad19189b27696c059f12be89eeb95ff7f1f8a0288c31a5cd52edf45c16fbe"
+        }
+      ],
+      "limitations": [
+        "Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.",
+        "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.",
+        "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.",
+        "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.",
+        "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.",
+        "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -11911,7 +11980,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "coverage_complete": true,
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r321_jittor_longtext_originals",
+          "scope": "Complete2unchangedoriginals underpublicE5-small-v2 selectedcheckpoint/MEAN/FP32TP1eagerV1TRITON;9HTTP17vectors94chunks,largest14002Tokens;notdefaultlargecheckpoint/full3Minput.",
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_SERVICE_AND_CLIENT_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All17final384Dembeddingvectors;Raw/Processed N/A,internalKV/activations NC."
+          },
+          "selection": {
+            "reason": "OfficialREADMEandserviceenv allowMODEL_NAME/MODEL_CODE; existingE5smallselectedandexplicitlydistinctfromservedalias/defaultlargemodel. Entireclientmainandoriginalserviceexecuted, notoneexampleinput.",
+            "target_level": "L2",
+            "command": "MODEL_NAME=<same-local-E5-checkpoint> MODEL_CODE=multilingual-e5-large GPU_COUNT=1 bash <original>/service.sh; <NATIVE_CLIENT_PYTHON> <private-runpy-observer> <original>/client.py; backendJittor, declaredFP32/V1/TRITON/eager/default0.9",
+            "reference_command": "Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -11919,7 +12005,18 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_unmodified_official_service_and_client_complete",
+        "declared_public_model_and_pooler_configuration",
+        "all9_HTTP200_with17_finite384D_vectors",
+        "all94_chunks_cover_matching_original_Tokens_without_truncation",
+        "mixed_batch_order_and_unique_chunk_ownership",
+        "original_repeat_consistency_and_cross_document_warnings_retained",
+        "matching_Native_Jittor_complete_vector_descriptive_L2",
+        "real_CUDA_zero_Jittor_fallback",
+        "client_API_shell_and_held_Core_normal_completion"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/openai_embedding_long_text/service.sh",
@@ -11927,25 +12024,94 @@
       "catalog_refs": [
         "example:examples/pooling/embed/openai_embedding_long_text/service.sh"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "fa6a755d1967e5d400807c6454a9d0b9fd3a82be",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "Framework": "public2e46cfc3,339installedPythonfilesmatcharchive,Coref998 verified; originalCLIvisibilityGPU2selected,publicdefaultmemory0.9; bothbackendsonsamephysicalGPU"
+      },
+      "models": [
+        {
+          "checkpoint": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"
+        }
+      ],
+      "parameters": {
+        "model": "intfloat/e5-small-v2",
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "served_alias": "multilingual-e5-large (alias only)",
+        "dtype": "float32",
+        "tp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": false,
+        "attention_backend": "TRITON_ATTN",
+        "seed": 0,
+        "gpu_memory_utilization": 0.9,
+        "pooling_type": "MEAN",
+        "use_activation": true,
+        "enable_chunked_processing": true,
+        "max_model_len": 512,
+        "max_embed_len": 3072000,
+        "input": "Unchanged originalclient:4lengths,4item mixedbatch,6item multiplelongbatch,3repeats;9requests17rows,largest14002Tokens/94actualchunks",
+        "original_sampling": "N/A embedding API, no sampling algorithm override"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/embed/openai_embedding_long_text/service.sh"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
-      "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "b_r321_native_longtext_originals",
+        "comparison": "Exact same originalservice/client/model/input/dtype/device; full17vectorsand94chunkTokenownership independentlycompared, no bitwise requirement."
+      },
+      "tolerances": {
+        "l2": "Descriptive Max/Mean/P99/RMSE/relativeerror/nonfinite for6528finalFP32elements; no new threshold."
+      },
+      "device_execution": {
+        "parameters": 149,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_Jittor_Vars": true,
+        "fallback_count": 0,
+        "held_Core_exit": 0,
+        "same_physical_GPU_verified_privately": true
+      },
+      "performance": {
+        "scope": "Unsynchronized observedclientelapsed andownedpeakmemory retained privately; no L4/performance-equivalence claim"
+      },
+      "evidence": [
+        "b_r321_native_longtext_originals",
+        "b_r321_jittor_longtext_originals",
+        "b_r320_native_longtext_first_private_capture_failure",
+        {
+          "artifact": "private-evidence:support-longtext-register-b-r322/INDEPENDENT_LONGTEXT_ACCEPTANCE.json",
+          "sha256": "9d7ae09638ebf01925ab9221f41539b6491cd984aec601d2bf55dcdb6c79d522"
+        },
+        {
+          "artifact": "private-evidence:support-longtext-embedding-paired-b2-r321/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "316ad19189b27696c059f12be89eeb95ff7f1f8a0288c31a5cd52edf45c16fbe"
+        }
+      ],
+      "limitations": [
+        "Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.",
+        "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.",
+        "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.",
+        "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.",
+        "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.",
+        "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -11954,7 +12120,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "coverage_complete": true,
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r321_jittor_longtext_originals",
+          "scope": "Complete2unchangedoriginals underpublicE5-small-v2 selectedcheckpoint/MEAN/FP32TP1eagerV1TRITON;9HTTP17vectors94chunks,largest14002Tokens;notdefaultlargecheckpoint/full3Minput.",
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_SERVICE_AND_CLIENT_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All17final384Dembeddingvectors;Raw/Processed N/A,internalKV/activations NC."
+          },
+          "selection": {
+            "reason": "OfficialREADMEandserviceenv allowMODEL_NAME/MODEL_CODE; existingE5smallselectedandexplicitlydistinctfromservedalias/defaultlargemodel. Entireclientmainandoriginalserviceexecuted, notoneexampleinput.",
+            "target_level": "L2",
+            "command": "MODEL_NAME=<same-local-E5-checkpoint> MODEL_CODE=multilingual-e5-large GPU_COUNT=1 bash <original>/service.sh; <NATIVE_CLIENT_PYTHON> <private-runpy-observer> <original>/client.py; backendJittor, declaredFP32/V1/TRITON/eager/default0.9",
+            "reference_command": "Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged."
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -11962,7 +12145,18 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "both_unmodified_official_service_and_client_complete",
+        "declared_public_model_and_pooler_configuration",
+        "all9_HTTP200_with17_finite384D_vectors",
+        "all94_chunks_cover_matching_original_Tokens_without_truncation",
+        "mixed_batch_order_and_unique_chunk_ownership",
+        "original_repeat_consistency_and_cross_document_warnings_retained",
+        "matching_Native_Jittor_complete_vector_descriptive_L2",
+        "real_CUDA_zero_Jittor_fallback",
+        "client_API_shell_and_held_Core_normal_completion"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/openai_embedding_matryoshka_fy_client.py",
