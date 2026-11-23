@@ -252,3 +252,7 @@ revisions, separate weights/config sources and HF config overrides are refused.
 Resolved fields stay intact. This checks cache identity; the receiver's existing
 asset-content hash verification remains separate. It does not establish native
 Engine configuration or device acceptance.
+
+Single-rank initialization selects the strict OPT configuration guard for the
+explicit basic opt-in; otherwise it retains the Qwen3 guard. Shared source,
+namespace, device, rank/backend and transaction protections remain unchanged.

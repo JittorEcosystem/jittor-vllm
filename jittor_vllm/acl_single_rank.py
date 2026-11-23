@@ -127,7 +127,11 @@ def _prepare(module, arguments):
     config = get_current_vllm_config_or_none()
     if config is None:
         raise RuntimeError("ACL singleton requires the current real Engine configuration")
-    require_config(config)
+    from . import acl_basic
+    if acl_basic.selected():
+        acl_basic.require_config(config)
+    else:
+        require_config(config)
     require_single_rank_environment(os.environ)
     parallel = config.parallel_config
     if (any(type(arguments[n]) is not int for n in ("world_size", "rank", "local_rank"))

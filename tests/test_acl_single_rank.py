@@ -17,8 +17,8 @@ from jittor.compat.transaction import InstallTransaction
 from jittor_vllm import acl_single_rank as single
 
 
-@pytest.fixture
-def control(tmp_path, monkeypatch):
+@pytest.fixture(params=['qwen', 'basic'])
+def control(tmp_path, monkeypatch, request):
     import jittor as jt
     import torch
     from jittor.compat import torch as domain
@@ -30,6 +30,7 @@ def control(tmp_path, monkeypatch):
     monkeypatch.setenv('JITTOR_VLLM_ACL_GREEDY_ENGINE', '1')
     monkeypatch.setenv('VLLM_USE_V2_MODEL_RUNNER', '0')
     monkeypatch.setenv('VLLM_ENABLE_V1_MULTIPROCESSING', '0')
+    monkeypatch.delenv('JITTOR_VLLM_ACL_BASIC_ENGINE', raising=False)
     for name in ('JT_NCCL_WORLD_SIZE', 'JT_NCCL_RANK', 'JT_HCCL_WORLD_SIZE', 'JT_HCCL_RANK',
                  'WORLD_SIZE', 'RANK', 'LOCAL_RANK', 'LOCAL_WORLD_SIZE', 'JT_HCCL_LOCAL_RANK'):
         monkeypatch.delenv(name, raising=False)
@@ -85,7 +86,9 @@ def control(tmp_path, monkeypatch):
                          'is_backend_available':'_api_dist_is_backend_available', 'is_gloo_available':'_api_dist_is_gloo_available'}.items():
         setattr(dist, public, getattr(owner, real))
     monkeypatch.setattr(torch, 'distributed', dist, raising=False)
-    config = NS(model_config=NS(logprobs_mode='processed_logits', enforce_eager=True, use_fp64_gumbel=False,
+    config = NS(model_config=NS(model='Qwen/Qwen3-0.6B', revision=None, model_weights='',
+                                hf_config_path=None, hf_overrides={},
+                                logprobs_mode='processed_logits', enforce_eager=True, use_fp64_gumbel=False,
                                 quantization=None, dtype='bfloat16', architectures=['Qwen3ForCausalLM']),
                 parallel_config=NS(tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1,
                     worker_cls='vllm.v1.worker.gpu_worker.Worker', distributed_executor_backend='uni',
@@ -93,6 +96,15 @@ def control(tmp_path, monkeypatch):
                 scheduler_config=NS(async_scheduling=False, max_num_seqs=1, enable_chunked_prefill=False),
                 use_v2_model_runner=False, speculative_config=None, compilation_config=NS(mode=0),
                 attention_config=NS(backend=NS(name='FLASH_ATTN')))
+    if request.param == 'basic':
+        monkeypatch.setenv('JITTOR_VLLM_ACL_BASIC_ENGINE', '1')
+        config.model_config.model = 'facebook/opt-125m'
+        config.model_config.revision = None
+        config.model_config.model_weights = ''
+        config.model_config.hf_config_path = None
+        config.model_config.hf_overrides = {}
+        config.model_config.architectures = ['OPTForCausalLM']
+        config.model_config.logprobs_mode = 'raw_logprobs'
     vconfig = ModuleType('vllm.config')
     vconfig.get_current_vllm_config_or_none = lambda: config
     monkeypatch.setitem(sys.modules, 'vllm.config', vconfig)
@@ -120,7 +132,7 @@ def destroy_distributed_environment():
     args = dict(world_size=1, rank=0, local_rank=0, backend='hccl', timeout=None,
                 distributed_init_method=(tmp_path / 'rendezvous.sqlite').as_uri())
     value = NS(module=module, native=native, pg=pg, dist=dist, owner=owner, config=config,
-               tx=tx, args=args, path=path, torch=torch, root=runtime_root)
+               tx=tx, args=args, path=path, torch=torch, root=runtime_root, profile=request.param)
     yield value
     if single._owned is not None:
         single._release()
@@ -181,6 +193,18 @@ def test_scope_refuses_before_registration(control, monkeypatch, fault):
 def test_original_failure_releases_native_and_compat_state(control):
     v = control; install(v); v.module.fail = True
     with pytest.raises(RuntimeError, match='original failure'):
+        v.module.init_distributed_environment(**v.args)
+    assert not v.native.is_initialized() and not v.dist.is_initialized()
+
+
+def test_explicit_profile_required_and_wrong_profile_never_falls_back(control, monkeypatch):
+    v = control
+    if v.profile == 'basic':
+        monkeypatch.delenv('JITTOR_VLLM_ACL_BASIC_ENGINE')
+    else:
+        monkeypatch.setenv('JITTOR_VLLM_ACL_BASIC_ENGINE', '1')
+    install(v)
+    with pytest.raises(RuntimeError, match='Qwen3 processed_logits|OPT-125m/raw_logprobs'):
         v.module.init_distributed_environment(**v.args)
     assert not v.native.is_initialized() and not v.dist.is_initialized()
 

@@ -203,3 +203,6 @@ OPT 模型、正式 warmup、四 prompt 实际生成和自然退出的 NPU 验�
 `27dcfa74d334bc871f3234de431e71c6eeba5dd6`。拒绝其他路径、revision、
 独立权重/配置来源及 HF 配置覆盖，不修改已解析字段。此检查确认缓存身份，
 不替代接收方既有的资产内容哈希验证，也不构成原生 Engine 配置或设备验收。
+
+单 rank 初始化按显式 basic opt-in 选择严格 OPT 配置守卫，否则保持 Qwen3
+守卫；共同的源身份、命名空间、设备、rank/backend 与事务保护不变。
