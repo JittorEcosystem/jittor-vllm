@@ -244,3 +244,11 @@ non-opt-in and existing Qwen3 profiles retain their previous paths. CPU control
 tests do not establish native OPT loading, warmup, four-prompt generation or
 natural shutdown. Resolve the original model ID using a valid offline Hub
 cache; do not substitute Qwen3 or a different model argument.
+
+Offline configuration admits vLLM's public HF cache resolution of the original
+OPT ID only when it matches the local-only resolution of `facebook/opt-125m`
+at revision `27dcfa74d334bc871f3234de431e71c6eeba5dd6`. Other paths,
+revisions, separate weights/config sources and HF config overrides are refused.
+Resolved fields stay intact. This checks cache identity; the receiver's existing
+asset-content hash verification remains separate. It does not establish native
+Engine configuration or device acceptance.

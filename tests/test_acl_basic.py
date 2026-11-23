@@ -24,7 +24,8 @@ def enabled(monkeypatch):
 
 
 def config():
-    return N(model_config=N(model='facebook/opt-125m', architectures=['OPTForCausalLM'],
+    return N(model_config=N(model='facebook/opt-125m', revision=None, model_weights='',
+                           hf_config_path=None, hf_overrides={}, architectures=['OPTForCausalLM'],
                            logprobs_mode='raw_logprobs', quantization=None, dtype='bfloat16',
                            use_fp64_gumbel=False, enforce_eager=False, max_model_len=2048),
              parallel_config=N(tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1,
@@ -226,3 +227,90 @@ def test_transaction_installs_and_restores_actual_source_method(policy, scoped, 
     module.GPUModelRunner._dummy_sampler_run = lambda self: None
     with pytest.raises(RuntimeError, match='callable/source changed'):
         basic.patch_runner(module)
+
+
+@pytest.fixture
+def offline_cache(monkeypatch, tmp_path):
+    # Real HF API, isolated cache metadata only; no weights or tokenizer load.
+    import huggingface_hub as hub
+    from huggingface_hub import constants
+    monkeypatch.setattr(constants, 'HF_HUB_OFFLINE', True)
+    monkeypatch.setattr(constants, 'HF_HUB_CACHE', str(tmp_path))
+    repo = tmp_path / 'models--facebook--opt-125m'
+    snapshot = repo / 'snapshots' / basic.MODEL_REVISION
+    snapshot.mkdir(parents=True)
+    (repo / 'refs').mkdir()
+    (repo / 'refs' / 'main').write_text(basic.MODEL_REVISION)
+    return N(hub=hub, repo=repo, snapshot=snapshot)
+
+
+def test_real_offline_resolver_and_policy_projection(policy, offline_cache):
+    # Exact pinned resolver, without importing vLLM/Jittor/Core. Full native
+    # composite config creation is outside this object-projection test.
+    root = os.environ.get('JITTOR_VLLM_TEST_VLLM_SOURCE')
+    if not root: pytest.skip('Set explicit vLLM source for source-bound replay')
+    raw = (Path(root) / 'transformers_utils/repo_utils.py').read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == 'e49f14267604cf7e5a9b95e09c7be2801cf4364e06ea9b3fe7226d6654731793'
+    fn = next(n for n in ast.parse(raw).body if isinstance(n, ast.FunctionDef) and n.name == 'get_model_path')
+    ns = dict(os=os, Path=Path, huggingface_hub=offline_cache.hub,
+              envs=N(VLLM_USE_MODELSCOPE=False), hf_api=offline_cache.hub.HfApi)
+    exec(compile(ast.Module(body=[fn], type_ignores=[]), 'pinned-get-model-path', 'exec'), ns)
+    for revision in (None, 'main', basic.MODEL_REVISION):
+        c = config(); c.model_config.revision = revision
+        resolved = ns['get_model_path'](basic.MODEL_ID, revision)
+        assert Path(resolved) == offline_cache.snapshot
+        c.model_config.model = resolved
+        before = copy.deepcopy(vars(c.model_config))
+        assert basic.apply_defaults(c)
+        basic.require_config(c)
+        assert {k: v for k, v in vars(c.model_config).items() if k != 'enforce_eager'} == {
+            k: v for k, v in before.items() if k != 'enforce_eager'}
+    raw = (Path(root) / 'config/model.py').read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == 'de2309f4f710f04588ac0835e1cfd215e1310bcb136bf53142685c926256a27c'
+    cls = next(n for n in ast.parse(raw).body if isinstance(n, ast.ClassDef) and n.name == 'ModelConfig')
+    fields = {n.target.id: n.value for n in cls.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)}
+    for name, value in dict(model_weights='', hf_config_path=None, revision=None,
+                            logprobs_mode='raw_logprobs', use_fp64_gumbel=False, quantization=None).items():
+        assert ast.literal_eval(fields[name]) == value
+
+
+@pytest.mark.parametrize('field,value', [
+    ('revision', 'other'), ('revision', '0' * 40),
+    ('model_weights', '/external/weights'), ('hf_config_path', '/external/config'),
+    ('hf_overrides', {'hidden_size': 1}), ('hf_overrides', lambda x: x),
+    ('architectures', ['Qwen3ForCausalLM']), ('logprobs_mode', 'processed_logits'),
+    ('quantization', 'awq'), ('dtype', 'float16'), ('use_fp64_gumbel', True)])
+def test_resolved_snapshot_retains_all_model_guards(policy, offline_cache, field, value):
+    c = config(); c.model_config.model = str(offline_cache.snapshot)
+    setattr(c.model_config, field, value)
+    before = copy.deepcopy(vars(c.model_config))
+    with pytest.raises(RuntimeError): basic.apply_defaults(c)
+    assert vars(c.model_config) == before and c.scheduler_config.max_num_seqs == 256
+
+
+def test_offline_path_identity_fail_closed(policy, offline_cache, monkeypatch, tmp_path):
+    from huggingface_hub import constants
+    for path in (tmp_path / 'arbitrary',
+                 tmp_path / 'models--other--opt-125m' / 'snapshots' / basic.MODEL_REVISION,
+                 offline_cache.repo / 'snapshots' / ('0' * 40)):
+        path.mkdir(parents=True)
+        c = config(); c.model_config.model = str(path)
+        with pytest.raises(RuntimeError): basic.apply_defaults(c)
+    c = config(); c.model_config.model = str(offline_cache.snapshot)
+    monkeypatch.setattr(constants, 'HF_HUB_OFFLINE', False)
+    with pytest.raises(RuntimeError): basic.apply_defaults(c)
+    monkeypatch.setattr(constants, 'HF_HUB_OFFLINE', True)
+    (offline_cache.repo / 'refs' / 'main').write_text('0' * 40)
+    with pytest.raises(RuntimeError): basic.apply_defaults(c)
+    (offline_cache.repo / 'refs' / 'main').unlink()
+    with pytest.raises(RuntimeError): basic.apply_defaults(c)
+
+
+def test_resolved_snapshot_parallel_and_speculation_guards(policy, offline_cache):
+    for field in ('tensor_parallel_size', 'pipeline_parallel_size', 'data_parallel_size'):
+        c = config(); c.model_config.model = str(offline_cache.snapshot)
+        setattr(c.parallel_config, field, 2)
+        with pytest.raises(RuntimeError): basic.apply_defaults(c)
+    c = config(); c.model_config.model = str(offline_cache.snapshot)
+    c.speculative_config = object()
+    with pytest.raises(RuntimeError): basic.apply_defaults(c)

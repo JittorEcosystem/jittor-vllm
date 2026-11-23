@@ -14,6 +14,8 @@ from pathlib import Path
 import threading
 
 FLAG = "JITTOR_VLLM_ACL_BASIC_ENGINE"
+MODEL_ID = "facebook/opt-125m"
+MODEL_REVISION = "27dcfa74d334bc871f3234de431e71c6eeba5dd6"
 RUNNER_SHA256 = "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
 _warmup_lock = threading.RLock()
 
@@ -23,11 +25,40 @@ def selected():
             and os.environ.get("JITTOR_VLLM_PLATFORM") == "acl")
 
 
+def _original_model_identity(model):
+    """Accept the ID or its pinned public HF offline cache resolution.
+
+    This verifies cache identity, not asset contents. Asset provenance remains
+    the receiver's separate contract; never download or rewrite model fields.
+    """
+    if model.revision not in (None, "main", MODEL_REVISION):
+        return False
+    if (model.model_weights not in ("", model.model)
+            or model.hf_config_path not in (None, model.model)
+            or model.hf_overrides):
+        return False
+    if model.model == MODEL_ID:
+        return True
+    from huggingface_hub import constants, snapshot_download
+    if not constants.HF_HUB_OFFLINE:
+        return False
+    try:
+        # Same public operation as pinned vLLM get_model_path, but always
+        # local-only and with the exact repository rather than a caller path.
+        expected = Path(snapshot_download(
+            repo_id=MODEL_ID, revision=model.revision,
+            local_files_only=True, ignore_patterns="*"))
+        return (expected.name == MODEL_REVISION and expected.is_dir()
+                and Path(model.model).absolute() == expected.absolute())
+    except (OSError, ValueError):
+        return False
+
+
 def _require_model(config):
     from .acl_greedy import require_environment
     require_environment()
     m, p = config.model_config, config.parallel_config
-    if (m.model != "facebook/opt-125m" or list(m.architectures) != ["OPTForCausalLM"]
+    if (not _original_model_identity(m) or list(m.architectures) != ["OPTForCausalLM"]
             or m.logprobs_mode != "raw_logprobs" or m.quantization is not None
             or m.use_fp64_gumbel is not False
             or str(m.dtype) not in ("bfloat16", "torch.bfloat16")

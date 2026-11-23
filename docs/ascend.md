@@ -197,3 +197,9 @@ NPU运行时检查通过逻辑`cuda:<user ordinal>` API构造Tensor，官方comp
 非 opt-in、CUDA 及既有 Qwen3 配置走原路径。CPU 控制验证不能代替
 OPT 模型、正式 warmup、四 prompt 实际生成和自然退出的 NPU 验收。
 离线资产应通过合法 Hub 缓存解析原 ID，不能以 Qwen3 或本地模型参数替换示例。
+
+离线配置允许 vLLM 把原 OPT ID 解析为公开 HF 缓存路径；该路径必须与
+`facebook/opt-125m` 的本地只读解析结果一致，且 revision 固定为
+`27dcfa74d334bc871f3234de431e71c6eeba5dd6`。拒绝其他路径、revision、
+独立权重/配置来源及 HF 配置覆盖，不修改已解析字段。此检查确认缓存身份，
+不替代接收方既有的资产内容哈希验证，也不构成原生 Engine 配置或设备验收。

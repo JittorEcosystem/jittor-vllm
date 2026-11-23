@@ -150,7 +150,9 @@
     {
       "module": "jittor_vllm/acl_basic.py",
       "constants": {
-        "RUNNER_SHA256": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
+        "RUNNER_SHA256": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2",
+        "MODEL_ID": "facebook/opt-125m",
+        "MODEL_REVISION": "27dcfa74d334bc871f3234de431e71c6eeba5dd6"
       }
     }
   ],
