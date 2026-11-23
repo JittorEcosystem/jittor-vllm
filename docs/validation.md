@@ -1749,7 +1749,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`b84ba52`](https://github.com/JittorEcosystem/jittor-vllm/commit/b84ba52173e6b1fb018e30af9264e9a06e6d9dda)
+- vLLM 集成: [`75fa2fa`](https://github.com/JittorEcosystem/jittor-vllm/commit/75fa2fa7805738c54efa37ba303a7a0e6ccbcbd8)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -12460,6 +12460,140 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r319-native-topk-sigmoid-official"></a>
+
+### PyTorch：b r319 native topk sigmoid official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_fused_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_fused_topk.py) | 1 |
+
+<a id="execution-b-r319-native-topk-sigmoid-runtime"></a>
+
+### PyTorch：b r319 native topk sigmoid runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 24 | 0 | 1 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r319-jittor-topk-sigmoid-official"></a>
+
+### Jittor：b r319 jittor topk sigmoid official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_fused_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_fused_topk.py) | 1 |
+
+<a id="execution-b-r319-jittor-topk-sigmoid-runtime"></a>
+
+### Jittor：b r319 jittor topk sigmoid runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 25 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/48writes. LogitFP32FP16BF16 inputs strictlymatchedincludingNF, paddedrows/bias/renorm/ties/specialized-vsworkspace sentinels. No completeMoE model/EP/performance claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| complete_router_weights (actual CUDA FP32 router weights; lossless float32 storage) | 1.1920928955078125e-07 | 2.293197053765494e-09 | 5.960464477539063e-08 | 1.1730774485337728e-08 | 2.099754792673259e-07 |
+
+离散输出：{"Jittor_Adapter_guard_actual_rejection_PASS": 1, "Native_Adapter_guard_SKIP": 1, "all_comparison_arrays": 192, "full_ExpertIDs_sourceRows_equal": true, "numeric_scenarios": 24, "output_arrays": 144, "pointers_aliases_guards_immediateconsumer_repeatedwrites_PASS": true, "weight_arrays": 48, "weight_elements": 2016, "writes_each": 2}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r319-jittor-existing-kv-attention"></a>
+
+### Jittor：b r319 jittor existing kv attention
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r319-jittor-existing-kv-attention-float32"></a>
+
+### Jittor：b r319 jittor existing kv attention float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r319-jittor-existing-kv-attention-float16"></a>
+
+### Jittor：b r319 jittor existing kv attention float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r319-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor：b r319 jittor existing kv attention bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r319-native-existing-softmax-sum"></a>
+
+### PyTorch：b r319 native existing softmax sum
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

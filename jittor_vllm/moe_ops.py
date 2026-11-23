@@ -4,6 +4,8 @@ from importlib import import_module
 import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
+from .moe_sigmoid import SCHEMA as TOPK_SIGMOID_SCHEMA, topk_sigmoid
+
 _SCHEMA = 'shuffle_rows(Tensor input_tensor, Tensor dst2src_map, Tensor! output_tensor) -> ()'
 _BATCHED_SCHEMA = ('batched_moe_align_block_size(int max_tokens_per_batch, int block_size, '
                    'Tensor expert_num_tokens, Tensor! sorted_token_ids, '
@@ -255,7 +257,8 @@ def register(torch_module):
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),
                  ('moe_sum', _SUM_SCHEMA, moe_sum),
-                 ('topk_softmax', _TOPK_SOFTMAX_SCHEMA, topk_softmax))
+                 ('topk_softmax', _TOPK_SOFTMAX_SCHEMA, topk_softmax),
+                 ('topk_sigmoid', TOPK_SIGMOID_SCHEMA, topk_sigmoid))
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_moe_C')
     if namespace is not None and any(name in vars(namespace).get('_ops', {}) for name, _, _ in operators):
