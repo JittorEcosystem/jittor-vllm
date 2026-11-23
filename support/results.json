@@ -95382,6 +95382,383 @@
         "artifact": "private-evidence:support-topk-softmax-independent-b-r308/INDEPENDENT_TOPK_SOFTMAX_ACCEPTANCE.json",
         "sha256": "7613795b2dc1f0107a51c81161c6d634303e8d74a17d1d2e6ef5c6ae9abaa9fd"
       }
+    },
+    "b_r309_native_pause_offline_half": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5378688d428f58f56ec078f55b35f972565f1a7b",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/pause_resume/pause_resume_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/pause_resume_offline.py": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "parameter_count": 148,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": true,
+        "seed": 0,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": null,
+        "max_model_len": 2048,
+        "sampling": "Originaltemperature1/max30/ignore_eosTrue/no requestseed",
+        "input": "Same originalstory prompt; original3secondpause keep/resume andgap>=2.7; publicbudget0.5 only."
+      },
+      "raw_artifact": "private-evidence:support-pause-resume-second-round-b2-r309/native_offline_half_01/result.json",
+      "raw_sha256": "5ce1d05bd5aba6890696f51cfb264f0d0f7e28dc3bdce8b233a7b9920e67d4d8",
+      "receipt": {
+        "artifact": "private-evidence:support-pause-resume-second-round-b2-r309/native_offline_half_01/receipt.json",
+        "sha256": "8f47615e5f63ae24a45fca6f89c0763d5383e09902b1b76dafa300e4c4de16e9"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-pause-resume-second-round-b2-r309/native_offline_half_01/run.log",
+        "sha256": "f79a5932b8543ef2e3bf2e3570d803f34e8a96adc8e33f5182ead2af64b74b79"
+      },
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "original30_token_and_gap_at_least2_7",
+        "original_default_memory_profile_assertion_unchanged_and_passed",
+        "no_Humming_background_GPU_build_children",
+        "memory_snapshot_bytes_and_cold_warm_delays_recorded"
+      ],
+      "actual_original_requests": 1,
+      "actual_generated_tokens": 30,
+      "all_full_token_ids": [
+        51,
+        17,
+        27,
+        417,
+        1051,
+        49,
+        6132,
+        7,
+        3549,
+        5,
+        28021,
+        11,
+        274,
+        868,
+        4,
+        50118,
+        12,
+        495,
+        1889,
+        1301,
+        50118,
+        1213,
+        2142,
+        960,
+        51,
+        308,
+        7,
+        123,
+        35,
+        1928
+      ],
+      "full_text": " they’d sent their hero to kill the dragon in Fable.\n-DANZ\nThey send everything they own to him: baby",
+      "finish_reason": "length",
+      "stream_events": 30,
+      "original_gap_s": 3.037,
+      "resume_return_to_first_output_s": 0.010424411972053349,
+      "process_elapsed_s": 44.59032911597751,
+      "original_memory_profiling_assertion_passed": true,
+      "cache_scope": "Fresh private CUDA/Triton directories; validated frontend/Core cache reused",
+      "raw_memory_snapshot_audit": {
+        "artifact": "private-evidence:support-pause-resume-second-round-b2-r309/OFFLINE_PAIR_AUDIT.json",
+        "sha256": "693bf89d379748506e8e168f0533ff20024a3666b2d7ce09bcf4d12a9cdfca9c"
+      },
+      "l2_status": "not_applicable",
+      "l2_reason": "Existing scheduling/protocol contract. No Raw/Processed/logprobs/KVarrays collected and no modelnumericalaccuracy assertion. FullTokens/text/control/timing/lifecycle retained; originalstochasticdifferences not thresholdFAIL.",
+      "run_type": "new_actual_official_workflow",
+      "count_scope": "One real original workflow andone ownedCore, not30pytestnodes."
+    },
+    "b_r309_jittor_pause_offline_half": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5378688d428f58f56ec078f55b35f972565f1a7b",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/pause_resume/pause_resume_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/pause_resume_offline.py": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_count": 148,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": true,
+        "seed": 0,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": null,
+        "max_model_len": 2048,
+        "sampling": "Originaltemperature1/max30/ignore_eosTrue/no requestseed",
+        "input": "Same originalstory prompt; original3secondpause keep/resume andgap>=2.7; publicbudget0.5 only."
+      },
+      "raw_artifact": "private-evidence:support-pause-resume-second-round-b2-r309/jittor_offline_half_01/result.json",
+      "raw_sha256": "fc844083847d2b0ddc10f705ee7f334dd5bd04ec20741404b47da92ff400bd82",
+      "receipt": {
+        "artifact": "private-evidence:support-pause-resume-second-round-b2-r309/jittor_offline_half_01/receipt.json",
+        "sha256": "d89bb320acc3dd8036a990af9e8ac18bdccdc81046fc672131d816f91c07b870"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-pause-resume-second-round-b2-r309/jittor_offline_half_01/run.log",
+        "sha256": "04ef6fb8e13c6680d17e0b744ef0b76cee81ec62918f63a54e4319b26ffdd99c"
+      },
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "original30_token_and_gap_at_least2_7",
+        "original_default_memory_profile_assertion_unchanged_and_passed",
+        "no_Humming_background_GPU_build_children",
+        "memory_snapshot_bytes_and_cold_warm_delays_recorded"
+      ],
+      "actual_original_requests": 1,
+      "actual_generated_tokens": 30,
+      "all_full_token_ids": [
+        51,
+        17,
+        27,
+        417,
+        1051,
+        49,
+        6132,
+        159,
+        89,
+        7,
+        33411,
+        10,
+        28021,
+        124,
+        7,
+        301,
+        12,
+        25566,
+        3174,
+        730,
+        4,
+        384,
+        28370,
+        6,
+        5,
+        1212,
+        1059,
+        369,
+        1327,
+        17
+      ],
+      "full_text": " they’d sent their hero down there to summon a dragon back to life-torn southern America. Overnight, the land became North Africa",
+      "finish_reason": "length",
+      "stream_events": 30,
+      "original_gap_s": 18.921,
+      "resume_return_to_first_output_s": 15.888006523950025,
+      "process_elapsed_s": 79.54565774905495,
+      "original_memory_profiling_assertion_passed": true,
+      "cache_scope": "Fresh private CUDA/Triton directories; validated frontend/Core cache reused",
+      "raw_memory_snapshot_audit": {
+        "artifact": "private-evidence:support-pause-resume-second-round-b2-r309/OFFLINE_PAIR_AUDIT.json",
+        "sha256": "693bf89d379748506e8e168f0533ff20024a3666b2d7ce09bcf4d12a9cdfca9c"
+      },
+      "l2_status": "not_applicable",
+      "l2_reason": "Existing scheduling/protocol contract. No Raw/Processed/logprobs/KVarrays collected and no modelnumericalaccuracy assertion. FullTokens/text/control/timing/lifecycle retained; originalstochasticdifferences not thresholdFAIL.",
+      "run_type": "new_actual_official_workflow",
+      "count_scope": "One real original workflow andone ownedCore, not30pytestnodes.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_model_parameters_are_Jittor_Vars": true,
+      "reference_run_id": "b_r309_native_pause_offline_half",
+      "l1_status": "PASS_ALL10_EXISTING_CONDITIONS_WITH_COLLECTED_FRESH_AND_WARM_EVIDENCE"
+    },
+    "b_r310_jittor_pause_offline_warm": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "5378688d428f58f56ec078f55b35f972565f1a7b",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/pause_resume/pause_resume_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/pause_resume/pause_resume_offline.py": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "owner_exit_code": 0,
+      "owned_Core_exit_codes": [
+        0
+      ],
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "parameter_count": 148,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float16"
+      ],
+      "config_identity": {
+        "model": "facebook/opt-125m",
+        "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+        "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9",
+        "dtype": "float16",
+        "tp": 1,
+        "dp": 1,
+        "enforce_eager": true,
+        "use_v2_model_runner": true,
+        "seed": 0,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": null,
+        "max_model_len": 2048,
+        "sampling": "Originaltemperature1/max30/ignore_eosTrue/no requestseed",
+        "input": "Same originalstory prompt; original3secondpause keep/resume andgap>=2.7; publicbudget0.5 only."
+      },
+      "raw_artifact": "private-evidence:support-pause-resume-warm-completion-b2-r310/jittor_offline_warm_01/result.json",
+      "raw_sha256": "7fcd0e7d4a5f7c96d3980ec126e1a07ff4ad0f65c4035ad5ee3ce63ba6957ded",
+      "receipt": {
+        "artifact": "private-evidence:support-pause-resume-warm-completion-b2-r310/jittor_offline_warm_01/receipt.json",
+        "sha256": "7dc0c915bb5ab6206d2a6d33afd927fec767e44977c8ca2d4653b413cda24726"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-pause-resume-warm-completion-b2-r310/jittor_offline_warm_01/run.log",
+        "sha256": "0da974bb92e27452a22e327814c1b8dca6c8777642a55a9b8982946463fb51ef"
+      },
+      "passed_conditions": [
+        "same_official_source_model_tokenizer_dtype_and_native_pair",
+        "real_cuda_worker_and_jittor_fallback_zero",
+        "original_pause_keep_and_resume_assertions",
+        "request_output_resumes_and_completes",
+        "all_original_requested_conditions_complete",
+        "actual_client_API_and_EngineCore_exit_observed",
+        "original30_token_and_gap_at_least2_7",
+        "original_default_memory_profile_assertion_unchanged_and_passed",
+        "no_Humming_background_GPU_build_children",
+        "memory_snapshot_bytes_and_cold_warm_delays_recorded"
+      ],
+      "actual_original_requests": 1,
+      "actual_generated_tokens": 30,
+      "all_full_token_ids": [
+        51,
+        17,
+        27,
+        417,
+        1051,
+        49,
+        6132,
+        159,
+        89,
+        7,
+        33411,
+        10,
+        28021,
+        124,
+        7,
+        301,
+        12,
+        25566,
+        3174,
+        730,
+        4,
+        384,
+        28370,
+        6,
+        5,
+        1212,
+        1059,
+        369,
+        1327,
+        17
+      ],
+      "full_text": " they’d sent their hero down there to summon a dragon back to life-torn southern America. Overnight, the land became North Africa",
+      "finish_reason": "length",
+      "stream_events": 30,
+      "original_gap_s": 3.083,
+      "resume_return_to_first_output_s": 0.05480192392133176,
+      "process_elapsed_s": 37.07021235499997,
+      "original_memory_profiling_assertion_passed": true,
+      "cache_scope": "One necessary independent warm process using copied successful217Tritonfiles; originals/frozenfiles unchanged, Core not copied",
+      "raw_memory_snapshot_audit": {
+        "artifact": "private-evidence:support-pause-resume-warm-completion-b2-r310/AGENT_B_PAUSE_RESUME_WARM_COMPLETION_HANDOFF.json",
+        "sha256": "dbf3b530ecc3257b21ef48c1c1a0a8e58e5c30eea8d55d141075143086a2fd53"
+      },
+      "l2_status": "not_applicable",
+      "l2_reason": "Existing scheduling/protocol contract. No Raw/Processed/logprobs/KVarrays collected and no modelnumericalaccuracy assertion. FullTokens/text/control/timing/lifecycle retained; originalstochasticdifferences not thresholdFAIL.",
+      "run_type": "new_actual_official_workflow",
+      "count_scope": "One real original workflow andone ownedCore, not30pytestnodes.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_model_parameters_are_Jittor_Vars": true,
+      "reference_run_id": "b_r309_native_pause_offline_half",
+      "l1_status": "PASS_ALL10_EXISTING_CONDITIONS_WITH_COLLECTED_FRESH_AND_WARM_EVIDENCE"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -95851,6 +96228,10 @@
       "b84ba52173e6b1fb018e30af9264e9a06e6d9dda": {
         "runtime_tree": "ad5f146ea4c1f4672afb086c7e32d15788b2d04f",
         "content_sha256": "14065696581658a79cb8a800ec467be02c58a6e619a27bcd8967b3c2b0ac0bff"
+      },
+      "5378688d428f58f56ec078f55b35f972565f1a7b": {
+        "runtime_tree": "038b8b019a85d339d389afa8e6ce14751aeb62f1",
+        "content_sha256": "04acec0761bb028b8b24fab1eb09f1ce8938e1a7b7fe5210ce9a99bae86df7ae"
       }
     },
     "content_manifests": {
@@ -98533,6 +98914,23 @@
             "reason": "Incremental ee2-to-b84 runtime change is exactly moe_ops.py plus new cuda_topk_softmax.py. Only fixed vLLM private _moe_C.topk_softmax default CUDA router and its owned transaction registration are added. All prior MoE computational function ASTs are unchanged, including existing Sum/shuffle/ordinary and batched alignment. FP32 softmax clamps post-softmax nonfinite probabilities; optional finite FP32 bias affects Expert selection but not returned weights. Lower Expert-ID tie order, source-row rank*num_rows+row, sequential selected-sum renormalization and positive-denominator guard preserved; specialized -10000 reset and workspace ArgMax0/-1/padded-ID semantics independently matched Native. Exact candidate B/F2e/f998 independently passes original failed fused_topk node and28same-input two-write CUDA numeric scenarios across3logitdtypes,224completearrays/2112weightvalues,fullIDs/sourceexact/nooutputNF/fallback0/OS0/pointers/aliases/guards/immediateconsumer intact. Adapter-only nonfinitebias realtensor rejection passes; Native SKIP not falsepairedPASS. Metadata/foreign-owner/transactionrollback Host contracts intact. Six current exact-candidate NHD/HND KV-write-to-TRITON Attention fixtures in all3dtypes match full frozenNative arrays and preserve storage. No global Framework/Torch API, prior kernels, model/generation/sampler/HTTP/serialization/trace code changed; complete source-to-current filelists and previousreviews retained. No completeMoE model/EP/performance/whole-unit-tests/69taskPASS claim.",
             "regression_run_ids": [
               "b_r308_jittor_existing_kv_attention_float32"
+            ]
+          }
+        }
+      },
+      "5378688d428f58f56ec078f55b35f972565f1a7b": {
+        "target_commit": "b84ba52173e6b1fb018e30af9264e9a06e6d9dda",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_topk_softmax.py",
+          "jittor_vllm/moe_ops.py"
+        ],
+        "case_reviews": {
+          "example:examples/features/pause_resume/pause_resume_offline.py": {
+            "scope": "cuda-recorded-dtype",
+            "dtype": "float16",
+            "reason": "Exact source537 implementation/pins equals registeredee2 but actualneworiginalSHA remains537. Only two subsequent runtimefiles differ: new CUDA MoE topksoftmax helper and added privateRouter ownedregistration. All prior MoE computations are ASTidentical; dense OPT125M FP16TP1eagerV2 Pause/Resume uses noMoE router. No engine, scheduler, requeststate, memoryprofile/safetyassertion, generation/sampling, shutdown, cachemanager or DPcoordinator path changed. Complete prior DP4 source-to-b84 review remainsregistered independently. Exact b84 FP16 NHD/HND KV-write-to-TRITON Attention guard passes fullfrozenNativearrays and storage; current independent originalRouter/28scenarios and fullHosttransaction/ownership/runtimeactivation tests pass. R309Native/Jit and R310necessarywarm actual537/F2e/f998/148CUDAparameters/ownerCore0/fb0 plus frozenDP4 proof independentlyrehash231files. Publicgpu_memory_utilization0.5 is existingresource option, originalprofiling/assertions untouched; default0.92failures remain. No numericalaccuracy/performance claim or oldSHA rewrite.",
+            "regression_run_ids": [
+              "b_r308_jittor_existing_kv_attention_float16"
             ]
           }
         }
@@ -111418,6 +111816,24 @@
       "whole_Formal_Support_increment": false,
       "host_before_certificate": "653PASS8sourceidentityFAIL18deselected",
       "hosted_Actions": "Inspect actual final head; billing zero-step refusal is not PASS"
+    },
+    "pause_resume_second_round_completed": {
+      "primary_audit": {
+        "artifact": "private-evidence:support-pause-resume-second-round-register-b-r311/PRIMARY_B_PAUSE_RESUME_AUDIT.json",
+        "sha256": "cc4c3f330535ba797d0cae06900b8d3076e36488f39817009cc38943eaa4e2fd"
+      },
+      "new_actual_offline_processes": 3,
+      "Native": 1,
+      "Jittor_fresh": 1,
+      "Jittor_necessary_warm": 1,
+      "DP4new_runs": 0,
+      "all575oldrunobjects_unchanged": true,
+      "Framework": "2e46cfc373953940817450afa7354f696419bef2",
+      "formal_task": "examples/features/pause_resume",
+      "declared_public_budget": 0.5,
+      "default0_92notPASS": true,
+      "L2_not_applicable_protocol_scope": true,
+      "no_Framework_tolerance_official_assertion_validator_edits": true
     }
   },
   "baseline_transition": {
