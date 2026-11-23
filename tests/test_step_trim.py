@@ -191,6 +191,32 @@ class BlockTableGatherTests(unittest.TestCase):
             self.assertEqual(calls[-1], ('gather', 7))
         hook.rollback()
 
+    def test_external_pointers_bypass_cache_and_failure_invalidates_rows(self):
+        module, calls = self._module()
+        original = module.BlockTables.gather_block_tables
+        failure = TypeError('gather failed after writing')
+
+        def gather(self, mapping, padded, out=None, out_ptrs=None):
+            if out_ptrs is not None:
+                calls.append(('external', out_ptrs))
+                raise failure
+            return original(self, mapping, padded, out, out_ptrs)
+
+        module.BlockTables.gather_block_tables = gather
+        pointers = object()
+        with tx.runtime_hook('gather-failed-write-' + uuid.uuid4().hex):
+            step_trim.patch_block_tables(module)
+            step_trim.patch_model_runner(module)
+            tables = module.BlockTables()
+            runner = module.GPUModelRunner(tables)
+            first = runner.prepare_attn(self._batch([0, 1]))
+            batch = self._batch([0, 1])
+            with self.assertRaises(TypeError) as raised:
+                tables.gather_block_tables(batch.idx_mapping, 2, out_ptrs=pointers)
+            self.assertIs(raised.exception, failure)
+            self.assertIsNot(runner.prepare_attn(batch), first)
+            self.assertEqual(calls, [('gather', 2), ('external', pointers), ('gather', 2)])
+
     def test_standalone_same_length_reorder_is_not_a_cache_hit(self):
         module, calls = self._module()
         with tx.runtime_hook('gather-direct-' + uuid.uuid4().hex) as hook:

@@ -9,6 +9,7 @@ that scheduled nothing new.
 ``JITTOR_VLLM_SKIP_IDLE_STAGED_WRITES=0`` restores the unconditional copy.
 """
 
+import inspect
 import os
 from functools import wraps
 from threading import local
@@ -66,6 +67,10 @@ def patch_block_tables(module):
     orig_append = cls.append_block_ids
     orig_gather = cls.gather_block_tables
     orig_apply = cls.apply_staged_writes
+    # Inspect the installed wrapper, which may expose fewer arguments than
+    # the upstream method advertised by functools.wraps.
+    parameters = inspect.signature(orig_gather, follow_wrapped=False).parameters
+    accepts_outputs = 'out' in parameters and 'out_ptrs' in parameters
 
     def append_block_ids(self, *args, **kwargs):
         object.__setattr__(self, "_jittor_tables_dirty", True)
@@ -90,20 +95,22 @@ def patch_block_tables(module):
             key = (int(num_reqs_padded), int(idx_mapping.shape[0]),
                    context[2], context[3])
         state = getattr(self, "_jittor_gather_state", None)
-        if (out is None and key is not None
+        default_output = out is None and out_ptrs is None
+        if (default_output and key is not None
                 and not getattr(self, "_jittor_tables_dirty", True)
                 and state is not None
                 and state[0] == key):
             return state[1]
-        try:
-            result = orig_gather(self, idx_mapping, num_reqs_padded, out,
-                                 out_ptrs)
-        except TypeError:
-            result = orig_gather(self, idx_mapping, num_reqs_padded)
-        # An unscoped/custom-output gather can overwrite persistent rows.
-        # Do not let a previous scoped key survive an unproven operation.
+        # A failed gather may already have written into the persistent rows.
         object.__setattr__(self, "_jittor_gather_state", None)
-        if out is None and key is not None:
+        if accepts_outputs:
+            result = orig_gather(self, idx_mapping, num_reqs_padded,
+                                 out=out, out_ptrs=out_ptrs)
+        elif default_output:
+            result = orig_gather(self, idx_mapping, num_reqs_padded)
+        else:
+            raise TypeError('this vLLM gather protocol does not accept output buffers')
+        if default_output and key is not None:
             object.__setattr__(self, "_jittor_tables_dirty", False)
             object.__setattr__(self, "_jittor_gather_state", (key, result))
         return result
