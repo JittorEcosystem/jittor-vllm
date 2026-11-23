@@ -98693,6 +98693,327 @@
         "artifact": "private-evidence:support-weightless-rmsnorm-independent-b-r338/INDEPENDENT_WEIGHTLESS_RMSNORM_ACCEPTANCE.json",
         "sha256": "42d897eacc37083f7e1bcde1b030525b244682371edc28494743dba1ec9a43e6"
       }
+    },
+    "b_r345_native_xlam_two_originals": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "78c6a272d480ff8024f6772e076f28bbb0e39c46",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py",
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py": "2feb3319baf631871afb659e535f52dc2678087ea1c118eb0afa107a65c23ceb",
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py": "7e94d4dce16d08b082eae4045342de5c689b135c9c8c5c5e1c26ed82f91789b9"
+      },
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "count_semantics": "passed=two official main invocations returned0; not semantic acceptance of every final answer and not pytest node count",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Salesforce/xLAM-2-3b-fc-r",
+        "revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "V1",
+        "tool_call_parser": "xlam",
+        "enable_auto_tool_choice": true,
+        "seed": 7,
+        "gpu_memory_utilization": 0.4,
+        "max_model_len": 8192,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "sampling": "Original model defaults:temperature0.7,top_k20,top_p0.8,repetition_penalty1.05;do_sample=true;no greedy override",
+        "input": "Two unchanged official xLAM clients,4queries each,initial+tool-result followup;identical request kwargs per corresponding backend",
+        "observation_delta": "Public return_token_ids=true response extension added by external transport. echo=false; Host proves SamplingParams/ChatParams/TokenizeParams identical; streaming includes extra empty metadata chunks. No HTTP/SSE byte-equivalence claim.",
+        "endpoint": "Original localhost endpoint mapped externally to one isolated owned service; same mapping on both backends"
+      },
+      "raw_artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/native_01/result.json",
+      "raw_sha256": "e51a0e2e567f0315de1de01964524a1f2c6933d4e72d770a48bfc244cfcd79e0",
+      "receipt": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/native_01/receipt.json",
+        "sha256": "e7d7935f98ddb016a7cb42fa97342dd072cd498f32227516009c730bf3d164f5"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-tool-calling-unblock-b-r341/INDEPENDENT_XLAM_EXECUTION_AUDIT.json",
+        "sha256": "8640110c0179706011c593b22977fcb93736be70fec504cc5d45857eaf4063a7"
+      },
+      "final_answer_quality": {
+        "artifact": "private-evidence:support-tool-calling-unblock-b-r341/FINAL_ANSWER_QUALITY_BOUNDARY.json",
+        "sha256": "6222ce2993376684f2f822ae629fae2c651de6ba066585d8efd32ef4322e7f81"
+      },
+      "response_token_flag_review": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/RESPONSE_TOKEN_FLAG_SEMANTICS_REVIEW.json",
+        "sha256": "cf762667d537936107dd9727eaf29424c82c5ee75e6a9a07b9c5d032b6b3b27f"
+      },
+      "model_file_manifest": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+      },
+      "core_exit_code": 0,
+      "source_start_end_clean": true,
+      "execution_counts": {
+        "original_client_invocations": 2,
+        "query_cases": 8,
+        "real_tool_executions": 10,
+        "chat_POST": 16,
+        "models_GET": 16,
+        "HTTP200": 32,
+        "generated_tokens": 416
+      },
+      "l1_status": "PARTIAL_FINAL_ANSWER_QUALITY;original execution and tool roundtrips complete",
+      "limitations": [
+        "All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.",
+        "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.",
+        "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.",
+        "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.",
+        "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.",
+        "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.",
+        "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."
+      ],
+      "process_scope": "One actual server/model lifecycle per backend shared by two official clients; no per-client server launches invented.",
+      "placement_scope": "The two Passed entries count official main invocations that returned0; final-answer semantics are PARTIAL, not two full semantic PASS results. One actual CUDA service per backend shared by both clients; full request/tool/output records retained."
+    },
+    "b_r345_jittor_xlam_two_originals": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "78c6a272d480ff8024f6772e076f28bbb0e39c46",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py",
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py"
+      ],
+      "official_source_sha256": {
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py": "2feb3319baf631871afb659e535f52dc2678087ea1c118eb0afa107a65c23ceb",
+        "examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py": "7e94d4dce16d08b082eae4045342de5c689b135c9c8c5c5e1c26ed82f91789b9"
+      },
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "count_semantics": "passed=two official main invocations returned0; not semantic acceptance of every final answer and not pytest node count",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Salesforce/xLAM-2-3b-fc-r",
+        "revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+        "dtype": "float16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "V1",
+        "tool_call_parser": "xlam",
+        "enable_auto_tool_choice": true,
+        "seed": 7,
+        "gpu_memory_utilization": 0.4,
+        "max_model_len": 8192,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 2048,
+        "sampling": "Original model defaults:temperature0.7,top_k20,top_p0.8,repetition_penalty1.05;do_sample=true;no greedy override",
+        "input": "Two unchanged official xLAM clients,4queries each,initial+tool-result followup;identical request kwargs per corresponding backend",
+        "observation_delta": "Public return_token_ids=true response extension added by external transport. echo=false; Host proves SamplingParams/ChatParams/TokenizeParams identical; streaming includes extra empty metadata chunks. No HTTP/SSE byte-equivalence claim.",
+        "endpoint": "Original localhost endpoint mapped externally to one isolated owned service; same mapping on both backends"
+      },
+      "raw_artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/jittor_01/result.json",
+      "raw_sha256": "b6914528b2f73d98912c085de355eecfb6fd8219a7f033821c306fae98697fe5",
+      "receipt": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/jittor_01/receipt.json",
+        "sha256": "75302f068155d2dc5bd393fb8ddbf9f3d884e63245983eda4230d7a168d1a7f4"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-tool-calling-unblock-b-r341/INDEPENDENT_XLAM_EXECUTION_AUDIT.json",
+        "sha256": "8640110c0179706011c593b22977fcb93736be70fec504cc5d45857eaf4063a7"
+      },
+      "final_answer_quality": {
+        "artifact": "private-evidence:support-tool-calling-unblock-b-r341/FINAL_ANSWER_QUALITY_BOUNDARY.json",
+        "sha256": "6222ce2993376684f2f822ae629fae2c651de6ba066585d8efd32ef4322e7f81"
+      },
+      "response_token_flag_review": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/RESPONSE_TOKEN_FLAG_SEMANTICS_REVIEW.json",
+        "sha256": "cf762667d537936107dd9727eaf29424c82c5ee75e6a9a07b9c5d032b6b3b27f"
+      },
+      "model_file_manifest": {
+        "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/FROZEN_EVIDENCE_MANIFEST.json",
+        "sha256": "7bdba83332330aabee4092b30f5c75c87983d7ace04b70d15e4c807d6e1ae2fb"
+      },
+      "core_exit_code": 0,
+      "source_start_end_clean": true,
+      "execution_counts": {
+        "original_client_invocations": 2,
+        "query_cases": 8,
+        "real_tool_executions": 10,
+        "chat_POST": 16,
+        "models_GET": 16,
+        "HTTP200": 32,
+        "generated_tokens": 408
+      },
+      "l1_status": "PARTIAL_FINAL_ANSWER_QUALITY;original execution and tool roundtrips complete",
+      "limitations": [
+        "All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.",
+        "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.",
+        "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.",
+        "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.",
+        "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.",
+        "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.",
+        "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."
+      ],
+      "process_scope": "One actual server/model lifecycle per backend shared by two official clients; no per-client server launches invented.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "reference_run_id": "b_r345_native_xlam_two_originals",
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r345_native_xlam_two_originals",
+        "config_identity": {
+          "model": "Salesforce/xLAM-2-3b-fc-r",
+          "revision": "be83286f6a1a82c8bd4bfb751190271f58693f30",
+          "dtype": "float16",
+          "tp": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "V1",
+          "tool_call_parser": "xlam",
+          "enable_auto_tool_choice": true,
+          "seed": 7,
+          "gpu_memory_utilization": 0.4,
+          "max_model_len": 8192,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 2048,
+          "sampling": "Original model defaults:temperature0.7,top_k20,top_p0.8,repetition_penalty1.05;do_sample=true;no greedy override",
+          "input": "Two unchanged official xLAM clients,4queries each,initial+tool-result followup;identical request kwargs per corresponding backend",
+          "observation_delta": "Public return_token_ids=true response extension added by external transport. echo=false; Host proves SamplingParams/ChatParams/TokenizeParams identical; streaming includes extra empty metadata chunks. No HTTP/SSE byte-equivalence claim.",
+          "endpoint": "Original localhost endpoint mapped externally to one isolated owned service; same mapping on both backends"
+        },
+        "raw_artifact": "private-evidence:support-tool-calling-unblock-b-r341/INDEPENDENT_XLAM_EXECUTION_AUDIT.json",
+        "raw_sha256": "8640110c0179706011c593b22977fcb93736be70fec504cc5d45857eaf4063a7",
+        "outputs": {
+          "nonstream_first_prefill_Raw": {
+            "dtype": "FP16 compute_logits return before sampling/penalties;storedfloat32;auditedfloat64",
+            "elements": 1063552,
+            "max_abs": 0.095703125,
+            "mean_abs": 0.011202067037456331,
+            "p99_abs": 0.0390625,
+            "rmse": 0.014281637720555764,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 1828.265306122449,
+              "mean": 0.03561731466172883,
+              "p99": 0.26818218488689993,
+              "rmse": 2.6164233799200343
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "matched_requests": 7
+          },
+          "stream_first_prefill_Raw": {
+            "dtype": "FP16 compute_logits return before sampling/penalties;storedfloat32;auditedfloat64",
+            "elements": 1215488,
+            "max_abs": 0.10546875,
+            "mean_abs": 0.011214639164502289,
+            "p99_abs": 0.04150390625,
+            "rmse": 0.01458196972885305,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 9121.0,
+              "mean": 0.04494481815047959,
+              "p99": 0.2586868227297224,
+              "rmse": 9.311260353564833
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            },
+            "matched_requests": 8
+          }
+        },
+        "discrete": {
+          "matched_full_prompts": 15,
+          "excluded_request_indices": [
+            1
+          ],
+          "complete_generated_sequences_saved": 32,
+          "sequence_pairs_equal": 12,
+          "sequence_pairs_compared": 16,
+          "matched_first_Raw_argmax_equal": 15,
+          "complete_Token_evidence": [
+            {
+              "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/NATIVE_NONSTREAM_8_COMPLETIONS_FULL_TOKENS.json",
+              "sha256": "e6e1a2fb1420970169a6da2da83307f405d15d77e861c8160c4e03d038ce0009"
+            },
+            {
+              "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/NATIVE_STREAM_8_COMPLETIONS_FULL_TOKENS.json",
+              "sha256": "52e26f9654ceffee9adf05720299e7fb15590b91a68147773df3b869dfa48050"
+            },
+            {
+              "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/JITTOR_NONSTREAM_8_COMPLETIONS_FULL_TOKENS.json",
+              "sha256": "617451870603bdc3f8414c715db779fdc13f004d9a3a05bedda30607303706dc"
+            },
+            {
+              "artifact": "private-evidence:support-xlam-authorized-native-jit-b2-r345/JITTOR_STREAM_8_COMPLETIONS_FULL_TOKENS.json",
+              "sha256": "220ca81c68dc17f281d735c2fe572ea5e885da2c6703f5a736678a7371c30bc2"
+            }
+          ],
+          "quality_cause": "UNKNOWN;no numericalPASS or sampling-onlycause claim",
+          "per_original_full_Tokens_and_first_divergences": {
+            "artifact": "private-evidence:support-xlam-partial-registration-summary-b2-r347/PER_ORIGINAL_8_FULL_TOKEN_PAIRS_AND_FIRST_DIVERGENCES.json",
+            "sha256": "cf453d253a88b8607a4236a5fe5b1b949540913dd360f5f0ed1fc63c0a9ce7e2"
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positions/stage/shape/FP16 identity,2279040elements. Excludes differing prompt at index1; no later decode Raw/Processed/KV.",
+        "limitations": [
+          "All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.",
+          "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.",
+          "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.",
+          "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.",
+          "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.",
+          "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.",
+          "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."
+        ],
+        "per_original_Raw_statistics": {
+          "artifact": "private-evidence:support-xlam-partial-registration-summary-b2-r347/PER_ORIGINAL_STRICT_PROMPT_FIRST_RAW_STATISTICS.json",
+          "sha256": "fc97192f9f4036159c797f4cc75368853ebce7d91320f74941ecf27b8a83369d"
+        },
+        "addendum_manifest": {
+          "artifact": "private-evidence:support-xlam-partial-registration-summary-b2-r347/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "96dde989b9414c6e8ed1bae00d60b8986f770134d5d1c81653d2084b7eef2f01"
+        }
+      },
+      "placement_scope": "The two Passed entries count official main invocations that returned0; final-answer semantics are PARTIAL, not two full semantic PASS results. One actual CUDA service per backend shared by both clients; full request/tool/output records retained."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -99200,6 +99521,10 @@
         "content_sha256": "1c8e447a72dab8174c33130c407d2308db3fae8edb03f457cbdf9053af92c9e2"
       },
       "cce16b41a732246908301d9a752daf8f1d8ea4f2": {
+        "runtime_tree": "3821848c5a1fdb8c78cb9f40debae181c9bb0176",
+        "content_sha256": "86d76ec959d873393ae0240637fe23f9e518af61944eb75eb8ed6f88b161d367"
+      },
+      "78c6a272d480ff8024f6772e076f28bbb0e39c46": {
         "runtime_tree": "3821848c5a1fdb8c78cb9f40debae181c9bb0176",
         "content_sha256": "86d76ec959d873393ae0240637fe23f9e518af61944eb75eb8ed6f88b161d367"
       }
