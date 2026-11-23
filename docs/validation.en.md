@@ -1749,7 +1749,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`ee2ade0`](https://github.com/JittorEcosystem/jittor-vllm/commit/ee2ade0d91660d16a4513aa3ee5beefe399fbcaa)
+- vLLM integration: [`b84ba52`](https://github.com/JittorEcosystem/jittor-vllm/commit/b84ba52173e6b1fb018e30af9264e9a06e6d9dda)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -12300,6 +12300,127 @@ Full151936vocabulary first generated-position actualFP16 Raw only, matched origi
 
 Discrete: {"first_divergence_1based": null, "jittor_finish": "stop", "jittor_tokens": 12, "native_finish": "stop", "native_tokens": 12, "text_equal": true, "tokens_equal": true}
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r308-native-topk-softmax-official"></a>
+
+### PyTorch — b r308 native topk softmax official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_fused_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_fused_topk.py) | 1 |
+
+<a id="execution-b-r308-native-topk-softmax-runtime"></a>
+
+### PyTorch — b r308 native topk softmax runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 28 | 0 | 1 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r308-jittor-topk-softmax-official"></a>
+
+### Jittor — b r308 jittor topk softmax official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_fused_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_fused_topk.py) | 1 |
+
+<a id="execution-b-r308-jittor-topk-softmax-runtime"></a>
+
+### Jittor — b r308 jittor topk softmax runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 29 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios/56writes. LogitFP32FP16BF16 inputs strictlymatchedincludingNF, paddedrows/bias/renorm/ties/specialized-vsworkspace sentinels. No completeMoE model/EP/performance claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| complete_router_weights (actual CUDA FP32 router weights; complete stored float32) | 1.1920928955078125e-07 | 2.00300537231478e-09 | 2.9802322387695312e-08 | 7.928493025341078e-09 | 7.515165282590262e-07 |
+
+Discrete: {"Jittor_Adapter_guard_actual_rejection_PASS": 1, "Native_Adapter_guard_SKIP": 1, "all_comparison_arrays": 224, "full_ExpertIDs_sourceRows_equal": true, "numeric_scenarios": 28, "output_arrays": 168, "pointers_aliases_guards_immediateconsumer_repeatedwrites_PASS": true, "weight_arrays": 56, "weight_elements": 2112, "writes_each": 2}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention"></a>
+
+### Jittor — b r308 jittor existing kv attention
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention-float32"></a>
+
+### Jittor — b r308 jittor existing kv attention float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention-float16"></a>
+
+### Jittor — b r308 jittor existing kv attention float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r308-jittor-existing-kv-attention-bfloat16"></a>
+
+### Jittor — b r308 jittor existing kv attention bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
