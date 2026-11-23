@@ -92,6 +92,10 @@ Things that were measured and did not help: native jt.code versions of the six p
 The unquantized CUDA `_C.merge_attn_states` operator uses public registration to call the pinned vLLM version's existing Triton implementation, retaining the output and optional LSE backing storage and forwarding the prefix cutoff. Supported inputs have matching FP32/FP16/BF16 outputs, packed token/head rows and FP32 LSE; FP8 scaling, other devices and unsupported layouts are explicitly rejected. This adds no attention math implementation or general Framework operator.
 For both-empty LSE, the derived pinned upstream Triton kernel directly writes the Native CUDA prefix result; ordinary merge math is unchanged. The kernel module retains the original license, source and file hash. No full-output or KV temporary copy is added.
 
+## Interleaved SwiGLU-OAI
+
+The private CUDA `_C.swigluoai_and_mul` reads contiguous interleaved gate/up FP32/FP16/BF16 inputs, clamps and computes in FP32 in Native order, then writes into the caller's original output storage. `alpha` and `limit` retain upstream defaults of 1.702 and 7; the accepted parameters are finite positive FP32 values. The gate has only an upper bound, the up value has both bounds, and the linear offset is fixed at 1. Input and output must not overlap. No full activation temporary is allocated. Shared MoE and `SwigluOAIAndMul.forward_cuda` use the same binding.
+
 ## Batched-weight RMSNorm
 
 The private vLLM `_C.rms_norm` selects a two-dimensional weight row by the outermost input index, rather than ordinary broadcasting. For this configuration, the adapter invokes the existing one-dimensional-weight implementation per row and copies the combined result into the original output storage. It retains FP32 accumulation and affine computation, the output dtype and existing aliases. The one-dimensional-weight path is unchanged. This conservative implementation adds one operator call per weight row and output-sized intermediate row and concatenation results; model-level performance has not been measured. It changes neither general Framework RMSNorm semantics nor formal numerical tolerances.

@@ -25,6 +25,7 @@ import jittor as jt
 
 from .attention_merge import merge_attn_states as _merge_attn_states
 from .kimi_decode import decode_concat_cache as _kimi_decode
+from .swiglu_oai import SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swigluoai_and_mul
 
 # vLLM's own schema text, kept verbatim so the registered signature says the
 # same thing the compiled extension would have said.
@@ -34,6 +35,7 @@ _OPERATORS = (
      "Tensor kv_c_normed, Tensor k_pe, Tensor! mqa_q, Tensor! k_cache, Tensor slot_mapping, "
      "int cache_block_size, Tensor? position_ids=None, Tensor? cos_sin_cache=None) -> ()"),
     ("silu_and_mul", "silu_and_mul(Tensor! out, Tensor input) -> ()"),
+    ("swigluoai_and_mul", _SWIGLU_OAI_SCHEMA),
     ("gelu_new", "gelu_new(Tensor! out, Tensor input) -> ()"),
     ("gelu_and_mul", "gelu_and_mul(Tensor! out, Tensor input) -> ()"),
     ("gelu_tanh_and_mul", "gelu_tanh_and_mul(Tensor! out, Tensor input) -> ()"),
@@ -223,6 +225,7 @@ def _weak_ref_tensor(tensor):
 _IMPLEMENTATIONS = {
     "fused_kimi_k3_mla_decode_q_concat_kv_cache_insert": _kimi_decode,
     "silu_and_mul": _silu_and_mul,
+    "swigluoai_and_mul": _swigluoai_and_mul,
     "gelu_new": _gelu_new,
     "gelu_and_mul": _gelu_and_mul,
     "gelu_tanh_and_mul": _gelu_tanh_and_mul,
