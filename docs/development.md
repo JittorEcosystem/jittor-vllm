@@ -70,6 +70,10 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 CUDA未量化`_C.merge_attn_states`通过公开算子注册接入固定vLLM版本已有的Triton实现，保留输出与可选LSE的原始存储，并转发前缀截止位置。支持匹配的FP32/FP16/BF16输出、打包的Token/Head行及FP32 LSE；FP8缩放、其他设备和不支持的布局明确拒绝。本接口不新增Attention数学实现，也不修改Framework通用算子。
 两侧LSE皆为空时，派生的固定上游Triton Kernel按Native CUDA语义直接写入prefix输出；其余合并数学保持原样。原始许可证、来源及文件哈希保留在Kernel模块中，不增加整输出或KV临时拷贝。
 
+## Packed SwiGLU clamp
+
+CUDA私有`_C.silu_and_mul_with_clamp`读取连续的两半gate/up输入，支持FP32/FP16/BF16并写入调用方原输出存储。按Native顺序，gate截断后舍入至输入dtype，SiLU计算后再次舍入至输入dtype，最后与FP32的`up+beta`相乘；不产生整激活临时副本。参数先窄化到FP32；当前接受有限正`limit`/`alpha`和有限`beta`，低精度输入的`limit`必须可由输入dtype精确表示，否则明确拒绝。这使Native标量与向量分支在接受范围内一致，无须猜测编译CUDA版本。输入输出不得重叠。共享MoE与`SiluAndMulWithClamp.forward_cuda`使用同一binding。
+
 ## Interleaved SwiGLU-OAI
 
 CUDA私有`_C.swigluoai_and_mul`按交错的gate/up读取连续FP32/FP16/BF16输入，按Native顺序在FP32中截断并计算，再写入调用方原输出存储；`alpha`和`limit`保留上游默认值1.702和7，当前接受有限正FP32参数。gate仅有上限，up双向截断，线性偏移固定为1。输入与输出不得重叠，不产生整激活临时副本；共享MoE与`SwigluOAIAndMul.forward_cuda`使用同一binding。

@@ -155,6 +155,8 @@ def patch_activations(module):
         set_attr(gated, _PATCHED, True)
         changed = True
     new_gelu = getattr(module, 'NewGELU', None)
+    packed_clamp = getattr(module, 'SiluAndMulWithClamp', None)
+
     swiglu_oai = getattr(module, 'SwigluOAIAndMul', None)
     for activation in vars(module).values():
         # Only the activations this module defines. Classes it merely imports
@@ -167,6 +169,9 @@ def patch_activations(module):
                 # output-buffer and Native dtype-rounding path instead of the old
                 # low-precision plain-Torch compatibility fallback.
                 and activation is not new_gelu
+                # Preserve the packed clamp binding's low-dtype rounding.
+                and activation is not packed_clamp
+
                 # This class shares the real interleaved MoE output binding.
                 and activation is not swiglu_oai
                 and hasattr(activation, "forward_native")
