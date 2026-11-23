@@ -2888,67 +2888,98 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/classify.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
-        "vllm": "0.29.0"
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
       },
       "models": [
         {
           "checkpoint": "philschmid/tiny-bert-sst2-distilled",
           "revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
           "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-classification-b-r76/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc"
+          "file_manifest": {
+            "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/MODEL_IDENTITY_VERIFIED.json",
+            "sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc"
+          }
         }
       ],
       "parameters": {
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
         "dtype": "float32",
-        "input": "Original four classification prompts,trained TinyBERT SST2 two-class checkpoint,FP32 TP1 eager pooling;Online original string/Token-ID client NOT_RUN.",
+        "tp": 1,
         "tensor_parallel_size": 1,
         "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+        "model_class": "BertForSequenceClassification",
+        "convert_type": "none",
+        "seed": 7,
         "max_model_len": 128,
-        "max_num_seqs": 2
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "gpu_memory_utilization": 0.25,
+        "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+        "same_physical_GPU_privately_verified": true,
+        "original_source": "examples/basic/offline_inference/classify.py",
+        "input": "Four unchanged official prompts"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/basic/offline_inference/classify.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r76_native_classification_offline",
-        "comparison": "Same frozen model/tokenizer and GPU4. Native four requests and two-class probabilities complete. Jittor has no probability outputs due engine initialization failure; no numerical equality or L2 completion claim."
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "b_r333_native_classification_v1_offline",
+        "comparison": "Exact frozen trained model/tokenizer and full official inputs, same physicalGPU and V1 configuration"
       },
-      "tolerances": {},
+      "tolerances": {
+        "policy": "DescriptiveL2 only; no official quantitative threshold and no new tolerance"
+      },
       "device_execution": {
-        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
-        "parameter_devices": [
-          "cuda:0"
-        ],
-        "fallback_count": 0,
-        "fallback_scope": "Last worker observation before failing call; post-exit RPC not collected."
+        "requested": "cuda",
+        "actual": "cuda:0",
+        "parameter_count": 33,
+        "dtype": "float32",
+        "fallback_count": 0
       },
       "performance": {},
       "evidence": [
-        "r76_native_classification_offline",
-        "r76_jittor_classification_offline",
-        "/home/chk/jittor-lab/_state/support-classification-b-r76/CLASSIFICATION_FAILURE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-classification-b-r76/AGENT_A_NO_KV_POOLING_HANDOFF.json"
+        {
+          "run_id": "b_r333_jittor_classification_v1_offline",
+          "reference_run_id": "b_r333_native_classification_v1_offline"
+        },
+        {
+          "artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+          "sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f"
+        },
+        {
+          "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "5324d7520b5f519b2be139cb4d6de04731b52b1d888bbc9f97e3cbc4bfdfab50"
+        },
+        {
+          "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/NATIVE_COMMON_SHUTDOWN_LOG_BOUNDARY.json",
+          "sha256": "49ca5dae8160568cd5a8649c5f3e7df71c49b0db1c38af1baccda9ade42b53db"
+        }
       ],
       "limitations": [
-        "L1 FAIL in Adapter buffers.py combined CUDA slot mapping:valid encoder-only pooling has num_kv_cache_groups0 and empty block tables,but wrapper indexes block_tables[0]. Native original explicitly handles zero groups.",
-        "Native original four FP32 classification results,full input Token IDs,model parameter hashes and successful cleanup retained. Jittor33parameters are on CUDA,fallback0beforefailure;owner and EngineCore exit1.",
-        "Official Online classification client is NOT_RUN because shared pooling EngineCore initialization fails. It is not recorded as an executed Online FAIL. No whole-task PASS.",
-        "Jittor class probabilities and paired numerical differences NOT_COLLECTED;L2 NOT_EVALUATED. Classification outputs are probabilities/labels,not generated language Tokens.",
-        "Native first run produced actual four outputs but B collector then failed; interrupted Jittor first supervisor lacks a final exit receipt. These attempts remain intact and are not used as successful official runs.",
-        "Selected tiny trained SST2 checkpoint scope only;defaultQwen2.5-1.5B-apeach,othermodels/dtypes,visionclassification and performance not covered. No Framework or product fix included."
+        "Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.",
+        "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.",
+        "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.",
+        "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.",
+        "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2957,9 +2988,32 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r333_jittor_classification_v1_offline",
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full public probabilities only; internalRaw/Processed/KV uncollected"
+          },
+          "selection": {
+            "reason": "Original CLI permits actual trained classification model override; complete both task originals under declared publicV1 FP32TP1eager configuration",
+            "target_level": "L2",
+            "command": "Unmodified official examples/basic/offline_inference/classify.py with verified TinyBERT checkpoint/publicV1 FP32 TP1 eager pooling; exact private command in hashed receipt",
+            "reference_command": "Independent Native same original/checkpoint/input/config"
+          },
+          "scope": "TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim",
+          "version_review": {
+            "current_adapter_commit": "87c2ec4372d5ad17a44724d4ce96a4cf7251a986",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r331_jittor_combined_kv_moe_activation_float32"
+            ]
+          },
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
@@ -2983,17 +3037,7 @@
               },
               "scope": "Offline L1 FAIL on actual CUDA. Online NOT_RUN and whole group not accepted."
             }
-          },
-          "selection": {
-            "reason": "Execute complete selected offline original before online;actual Adapter no-KV bug blocks engine initialization.",
-            "target_level": "L2",
-            "command": "python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py jittor offline jittor_offline_02",
-            "reference_command": "python /home/chk/jittor-lab/_state/support-classification-b-r76/run_classify.py native offline native_offline_02"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r76_jittor_classification_offline"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -3003,10 +3047,11 @@
         }
       },
       "required_conditions": [
-        "official_offline_four_classifications",
-        "actual_cuda_model_execution",
-        "native_paired_class_probabilities",
-        "zero_fallback_and_successful_exit"
+        "Unmodified official original completes under explicitly declared trained TinyBERT V1 FP32 TP1 eager configuration",
+        "Actual CUDA model loaded; all33parameters oncuda:0 and FP32; Jittor native Vars and zero fallback",
+        "Four classification rows with two probabilities and complete input IDs retained",
+        "Independent same-model/input/config Native reference and full returned probability descriptiveL2 complete",
+        "Owner/client/server as applicable and actual EngineCore process exits0; common explicit-teardown log retained, no request-time error"
       ]
     },
     {
@@ -11312,25 +11357,98 @@
       "catalog_refs": [
         "example:examples/pooling/classify/classification_online.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090"
+      },
+      "models": [
+        {
+          "checkpoint": "philschmid/tiny-bert-sst2-distilled",
+          "revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+          "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+          "file_manifest": {
+            "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/MODEL_IDENTITY_VERIFIED.json",
+            "sha256": "3d480019cd3f4c38290e17c6fbbcb298250b92bde64eda0d2ac47baa974734cc"
+          }
+        }
+      ],
+      "parameters": {
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+        "model_class": "BertForSequenceClassification",
+        "convert_type": "none",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "gpu_memory_utilization": 0.25,
+        "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+        "same_physical_GPU_privately_verified": true,
+        "original_source": "examples/pooling/classify/classification_online.py",
+        "input": "Four unchanged official strings and same four tokenized TokenID lists; /models,/classify,/tokenize workflow"
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/classify/classification_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent Native PyTorch-vLLM",
+        "run_id": "b_r333_native_classification_v1_online",
+        "comparison": "Exact frozen trained model/tokenizer and full official inputs, same physicalGPU and V1 configuration"
+      },
+      "tolerances": {
+        "policy": "DescriptiveL2 only; no official quantitative threshold and no new tolerance"
+      },
+      "device_execution": {
+        "requested": "cuda",
+        "actual": "cuda:0",
+        "parameter_count": 33,
+        "dtype": "float32",
+        "fallback_count": 0
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "run_id": "b_r333_jittor_classification_v1_online",
+          "reference_run_id": "b_r333_native_classification_v1_online"
+        },
+        {
+          "artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+          "sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f"
+        },
+        {
+          "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/FROZEN_EVIDENCE_MANIFEST.json",
+          "sha256": "5324d7520b5f519b2be139cb4d6de04731b52b1d888bbc9f97e3cbc4bfdfab50"
+        },
+        {
+          "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/NATIVE_COMMON_SHUTDOWN_LOG_BOUNDARY.json",
+          "sha256": "49ca5dae8160568cd5a8649c5f3e7df71c49b0db1c38af1baccda9ade42b53db"
+        }
+      ],
+      "limitations": [
+        "Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.",
+        "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.",
+        "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.",
+        "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.",
+        "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -11339,7 +11457,32 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "coverage_complete": true,
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r333_jittor_classification_v1_online",
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full public probabilities only; internalRaw/Processed/KV uncollected"
+          },
+          "selection": {
+            "reason": "Original CLI permits actual trained classification model override; complete both task originals under declared publicV1 FP32TP1eager configuration",
+            "target_level": "L2",
+            "command": "Unmodified official examples/pooling/classify/classification_online.py with verified TinyBERT checkpoint/publicV1 FP32 TP1 eager pooling; exact private command in hashed receipt",
+            "reference_command": "Independent Native same original/checkpoint/input/config"
+          },
+          "scope": "TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim",
+          "version_review": {
+            "current_adapter_commit": "87c2ec4372d5ad17a44724d4ce96a4cf7251a986",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r331_jittor_combined_kv_moe_activation_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -11347,7 +11490,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "Unmodified official original completes under explicitly declared trained TinyBERT V1 FP32 TP1 eager configuration",
+        "Actual CUDA model loaded; all33parameters oncuda:0 and FP32; Jittor native Vars and zero fallback",
+        "Original seven HTTP calls all200: /models, four-string /classify, four /tokenize, four-TokenID /classify; eight two-class rows and labels retained",
+        "Independent same-model/input/config Native reference and full returned probability descriptiveL2 complete",
+        "Owner/client/server as applicable and actual EngineCore process exits0; common explicit-teardown log retained, no request-time error"
+      ]
     },
     {
       "id": "example:examples/pooling/classify/vision_classification_online.py",

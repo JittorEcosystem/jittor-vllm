@@ -97747,6 +97747,473 @@
         "artifact": "private-evidence:support-packed-clamp-independent-b-r331/INDEPENDENT_PACKED_CLAMP_ACCEPTANCE.json",
         "sha256": "eb9cf00ed6efd284fc960b38449198e4d2ceab977c7a3f26341caa1d2cba179a"
       }
+    },
+    "b_r333_native_classification_v1_offline": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/classify.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/classify.py": "15021e8519c997b2b5745e3b717ebc1a52936888d2a4796dfcb1c05f55225003"
+      },
+      "passed": 1,
+      "passed_meaning": "One complete official workflow; not pytest node count",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "passed_conditions": [
+        "Unmodified official original completes under explicitly declared trained TinyBERT V1 FP32 TP1 eager configuration",
+        "Actual CUDA model loaded; all33parameters oncuda:0 and FP32; Jittor native Vars and zero fallback",
+        "Four classification rows with two probabilities and complete input IDs retained",
+        "Independent same-model/input/config Native reference and full returned probability descriptiveL2 complete",
+        "Owner/client/server as applicable and actual EngineCore process exits0; common explicit-teardown log retained, no request-time error"
+      ],
+      "config_identity": {
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+        "model_class": "BertForSequenceClassification",
+        "convert_type": "none",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "gpu_memory_utilization": 0.25,
+        "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+        "same_physical_GPU_privately_verified": true,
+        "original_source": "examples/basic/offline_inference/classify.py",
+        "input": "Four unchanged official prompts"
+      },
+      "raw_artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/native_offline_01/result.json",
+      "raw_sha256": "a06b484e8ba3638a1138c807641907120ccdd543465bc1eecd68af68bcd64b73",
+      "receipt": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/native_offline_01/receipt.json",
+        "sha256": "e47a7da289292d030d05b5effd663f72fe2d37e3001784c9a3bfe9225006710c"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+        "sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f"
+      },
+      "full_pair_audit": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/CLASSIFICATION_V1_COMPLETE_PAIR_AUDIT.json",
+        "sha256": "d71f954847f59c61257e2c405c4491696fc446575509fa9e67bbdba3adf67047"
+      },
+      "classification_requests": 4,
+      "probability_elements": 8,
+      "owner_exit": 0,
+      "Core_exit": 0,
+      "client_exit": null,
+      "server_exit": null,
+      "scope": "Selected real trained TinyBERT V1 classification; full two-class probabilities, no language generation or defaultQwen/V2/oldCore crash repair claim."
+    },
+    "b_r333_jittor_classification_v1_offline": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/basic/offline_inference/classify.py"
+      ],
+      "official_source_sha256": {
+        "examples/basic/offline_inference/classify.py": "15021e8519c997b2b5745e3b717ebc1a52936888d2a4796dfcb1c05f55225003"
+      },
+      "passed": 1,
+      "passed_meaning": "One complete official workflow; not pytest node count",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "passed_conditions": [
+        "Unmodified official original completes under explicitly declared trained TinyBERT V1 FP32 TP1 eager configuration",
+        "Actual CUDA model loaded; all33parameters oncuda:0 and FP32; Jittor native Vars and zero fallback",
+        "Four classification rows with two probabilities and complete input IDs retained",
+        "Independent same-model/input/config Native reference and full returned probability descriptiveL2 complete",
+        "Owner/client/server as applicable and actual EngineCore process exits0; common explicit-teardown log retained, no request-time error"
+      ],
+      "config_identity": {
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+        "model_class": "BertForSequenceClassification",
+        "convert_type": "none",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "gpu_memory_utilization": 0.25,
+        "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+        "same_physical_GPU_privately_verified": true,
+        "original_source": "examples/basic/offline_inference/classify.py",
+        "input": "Four unchanged official prompts"
+      },
+      "raw_artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/jittor_offline_01/result.json",
+      "raw_sha256": "6136f1509769b7e7b7ff8dffb069221cdcf0398960ba820504eea863a0fd2ba1",
+      "receipt": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/jittor_offline_01/receipt.json",
+        "sha256": "573219b06f7502081fa3bca267720c033b66808e9fc705eef74a075f66f91fad"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+        "sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f"
+      },
+      "full_pair_audit": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/CLASSIFICATION_V1_COMPLETE_PAIR_AUDIT.json",
+        "sha256": "d71f954847f59c61257e2c405c4491696fc446575509fa9e67bbdba3adf67047"
+      },
+      "classification_requests": 4,
+      "probability_elements": 8,
+      "owner_exit": 0,
+      "Core_exit": 0,
+      "client_exit": null,
+      "server_exit": null,
+      "scope": "Selected real trained TinyBERT V1 classification; full two-class probabilities, no language generation or defaultQwen/V2/oldCore crash repair claim.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "reference_run_id": "b_r333_native_classification_v1_offline",
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r333_native_classification_v1_offline",
+        "raw_artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+        "raw_sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f",
+        "config_identity": {
+          "model": "philschmid/tiny-bert-sst2-distilled",
+          "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+          "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "VLLM_USE_V2_MODEL_RUNNER": "0",
+          "use_v2_model_runner": false,
+          "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+          "model_class": "BertForSequenceClassification",
+          "convert_type": "none",
+          "seed": 7,
+          "max_model_len": 128,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 256,
+          "gpu_memory_utilization": 0.25,
+          "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+          "same_physical_GPU_privately_verified": true,
+          "original_source": "examples/basic/offline_inference/classify.py",
+          "input": "Four unchanged official prompts"
+        },
+        "outputs": {
+          "offline": {
+            "dtype": "FP32 model/public class probabilities; complete JSON values; binary64 descriptive statistics",
+            "elements": 8,
+            "max_abs": 4.544854164123535e-07,
+            "mean_abs": 1.471489667892456e-07,
+            "p99_abs": 4.477053880691528e-07,
+            "rmse": 2.213023117226235e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 5.228755032569572e-06,
+              "mean": 1.3513804008924362e-06,
+              "p99": 5.099791508773401e-06
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "class_argmax_equal": true,
+          "online_labels_equal": "not_applicable",
+          "complete_input_IDs_equal": true,
+          "classification_rows": 4,
+          "generated_language_Tokens": "not_applicable_pooling_classification"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classification labels/IDs and input tokenization matched. No numerical threshold added; historicalV2/Corefailure unchanged."
+      }
+    },
+    "b_r333_native_classification_v1_online": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/pooling/classify/classification_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/classify/classification_online.py": "f6c5f05ce327b16fa51273d2ff8421e119cb66aac4a0a382d5eb3e1978bb61ed"
+      },
+      "passed": 1,
+      "passed_meaning": "One complete official workflow; not pytest node count",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "passed_conditions": [
+        "Unmodified official original completes under explicitly declared trained TinyBERT V1 FP32 TP1 eager configuration",
+        "Actual CUDA model loaded; all33parameters oncuda:0 and FP32; Jittor native Vars and zero fallback",
+        "Original seven HTTP calls all200: /models, four-string /classify, four /tokenize, four-TokenID /classify; eight two-class rows and labels retained",
+        "Independent same-model/input/config Native reference and full returned probability descriptiveL2 complete",
+        "Owner/client/server as applicable and actual EngineCore process exits0; common explicit-teardown log retained, no request-time error"
+      ],
+      "config_identity": {
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+        "model_class": "BertForSequenceClassification",
+        "convert_type": "none",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "gpu_memory_utilization": 0.25,
+        "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+        "same_physical_GPU_privately_verified": true,
+        "original_source": "examples/pooling/classify/classification_online.py",
+        "input": "Four unchanged official strings and same four tokenized TokenID lists; /models,/classify,/tokenize workflow"
+      },
+      "raw_artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/native_online_01/result.json",
+      "raw_sha256": "efa03755d57bd155f0fe8404c5f44960de1c4ecde75a00642319ad9ed17c2bd6",
+      "receipt": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/native_online_01/receipt.json",
+        "sha256": "5c510b500145b0b25a1f493c499638af9f260e12d094b8f110086ce877a0b5c7"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+        "sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f"
+      },
+      "full_pair_audit": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/CLASSIFICATION_V1_COMPLETE_PAIR_AUDIT.json",
+        "sha256": "d71f954847f59c61257e2c405c4491696fc446575509fa9e67bbdba3adf67047"
+      },
+      "classification_requests": 8,
+      "probability_elements": 16,
+      "owner_exit": 0,
+      "Core_exit": 0,
+      "client_exit": 0,
+      "server_exit": 0,
+      "scope": "Selected real trained TinyBERT V1 classification; full two-class probabilities, no language generation or defaultQwen/V2/oldCore crash repair claim."
+    },
+    "b_r333_jittor_classification_v1_online": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "collected": [],
+      "official_examples": [
+        "examples/pooling/classify/classification_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/classify/classification_online.py": "f6c5f05ce327b16fa51273d2ff8421e119cb66aac4a0a382d5eb3e1978bb61ed"
+      },
+      "passed": 1,
+      "passed_meaning": "One complete official workflow; not pytest node count",
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "passed_conditions": [
+        "Unmodified official original completes under explicitly declared trained TinyBERT V1 FP32 TP1 eager configuration",
+        "Actual CUDA model loaded; all33parameters oncuda:0 and FP32; Jittor native Vars and zero fallback",
+        "Original seven HTTP calls all200: /models, four-string /classify, four /tokenize, four-TokenID /classify; eight two-class rows and labels retained",
+        "Independent same-model/input/config Native reference and full returned probability descriptiveL2 complete",
+        "Owner/client/server as applicable and actual EngineCore process exits0; common explicit-teardown log retained, no request-time error"
+      ],
+      "config_identity": {
+        "model": "philschmid/tiny-bert-sst2-distilled",
+        "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+        "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "VLLM_USE_V2_MODEL_RUNNER": "0",
+        "use_v2_model_runner": false,
+        "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+        "model_class": "BertForSequenceClassification",
+        "convert_type": "none",
+        "seed": 7,
+        "max_model_len": 128,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 256,
+        "gpu_memory_utilization": 0.25,
+        "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+        "same_physical_GPU_privately_verified": true,
+        "original_source": "examples/pooling/classify/classification_online.py",
+        "input": "Four unchanged official strings and same four tokenized TokenID lists; /models,/classify,/tokenize workflow"
+      },
+      "raw_artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/jittor_online_01/result.json",
+      "raw_sha256": "7c9f094c4c4f5fe5f9c2c5061c9d70c538ce0a23d99fd8b272c1424c608fb0d1",
+      "receipt": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/jittor_online_01/receipt.json",
+        "sha256": "796f5646638a9b2a19f93fd8d8c267fb451e187e9d5a9b0cb283941ea1e02ec2"
+      },
+      "independent_audit": {
+        "artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+        "sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f"
+      },
+      "full_pair_audit": {
+        "artifact": "private-evidence:support-classification-v1-new-pin-b2-r333/CLASSIFICATION_V1_COMPLETE_PAIR_AUDIT.json",
+        "sha256": "d71f954847f59c61257e2c405c4491696fc446575509fa9e67bbdba3adf67047"
+      },
+      "classification_requests": 8,
+      "probability_elements": 16,
+      "owner_exit": 0,
+      "Core_exit": 0,
+      "client_exit": 0,
+      "server_exit": 0,
+      "scope": "Selected real trained TinyBERT V1 classification; full two-class probabilities, no language generation or defaultQwen/V2/oldCore crash repair claim.",
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "reference_run_id": "b_r333_native_classification_v1_online",
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b_r333_native_classification_v1_online",
+        "raw_artifact": "private-evidence:support-classification-register-b-r334/INDEPENDENT_CLASSIFICATION_ACCEPTANCE.json",
+        "raw_sha256": "c92acedd805a18329f81200bb9f88199f7688b757b8f4f4b1fb082b6491fe56f",
+        "config_identity": {
+          "model": "philschmid/tiny-bert-sst2-distilled",
+          "model_revision": "874eb28543ea7a7df80b6158bbf772d203efcab6",
+          "weight_sha256": "e76203837509647859ac1f01a7cce7b48d09999ccae518040ec47f17cc31d58b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "VLLM_USE_V2_MODEL_RUNNER": "0",
+          "use_v2_model_runner": false,
+          "actual_runner": "vllm.v1.worker.gpu_model_runner.GPUModelRunner",
+          "model_class": "BertForSequenceClassification",
+          "convert_type": "none",
+          "seed": 7,
+          "max_model_len": 128,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 256,
+          "gpu_memory_utilization": 0.25,
+          "public_sampler": "VLLM_USE_FLASHINFER_SAMPLER=0",
+          "same_physical_GPU_privately_verified": true,
+          "original_source": "examples/pooling/classify/classification_online.py",
+          "input": "Four unchanged official strings and same four tokenized TokenID lists; /models,/classify,/tokenize workflow"
+        },
+        "outputs": {
+          "online_text": {
+            "dtype": "FP32 model/public class probabilities; complete JSON values; binary64 descriptive statistics",
+            "elements": 8,
+            "max_abs": 5.289912223815918e-07,
+            "mean_abs": 1.475855242460966e-07,
+            "p99_abs": 5.253404378890991e-07,
+            "rmse": 2.5455238347733216e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 6.0859279887285186e-06,
+              "mean": 1.5334065713295767e-06,
+              "p99": 5.89696235800122e-06
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "online_TokenID": {
+            "dtype": "FP32 model/public class probabilities; complete JSON values; binary64 descriptive statistics",
+            "elements": 8,
+            "max_abs": 4.544854164123535e-07,
+            "mean_abs": 1.7415732145309448e-07,
+            "p99_abs": 4.477053880691528e-07,
+            "rmse": 2.470656788642888e-07,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N),Native!=0,no floor",
+              "zero_reference_count": 0,
+              "max": 5.228755032569572e-06,
+              "mean": 1.4921701370027957e-06,
+              "p99": 5.099791508773401e-06
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "class_argmax_equal": true,
+          "online_labels_equal": true,
+          "complete_input_IDs_equal": true,
+          "classification_rows": 8,
+          "generated_language_Tokens": "not_applicable_pooling_classification"
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classification labels/IDs and input tokenization matched. No numerical threshold added; historicalV2/Corefailure unchanged."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -98248,6 +98715,10 @@
       "87c2ec4372d5ad17a44724d4ce96a4cf7251a986": {
         "runtime_tree": "7f00e1250ba121fbf682a64fc6c88df2c8682702",
         "content_sha256": "3089821d594fe6cc8171c62ad9c75ba4eece5203b7da400854d58dc3c21664d3"
+      },
+      "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a": {
+        "runtime_tree": "4f0bdbb3cbb81ac18db2029e0e9573dc71e80ac0",
+        "content_sha256": "1c8e447a72dab8174c33130c407d2308db3fae8edb03f457cbdf9053af92c9e2"
       }
     },
     "content_manifests": {
@@ -101537,6 +102008,31 @@
           "example:examples/pooling/embed/openai_embedding_long_text/service.sh": {
             "scope": "cuda-fp32",
             "reason": "Incremental maina7b-to-combined87c runtime changes exactly cuda_packed_clamp.py,packed_clamp.py,custom_ops.py,layers.py. Adds fixed private packed-half SwiGLU clamp binding and preserves true SiluAndMulWithClamp CUDA class route. Native gate clamp and activation each round to input dtype before final multiplication. FP32 scalar narrowing, positive limit/alpha,finite beta and exactly representable lowdtype limit bound are explicit. Nonexact limit7.1 accepted by Native but explicitly rejected by Adapter with unchanged output; it is not falsely counted as same capability or full numerical equality. Exactc0edee independently passes original BF16 MoE node and17local CUDA tests (12sharedinput two-write numeric cases +3empty +2capability-boundary guards). Full72arrays/backend, all supported inputs matched; full FP32/FP16/BF16 finite errors and expected nonfinite masks audited. Pointers,offset aliases,guards,immediate consumers,input preservation,repeated writes pass; explicit lowdtype rounding counterexamples prove FP32-until-finalcast would differ. Current mainPR164 overlaps registration/dispatch sites; merge retains both owned operator registrations and both real class CUDA exceptions, with both kernels/helpers byte-identical to respective candidate. Actualcombined87c passes6KV-write→Attention fixtures3dtypes,6existingSoftmax/Sum,and15activation class guards including interleaved and packed; complete frozenNativeKV plus currentNativeguard outputs compared. Prior reviews and original run SHA retained with exact source-to-current file lists. No global Framework/Tensor API,model/sampler/HTTP/serialization/compiler changes. Transaction/foreign-owner/rollback Host contracts retained. No fullMoE model/EP/quantization/stridedlayout/performance or69task increment.",
+            "regression_run_ids": [
+              "b_r331_jittor_combined_kv_moe_activation_float32"
+            ]
+          }
+        }
+      },
+      "befc9a196ec9c412db2cdd3d1f4c25c350dfc59a": {
+        "target_commit": "87c2ec4372d5ad17a44724d4ce96a4cf7251a986",
+        "changed_runtime_files": [
+          "jittor_vllm/cuda_packed_clamp.py",
+          "jittor_vllm/custom_ops.py",
+          "jittor_vllm/layers.py",
+          "jittor_vllm/packed_clamp.py"
+        ],
+        "case_reviews": {
+          "example:examples/basic/offline_inference/classify.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actualbefc model source is content-identical to recorded a7beb91 source, registered separately without relabelling. Exact source-to-current delta is four packed-clamp binding/kernel/dispatch files. This BERT classifier uses neither gated packed clamp nor interleaved activation; Bert model, bit decode, pooler, classifier head, loader, HTTP serialization and runner unchanged. PR166 combined-source actualFP32 CUDA KV→Attention and five class activation guards, including preserved GELU, passed with zero fallback/exit0. Full official V1 TinyBERT run retained at actualbefcSHA and per-source complete probability/TokenID/lifecycle audit; oldV2/Corecrash limitations retained. No other model/runner inference.",
+            "regression_run_ids": [
+              "b_r331_jittor_combined_kv_moe_activation_float32"
+            ]
+          },
+          "example:examples/pooling/classify/classification_online.py": {
+            "scope": "cuda-fp32",
+            "reason": "Actualbefc model source is content-identical to recorded a7beb91 source, registered separately without relabelling. Exact source-to-current delta is four packed-clamp binding/kernel/dispatch files. This BERT classifier uses neither gated packed clamp nor interleaved activation; Bert model, bit decode, pooler, classifier head, loader, HTTP serialization and runner unchanged. PR166 combined-source actualFP32 CUDA KV→Attention and five class activation guards, including preserved GELU, passed with zero fallback/exit0. Full official V1 TinyBERT run retained at actualbefcSHA and per-source complete probability/TokenID/lifecycle audit; oldV2/Corecrash limitations retained. No other model/runner inference.",
             "regression_run_ids": [
               "b_r331_jittor_combined_kv_moe_activation_float32"
             ]
