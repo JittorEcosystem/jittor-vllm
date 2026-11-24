@@ -192,3 +192,23 @@ def test_empty_boundary_does_not_swallow_invalid_layouts(monkeypatch, index, fie
         patch.patch_int8_kv_readers(module)
         assert getattr(module, patch._NAME)(*args) is module.result
     assert module.trace == [('sync', True), ('kernel', *args)]
+
+
+@pytest.mark.parametrize('field,size', [('key',65), ('key',1048577), ('value',65), ('heads',9)])
+def test_empty_outside_verified_domain_keeps_original_compile_checks(monkeypatch, field, size):
+    module, _, args = fixture(monkeypatch)
+    empty_args(args)
+    if field == 'key':
+        args[0].shape = (0,2,size)
+        args[2].shape = (2,4,2,size)
+    elif field == 'value':
+        args[1].shape = (0,2,size)
+        args[3].shape = (2,4,2,size)
+    else:
+        for i in (0,1): args[i].shape = (0,size,args[i].shape[-1])
+        for i in (2,3): args[i].shape = (2,4,size,args[i].shape[-1])
+        for i in (4,5): args[i].shape = (2,4,size)
+    with runtime_hook(('int8-kv-empty', uuid4().hex)):
+        patch.patch_int8_kv_readers(module)
+        assert getattr(module, patch._NAME)(*args) is module.result
+    assert module.trace == [('sync', True), ('kernel', *args)]

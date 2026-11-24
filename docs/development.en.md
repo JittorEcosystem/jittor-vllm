@@ -290,4 +290,5 @@ For the pinned vLLM `triton_reshape_and_cache_flash_per_token_head_quant`, nativ
 
 Installation verifies the complete module/function source and signature and uses public rollback transactions; the idempotence marker belongs only to the wrapper function. The performance cost of global synchronization is unmeasured. This does not establish training, graph capture, FP8/INT4 or full-model acceptance, or change general Framework Tensor/clone semantics.
 
-For fully valid zero-token INT8 layouts, preserve Native Triton’s zero-grid no-op; malformed shapes, dtypes and device combinations still reach the original dispatcher rather than being ignored.
+For valid zero-token INT8 layouts with 1–8 heads and Key/Value head dimensions of 1–64, preserve Native Triton’s zero-grid no-op; malformed shapes, dtypes and device combinations still reach the original dispatcher rather than being ignored.
+Empty batches outside this domain still call the original function to preserve its compilation checks; this dimensional bound does not apply to nonempty calls.

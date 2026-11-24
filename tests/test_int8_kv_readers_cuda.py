@@ -37,6 +37,7 @@ def cache(shape, dtype, fill, padding=8):
     ('positive', torch.float16, 3, 1, 8, 8, 4, [3, 0, 1]),
     ('padding', torch.float32, 4, 3, 32, 64, 16, [-1, -2, -1, -5]),
     ('empty', torch.bfloat16, 0, 2, 16, 16, 4, []),
+    ('empty_max', torch.float16, 0, 8, 64, 32, 16, []),
 ])
 @torch.inference_mode()
 def test_frozen_old_readers_and_cache_backing(case, dtype, tokens, heads, d, dv, block, slots):

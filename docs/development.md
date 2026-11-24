@@ -253,4 +253,5 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 
 包装安装核验完整模块/函数源码与签名，通过公开事务回滚；幂等标记仅属于包装函数。新增全局同步的性能影响未测，不声明训练、Graph 捕获、FP8/INT4 或完整模型验收，不改变 Framework Tensor/clone 的通用语义。
 
-对完整合法布局的零 Token INT8调用，保留 Native Triton 零网格不发射的 no-op；错误形状、dtype及设备组合仍交原函数处理，不忽略异常。
+对1–8个Head、Key/Value Head维度1–64且形状/dtype/设备均合法的零 Token INT8调用，保留 Native Triton 零网格不发射的 no-op；错误形状、dtype及设备组合仍交原函数处理，不忽略异常。
+超出该空批次范围仍调用原函数，以保留原有编译检查；非空调用不受该维度上限限制。

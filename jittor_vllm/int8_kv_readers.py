@@ -21,13 +21,13 @@ def _native_cuda():
 
 
 def _valid_empty_batch(arguments):
-    """Native Triton's zero-grid no-op, only for a fully valid INT8 layout."""
+    """Native zero-grid no-op, only within the verified small-head INT8 domain."""
     key, value, kc, vc, ks, vs, slots = (arguments[name] for name in _TENSORS)
     shapes = [tuple(int(n) for n in getattr(t, 'shape', ()))
               for t in (key, value, kc, vc, ks, vs, slots)]
     k, v, ck, cv, sk, sv, si = shapes
     if (len(k) != 3 or k[0] != 0 or len(v) != 3 or v[:2] != k[:2]
-            or k[1] < 1 or k[2] < 1 or v[2] < 1
+            or not 1 <= k[1] <= 8 or not 1 <= k[2] <= 64 or not 1 <= v[2] <= 64
             or len(ck) != 4 or len(cv) != 4 or cv[:3] != ck[:3]
             or ck[0] < 1 or ck[1] < 1 or ck[2:] != k[1:]
             or cv[2:] != v[1:] or sk != ck[:3] or sv != cv[:3]
