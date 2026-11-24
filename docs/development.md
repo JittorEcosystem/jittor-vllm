@@ -193,3 +193,7 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 分页入口除全局窗口外，支持`causal=True`及`window_size=(left,0)`，其中`-1 <= left <= 2**31-2`；`left=-1`表示无左界，其他值表示当前Key位置左侧可见的Token数。直接将原二元组转发给固定上游`unified_attention`，其窗口宽度为`left+1`，保留底部右对齐、GQA、原页表与输出存储。没有新增Attention公式或KV副本；Q长于KV的空前缀仍由原有零行补齐处理。非因果局部窗口、任意非零/无限右窗口、非整数或越界窗口明确拒绝，不声明一般非对称窗口支持。局部CUDA配对限FP16/BF16及声明布局，不等于完整FlashAttention后端、训练、编译或性能验收。
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
+
+## Qwen3-VL Pooling中弃用的输出Head
+
+仅对固定未量化Qwen3-VL的`convert=embed` Pooling构造，Adapter以同shape/dtype的独立CPU参数保留弃用输出Head的元数据，不实现meta Tensor。被跳过Head仍禁止执行，排除在实际模型参数遍历及权重加载之外；CPU值未定义，不是模型权重。参数引用独立，避免迁移或修改共享的输入Embedding；原Head、quant_method对象及已知参数元数据保留。未知元数据、子模块/Buffer状态和量化路径明确拒绝或保留上游路径，正常模型及其他`no_init_weights`上下文不变。此路径可能在Host保留约一个词表Head规模的空间，GPU驻留及输出仍须真实CUDA独立验收；不声明训练、量化或通用meta设备支持。
