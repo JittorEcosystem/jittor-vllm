@@ -163,7 +163,7 @@ def arm(transaction=None, *, register_callback=None):
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, structured_output, prompt_embeds,
-                   multimodal, head_dtype, bert_tokens, pooling_wire,
+                   multimodal, head_dtype, bert_tokens, dspark_markov, pooling_wire,
                    pooling_serialization)
     registrar = register_module_patch if register_callback is None else register_callback
 
@@ -200,6 +200,7 @@ def arm(transaction=None, *, register_callback=None):
                     model_loader.PATCHES, buffers.PATCHES,
                     structured_output.PATCHES, prompt_embeds.PATCHES,
                     multimodal.PATCHES, head_dtype.PATCHES, bert_tokens.PATCHES,
+                    dspark_markov.PATCHES,
                     pooling_wire.PATCHES, pooling_serialization.PATCHES,
                     step_trim.PATCHES,
                     async_output.PATCHES):
