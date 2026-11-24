@@ -261,3 +261,23 @@ ACL packed KV reads use basic slices of this batch's blocks inside a local
 `no_grad` scope, then public `concat` creates the compact copy without gather's
 whole strided-cache materialization. Full cache allocation, writes, block order
 and local table mapping are preserved. CPU checks do not establish device acceptance.
+
+# Restricted Qwen3 embedding output-stage retirement
+
+For an explicit ACL Engine, unquantized single-rank Qwen3 `pooling/embed`
+without LoRA installs a registration hook before the original vLLM
+`no_init_weights` hook. Only the reviewed output head without children or
+buffers releases its weight reference with public
+`register_parameter("weight", None)`, then returns the original
+`StageMissingLayer`. A second assignment after weight tying again releases
+only the head reference; the backbone's shared embedding Tensor and storage
+remain unchanged.
+
+Original placeholder forwarding, execution refusal and weight-loader skipping
+remain. Checkpoint retying, quantization, LoRA, multiple ranks and unknown
+parameter layouts are refused; other models and CUDA retain their original
+paths. This handles a specific retired output stage, not general
+`Module.to("meta")` support. It enables no stub and fabricates no meta Tensor.
+CPU reference/lifetime comparisons do not establish embedding outputs, device
+memory reclamation or full workflow acceptance; independent NPU validation
+remains required.

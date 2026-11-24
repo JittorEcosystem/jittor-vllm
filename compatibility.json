@@ -154,6 +154,13 @@
         "MODEL_ID": "facebook/opt-125m",
         "MODEL_REVISION": "27dcfa74d334bc871f3234de431e71c6eeba5dd6"
       }
+    },
+    {
+      "module": "jittor_vllm/acl_pooling.py",
+      "constants": {
+        "TARGET_MODULE": "vllm.model_executor.models.utils",
+        "SOURCE_SHA256": "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954"
+      }
     }
   ],
   "framework_prerequisites": {

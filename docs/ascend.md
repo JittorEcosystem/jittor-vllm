@@ -210,3 +210,17 @@ OPT 模型、正式 warmup、四 prompt 实际生成和自然退出的 NPU 验�
 ACL packed KV 读取在局部 `no_grad` 作用域内只基本切片本批使用的 block，
 再用公开 `concat` 生成紧凑副本，避免 gather 对完整 strided cache 的连续化。
 完整 cache 分配、写入、block 顺序及局部表映射保持原样；CPU 检查不代表设备验收。
+
+# 受限 Qwen3 embedding 输出层退休
+
+显式 ACL Engine 下，未量化、无 LoRA、单 rank 的 Qwen3 `pooling/embed` 转换
+通过 vLLM 原 `no_init_weights` 的前置注册 hook 退休未使用的输出层。仅对已核验的
+无子模块/缓冲区输出 head，使用公开 `register_parameter("weight", None)` 解除
+其权重引用，再返回原 `StageMissingLayer`。绑权后再次赋值也只解除 head 引用，
+不修改仍供 backbone 使用的共享 embedding Tensor 或存储。
+
+原 placeholder 的属性转发、执行拒绝和权重加载器跳过规则保留。checkpoint 重新绑权、
+量化、LoRA、多 rank 或未知参数布局均拒绝；非目标模型和 CUDA 保持原路径。
+这是特定弃用输出 stage 的生命周期处理，不是通用 `Module.to("meta")` 支持，
+不启用 stub、不伪造 meta Tensor。CPU 引用/生命周期对照不代表真实 embedding
+输出、设备内存回收或完整工作流已通过；仍须独立 NPU 验收。
