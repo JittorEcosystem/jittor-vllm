@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`7ceb88d`](https://github.com/JittorEcosystem/jittor-vllm/commit/7ceb88d1adfe1be4516ef2223966c9d7f8a2d73a)
+- vLLM integration: [`1c43eb5`](https://github.com/JittorEcosystem/jittor-vllm/commit/1c43eb5b1aa1c41e9902850ed9263983ee6263f2)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -15578,6 +15578,342 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 <a id="execution-b-r387-jittor-integrated-bfloat16"></a>
 
 ### Jittor — b r387 jittor integrated bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r389-native-lora-replace-structural-and-cuda"></a>
+
+### PyTorch — b r389 native lora replace structural and cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: Host structural traversal, localCUDA separately recorded; host.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/lora/test_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/lora/test_utils.py) | 1 |
+
+<a id="execution-b-r389-jittor-lora-replace-structural-and-cuda"></a>
+
+### Jittor — b r389 jittor lora replace structural and cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: Host structural traversal, localCUDA separately recorded; host.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/lora/test_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/lora/test_utils.py) | 1 |
+
+<a id="execution-b-r389-native-integrated-fresh-dtype"></a>
+
+### PyTorch — b r389 native integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r389-jittor-integrated-fresh-dtype"></a>
+
+### Jittor — b r389 jittor integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r389-jittor-integrated-float32"></a>
+
+### Jittor — b r389 jittor integrated float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r389-jittor-integrated-float16"></a>
+
+### Jittor — b r389 jittor integrated float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r389-jittor-integrated-bfloat16"></a>
+
+### Jittor — b r389 jittor integrated bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r390-native-moe-relu2-cuda"></a>
+
+### PyTorch — b r390 native moe relu2 cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 4 |
+
+<a id="execution-b-r390-jittor-moe-relu2-cuda"></a>
+
+### Jittor — b r390 jittor moe relu2 cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 4 |
+
+<a id="execution-b-r390-native-integrated-fresh-dtype"></a>
+
+### PyTorch — b r390 native integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r390-jittor-integrated-fresh-dtype"></a>
+
+### Jittor — b r390 jittor integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r390-jittor-integrated-float32"></a>
+
+### Jittor — b r390 jittor integrated float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r390-jittor-integrated-float16"></a>
+
+### Jittor — b r390 jittor integrated float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r390-jittor-integrated-bfloat16"></a>
+
+### Jittor — b r390 jittor integrated bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r391-native-hadacore-cuda"></a>
+
+### PyTorch — b r391 native hadacore cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 20 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/quantization/test_hadacore.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_hadacore.py) | 20 |
+
+<a id="execution-b-r391-jittor-hadacore-cuda"></a>
+
+### Jittor — b r391 jittor hadacore cuda
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 20 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/quantization/test_hadacore.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_hadacore.py) | 20 |
+
+<a id="execution-b-r391-native-integrated-fresh-dtype"></a>
+
+### PyTorch — b r391 native integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r391-jittor-integrated-fresh-dtype"></a>
+
+### Jittor — b r391 jittor integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r391-jittor-integrated-float32"></a>
+
+### Jittor — b r391 jittor integrated float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r391-jittor-integrated-float16"></a>
+
+### Jittor — b r391 jittor integrated float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r391-jittor-integrated-bfloat16"></a>
+
+### Jittor — b r391 jittor integrated bfloat16
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|

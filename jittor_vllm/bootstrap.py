@@ -164,7 +164,7 @@ def arm(transaction=None, *, register_callback=None):
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, structured_output, prompt_embeds,
                    multimodal, head_dtype, bert_tokens, dspark_markov, pooling_wire,
-                   pooling_serialization, pooling_output, whisper_inputs, encoder_lengths, prefix_platform)
+                   pooling_serialization, pooling_output, whisper_inputs, encoder_lengths, lora_replace, moe_relu2, prefix_platform)
     registrar = register_module_patch if register_callback is None else register_callback
 
     # vLLM's Triton kernels are bounds-correct by construction, but Jittor's
@@ -203,6 +203,7 @@ def arm(transaction=None, *, register_callback=None):
                     dspark_markov.PATCHES,
                     pooling_wire.PATCHES, pooling_serialization.PATCHES,
                     whisper_inputs.PATCHES, encoder_lengths.PATCHES,
+                    lora_replace.PATCHES, moe_relu2.PATCHES,
                     step_trim.PATCHES, prefix_platform.PATCHES,
                     async_output.PATCHES):
         for path, patch in patches.items():

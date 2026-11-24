@@ -206,6 +206,18 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
 
+
+## TensorCore Hadacore binding
+
+CUDA私有`_C.hadacore_transform`通过公开`jt.code`编译固定vLLM的原始TensorCore Kernel，保留FP16/BF16分阶段舍入、发射配置及Meta BSD许可。当前接受SM80及更新设备、16字节对齐的连续FP16/BF16输入、末维为1至32768的2次幂，以及`inplace=True`。元素数为256倍数时写入原存储；否则按Native补零至256倍数并返回新存储，原输入保持不变。末维1不发射变换Kernel。
+
+调用前完成旧延迟读取，发射使用公开Framework的`cudaStreamPerThread`，返回前完成输出计算，保留既有别名与重复调用可见性；同步及padding临时分配可能增加延迟。非连续、未对齐、空输入和`inplace=False`在写入前明确拒绝；固定Native的False分支分配输出却仍向输入发射，未把未初始化输出当作有效参考。不修改Framework或官方测试/容差，不声明训练、图捕获、完整量化模型或性能验收。
+### MoE ReLU2 输出兼容
+
+仅在固定 `fused_moe.activation.apply_moe_activation` 的 `RELU2_NO_MUL` CUDA 分支补齐 `square(out=...)` 所需计算：一个 Triton Kernel 将输入原位更新为 ReLU，再将平方写入原输出。支持同设备、同 shape/dtype 的连续二维 FP32/FP16/BF16 Tensor，保留输入/输出的完整别名和偏移，拒绝部分重叠；输入与输出完全重合时最终输入为平方，与 Native 一致。负零变正零、NaN/Inf 传播及低精度最终舍入均有配对检查。外部写入前完成惰性读取，不分配激活规模临时量。其他激活分支和全局 `torch.square` 不变；此为推理路径，未声明训练、编译或完整 MoE 模型/吞吐验收。
+### LoRA 具名子模块替换
+
+固定 vLLM 的 `lora.utils.replace_submodule` 在原生 CUDA Jittor 前端中，对 `Sequential` 已存在的子模块通过公开 `add_module` API 替换，保持执行顺序、具名参数与状态遍历一致。仅修改此 LoRA helper，安装核验固定源码/签名并支持事务回滚；不修改 Framework 的 `Module.__setattr__`。普通 Module、非 Module 替换对象以及新增子项等其他调用保留原实现，不声明这些已知通用容器语义已修复。此项是模块替换和小型 CUDA 前向验证，不等于完整 LoRA 模型或训练验收。
 ## Qwen3-VL Pooling中弃用的输出Head
 
 仅对固定未量化Qwen3-VL的`convert=embed` Pooling构造，Adapter以同shape/dtype的独立CPU参数保留弃用输出Head的元数据，不实现meta Tensor。被跳过Head仍禁止执行，排除在实际模型参数遍历及权重加载之外；CPU值未定义，不是模型权重。参数引用独立，避免迁移或修改共享的输入Embedding；原Head、quant_method对象及已知参数元数据保留。未知元数据、子模块/Buffer状态和量化路径明确拒绝或保留上游路径，正常模型及其他`no_init_weights`上下文不变。此路径可能在Host保留约一个词表Head规模的空间，GPU驻留及输出仍须真实CUDA独立验收；不声明训练、量化或通用meta设备支持。

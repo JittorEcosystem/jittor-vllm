@@ -16,6 +16,8 @@ from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
     'tests/test_prefix_platform_contract.py',
+    'tests/test_hadacore_contract.py',
+    'tests/test_lora_replace_contract.py',
     'tests/test_vocab_parallel_embedding_contract.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
@@ -30,6 +32,7 @@ HOST_FILES = frozenset((
     'tests/test_shuffle_rows_contract.py',
     'tests/test_batched_moe_alignment_contract.py',
     'tests/test_moe_sum_contract.py',
+    'tests/test_moe_relu2_contract.py',
     'tests/test_moe_topk_softmax_contract.py',
     'tests/test_moe_topk_sigmoid_contract.py',
     'tests/test_moe_alignment_contract.py',
@@ -84,6 +87,8 @@ HOST_FILES = frozenset((
 
 RUNTIME_FILES = frozenset((
     'tests/test_prefix_platform_cuda.py',
+    'tests/test_hadacore_cuda.py',
+    'tests/test_lora_replace_cuda.py',
     'tests/test_vocab_parallel_embedding_cuda.py',
     'tests/test_replay_multi_shape.py',
     'tests/test_generation_integration.py',
@@ -107,6 +112,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_shuffle_rows_cuda.py',
     'tests/test_batched_moe_alignment_cuda.py',
     'tests/test_moe_sum_cuda.py',
+    'tests/test_moe_relu2_cuda.py',
     'tests/test_moe_topk_softmax_cuda.py',
     'tests/test_moe_topk_sigmoid_cuda.py',
     'tests/test_moe_alignment_cuda.py',
