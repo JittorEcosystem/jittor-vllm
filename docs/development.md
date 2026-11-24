@@ -160,6 +160,10 @@ CUDA私有`_moe_C.topk_softmax`对FP32/FP16/BF16 logits以FP32计算Softmax、�
 
 私有`_C_cache_ops.gather_and_maybe_dequant_cache`在`auto`模式下按累计请求长度、可选源起点及块表读取320/576维CUDA FP32/FP16/BF16缓存，直接写入调用方原目标行；支持带行间隙的存储视图，不复制整缓存。独立Triton Kernel使用整数载入/存储保留位模式，逻辑块列越界不写入目标，零Token不发射。按固定Native版本，`token_to_seq`与`scale`在此模式下不读取；不增加FP8解量化。累计长度须有序非负，源起点及实际引用的物理块须合法，目标不得与读取区域重叠。外部写入前使用公开`jt.sync_all(True)`先完成旧读取者，避免延迟clone读到新值；此保守同步可能增加开销。当前实现每Token一个程序并二分查询请求边界；模型吞吐、完整MLA模型与图捕获未验收，不改变Framework存储语义。
 
+### Kimi Context Key 拼接
+
+CUDA 私有 `_C.fused_kimi_k3_mla_kv_concat` 支持未量化 FP16/BF16 的 chunked-context Key：按实际 stride 读取 `[T,H,128]` NoPE 及 `[T,64]` PE，每个 Head 共享同一 PE，直接写入调用方连续 `[T,H,192]` 输出。注册沿用 Adapter 的受控事务，不修改 Framework Tensor。输入保持 Native 的 16 字节行对齐，输出不得与输入重叠；其他 dtype、设备和非连续输出明确拒绝。16 位整数拷贝保留 NaN 载荷和符号零，不分配完整拼接副本，不替换输出存储。写入前通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保证旧 clone 与新消费者的可见性；该同步可能增加延迟，未作性能承诺。本入口不覆盖 FP8 量化、RoPE、KV 插入或完整 Kimi 模型验收，与 Query 拼接和 Decode KV 插入入口分开。
+
 ## Kimi Prefill无RoPE Key与分页缓存写入
 
 CUDA私有`_C.fused_kimi_k3_mla_key_concat_kv_cache_insert`支持未量化FP16/BF16无RoPE分支：按实际stride读取128维NoPE与64维PE，写入调用方连续192维Key输出，并把512维潜变量与64维PE写入指定分页缓存。每个Token均生成Key，包括负slot；负slot仅跳过缓存写入，非负slot须合法且互不重复，与Native调用前提一致。Query在此分支保持原样。单Triton Kernel采用16位整数拷贝，保留NaN载荷、符号零、缓存padding、输出偏移与存储别名，不分配完整缓存或Key拼接临时副本。输入维持Native的16字节行对齐；输出不得与输入或彼此重叠。写入前使用公开`jt.sync_all(True)`完成先前延迟读取，保证旧clone与后续消费者的可见性；额外同步延迟尚未评测。带positions/cos-sin的RoPE、FP8与DS-MLA量化入口明确不在本次支持范围；未作完整Kimi模型或性能验收，不改变Framework通用Tensor语义。

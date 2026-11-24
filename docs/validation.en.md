@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`73f19a7`](https://github.com/JittorEcosystem/jittor-vllm/commit/73f19a7d877df61bf5bf85a21a463987201b1561)
+- vLLM integration: [`451bae0`](https://github.com/JittorEcosystem/jittor-vllm/commit/451bae0ab4acf833a2e51c08c3c8d998af01dfc4)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -13476,6 +13476,127 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r362-native-kimi-context-official"></a>
+
+### PyTorch — b r362 native kimi context official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_kimi_k3_mla_fused_epilogue.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_kimi_k3_mla_fused_epilogue.py) | 8 |
+
+<a id="execution-b-r362-native-kimi-context-runtime"></a>
+
+### PyTorch — b r362 native kimi context runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r362-jittor-kimi-context-official"></a>
+
+### Jittor — b r362 jittor kimi context official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_kimi_k3_mla_fused_epilogue.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_kimi_k3_mla_fused_epilogue.py) | 8 |
+
+<a id="execution-b-r362-jittor-kimi-context-runtime"></a>
+
+### Jittor — b r362 jittor kimi context runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+8frozen dtype/layout cases with two writes;48pairs include fullinputs/outputs,NaN payloads/negativezero. No model Raw/Processed/KV or throughput claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| output_backing_and_guards (FP16/BF16 identical raw16bit storage) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"all_array_elements": 62464, "all_bits_equal": true, "complete_array_pairs": 48, "head_broadcast_strides_output_pointer_alias_zero_token_old_reader_new_consumer": "PASS", "output_and_guard_elements": 29440}
+Nonfinite: {"jittor": {"nan": 9731, "negative_inf": 2440, "positive_inf": 2422}, "native": {"nan": 9731, "negative_inf": 2440, "positive_inf": 2422}, "raw_bits_equal": true}
+
+
+<a id="execution-b-r362-jittor-kimi-context-sync"></a>
+
+### Jittor — b r362 jittor kimi context sync
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r362-jittor-fp32-gather-regression"></a>
+
+### Jittor — b r362 jittor fp32 gather regression
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r362-jittor-kimi-context-runtime-float16"></a>
+
+### Jittor — b r362 jittor kimi context runtime float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r362-jittor-kimi-context-runtime-bfloat16"></a>
+
+### Jittor — b r362 jittor kimi context runtime bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
 
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
