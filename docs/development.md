@@ -212,3 +212,5 @@ CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选�
 
 有界实现支持最多32768列、TopK最多4096、连续int32区间/输出及输入实际非负stride。保留输出存储、偏移、别名与边界字节，输出不得与任何输入重叠。设备验证阶段在任何输出写入前拒绝非法区间和长行中的非有限分数；短行不读取分数，未使用列可含NaN/Inf。精确分块TopK归并每次最多排序8192个uint64键，全局暂存仅每行4字节状态。状态回读与公开`jt.sync_all(True)`在外部写入前完成旧读取者；同步与排序开销尚无性能验收。此私有binding不修改Framework、Decode/persistent/cooperative TopK，也不证明完整DSA模型支持。
 V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
+
+Persistent TopK独立限制`max_seq_len`与实际logits列宽均不超过32768；二者不要求相等，不随Decode的300000列上限扩张。

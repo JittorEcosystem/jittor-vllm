@@ -249,3 +249,5 @@ old readers before external writes. These synchronizations and sorting costs
 have no performance acceptance. This private binding does not change Framework,
 Decode/persistent/cooperative TopK, or establish complete DSA model support.
 V2 EncoderDecoder length metadata on the CUDA adapter uses an explicit NumPy array and the public `copy_` operation to publish into the original GPU int32 vector, including its zeroed tail. This avoids treating a `Tensor.numpy()` snapshot as a writable view. The source/signature-guarded change is limited to that model-state method and preserves returned GPU slices, cross-attention groups and the original allocation. It does not alter Framework, global Tensor/NumPy or legacy V1 behavior, and is not by itself Speech Support acceptance.
+
+Persistent TopK independently limits both `max_seq_len` and actual logits width to 32768. They need not be equal; the Decode limit of 300000 does not expand this ABI.
