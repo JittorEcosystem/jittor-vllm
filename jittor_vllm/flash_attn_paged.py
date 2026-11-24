@@ -44,8 +44,15 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
                    for name, value in options.items())):
         raise NotImplementedError("paged FlashAttention supports unquantized FA2 without modifiers")
     window = (-1, -1) if window is None else tuple(window)
-    if window != (-1, -1) or not isinstance(causal, bool):
-        raise NotImplementedError("paged FlashAttention requires global boolean-causal attention")
+    if len(window) != 2 or any(type(n) is not int for n in window):
+        raise ValueError("paged FlashAttention window must contain two integers")
+    if not isinstance(causal, bool):
+        raise NotImplementedError("paged FlashAttention requires boolean causal")
+    # The pinned unified op uses window[0]+1 for its causal left window.
+    # It cannot express arbitrary asymmetric/bidirectional FA2 windows.
+    if window != (-1, -1) and not (
+            causal and -1 <= window[0] <= 2**31 - 2 and window[1] == 0):
+        raise NotImplementedError("paged FlashAttention supports global or causal left windows")
     if cu_k is not None or seqused_k is None:
         raise ValueError("paged FlashAttention requires seqused_k, not cu_seqlens_k")
     capability = jt.capability.accelerator("cuda")
@@ -89,6 +96,10 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
     if out is None:
         import torch
         out = torch.empty_like(q)
+    else:
+        # A caller may still have lazy readers of this backing (e.g. clone).
+        # External Triton stores are not in that graph: finish old reads first.
+        jt.sync_all(True)
     function(q=q, k=k, v=v, out=out, cu_seqlens_q=cu_q,
              max_seqlen_q=max_q, seqused_k=seqused_k, max_seqlen_k=max_k,
              softmax_scale=q.shape[2] ** -0.5 if scale is None else float(scale),
