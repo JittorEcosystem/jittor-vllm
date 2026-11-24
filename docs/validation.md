@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`6c0638f`](https://github.com/JittorEcosystem/jittor-vllm/commit/6c0638f3891d99cf6a3b171cf3bb39424449ae17)
+- vLLM 集成: [`73f19a7`](https://github.com/JittorEcosystem/jittor-vllm/commit/73f19a7d877df61bf5bf85a21a463987201b1561)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -13325,6 +13325,153 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 <a id="execution-b-r350-jittor-int8-group-quant-runtime-bfloat16"></a>
 
 ### Jittor：b r350 jittor int8 group quant runtime bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r361-native-mla-gather-official"></a>
+
+### PyTorch：b r361 native mla gather official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_cache_kernels.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_cache_kernels.py) | 1 |
+
+<a id="execution-b-r361-native-mla-gather-runtime"></a>
+
+### PyTorch：b r361 native mla gather runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r361-native-mla-gather-boundary"></a>
+
+### PyTorch：b r361 native mla gather boundary
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r361-jittor-mla-gather-official"></a>
+
+### Jittor：b r361 jittor mla gather official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_cache_kernels.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_cache_kernels.py) | 1 |
+
+<a id="execution-b-r361-jittor-mla-gather-runtime"></a>
+
+### Jittor：b r361 jittor mla gather runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+6 frozen dtype/width cases, repeated writes with none/partial/OOB starts. No model Raw/Processed logits or full-model performance collected.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| full_target_bits_finite_values (FP32/FP16/BF16 raw-bit gather, finite subset) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"bitwise_equal": true, "source_inputs_bitwise_equal": true, "strided_parent_sibling_aliases_and_sentinels_unchanged": true, "target_elements": 1290240, "zero_token_and_logical_oob_no_write": true}
+非有限值：{"jittor": {"nan": 1728, "negative_inf": 1728, "positive_inf": 1728}, "native": {"nan": 1728, "negative_inf": 1728, "positive_inf": 1728}, "raw_bits_equal": true}
+
+
+<a id="execution-b-r361-jittor-mla-gather-boundary"></a>
+
+### Jittor：b r361 jittor mla gather boundary
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r361-jittor-mla-gather-sync-diagnostic"></a>
+
+### Jittor：b r361 jittor mla gather sync diagnostic
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r361-jittor-mla-gather-runtime-float32"></a>
+
+### Jittor：b r361 jittor mla gather runtime float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r361-jittor-mla-gather-runtime-float16"></a>
+
+### Jittor：b r361 jittor mla gather runtime float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r361-jittor-mla-gather-runtime-bfloat16"></a>
+
+### Jittor：b r361 jittor mla gather runtime bfloat16
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|

@@ -155,3 +155,7 @@ CUDA私有`_moe_C.topk_softmax`对FP32/FP16/BF16 logits以FP32计算Softmax、�
 ## 分组INT8量化binding
 
 私有`_C.per_token_group_quant_int8`直接调用固定vLLM的Triton分组量化Kernel，并核验其源码哈希。当前支持同设备、连续二维FP32/FP16/BF16输入、64/128分组、INT8输出及行优先FP32尺度；按组最大绝对值缩放并向零截断，直接写入调用方原存储。不分配整激活副本、不启用CPU fallback，也不修改Framework。输入须为有限值且输入输出不重叠；其他布局、量化边界或不产生正常FP32尺度的epsilon明确拒绝。此为量化入口兼容，不声明完整W8A8模型、FP8或模型性能验收。
+
+## 未量化MLA缓存收集
+
+私有`_C_cache_ops.gather_and_maybe_dequant_cache`在`auto`模式下按累计请求长度、可选源起点及块表读取320/576维CUDA FP32/FP16/BF16缓存，直接写入调用方原目标行；支持带行间隙的存储视图，不复制整缓存。独立Triton Kernel使用整数载入/存储保留位模式，逻辑块列越界不写入目标，零Token不发射。按固定Native版本，`token_to_seq`与`scale`在此模式下不读取；不增加FP8解量化。累计长度须有序非负，源起点及实际引用的物理块须合法，目标不得与读取区域重叠。外部写入前使用公开`jt.sync_all(True)`先完成旧读取者，避免延迟clone读到新值；此保守同步可能增加开销。当前实现每Token一个程序并二分查询请求边界；模型吞吐、完整MLA模型与图捕获未验收，不改变Framework存储语义。
