@@ -218,3 +218,8 @@ CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选�
 V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
 
 Persistent TopK独立限制`max_seq_len`与实际logits列宽均不超过32768；二者不要求相等，不随Decode的300000列上限扩张。
+### CUDA LoRA MoE 路由对齐
+
+固定 vLLM 的私有 `_moe_C.moe_lora_align_block_size` 由三个整数 Triton 阶段实现 LoRA 槽位内的 Expert 分组、块对齐和 padding。读取前 `max_loras+1` 个活动 ID；跳过基座 `-1`、越界 ID、未活动和禁用槽位，保留这些槽位的全部输出。支持同设备连续 CUDA int32/int64 路由、int32 元数据、1–992 Expert 和 1–64 LoRA 槽位；可选 Expert 映射项须为 `-1` 或合法本地 Expert，与 Native 的调用前提一致。int64 路由先窄化为 int32 再检查 Expert 范围，与固定 Native 的 C++ `int` 转换一致。原路由位置用于后续恢复，组内顺序不作为 Native 合同。
+
+Kernel 直接写入调用方三个互不重叠的输出，保留偏移和别名；临时量只有每槽位每 Expert 一个 int32，不复制完整缓存或输出。写入前通过公开同步接口完成先前的惰性读取，以保证旧视图/克隆和重复调用的可见性。这是保守的 O(槽位数×Expert数×路由数) 元数据实现，新增同步的性能影响未测；不声明完整 MoE LoRA 模型、编译、训练或分布式吞吐支持。注册和回滚沿用既有算子所有权事务，不改变通用 Tensor、Framework 或 PR #102。
