@@ -99394,7 +99394,7 @@
       "fallback_count": null,
       "device_execution_verified": true,
       "config_identity": {
-        "dtype": "float32",
+        "dtype": "float16",
         "tp": 1,
         "scope": "official unquantized MLA gather independent CUDA boundary"
       },
@@ -99517,7 +99517,7 @@
       "fallback_count": 0,
       "device_execution_verified": true,
       "config_identity": {
-        "dtype": "float32",
+        "dtype": "float16",
         "tp": 1,
         "scope": "official unquantized MLA gather independent CUDA boundary"
       },
