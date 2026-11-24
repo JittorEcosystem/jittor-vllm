@@ -250,3 +250,11 @@ Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、�
 固定 vLLM 0.29 的 `chunked_prefill_paged_decode` 在 CUDA 上跳过仅适用于 ROCm 的能力导入，继续执行原 Prefill 和 Paged Decode Triton Kernel。适配核验完整模块、函数源码和签名，仅将 ROCm import/probe 两个 AST 语句改为 `use_custom=False`；生成函数保留原模块 globals、默认值和注解，非 CUDA 调用保留原函数，安装使用公开事务。既有 Kernel 对象、调用参数、输出存储和 KV Cache 不替换或复制。
 
 CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保留旧 clone 与输出别名的语义。该全局同步增加开销，性能未测；没有 Graph 捕获、训练、完整 Prefix/ROCm 或其他窗口/量化配置的验收声明。本项 CUDA 对照限记录的三个原始 SW0/auto/FP16 节点和小型 FP16/BF16 混合 Prefill/Decode 存储用例。
+
+## CUDA FA2 分页 LSE
+
+`return_softmax_lse=True` 的分页调用使用固定 vLLM 0.29 Triton 2D kernel 的派生版本，从同一次在线 softmax 的 FP32 累积量输出自然对数 LSE，布局为 `[heads, tokens]`；非空 KV 序列中无可见 key 的行输出零和正无穷 LSE。它保留 Cascade 的前缀、后缀和合并流程，不复制 KV。源码保留 Apache-2.0 标识、作者及原文件 SHA256，并保护完整上游 kernel/helper 文件哈希。
+
+Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
+
+该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。
