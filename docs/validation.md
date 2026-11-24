@@ -793,7 +793,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r77 jittor whisper service prerequisite](#execution-r77-jittor-whisper-service-prerequisite) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r378 jittor speech official4](#execution-b-r378-jittor-speech-official4) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -801,13 +801,13 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/speech_to_text/openai/openai_transcription_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json", "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"attention_backend": "TRITON_ATTN", "audio_assets": ["mary_had_lamb", "winning_call", "azacinto_foscolo"], "dtype": "float32", "enforce_eager": true, "input": "Unchanged original transcription main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput.", "run_id": "r77_native_speech_transcription"}; {"l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."} | 98dff2a / 0a23c24 / 71f102f | ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."] |
-| `example:examples/speech_to_text/openai/openai_translation_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json", "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"attention_backend": "TRITON_ATTN", "audio_assets": ["mary_had_lamb", "winning_call", "azacinto_foscolo"], "dtype": "float32", "enforce_eager": true, "input": "Unchanged original translation main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput.", "run_id": "r77_native_speech_translation"}; {"l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."} | 98dff2a / 0a23c24 / 71f102f | ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."] |
+| `example:examples/speech_to_text/openai/openai_transcription_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"VLLM_USE_FLASHINFER_SAMPLER": "0", "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unmodified official two client mains, real3official audio assets, both sync andstream paths; sameprivateendpoint mapping", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "SameWhisper-tiny files/audio/config/GPU; Native4requests at originalb4a SHA, Jit4requests atbe650; descriptiveRaw/features/fulltokens/protocol/lifecycle. No alltokens-exact benchmark criterion.", "run_id": "b_r378_native_speech_official4"}; {"l2": "Descriptive audit, no maintained atol/rtol; firstactualRaw andfeatures, relativeerror plus finite/zero masks, completeTokenagreement/firstdivergence recorded. No invented numericalPASS."} | 98dff2a / 2e46cfc / be6504b | ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."] |
+| `example:examples/speech_to_text/openai/openai_translation_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"VLLM_USE_FLASHINFER_SAMPLER": "0", "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unmodified official two client mains, real3official audio assets, both sync andstream paths; sameprivateendpoint mapping", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "SameWhisper-tiny files/audio/config/GPU; Native4requests at originalb4a SHA, Jit4requests atbe650; descriptiveRaw/features/fulltokens/protocol/lifecycle. No alltokens-exact benchmark criterion.", "run_id": "b_r378_native_speech_official4"}; {"l2": "Descriptive audit, no maintained atol/rtol; firstactualRaw andfeatures, relativeerror plus finite/zero masks, completeTokenagreement/firstdivergence recorded. No invented numericalPASS."} | 98dff2a / 2e46cfc / be6504b | ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/speech_to_text/openai/openai_transcription_client.py` / cuda | reason: Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.; target_level: L2; command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02; reference_command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02 | 未验证（旧基线：阻塞）; ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/speech_to_text/openai/openai_translation_client.py` / cuda | reason: Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.; target_level: L2; command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02; reference_command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02 | 未验证（旧基线：阻塞）; ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/speech_to_text/openai/openai_transcription_client.py` / cuda | reason: Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.; target_level: L2; command: python &lt;private-original-client-runner> jittor &lt;newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.; reference_command: Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA. | 通过（旧基线：阻塞）; ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit. |
+| `example:examples/speech_to_text/openai/openai_translation_client.py` / cuda | reason: Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.; target_level: L2; command: python &lt;private-original-client-runner> jittor &lt;newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.; reference_command: Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA. | 通过（旧基线：阻塞）; ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`856d90b`](https://github.com/JittorEcosystem/jittor-vllm/commit/856d90b60ab48be97cd9354898bafa4354cebf76)
+- vLLM 集成: [`9672c48`](https://github.com/JittorEcosystem/jittor-vllm/commit/9672c48d53b188e9900d7f3670b7a9e9c007d4a1)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -14554,6 +14554,130 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 <a id="execution-b-r375-integrated-jittor-bfloat16"></a>
 
 ### Jittor：b r375 integrated jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r378-native-speech-official4"></a>
+
+### PyTorch：b r378 native speech official4
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r378-jittor-speech-official4"></a>
+
+### Jittor：b r378 jittor speech official4
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/requestrow; featurebytes numericallydiffer, no identicalfeatureconditionalclaim. Fulltokens/text/SSE/termination/lifecycle retained. LaterRaw/Processed/KV NOT_COLLECTED. No gradients forpureinference. No new numericalthreshold.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_Raw_transcription_sync (float32) | 0.02460193634033203 | 0.005454843899937774 | 0.013742961883544923 | 0.006297354299741064 | 未记录 |
+| audio_features_transcription_sync (float32) | 2.658367156982422e-05 | 3.80749503771464e-08 | 3.5762786865234375e-07 | 2.143588190431052e-07 | 未记录 |
+| first_Raw_transcription_stream (float32) | 0.05032491683959961 | 0.037354664140151345 | 0.04307941436767578 | 0.03742896058251626 | 未记录 |
+| audio_features_transcription_stream (float32) | 8.702278137207031e-06 | 6.392473975817362e-08 | 4.76837158203125e-07 | 1.3152118625409907e-07 | 未记录 |
+| first_Raw_translation_sync (float32) | 0.027057409286499023 | 0.015720737563383495 | 0.02119926452636719 | 0.0158861644447969 | 未记录 |
+| audio_features_translation_sync (float32) | 1.33514404296875e-05 | 1.1892393231391907e-07 | 1.6689300537109375e-06 | 3.739150608230862e-07 | 未记录 |
+| first_Raw_translation_stream (float32) | 0.027057409286499023 | 0.015720737563383495 | 0.02119926452636719 | 0.0158861644447969 | 未记录 |
+| audio_features_translation_stream (float32) | 1.33514404296875e-05 | 1.1892393231391907e-07 | 1.6689300537109375e-06 | 3.739150608230862e-07 | 未记录 |
+
+离散输出：{"complete_sequence_matches": 3, "first_divergence_attribution": "UNKNOWN; no randomsampling assertion. Sync translation85 N337/J570, bothEOS; fulltext/IDs retained.", "per_phase": [{"finish_reasons": ["stop", "stop"], "first_divergence": null, "phase": "transcription_sync", "token_lengths": [49, 49]}, {"finish_reasons": ["stop", "stop"], "first_divergence": null, "phase": "transcription_stream", "token_lengths": [84, 84]}, {"finish_reasons": ["stop", "stop"], "first_divergence": {"index": 85, "jittor": 570, "native": 337}, "phase": "translation_sync", "token_lengths": [95, 92]}, {"finish_reasons": ["length", "length"], "first_divergence": null, "phase": "translation_stream", "token_lengths": [444, 444]}], "total_requests": 4}
+非有限值：{"Raw_and_features": [[0, 0], [0, 0], [0, 0], [0, 0]], "all_observed_masks_finite": true}
+
+
+<a id="execution-b-r378-integrated-native-fresh-dtype-official"></a>
+
+### PyTorch：b r378 integrated native fresh dtype official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r378-integrated-jittor-fresh-dtype-official"></a>
+
+### Jittor：b r378 integrated jittor fresh dtype official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r378-integrated-jittor-float32"></a>
+
+### Jittor：b r378 integrated jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r378-integrated-jittor-float16"></a>
+
+### Jittor：b r378 integrated jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r378-integrated-jittor-bfloat16"></a>
+
+### Jittor：b r378 integrated jittor bfloat16
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
