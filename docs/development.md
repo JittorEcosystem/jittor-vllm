@@ -206,6 +206,9 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
 
+### MoE ReLU2 输出兼容
+
+仅在固定 `fused_moe.activation.apply_moe_activation` 的 `RELU2_NO_MUL` CUDA 分支补齐 `square(out=...)` 所需计算：一个 Triton Kernel 将输入原位更新为 ReLU，再将平方写入原输出。支持同设备、同 shape/dtype 的连续二维 FP32/FP16/BF16 Tensor，保留输入/输出的完整别名和偏移，拒绝部分重叠；输入与输出完全重合时最终输入为平方，与 Native 一致。负零变正零、NaN/Inf 传播及低精度最终舍入均有配对检查。外部写入前完成惰性读取，不分配激活规模临时量。其他激活分支和全局 `torch.square` 不变；此为推理路径，未声明训练、编译或完整 MoE 模型/吞吐验收。
 ### LoRA 具名子模块替换
 
 固定 vLLM 的 `lora.utils.replace_submodule` 在原生 CUDA Jittor 前端中，对 `Sequential` 已存在的子模块通过公开 `add_module` API 替换，保持执行顺序、具名参数与状态遍历一致。仅修改此 LoRA helper，安装核验固定源码/签名并支持事务回滚；不修改 Framework 的 `Module.__setattr__`。普通 Module、非 Module 替换对象以及新增子项等其他调用保留原实现，不声明这些已知通用容器语义已修复。此项是模块替换和小型 CUDA 前向验证，不等于完整 LoRA 模型或训练验收。
