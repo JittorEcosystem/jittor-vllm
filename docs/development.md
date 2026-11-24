@@ -193,3 +193,9 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 分页入口除全局窗口外，支持`causal=True`及`window_size=(left,0)`，其中`-1 <= left <= 2**31-2`；`left=-1`表示无左界，其他值表示当前Key位置左侧可见的Token数。直接将原二元组转发给固定上游`unified_attention`，其窗口宽度为`left+1`，保留底部右对齐、GQA、原页表与输出存储。没有新增Attention公式或KV副本；Q长于KV的空前缀仍由原有零行补齐处理。非因果局部窗口、任意非零/无限右窗口、非整数或越界窗口明确拒绝，不声明一般非对称窗口支持。局部CUDA配对限FP16/BF16及声明布局，不等于完整FlashAttention后端、训练、编译或性能验收。
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
+
+## DSA Prefill TopK私有入口
+
+CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选择FP32分数，返回相对`rowStart`的int32索引。短行及空行保留Native的顺序索引与`-1`填充；长行选择真实TopK分数。Native未规定长行顺序及并列成员身份，对照按集合和分数校验。正负零视为相同分数，本实现以较小相对索引打破并列。
+
+有界实现支持最多32768列、TopK最多4096、连续int32区间/输出及输入实际非负stride。保留输出存储、偏移、别名与边界字节，输出不得与任何输入重叠。设备验证阶段在任何输出写入前拒绝非法区间和长行中的非有限分数；短行不读取分数，未使用列可含NaN/Inf。精确分块TopK归并每次最多排序8192个uint64键，全局暂存仅每行4字节状态。状态回读与公开`jt.sync_all(True)`在外部写入前完成旧读取者；同步与排序开销尚无性能验收。此私有binding不修改Framework、Decode/persistent/cooperative TopK，也不证明完整DSA模型支持。
