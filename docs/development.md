@@ -259,3 +259,10 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 
 对1–8个Head、Key/Value Head维度1–64且形状/dtype/设备均合法的零 Token INT8调用，保留 Native Triton 零网格不发射的 no-op；错误形状、dtype及设备组合仍交原函数处理，不忽略异常。
 超出该空批次范围仍调用原函数，以保留原有编译检查；非空调用不受该维度上限限制。
+## CUDA FA2 分页 LSE
+
+`return_softmax_lse=True` 的分页调用使用固定 vLLM 0.29 Triton 2D kernel 的派生版本，从同一次在线 softmax 的 FP32 累积量输出自然对数 LSE，布局为 `[heads, tokens]`；非空 KV 序列中无可见 key 的行输出零和正无穷 LSE。它保留 Cascade 的前缀、后缀和合并流程，不复制 KV。源码保留 Apache-2.0 标识、作者及原文件 SHA256，并保护完整上游 kernel/helper 文件哈希。
+
+Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
+
+该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。

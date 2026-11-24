@@ -296,3 +296,10 @@ Installation verifies the complete module/function source and signature and uses
 
 For valid zero-token INT8 layouts with 1–8 heads and Key/Value head dimensions of 1–64, preserve Native Triton’s zero-grid no-op; malformed shapes, dtypes and device combinations still reach the original dispatcher rather than being ignored.
 Empty batches outside this domain still call the original function to preserve its compilation checks; this dimensional bound does not apply to nonempty calls.
+## CUDA FA2 paged LSE
+
+Paged calls with `return_softmax_lse=True` use a derivative of the pinned vLLM 0.29 Triton 2D kernel. It exports natural-log LSE from the same FP32 online softmax state as the output, in `[heads, tokens]` layout. Rows without visible keys in a nonempty KV sequence produce zero output and positive-infinity LSE. Cascade keeps its original prefix, suffix and merge steps, with no KV copy. The source retains its Apache-2.0 notice, authors and original file SHA256; complete upstream kernel/helper file hashes are guarded.
+
+Native leaves LSE uninitialized for entirely empty KV sequences; this form is rejected before writes.
+
+This entry accepts CUDA FP16/BF16, unquantized FA2 inference and power-of-two GQA ratios, with global masking or the existing causal left windows. Suffix block tables may have contiguous columns and a larger row stride; other inputs must remain contiguous. Compact index metadata is read back and validated before writes, and pending readers of caller output finish before external kernel stores. FA3, training, dropout, softcap, ALiBi, sinks and other unimplemented options remain explicit rejections. Calls without LSE continue through the original pinned upstream entry. This implementation and local validation do not establish full service or Support acceptance.

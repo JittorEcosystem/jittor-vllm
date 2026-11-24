@@ -97,6 +97,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_server_integration.py',
     'tests/test_flash_attn.py',
     'tests/test_flash_attn_paged_cuda.py',
+    'tests/test_flash_attn_paged_lse_cuda.py',
     'tests/test_flash_attn_window_cuda.py',
     'tests/test_pooling_serialization_runtime.py',
     'tests/test_cache_ops_cuda.py',
