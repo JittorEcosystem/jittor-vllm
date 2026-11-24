@@ -4674,15 +4674,13 @@
       "catalog_refs": [
         "example:examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
       ],
-      "status": "unverified",
+      "status": "blocked",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "1606e0f2178e9077d94513ab5cf07ae44d11a8ab",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
-        "python": "3.11.17",
         "vllm": "0.29.0",
-        "framework": "2.0.2",
-        "execution": "Independent Native/Jittor serial paired sameGPU official shell plus explicitcoldcache supplemental publicAPI"
+        "execution": "Read-only review of frozen original-data prerequisite evidence; no new model/GPU/network execution"
       },
       "models": [
         {
@@ -4731,23 +4729,13 @@
         "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
       ],
       "oracle": {
-        "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r106_native_ec_both_complete",
-        "assertions": "Same original shell8requests and explicitsameinput2coldcache APIrequests"
+        "backend": "Independent Native PyTorch-vLLM reference remains required",
+        "comparison": "No new Native/Jittor model pair because original data unavailable. Previous-baseline R106 actual runs remain historical with original identities."
       },
       "tolerances": {
         "policy": "Approved descriptive L2 only;no bitwise,atol,rtol orRawMax threshold. Preserve larger19encodererror andactualToken divergence."
       },
-      "device_execution": {
-        "probe_device": "cuda:0",
-        "parameter_devices": [
-          "cuda:0"
-        ],
-        "fallback_before": 0,
-        "fallback_after": 0,
-        "Core_exit0": true,
-        "scope": "Officialscript exit0/Core0;independent supplemental APIowner/Core directOSexit0.OriginalsuppressedAPIwait is not independentlyasserted."
-      },
+      "device_execution": {},
       "performance": {},
       "evidence": [
         "r106_native_official_02",
@@ -4761,16 +4749,21 @@
         "private-evidence:r106/BOUNDED_OBSERVATION_EXTENSION.json"
       ],
       "limitations": [
+        "The following legacy successful-output limitations refer only to preserved Framework0a23 R106 evidence; the current2e baseline has no new model execution and is blocked on original data.",
         "Declared Qwen3-VL2B FP16 TP1 eager representative;originalMODEL andNUM_PROMPTS overrides permitted by unchanged script. DefaultQwen2.5VL3B and200prompt performance are unverified.",
         "Numerical values are descriptive,no commonatol/rtol or bitwise acceptance threshold.",
         "Original8request generated texts and API token counts captured,fullTokenIDs/finish reasons NOT_COLLECTED by original benchmarktransport. Do not infer token equality from text. Two supplement requests have exactfullTokenIDs and finishreasons.",
         "Cold reload actually loads two unmodified saved caches on eachbackend,skips visionforward and preserves all8copiedcache hashes. Both independent API/Core OSexits0,fallback0.",
         "Reported encoder errorincludesmainanddeepstack concatenation;component stats separate. LargestFP16 difference18.99609375 preserved with originalvalues21.953125 vs2.95703125;no qualityequivalence claim.",
         "Originalscript internally suppresses API wait status;normalCLI return and Core0 observed. Independent supplement directly observes APIowner0 and Core0.",
-        "One-time bounded observerextension preserved;official eightrequests not restarted. Initial missingclientdependency and initial preparationRPCshutdownrace plus supplementalportTIME_WAIT preserved as preparationerrors,not acceptedL1samples."
+        "One-time bounded observerextension preserved;official eightrequests not restarted. Initial missingclientdependency and initial preparationRPCshutdownrace plus supplementalportTIME_WAIT preserved as preparationerrors,not acceptedL1samples.",
+        "Current public2e baseline is BLOCKED_DATA_PREREQUISITE; no new model, GPU, network probe or benchmark was executed. Historical0a23 PASS is retained only in previous_baseline and original run records.",
+        "Original VisionArena revision1394b4f59ab6f1f2e5aff6bc15b448e15960e170; unchanged43 train-shard membership/order,shuffle seed0 and buffer1000 required. First shuffled shard data/train-00040-of-00043.parquet (1942220201bytes) has no verified usable payload cache.",
+        "A R2 restored no data; prior redirects/TLS and incomplete Range responses do not establish DATA_READY. Do not substitute datasets/images, reduce shuffle scope, change revision or fabricate sparse file contents.",
+        "Only later verified A DATA_READY with source integrity, revision/shuffle identity and realfirst8 items permits reopening8-request/cold-cache-load acceptance. L2/fallback/exit status for a new model pair remain NOT_COLLECTED/NOT_MEASURED."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-17",
+      "reviewed_at": "2026-11-23",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -4779,9 +4772,9 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
+          "status": "blocked",
           "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "scope": "BLOCKED_DATA_PREREQUISITE before new-baseline official model execution; not a Jittor product FAIL.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "46efe7aaa6469bc680108263e11ea07d54599b3b",
@@ -4806,15 +4799,26 @@
             }
           },
           "selection": {
-            "reason": "One-source unverified official task,existing localvisionmodel/GPU,officialMODEL/NUM_PROMPTS overrides. No knownfullgraph/Gloo prerequisite.",
+            "reason": "Preserve unchanged official dataset/model workflow and frozen8-request/cache-load conditions. Commands below are future plans, not executed runs; wait for verified A DATA_READY.",
             "target_level": "L2",
-            "command": "MODEL='<same-local-Qwen3-VL2B>' GPU='<same-physical-index>' PORT='<isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='<private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{\"image\":1,\"video\":0}' --mm-processor-kwargs '{\"min_pixels\":1024,\"max_pixels\":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension",
-            "reference_command": "MODEL='<same-local-Qwen3-VL2B>' GPU='<same-physical-index>' PORT='<isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='<private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{\"mode\":0}' --attention-config '{\"backend\":\"TRITON_ATTN\"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{\"image\":1,\"video\":0}' --mm-processor-kwargs '{\"min_pixels\":1024,\"max_pixels\":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension"
+            "command": "MODEL='<same-Qwen3-VL-2B>' NUM_PROMPTS=8 GPU='<shared-device>' PORT='<private-port>' EC_SHARED_STORAGE_PATH='<new-private-cache>' bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh <frozen-declared-server-arguments>",
+            "reference_command": "In independent Native environment use the same unchanged official shell, verified dataset revision/shuffle and declared model/config; NOT_RUN pending A DATA_READY."
           },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r106_jittor_ec_both_complete"
+          "l1_status": "BLOCKED_DATA_PREREQUISITE",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "No new matching model/encoder/cache/Raw outputs; original data not ready."
+          },
+          "evidence": [
+            {
+              "artifact": "private-evidence:cuda-ec-both-data-recovery-a-r2/AGENT_B2_DATA_RECOVERY_HANDOFF.json",
+              "sha256": "95dcdf0db5c8ebadcf820d9b909b98b9774065f2d6be78f7370589a363ef7552"
+            },
+            {
+              "artifact": "private-evidence:support-ec-both-data-blocked-register-b-r358/DATA_PREREQUISITE_REVIEW.json",
+              "sha256": "50ec25d7abb32798a987f7c4328721a110c1238c6a0d29f8a3a0c706e5227e5e"
+            }
+          ]
         },
         "rocm": {
           "status": "unverified"
