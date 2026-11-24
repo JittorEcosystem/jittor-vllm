@@ -4,6 +4,10 @@
 
 ## 代码边界
 
+### 固定Perses Dashboard的部署信封
+
+`python -m jittor_vllm.perses_dashboard --official-yaml <原件路径>`默认输出原始资源的JSON表示。显式添加`--deployment-envelope native --project <项目>`时，仅将两个固定vLLM 0.29 YAML资源的`kind: PersesDashboard`转换为Perses 0.55原生API所需的`Dashboard`并设置项目；所有`spec`字段、顺序、变量、数据源和查询保持不变。命令要求环境已有PyYAML（vLLM依赖），不修改原件、不连接服务、不安装运行时补丁。源文件名与完整SHA均受保护；此兼容入口不代表原始`percli apply`已能直接接受该资源。导入和全部真实查询仍须单独验收，不据转换成功声明Support PASS。
+
 每个下游库独立发行 adapter。通用算子、存储和设备能力归 Jittor；Torch 公共接口与语义归 compat；本仓只维护 vLLM 特有的接入。
 
 `jittor.module_patches` 提供 before-import / after-import 注册，使用公开事务处理所有权与回滚。`vllm.general_plugins` 提供 worker 运行检查。不得修改框架命名空间来伪装支持。
