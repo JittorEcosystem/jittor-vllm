@@ -8,6 +8,10 @@
 
 The pinned vLLM 0.29 `WhisperEncoder.forward` already supports both unbatched two-dimensional audio features and three-dimensional batched features. On the CUDA frontend, inputs consisting entirely of two-dimensional Jittor features gain a read-only singleton batch axis and use the original function's three-dimensional Conv1d and concatenation path to produce the same `(B,T,D)` structure. Existing batched inputs and other backends retain their original path. No global Conv1d, Tensor, model weights or module registration is changed. The original source and signature are guarded, and installation rolls back through the public transaction mechanism. This shape compatibility does not establish full speech-model numerical or transcription correctness, nor performance equivalence.
 
+### Deployment envelope for pinned Perses dashboards
+
+`python -m jittor_vllm.perses_dashboard --official-yaml <original-path>` emits the original resource as JSON by default. Explicit `--deployment-envelope native --project <project>` changes only the two pinned vLLM 0.29 YAML resources' `kind: PersesDashboard` discriminator to the `Dashboard` required by the Perses 0.55 native API and sets the project. Every `spec` field, order, variable, datasource and query is preserved. The environment must already provide PyYAML (a vLLM dependency). This command never writes the source, contacts a server or installs a runtime patch. Both filename and full source hash are guarded. This compatibility entry point does not claim that the original `percli apply` accepts the resource directly. Actual import and every real query require separate acceptance; successful conversion is not Support PASS.
+
 Each downstream library has an independently released adapter. General operators, storage and devices belong in Jittor; public Torch APIs and semantics belong in compat. This repository owns vLLM-specific integration.
 
 `jittor.module_patches` supplies before-import / after-import registration through public ownership/rollback transactions. `vllm.general_plugins` supplies worker runtime checks. Do not mutate framework namespaces to simulate support.

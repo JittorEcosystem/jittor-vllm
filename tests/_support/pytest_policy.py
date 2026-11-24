@@ -23,6 +23,7 @@ HOST_FILES = frozenset((
     'tests/test_rag_client.py',
     'tests/test_whisper_inputs_contract.py',
     'tests/test_encoder_lengths_contract.py',
+    'tests/test_perses_dashboard.py',
     'tests/test_cuda_utils_ops.py',
     'tests/test_shuffle_rows_contract.py',
     'tests/test_batched_moe_alignment_contract.py',
