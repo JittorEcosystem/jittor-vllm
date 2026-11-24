@@ -2,6 +2,10 @@
 
 [中文](development.md) · [Documentation](index.en.md)
 
+### Discarded output heads for the fixed Qwen3 sequence reward
+
+The nonquantized Qwen3 sequence reward uses the discarded-head CPU metadata boundary only on CUDA, FP32, pooling and `convert=classify`, with one label, hidden size 1024, 28 layers and vocabulary 151936. Only references in the LM output head discarded by `StageMissingLayer` are replaced. Real embeddings, Transformer weights and the trained score head retain their loading path. Other models, dtypes, quantization and classification heads derived online from LM tokens keep the original implementation. This does not implement global meta tensors. Complete official offline and online acceptance is recorded separately from construction.
+
 ## Code ownership
 
 ### Singleton audio batch axis in Whisper Encoder

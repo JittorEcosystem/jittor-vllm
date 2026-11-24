@@ -1,4 +1,4 @@
-"""CPU-only metadata for the output heads discarded by Qwen3-VL pooling.
+"""CPU-only metadata for output heads discarded by selected Qwen pooling.
 
 This is not a meta Tensor implementation. Values of the discarded head are
 undefined and cannot be executed, just as the original StageMissingLayer.
@@ -25,13 +25,29 @@ def _scope(module, targets):
         ParallelLMHead, UnquantizedEmbeddingMethod,
     )
     from vllm.model_executor.models.qwen3_vl import Qwen3VLForConditionalGeneration
+    from vllm.model_executor.models.qwen3 import Qwen3ForCausalLM
     config = get_current_vllm_config_or_none()
     if (targets != (LogitsProcessor, ParallelLMHead)
-            or not isinstance(module, Qwen3VLForConditionalGeneration)
             or config is None or config.model_config is None
             or config.model_config.runner_type != 'pooling'
-            or config.model_config.convert_type != 'embed'
             or config.quant_config is not None):
+        return None
+    model_config = config.model_config
+    vision = (isinstance(module, Qwen3VLForConditionalGeneration)
+              and model_config.convert_type == 'embed')
+    hf = model_config.hf_config
+    reward = (isinstance(module, Qwen3ForCausalLM)
+              and model_config.convert_type == 'classify'
+              and str(model_config.dtype) == 'torch.float32'
+              and getattr(hf, 'architectures', None) == ['Qwen3ForSequenceClassification']
+              and getattr(hf, 'model_type', None) == 'qwen3'
+              and getattr(hf, 'num_labels', None) == 1
+              and getattr(hf, 'hidden_size', None) == 1024
+              and getattr(hf, 'num_hidden_layers', None) == 28
+              and getattr(hf, 'vocab_size', None) == 151936
+              and getattr(hf, 'classifier_from_token', None) is None
+              and getattr(hf, 'method', None) is None)
+    if not (vision or reward):
         return None
     return LogitsProcessor, ParallelLMHead, UnquantizedEmbeddingMethod
 

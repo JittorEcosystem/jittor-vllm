@@ -2,6 +2,10 @@
 
 [English](development.en.md) · [文档首页](index.md)
 
+### 固定Qwen3序列Reward的丢弃输出头
+
+非量化Qwen3序列Reward在CUDA、FP32、pooling与`convert=classify`下复用丢弃输出头的CPU元数据边界，限定单标签、1024隐藏维、28层和151936词表的配置。仅替换被`StageMissingLayer`丢弃的LM输出头引用；真实Embedding、Transformer与训练好的score头保持原权重和加载路径。其他模型、dtype、量化和从LM token在线构造分类头均沿原实现。该适配不实现全局meta Tensor。完整官方离线与在线验收另行记录，不能由构造成功推定。
+
 ## 代码边界
 
 ### Whisper Encoder的单音频批次维
