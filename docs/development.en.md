@@ -226,6 +226,10 @@ In addition to global windows, the paged entry accepts `causal=True` with `windo
 
 For caller-provided output, public `jt.sync_all(True)` completes old readers before external Triton stores, preventing a lazy clone from observing new values. Output storage is not rebound and no full KV/output copy is made. Newly allocated output needs no old-reader barrier. This synchronization also applies to existing global-window calls; its latency is unbenchmarked and CUDA Graph capture is not claimed.
 
+## Discarded Qwen3-VL pooling output heads
+
+For the pinned unquantized Qwen3-VL `convert=embed` pooling constructor only, the adapter preserves discarded output-head metadata using independent CPU parameters of the same shape/dtype. It does not implement meta tensors. The skipped head remains non-callable and excluded from model parameter traversal and loading. Its undefined CPU values are never model weights. Independent parameter references avoid moving or changing a tied input embedding. Known parameter metadata and the original head/quant-method objects remain intact; unknown parameter metadata, child/buffer state and quantized paths are rejected or retain the upstream path. Normal models and unrelated `no_init_weights` contexts are unchanged. This can retain approximately one vocabulary-head allocation in host memory; GPU residency and model outputs require separate CUDA acceptance. It is not a training, quantized-model, or general meta-device claim.
+
 ## DSA Prefill TopK private entry point
 
 CUDA `_C.top_k_per_row_prefill` now selects from each FP32 row's explicit

@@ -204,6 +204,10 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
 
+## Qwen3-VL Pooling中弃用的输出Head
+
+仅对固定未量化Qwen3-VL的`convert=embed` Pooling构造，Adapter以同shape/dtype的独立CPU参数保留弃用输出Head的元数据，不实现meta Tensor。被跳过Head仍禁止执行，排除在实际模型参数遍历及权重加载之外；CPU值未定义，不是模型权重。参数引用独立，避免迁移或修改共享的输入Embedding；原Head、quant_method对象及已知参数元数据保留。未知元数据、子模块/Buffer状态和量化路径明确拒绝或保留上游路径，正常模型及其他`no_init_weights`上下文不变。此路径可能在Host保留约一个词表Head规模的空间，GPU驻留及输出仍须真实CUDA独立验收；不声明训练、量化或通用meta设备支持。
+
 ## DSA Prefill TopK私有入口
 
 CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选择FP32分数，返回相对`rowStart`的int32索引。短行及空行保留Native的顺序索引与`-1`填充；长行选择真实TopK分数。Native未规定长行顺序及并列成员身份，对照按集合和分数校验。正负零视为相同分数，本实现以较小相对索引打破并列。
