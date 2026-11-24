@@ -252,3 +252,5 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 固定 vLLM 的 `triton_reshape_and_cache_flash_per_token_head_quant` 在原生 CUDA、七个 Tensor 均位于 CUDA、双缓存为 INT8 且模式为 `INT8_PER_TOKEN_HEAD` 时，先验证完整调用参数，再通过公开 `jt.sync_all(True)` 完成已有延迟读取，随后以原参数调用原函数。这样旧 clone 保留写入前的缓存值；原 Triton 量化、负 slot 跳过、KV/尺度缓存存储及别名均不替换，不复制整个缓存。其他模式和后端保留原调用路径。
 
 包装安装核验完整模块/函数源码与签名，通过公开事务回滚；幂等标记仅属于包装函数。新增全局同步的性能影响未测，不声明训练、Graph 捕获、FP8/INT4 或完整模型验收，不改变 Framework Tensor/clone 的通用语义。
+
+对完整合法布局的零 Token INT8调用，保留 Native Triton 零网格不发射的 no-op；错误形状、dtype及设备组合仍交原函数处理，不忽略异常。

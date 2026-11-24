@@ -14,6 +14,8 @@ class Tensor:
     def __init__(self, dtype='float16', cuda=True):
         self.dtype = dtype
         self.is_cuda = cuda
+        self.shape = ()
+        self.device = 'cuda:0'
 
 
 class Mode(IntEnum):
@@ -156,3 +158,37 @@ def test_native_cuda_capability_requires_real_cuda_build(monkeypatch):
         cap = SimpleNamespace(enabled=enabled, evidence={'build_backend': backend})
         monkeypatch.setattr(patch.jt, 'capability', SimpleNamespace(accelerator=lambda name: cap), raising=False)
         assert patch._native_cuda() is expected
+
+
+def empty_args(args):
+    for t, shape in zip(args[:7], [(0,2,16), (0,2,8), (2,4,2,16),
+                                   (2,4,2,8), (2,4,2), (2,4,2), (0,)]):
+        t.shape = shape
+    return args
+
+
+def test_valid_empty_batch_matches_native_zero_grid_noop(monkeypatch):
+    module, _, args = fixture(monkeypatch)
+    empty_args(args)
+    with runtime_hook(('int8-kv-empty', uuid4().hex)):
+        patch.patch_int8_kv_readers(module)
+        assert getattr(module, patch._NAME)(*args) is None
+    assert module.trace == [('sync', True)]
+
+
+@pytest.mark.parametrize('index,field,value', [
+    (0, 'shape', (0, 16)), (1, 'shape', (1, 2, 8)),
+    (1, 'shape', (0, 3, 8)), (0, 'dtype', 'int32'),
+    (1, 'dtype', 'float32'), (2, 'shape', (2, 4, 3, 16)),
+    (3, 'shape', (2, 4, 2, 16)), (4, 'shape', (2, 4, 3)),
+    (5, 'dtype', 'float16'), (6, 'shape', (1,)),
+    (6, 'dtype', 'int32'), (5, 'device', 'cuda:1'),
+])
+def test_empty_boundary_does_not_swallow_invalid_layouts(monkeypatch, index, field, value):
+    module, _, args = fixture(monkeypatch)
+    empty_args(args)
+    setattr(args[index], field, value)
+    with runtime_hook(('int8-kv-empty', uuid4().hex)):
+        patch.patch_int8_kv_readers(module)
+        assert getattr(module, patch._NAME)(*args) is module.result
+    assert module.trace == [('sync', True), ('kernel', *args)]
