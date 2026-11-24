@@ -193,3 +193,5 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 分页入口除全局窗口外，支持`causal=True`及`window_size=(left,0)`，其中`-1 <= left <= 2**31-2`；`left=-1`表示无左界，其他值表示当前Key位置左侧可见的Token数。直接将原二元组转发给固定上游`unified_attention`，其窗口宽度为`left+1`，保留底部右对齐、GQA、原页表与输出存储。没有新增Attention公式或KV副本；Q长于KV的空前缀仍由原有零行补齐处理。非因果局部窗口、任意非零/无限右窗口、非整数或越界窗口明确拒绝，不声明一般非对称窗口支持。局部CUDA配对限FP16/BF16及声明布局，不等于完整FlashAttention后端、训练、编译或性能验收。
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
+
+V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
