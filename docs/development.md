@@ -193,3 +193,10 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 分页入口除全局窗口外，支持`causal=True`及`window_size=(left,0)`，其中`-1 <= left <= 2**31-2`；`left=-1`表示无左界，其他值表示当前Key位置左侧可见的Token数。直接将原二元组转发给固定上游`unified_attention`，其窗口宽度为`left+1`，保留底部右对齐、GQA、原页表与输出存储。没有新增Attention公式或KV副本；Q长于KV的空前缀仍由原有零行补齐处理。非因果局部窗口、任意非零/无限右窗口、非整数或越界窗口明确拒绝，不声明一般非对称窗口支持。局部CUDA配对限FP16/BF16及声明布局，不等于完整FlashAttention后端、训练、编译或性能验收。
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
+
+
+## TensorCore Hadacore binding
+
+CUDA私有`_C.hadacore_transform`通过公开`jt.code`编译固定vLLM的原始TensorCore Kernel，保留FP16/BF16分阶段舍入、发射配置及Meta BSD许可。当前接受SM80及更新设备、16字节对齐的连续FP16/BF16输入、末维为1至32768的2次幂，以及`inplace=True`。元素数为256倍数时写入原存储；否则按Native补零至256倍数并返回新存储，原输入保持不变。末维1不发射变换Kernel。
+
+调用前完成旧延迟读取，发射使用公开Framework的`cudaStreamPerThread`，返回前完成输出计算，保留既有别名与重复调用可见性；同步及padding临时分配可能增加延迟。非连续、未对齐、空输入和`inplace=False`在写入前明确拒绝；固定Native的False分支分配输出却仍向输入发射，未把未初始化输出当作有效参考。不修改Framework或官方测试/容差，不声明训练、图捕获、完整量化模型或性能验收。
