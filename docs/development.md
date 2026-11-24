@@ -167,3 +167,7 @@ CUDA 私有 `_C.fused_kimi_k3_mla_kv_concat` 支持未量化 FP16/BF16 的 chunk
 ## Kimi Prefill无RoPE Key与分页缓存写入
 
 CUDA私有`_C.fused_kimi_k3_mla_key_concat_kv_cache_insert`支持未量化FP16/BF16无RoPE分支：按实际stride读取128维NoPE与64维PE，写入调用方连续192维Key输出，并把512维潜变量与64维PE写入指定分页缓存。每个Token均生成Key，包括负slot；负slot仅跳过缓存写入，非负slot须合法且互不重复，与Native调用前提一致。Query在此分支保持原样。单Triton Kernel采用16位整数拷贝，保留NaN载荷、符号零、缓存padding、输出偏移与存储别名，不分配完整缓存或Key拼接临时副本。输入维持Native的16字节行对齐；输出不得与输入或彼此重叠。写入前使用公开`jt.sync_all(True)`完成先前延迟读取，保证旧clone与后续消费者的可见性；额外同步延迟尚未评测。带positions/cos-sin的RoPE、FP8与DS-MLA量化入口明确不在本次支持范围；未作完整Kimi模型或性能验收，不改变Framework通用Tensor语义。
+
+## 显式Head轴的RoPE适配
+
+vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入。Adapter保留原position网格，仅将额外Head轴合入末维，再调用公开`jt.nn.rotary_embedding`并恢复原输出形状；Q/K分别处理，支持不同Head数。已打包输入保留原调用布局，`key=None`保留上游路径。仅修复vLLM调用布局，不修改Framework、旋转公式或缓存生成。含padding的输入reshape可能产生紧凑临时副本；输出为新结果，不写入原Q/K或padding，不新增CUDA原位别名承诺。验证限于基础RoPE、FP32/BF16及声明的完整/部分旋转配置，不扩大为所有RoPE变体、完整模型或性能验收。
