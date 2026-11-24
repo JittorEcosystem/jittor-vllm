@@ -34,6 +34,7 @@ def inputs():
 
 @pytest.fixture(autouse=True)
 def enable_cuda(monkeypatch):
+    monkeypatch.setattr(jt,'sync_all',lambda *a:None,raising=False)
     monkeypatch.setattr(paged,'_clear_empty_rows',lambda *args:None)
     monkeypatch.setattr(jt.capability,"accelerator",lambda name:
         SimpleNamespace(enabled=True,evidence={"build_backend":"cuda"}))
@@ -82,7 +83,7 @@ def test_invalid_or_unimplemented_form_fails_before_kernel(monkeypatch,case,erro
     if case=='out_shape':args['out'].shape=(1,8,128)
     if case=='alias':args['out'].pointer=args['q'].pointer
     if case=='quantization':args['q_descale']=object()
-    if case=='window':args['window_size']=(255,0)
+    if case=='window':args['window_size']=(255,1)
     if case=='fa3':args['fa_version']=3
     if case=='softcap':args['softcap']=30.
     if case=='lse':args['return_softmax_lse']=True
@@ -120,3 +121,33 @@ def test_empty_row_guard_is_scoped_to_causal_and_original_output(monkeypatch):
     assert calls==[(args['out'],args['cu_seqlens_q'],args['seqused_k'],129)]
     calls.clear();args['causal']=False
     assert bundle.flash_attn_varlen_func(**args) is args['out'] and not calls
+
+
+@pytest.mark.parametrize('window',[(0,0),(63,0),(255,0),(-1,0),(2**31-2,0)])
+def test_causal_window_forwards_exact_bounds_and_original_storage(monkeypatch,window):
+    args=inputs();args['window_size']=window;calls=[]
+    monkeypatch.setattr(paged,'_upstream',lambda:lambda **kw:calls.append(kw))
+    assert bundle.flash_attn_varlen_func(**args)is args['out']
+    assert calls[0]['window_size']==window and calls[0]['causal']is True
+    for name in ('q','k','v','out','cu_seqlens_q','seqused_k','block_table'):
+        assert calls[0][name]is args[name]
+
+
+@pytest.mark.parametrize('window,causal,error',[
+    ((63,0),False,NotImplementedError),((63,1),True,NotImplementedError),
+    ((63,-1),True,NotImplementedError),((-2,0),True,NotImplementedError),
+    ((2**31-1,0),True,NotImplementedError),((True,0),True,ValueError),
+    ((1.5,0),True,ValueError),((63,),True,ValueError),((63,0,0),True,ValueError)])
+def test_window_rejection_precedes_kernel(monkeypatch,window,causal,error):
+    args=inputs();args.update(window_size=window,causal=causal)
+    monkeypatch.setattr(paged,'_upstream',lambda:pytest.fail('invalid window reached kernel'))
+    with pytest.raises(error):bundle.flash_attn_varlen_func(**args)
+
+
+
+def test_caller_output_reads_complete_before_external_launch(monkeypatch):
+    args=inputs();events=[]
+    monkeypatch.setattr(jt,'sync_all',lambda force:events.append(('sync',force)))
+    monkeypatch.setattr(paged,'_upstream',lambda:lambda **kw:events.append(('launch',kw['out'])))
+    assert bundle.flash_attn_varlen_func(**args)is args['out']
+    assert events==[('sync',True),('launch',args['out'])]

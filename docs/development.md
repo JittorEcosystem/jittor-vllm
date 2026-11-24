@@ -187,3 +187,9 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 在公开Frontend缺少`Tensor.baddbmm_`时，Adapter仅对固定vLLM的`DSparkMarkovHead.apply_bias_gathered`安装有源码保护的CUDA FP32局部适配：复用非原位`baddbmm`，用公开`copy_`写回原候选值，再将scatter结果写回原logits，保留两者的存储与别名。支持同设备二维FP32参数/Embedding/logits/values、int64候选索引及有限实数scale；零scale的推理分支不计算可能含NaN/Inf的无效乘积。零scale启用梯度、CPU、低精度及其他未覆盖配置保留上游路径，不声称补齐通用Tensor接口或训练支持。非原位候选计算和稠密scatter会产生临时结果，显式写回增加内存流量，未作吞吐承诺。本项仅验证Markov更新边界，不证明完整DSpark草稿模型、编译或端到端推测解码支持。
 
 候选索引在任何values/logits写入前按当前int64值验证`0 <= index < vocab_size`，零scale与非零scale共用此检查。非法索引抛出RuntimeError，不执行gather、baddbmm或scatter；拒绝后原内容、指针和别名不变。空索引不作空归约。该局部校验增加一次设备布尔归约及Host同步，不缓存范围结果、不窄化索引，也不改变Framework对负索引的通用语义。
+
+### 分页FA2因果滑窗
+
+分页入口除全局窗口外，支持`causal=True`及`window_size=(left,0)`，其中`-1 <= left <= 2**31-2`；`left=-1`表示无左界，其他值表示当前Key位置左侧可见的Token数。直接将原二元组转发给固定上游`unified_attention`，其窗口宽度为`left+1`，保留底部右对齐、GQA、原页表与输出存储。没有新增Attention公式或KV副本；Q长于KV的空前缀仍由原有零行补齐处理。非因果局部窗口、任意非零/无限右窗口、非整数或越界窗口明确拒绝，不声明一般非对称窗口支持。局部CUDA配对限FP16/BF16及声明布局，不等于完整FlashAttention后端、训练、编译或性能验收。
+
+对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
