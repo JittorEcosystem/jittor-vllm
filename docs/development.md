@@ -182,9 +182,11 @@ CUDA私有`_C.fused_kimi_k3_mla_key_concat_kv_cache_insert`支持未量化FP16/B
 
 ## DSA Decode TopK私有入口
 
-CUDA私有`_C.top_k_per_row_decode`为FP32 logits和int32长度/输出提供独立Triton实现，支持最多32768列、TopK最多4096。同Native，一维`seq_lens[B]`按`next_n`展开并把有效长度截断至非负；二维`[B,next_n]`直接使用每行长度。短行按原索引顺序输出完整有效范围，余位写`-1`；长行按分数选择真实TopK，按分数降序、同分较小索引优先发布。Native未保证所选索引的整体顺序或并列分数的成员身份，数值对照按集合/分数校验，不宣称长行顺序逐位一致。
+CUDA私有`_C.top_k_per_row_decode`为FP32 logits和int32长度/输出提供独立Triton实现，支持最多300000列、TopK最多4096。同Native，一维`seq_lens[B]`按`next_n`展开并把有效长度截断至非负；二维`[B,next_n]`直接使用每行长度。短行按原索引顺序输出完整有效范围，余位写`-1`；长行按分数选择真实TopK，按分数降序、同分较小索引优先发布。Native未保证所选索引的整体顺序或并列分数的成员身份，数值对照按集合/分数校验，不宣称长行顺序逐位一致。
 
 读取实际非负stride，直接写入调用方连续int32输出，保留原存储、偏移、别名及边界字节；输入输出不得重叠，不复制整个logits或输出。选择分支要求有效前缀为有限数；短行不读取分数，未使用尾部可含NaN/Inf。独立设备验证Kernel在写输出前检查长度上界与选择分支的有限性，发现不支持的数据明确报错，不静默截断或回退。选择以精确分块TopK归并执行，每次最多排序8192个uint64键，不随整行宽度申请排序共享内存。暂存状态每行4字节；状态回读与公开`jt.sync_all(True)`保证已有延迟读取完成，但增加同步及排序成本，尚无性能验收。此入口不新增persistent/cooperative TopK、FP8索引器、超出上述范围的长上下文或完整DSA模型支持，不改变Framework Tensor/采样语义。
+
+Decode TopK在任何输出写入前，以固定1024 lane分段检查长行有效分数的有限性；非法长度不会读取列边界以外的数据。正负零按相同数值并列规则优先较小索引，K=1保留两条选择lane以避开上游标量TopK编译缺陷。300000列为明确上限，更大列宽拒绝执行。
 
 ## 显式Head轴的RoPE适配
 
@@ -208,6 +210,18 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
 
+
+## TensorCore Hadacore binding
+
+CUDA私有`_C.hadacore_transform`通过公开`jt.code`编译固定vLLM的原始TensorCore Kernel，保留FP16/BF16分阶段舍入、发射配置及Meta BSD许可。当前接受SM80及更新设备、16字节对齐的连续FP16/BF16输入、末维为1至32768的2次幂，以及`inplace=True`。元素数为256倍数时写入原存储；否则按Native补零至256倍数并返回新存储，原输入保持不变。末维1不发射变换Kernel。
+
+调用前完成旧延迟读取，发射使用公开Framework的`cudaStreamPerThread`，返回前完成输出计算，保留既有别名与重复调用可见性；同步及padding临时分配可能增加延迟。非连续、未对齐、空输入和`inplace=False`在写入前明确拒绝；固定Native的False分支分配输出却仍向输入发射，未把未初始化输出当作有效参考。不修改Framework或官方测试/容差，不声明训练、图捕获、完整量化模型或性能验收。
+### MoE ReLU2 输出兼容
+
+仅在固定 `fused_moe.activation.apply_moe_activation` 的 `RELU2_NO_MUL` CUDA 分支补齐 `square(out=...)` 所需计算：一个 Triton Kernel 将输入原位更新为 ReLU，再将平方写入原输出。支持同设备、同 shape/dtype 的连续二维 FP32/FP16/BF16 Tensor，保留输入/输出的完整别名和偏移，拒绝部分重叠；输入与输出完全重合时最终输入为平方，与 Native 一致。负零变正零、NaN/Inf 传播及低精度最终舍入均有配对检查。外部写入前完成惰性读取，不分配激活规模临时量。其他激活分支和全局 `torch.square` 不变；此为推理路径，未声明训练、编译或完整 MoE 模型/吞吐验收。
+### LoRA 具名子模块替换
+
+固定 vLLM 的 `lora.utils.replace_submodule` 在原生 CUDA Jittor 前端中，对 `Sequential` 已存在的子模块通过公开 `add_module` API 替换，保持执行顺序、具名参数与状态遍历一致。仅修改此 LoRA helper，安装核验固定源码/签名并支持事务回滚；不修改 Framework 的 `Module.__setattr__`。普通 Module、非 Module 替换对象以及新增子项等其他调用保留原实现，不声明这些已知通用容器语义已修复。此项是模块替换和小型 CUDA 前向验证，不等于完整 LoRA 模型或训练验收。
 ## Qwen3-VL Pooling中弃用的输出Head
 
 仅对固定未量化Qwen3-VL的`convert=embed` Pooling构造，Adapter以同shape/dtype的独立CPU参数保留弃用输出Head的元数据，不实现meta Tensor。被跳过Head仍禁止执行，排除在实际模型参数遍历及权重加载之外；CPU值未定义，不是模型权重。参数引用独立，避免迁移或修改共享的输入Embedding；原Head、quant_method对象及已知参数元数据保留。未知元数据、子模块/Buffer状态和量化路径明确拒绝或保留上游路径，正常模型及其他`no_init_weights`上下文不变。此路径可能在Host保留约一个词表Head规模的空间，GPU驻留及输出仍须真实CUDA独立验收；不声明训练、量化或通用meta设备支持。
@@ -218,3 +232,21 @@ CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选�
 
 有界实现支持最多32768列、TopK最多4096、连续int32区间/输出及输入实际非负stride。保留输出存储、偏移、别名与边界字节，输出不得与任何输入重叠。设备验证阶段在任何输出写入前拒绝非法区间和长行中的非有限分数；短行不读取分数，未使用列可含NaN/Inf。精确分块TopK归并每次最多排序8192个uint64键，全局暂存仅每行4字节状态。状态回读与公开`jt.sync_all(True)`在外部写入前完成旧读取者；同步与排序开销尚无性能验收。此私有binding不修改Framework、Decode/persistent/cooperative TopK，也不证明完整DSA模型支持。
 V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
+
+Persistent TopK独立限制`max_seq_len`与实际logits列宽均不超过32768；二者不要求相等，不随Decode的300000列上限扩张。
+### CUDA LoRA MoE 路由对齐
+
+固定 vLLM 的私有 `_moe_C.moe_lora_align_block_size` 由三个整数 Triton 阶段实现 LoRA 槽位内的 Expert 分组、块对齐和 padding。读取前 `max_loras+1` 个活动 ID；跳过基座 `-1`、越界 ID、未活动和禁用槽位，保留这些槽位的全部输出。支持同设备连续 CUDA int32/int64 路由、int32 元数据、1–992 Expert 和 1–64 LoRA 槽位；可选 Expert 映射项须为 `-1` 或合法本地 Expert，与 Native 的调用前提一致。int64 路由先窄化为 int32 再检查 Expert 范围，与固定 Native 的 C++ `int` 转换一致。原路由位置用于后续恢复，组内顺序不作为 Native 合同。
+
+Kernel 直接写入调用方三个互不重叠的输出，保留偏移和别名；临时量只有每槽位每 Expert 一个 int32，不复制完整缓存或输出。写入前通过公开同步接口完成先前的惰性读取，以保证旧视图/克隆和重复调用的可见性。这是保守的 O(槽位数×Expert数×路由数) 元数据实现，新增同步的性能影响未测；不声明完整 MoE LoRA 模型、编译、训练或分布式吞吐支持。注册和回滚沿用既有算子所有权事务，不改变通用 Tensor、Framework 或 PR #102。
+## 词表分片Embedding binding
+
+CUDA私有`_C.vocab_parallel_embedding`将原始与新增LoRA分片行拷贝到调用方连续`[T,H]`输出，原始范围优先，其他ID贡献零。单个独立Triton Kernel使用整数载入/存储，精确保留NaN载荷与符号零，包括奇数行宽与存储偏移。仅支持同原生CUDA设备、连续FP32/FP16/BF16矩阵及一维int32/int64 ID；保留输出存储与输入字节，不复制整份权重。外部写入前通过公开同步完成旧读取者，可能增加延迟。注册与回滚沿用已有算子所有权事务。
+
+Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、反向范围、不足的权重容量及超出CUDA grid容量的发射；Native不验证全部这些非法调用。非空ID要求正的Hidden维度，空ID保留no-op。负数和极大非本分片ID仍是合法的零贡献。本项仅实现局部私有ABI，不声明分布式通信、模型、训练、图捕获或性能验收。
+
+## Chunked Prefix CUDA平台分派
+
+固定 vLLM 0.29 的 `chunked_prefill_paged_decode` 在 CUDA 上跳过仅适用于 ROCm 的能力导入，继续执行原 Prefill 和 Paged Decode Triton Kernel。适配核验完整模块、函数源码和签名，仅将 ROCm import/probe 两个 AST 语句改为 `use_custom=False`；生成函数保留原模块 globals、默认值和注解，非 CUDA 调用保留原函数，安装使用公开事务。既有 Kernel 对象、调用参数、输出存储和 KV Cache 不替换或复制。
+
+CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保留旧 clone 与输出别名的语义。该全局同步增加开销，性能未测；没有 Graph 捕获、训练、完整 Prefix/ROCm 或其他窗口/量化配置的验收声明。本项 CUDA 对照限记录的三个原始 SW0/auto/FP16 节点和小型 FP16/BF16 混合 Prefill/Decode 存储用例。

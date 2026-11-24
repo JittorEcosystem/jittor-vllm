@@ -44,3 +44,26 @@ def test_reject_before_launch(monkeypatch,case,error):
     elif case=='workspace_overlap':xs[3].ptr=xs[2].ptr
     monkeypatch.setattr(api,'decode',lambda *a:pytest.fail('rejected input launched'))
     with pytest.raises(error):api.persistent(*xs)
+
+
+@pytest.mark.parametrize('cols,max_seq_len',[(32769,600),(600,32769),(300000,600),(600,300000)])
+def test_independent_limits_reject_before_delegate(monkeypatch,cols,max_seq_len):
+    xs=args();xs[0]=Tensor((2,cols),65536)
+    xs[5]=max_seq_len
+    xs[1].ptr=8_000_000;xs[2].ptr=16_000_000;xs[3].ptr=32_000_000
+    xs[1].reshape=lambda *shape:xs[1]
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'decode',lambda *a:pytest.fail('out-of-scope Persistent delegated'))
+    with pytest.raises(NotImplementedError):api.persistent(*xs)
+
+
+@pytest.mark.parametrize('cols,max_seq_len',[(32768,600),(600,32768),(32768,32768)])
+def test_legal_independent_limits_keep_original_objects(monkeypatch,cols,max_seq_len):
+    xs=args();xs[0]=Tensor((2,cols),65536);xs[5]=max_seq_len
+    xs[1].ptr=8_000_000;xs[2].ptr=16_000_000;xs[3].ptr=32_000_000
+    xs[1].reshape=lambda *shape:xs[1]
+    calls=[]
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'decode',lambda *a:calls.append(a))
+    assert api.persistent(*xs)is None
+    assert calls==[(xs[0],1,xs[1],xs[2],2,cols,1,512)]

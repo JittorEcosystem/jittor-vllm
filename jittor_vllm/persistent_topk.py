@@ -7,7 +7,10 @@ The ABI exposes scratch, not persistent state. Our selection needs no caller
 scratch and does not reproduce Native cooperative scheduling/performance.
 """
 import jittor as jt
-from .dsa_decode_topk import decode, _native_cuda, MAX_COLUMNS
+from .dsa_decode_topk import decode, _native_cuda
+
+# This ABI retains its own admission boundary even when Decode grows wider.
+MAX_COLUMNS = 32768
 
 SCHEMA = ('persistent_topk(Tensor logits, Tensor lengths, Tensor! output, '
           'Tensor workspace, int k, int max_seq_len) -> ()')
@@ -25,6 +28,8 @@ def persistent(logits, lengths, output, workspace, k, max_seq_len):
         raise NotImplementedError('persistent TopK max_seq_len must be within 0..32768')
     if len(logits.shape) != 2:
         raise ValueError('persistent TopK logits must be 2D')
+    if int(logits.shape[1]) > MAX_COLUMNS:
+        raise NotImplementedError('persistent TopK logits must have at most 32768 columns')
     if logits.stride(1) != 1:
         raise ValueError('persistent TopK requires unit inner logits stride, like Native')
     rows = int(logits.shape[0])

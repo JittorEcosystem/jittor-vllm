@@ -11,7 +11,7 @@ import vllm._custom_ops  # load Native extension / owned Adapter bindings
  (3,600,512,'1d','packed','unique'),(2,1500,512,'2d','gap','unique'),
  (2,2200,1024,'2d','packed','ties'),(2,4200,2048,'1d','gap','unique'),
  (1,17000,512,'2d','packed','unique'),(2,100,512,'2d','packed','short_nonfinite')])
-def test_persistent_selection_and_backing(rows,cols,k,shape,layout,kind):
+def test_persistent_selection_and_backing(rows,cols,k,shape,layout,kind,max_seq_len=None):
     rng=np.random.default_rng(53)
     logical=np.stack([rng.permutation(cols).astype(np.float32)/8-cols/16 for _ in range(rows)])
     if kind=='ties':logical=(logical.astype(np.int32)%3).astype(np.float32)
@@ -23,6 +23,7 @@ def test_persistent_selection_and_backing(rows,cols,k,shape,layout,kind):
     raw=np.resize(np.array([0,min(cols,300),cols],np.int32),rows)
     if rows==1:raw[:]=cols
     if kind=='ties':raw[:]=cols
+    if max_seq_len is not None:raw=np.minimum(raw,max_seq_len)
     lens_shape=(rows,)if shape=='1d'else(1,rows)
     lengths=torch.tensor(raw.reshape(lens_shape),device='cuda',dtype=torch.int32)
     initial=np.full(rows*k+16,-777,np.int32)
@@ -34,7 +35,7 @@ def test_persistent_selection_and_backing(rows,cols,k,shape,layout,kind):
         if step:
             raw=np.roll(raw,1).copy();lengths.copy_(torch.tensor(raw.reshape(lens_shape),device='cuda'))
         old=backing.clone()
-        assert torch.ops._C.persistent_topk(logits,lengths,output,scratch,k,cols)is None
+        assert torch.ops._C.persistent_topk(logits,lengths,output,scratch,k,cols if max_seq_len is None else max_seq_len)is None
         checksum=int(alias.sum().item());torch.cuda.synchronize()
         actual=backing.cpu().numpy();indices=actual[8:-8].reshape(rows,k)
         np.testing.assert_array_equal(old.cpu().numpy(),previous)
@@ -57,5 +58,29 @@ def test_persistent_selection_and_backing(rows,cols,k,shape,layout,kind):
         previous=actual.copy()
         if os.environ.get('B1_OUT'):
             stem='persistent_%d_%d_%d_%s_%s_%s_s%d'%(rows,cols,k,shape,layout,kind,step)
+            if max_seq_len is not None:stem+='_max%d'%max_seq_len
             for name,array in [('backing',actual),('scores',scores),('input',host.view(np.int32)),('lengths',raw)]:
                 np.save(Path(os.environ['B1_OUT'])/(stem+'_'+name+'.npy'),array,allow_pickle=False)
+
+
+@pytest.mark.parametrize('cols,max_seq_len,k',[(32768,32768,2048),(32768,600,512),(600,32768,512)])
+def test_independent_admission_boundaries(cols,max_seq_len,k):
+    test_persistent_selection_and_backing(3,cols,k,'2d','gap','unique',max_seq_len)
+
+
+@pytest.mark.parametrize('cols,max_seq_len',[(32769,600),(600,32769),(300000,600),(600,300000)])
+def test_out_of_scope_rejected_before_writes(cols,max_seq_len):
+    if os.environ.get('B1_ROLE')!='jittor':
+        pytest.skip('Adapter Persistent admission policy, not a Native kernel limit')
+    logits=torch.arange(cols,device='cuda',dtype=torch.float32).view(1,cols)
+    lengths=torch.tensor([min(cols,600)],device='cuda',dtype=torch.int32)
+    backing=torch.full((528,),-777,device='cuda',dtype=torch.int32)
+    output=backing[8:-8].view(1,512);alias=output.view_as(output)
+    workspace=torch.full((1024*1024,),123,device='cuda',dtype=torch.uint8)
+    objects=(logits,lengths,backing,output,alias,workspace)
+    ptrs=[x.data_ptr()for x in objects]
+    old=[x.clone()for x in objects]
+    with pytest.raises(NotImplementedError):
+        torch.ops._C.persistent_topk(logits,lengths,output,workspace,512,max_seq_len)
+    for x,y in zip(objects,old):np.testing.assert_array_equal(x.cpu().numpy(),y.cpu().numpy())
+    assert ptrs==[x.data_ptr()for x in objects]

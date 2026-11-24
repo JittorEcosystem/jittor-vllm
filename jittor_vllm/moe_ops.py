@@ -5,6 +5,7 @@ import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
 from .moe_sigmoid import SCHEMA as TOPK_SIGMOID_SCHEMA, topk_sigmoid
+from .lora_moe_ops import SCHEMA as LORA_ALIGN_SCHEMA, moe_lora_align_block_size
 
 _SCHEMA = 'shuffle_rows(Tensor input_tensor, Tensor dst2src_map, Tensor! output_tensor) -> ()'
 _BATCHED_SCHEMA = ('batched_moe_align_block_size(int max_tokens_per_batch, int block_size, '
@@ -254,6 +255,7 @@ def topk_softmax(topk_weights, topk_indices, token_expert_indices,
 
 def register(torch_module):
     operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
+                 ('moe_lora_align_block_size', LORA_ALIGN_SCHEMA, moe_lora_align_block_size),
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),
                  ('moe_sum', _SUM_SCHEMA, moe_sum),
