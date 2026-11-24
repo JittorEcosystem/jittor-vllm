@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`451bae0`](https://github.com/JittorEcosystem/jittor-vllm/commit/451bae0ab4acf833a2e51c08c3c8d998af01dfc4)
+- vLLM 集成: [`6fa4c65`](https://github.com/JittorEcosystem/jittor-vllm/commit/6fa4c653b093443dd57a62df2a9a1368b374029f)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -13597,6 +13597,127 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r365-native-kimi-prefill-official"></a>
+
+### PyTorch：b r365 native kimi prefill official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_kimi_k3_mla_key_concat_kv_cache.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_kimi_k3_mla_key_concat_kv_cache.py) | 1 |
+
+<a id="execution-b-r365-native-kimi-prefill-runtime"></a>
+
+### PyTorch：b r365 native kimi prefill runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r365-jittor-kimi-prefill-official"></a>
+
+### Jittor：b r365 jittor kimi prefill official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_kimi_k3_mla_key_concat_kv_cache.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_kimi_k3_mla_key_concat_kv_cache.py) | 1 |
+
+<a id="execution-b-r365-jittor-kimi-prefill-runtime"></a>
+
+### Jittor：b r365 jittor kimi prefill runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+12 frozen dtype/layout/slot cases, two writes,144fullarrays. No modelRaw/Processed/Attention/RoPE/quantization or fullmodel throughput.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| full_Key_and_cache_backing_guards (FP16/BF16 raw16bit output/cache) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"all_array_elements": 477088, "all_bits_equal": true, "complete_array_pairs": 144, "independent_recomputed_slot_key_cache_query_oracles": 12, "negative_slot_still_generates_Key_and_skips_only_cache": true, "output_cache_guard_elements": 383136, "pointer_alias_padding_query_unchanged_repeatedwrites_zero_tokens_zero_heads": "PASS", "positive_slot_valid_distinct_precondition_not_runtime_content_validation": true}
+非有限值：{"jittor": {"nan": 127584, "negative_inf": 31900, "positive_inf": 31894}, "native": {"nan": 127584, "negative_inf": 31900, "positive_inf": 31894}, "raw_bits_equal": true}
+
+
+<a id="execution-b-r365-jittor-kimi-prefill-sync"></a>
+
+### Jittor：b r365 jittor kimi prefill sync
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r365-jittor-fp32-gather-regression"></a>
+
+### Jittor：b r365 jittor fp32 gather regression
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r365-jittor-kimi-prefill-runtime-float16"></a>
+
+### Jittor：b r365 jittor kimi prefill runtime float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r365-jittor-kimi-prefill-runtime-bfloat16"></a>
+
+### Jittor：b r365 jittor kimi prefill runtime bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
