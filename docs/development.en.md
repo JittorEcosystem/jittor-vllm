@@ -210,6 +210,12 @@ Decode TopK validates long-row finite scores in fixed 1024-lane chunks before an
 
 The base vLLM `RotaryEmbedding` accepts `[B,S,H,D]`, `[T,H,D]` and last-axis-packed inputs. The Adapter preserves the original position grid and packs only additional Head axes into the last dimension for public `jt.nn.rotary_embedding`, then restores each output shape. Q/K are handled independently for different head counts. Already-packed inputs retain their original layout; `key=None` retains the upstream path. This corrects the vLLM call boundary without changing Framework, rotation formulas or cache generation. Reshaping padded inputs can allocate a compact temporary. Outputs are new results; original Q/K and padding are read-only, with no new CUDA in-place alias guarantee. Validation covers base RoPE, FP32/BF16 and declared full/partial rotations, not all variants, complete models or performance.
 
+## DSA persistent TopK entry point
+
+The private `_C.persistent_topk` ABI accepts native CUDA FP32 logits, int32 per-row lengths and output, K=512/1024/2048, up to 32768 columns, and a `max_seq_len` hint within the same bound. Contiguous 1D/2D lengths are flattened by row, without decode's speculative length offset. It reuses exact CUDA tiled selection: short rows enumerate the valid prefix and pad with -1; long rows select by score. Native does not guarantee overall long-row index order or tie membership. Valid lengths must be nonnegative and within the row width; selected prefixes must be finite. Logits require unit inner stride and may have row gaps. Output is contiguous and written in place; inputs, output and workspace must not overlap.
+
+Workspace is Native algorithm scratch, not cross-call state. This implementation neither uses nor modifies caller uint8 scratch; repeated calls read current lengths and scores. Existing public synchronization and device validation preserve earlier readers, output offsets and aliases, without full logits/output copies. Selection uses ordinary exact Triton kernels, not Native persistent/cooperative scheduling. Synchronization and sorting cost remain; performance, graph capture and full DSA models are unverified. No general TopK or Framework API is added, and the existing decode TopK implementation is unchanged.
+
 ## DSpark FP32 gathered Markov bias
 
 When the public Frontend lacks `Tensor.baddbmm_`, the Adapter installs a source-guarded CUDA FP32 implementation only for pinned vLLM `DSparkMarkovHead.apply_bias_gathered`. It reuses non-inplace `baddbmm`, copies corrected candidates into their original storage, and copies the scatter result into the original logits, retaining aliases of both. Supported inputs are same-device 2D FP32 parameters/embeddings/logits/values, int64 candidate indices and finite real scales. Zero-scale inference avoids an irrelevant product containing NaN/Inf. Zero-scale gradient-enabled execution, CPU, low precision and uncovered configurations retain upstream behavior; no general Tensor API or training support is added. Candidate computation and dense scatter allocate temporary results, with extra copy-back traffic; throughput is unmeasured. This validates the Markov-update boundary, not a full DSpark draft model, compilation or end-to-end speculative decoding.
@@ -222,4 +228,24 @@ In addition to global windows, the paged entry accepts `causal=True` with `windo
 
 For caller-provided output, public `jt.sync_all(True)` completes old readers before external Triton stores, preventing a lazy clone from observing new values. Output storage is not rebound and no full KV/output copy is made. Newly allocated output needs no old-reader barrier. This synchronization also applies to existing global-window calls; its latency is unbenchmarked and CUDA Graph capture is not claimed.
 
+## DSA Prefill TopK private entry point
+
+CUDA `_C.top_k_per_row_prefill` now selects from each FP32 row's explicit
+`[rowStart,rowEnd)` interval, returning int32 indices relative to `rowStart`.
+Short and empty intervals preserve Native's sequential indices and `-1` padding;
+long intervals select exact TopK scores. Native does not specify long-row order
+or tie membership, so comparisons use sets and scores. Both zero signs compare
+as equal; this implementation breaks ties by lower relative index.
+
+The bounded implementation accepts at most 32768 columns and TopK 4096,
+contiguous int32 bounds/output, and actual nonnegative input strides. Output
+storage, offsets, aliases and surrounding bytes are preserved; output must not
+overlap any input. A device validation pass rejects invalid intervals and
+nonfinite scores in long intervals before any output write. Short intervals do
+not read scores, and unused columns may contain NaN/Inf. Exact tiled TopK merges
+sort at most 8192 uint64 keys at once, with only a four-byte status per row in
+global scratch. Status readback and public `jt.sync_all(True)` complete pending
+old readers before external writes. These synchronizations and sorting costs
+have no performance acceptance. This private binding does not change Framework,
+Decode/persistent/cooperative TopK, or establish complete DSA model support.
 V2 EncoderDecoder length metadata on the CUDA adapter uses an explicit NumPy array and the public `copy_` operation to publish into the original GPU int32 vector, including its zeroed tail. This avoids treating a `Tensor.numpy()` snapshot as a writable view. The source/signature-guarded change is limited to that model-state method and preserves returned GPU slices, cross-attention groups and the original allocation. It does not alter Framework, global Tensor/NumPy or legacy V1 behavior, and is not by itself Speech Support acceptance.

@@ -188,6 +188,12 @@ Decode TopK在任何输出写入前，以固定1024 lane分段检查长行有效
 
 vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入。Adapter保留原position网格，仅将额外Head轴合入末维，再调用公开`jt.nn.rotary_embedding`并恢复原输出形状；Q/K分别处理，支持不同Head数。已打包输入保留原调用布局，`key=None`保留上游路径。仅修复vLLM调用布局，不修改Framework、旋转公式或缓存生成。含padding的输入reshape可能产生紧凑临时副本；输出为新结果，不写入原Q/K或padding，不新增CUDA原位别名承诺。验证限于基础RoPE、FP32/BF16及声明的完整/部分旋转配置，不扩大为所有RoPE变体、完整模型或性能验收。
 
+## DSA persistent TopK入口
+
+私有`_C.persistent_topk`为原生CUDA FP32 logits、int32逐行长度与输出补齐独立ABI，K限定512/1024/2048，最多32768列与同范围`max_seq_len`提示。连续一维或二维长度按行展开，不使用Decode入口的一维推测长度偏移。复用精确CUDA分块选择实现；短行顺序输出有效范围并补`-1`，长行按分数选择，Native不保证长行索引整体顺序或并列成员身份。有效长度须非负且不超过行宽；选择分支有效前缀须有限。logits末维stride须为1，可有行间隙，连续输出原位写入；输入输出及工作区不得重叠。
+
+工作区是Native算法的临时scratch而非跨调用状态；此实现不使用或修改调用方uint8工作区，重复调用直接读取新长度和分数。选择前复用公开同步与设备验证，保留旧读取者、输出偏移及别名，不复制整份logits或输出。该实现采用普通Triton精确选择，不复现Native持久/协作Kernel调度；存在同步和排序开销，未承诺性能、图捕获或完整DSA模型支持。未新增通用TopK或Framework接口，不改变既有Decode TopK实现。
+
 ## DSpark FP32候选Markov bias
 
 在公开Frontend缺少`Tensor.baddbmm_`时，Adapter仅对固定vLLM的`DSparkMarkovHead.apply_bias_gathered`安装有源码保护的CUDA FP32局部适配：复用非原位`baddbmm`，用公开`copy_`写回原候选值，再将scatter结果写回原logits，保留两者的存储与别名。支持同设备二维FP32参数/Embedding/logits/values、int64候选索引及有限实数scale；零scale的推理分支不计算可能含NaN/Inf的无效乘积。零scale启用梯度、CPU、低精度及其他未覆盖配置保留上游路径，不声称补齐通用Tensor接口或训练支持。非原位候选计算和稠密scatter会产生临时结果，显式写回增加内存流量，未作吞吐承诺。本项仅验证Markov更新边界，不证明完整DSpark草稿模型、编译或端到端推测解码支持。
@@ -200,4 +206,9 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
 
+## DSA Prefill TopK私有入口
+
+CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选择FP32分数，返回相对`rowStart`的int32索引。短行及空行保留Native的顺序索引与`-1`填充；长行选择真实TopK分数。Native未规定长行顺序及并列成员身份，对照按集合和分数校验。正负零视为相同分数，本实现以较小相对索引打破并列。
+
+有界实现支持最多32768列、TopK最多4096、连续int32区间/输出及输入实际非负stride。保留输出存储、偏移、别名与边界字节，输出不得与任何输入重叠。设备验证阶段在任何输出写入前拒绝非法区间和长行中的非有限分数；短行不读取分数，未使用列可含NaN/Inf。精确分块TopK归并每次最多排序8192个uint64键，全局暂存仅每行4字节状态。状态回读与公开`jt.sync_all(True)`在外部写入前完成旧读取者；同步与排序开销尚无性能验收。此私有binding不修改Framework、Decode/persistent/cooperative TopK，也不证明完整DSA模型支持。
 V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
