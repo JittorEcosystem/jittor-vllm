@@ -132,7 +132,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 
 ## FlashAttention公共分页入口
 
-固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局或已声明因果左窗口的FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。量化、其他窗口、ALiBi、softcap、LSE及FA3/4等未验收配置明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
+固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。量化、窗口、ALiBi、softcap、LSE及FA3/4等未验收配置明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
 
 因果调用另发射一个小型Triton Kernel，仅将无可见Key的前缀行写零，以补齐Native FA2在Q长于KV时的语义；正常非空行不重算，不分配整输出副本。该额外发射尚未进行模型性能评估。
 
@@ -177,6 +177,12 @@ CUDA私有`_C.top_k_per_row_decode`为FP32 logits和int32长度/输出提供独�
 ## 显式Head轴的RoPE适配
 
 vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入。Adapter保留原position网格，仅将额外Head轴合入末维，再调用公开`jt.nn.rotary_embedding`并恢复原输出形状；Q/K分别处理，支持不同Head数。已打包输入保留原调用布局，`key=None`保留上游路径。仅修复vLLM调用布局，不修改Framework、旋转公式或缓存生成。含padding的输入reshape可能产生紧凑临时副本；输出为新结果，不写入原Q/K或padding，不新增CUDA原位别名承诺。验证限于基础RoPE、FP32/BF16及声明的完整/部分旋转配置，不扩大为所有RoPE变体、完整模型或性能验收。
+
+## DSpark FP32候选Markov bias
+
+在公开Frontend缺少`Tensor.baddbmm_`时，Adapter仅对固定vLLM的`DSparkMarkovHead.apply_bias_gathered`安装有源码保护的CUDA FP32局部适配：复用非原位`baddbmm`，用公开`copy_`写回原候选值，再将scatter结果写回原logits，保留两者的存储与别名。支持同设备二维FP32参数/Embedding/logits/values、int64候选索引及有限实数scale；零scale的推理分支不计算可能含NaN/Inf的无效乘积。零scale启用梯度、CPU、低精度及其他未覆盖配置保留上游路径，不声称补齐通用Tensor接口或训练支持。非原位候选计算和稠密scatter会产生临时结果，显式写回增加内存流量，未作吞吐承诺。本项仅验证Markov更新边界，不证明完整DSpark草稿模型、编译或端到端推测解码支持。
+
+候选索引在任何values/logits写入前按当前int64值验证`0 <= index < vocab_size`，零scale与非零scale共用此检查。非法索引抛出RuntimeError，不执行gather、baddbmm或scatter；拒绝后原内容、指针和别名不变。空索引不作空归约。该局部校验增加一次设备布尔归约及Host同步，不缓存范围结果、不窄化索引，也不改变Framework对负索引的通用语义。
 
 ### 分页FA2因果滑窗
 

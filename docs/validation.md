@@ -613,7 +613,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r85 jittor rag embedding prerequisite](#execution-r85-jittor-rag-embedding-prerequisite) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r369 jittor langchain interactive](#execution-b-r369-jittor-langchain-interactive)<br>[Jittor：b r369 jittor llamaindex interactive](#execution-b-r369-jittor-llamaindex-interactive) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -621,13 +621,13 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "embedding_convert": "embed", "enforce_eager": true, "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus", "max_model_len": 4096, "pooler": "LAST", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run.", "run_id": "r85_native_rag_langchain"}; {"l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"} | 98dff2a / 0a23c24 / b688c30 | ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."] |
-| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "embedding_convert": "embed", "enforce_eager": true, "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus", "max_model_len": 4096, "pooler": "LAST", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run.", "run_id": "r85_native_rag_llamaindex"}; {"l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"} | 98dff2a / 0a23c24 / b688c30 | ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."] |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}, {"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "chat_model": "Qwen3-0.6B", "chat_runner": "V2", "chunk_overlap": 64, "chunk_size": 256, "dtype": "float32", "embedding_dimensions": 384, "embedding_input_mode": "explicit reviewed text launcher", "embedding_model": "intfloat/e5-small-v2", "embedding_pooling": "MEAN", "embedding_runner": "V1 Bert", "enforce_eager": true, "input": "Unchanged officialsingle-query and two-questioninteractive+quit workflows; frozen authentic Quickstart source;real localMilvus", "retrieval_top_k": 3, "sampling": "LangChain service defaults temperature0.6/topk20/topp0.95;LlamaIndex requesttemperature0.1;max_tokens128;seed7 server;not identical RNGhistory claim", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Full real Embedding/storage/retrieval/contextgeneration workflow pair in bothmodes; see per-mode actualSHAs and explicitsamplinghistory limits", "run_id": "b_r369_native_langchain_interactive"}; {"l2": "Descriptive complete Embedding Max/Mean/P99/RMSE/relative/NF and fullToken/text comparison; no invented numeric threshold orbitwisegeneration criterion"} | 98dff2a / 2e46cfc / 812aba3 | ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."] |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}, {"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "chat_model": "Qwen3-0.6B", "chat_runner": "V2", "chunk_overlap": 64, "chunk_size": 256, "dtype": "float32", "embedding_dimensions": 384, "embedding_input_mode": "original LlamaIndex", "embedding_model": "intfloat/e5-small-v2", "embedding_pooling": "MEAN", "embedding_runner": "V1 Bert", "enforce_eager": true, "input": "Unchanged officialsingle-query and two-questioninteractive+quit workflows; frozen authentic Quickstart source;real localMilvus", "retrieval_top_k": 3, "sampling": "LangChain service defaults temperature0.6/topk20/topp0.95;LlamaIndex requesttemperature0.1;max_tokens128;seed7 server;not identical RNGhistory claim", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Full real Embedding/storage/retrieval/contextgeneration workflow pair in bothmodes; see per-mode actualSHAs and explicitsamplinghistory limits", "run_id": "b_r369_native_llamaindex_interactive"}; {"l2": "Descriptive complete Embedding Max/Mean/P99/RMSE/relative/NF and fullToken/text comparison; no invented numeric threshold orbitwisegeneration criterion"} | 98dff2a / 2e46cfc / 923ac67 | ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` / cuda | reason: Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.; target_level: L2; command: Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record; reference_command: Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained | 未验证（旧基线：阻塞）; ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` / cuda | reason: Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.; target_level: L2; command: Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record; reference_command: Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained | 未验证（旧基线：阻塞）; ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` / cuda | reason: BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.; target_level: L2; command: Same reviewed publicRAGlauncher --embedding-input-mode text --official-script &lt;unchangedLangChain.py> -- &lt;officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.; reference_command: Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ. | 通过（旧基线：阻塞）; ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate. |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` / cuda | reason: BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.; target_level: L2; command: Same reviewed publicRAGlauncher --embedding-input-mode text --official-script &lt;unchangedLangChain.py> -- &lt;officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.; reference_command: Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ. | 通过（旧基线：阻塞）; ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`9e0ce9e`](https://github.com/JittorEcosystem/jittor-vllm/commit/9e0ce9eece30ba4ac7f96419fc95992f8d07104d)
+- vLLM 集成: [`31cbd3f`](https://github.com/JittorEcosystem/jittor-vllm/commit/31cbd3f2092007cec0febacfe4c0197c0308c0d3)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -14036,5 +14036,307 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 
 实测版本：vLLM 未记录, torch API 未记录.
 
+
+<a id="execution-b-r372-native-dspark-markov"></a>
+
+### PyTorch：b r372 native dspark markov
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/spec_decode/test_dspark_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/spec_decode/test_dspark_topk.py) | 2 |
+
+<a id="execution-b-r372-jittor-dspark-markov"></a>
+
+### Jittor：b r372 jittor dspark markov
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/spec_decode/test_dspark_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/spec_decode/test_dspark_topk.py) | 2 |
+
+<a id="execution-b-r372-native-current-dtype-official"></a>
+
+### PyTorch：b r372 native current dtype official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 2 |
+
+<a id="execution-b-r372-jittor-current-dtype-official"></a>
+
+### Jittor：b r372 jittor current dtype official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 2 |
+
+<a id="execution-b-r372-jittor-current-dtype-float16"></a>
+
+### Jittor：b r372 jittor current dtype float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r372-jittor-current-dtype-bfloat16"></a>
+
+### Jittor：b r372 jittor current dtype bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r369-native-langchain-single"></a>
+
+### PyTorch：b r369 native langchain single
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r369-native-langchain-interactive"></a>
+
+### PyTorch：b r369 native langchain interactive
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r369-jittor-langchain-single"></a>
+
+### Jittor：b r369 jittor langchain single
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r369-jittor-langchain-interactive"></a>
+
+### Jittor：b r369 jittor langchain interactive
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt comparison across separatemode sources. Raw/ProcessedLogits,KV and retrievalscores NOT_COLLECTED, not requiredbythese5conditions. No RNG/numericcause attribution, no new threshold orbitwisegeneration criterion.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| all_declared_embedding_modes (float32) | 0.0001567751169204712 | 1.7333767343082946e-05 | 6.587209645658731e-05 | 2.2657184588004885e-05 | 0.025738492786744335 |
+
+离散输出：{"Token_comparison": "83/83,85/85,46/46 all equal", "actual_generation_context": "verified in complete HTTPpayloads", "actual_source_by_mode": {"interactive": {"jittor": "812aba3caa55cf7d59bf0992149ffc6f0f13029f", "native": "812aba3caa55cf7d59bf0992149ffc6f0f13029f"}, "single": {"jittor": "812aba3caa55cf7d59bf0992149ffc6f0f13029f", "native": "812aba3caa55cf7d59bf0992149ffc6f0f13029f"}}, "document_chunks_permode": 93, "embedding_dimension": 384, "retrieval_top3_text_and_order": "equal", "vectors": 189}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r369-native-llamaindex-single"></a>
+
+### PyTorch：b r369 native llamaindex single
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r369-native-llamaindex-interactive"></a>
+
+### PyTorch：b r369 native llamaindex interactive
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r369-jittor-llamaindex-single"></a>
+
+### Jittor：b r369 jittor llamaindex single
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+
+<a id="execution-b-r369-jittor-llamaindex-interactive"></a>
+
+### Jittor：b r369 jittor llamaindex interactive
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt comparison across separatemode sources. Raw/ProcessedLogits,KV and retrievalscores NOT_COLLECTED, not requiredbythese5conditions. No RNG/numericcause attribution, no new threshold orbitwisegeneration criterion.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| all_declared_embedding_modes (float32) | 0.00018232129514217377 | 1.7715451420589147e-05 | 6.58328365534544e-05 | 2.3267136802141487e-05 | 0.027179596348501943 |
+
+离散输出：{"Token_comparison": "single56/60 firstdiff8;interactive50/56 firstdiff34 and63/63equal;historydiff,rootcauseUNKNOWN", "actual_generation_context": "verified in complete HTTPpayloads", "actual_source_by_mode": {"interactive": {"jittor": "923ac67724543b7cad08c06d14b60565e10aec75", "native": "923ac67724543b7cad08c06d14b60565e10aec75"}, "single": {"jittor": "812aba3caa55cf7d59bf0992149ffc6f0f13029f", "native": "923ac67724543b7cad08c06d14b60565e10aec75"}}, "document_chunks_permode": 24, "embedding_dimension": 384, "retrieval_top3_text_and_order": "equal", "vectors": 53}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r369-integrated-native-dtype-official"></a>
+
+### PyTorch：b r369 integrated native dtype official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r369-integrated-jittor-dtype-official"></a>
+
+### Jittor：b r369 integrated jittor dtype official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r369-integrated-jittor-float32"></a>
+
+### Jittor：b r369 integrated jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r369-integrated-jittor-float16"></a>
+
+### Jittor：b r369 integrated jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r369-integrated-jittor-bfloat16"></a>
+
+### Jittor：b r369 integrated jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
