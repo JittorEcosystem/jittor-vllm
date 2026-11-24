@@ -755,7 +755,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r87 jittor sequence reward offline](#execution-r87-jittor-sequence-reward-offline) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r394 jittor sequence reward offline](#execution-b-r394-jittor-sequence-reward-offline)<br>[Jittor — b r394 jittor sequence reward online](#execution-b-r394-jittor-sequence-reward-online) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -763,13 +763,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/pooling/reward/sequence_reward_offline.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling", "max_model_len": 1024, "max_num_seqs": 2, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores.", "run_id": "r87_native_sequence_reward_offline"}; {"l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"} | 98dff2a / 0a23c24 / 81f5876 | ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."] |
-| `example:examples/pooling/reward/sequence_reward_online.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling", "max_model_len": 1024, "max_num_seqs": 2, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores.", "run_id": "r87_native_sequence_reward_online"}; {"l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"} | 98dff2a / 0a23c24 / 81f5876 | ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."] |
+| `example:examples/pooling/reward/sequence_reward_offline.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-sequence-reward-meta-b2-r384/MODEL_IDENTITY_RECHECK.json", "file_manifest_sha256": "154ca1fae3336dc6ea07c6d994c948463c1d22ee17ea11eea3e5b8657cebf5e8", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "compilation_mode": 0, "convert": "classify", "dtype": "float32", "enforce_eager": true, "input": "All4originalprompts", "kv_cache_memory_bytes": 1073741824, "max_model_len": 1024, "max_num_batched_tokens": 2048, "max_num_seqs": 2, "model": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "official_sources": {"examples/pooling/reward/sequence_reward_offline.py": "02786ef5a978c906b8dfece6812ed303e0695832320cce068be43b08737ab77d"}, "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "runner": "pooling", "seed": 7, "tp": 1, "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}} | {"backend": "Native PyTorch vLLM", "comparison": "Same checkpoint/all227parameters, input/dtype/config/device. Allbufferstate identity source/invariant proof plusactualonline113; primaryoffline112 directNOT_COLLECTED preserved.", "run_id": "b_r394_native_sequence_reward_offline"}; {"l2": "Complete descriptive Max/Mean/P99/RMSE/relative/NF; observed zeroerrors, no inventedatol/rtol or numericalthresholdPASS."} | 98dff2a / 2e46cfc / 5764124 | ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."] |
+| `example:examples/pooling/reward/sequence_reward_online.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-sequence-reward-meta-b2-r384/MODEL_IDENTITY_RECHECK.json", "file_manifest_sha256": "154ca1fae3336dc6ea07c6d994c948463c1d22ee17ea11eea3e5b8657cebf5e8", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "compilation_mode": 0, "convert": "classify", "dtype": "float32", "enforce_eager": true, "input": "Both originalcompletion-style andchat-style pooling HTTPbodies", "kv_cache_memory_bytes": 1073741824, "max_model_len": 1024, "max_num_batched_tokens": 2048, "max_num_seqs": 2, "model": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "official_sources": {"examples/pooling/reward/sequence_reward_online.py": "40dc5e1c7d31952b531b6639972660b717bea2920afd1c306b7f50cc8457f816"}, "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "runner": "pooling", "seed": 7, "tp": 1, "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}} | {"backend": "Native PyTorch vLLM", "comparison": "Same checkpoint/all227parameters, input/dtype/config/device. Allbufferstate identity source/invariant proof plusactualonline113; primaryoffline112 directNOT_COLLECTED preserved.", "run_id": "b_r394_native_sequence_reward_online"}; {"l2": "Complete descriptive Max/Mean/P99/RMSE/relative/NF; observed zeroerrors, no inventedatol/rtol or numericalthresholdPASS."} | 98dff2a / 2e46cfc / 5764124 | ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/pooling/reward/sequence_reward_offline.py` / cuda | reason: Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.; target_level: L2; command: Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure; reference_command: Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records | Unverified (previous baseline: Blocked); ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/pooling/reward/sequence_reward_online.py` / cuda | reason: Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.; target_level: L2; command: Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure; reference_command: Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records | Unverified (previous baseline: Blocked); ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/reward/sequence_reward_offline.py` / cuda | reason: All2officialsources completeatdeclaredoriginalSkywork model, actualCUDA completeL1/L2/state/lifecycle. Missingdirectofflineprivatebuffers disclosed with independentlycheckedinvariantproof; no contractwaiver.; target_level: L2; command: python &lt;private-official-runner> jittor offline; originalsequence_reward main; original4prompts or2HTTPrequestforms; exactfrozencommands/config retained.; reference_command: Same originalmain anddeclaredmodel/config/input in independentNative environment. | Verified (previous baseline: Blocked); ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Complete selected two-source sequenceRewardtask, not tokenreward or allrewardmodels. |
+| `example:examples/pooling/reward/sequence_reward_online.py` / cuda | reason: All2officialsources completeatdeclaredoriginalSkywork model, actualCUDA completeL1/L2/state/lifecycle. Missingdirectofflineprivatebuffers disclosed with independentlycheckedinvariantproof; no contractwaiver.; target_level: L2; command: python &lt;private-official-runner> jittor online; originalsequence_reward main; original4prompts or2HTTPrequestforms; exactfrozencommands/config retained.; reference_command: Same originalmain anddeclaredmodel/config/input in independentNative environment. | Verified (previous baseline: Blocked); ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Complete selected two-source sequenceRewardtask, not tokenreward or allrewardmodels. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`d2d4f6a`](https://github.com/JittorEcosystem/jittor-vllm/commit/d2d4f6a6a2db1e53a3fb719594e257ef0ab0d369)
+- vLLM integration: [`2b486f8`](https://github.com/JittorEcosystem/jittor-vllm/commit/2b486f88fd1210610869071f1911044f2720ae5e)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -16026,6 +16026,164 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 <a id="execution-b-r393-jittor-integrated-bfloat16"></a>
 
 ### Jittor — b r393 jittor integrated bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r394-native-sequence-reward-offline"></a>
+
+### PyTorch — b r394 native sequence reward offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r394-jittor-sequence-reward-offline"></a>
+
+### Jittor — b r394 jittor sequence reward offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixoutputs6144headinputvalues totalexact with complete descriptiveabsolute/relative/NF. Gradient/Processedgenerationlogits/KVdecode N/A pureinferencepooling. Offline112privatebuffers NOT_COLLECTED, explicitsame-configsourceinvariant stateproof retained.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| reward_scalars (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_input (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"generation_tokens": "N/A pooling-only scalar output", "online_HTTP_bodies_usage_exact": false, "raw_row_alignment": "Unique monotonic scalar-sigmoid ranking; not directlycaptured schedulerIDs", "requests": 4, "scalar_results_exact": true, "source_offline_full_prompt_ids_exact": true}
+Nonfinite: {"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r394-native-sequence-reward-online"></a>
+
+### PyTorch — b r394 native sequence reward online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r394-jittor-sequence-reward-online"></a>
+
+### Jittor — b r394 jittor sequence reward online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixoutputs6144headinputvalues totalexact with complete descriptiveabsolute/relative/NF. Gradient/Processedgenerationlogits/KVdecode N/A pureinferencepooling. Offline112privatebuffers NOT_COLLECTED, explicitsame-configsourceinvariant stateproof retained.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| reward_scalars (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_input (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"generation_tokens": "N/A pooling-only scalar output", "online_HTTP_bodies_usage_exact": true, "raw_row_alignment": "Unique monotonic scalar-sigmoid ranking; not directlycaptured schedulerIDs", "requests": 2, "scalar_results_exact": true, "source_offline_full_prompt_ids_exact": false}
+Nonfinite: {"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r394-native-integrated-fresh-dtype"></a>
+
+### PyTorch — b r394 native integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r394-jittor-integrated-fresh-dtype"></a>
+
+### Jittor — b r394 jittor integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r394-jittor-integrated-float32"></a>
+
+### Jittor — b r394 jittor integrated float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r394-jittor-integrated-float16"></a>
+
+### Jittor — b r394 jittor integrated float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r394-jittor-integrated-bfloat16"></a>
+
+### Jittor — b r394 jittor integrated bfloat16
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|

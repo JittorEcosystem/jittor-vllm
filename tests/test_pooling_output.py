@@ -132,3 +132,41 @@ def test_non_selected_scope_keeps_original_meta_path(fixture,monkeypatch):
         product.patch_pooling_output_metadata(module)
         with module.no_init_weights(owner,lambda h:h,targets=(Head,)):owner.assign('head',head)
     assert head.requested_device=='meta'
+
+
+@pytest.mark.parametrize('problem', [None, 'quant', 'runner', 'convert', 'dtype',
+                                    'architecture', 'model_type', 'num_labels',
+                                    'hidden_size', 'num_hidden_layers', 'vocab_size',
+                                    'classifier_from_token', 'method', 'other_model'])
+def test_selected_reward_scope_is_bounded(monkeypatch, problem):
+    class Qwen3: pass
+    class Vision: pass
+    hf = SimpleNamespace(architectures=['Qwen3ForSequenceClassification'],
+                         model_type='qwen3', num_labels=1, hidden_size=1024,
+                         num_hidden_layers=28, vocab_size=151936)
+    mc = SimpleNamespace(runner_type='pooling', convert_type='classify',
+                         dtype='torch.float32', hf_config=hf)
+    config = SimpleNamespace(model_config=mc, quant_config=None)
+    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'}))))
+    modules = {
+      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
+      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
+          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
+      'vllm.model_executor.models.qwen3_vl': SimpleNamespace(Qwen3VLForConditionalGeneration=Vision),
+      'vllm.model_executor.models.qwen3': SimpleNamespace(Qwen3ForCausalLM=Qwen3),
+    }
+    for name, module in modules.items():monkeypatch.setitem(sys.modules,name,module)
+    owner=Qwen3()
+    if problem=='quant':config.quant_config=object()
+    elif problem=='runner':mc.runner_type='generate'
+    elif problem=='convert':mc.convert_type='embed'
+    elif problem=='dtype':mc.dtype='torch.bfloat16'
+    elif problem=='architecture':hf.architectures=['Qwen3ForCausalLM']
+    elif problem in ('model_type', 'num_labels', 'hidden_size', 'num_hidden_layers', 'vocab_size'):
+        setattr(hf,problem,'unsupported')
+    elif problem in ('classifier_from_token','method'):setattr(hf,problem,'conversion')
+    elif problem=='other_model':owner=Module()
+    actual=product._scope(owner,(Logits,Head))
+    assert actual == ((Logits,Head,Method) if problem is None else None)
