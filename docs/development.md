@@ -189,3 +189,7 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 分页入口除全局窗口外，支持`causal=True`及`window_size=(left,0)`，其中`-1 <= left <= 2**31-2`；`left=-1`表示无左界，其他值表示当前Key位置左侧可见的Token数。直接将原二元组转发给固定上游`unified_attention`，其窗口宽度为`left+1`，保留底部右对齐、GQA、原页表与输出存储。没有新增Attention公式或KV副本；Q长于KV的空前缀仍由原有零行补齐处理。非因果局部窗口、任意非零/无限右窗口、非整数或越界窗口明确拒绝，不声明一般非对称窗口支持。局部CUDA配对限FP16/BF16及声明布局，不等于完整FlashAttention后端、训练、编译或性能验收。
 
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
+
+### MoE ReLU2 输出兼容
+
+仅在固定 `fused_moe.activation.apply_moe_activation` 的 `RELU2_NO_MUL` CUDA 分支补齐 `square(out=...)` 所需计算：一个 Triton Kernel 将输入原位更新为 ReLU，再将平方写入原输出。支持同设备、同 shape/dtype 的连续二维 FP32/FP16/BF16 Tensor，保留输入/输出的完整别名和偏移，拒绝部分重叠；输入与输出完全重合时最终输入为平方，与 Native 一致。负零变正零、NaN/Inf 传播及低精度最终舍入均有配对检查。外部写入前完成惰性读取，不分配激活规模临时量。其他激活分支和全局 `torch.square` 不变；此为推理路径，未声明训练、编译或完整 MoE 模型/吞吐验收。
