@@ -665,7 +665,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r99 jittor vision embedding offline](#execution-r99-jittor-vision-embedding-offline) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r383 jittor vision offline](#execution-b-r383-jittor-vision-offline)<br>[Jittor — b r383 jittor vision online](#execution-b-r383-jittor-vision-online) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -673,13 +673,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/pooling/embed/vision_embedding_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "file_manifest_artifact": "private-evidence:r99/MODEL_IDENTITY.json", "file_manifest_sha256": "1dcb3fbb8db91bc64eabb1bf1266d093f09985f6a79f6face0d991b142960556", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Three original qwen3_vl branch text/image/image+text embedding calls; original cat_snow image and original prompts unchanged.", "max_model_len": 8192, "max_num_seqs": 1, "mm_encoder_attn_backend": "TORCH_SDPA", "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Same checkpoint, original image, inputs, BF16/TP1/eager, seed, attention backends and physical GPU; Native complete, Jittor construction fails.", "run_id": "r99_native_vision_embedding_offline"}; {"l2": "NOT_EVALUATED; all paired errors NOT_COLLECTED because no Jittor embedding outputs. No bitwise or new numerical threshold."} | 98dff2a / 0a23c24 / 5ae6632 | ["Actual Jittor L1 FAIL during converted Qwen3VL model construction: upstream submodule registration hook calls torch.nn.Module.to('meta'), rejected by public Framework. Owner and EngineCore exit 1; no embedding request completes.", "Native original qwen3_vl branch completes text, original cat_snow image, and image+text requests; three finite 2048-element vectors, CUDA BF16, owner/Core exit 0. Both backends used identical constructor settings and decoded original-image hash.", "Sibling vision_embedding_online.py is NOT_RUN because its converted pooling server has the same failed constructor prerequisite. Do not count unexecuted HTTP requests as additional client failures or assume they passed.", "L2 NOT_EVALUATED/NOT_COLLECTED: no Jittor embeddings, so Max/Mean/P99/RMSE/relative errors and cross-backend numerical/Token agreement are unavailable. Native vectors alone are not paired numerical evidence. Jittor fallback and post-load parameter placement were not captured.", "Representative Qwen3-VL-2B-Instruct with explicit convert=embed only; not the dedicated trained Qwen3-VL-Embedding-2B, VLM2Vec, CLIP, SigLIP or E5 checkpoints. No embedding-quality equivalence, default compilation, other dtype, or universal model claim.", "Known meta-conversion root in a newly affected workflow; safe Adapter-only alternative NOT_EVALUATED, not proven impossible. No draft PR #56/#68, stub opt-in, Framework edit or assertion change used."] |
-| `example:examples/pooling/embed/vision_embedding_online.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "convert": "embed", "scope": "Planned same checkpoint as Offline, not the dedicated trained embedding model."}], "parameters": {"attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "input": "Planned original qwen3_vl Online text/image/image+text messages; no Online HTTP request executed.", "runner": "pooling", "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM", "status": "NOT_RUN_FOR_ONLINE; Offline Native success is separate evidence."}; {"l2": "NOT_EVALUATED; both Online outputs NOT_COLLECTED."} | 98dff2a / 0a23c24 / 5ae6632 | ["No Online server or client run is claimed. The same selected Qwen3VL convert=embed constructor fails in actual Offline Jittor at Module.to('meta'); this is prerequisite evidence only, not an independently observed HTTP failure.", "Original Online qwen3_vl branch still requires model listing and all three text/image/image+text embedding requests. All are NOT_RUN; no Online fallback, device, exit or numerical observations are available.", "The original dedicated Qwen3-VL-Embedding-2B and alternative trained embedding checkpoints remain untested; no claim that every model or possible Adapter workaround is blocked."] |
+| `example:examples/pooling/embed/vision_embedding_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "file_manifest_artifact": "private-evidence:support-vision-final-independent-b-r383/CURRENT_ACTUAL_MODEL_AND_TOKENIZER_IDENTITY.json", "file_manifest_sha256": "34f95d754ed388e594ccf967e2fa2941a42368d0641f60a450dfee16f6169b51", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Unmodified officialqwen3_vl text/image/image+text paths; originalcat_snow image andprompts. Onlineexplicitport-onlyloopbackremap preservesHTTPsemanticpayloads.", "limit_mm_per_prompt": {"image": 1}, "max_model_len": 8192, "max_num_seqs": 1, "mm_encoder_attn_backend": "TORCH_SDPA", "mm_processor_kwargs": {"max_pixels": 262144}, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Samecheckpoint/inputs/compute/dtype/GPU; frozenNativeoffline03 originalprofilebudget retained, full13processedfields/860811elements+promptIDs equivalent; no historyrewrite.", "run_id": "b_r383_native_vision_offline"}; {"l2": "DESCRIPTIVE_COMPLETE; no maintained numericatol/rtol. All6fullpairedvectors across2mains audited; no bitwise,qualityequivalence,or numericalthresholdPASS claim."} | 98dff2a / 2e46cfc / 2464c3c | ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."] |
+| `example:examples/pooling/embed/vision_embedding_online.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "file_manifest_artifact": "private-evidence:support-vision-final-independent-b-r383/CURRENT_ACTUAL_MODEL_AND_TOKENIZER_IDENTITY.json", "file_manifest_sha256": "34f95d754ed388e594ccf967e2fa2941a42368d0641f60a450dfee16f6169b51", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Unmodified officialqwen3_vl text/image/image+text paths; originalcat_snow image andprompts. Onlineexplicitport-onlyloopbackremap preservesHTTPsemanticpayloads.", "limit_mm_per_prompt": {"image": 1}, "max_model_len": 8192, "max_num_seqs": 1, "mm_encoder_attn_backend": "TORCH_SDPA", "mm_processor_kwargs": {"max_pixels": 262144}, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Samecheckpoint/inputs/compute/dtype/GPU; frozenNativeoffline03 originalprofilebudget retained, full13processedfields/860811elements+promptIDs equivalent; no historyrewrite.", "run_id": "b_r383_native_vision_online"}; {"l2": "DESCRIPTIVE_COMPLETE; no maintained numericatol/rtol. All6fullpairedvectors across2mains audited; no bitwise,qualityequivalence,or numericalthresholdPASS claim."} | 98dff2a / 2e46cfc / 2464c3c | ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/pooling/embed/vision_embedding_offline.py` / cuda | reason: Native completed all three selected original Offline calls; public Jittor converted-model constructor fails. Sibling Online remains prerequisite-blocked, not executed.; target_level: L2; command: python &lt;private-runner>/run_official.py jittor jittor_official_01; reference_command: python &lt;private-runner>/run_official.py native native_official_01 | Unverified (previous baseline: Blocked); ["Actual Jittor L1 FAIL during converted Qwen3VL model construction: upstream submodule registration hook calls torch.nn.Module.to('meta'), rejected by public Framework. Owner and EngineCore exit 1; no embedding request completes.", "Native original qwen3_vl branch completes text, original cat_snow image, and image+text requests; three finite 2048-element vectors, CUDA BF16, owner/Core exit 0. Both backends used identical constructor settings and decoded original-image hash.", "Sibling vision_embedding_online.py is NOT_RUN because its converted pooling server has the same failed constructor prerequisite. Do not count unexecuted HTTP requests as additional client failures or assume they passed.", "L2 NOT_EVALUATED/NOT_COLLECTED: no Jittor embeddings, so Max/Mean/P99/RMSE/relative errors and cross-backend numerical/Token agreement are unavailable. Native vectors alone are not paired numerical evidence. Jittor fallback and post-load parameter placement were not captured.", "Representative Qwen3-VL-2B-Instruct with explicit convert=embed only; not the dedicated trained Qwen3-VL-Embedding-2B, VLM2Vec, CLIP, SigLIP or E5 checkpoints. No embedding-quality equivalence, default compilation, other dtype, or universal model claim.", "Known meta-conversion root in a newly affected workflow; safe Adapter-only alternative NOT_EVALUATED, not proven impossible. No draft PR #56/#68, stub opt-in, Framework edit or assertion change used."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/pooling/embed/vision_embedding_online.py` / cuda | reason: Same declared BF16 converted-checkpoint pooling constructor already fails in Offline. Avoid repeating known initialization failure; retain exact Online requirements.; target_level: L2; command: python vision_embedding_online.py --model qwen3_vl; prerequisite: same declared Jittor pooling server, not launched; reference_command: python vision_embedding_online.py --model qwen3_vl; prerequisite: same declared Native pooling server, not launched | Blocked; ["No Online server or client run is claimed. The same selected Qwen3VL convert=embed constructor fails in actual Offline Jittor at Module.to('meta'); this is prerequisite evidence only, not an independently observed HTTP failure.", "Original Online qwen3_vl branch still requires model listing and all three text/image/image+text embedding requests. All are NOT_RUN; no Online fallback, device, exit or numerical observations are available.", "The original dedicated Qwen3-VL-Embedding-2B and alternative trained embedding checkpoints remain untested; no claim that every model or possible Adapter workaround is blocked."]; Prerequisite BLOCKED only; no run_id and no fabricated Online result. |
+| `example:examples/pooling/embed/vision_embedding_offline.py` / cuda | reason: All text/image/image+text requests in both officialsources completed at declaredexistingrepresentative; retained numeric/processvariations, no inventedthreshold.; target_level: L2; command: python &lt;private-official-runner> jittor offline; unchangedofficialqwen3_vl main anddeclaredpublicdeploymentconfig; exactsource/config/commands hashedprivately.; reference_command: Sameofficialmain/model/semanticinputs in independentNative environment; originalNativeoffline03 profileconfig preserved with actualforwardequivalenceproof. | Verified (previous baseline: Blocked); ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Complete selected two-source VisionEmbeddingworkflow, all3modalities, fullvectors audited; not universalmodel/quality/determinism. |
+| `example:examples/pooling/embed/vision_embedding_online.py` / cuda | reason: All text/image/image+text requests in both officialsources completed at declaredexistingrepresentative; retained numeric/processvariations, no inventedthreshold.; target_level: L2; command: python &lt;private-official-runner> jittor online; unchangedofficialqwen3_vl main anddeclaredpublicdeploymentconfig; exactsource/config/commands hashedprivately.; reference_command: Sameofficialmain/model/semanticinputs in independentNative environment; originalNativeoffline03 profileconfig preserved with actualforwardequivalenceproof. | Verified; ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Complete selected two-source VisionEmbeddingworkflow, all3modalities, fullvectors audited; not universalmodel/quality/determinism. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`a865ef9`](https://github.com/JittorEcosystem/jittor-vllm/commit/a865ef905c80855735a818c94ad8670a1a70c9bb)
+- vLLM integration: [`b6d64eb`](https://github.com/JittorEcosystem/jittor-vllm/commit/b6d64ebd6211325c337934898eb322a4552d6a9a)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -14918,5 +14918,275 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM Not recorded, torch API Not recorded.
 
+
+<a id="execution-b-r381-native-prefill-official-and-local"></a>
+
+### PyTorch — b r381 native prefill official and local
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 12 |
+
+<a id="execution-b-r381-jittor-prefill-official-and-local"></a>
+
+### Jittor — b r381 jittor prefill official and local
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 12 |
+
+<a id="execution-b-r381-native-integrated-fresh-dtype"></a>
+
+### PyTorch — b r381 native integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r381-jittor-integrated-fresh-dtype"></a>
+
+### Jittor — b r381 jittor integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r381-jittor-integrated-float32"></a>
+
+### Jittor — b r381 jittor integrated float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r381-jittor-integrated-float16"></a>
+
+### Jittor — b r381 jittor integrated float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r381-jittor-integrated-bfloat16"></a>
+
+### Jittor — b r381 jittor integrated bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r383-native-vision-offline"></a>
+
+### PyTorch — b r383 native vision offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r383-jittor-vision-offline"></a>
+
+### Jittor — b r383 jittor vision offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero/NF/norm/cosine. No gradient forpureinference. Raw/ProcessedLogits/KV N/A forpooling; onlineCoreIDs notdirectlycollected. Crossprocess Jitvisualvectorvariation UNKNOWN retained.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| text (float32) | 2.9802322387695312e-08 | 1.0101519620775434e-09 | 7.450580596923828e-09 | 2.1128942166774164e-09 | Not recorded |
+| image (float32) | 0.014384031295776367 | 0.0012435324246071744 | 0.006489023100584743 | 0.0017732335703939451 | Not recorded |
+| image+text (float32) | 0.00917486846446991 | 0.0008270256647842089 | 0.003317501563578842 | 0.0010970559780036535 | Not recorded |
+
+Discrete: {"dimensions_exact": true, "full_processor_elements_equivalent": 860811, "full_processor_fields_equivalent": 13, "matched_input_kinds": ["text", "image", "image+text"], "offline_full_prompt_ids_equal": true, "original_prompt_usage": [26, 91, 98], "scope": "No generation Token comparison for pooling-only output. No new tolerance."}
+Nonfinite: {"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r383-native-vision-online"></a>
+
+### PyTorch — b r383 native vision online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r383-jittor-vision-online"></a>
+
+### Jittor — b r383 jittor vision online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero/NF/norm/cosine. No gradient forpureinference. Raw/ProcessedLogits/KV N/A forpooling; onlineCoreIDs notdirectlycollected. Crossprocess Jitvisualvectorvariation UNKNOWN retained.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| text (float32) | 2.9802322387695312e-08 | 1.0101519620775434e-09 | 7.450580596923828e-09 | 2.1128942166774164e-09 | Not recorded |
+| image (float32) | 0.013738751411437988 | 0.0012278685728910332 | 0.006527678612619634 | 0.001743024925777515 | Not recorded |
+| image+text (float32) | 0.018559813499450684 | 0.0008134863352986521 | 0.003522806046530604 | 0.0011703865148992073 | Not recorded |
+
+Discrete: {"dimensions_exact": true, "full_processor_elements_equivalent": 860811, "full_processor_fields_equivalent": 13, "matched_input_kinds": ["text", "image", "image+text"], "offline_full_prompt_ids_equal": "NOT_DIRECTLY_COLLECTED_AT_CORE; completeHTTPmessages/usage equal and fulltokenizerinputproof retained", "original_prompt_usage": [26, 91, 98], "scope": "No generation Token comparison for pooling-only output. No new tolerance."}
+Nonfinite: {"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r383-native-integrated-fresh-dtype"></a>
+
+### PyTorch — b r383 native integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r383-jittor-integrated-fresh-dtype"></a>
+
+### Jittor — b r383 jittor integrated fresh dtype
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r383-jittor-integrated-float32"></a>
+
+### Jittor — b r383 jittor integrated float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r383-jittor-integrated-float16"></a>
+
+### Jittor — b r383 jittor integrated float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r383-jittor-integrated-bfloat16"></a>
+
+### Jittor — b r383 jittor integrated bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

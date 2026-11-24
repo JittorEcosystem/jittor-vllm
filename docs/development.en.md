@@ -226,6 +226,30 @@ In addition to global windows, the paged entry accepts `causal=True` with `windo
 
 For caller-provided output, public `jt.sync_all(True)` completes old readers before external Triton stores, preventing a lazy clone from observing new values. Output storage is not rebound and no full KV/output copy is made. Newly allocated output needs no old-reader barrier. This synchronization also applies to existing global-window calls; its latency is unbenchmarked and CUDA Graph capture is not claimed.
 
+## Discarded Qwen3-VL pooling output heads
+
+For the pinned unquantized Qwen3-VL `convert=embed` pooling constructor only, the adapter preserves discarded output-head metadata using independent CPU parameters of the same shape/dtype. It does not implement meta tensors. The skipped head remains non-callable and excluded from model parameter traversal and loading. Its undefined CPU values are never model weights. Independent parameter references avoid moving or changing a tied input embedding. Known parameter metadata and the original head/quant-method objects remain intact; unknown parameter metadata, child/buffer state and quantized paths are rejected or retain the upstream path. Normal models and unrelated `no_init_weights` contexts are unchanged. This can retain approximately one vocabulary-head allocation in host memory; GPU residency and model outputs require separate CUDA acceptance. It is not a training, quantized-model, or general meta-device claim.
+
+## DSA Prefill TopK private entry point
+
+CUDA `_C.top_k_per_row_prefill` now selects from each FP32 row's explicit
+`[rowStart,rowEnd)` interval, returning int32 indices relative to `rowStart`.
+Short and empty intervals preserve Native's sequential indices and `-1` padding;
+long intervals select exact TopK scores. Native does not specify long-row order
+or tie membership, so comparisons use sets and scores. Both zero signs compare
+as equal; this implementation breaks ties by lower relative index.
+
+The bounded implementation accepts at most 32768 columns and TopK 4096,
+contiguous int32 bounds/output, and actual nonnegative input strides. Output
+storage, offsets, aliases and surrounding bytes are preserved; output must not
+overlap any input. A device validation pass rejects invalid intervals and
+nonfinite scores in long intervals before any output write. Short intervals do
+not read scores, and unused columns may contain NaN/Inf. Exact tiled TopK merges
+sort at most 8192 uint64 keys at once, with only a four-byte status per row in
+global scratch. Status readback and public `jt.sync_all(True)` complete pending
+old readers before external writes. These synchronizations and sorting costs
+have no performance acceptance. This private binding does not change Framework,
+Decode/persistent/cooperative TopK, or establish complete DSA model support.
 V2 EncoderDecoder length metadata on the CUDA adapter uses an explicit NumPy array and the public `copy_` operation to publish into the original GPU int32 vector, including its zeroed tail. This avoids treating a `Tensor.numpy()` snapshot as a writable view. The source/signature-guarded change is limited to that model-state method and preserves returned GPU slices, cross-attention groups and the original allocation. It does not alter Framework, global Tensor/NumPy or legacy V1 behavior, and is not by itself Speech Support acceptance.
 
 ## Vocabulary shard embedding binding
