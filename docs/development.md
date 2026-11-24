@@ -177,3 +177,9 @@ CUDA私有`_C.top_k_per_row_decode`为FP32 logits和int32长度/输出提供独�
 ## 显式Head轴的RoPE适配
 
 vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入。Adapter保留原position网格，仅将额外Head轴合入末维，再调用公开`jt.nn.rotary_embedding`并恢复原输出形状；Q/K分别处理，支持不同Head数。已打包输入保留原调用布局，`key=None`保留上游路径。仅修复vLLM调用布局，不修改Framework、旋转公式或缓存生成。含padding的输入reshape可能产生紧凑临时副本；输出为新结果，不写入原Q/K或padding，不新增CUDA原位别名承诺。验证限于基础RoPE、FP32/BF16及声明的完整/部分旋转配置，不扩大为所有RoPE变体、完整模型或性能验收。
+
+## DSA persistent TopK入口
+
+私有`_C.persistent_topk`为原生CUDA FP32 logits、int32逐行长度与输出补齐独立ABI，K限定512/1024/2048，最多32768列与同范围`max_seq_len`提示。连续一维或二维长度按行展开，不使用Decode入口的一维推测长度偏移。复用精确CUDA分块选择实现；短行顺序输出有效范围并补`-1`，长行按分数选择，Native不保证长行索引整体顺序或并列成员身份。有效长度须非负且不超过行宽；选择分支有效前缀须有限。logits末维stride须为1，可有行间隙，连续输出原位写入；输入输出及工作区不得重叠。
+
+工作区是Native算法的临时scratch而非跨调用状态；此实现不使用或修改调用方uint8工作区，重复调用直接读取新长度和分数。选择前复用公开同步与设备验证，保留旧读取者、输出偏移及别名，不复制整份logits或输出。该实现采用普通Triton精确选择，不复现Native持久/协作Kernel调度；存在同步和排序开销，未承诺性能、图捕获或完整DSA模型支持。未新增通用TopK或Framework接口，不改变既有Decode TopK实现。
