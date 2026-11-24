@@ -105,10 +105,28 @@ def patch_rotary_embedding(module):
             cache = self._match_cos_sin_cache_dtype(query)
             if cache is None:
                 cache = self.cos_sin_cache
-            return jt.nn.rotary_embedding(
-                positions, query, key, cache,
+            # vLLM accepts explicit Head axes as well as packed token rows.
+            # jt.nn interprets the last axis as heads * head_size; passing
+            # [B,S,H,D] unchanged would turn H into extra token positions.
+            # Preserve the position grid; only collapse explicit Head axes,
+            # leaving existing packed-layout dispatch and rounding unchanged.
+            token_count = int(positions.numel())
+
+            def packed(value):
+                if token_count and value.numel() != token_count * int(value.shape[-1]):
+                    return value.reshape(tuple(positions.shape) + (-1,))
+                return value
+
+            packed_query, packed_key = packed(query), packed(key)
+            rotated_query, rotated_key = jt.nn.rotary_embedding(
+                positions, packed_query, packed_key, cache,
                 head_size=self.head_size, rotary_dim=self.rotary_dim,
                 is_neox=self.is_neox_style)
+            if packed_query is not query:
+                rotated_query = rotated_query.reshape(query.shape)
+            if packed_key is not key:
+                rotated_key = rotated_key.reshape(key.shape)
+            return rotated_query, rotated_key
         return original(self, positions, query, key)
 
     original_inv_freq = getattr(layer, "_compute_inv_freq", None)

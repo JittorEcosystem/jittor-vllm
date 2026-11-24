@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`cb83718`](https://github.com/JittorEcosystem/jittor-vllm/commit/cb837180b89212c6a057ebf784f006d8cbbe9caa)
+- vLLM 集成: [`9e0ce9e`](https://github.com/JittorEcosystem/jittor-vllm/commit/9e0ce9eece30ba4ac7f96419fc95992f8d07104d)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -13867,6 +13867,170 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r367-native-rope-official"></a>
+
+### PyTorch：b r367 native rope official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 6 |
+
+<a id="execution-b-r367-native-rope-runtime"></a>
+
+### PyTorch：b r367 native rope runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r367-jittor-rope-official"></a>
+
+### Jittor：b r367 jittor rope official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 6 |
+
+<a id="execution-b-r367-jittor-rope-runtime"></a>
+
+### Jittor：b r367 jittor rope runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants or69taskpromotion. Exactofficial FP32/BF16 tolerances retained,notbitwise criterion.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| rope_heads3d_False_64_64_float32_q_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads3d_False_64_64_float32_k_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_64_64_bfloat16_q_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_64_64_bfloat16_k_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_80_32_float32_q_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_80_32_float32_k_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_packed2d_True_64_32_float32_q_output.npy (float32) | 2.384185791015625e-07 | 5.313389313717683e-09 | 1.1920928955078125e-07 | 2.313408056063425e-08 | 1.668114889034247e-07 |
+| rope_packed2d_True_64_32_float32_k_output.npy (float32) | 2.384185791015625e-07 | 4.506243082384269e-09 | 1.1920928955078125e-07 | 2.2772614455438026e-08 | 3.755324237017318e-07 |
+| rope_packed3d_True_64_64_bfloat16_q_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_packed3d_True_64_64_bfloat16_k_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_padded4d_False_80_32_bfloat16_q_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_padded4d_False_80_32_bfloat16_k_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"GQA_heads": "5/2", "all48_input_output_artifacts_reviewed": true, "all_elements_within_original_official_tolerance": true, "all_inputs_positions_cache_fullbacking_equal": true, "full_output_array_pairs": 12, "full_output_elements": 17472, "outputshape_dtype_CUDA_inputpointers_padding_partialtails": "PASS"}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r367-native-key-none-compatibility"></a>
+
+### PyTorch：b r367 native key none compatibility
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 1 |
+
+<a id="execution-b-r367-native-fp16-compatibility"></a>
+
+### PyTorch：b r367 native fp16 compatibility
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-b-r367-jittor-key-none-compatibility"></a>
+
+### Jittor：b r367 jittor key none compatibility
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 1 |
+
+<a id="execution-b-r367-jittor-fp16-compatibility"></a>
+
+### Jittor：b r367 jittor fp16 compatibility
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r367-jittor-rope-runtime-float32"></a>
+
+### Jittor：b r367 jittor rope runtime float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r367-jittor-rope-runtime-bfloat16"></a>
+
+### Jittor：b r367 jittor rope runtime bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
