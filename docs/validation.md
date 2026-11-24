@@ -665,7 +665,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r99 jittor vision embedding offline](#execution-r99-jittor-vision-embedding-offline) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r383 jittor vision offline](#execution-b-r383-jittor-vision-offline)<br>[Jittor：b r383 jittor vision online](#execution-b-r383-jittor-vision-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -673,13 +673,13 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/pooling/embed/vision_embedding_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "file_manifest_artifact": "private-evidence:r99/MODEL_IDENTITY.json", "file_manifest_sha256": "1dcb3fbb8db91bc64eabb1bf1266d093f09985f6a79f6face0d991b142960556", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Three original qwen3_vl branch text/image/image+text embedding calls; original cat_snow image and original prompts unchanged.", "max_model_len": 8192, "max_num_seqs": 1, "mm_encoder_attn_backend": "TORCH_SDPA", "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM", "comparison": "Same checkpoint, original image, inputs, BF16/TP1/eager, seed, attention backends and physical GPU; Native complete, Jittor construction fails.", "run_id": "r99_native_vision_embedding_offline"}; {"l2": "NOT_EVALUATED; all paired errors NOT_COLLECTED because no Jittor embedding outputs. No bitwise or new numerical threshold."} | 98dff2a / 0a23c24 / 5ae6632 | ["Actual Jittor L1 FAIL during converted Qwen3VL model construction: upstream submodule registration hook calls torch.nn.Module.to('meta'), rejected by public Framework. Owner and EngineCore exit 1; no embedding request completes.", "Native original qwen3_vl branch completes text, original cat_snow image, and image+text requests; three finite 2048-element vectors, CUDA BF16, owner/Core exit 0. Both backends used identical constructor settings and decoded original-image hash.", "Sibling vision_embedding_online.py is NOT_RUN because its converted pooling server has the same failed constructor prerequisite. Do not count unexecuted HTTP requests as additional client failures or assume they passed.", "L2 NOT_EVALUATED/NOT_COLLECTED: no Jittor embeddings, so Max/Mean/P99/RMSE/relative errors and cross-backend numerical/Token agreement are unavailable. Native vectors alone are not paired numerical evidence. Jittor fallback and post-load parameter placement were not captured.", "Representative Qwen3-VL-2B-Instruct with explicit convert=embed only; not the dedicated trained Qwen3-VL-Embedding-2B, VLM2Vec, CLIP, SigLIP or E5 checkpoints. No embedding-quality equivalence, default compilation, other dtype, or universal model claim.", "Known meta-conversion root in a newly affected workflow; safe Adapter-only alternative NOT_EVALUATED, not proven impossible. No draft PR #56/#68, stub opt-in, Framework edit or assertion change used."] |
-| `example:examples/pooling/embed/vision_embedding_online.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "convert": "embed", "scope": "Planned same checkpoint as Offline, not the dedicated trained embedding model."}], "parameters": {"attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "input": "Planned original qwen3_vl Online text/image/image+text messages; no Online HTTP request executed.", "runner": "pooling", "tensor_parallel_size": 1}} | {"backend": "Independent Native PyTorch-vLLM", "status": "NOT_RUN_FOR_ONLINE; Offline Native success is separate evidence."}; {"l2": "NOT_EVALUATED; both Online outputs NOT_COLLECTED."} | 98dff2a / 0a23c24 / 5ae6632 | ["No Online server or client run is claimed. The same selected Qwen3VL convert=embed constructor fails in actual Offline Jittor at Module.to('meta'); this is prerequisite evidence only, not an independently observed HTTP failure.", "Original Online qwen3_vl branch still requires model listing and all three text/image/image+text embedding requests. All are NOT_RUN; no Online fallback, device, exit or numerical observations are available.", "The original dedicated Qwen3-VL-Embedding-2B and alternative trained embedding checkpoints remain untested; no claim that every model or possible Adapter workaround is blocked."] |
+| `example:examples/pooling/embed/vision_embedding_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "file_manifest_artifact": "private-evidence:support-vision-final-independent-b-r383/CURRENT_ACTUAL_MODEL_AND_TOKENIZER_IDENTITY.json", "file_manifest_sha256": "34f95d754ed388e594ccf967e2fa2941a42368d0641f60a450dfee16f6169b51", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Unmodified officialqwen3_vl text/image/image+text paths; originalcat_snow image andprompts. Onlineexplicitport-onlyloopbackremap preservesHTTPsemanticpayloads.", "limit_mm_per_prompt": {"image": 1}, "max_model_len": 8192, "max_num_seqs": 1, "mm_encoder_attn_backend": "TORCH_SDPA", "mm_processor_kwargs": {"max_pixels": 262144}, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Samecheckpoint/inputs/compute/dtype/GPU; frozenNativeoffline03 originalprofilebudget retained, full13processedfields/860811elements+promptIDs equivalent; no historyrewrite.", "run_id": "b_r383_native_vision_offline"}; {"l2": "DESCRIPTIVE_COMPLETE; no maintained numericatol/rtol. All6fullpairedvectors across2mains audited; no bitwise,qualityequivalence,or numericalthresholdPASS claim."} | 98dff2a / 2e46cfc / 2464c3c | ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."] |
+| `example:examples/pooling/embed/vision_embedding_online.py` | {"models": [{"checkpoint": "Qwen/Qwen3-VL-2B-Instruct", "file_manifest_artifact": "private-evidence:support-vision-final-independent-b-r383/CURRENT_ACTUAL_MODEL_AND_TOKENIZER_IDENTITY.json", "file_manifest_sha256": "34f95d754ed388e594ccf967e2fa2941a42368d0641f60a450dfee16f6169b51", "revision": "89644892e4d85e24eaac8bacfd4f463576704203", "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "convert": "embed", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.35, "input": "Unmodified officialqwen3_vl text/image/image+text paths; originalcat_snow image andprompts. Onlineexplicitport-onlyloopbackremap preservesHTTPsemanticpayloads.", "limit_mm_per_prompt": {"image": 1}, "max_model_len": 8192, "max_num_seqs": 1, "mm_encoder_attn_backend": "TORCH_SDPA", "mm_processor_kwargs": {"max_pixels": 262144}, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Samecheckpoint/inputs/compute/dtype/GPU; frozenNativeoffline03 originalprofilebudget retained, full13processedfields/860811elements+promptIDs equivalent; no historyrewrite.", "run_id": "b_r383_native_vision_online"}; {"l2": "DESCRIPTIVE_COMPLETE; no maintained numericatol/rtol. All6fullpairedvectors across2mains audited; no bitwise,qualityequivalence,or numericalthresholdPASS claim."} | 98dff2a / 2e46cfc / 2464c3c | ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/embed/vision_embedding_offline.py` / cuda | reason: Native completed all three selected original Offline calls; public Jittor converted-model constructor fails. Sibling Online remains prerequisite-blocked, not executed.; target_level: L2; command: python &lt;private-runner>/run_official.py jittor jittor_official_01; reference_command: python &lt;private-runner>/run_official.py native native_official_01 | 未验证（旧基线：阻塞）; ["Actual Jittor L1 FAIL during converted Qwen3VL model construction: upstream submodule registration hook calls torch.nn.Module.to('meta'), rejected by public Framework. Owner and EngineCore exit 1; no embedding request completes.", "Native original qwen3_vl branch completes text, original cat_snow image, and image+text requests; three finite 2048-element vectors, CUDA BF16, owner/Core exit 0. Both backends used identical constructor settings and decoded original-image hash.", "Sibling vision_embedding_online.py is NOT_RUN because its converted pooling server has the same failed constructor prerequisite. Do not count unexecuted HTTP requests as additional client failures or assume they passed.", "L2 NOT_EVALUATED/NOT_COLLECTED: no Jittor embeddings, so Max/Mean/P99/RMSE/relative errors and cross-backend numerical/Token agreement are unavailable. Native vectors alone are not paired numerical evidence. Jittor fallback and post-load parameter placement were not captured.", "Representative Qwen3-VL-2B-Instruct with explicit convert=embed only; not the dedicated trained Qwen3-VL-Embedding-2B, VLM2Vec, CLIP, SigLIP or E5 checkpoints. No embedding-quality equivalence, default compilation, other dtype, or universal model claim.", "Known meta-conversion root in a newly affected workflow; safe Adapter-only alternative NOT_EVALUATED, not proven impossible. No draft PR #56/#68, stub opt-in, Framework edit or assertion change used."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/pooling/embed/vision_embedding_online.py` / cuda | reason: Same declared BF16 converted-checkpoint pooling constructor already fails in Offline. Avoid repeating known initialization failure; retain exact Online requirements.; target_level: L2; command: python vision_embedding_online.py --model qwen3_vl; prerequisite: same declared Jittor pooling server, not launched; reference_command: python vision_embedding_online.py --model qwen3_vl; prerequisite: same declared Native pooling server, not launched | 阻塞; ["No Online server or client run is claimed. The same selected Qwen3VL convert=embed constructor fails in actual Offline Jittor at Module.to('meta'); this is prerequisite evidence only, not an independently observed HTTP failure.", "Original Online qwen3_vl branch still requires model listing and all three text/image/image+text embedding requests. All are NOT_RUN; no Online fallback, device, exit or numerical observations are available.", "The original dedicated Qwen3-VL-Embedding-2B and alternative trained embedding checkpoints remain untested; no claim that every model or possible Adapter workaround is blocked."]; Prerequisite BLOCKED only; no run_id and no fabricated Online result. |
+| `example:examples/pooling/embed/vision_embedding_offline.py` / cuda | reason: All text/image/image+text requests in both officialsources completed at declaredexistingrepresentative; retained numeric/processvariations, no inventedthreshold.; target_level: L2; command: python &lt;private-official-runner> jittor offline; unchangedofficialqwen3_vl main anddeclaredpublicdeploymentconfig; exactsource/config/commands hashedprivately.; reference_command: Sameofficialmain/model/semanticinputs in independentNative environment; originalNativeoffline03 profileconfig preserved with actualforwardequivalenceproof. | 通过（旧基线：阻塞）; ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Complete selected two-source VisionEmbeddingworkflow, all3modalities, fullvectors audited; not universalmodel/quality/determinism. |
+| `example:examples/pooling/embed/vision_embedding_online.py` / cuda | reason: All text/image/image+text requests in both officialsources completed at declaredexistingrepresentative; retained numeric/processvariations, no inventedthreshold.; target_level: L2; command: python &lt;private-official-runner> jittor online; unchangedofficialqwen3_vl main anddeclaredpublicdeploymentconfig; exactsource/config/commands hashedprivately.; reference_command: Sameofficialmain/model/semanticinputs in independentNative environment; originalNativeoffline03 profileconfig preserved with actualforwardequivalenceproof. | 通过; ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Complete selected two-source VisionEmbeddingworkflow, all3modalities, fullvectors audited; not universalmodel/quality/determinism. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -755,7 +755,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r87 jittor sequence reward offline](#execution-r87-jittor-sequence-reward-offline) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r394 jittor sequence reward offline](#execution-b-r394-jittor-sequence-reward-offline)<br>[Jittor：b r394 jittor sequence reward online](#execution-b-r394-jittor-sequence-reward-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -763,13 +763,13 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/pooling/reward/sequence_reward_offline.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling", "max_model_len": 1024, "max_num_seqs": 2, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores.", "run_id": "r87_native_sequence_reward_offline"}; {"l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"} | 98dff2a / 0a23c24 / 81f5876 | ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."] |
-| `example:examples/pooling/reward/sequence_reward_online.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Four original offline prompts; original online input and chat messages, no generated-token output from pooling", "max_model_len": 1024, "max_num_seqs": 2, "runner": "pooling", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Both Native originals complete; four Offline plus two Online finite scalar scores. No matched Jittor scores.", "run_id": "r87_native_sequence_reward_online"}; {"l2": "NOT_EVALUATED: Jittor scalar rewards NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or threshold"} | 98dff2a / 0a23c24 / 81f5876 | ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."] |
+| `example:examples/pooling/reward/sequence_reward_offline.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-sequence-reward-meta-b2-r384/MODEL_IDENTITY_RECHECK.json", "file_manifest_sha256": "154ca1fae3336dc6ea07c6d994c948463c1d22ee17ea11eea3e5b8657cebf5e8", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "compilation_mode": 0, "convert": "classify", "dtype": "float32", "enforce_eager": true, "input": "All4originalprompts", "kv_cache_memory_bytes": 1073741824, "max_model_len": 1024, "max_num_batched_tokens": 2048, "max_num_seqs": 2, "model": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "official_sources": {"examples/pooling/reward/sequence_reward_offline.py": "02786ef5a978c906b8dfece6812ed303e0695832320cce068be43b08737ab77d"}, "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "runner": "pooling", "seed": 7, "tp": 1, "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}} | {"backend": "Native PyTorch vLLM", "comparison": "Same checkpoint/all227parameters, input/dtype/config/device. Allbufferstate identity source/invariant proof plusactualonline113; primaryoffline112 directNOT_COLLECTED preserved.", "run_id": "b_r394_native_sequence_reward_offline"}; {"l2": "Complete descriptive Max/Mean/P99/RMSE/relative/NF; observed zeroerrors, no inventedatol/rtol or numericalthresholdPASS."} | 98dff2a / 2e46cfc / 5764124 | ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."] |
+| `example:examples/pooling/reward/sequence_reward_online.py` | {"models": [{"checkpoint": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-sequence-reward-meta-b2-r384/MODEL_IDENTITY_RECHECK.json", "file_manifest_sha256": "154ca1fae3336dc6ea07c6d994c948463c1d22ee17ea11eea3e5b8657cebf5e8", "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}], "parameters": {"VLLM_USE_V2_MODEL_RUNNER": "0", "attention_backend": "TRITON_ATTN", "compilation_mode": 0, "convert": "classify", "dtype": "float32", "enforce_eager": true, "input": "Both originalcompletion-style andchat-style pooling HTTPbodies", "kv_cache_memory_bytes": 1073741824, "max_model_len": 1024, "max_num_batched_tokens": 2048, "max_num_seqs": 2, "model": "Skywork/Skywork-Reward-V2-Qwen3-0.6B", "official_sources": {"examples/pooling/reward/sequence_reward_online.py": "40dc5e1c7d31952b531b6639972660b717bea2920afd1c306b7f50cc8457f816"}, "revision": "8c14a4e9e6321deaf572544339b16b8d6bbe8886", "runner": "pooling", "seed": 7, "tp": 1, "weight_sha256": "3d69b6b2547da609fabfe9fe21bf7f860bf7ceb5e0bb0a06fcf45005b7076988"}} | {"backend": "Native PyTorch vLLM", "comparison": "Same checkpoint/all227parameters, input/dtype/config/device. Allbufferstate identity source/invariant proof plusactualonline113; primaryoffline112 directNOT_COLLECTED preserved.", "run_id": "b_r394_native_sequence_reward_online"}; {"l2": "Complete descriptive Max/Mean/P99/RMSE/relative/NF; observed zeroerrors, no inventedatol/rtol or numericalthresholdPASS."} | 98dff2a / 2e46cfc / 5764124 | ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/reward/sequence_reward_offline.py` / cuda | reason: Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.; target_level: L2; command: Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure; reference_command: Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records | 未验证（旧基线：阻塞）; ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/pooling/reward/sequence_reward_online.py` / cuda | reason: Both official sequence reward sources and exact official default checkpoint selected; shared Jittor constructor failure bounded and retained.; target_level: L2; command: Official Offline original executed via unchanged CLI; Online NOT_RUN after shared model construction failure; reference_command: Official Offline original plus Online original client with both input styles; exact redacted command in Native execution records | 未验证（旧基线：阻塞）; ["Exact original default Skywork-Reward-V2-Qwen3-0.6B checkpoint used, not a substitute causal model. vLLM resolves its architecture via convert=classify; that path creates an unused LM head and calls to(meta), rejected by the public Framework.", "Jittor Offline original actually executed and failed before encode; Jittor Online client NOT_RUN after the same model-construction prerequisite. Do not count this as a second executed client FAIL.", "Native both unchanged originals completed: four offline FP32 scalar rewards, two online HTTP200 rewards. Native-only scores are not paired L2; Jittor values and successful placement/final fallback NOT_COLLECTED.", "Framework compatibility blocker established for this official checkpoint and selected configuration; no claim that an Adapter-local safe alternative is impossible. No Framework edit or stub opt-in.", "Earlier failed Transformers architecture probe reports missing torch.fx.proxy but discovery continued; final startup failure is meta conversion. Original log retained.", "Other dtypes/models/default precision, semantic reward quality and performance are unverified; exact original eager default retained. Classification PR56 remains separately Draft with unresolved SIGSEGV."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/reward/sequence_reward_offline.py` / cuda | reason: All2officialsources completeatdeclaredoriginalSkywork model, actualCUDA completeL1/L2/state/lifecycle. Missingdirectofflineprivatebuffers disclosed with independentlycheckedinvariantproof; no contractwaiver.; target_level: L2; command: python &lt;private-official-runner> jittor offline; originalsequence_reward main; original4prompts or2HTTPrequestforms; exactfrozencommands/config retained.; reference_command: Same originalmain anddeclaredmodel/config/input in independentNative environment. | 通过（旧基线：阻塞）; ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Complete selected two-source sequenceRewardtask, not tokenreward or allrewardmodels. |
+| `example:examples/pooling/reward/sequence_reward_online.py` / cuda | reason: All2officialsources completeatdeclaredoriginalSkywork model, actualCUDA completeL1/L2/state/lifecycle. Missingdirectofflineprivatebuffers disclosed with independentlycheckedinvariantproof; no contractwaiver.; target_level: L2; command: python &lt;private-official-runner> jittor online; originalsequence_reward main; original4prompts or2HTTPrequestforms; exactfrozencommands/config retained.; reference_command: Same originalmain anddeclaredmodel/config/input in independentNative environment. | 通过（旧基线：阻塞）; ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Complete selected two-source sequenceRewardtask, not tokenreward or allrewardmodels. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`9672c48`](https://github.com/JittorEcosystem/jittor-vllm/commit/9672c48d53b188e9900d7f3670b7a9e9c007d4a1)
+- vLLM 集成: [`2b486f8`](https://github.com/JittorEcosystem/jittor-vllm/commit/2b486f88fd1210610869071f1911044f2720ae5e)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -14678,6 +14678,1512 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 <a id="execution-b-r378-integrated-jittor-bfloat16"></a>
 
 ### Jittor：b r378 integrated jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r380-native-persistent-official-and-local"></a>
+
+### PyTorch：b r380 native persistent official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 1 |
+
+<a id="execution-b-r380-jittor-persistent-official-and-local"></a>
+
+### Jittor：b r380 jittor persistent official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 1 |
+
+<a id="execution-b-r380-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r380 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r380-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r380 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r380-jittor-integrated-float32"></a>
+
+### Jittor：b r380 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 108 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [-](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/-) | 1 |
+| [.](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/.) | 1 |
+| [/](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206//) | 1 |
+| [0](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/0) | 1 |
+| [1](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/1) | 1 |
+| [2](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/2) | 1 |
+| [4](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/4) | 1 |
+| [5](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/5) | 1 |
+| [6](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/6) | 1 |
+| [8](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/8) | 1 |
+| [:](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/:) | 1 |
+| [F](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/F) | 1 |
+| [[](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/[) | 1 |
+| []](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/]) | 1 |
+| [_](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/_) | 1 |
+| [a](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/a) | 1 |
+| [d](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/d) | 1 |
+| [e](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/e) | 1 |
+| [g](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/g) | 1 |
+| [i](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/i) | 1 |
+| [k](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/k) | 1 |
+| [l](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/l) | 1 |
+| [m](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/m) | 1 |
+| [n](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/n) | 1 |
+| [o](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/o) | 1 |
+| [p](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/p) | 1 |
+| [r](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/r) | 1 |
+| [s](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/s) | 1 |
+| [t](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/t) | 1 |
+| [u](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/u) | 1 |
+| [y](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/y) | 1 |
+
+<a id="execution-b-r380-jittor-integrated-float16"></a>
+
+### Jittor：b r380 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 108 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [-](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/-) | 1 |
+| [.](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/.) | 1 |
+| [/](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206//) | 1 |
+| [0](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/0) | 1 |
+| [1](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/1) | 1 |
+| [2](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/2) | 1 |
+| [4](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/4) | 1 |
+| [5](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/5) | 1 |
+| [6](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/6) | 1 |
+| [8](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/8) | 1 |
+| [:](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/:) | 1 |
+| [F](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/F) | 1 |
+| [[](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/[) | 1 |
+| []](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/]) | 1 |
+| [_](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/_) | 1 |
+| [a](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/a) | 1 |
+| [d](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/d) | 1 |
+| [e](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/e) | 1 |
+| [g](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/g) | 1 |
+| [i](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/i) | 1 |
+| [k](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/k) | 1 |
+| [l](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/l) | 1 |
+| [m](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/m) | 1 |
+| [n](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/n) | 1 |
+| [o](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/o) | 1 |
+| [p](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/p) | 1 |
+| [r](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/r) | 1 |
+| [s](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/s) | 1 |
+| [t](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/t) | 1 |
+| [u](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/u) | 1 |
+| [y](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/y) | 1 |
+
+<a id="execution-b-r380-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r380 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 108 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [-](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/-) | 1 |
+| [.](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/.) | 1 |
+| [/](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206//) | 1 |
+| [0](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/0) | 1 |
+| [1](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/1) | 1 |
+| [2](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/2) | 1 |
+| [4](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/4) | 1 |
+| [5](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/5) | 1 |
+| [6](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/6) | 1 |
+| [8](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/8) | 1 |
+| [:](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/:) | 1 |
+| [F](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/F) | 1 |
+| [[](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/[) | 1 |
+| []](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/]) | 1 |
+| [_](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/_) | 1 |
+| [a](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/a) | 1 |
+| [d](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/d) | 1 |
+| [e](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/e) | 1 |
+| [g](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/g) | 1 |
+| [i](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/i) | 1 |
+| [k](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/k) | 1 |
+| [l](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/l) | 1 |
+| [m](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/m) | 1 |
+| [n](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/n) | 1 |
+| [o](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/o) | 1 |
+| [p](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/p) | 1 |
+| [r](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/r) | 1 |
+| [s](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/s) | 1 |
+| [t](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/t) | 1 |
+| [u](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/u) | 1 |
+| [y](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/y) | 1 |
+
+<a id="execution-b-r380-native-isolated-native-supplement"></a>
+
+### PyTorch：b r380 native isolated native supplement
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | -8 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-b-r380-jittor-isolated-native-supplement"></a>
+
+### Jittor：b r380 jittor isolated native supplement
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r381-native-prefill-official-and-local"></a>
+
+### PyTorch：b r381 native prefill official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 12 |
+
+<a id="execution-b-r381-jittor-prefill-official-and-local"></a>
+
+### Jittor：b r381 jittor prefill official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 12 |
+
+<a id="execution-b-r381-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r381 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r381-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r381 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r381-jittor-integrated-float32"></a>
+
+### Jittor：b r381 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r381-jittor-integrated-float16"></a>
+
+### Jittor：b r381 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r381-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r381 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r383-native-vision-offline"></a>
+
+### PyTorch：b r383 native vision offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r383-jittor-vision-offline"></a>
+
+### Jittor：b r383 jittor vision offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero/NF/norm/cosine. No gradient forpureinference. Raw/ProcessedLogits/KV N/A forpooling; onlineCoreIDs notdirectlycollected. Crossprocess Jitvisualvectorvariation UNKNOWN retained.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| text (float32) | 2.9802322387695312e-08 | 1.0101519620775434e-09 | 7.450580596923828e-09 | 2.1128942166774164e-09 | 未记录 |
+| image (float32) | 0.014384031295776367 | 0.0012435324246071744 | 0.006489023100584743 | 0.0017732335703939451 | 未记录 |
+| image+text (float32) | 0.00917486846446991 | 0.0008270256647842089 | 0.003317501563578842 | 0.0010970559780036535 | 未记录 |
+
+离散输出：{"dimensions_exact": true, "full_processor_elements_equivalent": 860811, "full_processor_fields_equivalent": 13, "matched_input_kinds": ["text", "image", "image+text"], "offline_full_prompt_ids_equal": true, "original_prompt_usage": [26, 91, 98], "scope": "No generation Token comparison for pooling-only output. No new tolerance."}
+非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r383-native-vision-online"></a>
+
+### PyTorch：b r383 native vision online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r383-jittor-vision-online"></a>
+
+### Jittor：b r383 jittor vision online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero/NF/norm/cosine. No gradient forpureinference. Raw/ProcessedLogits/KV N/A forpooling; onlineCoreIDs notdirectlycollected. Crossprocess Jitvisualvectorvariation UNKNOWN retained.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| text (float32) | 2.9802322387695312e-08 | 1.0101519620775434e-09 | 7.450580596923828e-09 | 2.1128942166774164e-09 | 未记录 |
+| image (float32) | 0.013738751411437988 | 0.0012278685728910332 | 0.006527678612619634 | 0.001743024925777515 | 未记录 |
+| image+text (float32) | 0.018559813499450684 | 0.0008134863352986521 | 0.003522806046530604 | 0.0011703865148992073 | 未记录 |
+
+离散输出：{"dimensions_exact": true, "full_processor_elements_equivalent": 860811, "full_processor_fields_equivalent": 13, "matched_input_kinds": ["text", "image", "image+text"], "offline_full_prompt_ids_equal": "NOT_DIRECTLY_COLLECTED_AT_CORE; completeHTTPmessages/usage equal and fulltokenizerinputproof retained", "original_prompt_usage": [26, 91, 98], "scope": "No generation Token comparison for pooling-only output. No new tolerance."}
+非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r383-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r383 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r383-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r383 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r383-jittor-integrated-float32"></a>
+
+### Jittor：b r383 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r383-jittor-integrated-float16"></a>
+
+### Jittor：b r383 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r383-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r383 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r385-native-decode-persistent-official-and-local"></a>
+
+### PyTorch：b r385 native decode persistent official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 2 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 2 |
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 3 |
+
+<a id="execution-b-r385-jittor-decode-persistent-official-and-local"></a>
+
+### Jittor：b r385 jittor decode persistent official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 2 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 2 |
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 3 |
+
+<a id="execution-b-r385-native-isolated-history0"></a>
+
+### PyTorch：b r385 native isolated history0
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 1 |
+
+<a id="execution-b-r385-native-isolated-history1"></a>
+
+### PyTorch：b r385 native isolated history1
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 1 |
+
+<a id="execution-b-r385-native-isolated-history2"></a>
+
+### PyTorch：b r385 native isolated history2
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 1 |
+
+<a id="execution-b-r385-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r385 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r385-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r385 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r385-jittor-integrated-float32"></a>
+
+### Jittor：b r385 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r385-jittor-integrated-float16"></a>
+
+### Jittor：b r385 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r385-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r385 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r388-native-vocab-embedding-official-and-local"></a>
+
+### PyTorch：b r388 native vocab embedding official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/core/test_vocab_parallel_embedding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_vocab_parallel_embedding.py) | 4 |
+
+<a id="execution-b-r388-jittor-vocab-embedding-official-and-local"></a>
+
+### Jittor：b r388 jittor vocab embedding official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/core/test_vocab_parallel_embedding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_vocab_parallel_embedding.py) | 4 |
+
+<a id="execution-b-r388-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r388 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r388-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r388 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r388-jittor-integrated-float32"></a>
+
+### Jittor：b r388 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r388-jittor-integrated-float16"></a>
+
+### Jittor：b r388 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r388-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r388 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r387-native-lora-moe-official-and-local"></a>
+
+### PyTorch：b r387 native lora moe official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 13 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/lora/test_moe_lora_align_sum.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/lora/test_moe_lora_align_sum.py) | 13 |
+
+<a id="execution-b-r387-jittor-lora-moe-official-and-local"></a>
+
+### Jittor：b r387 jittor lora moe official and local
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 13 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/lora/test_moe_lora_align_sum.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/lora/test_moe_lora_align_sum.py) | 13 |
+
+<a id="execution-b-r387-jittor-lora-moe-invalid-abi"></a>
+
+### Jittor：b r387 jittor lora moe invalid abi
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 16 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [privateCUDA](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/privateCUDA) | 16 |
+
+<a id="execution-b-r387-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r387 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r387-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r387 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r387-jittor-integrated-float32"></a>
+
+### Jittor：b r387 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r387-jittor-integrated-float16"></a>
+
+### Jittor：b r387 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r387-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r387 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r389-native-lora-replace-structural-and-cuda"></a>
+
+### PyTorch：b r389 native lora replace structural and cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：Host structural traversal, localCUDA separately recorded; host.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/lora/test_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/lora/test_utils.py) | 1 |
+
+<a id="execution-b-r389-jittor-lora-replace-structural-and-cuda"></a>
+
+### Jittor：b r389 jittor lora replace structural and cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：Host structural traversal, localCUDA separately recorded; host.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/lora/test_utils.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/lora/test_utils.py) | 1 |
+
+<a id="execution-b-r389-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r389 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r389-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r389 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r389-jittor-integrated-float32"></a>
+
+### Jittor：b r389 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r389-jittor-integrated-float16"></a>
+
+### Jittor：b r389 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r389-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r389 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r390-native-moe-relu2-cuda"></a>
+
+### PyTorch：b r390 native moe relu2 cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 4 |
+
+<a id="execution-b-r390-jittor-moe-relu2-cuda"></a>
+
+### Jittor：b r390 jittor moe relu2 cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/moe/test_triton_moe_no_act_mul.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_triton_moe_no_act_mul.py) | 4 |
+
+<a id="execution-b-r390-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r390 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r390-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r390 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r390-jittor-integrated-float32"></a>
+
+### Jittor：b r390 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r390-jittor-integrated-float16"></a>
+
+### Jittor：b r390 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r390-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r390 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r391-native-hadacore-cuda"></a>
+
+### PyTorch：b r391 native hadacore cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 20 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/quantization/test_hadacore.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_hadacore.py) | 20 |
+
+<a id="execution-b-r391-jittor-hadacore-cuda"></a>
+
+### Jittor：b r391 jittor hadacore cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 20 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/quantization/test_hadacore.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/quantization/test_hadacore.py) | 20 |
+
+<a id="execution-b-r391-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r391 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r391-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r391 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r391-jittor-integrated-float32"></a>
+
+### Jittor：b r391 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r391-jittor-integrated-float16"></a>
+
+### Jittor：b r391 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r391-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r391 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r393-native-prefix-platform-cuda"></a>
+
+### PyTorch：b r393 native prefix platform cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_prefix_prefill.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_prefix_prefill.py) | 3 |
+
+<a id="execution-b-r393-jittor-prefix-platform-cuda"></a>
+
+### Jittor：b r393 jittor prefix platform cuda
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_prefix_prefill.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_prefix_prefill.py) | 3 |
+
+<a id="execution-b-r393-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r393 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r393-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r393 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r393-jittor-integrated-float32"></a>
+
+### Jittor：b r393 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r393-jittor-integrated-float16"></a>
+
+### Jittor：b r393 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r393-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r393 jittor integrated bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r394-native-sequence-reward-offline"></a>
+
+### PyTorch：b r394 native sequence reward offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r394-jittor-sequence-reward-offline"></a>
+
+### Jittor：b r394 jittor sequence reward offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixoutputs6144headinputvalues totalexact with complete descriptiveabsolute/relative/NF. Gradient/Processedgenerationlogits/KVdecode N/A pureinferencepooling. Offline112privatebuffers NOT_COLLECTED, explicitsame-configsourceinvariant stateproof retained.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| reward_scalars (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_input (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"generation_tokens": "N/A pooling-only scalar output", "online_HTTP_bodies_usage_exact": false, "raw_row_alignment": "Unique monotonic scalar-sigmoid ranking; not directlycaptured schedulerIDs", "requests": 4, "scalar_results_exact": true, "source_offline_full_prompt_ids_exact": true}
+非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r394-native-sequence-reward-online"></a>
+
+### PyTorch：b r394 native sequence reward online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r394-jittor-sequence-reward-online"></a>
+
+### Jittor：b r394 jittor sequence reward online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixoutputs6144headinputvalues totalexact with complete descriptiveabsolute/relative/NF. Gradient/Processedgenerationlogits/KVdecode N/A pureinferencepooling. Offline112privatebuffers NOT_COLLECTED, explicitsame-configsourceinvariant stateproof retained.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| reward_scalars (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_raw (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| score_head_input (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"generation_tokens": "N/A pooling-only scalar output", "online_HTTP_bodies_usage_exact": true, "raw_row_alignment": "Unique monotonic scalar-sigmoid ranking; not directlycaptured schedulerIDs", "requests": 2, "scalar_results_exact": true, "source_offline_full_prompt_ids_exact": false}
+非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r394-native-integrated-fresh-dtype"></a>
+
+### PyTorch：b r394 native integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r394-jittor-integrated-fresh-dtype"></a>
+
+### Jittor：b r394 jittor integrated fresh dtype
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r394-jittor-integrated-float32"></a>
+
+### Jittor：b r394 jittor integrated float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r394-jittor-integrated-float16"></a>
+
+### Jittor：b r394 jittor integrated float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r394-jittor-integrated-bfloat16"></a>
+
+### Jittor：b r394 jittor integrated bfloat16
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
