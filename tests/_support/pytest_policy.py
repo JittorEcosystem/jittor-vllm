@@ -89,6 +89,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_concat_mla_q_cuda.py',
     'tests/test_kimi_decode_cuda.py',
     'tests/test_dsa_decode_topk_cuda.py',
+    'tests/test_dsa_decode_topk_wide_cuda.py',
     'tests/test_rotary_head_layout_cuda.py',
     'tests/test_dspark_markov_cuda.py',
     'tests/test_kimi_context_concat_cuda.py',
