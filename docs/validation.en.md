@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`6fa4c65`](https://github.com/JittorEcosystem/jittor-vllm/commit/6fa4c653b093443dd57a62df2a9a1368b374029f)
+- vLLM integration: [`cb83718`](https://github.com/JittorEcosystem/jittor-vllm/commit/cb837180b89212c6a057ebf784f006d8cbbe9caa)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -13718,6 +13718,155 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r366-native-dsa-decode-topk-official"></a>
+
+### PyTorch — b r366 native dsa decode topk official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 1 |
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 1 |
+
+<a id="execution-b-r366-native-dsa-decode-topk-runtime"></a>
+
+### PyTorch — b r366 native dsa decode topk runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 7 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r366-jittor-dsa-decode-topk-official"></a>
+
+### Jittor — b r366 jittor dsa decode topk official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 1 |
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 1 |
+
+<a id="execution-b-r366-jittor-dsa-decode-topk-runtime"></a>
+
+### Jittor — b r366 jittor dsa decode topk runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 7 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Matched canonical selected scores from actual14writes. Unspecified long-row ordering and tied membership not compared. NoRawLogits/model/FP8 or wholeDSAmodel claim.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| selected_finite_score_multisets (FP32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"finite_selected_scores": 4392, "frozen_cases": 7, "input_bits_effective_bounds_original_storage_alias_guards": "PASS", "saved_array_pairs": 56, "short_original_order_minus1_padding": "PASS", "tie_score_multisets_not_unspecified_indices": "PASS", "unique_score_selected_sets": "PASS", "writes_each": 2}
+Nonfinite: {"jittor": {"nan": 106, "negative_inf": 0, "positive_inf": 10}, "masks_equal": true, "native": {"nan": 106, "negative_inf": 0, "positive_inf": 10}}
+
+
+<a id="execution-b-r366-native-boundary-independent"></a>
+
+### PyTorch — b r366 native boundary independent
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-b-r366-native-boundary-scope-r2"></a>
+
+### PyTorch — b r366 native boundary scope r2
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-b-r366-jittor-boundary-scope-r3"></a>
+
+### Jittor — b r366 jittor boundary scope r3
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r366-jittor-runtime-source-dtype-review"></a>
+
+### Jittor — b r366 jittor runtime source dtype review
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r366-jittor-source-gather-float16"></a>
+
+### Jittor — b r366 jittor source gather float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r366-jittor-source-gather-bfloat16"></a>
+
+### Jittor — b r366 jittor source gather bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
 
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
