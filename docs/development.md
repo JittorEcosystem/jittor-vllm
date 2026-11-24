@@ -199,3 +199,12 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
 
 V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
+
+
+## CUDA FA2 分页 LSE
+
+`return_softmax_lse=True` 的分页调用使用固定 vLLM 0.29 Triton 2D kernel 的派生版本，从同一次在线 softmax 的 FP32 累积量输出自然对数 LSE，布局为 `[heads, tokens]`；非空 KV 序列中无可见 key 的行输出零和正无穷 LSE。它保留 Cascade 的前缀、后缀和合并流程，不复制 KV。源码保留 Apache-2.0 标识、作者及原文件 SHA256，并保护完整上游 kernel/helper 文件哈希。
+
+Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
+
+该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。

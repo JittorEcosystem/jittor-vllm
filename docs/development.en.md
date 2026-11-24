@@ -221,3 +221,12 @@ In addition to global windows, the paged entry accepts `causal=True` with `windo
 For caller-provided output, public `jt.sync_all(True)` completes old readers before external Triton stores, preventing a lazy clone from observing new values. Output storage is not rebound and no full KV/output copy is made. Newly allocated output needs no old-reader barrier. This synchronization also applies to existing global-window calls; its latency is unbenchmarked and CUDA Graph capture is not claimed.
 
 V2 EncoderDecoder length metadata on the CUDA adapter uses an explicit NumPy array and the public `copy_` operation to publish into the original GPU int32 vector, including its zeroed tail. This avoids treating a `Tensor.numpy()` snapshot as a writable view. The source/signature-guarded change is limited to that model-state method and preserves returned GPU slices, cross-attention groups and the original allocation. It does not alter Framework, global Tensor/NumPy or legacy V1 behavior, and is not by itself Speech Support acceptance.
+
+
+## CUDA FA2 paged LSE
+
+Paged calls with `return_softmax_lse=True` use a derivative of the pinned vLLM 0.29 Triton 2D kernel. It exports natural-log LSE from the same FP32 online softmax state as the output, in `[heads, tokens]` layout. Rows without visible keys in a nonempty KV sequence produce zero output and positive-infinity LSE. Cascade keeps its original prefix, suffix and merge steps, with no KV copy. The source retains its Apache-2.0 notice, authors and original file SHA256; complete upstream kernel/helper file hashes are guarded.
+
+Native leaves LSE uninitialized for entirely empty KV sequences; this form is rejected before writes.
+
+This entry accepts CUDA FP16/BF16, unquantized FA2 inference and power-of-two GQA ratios, with global masking or the existing causal left windows. Suffix block tables may have contiguous columns and a larger row stride; other inputs must remain contiguous. Compact index metadata is read back and validated before writes, and pending readers of caller output finish before external kernel stores. FA3, training, dropout, softcap, ALiBi, sinks and other unimplemented options remain explicit rejections. Calls without LSE continue through the original pinned upstream entry. This implementation and local validation do not establish full service or Support acceptance.
