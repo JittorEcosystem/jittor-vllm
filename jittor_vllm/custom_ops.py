@@ -26,6 +26,7 @@ import jittor as jt
 from .int8_group_quant import SCHEMA as _INT8_GROUP_SCHEMA, quantize as _int8_group_quant
 
 from .attention_merge import merge_attn_states as _merge_attn_states
+from .dsa_decode_topk import SCHEMA as _DSA_TOPK_SCHEMA, decode as _dsa_decode_topk
 from .kimi_decode import decode_concat_cache as _kimi_decode
 from .kimi_context_concat import SCHEMA as _KIMI_CONTEXT_SCHEMA, concat as _kimi_context_concat
 from .kimi_prefill import SCHEMA as _KIMI_PREFILL_SCHEMA, prefill as _kimi_prefill
@@ -36,6 +37,7 @@ from .swiglu_oai import SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swig
 # vLLM's own schema text, kept verbatim so the registered signature says the
 # same thing the compiled extension would have said.
 _OPERATORS = (
+    ("top_k_per_row_decode", _DSA_TOPK_SCHEMA),
     ("fused_kimi_k3_mla_kv_concat", _KIMI_CONTEXT_SCHEMA),
     ("fused_kimi_k3_mla_key_concat_kv_cache_insert", _KIMI_PREFILL_SCHEMA),
     ("per_token_group_quant_int8", _INT8_GROUP_SCHEMA),
@@ -237,6 +239,7 @@ def _weak_ref_tensor(tensor):
 
 
 _IMPLEMENTATIONS = {
+    "top_k_per_row_decode": _dsa_decode_topk,
     "fused_kimi_k3_mla_kv_concat": _kimi_context_concat,
     "fused_kimi_k3_mla_key_concat_kv_cache_insert": _kimi_prefill,
     "per_token_group_quant_int8": _int8_group_quant,

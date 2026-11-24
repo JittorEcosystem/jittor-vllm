@@ -167,3 +167,9 @@ CUDA 私有 `_C.fused_kimi_k3_mla_kv_concat` 支持未量化 FP16/BF16 的 chunk
 ## Kimi Prefill无RoPE Key与分页缓存写入
 
 CUDA私有`_C.fused_kimi_k3_mla_key_concat_kv_cache_insert`支持未量化FP16/BF16无RoPE分支：按实际stride读取128维NoPE与64维PE，写入调用方连续192维Key输出，并把512维潜变量与64维PE写入指定分页缓存。每个Token均生成Key，包括负slot；负slot仅跳过缓存写入，非负slot须合法且互不重复，与Native调用前提一致。Query在此分支保持原样。单Triton Kernel采用16位整数拷贝，保留NaN载荷、符号零、缓存padding、输出偏移与存储别名，不分配完整缓存或Key拼接临时副本。输入维持Native的16字节行对齐；输出不得与输入或彼此重叠。写入前使用公开`jt.sync_all(True)`完成先前延迟读取，保证旧clone与后续消费者的可见性；额外同步延迟尚未评测。带positions/cos-sin的RoPE、FP8与DS-MLA量化入口明确不在本次支持范围；未作完整Kimi模型或性能验收，不改变Framework通用Tensor语义。
+
+## DSA Decode TopK私有入口
+
+CUDA私有`_C.top_k_per_row_decode`为FP32 logits和int32长度/输出提供独立Triton实现，支持最多32768列、TopK最多4096。同Native，一维`seq_lens[B]`按`next_n`展开并把有效长度截断至非负；二维`[B,next_n]`直接使用每行长度。短行按原索引顺序输出完整有效范围，余位写`-1`；长行按分数选择真实TopK，按分数降序、同分较小索引优先发布。Native未保证所选索引的整体顺序或并列分数的成员身份，数值对照按集合/分数校验，不宣称长行顺序逐位一致。
+
+读取实际非负stride，直接写入调用方连续int32输出，保留原存储、偏移、别名及边界字节；输入输出不得重叠，不复制整个logits或输出。选择分支要求有效前缀为有限数；短行不读取分数，未使用尾部可含NaN/Inf。独立设备验证Kernel在写输出前检查长度上界与选择分支的有限性，发现不支持的数据明确报错，不静默截断或回退。选择以精确分块TopK归并执行，每次最多排序8192个uint64键，不随整行宽度申请排序共享内存。暂存状态每行4字节；状态回读与公开`jt.sync_all(True)`保证已有延迟读取完成，但增加同步及排序成本，尚无性能验收。此入口不新增persistent/cooperative TopK、FP8索引器、超出上述范围的长上下文或完整DSA模型支持，不改变Framework Tensor/采样语义。

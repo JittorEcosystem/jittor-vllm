@@ -1765,7 +1765,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`6fa4c65`](https://github.com/JittorEcosystem/jittor-vllm/commit/6fa4c653b093443dd57a62df2a9a1368b374029f)
+- vLLM 集成: [`cb83718`](https://github.com/JittorEcosystem/jittor-vllm/commit/cb837180b89212c6a057ebf784f006d8cbbe9caa)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -13718,6 +13718,155 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r366-native-dsa-decode-topk-official"></a>
+
+### PyTorch：b r366 native dsa decode topk official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 1 |
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 1 |
+
+<a id="execution-b-r366-native-dsa-decode-topk-runtime"></a>
+
+### PyTorch：b r366 native dsa decode topk runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 7 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r366-jittor-dsa-decode-topk-official"></a>
+
+### Jittor：b r366 jittor dsa decode topk official
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/test_top_k_per_row.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_top_k_per_row.py) | 1 |
+| [tests/v1/attention/test_indexer_dcp_localize.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/attention/test_indexer_dcp_localize.py) | 1 |
+
+<a id="execution-b-r366-jittor-dsa-decode-topk-runtime"></a>
+
+### Jittor：b r366 jittor dsa decode topk runtime
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 7 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Matched canonical selected scores from actual14writes. Unspecified long-row ordering and tied membership not compared. NoRawLogits/model/FP8 or wholeDSAmodel claim.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| selected_finite_score_multisets (FP32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"finite_selected_scores": 4392, "frozen_cases": 7, "input_bits_effective_bounds_original_storage_alias_guards": "PASS", "saved_array_pairs": 56, "short_original_order_minus1_padding": "PASS", "tie_score_multisets_not_unspecified_indices": "PASS", "unique_score_selected_sets": "PASS", "writes_each": 2}
+非有限值：{"jittor": {"nan": 106, "negative_inf": 0, "positive_inf": 10}, "masks_equal": true, "native": {"nan": 106, "negative_inf": 0, "positive_inf": 10}}
+
+
+<a id="execution-b-r366-native-boundary-independent"></a>
+
+### PyTorch：b r366 native boundary independent
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 0 | 1 | 0 | 1 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-b-r366-native-boundary-scope-r2"></a>
+
+### PyTorch：b r366 native boundary scope r2
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-b-r366-jittor-boundary-scope-r3"></a>
+
+### Jittor：b r366 jittor boundary scope r3
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r366-jittor-runtime-source-dtype-review"></a>
+
+### Jittor：b r366 jittor runtime source dtype review
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r366-jittor-source-gather-float16"></a>
+
+### Jittor：b r366 jittor source gather float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-b-r366-jittor-source-gather-bfloat16"></a>
+
+### Jittor：b r366 jittor source gather bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
