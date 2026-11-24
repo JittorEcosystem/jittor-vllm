@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`31cbd3f`](https://github.com/JittorEcosystem/jittor-vllm/commit/31cbd3f2092007cec0febacfe4c0197c0308c0d3)
+- vLLM integration: [`a4b663e`](https://github.com/JittorEcosystem/jittor-vllm/commit/a4b663e00bbd5240cbc5e9a55701c2760da0f91f)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -14334,6 +14334,102 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r374-native-paged-causal-window"></a>
+
+### PyTorch — b r374 native paged causal window
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_flash_attn.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_flash_attn.py) | 9 |
+
+<a id="execution-b-r374-jittor-paged-causal-window"></a>
+
+### Jittor — b r374 jittor paged causal window
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_flash_attn.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_flash_attn.py) | 9 |
+
+<a id="execution-b-r374-jittor-paged-window-float16"></a>
+
+### Jittor — b r374 jittor paged window float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 4 |
+
+<a id="execution-b-r374-jittor-paged-window-bfloat16"></a>
+
+### Jittor — b r374 jittor paged window bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 4 |
+
+<a id="execution-b-r374-native-fresh-fp32-official"></a>
+
+### PyTorch — b r374 native fresh fp32 official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r374-jittor-fresh-fp32-official"></a>
+
+### Jittor — b r374 jittor fresh fp32 official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
 
 | Original test file | Selected nodes |
 |---|---|
