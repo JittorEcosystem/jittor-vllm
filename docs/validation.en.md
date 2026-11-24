@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`cb83718`](https://github.com/JittorEcosystem/jittor-vllm/commit/cb837180b89212c6a057ebf784f006d8cbbe9caa)
+- vLLM integration: [`9e0ce9e`](https://github.com/JittorEcosystem/jittor-vllm/commit/9e0ce9eece30ba4ac7f96419fc95992f8d07104d)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -13867,6 +13867,170 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r367-native-rope-official"></a>
+
+### PyTorch — b r367 native rope official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 6 |
+
+<a id="execution-b-r367-native-rope-runtime"></a>
+
+### PyTorch — b r367 native rope runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r367-jittor-rope-official"></a>
+
+### Jittor — b r367 jittor rope official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 6 |
+
+<a id="execution-b-r367-jittor-rope-runtime"></a>
+
+### Jittor — b r367 jittor rope runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants or69taskpromotion. Exactofficial FP32/BF16 tolerances retained,notbitwise criterion.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| rope_heads3d_False_64_64_float32_q_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads3d_False_64_64_float32_k_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_64_64_bfloat16_q_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_64_64_bfloat16_k_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_80_32_float32_q_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_heads4d_True_80_32_float32_k_output.npy (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_packed2d_True_64_32_float32_q_output.npy (float32) | 2.384185791015625e-07 | 5.313389313717683e-09 | 1.1920928955078125e-07 | 2.313408056063425e-08 | 1.668114889034247e-07 |
+| rope_packed2d_True_64_32_float32_k_output.npy (float32) | 2.384185791015625e-07 | 4.506243082384269e-09 | 1.1920928955078125e-07 | 2.2772614455438026e-08 | 3.755324237017318e-07 |
+| rope_packed3d_True_64_64_bfloat16_q_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_packed3d_True_64_64_bfloat16_k_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_padded4d_False_80_32_bfloat16_q_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rope_padded4d_False_80_32_bfloat16_k_output.npy (bfloat16) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"GQA_heads": "5/2", "all48_input_output_artifacts_reviewed": true, "all_elements_within_original_official_tolerance": true, "all_inputs_positions_cache_fullbacking_equal": true, "full_output_array_pairs": 12, "full_output_elements": 17472, "outputshape_dtype_CUDA_inputpointers_padding_partialtails": "PASS"}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r367-native-key-none-compatibility"></a>
+
+### PyTorch — b r367 native key none compatibility
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 1 |
+
+<a id="execution-b-r367-native-fp16-compatibility"></a>
+
+### PyTorch — b r367 native fp16 compatibility
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-b-r367-jittor-key-none-compatibility"></a>
+
+### Jittor — b r367 jittor key none compatibility
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/core/test_pos_encoding.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/core/test_pos_encoding.py) | 1 |
+
+<a id="execution-b-r367-jittor-fp16-compatibility"></a>
+
+### Jittor — b r367 jittor fp16 compatibility
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r367-jittor-rope-runtime-float32"></a>
+
+### Jittor — b r367 jittor rope runtime float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r367-jittor-rope-runtime-bfloat16"></a>
+
+### Jittor — b r367 jittor rope runtime bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
 
 Device record: NVIDIA GeForce RTX 4090; cuda.
 
