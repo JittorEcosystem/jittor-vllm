@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`6c0638f`](https://github.com/JittorEcosystem/jittor-vllm/commit/6c0638f3891d99cf6a3b171cf3bb39424449ae17)
+- vLLM integration: [`73f19a7`](https://github.com/JittorEcosystem/jittor-vllm/commit/73f19a7d877df61bf5bf85a21a463987201b1561)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -13325,6 +13325,153 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 <a id="execution-b-r350-jittor-int8-group-quant-runtime-bfloat16"></a>
 
 ### Jittor — b r350 jittor int8 group quant runtime bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r361-native-mla-gather-official"></a>
+
+### PyTorch — b r361 native mla gather official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/test_cache_kernels.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_cache_kernels.py) | 1 |
+
+<a id="execution-b-r361-native-mla-gather-runtime"></a>
+
+### PyTorch — b r361 native mla gather runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r361-native-mla-gather-boundary"></a>
+
+### PyTorch — b r361 native mla gather boundary
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r361-jittor-mla-gather-official"></a>
+
+### Jittor — b r361 jittor mla gather official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/test_cache_kernels.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/test_cache_kernels.py) | 1 |
+
+<a id="execution-b-r361-jittor-mla-gather-runtime"></a>
+
+### Jittor — b r361 jittor mla gather runtime
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+6 frozen dtype/width cases, repeated writes with none/partial/OOB starts. No model Raw/Processed logits or full-model performance collected.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| full_target_bits_finite_values (FP32/FP16/BF16 raw-bit gather, finite subset) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: {"bitwise_equal": true, "source_inputs_bitwise_equal": true, "strided_parent_sibling_aliases_and_sentinels_unchanged": true, "target_elements": 1290240, "zero_token_and_logical_oob_no_write": true}
+Nonfinite: {"jittor": {"nan": 1728, "negative_inf": 1728, "positive_inf": 1728}, "native": {"nan": 1728, "negative_inf": 1728, "positive_inf": 1728}, "raw_bits_equal": true}
+
+
+<a id="execution-b-r361-jittor-mla-gather-boundary"></a>
+
+### Jittor — b r361 jittor mla gather boundary
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r361-jittor-mla-gather-sync-diagnostic"></a>
+
+### Jittor — b r361 jittor mla gather sync diagnostic
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r361-jittor-mla-gather-runtime-float32"></a>
+
+### Jittor — b r361 jittor mla gather runtime float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r361-jittor-mla-gather-runtime-float16"></a>
+
+### Jittor — b r361 jittor mla gather runtime float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-b-r361-jittor-mla-gather-runtime-bfloat16"></a>
+
+### Jittor — b r361 jittor mla gather runtime bfloat16
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
