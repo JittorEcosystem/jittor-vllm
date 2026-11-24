@@ -223,3 +223,8 @@ Persistent TopK独立限制`max_seq_len`与实际logits列宽均不超过32768�
 固定 vLLM 的私有 `_moe_C.moe_lora_align_block_size` 由三个整数 Triton 阶段实现 LoRA 槽位内的 Expert 分组、块对齐和 padding。读取前 `max_loras+1` 个活动 ID；跳过基座 `-1`、越界 ID、未活动和禁用槽位，保留这些槽位的全部输出。支持同设备连续 CUDA int32/int64 路由、int32 元数据、1–992 Expert 和 1–64 LoRA 槽位；可选 Expert 映射项须为 `-1` 或合法本地 Expert，与 Native 的调用前提一致。int64 路由先窄化为 int32 再检查 Expert 范围，与固定 Native 的 C++ `int` 转换一致。原路由位置用于后续恢复，组内顺序不作为 Native 合同。
 
 Kernel 直接写入调用方三个互不重叠的输出，保留偏移和别名；临时量只有每槽位每 Expert 一个 int32，不复制完整缓存或输出。写入前通过公开同步接口完成先前的惰性读取，以保证旧视图/克隆和重复调用的可见性。这是保守的 O(槽位数×Expert数×路由数) 元数据实现，新增同步的性能影响未测；不声明完整 MoE LoRA 模型、编译、训练或分布式吞吐支持。注册和回滚沿用既有算子所有权事务，不改变通用 Tensor、Framework 或 PR #102。
+## 词表分片Embedding binding
+
+CUDA私有`_C.vocab_parallel_embedding`将原始与新增LoRA分片行拷贝到调用方连续`[T,H]`输出，原始范围优先，其他ID贡献零。单个独立Triton Kernel使用整数载入/存储，精确保留NaN载荷与符号零，包括奇数行宽与存储偏移。仅支持同原生CUDA设备、连续FP32/FP16/BF16矩阵及一维int32/int64 ID；保留输出存储与输入字节，不复制整份权重。外部写入前通过公开同步完成旧读取者，可能增加延迟。注册与回滚沿用已有算子所有权事务。
+
+Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、反向范围、不足的权重容量及超出CUDA grid容量的发射；Native不验证全部这些非法调用。非空ID要求正的Hidden维度，空ID保留no-op。负数和极大非本分片ID仍是合法的零贡献。本项仅实现局部私有ABI，不声明分布式通信、模型、训练、图捕获或性能验收。
