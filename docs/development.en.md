@@ -278,6 +278,12 @@ Private CUDA `_C.vocab_parallel_embedding` copies original and added (LoRA) shar
 
 Adapter safety validation rejects overlapping output/input storage, negative or overflowing metadata, inverted ranges insufficient weight capacity and launches exceeding CUDA grid capacity before writing; Native does not validate all of these invalid calls. Nonempty IDs require a positive hidden dimension; empty IDs remain a no-op. Negative and extreme out-of-shard IDs remain valid zero contributions. This is a local private ABI implementation, without distributed communication, model, training, graph capture or performance acceptance.
 
+## Chunked Prefix CUDA platform dispatch
+
+For the pinned vLLM 0.29 `chunked_prefill_paged_decode`, CUDA skips the ROCm-only capability import and executes the original Prefill and Paged Decode Triton kernels. The adapter verifies the complete module, function source and signature, replacing only the two ROCm import/probe AST statements with `use_custom=False`. The derived function retains the original module globals, defaults and annotations; non-CUDA calls retain the original function, and installation uses public transactions. Kernel objects, arguments, output storage and KV caches are neither replaced nor copied.
+
+After validating argument binding and before the original kernels write, CUDA calls public `jt.sync_all(True)` to complete pending readers, preserving old clones and output aliases. This global synchronization adds overhead; performance is unmeasured. There is no claim for graph capture, training, complete Prefix/ROCm support, or other window/quantization configurations. CUDA comparisons are limited to the three recorded original SW0/auto/FP16 nodes and small FP16/BF16 mixed Prefill/Decode storage cases.
+
 ## Pending readers before INT8 KV cache writes
 
 For the pinned vLLM `triton_reshape_and_cache_flash_per_token_head_quant`, native CUDA calls with all seven tensors on CUDA, both caches in INT8 and mode `INT8_PER_TOKEN_HEAD` validate argument binding, complete pending reads through public `jt.sync_all(True)`, then call the original function with unchanged arguments. Old clones retain pre-write cache values. The original Triton quantization, negative-slot handling, KV/scale storage and aliases are preserved without whole-cache copies. Other modes and backends retain the original call path.

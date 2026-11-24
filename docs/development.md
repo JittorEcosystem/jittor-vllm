@@ -241,6 +241,12 @@ CUDA私有`_C.vocab_parallel_embedding`将原始与新增LoRA分片行拷贝到�
 
 Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、反向范围、不足的权重容量及超出CUDA grid容量的发射；Native不验证全部这些非法调用。非空ID要求正的Hidden维度，空ID保留no-op。负数和极大非本分片ID仍是合法的零贡献。本项仅实现局部私有ABI，不声明分布式通信、模型、训练、图捕获或性能验收。
 
+## Chunked Prefix CUDA平台分派
+
+固定 vLLM 0.29 的 `chunked_prefill_paged_decode` 在 CUDA 上跳过仅适用于 ROCm 的能力导入，继续执行原 Prefill 和 Paged Decode Triton Kernel。适配核验完整模块、函数源码和签名，仅将 ROCm import/probe 两个 AST 语句改为 `use_custom=False`；生成函数保留原模块 globals、默认值和注解，非 CUDA 调用保留原函数，安装使用公开事务。既有 Kernel 对象、调用参数、输出存储和 KV Cache 不替换或复制。
+
+CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保留旧 clone 与输出别名的语义。该全局同步增加开销，性能未测；没有 Graph 捕获、训练、完整 Prefix/ROCm 或其他窗口/量化配置的验收声明。本项 CUDA 对照限记录的三个原始 SW0/auto/FP16 节点和小型 FP16/BF16 混合 Prefill/Decode 存储用例。
+
 ## INT8 KV缓存写入前的旧读取者
 
 固定 vLLM 的 `triton_reshape_and_cache_flash_per_token_head_quant` 在原生 CUDA、七个 Tensor 均位于 CUDA、双缓存为 INT8 且模式为 `INT8_PER_TOKEN_HEAD` 时，先验证完整调用参数，再通过公开 `jt.sync_all(True)` 完成已有延迟读取，随后以原参数调用原函数。这样旧 clone 保留写入前的缓存值；原 Triton 量化、负 slot 跳过、KV/尺度缓存存储及别名均不替换，不复制整个缓存。其他模式和后端保留原调用路径。
