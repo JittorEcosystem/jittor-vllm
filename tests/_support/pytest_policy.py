@@ -66,6 +66,7 @@ HOST_FILES = frozenset((
     'tests/test_fused_block_metadata.py',
     'tests/test_graph_teardown.py',
     'tests/test_model_loader.py',
+    'tests/test_pooling_output.py',
     'tests/test_ngram_warmup_hook.py',
     'tests/test_plugin_lifecycle.py',
     'tests/test_qwen2_v2_policy.py',
