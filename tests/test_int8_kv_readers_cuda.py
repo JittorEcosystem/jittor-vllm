@@ -13,7 +13,10 @@ from vllm.v1.kv_cache_interface import KVQuantMode
 
 
 def array(t):
-    return t.detach().cpu().numpy().copy()
+    t = t.detach()
+    if t.dtype == torch.bfloat16:
+        t = t.float()
+    return t.cpu().numpy().copy()
 
 
 def save(name, value):
@@ -69,9 +72,12 @@ def test_frozen_old_readers_and_cache_backing(case, dtype, tokens, heads, d, dv,
                 continue
             b, off = divmod(s, block)
             for data, out, scales in [(keys, expected[0], expected[2]), (values, expected[1], expected[3])]:
-                amax = np.maximum(np.max(np.abs(data[token]), axis=-1), np.float32(1e-6))
-                scale = amax / np.float32(127.)
-                quantized = np.rint(np.clip(data[token] / scale[:, None], -128., 127.)).astype(np.int8)
+                amax = np.max(np.abs(data[token]), axis=-1)
+                scale = np.maximum(amax / np.float32(127.), np.float32(1e-6))
+                # Pinned Triton kernel explicitly rounds half away from zero,
+                # then clamps and truncates at the INT8 store.
+                q = data[token] * (np.float32(1.) / scale[:, None])
+                quantized = np.clip(q + np.where(q >= 0, np.float32(.5), np.float32(-.5)), -128., 127.).astype(np.int8)
                 out[b, off] = quantized
                 scales[b, off] = scale
         for i, (buf, alias, before, consumer, want, was) in enumerate(zip(buffers, aliases, old, old_consumers, expected, old_expected)):
