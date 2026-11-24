@@ -15,6 +15,8 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_prefix_platform_contract.py',
+    'tests/test_vocab_parallel_embedding_contract.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
     'tests/test_serve.py',
@@ -23,7 +25,6 @@ HOST_FILES = frozenset((
     'tests/test_rag_client.py',
     'tests/test_whisper_inputs_contract.py',
     'tests/test_encoder_lengths_contract.py',
-    'tests/test_prefix_platform_contract.py',
     'tests/test_perses_dashboard.py',
     'tests/test_cuda_utils_ops.py',
     'tests/test_shuffle_rows_contract.py',
@@ -32,6 +33,7 @@ HOST_FILES = frozenset((
     'tests/test_moe_topk_softmax_contract.py',
     'tests/test_moe_topk_sigmoid_contract.py',
     'tests/test_moe_alignment_contract.py',
+    'tests/test_lora_moe_alignment_contract.py',
     'tests/test_cache_ops_contract.py',
     'tests/test_mla_cache_gather_contract.py',
     'tests/test_flash_attn_paged_contract.py',
@@ -82,6 +84,7 @@ HOST_FILES = frozenset((
 
 RUNTIME_FILES = frozenset((
     'tests/test_prefix_platform_cuda.py',
+    'tests/test_vocab_parallel_embedding_cuda.py',
     'tests/test_replay_multi_shape.py',
     'tests/test_generation_integration.py',
     'tests/test_server_integration.py',
@@ -107,6 +110,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_moe_topk_softmax_cuda.py',
     'tests/test_moe_topk_sigmoid_cuda.py',
     'tests/test_moe_alignment_cuda.py',
+    'tests/test_lora_moe_alignment_cuda.py',
     'tests/test_greedy_sampling.py',
     'tests/test_gelu_new_cuda.py',
     'tests/test_weightless_rmsnorm_cuda.py',
