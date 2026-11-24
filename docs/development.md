@@ -155,3 +155,7 @@ CUDA私有`_moe_C.topk_softmax`对FP32/FP16/BF16 logits以FP32计算Softmax、�
 ## 分组INT8量化binding
 
 私有`_C.per_token_group_quant_int8`直接调用固定vLLM的Triton分组量化Kernel，并核验其源码哈希。当前支持同设备、连续二维FP32/FP16/BF16输入、64/128分组、INT8输出及行优先FP32尺度；按组最大绝对值缩放并向零截断，直接写入调用方原存储。不分配整激活副本、不启用CPU fallback，也不修改Framework。输入须为有限值且输入输出不重叠；其他布局、量化边界或不产生正常FP32尺度的epsilon明确拒绝。此为量化入口兼容，不声明完整W8A8模型、FP8或模型性能验收。
+
+### Kimi Context Key 拼接
+
+CUDA 私有 `_C.fused_kimi_k3_mla_kv_concat` 支持未量化 FP16/BF16 的 chunked-context Key：按实际 stride 读取 `[T,H,128]` NoPE 及 `[T,64]` PE，每个 Head 共享同一 PE，直接写入调用方连续 `[T,H,192]` 输出。注册沿用 Adapter 的受控事务，不修改 Framework Tensor。输入保持 Native 的 16 字节行对齐，输出不得与输入重叠；其他 dtype、设备和非连续输出明确拒绝。16 位整数拷贝保留 NaN 载荷和符号零，不分配完整拼接副本，不替换输出存储。写入前通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保证旧 clone 与新消费者的可见性；该同步可能增加延迟，未作性能承诺。本入口不覆盖 FP8 量化、RoPE、KV 插入或完整 Kimi 模型验收，与 Query 拼接和 Decode KV 插入入口分开。
