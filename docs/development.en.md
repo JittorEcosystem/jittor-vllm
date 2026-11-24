@@ -4,6 +4,14 @@
 
 ## Code ownership
 
+### Singleton audio batch axis in Whisper Encoder
+
+The pinned vLLM 0.29 `WhisperEncoder.forward` already supports both unbatched two-dimensional audio features and three-dimensional batched features. On the CUDA frontend, inputs consisting entirely of two-dimensional Jittor features gain a read-only singleton batch axis and use the original function's three-dimensional Conv1d and concatenation path to produce the same `(B,T,D)` structure. Existing batched inputs and other backends retain their original path. No global Conv1d, Tensor, model weights or module registration is changed. The original source and signature are guarded, and installation rolls back through the public transaction mechanism. This shape compatibility does not establish full speech-model numerical or transcription correctness, nor performance equivalence.
+
+### Deployment envelope for pinned Perses dashboards
+
+`python -m jittor_vllm.perses_dashboard --official-yaml <original-path>` emits the original resource as JSON by default. Explicit `--deployment-envelope native --project <project>` changes only the two pinned vLLM 0.29 YAML resources' `kind: PersesDashboard` discriminator to the `Dashboard` required by the Perses 0.55 native API and sets the project. Every `spec` field, order, variable, datasource and query is preserved. The environment must already provide PyYAML (a vLLM dependency). This command never writes the source, contacts a server or installs a runtime patch. Both filename and full source hash are guarded. This compatibility entry point does not claim that the original `percli apply` accepts the resource directly. Actual import and every real query require separate acceptance; successful conversion is not Support PASS.
+
 Each downstream library has an independently released adapter. General operators, storage and devices belong in Jittor; public Torch APIs and semantics belong in compat. This repository owns vLLM-specific integration.
 
 `jittor.module_patches` supplies before-import / after-import registration through public ownership/rollback transactions. `vllm.general_plugins` supplies worker runtime checks. Do not mutate framework namespaces to simulate support.
@@ -192,13 +200,21 @@ The private CUDA `_C.fused_kimi_k3_mla_key_concat_kv_cache_insert` supports the 
 
 ## Private DSA decode TopK entry
 
-CUDA `_C.top_k_per_row_decode` has an independent Triton implementation for FP32 logits and int32 lengths/output, bounded to32768 columns and TopK4096. As in Native, one-dimensional `seq_lens[B]` expands using `next_n` and clamps effective lengths to zero; two-dimensional `[B,next_n]` supplies each row's length directly. Short rows emit all valid indices in their original order and pad with `-1`. Longer rows select genuine TopK scores, published in descending score order with lower-index tie breaking. Native does not guarantee overall selected-index order or membership among equal-score ties; comparisons use selected sets/scores without claiming bitwise long-row index ordering.
+CUDA `_C.top_k_per_row_decode` has an independent Triton implementation for FP32 logits and int32 lengths/output, bounded to 300000 columns and TopK 4096. As in Native, one-dimensional `seq_lens[B]` expands using `next_n` and clamps effective lengths to zero; two-dimensional `[B,next_n]` supplies each row's length directly. Short rows emit all valid indices in their original order and pad with `-1`. Longer rows select genuine TopK scores, published in descending score order with lower-index tie breaking. Native does not guarantee overall selected-index order or membership among equal-score ties; comparisons use selected sets/scores without claiming bitwise long-row index ordering.
 
 Actual nonnegative strides are read and the caller's contiguous int32 output is written directly, preserving backing, offsets, aliases and guard bytes. Inputs/output must not overlap; no complete logits/output copy is allocated. The selection branch requires finite valid-prefix scores; short rows do not read scores, and unused tails may contain NaN/Inf. A separate device validation kernel checks length bounds and selection-branch finiteness before output writes, refusing unsupported data without silent clipping or fallback. Selection uses exact tiled TopK merges, sorting at most8192 uint64 keys per merge rather than sizing shared sorting storage to the full row. Scratch is4 bytes per row. Status readback and public `jt.sync_all(True)` order older lazy readers but add synchronization/sorting costs; performance has not been accepted. This entry does not add persistent/cooperative TopK, FP8 indexer, longer contexts outside those bounds or complete DSA-model support. General Framework tensors and sampling semantics are unchanged.
+
+Decode TopK validates long-row finite scores in fixed 1024-lane chunks before any output write; invalid lengths cannot load beyond the columns. Signed zeros follow the same lower-index numeric tie rule, and K=1 retains two selection lanes to avoid the upstream scalar TopK compilation defect. The 300000-column limit is explicit; larger widths are rejected.
 
 ## RoPE with explicit Head axes
 
 The base vLLM `RotaryEmbedding` accepts `[B,S,H,D]`, `[T,H,D]` and last-axis-packed inputs. The Adapter preserves the original position grid and packs only additional Head axes into the last dimension for public `jt.nn.rotary_embedding`, then restores each output shape. Q/K are handled independently for different head counts. Already-packed inputs retain their original layout; `key=None` retains the upstream path. This corrects the vLLM call boundary without changing Framework, rotation formulas or cache generation. Reshaping padded inputs can allocate a compact temporary. Outputs are new results; original Q/K and padding are read-only, with no new CUDA in-place alias guarantee. Validation covers base RoPE, FP32/BF16 and declared full/partial rotations, not all variants, complete models or performance.
+
+## DSA persistent TopK entry point
+
+The private `_C.persistent_topk` ABI accepts native CUDA FP32 logits, int32 per-row lengths and output, K=512/1024/2048, up to 32768 columns, and a `max_seq_len` hint within the same bound. Contiguous 1D/2D lengths are flattened by row, without decode's speculative length offset. It reuses exact CUDA tiled selection: short rows enumerate the valid prefix and pad with -1; long rows select by score. Native does not guarantee overall long-row index order or tie membership. Valid lengths must be nonnegative and within the row width; selected prefixes must be finite. Logits require unit inner stride and may have row gaps. Output is contiguous and written in place; inputs, output and workspace must not overlap.
+
+Workspace is Native algorithm scratch, not cross-call state. This implementation neither uses nor modifies caller uint8 scratch; repeated calls read current lengths and scores. Existing public synchronization and device validation preserve earlier readers, output offsets and aliases, without full logits/output copies. Selection uses ordinary exact Triton kernels, not Native persistent/cooperative scheduling. Synchronization and sorting cost remain; performance, graph capture and full DSA models are unverified. No general TopK or Framework API is added, and the existing decode TopK implementation is unchanged.
 
 ## DSpark FP32 gathered Markov bias
 
@@ -215,3 +231,40 @@ For caller-provided output, public `jt.sync_all(True)` completes old readers bef
 ### LoRA named submodule replacement
 
 On the native CUDA Jittor frontend, the pinned `lora.utils.replace_submodule` uses the public `add_module` API to replace an existing child of `Sequential`, keeping execution order, named parameters and state traversal consistent. Only this LoRA helper is patched, with fixed-source/signature guards and transactional rollback; Framework `Module.__setattr__` is unchanged. Ordinary modules, non-Module replacements and new-child additions retain the original path; this does not fix their general container semantics. Module replacement and tiny CUDA forward checks do not establish full LoRA model or training acceptance.
+## Discarded Qwen3-VL pooling output heads
+
+For the pinned unquantized Qwen3-VL `convert=embed` pooling constructor only, the adapter preserves discarded output-head metadata using independent CPU parameters of the same shape/dtype. It does not implement meta tensors. The skipped head remains non-callable and excluded from model parameter traversal and loading. Its undefined CPU values are never model weights. Independent parameter references avoid moving or changing a tied input embedding. Known parameter metadata and the original head/quant-method objects remain intact; unknown parameter metadata, child/buffer state and quantized paths are rejected or retain the upstream path. Normal models and unrelated `no_init_weights` contexts are unchanged. This can retain approximately one vocabulary-head allocation in host memory; GPU residency and model outputs require separate CUDA acceptance. It is not a training, quantized-model, or general meta-device claim.
+
+## DSA Prefill TopK private entry point
+
+CUDA `_C.top_k_per_row_prefill` now selects from each FP32 row's explicit
+`[rowStart,rowEnd)` interval, returning int32 indices relative to `rowStart`.
+Short and empty intervals preserve Native's sequential indices and `-1` padding;
+long intervals select exact TopK scores. Native does not specify long-row order
+or tie membership, so comparisons use sets and scores. Both zero signs compare
+as equal; this implementation breaks ties by lower relative index.
+
+The bounded implementation accepts at most 32768 columns and TopK 4096,
+contiguous int32 bounds/output, and actual nonnegative input strides. Output
+storage, offsets, aliases and surrounding bytes are preserved; output must not
+overlap any input. A device validation pass rejects invalid intervals and
+nonfinite scores in long intervals before any output write. Short intervals do
+not read scores, and unused columns may contain NaN/Inf. Exact tiled TopK merges
+sort at most 8192 uint64 keys at once, with only a four-byte status per row in
+global scratch. Status readback and public `jt.sync_all(True)` complete pending
+old readers before external writes. These synchronizations and sorting costs
+have no performance acceptance. This private binding does not change Framework,
+Decode/persistent/cooperative TopK, or establish complete DSA model support.
+V2 EncoderDecoder length metadata on the CUDA adapter uses an explicit NumPy array and the public `copy_` operation to publish into the original GPU int32 vector, including its zeroed tail. This avoids treating a `Tensor.numpy()` snapshot as a writable view. The source/signature-guarded change is limited to that model-state method and preserves returned GPU slices, cross-attention groups and the original allocation. It does not alter Framework, global Tensor/NumPy or legacy V1 behavior, and is not by itself Speech Support acceptance.
+
+Persistent TopK independently limits both `max_seq_len` and actual logits width to 32768. They need not be equal; the Decode limit of 300000 does not expand this ABI.
+### CUDA LoRA MoE route alignment
+
+The pinned private `_moe_C.moe_lora_align_block_size` ABI uses three integer Triton stages for per-LoRA expert grouping, block alignment and padding. It reads the first `max_loras+1` active IDs and leaves all outputs untouched for base `-1`, out-of-range, absent and disabled slots. Supported inputs are contiguous CUDA int32/int64 routes with int32 metadata on one device, 1–992 experts and 1–64 LoRA slots. Optional expert-map entries must be `-1` or valid local experts, matching Native caller preconditions. Int64 route IDs narrow to int32 before expert-range checks, matching the pinned CUDA C++ `int` conversion. Original route positions allow downstream restoration; within-expert order is not a Native contract.
+
+Kernels write directly into the three non-overlapping caller outputs, preserving offsets and aliases. Temporary storage is one int32 per slot/expert, without copying a whole cache or output. A public synchronization before writing completes prior lazy readers, preserving old views/clones and repeated-call visibility. This conservative metadata algorithm costs O(slots × experts × routes); the synchronization overhead has not been benchmarked. It does not establish full MoE LoRA model, compilation, training or distributed throughput support. Registration/rollback uses existing owned operator transactions; general Tensor semantics, Framework and PR #102 are unchanged.
+## Vocabulary shard embedding binding
+
+Private CUDA `_C.vocab_parallel_embedding` copies original and added (LoRA) shard rows into the caller's contiguous `[T,H]` output, with original rows taking priority and other IDs contributing zero. A single independent Triton kernel uses integer loads/stores to preserve NaN payloads and signed zero exactly, including odd widths and storage offsets. The binding accepts contiguous FP32/FP16/BF16 matrices and 1D int32/int64 IDs on one native CUDA device; it preserves output storage and input bytes without copying the full weight. Public synchronization completes pending readers before external writes, which may add latency. Registration and rollback use the existing owned operator transaction.
+
+Adapter safety validation rejects overlapping output/input storage, negative or overflowing metadata, inverted ranges insufficient weight capacity and launches exceeding CUDA grid capacity before writing; Native does not validate all of these invalid calls. Nonempty IDs require a positive hidden dimension; empty IDs remain a no-op. Negative and extreme out-of-shard IDs remain valid zero contributions. This is a local private ABI implementation, without distributed communication, model, training, graph capture or performance acceptance.

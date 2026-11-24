@@ -4,6 +4,14 @@
 
 ## 代码边界
 
+### Whisper Encoder的单音频批次维
+
+固定vLLM 0.29的`WhisperEncoder.forward`本身支持二维单音频特征和三维批次特征。CUDA前端仅对全部为二维Jittor特征的输入增加只读单例批次维，沿原函数已有的三维Conv1d与`cat`路径输出相同的`(B,T,D)`结构；已有三维输入及其他后端保留原路径。不修改全局Conv1d、Tensor、模型权重或模块注册。原方法源码与签名受保护，安装可通过公开事务回滚。该形状兼容不代表完整语音模型的数值或转录正确性已验收，性能也未声明等价。
+
+### 固定Perses Dashboard的部署信封
+
+`python -m jittor_vllm.perses_dashboard --official-yaml <原件路径>`默认输出原始资源的JSON表示。显式添加`--deployment-envelope native --project <项目>`时，仅将两个固定vLLM 0.29 YAML资源的`kind: PersesDashboard`转换为Perses 0.55原生API所需的`Dashboard`并设置项目；所有`spec`字段、顺序、变量、数据源和查询保持不变。命令要求环境已有PyYAML（vLLM依赖），不修改原件、不连接服务、不安装运行时补丁。源文件名与完整SHA均受保护；此兼容入口不代表原始`percli apply`已能直接接受该资源。导入和全部真实查询仍须单独验收，不据转换成功声明Support PASS。
+
 每个下游库独立发行 adapter。通用算子、存储和设备能力归 Jittor；Torch 公共接口与语义归 compat；本仓只维护 vLLM 特有的接入。
 
 `jittor.module_patches` 提供 before-import / after-import 注册，使用公开事务处理所有权与回滚。`vllm.general_plugins` 提供 worker 运行检查。不得修改框架命名空间来伪装支持。
@@ -170,13 +178,21 @@ CUDA私有`_C.fused_kimi_k3_mla_key_concat_kv_cache_insert`支持未量化FP16/B
 
 ## DSA Decode TopK私有入口
 
-CUDA私有`_C.top_k_per_row_decode`为FP32 logits和int32长度/输出提供独立Triton实现，支持最多32768列、TopK最多4096。同Native，一维`seq_lens[B]`按`next_n`展开并把有效长度截断至非负；二维`[B,next_n]`直接使用每行长度。短行按原索引顺序输出完整有效范围，余位写`-1`；长行按分数选择真实TopK，按分数降序、同分较小索引优先发布。Native未保证所选索引的整体顺序或并列分数的成员身份，数值对照按集合/分数校验，不宣称长行顺序逐位一致。
+CUDA私有`_C.top_k_per_row_decode`为FP32 logits和int32长度/输出提供独立Triton实现，支持最多300000列、TopK最多4096。同Native，一维`seq_lens[B]`按`next_n`展开并把有效长度截断至非负；二维`[B,next_n]`直接使用每行长度。短行按原索引顺序输出完整有效范围，余位写`-1`；长行按分数选择真实TopK，按分数降序、同分较小索引优先发布。Native未保证所选索引的整体顺序或并列分数的成员身份，数值对照按集合/分数校验，不宣称长行顺序逐位一致。
 
 读取实际非负stride，直接写入调用方连续int32输出，保留原存储、偏移、别名及边界字节；输入输出不得重叠，不复制整个logits或输出。选择分支要求有效前缀为有限数；短行不读取分数，未使用尾部可含NaN/Inf。独立设备验证Kernel在写输出前检查长度上界与选择分支的有限性，发现不支持的数据明确报错，不静默截断或回退。选择以精确分块TopK归并执行，每次最多排序8192个uint64键，不随整行宽度申请排序共享内存。暂存状态每行4字节；状态回读与公开`jt.sync_all(True)`保证已有延迟读取完成，但增加同步及排序成本，尚无性能验收。此入口不新增persistent/cooperative TopK、FP8索引器、超出上述范围的长上下文或完整DSA模型支持，不改变Framework Tensor/采样语义。
+
+Decode TopK在任何输出写入前，以固定1024 lane分段检查长行有效分数的有限性；非法长度不会读取列边界以外的数据。正负零按相同数值并列规则优先较小索引，K=1保留两条选择lane以避开上游标量TopK编译缺陷。300000列为明确上限，更大列宽拒绝执行。
 
 ## 显式Head轴的RoPE适配
 
 vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入。Adapter保留原position网格，仅将额外Head轴合入末维，再调用公开`jt.nn.rotary_embedding`并恢复原输出形状；Q/K分别处理，支持不同Head数。已打包输入保留原调用布局，`key=None`保留上游路径。仅修复vLLM调用布局，不修改Framework、旋转公式或缓存生成。含padding的输入reshape可能产生紧凑临时副本；输出为新结果，不写入原Q/K或padding，不新增CUDA原位别名承诺。验证限于基础RoPE、FP32/BF16及声明的完整/部分旋转配置，不扩大为所有RoPE变体、完整模型或性能验收。
+
+## DSA persistent TopK入口
+
+私有`_C.persistent_topk`为原生CUDA FP32 logits、int32逐行长度与输出补齐独立ABI，K限定512/1024/2048，最多32768列与同范围`max_seq_len`提示。连续一维或二维长度按行展开，不使用Decode入口的一维推测长度偏移。复用精确CUDA分块选择实现；短行顺序输出有效范围并补`-1`，长行按分数选择，Native不保证长行索引整体顺序或并列成员身份。有效长度须非负且不超过行宽；选择分支有效前缀须有限。logits末维stride须为1，可有行间隙，连续输出原位写入；输入输出及工作区不得重叠。
+
+工作区是Native算法的临时scratch而非跨调用状态；此实现不使用或修改调用方uint8工作区，重复调用直接读取新长度和分数。选择前复用公开同步与设备验证，保留旧读取者、输出偏移及别名，不复制整份logits或输出。该实现采用普通Triton精确选择，不复现Native持久/协作Kernel调度；存在同步和排序开销，未承诺性能、图捕获或完整DSA模型支持。未新增通用TopK或Framework接口，不改变既有Decode TopK实现。
 
 ## DSpark FP32候选Markov bias
 
@@ -193,3 +209,25 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 ### LoRA 具名子模块替换
 
 固定 vLLM 的 `lora.utils.replace_submodule` 在原生 CUDA Jittor 前端中，对 `Sequential` 已存在的子模块通过公开 `add_module` API 替换，保持执行顺序、具名参数与状态遍历一致。仅修改此 LoRA helper，安装核验固定源码/签名并支持事务回滚；不修改 Framework 的 `Module.__setattr__`。普通 Module、非 Module 替换对象以及新增子项等其他调用保留原实现，不声明这些已知通用容器语义已修复。此项是模块替换和小型 CUDA 前向验证，不等于完整 LoRA 模型或训练验收。
+## Qwen3-VL Pooling中弃用的输出Head
+
+仅对固定未量化Qwen3-VL的`convert=embed` Pooling构造，Adapter以同shape/dtype的独立CPU参数保留弃用输出Head的元数据，不实现meta Tensor。被跳过Head仍禁止执行，排除在实际模型参数遍历及权重加载之外；CPU值未定义，不是模型权重。参数引用独立，避免迁移或修改共享的输入Embedding；原Head、quant_method对象及已知参数元数据保留。未知元数据、子模块/Buffer状态和量化路径明确拒绝或保留上游路径，正常模型及其他`no_init_weights`上下文不变。此路径可能在Host保留约一个词表Head规模的空间，GPU驻留及输出仍须真实CUDA独立验收；不声明训练、量化或通用meta设备支持。
+
+## DSA Prefill TopK私有入口
+
+CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选择FP32分数，返回相对`rowStart`的int32索引。短行及空行保留Native的顺序索引与`-1`填充；长行选择真实TopK分数。Native未规定长行顺序及并列成员身份，对照按集合和分数校验。正负零视为相同分数，本实现以较小相对索引打破并列。
+
+有界实现支持最多32768列、TopK最多4096、连续int32区间/输出及输入实际非负stride。保留输出存储、偏移、别名与边界字节，输出不得与任何输入重叠。设备验证阶段在任何输出写入前拒绝非法区间和长行中的非有限分数；短行不读取分数，未使用列可含NaN/Inf。精确分块TopK归并每次最多排序8192个uint64键，全局暂存仅每行4字节状态。状态回读与公开`jt.sync_all(True)`在外部写入前完成旧读取者；同步与排序开销尚无性能验收。此私有binding不修改Framework、Decode/persistent/cooperative TopK，也不证明完整DSA模型支持。
+V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
+
+Persistent TopK独立限制`max_seq_len`与实际logits列宽均不超过32768；二者不要求相等，不随Decode的300000列上限扩张。
+### CUDA LoRA MoE 路由对齐
+
+固定 vLLM 的私有 `_moe_C.moe_lora_align_block_size` 由三个整数 Triton 阶段实现 LoRA 槽位内的 Expert 分组、块对齐和 padding。读取前 `max_loras+1` 个活动 ID；跳过基座 `-1`、越界 ID、未活动和禁用槽位，保留这些槽位的全部输出。支持同设备连续 CUDA int32/int64 路由、int32 元数据、1–992 Expert 和 1–64 LoRA 槽位；可选 Expert 映射项须为 `-1` 或合法本地 Expert，与 Native 的调用前提一致。int64 路由先窄化为 int32 再检查 Expert 范围，与固定 Native 的 C++ `int` 转换一致。原路由位置用于后续恢复，组内顺序不作为 Native 合同。
+
+Kernel 直接写入调用方三个互不重叠的输出，保留偏移和别名；临时量只有每槽位每 Expert 一个 int32，不复制完整缓存或输出。写入前通过公开同步接口完成先前的惰性读取，以保证旧视图/克隆和重复调用的可见性。这是保守的 O(槽位数×Expert数×路由数) 元数据实现，新增同步的性能影响未测；不声明完整 MoE LoRA 模型、编译、训练或分布式吞吐支持。注册和回滚沿用既有算子所有权事务，不改变通用 Tensor、Framework 或 PR #102。
+## 词表分片Embedding binding
+
+CUDA私有`_C.vocab_parallel_embedding`将原始与新增LoRA分片行拷贝到调用方连续`[T,H]`输出，原始范围优先，其他ID贡献零。单个独立Triton Kernel使用整数载入/存储，精确保留NaN载荷与符号零，包括奇数行宽与存储偏移。仅支持同原生CUDA设备、连续FP32/FP16/BF16矩阵及一维int32/int64 ID；保留输出存储与输入字节，不复制整份权重。外部写入前通过公开同步完成旧读取者，可能增加延迟。注册与回滚沿用已有算子所有权事务。
+
+Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、反向范围、不足的权重容量及超出CUDA grid容量的发射；Native不验证全部这些非法调用。非空ID要求正的Hidden维度，空ID保留no-op。负数和极大非本分片ID仍是合法的零贡献。本项仅实现局部私有ABI，不声明分布式通信、模型、训练、图捕获或性能验收。

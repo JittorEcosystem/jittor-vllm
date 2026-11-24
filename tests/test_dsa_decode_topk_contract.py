@@ -57,7 +57,7 @@ def test_bad_metadata_rejected_before_kernel(monkeypatch,case,error):
     if case=='bool_nn':args[1]=True
     if case=='float_rows':args[4]=4.0
     if case=='topk_zero':args[7]=0
-    if case=='too_wide':args[0].shape=(4,32769)
+    if case=='too_wide':args[0].shape=(4,api.MAX_COLUMNS+1)
     if case=='too_large_k':args[7]=4097
     if case=='rank':args[0].shape=(292,)
     if case=='logit_rows':args[0].shape=(3,73)
@@ -78,3 +78,15 @@ def test_empty_rows_do_not_import_kernel(monkeypatch):
     def refuse(name):raise AssertionError('empty launch')
     monkeypatch.setattr(api,'import_module',refuse)
     assert api.decode(*inputs(rows=0))is None
+
+
+@pytest.mark.parametrize('cols,k',[(32769,1),(65536,2048),(276298,4096),(300000,4096)])
+def test_wide_dimensions_reach_exact_launch(monkeypatch,cols,k):
+    args=inputs(rows=2,nn=1);args[0]=Tensor((2,cols),65536)
+    args[3]=Tensor((2,k),16_000_000,'int32');args[5]=cols;args[7]=k
+    # Place metadata beyond the full logits storage interval.
+    args[2].ptr=8_000_000
+    calls=[];monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:SimpleNamespace(launch=lambda *xs:calls.append(xs)))
+    assert api.decode(*args)is None
+    assert calls==[(args[0],args[2],args[3],1,k)]
