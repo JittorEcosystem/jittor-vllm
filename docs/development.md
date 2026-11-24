@@ -240,3 +240,9 @@ Kernel 直接写入调用方三个互不重叠的输出，保留偏移和别名�
 CUDA私有`_C.vocab_parallel_embedding`将原始与新增LoRA分片行拷贝到调用方连续`[T,H]`输出，原始范围优先，其他ID贡献零。单个独立Triton Kernel使用整数载入/存储，精确保留NaN载荷与符号零，包括奇数行宽与存储偏移。仅支持同原生CUDA设备、连续FP32/FP16/BF16矩阵及一维int32/int64 ID；保留输出存储与输入字节，不复制整份权重。外部写入前通过公开同步完成旧读取者，可能增加延迟。注册与回滚沿用已有算子所有权事务。
 
 Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、反向范围、不足的权重容量及超出CUDA grid容量的发射；Native不验证全部这些非法调用。非空ID要求正的Hidden维度，空ID保留no-op。负数和极大非本分片ID仍是合法的零贡献。本项仅实现局部私有ABI，不声明分布式通信、模型、训练、图捕获或性能验收。
+
+## Chunked Prefix CUDA平台分派
+
+固定 vLLM 0.29 的 `chunked_prefill_paged_decode` 在 CUDA 上跳过仅适用于 ROCm 的能力导入，继续执行原 Prefill 和 Paged Decode Triton Kernel。适配核验完整模块、函数源码和签名，仅将 ROCm import/probe 两个 AST 语句改为 `use_custom=False`；生成函数保留原模块 globals、默认值和注解，非 CUDA 调用保留原函数，安装使用公开事务。既有 Kernel 对象、调用参数、输出存储和 KV Cache 不替换或复制。
+
+CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保留旧 clone 与输出别名的语义。该全局同步增加开销，性能未测；没有 Graph 捕获、训练、完整 Prefix/ROCm 或其他窗口/量化配置的验收声明。本项 CUDA 对照限记录的三个原始 SW0/auto/FP16 节点和小型 FP16/BF16 混合 Prefill/Decode 存储用例。
