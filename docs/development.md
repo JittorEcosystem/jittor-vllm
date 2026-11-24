@@ -183,3 +183,9 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 在公开Frontend缺少`Tensor.baddbmm_`时，Adapter仅对固定vLLM的`DSparkMarkovHead.apply_bias_gathered`安装有源码保护的CUDA FP32局部适配：复用非原位`baddbmm`，用公开`copy_`写回原候选值，再将scatter结果写回原logits，保留两者的存储与别名。支持同设备二维FP32参数/Embedding/logits/values、int64候选索引及有限实数scale；零scale的推理分支不计算可能含NaN/Inf的无效乘积。零scale启用梯度、CPU、低精度及其他未覆盖配置保留上游路径，不声称补齐通用Tensor接口或训练支持。非原位候选计算和稠密scatter会产生临时结果，显式写回增加内存流量，未作吞吐承诺。本项仅验证Markov更新边界，不证明完整DSpark草稿模型、编译或端到端推测解码支持。
 
 候选索引在任何values/logits写入前按当前int64值验证`0 <= index < vocab_size`，零scale与非零scale共用此检查。非法索引抛出RuntimeError，不执行gather、baddbmm或scatter；拒绝后原内容、指针和别名不变。空索引不作空归约。该局部校验增加一次设备布尔归约及Host同步，不缓存范围结果、不窄化索引，也不改变Framework对负索引的通用语义。
+
+### CUDA LoRA MoE 路由对齐
+
+固定 vLLM 的私有 `_moe_C.moe_lora_align_block_size` 由三个整数 Triton 阶段实现 LoRA 槽位内的 Expert 分组、块对齐和 padding。读取前 `max_loras+1` 个活动 ID；跳过基座 `-1`、越界 ID、未活动和禁用槽位，保留这些槽位的全部输出。支持同设备连续 CUDA int32/int64 路由、int32 元数据、1–992 Expert 和 1–64 LoRA 槽位；可选 Expert 映射项须为 `-1` 或合法本地 Expert，与 Native 的调用前提一致。int64 路由先窄化为 int32 再检查 Expert 范围，与固定 Native 的 C++ `int` 转换一致。原路由位置用于后续恢复，组内顺序不作为 Native 合同。
+
+Kernel 直接写入调用方三个互不重叠的输出，保留偏移和别名；临时量只有每槽位每 Expert 一个 int32，不复制完整缓存或输出。写入前通过公开同步接口完成先前的惰性读取，以保证旧视图/克隆和重复调用的可见性。这是保守的 O(槽位数×Expert数×路由数) 元数据实现，新增同步的性能影响未测；不声明完整 MoE LoRA 模型、编译、训练或分布式吞吐支持。注册和回滚沿用既有算子所有权事务，不改变通用 Tensor、Framework 或 PR #102。
