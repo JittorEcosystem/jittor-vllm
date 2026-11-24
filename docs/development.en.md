@@ -288,6 +288,14 @@ For the pinned vLLM 0.29 `chunked_prefill_paged_decode`, CUDA skips the ROCm-onl
 
 After validating argument binding and before the original kernels write, CUDA calls public `jt.sync_all(True)` to complete pending readers, preserving old clones and output aliases. This global synchronization adds overhead; performance is unmeasured. There is no claim for graph capture, training, complete Prefix/ROCm support, or other window/quantization configurations. CUDA comparisons are limited to the three recorded original SW0/auto/FP16 nodes and small FP16/BF16 mixed Prefill/Decode storage cases.
 
+## Pending readers before INT8 KV cache writes
+
+For the pinned vLLM `triton_reshape_and_cache_flash_per_token_head_quant`, native CUDA calls with all seven tensors on CUDA, both caches in INT8 and mode `INT8_PER_TOKEN_HEAD` validate argument binding, complete pending reads through public `jt.sync_all(True)`, then call the original function with unchanged arguments. Old clones retain pre-write cache values. The original Triton quantization, negative-slot handling, KV/scale storage and aliases are preserved without whole-cache copies. Other modes and backends retain the original call path.
+
+Installation verifies the complete module/function source and signature and uses public rollback transactions; the idempotence marker belongs only to the wrapper function. The performance cost of global synchronization is unmeasured. This does not establish training, graph capture, FP8/INT4 or full-model acceptance, or change general Framework Tensor/clone semantics.
+
+For valid zero-token INT8 layouts with 1–8 heads and Key/Value head dimensions of 1–64, preserve Native Triton’s zero-grid no-op; malformed shapes, dtypes and device combinations still reach the original dispatcher rather than being ignored.
+Empty batches outside this domain still call the original function to preserve its compilation checks; this dimensional bound does not apply to nonempty calls.
 ## CUDA FA2 paged LSE
 
 Paged calls with `return_softmax_lse=True` use a derivative of the pinned vLLM 0.29 Triton 2D kernel. It exports natural-log LSE from the same FP32 online softmax state as the output, in `[heads, tokens]` layout. Rows without visible keys in a nonempty KV sequence produce zero output and positive-infinity LSE. Cascade keeps its original prefix, suffix and merge steps, with no KV copy. The source retains its Apache-2.0 notice, authors and original file SHA256; complete upstream kernel/helper file hashes are guarded.

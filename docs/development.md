@@ -251,6 +251,14 @@ Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、�
 
 CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保留旧 clone 与输出别名的语义。该全局同步增加开销，性能未测；没有 Graph 捕获、训练、完整 Prefix/ROCm 或其他窗口/量化配置的验收声明。本项 CUDA 对照限记录的三个原始 SW0/auto/FP16 节点和小型 FP16/BF16 混合 Prefill/Decode 存储用例。
 
+## INT8 KV缓存写入前的旧读取者
+
+固定 vLLM 的 `triton_reshape_and_cache_flash_per_token_head_quant` 在原生 CUDA、七个 Tensor 均位于 CUDA、双缓存为 INT8 且模式为 `INT8_PER_TOKEN_HEAD` 时，先验证完整调用参数，再通过公开 `jt.sync_all(True)` 完成已有延迟读取，随后以原参数调用原函数。这样旧 clone 保留写入前的缓存值；原 Triton 量化、负 slot 跳过、KV/尺度缓存存储及别名均不替换，不复制整个缓存。其他模式和后端保留原调用路径。
+
+包装安装核验完整模块/函数源码与签名，通过公开事务回滚；幂等标记仅属于包装函数。新增全局同步的性能影响未测，不声明训练、Graph 捕获、FP8/INT4 或完整模型验收，不改变 Framework Tensor/clone 的通用语义。
+
+对1–8个Head、Key/Value Head维度1–64且形状/dtype/设备均合法的零 Token INT8调用，保留 Native Triton 零网格不发射的 no-op；错误形状、dtype及设备组合仍交原函数处理，不忽略异常。
+超出该空批次范围仍调用原函数，以保留原有编译检查；非空调用不受该维度上限限制。
 ## CUDA FA2 分页 LSE
 
 `return_softmax_lse=True` 的分页调用使用固定 vLLM 0.29 Triton 2D kernel 的派生版本，从同一次在线 softmax 的 FP32 累积量输出自然对数 LSE，布局为 `[heads, tokens]`；非空 KV 序列中无可见 key 的行输出零和正无穷 LSE。它保留 Cascade 的前缀、后缀和合并流程，不复制 KV。源码保留 Apache-2.0 标识、作者及原文件 SHA256，并保护完整上游 kernel/helper 文件哈希。
