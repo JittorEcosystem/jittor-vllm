@@ -4,6 +4,10 @@
 
 ## 代码边界
 
+### Whisper Encoder的单音频批次维
+
+固定vLLM 0.29的`WhisperEncoder.forward`本身支持二维单音频特征和三维批次特征。CUDA前端仅对全部为二维Jittor特征的输入增加只读单例批次维，沿原函数已有的三维Conv1d与`cat`路径输出相同的`(B,T,D)`结构；已有三维输入及其他后端保留原路径。不修改全局Conv1d、Tensor、模型权重或模块注册。原方法源码与签名受保护，安装可通过公开事务回滚。该形状兼容不代表完整语音模型的数值或转录正确性已验收，性能也未声明等价。
+
 每个下游库独立发行 adapter。通用算子、存储和设备能力归 Jittor；Torch 公共接口与语义归 compat；本仓只维护 vLLM 特有的接入。
 
 `jittor.module_patches` 提供 before-import / after-import 注册，使用公开事务处理所有权与回滚。`vllm.general_plugins` 提供 worker 运行检查。不得修改框架命名空间来伪装支持。
