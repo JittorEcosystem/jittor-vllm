@@ -61,6 +61,7 @@ HOST_FILES = frozenset((
     'tests/test_fused_block_metadata.py',
     'tests/test_graph_teardown.py',
     'tests/test_model_loader.py',
+    'tests/test_lora_replace_contract.py',
     'tests/test_ngram_warmup_hook.py',
     'tests/test_plugin_lifecycle.py',
     'tests/test_qwen2_v2_policy.py',
@@ -76,6 +77,7 @@ HOST_FILES = frozenset((
 RUNTIME_FILES = frozenset((
     'tests/test_replay_multi_shape.py',
     'tests/test_generation_integration.py',
+    'tests/test_lora_replace_cuda.py',
     'tests/test_server_integration.py',
     'tests/test_flash_attn.py',
     'tests/test_flash_attn_paged_cuda.py',
