@@ -5,7 +5,7 @@ import jittor as jt
 
 SCHEMA = ('top_k_per_row_decode(Tensor logits, int next_n, Tensor seq_lens, '
           'Tensor! indices, int numRows, int stride0, int stride1, int topK) -> ()')
-MAX_COLUMNS = 32768
+MAX_COLUMNS = 300000
 MAX_TOPK = 4096
 
 
@@ -29,7 +29,7 @@ def decode(logits, next_n, seq_lens, indices, numRows, stride0, stride1, topK):
         raise ValueError('logits must have [numRows,columns] shape')
     cols = int(logits.shape[1])
     if cols > MAX_COLUMNS or topK > MAX_TOPK:
-        raise NotImplementedError('DSA decode TopK currently supports <=32768 columns and <=4096 selections')
+        raise NotImplementedError('DSA decode TopK currently supports <=300000 columns and <=4096 selections')
     if (stride0 != logits.stride(0) or stride1 != logits.stride(1)
             or stride0 < 0 or stride1 <= 0):
         raise ValueError('DSA decode TopK explicit strides must match actual nonnegative tensor strides')
