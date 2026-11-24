@@ -240,3 +240,9 @@ Kernel 直接写入调用方三个互不重叠的输出，保留偏移和别名�
 CUDA私有`_C.vocab_parallel_embedding`将原始与新增LoRA分片行拷贝到调用方连续`[T,H]`输出，原始范围优先，其他ID贡献零。单个独立Triton Kernel使用整数载入/存储，精确保留NaN载荷与符号零，包括奇数行宽与存储偏移。仅支持同原生CUDA设备、连续FP32/FP16/BF16矩阵及一维int32/int64 ID；保留输出存储与输入字节，不复制整份权重。外部写入前通过公开同步完成旧读取者，可能增加延迟。注册与回滚沿用已有算子所有权事务。
 
 Adapter在写入前拒绝输出与输入重叠、负数或溢出的metadata、反向范围、不足的权重容量及超出CUDA grid容量的发射；Native不验证全部这些非法调用。非空ID要求正的Hidden维度，空ID保留no-op。负数和极大非本分片ID仍是合法的零贡献。本项仅实现局部私有ABI，不声明分布式通信、模型、训练、图捕获或性能验收。
+
+## INT8 KV缓存写入前的旧读取者
+
+固定 vLLM 的 `triton_reshape_and_cache_flash_per_token_head_quant` 在原生 CUDA、七个 Tensor 均位于 CUDA、双缓存为 INT8 且模式为 `INT8_PER_TOKEN_HEAD` 时，先验证完整调用参数，再通过公开 `jt.sync_all(True)` 完成已有延迟读取，随后以原参数调用原函数。这样旧 clone 保留写入前的缓存值；原 Triton 量化、负 slot 跳过、KV/尺度缓存存储及别名均不替换，不复制整个缓存。其他模式和后端保留原调用路径。
+
+包装安装核验完整模块/函数源码与签名，通过公开事务回滚；幂等标记仅属于包装函数。新增全局同步的性能影响未测，不声明训练、Graph 捕获、FP8/INT4 或完整模型验收，不改变 Framework Tensor/clone 的通用语义。
