@@ -36,6 +36,7 @@ HOST_FILES = frozenset((
     'tests/test_acl_host_storage.py',
     'tests/test_acl_greedy.py',
     'tests/test_acl_basic.py',
+    'tests/test_acl_private_generator.py',
     'tests/test_acl_single_rank.py',
     'tests/test_version_contract.py',
     'tests/test_arming_ownership.py',

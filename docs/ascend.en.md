@@ -281,3 +281,37 @@ paths. This handles a specific retired output stage, not general
 CPU reference/lifetime comparisons do not establish embedding outputs, device
 memory reclamation or full workflow acceptance; independent NPU validation
 remains required.
+
+## Private Generator discarded-sample candidate
+
+With explicit `JITTOR_VLLM_ACL_PRIVATE_GENERATOR=1`, `JT_BACKEND=acl`, and
+`JITTOR_VLLM_PLATFORM=acl`, the old Runner snapshots real `get_state()` values
+before sampling, bound to request IDs and Generator objects. At the original
+bookkeeping `offset - 4` location, discarded requests restore through
+`set_state()`; accepted requests retain their advancement. The original private
+Generator warmup remains, bypassing the basic candidate's default-state warmup
+replacement.
+
+This candidate requires independently installed, exact-source Framework/compat
+wheels providing private ACL Generators; the repository's default dependency
+pin is unchanged. Only synchronous, non-speculative float32 noise is admitted.
+Async, FP64 Gumbel, shared or changed Generator owners, and stale or concurrent
+transactions are rejected. File identity, loaded method code and the unique AST
+replacement are guarded. Exceptions clear transaction references; random-stream
+replay after a failed request is not promised. Full state APIs drain pending
+work, and their performance has not been accepted.
+
+Default, CUDA and non-opt-in candidates retain their behavior. Only with both
+the basic profile and private Generator flag enabled may callers explicitly
+select public `enable_chunked_prefill=True` and `max_num_batched_tokens=16`,
+with `max_model_len=128`, `max_num_seqs=1`, and synchronous scheduling. This
+combination preserves the requested switch and budget. Numeric values must be
+strict integers; booleans cannot stand in for integers. Other chunked settings
+are rejected. Disabling chunking retains the original full-prefill policy.
+
+This bounded experimental entry permits valid prompts longer than 16 tokens
+to exercise real discarded samples; it does not establish Engine acceptance.
+Original private Generator warmup and source/device guards remain. CPU tests
+cover original Runner control flow, public configuration preservation and
+negative guards; ACL numerics, original sampler and Engine acceptance require
+separate device evidence.

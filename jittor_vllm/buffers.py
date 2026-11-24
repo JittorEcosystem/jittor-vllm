@@ -1453,8 +1453,12 @@ def patch_model_runner_host_lengths(module):
     PyTorch's CPU default. Jittor's CUDA default must remain unchanged; only
     this private metadata field needs an explicit host allocation.
     """
-    from .acl_basic import patch_runner
-    patch_runner(module)
+    from .acl_private_generator import selected, patch_runner as patch_private_rng
+    if selected():
+        patch_private_rng(module)
+    else:
+        from .acl_basic import patch_runner
+        patch_runner(module)
     cls = module.GPUModelRunner
     if getattr(cls, '_jittor_host_lengths', False):
         return False

@@ -314,3 +314,65 @@ def test_resolved_snapshot_parallel_and_speculation_guards(policy, offline_cache
     c = config(); c.model_config.model = str(offline_cache.snapshot)
     c.speculative_config = object()
     with pytest.raises(RuntimeError): basic.apply_defaults(c)
+
+
+def _private_chunked_config(monkeypatch):
+    from jittor_vllm.acl_private_generator import FLAG
+    monkeypatch.setenv(FLAG, '1')
+    c = config()
+    c.model_config.max_model_len = 128
+    c.scheduler_config.max_num_batched_tokens = 16
+    c.scheduler_config.max_num_seqs = 1
+    c.scheduler_config.async_scheduling = False
+    return c
+
+
+def test_private_chunked_public_request_preserved(policy, monkeypatch):
+    c = _private_chunked_config(monkeypatch)
+    assert c.scheduler_config.enable_chunked_prefill is True
+    assert basic.apply_defaults(c)
+    basic.require_config(c)
+    assert c.scheduler_config.enable_chunked_prefill is True
+    assert c.scheduler_config.max_num_batched_tokens == 16
+    assert c.model_config.max_model_len == 128
+    assert c.scheduler_config.max_num_seqs == 1
+    assert c.scheduler_config.async_scheduling is False
+
+
+def test_private_chunked_false_and_non_optin_preserve_old_policy(policy, monkeypatch):
+    from jittor_vllm.acl_private_generator import FLAG
+    for private, chunked in [('1', False), ('0', True)]:
+        c = _private_chunked_config(monkeypatch)
+        monkeypatch.setenv(FLAG, private)
+        c.scheduler_config.enable_chunked_prefill = chunked
+        basic.apply_defaults(c); basic.require_config(c)
+        assert c.scheduler_config.enable_chunked_prefill is False
+        assert c.scheduler_config.max_num_batched_tokens == 128
+
+
+@pytest.mark.parametrize('field,value', [
+    ('enable_chunked_prefill', 1), ('enable_chunked_prefill', None),
+    ('max_num_batched_tokens', True), ('max_num_batched_tokens', 16.0),
+    ('max_num_batched_tokens', 0), ('max_num_batched_tokens', 129),
+    ('max_num_batched_tokens', 32), ('max_num_seqs', True),
+    ('max_num_seqs', 2), ('max_model_len', 128.0), ('max_model_len', 256),
+    ('async_scheduling', True)])
+def test_private_chunked_invalid_public_request_refuses_before_mutation(policy, monkeypatch, field, value):
+    c = _private_chunked_config(monkeypatch)
+    owner = c.model_config if field == 'max_model_len' else c.scheduler_config
+    setattr(owner, field, value)
+    before = copy.deepcopy(vars(c.model_config)), copy.deepcopy(vars(c.scheduler_config))
+    with pytest.raises(RuntimeError): basic.apply_defaults(c)
+    assert (vars(c.model_config), vars(c.scheduler_config)) == before
+
+
+@pytest.mark.parametrize('field,value', [('max_num_batched_tokens', True),
+    ('max_num_batched_tokens', 32), ('max_num_seqs', True),
+    ('max_model_len', 256), ('enable_chunked_prefill', 1),
+    ('enable_chunked_prefill', False), ('async_scheduling', True)])
+def test_private_chunked_post_policy_drift_refused(policy, monkeypatch, field, value):
+    c = _private_chunked_config(monkeypatch)
+    basic.apply_defaults(c)
+    owner = c.model_config if field == 'max_model_len' else c.scheduler_config
+    setattr(owner, field, value)
+    with pytest.raises(RuntimeError): basic.require_config(c)

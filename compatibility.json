@@ -161,6 +161,12 @@
         "TARGET_MODULE": "vllm.model_executor.models.utils",
         "SOURCE_SHA256": "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954"
       }
+    },
+    {
+      "module": "jittor_vllm/acl_private_generator.py",
+      "constants": {
+        "RUNNER_SHA256": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
+      }
     }
   ],
   "framework_prerequisites": {
@@ -224,6 +230,15 @@
       "warmup": "both sampler calls retained; second single-row call uses public fork_rng+seed0+real exponential+restore, with lazy drains",
       "private_request_generator": "NOT_IMPLEMENTED",
       "device_acceptance": "PENDING_INDEPENDENT_B2_NATIVE_RUN"
+    },
+    "experimental_private_generator": {
+      "opt_in": "JITTOR_VLLM_ACL_PRIVATE_GENERATOR=1",
+      "scope": "ACL old Runner synchronous non-spec float32 sampling only",
+      "framework_prerequisite": "private ACL Generator with public get_state/set_state; independently built exact-source wheels required",
+      "discard": "snapshot by request ID and generator owner; restore complete state at original offset-4 location",
+      "warmup": "original private Generator sampler warmup retained; acl_basic default-state replacement bypassed",
+      "device_acceptance": "PENDING_INDEPENDENT_NATIVE_VALIDATION",
+      "engine_chunked_prefill_acceptance": "NOT_RUN; only basic profile explicit chunked=True, token budget=16, model_len=128, max_seqs=1, synchronous"
     }
   }
 }

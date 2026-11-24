@@ -79,14 +79,25 @@ def apply_defaults(config):
     from vllm.config.compilation import CompilationMode, CUDAGraphMode
     from vllm.v1.attention.backends.registry import AttentionBackendEnum
     m, p, s = config.model_config, config.parallel_config, config.scheduler_config
+    from .acl_private_generator import selected as private_generator_selected
+    private = private_generator_selected()
+    if private and type(s.enable_chunked_prefill) is not bool:
+        raise RuntimeError("ACL private chunked prefill requires a boolean public selection")
+    chunked = private and s.enable_chunked_prefill is True
+    if chunked and (any(type(value) is not int for value in
+                        (m.max_model_len, s.max_num_batched_tokens, s.max_num_seqs))
+                    or (m.max_model_len, s.max_num_batched_tokens, s.max_num_seqs) != (128, 16, 1)
+                    or s.async_scheduling is not False):
+        raise RuntimeError("ACL private chunked prefill requires sync model_len=128, token budget=16, max_seqs=1")
     m.enforce_eager = True
     p.worker_cls = "vllm.v1.worker.gpu_worker.Worker"
     p.distributed_executor_backend = "uni"
     p.disable_custom_all_reduce = True
     s.async_scheduling = False
     s.max_num_seqs = 1
-    s.enable_chunked_prefill = False
-    s.max_num_batched_tokens = m.max_model_len
+    if not chunked:
+        s.enable_chunked_prefill = False
+        s.max_num_batched_tokens = m.max_model_len
     config.compilation_config.mode = CompilationMode.NONE
     config.compilation_config.cudagraph_mode = CUDAGraphMode.NONE
     config.attention_config.backend = AttentionBackendEnum.FLASH_ATTN
@@ -96,12 +107,27 @@ def apply_defaults(config):
 def require_config(config):
     _require_model(config)
     p, s = config.parallel_config, config.scheduler_config
+    from .acl_private_generator import selected as private_generator_selected
+    private = private_generator_selected()
+    if private and type(s.enable_chunked_prefill) is not bool:
+        raise RuntimeError("ACL private chunked prefill requires a boolean public selection")
+    chunked = private and s.enable_chunked_prefill is True
+    if private and not chunked and (type(config.model_config.max_model_len) is not int
+                                   or type(s.max_num_batched_tokens) is not int
+                                   or config.model_config.max_model_len <= 0
+                                   or s.max_num_batched_tokens != config.model_config.max_model_len):
+        raise RuntimeError("ACL private full prefill requires the complete integer model-length budget")
+    if chunked and (any(type(value) is not int for value in
+                        (config.model_config.max_model_len, s.max_num_batched_tokens, s.max_num_seqs))
+                    or (config.model_config.max_model_len, s.max_num_batched_tokens, s.max_num_seqs) != (128, 16, 1)):
+        raise RuntimeError("ACL private chunked prefill requires model_len=128, token budget=16, max_seqs=1")
     if (not selected() or config.model_config.enforce_eager is not True
             or config.use_v2_model_runner is not False
             or p.worker_cls != "vllm.v1.worker.gpu_worker.Worker"
             or p.distributed_executor_backend != "uni" or p.disable_custom_all_reduce is not True
             or s.async_scheduling is not False or s.max_num_seqs != 1
-            or s.enable_chunked_prefill is not False or config.compilation_config.mode != 0
+            or (not chunked and s.enable_chunked_prefill is not False)
+            or config.compilation_config.mode != 0
             or getattr(config.attention_config.backend, "name", None) != "FLASH_ATTN"):
         raise RuntimeError("ACL basic profile execution policy was not applied")
 
@@ -158,6 +184,9 @@ def transformed_warmup(source):
 
 
 def patch_runner(module):
+    from .acl_private_generator import selected as private_generator_selected
+    if private_generator_selected():
+        return False
     if not selected():
         return False
     from .acl_greedy import require_environment

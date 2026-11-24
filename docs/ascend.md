@@ -224,3 +224,28 @@ ACL packed KV 读取在局部 `no_grad` 作用域内只基本切片本批使用�
 这是特定弃用输出 stage 的生命周期处理，不是通用 `Module.to("meta")` 支持，
 不启用 stub、不伪造 meta Tensor。CPU 引用/生命周期对照不代表真实 embedding
 输出、设备内存回收或完整工作流已通过；仍须独立 NPU 验收。
+
+## 私有 Generator 丢弃采样候选
+
+显式设置 `JITTOR_VLLM_ACL_PRIVATE_GENERATOR=1`，且 `JT_BACKEND=acl`、
+`JITTOR_VLLM_PLATFORM=acl` 时，旧 Runner 在采样前保存按请求 ID 和 Generator
+对象绑定的真实 `get_state()` 快照。原 bookkeeping 的 `offset - 4` 位置改为
+对丢弃请求调用 `set_state()`；接受请求保持前进。此开关保留原始私有 Generator
+warmup，并旁路 basic 候选的全局状态 warmup 替代。
+
+该候选要求提供私有 ACL Generator 的独立精确源码 Framework/compat 安装；
+仓库的默认依赖 pin 未因此更新。只允许同步、非 speculative、float32 噪声，
+拒绝 async、FP64 Gumbel、共享或更换 Generator owner、遗留或并发事务。
+源码文件、实际加载方法和唯一 AST 替换位置均受守卫约束。异常会清理事务引用；
+异常后不承诺继续请求的随机流重放。完整快照 API 会同步 pending 工作，性能尚未验收。
+
+默认、CUDA 和未启用开关的候选行为保持原样。仅在同时启用 basic profile 与
+私有 Generator 开关时，允许调用者显式传入公共 `enable_chunked_prefill=True`、
+`max_num_batched_tokens=16`，并要求 `max_model_len=128`、`max_num_seqs=1`、
+同步调度。该组合保留调用者的开关和预算；所有数值必须是严格整数，布尔值不能
+冒充整数。其他 chunked 配置拒绝。关闭 chunked 时沿用原 full-prefill 策略。
+
+这是为长于 16 token 的合法 prompt 触发真实 discard 而开放的有界实验入口，
+不代表 Engine 验收通过；不跳过原始私有 Generator warmup 或源码/设备守卫。
+CPU 测试覆盖原 Runner 方法的状态控制、公共配置保留及负向守卫；ACL 数值、
+原采样器及 Engine 验收仍需独立设备证据。
