@@ -255,3 +255,9 @@ Decode/persistent/cooperative TopK, or establish complete DSA model support.
 V2 EncoderDecoder length metadata on the CUDA adapter uses an explicit NumPy array and the public `copy_` operation to publish into the original GPU int32 vector, including its zeroed tail. This avoids treating a `Tensor.numpy()` snapshot as a writable view. The source/signature-guarded change is limited to that model-state method and preserves returned GPU slices, cross-attention groups and the original allocation. It does not alter Framework, global Tensor/NumPy or legacy V1 behavior, and is not by itself Speech Support acceptance.
 
 Persistent TopK independently limits both `max_seq_len` and actual logits width to 32768. They need not be equal; the Decode limit of 300000 does not expand this ABI.
+
+## Chunked Prefix CUDA platform dispatch
+
+For the pinned vLLM 0.29 `chunked_prefill_paged_decode`, CUDA skips the ROCm-only capability import and executes the original Prefill and Paged Decode Triton kernels. The adapter verifies the complete module, function source and signature, replacing only the two ROCm import/probe AST statements with `use_custom=False`. The derived function retains the original module globals, defaults and annotations; non-CUDA calls retain the original function, and installation uses public transactions. Kernel objects, arguments, output storage and KV caches are neither replaced nor copied.
+
+After validating argument binding and before the original kernels write, CUDA calls public `jt.sync_all(True)` to complete pending readers, preserving old clones and output aliases. This global synchronization adds overhead; performance is unmeasured. There is no claim for graph capture, training, complete Prefix/ROCm support, or other window/quantization configurations. CUDA comparisons are limited to the three recorded original SW0/auto/FP16 nodes and small FP16/BF16 mixed Prefill/Decode storage cases.

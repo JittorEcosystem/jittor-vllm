@@ -23,6 +23,7 @@ HOST_FILES = frozenset((
     'tests/test_rag_client.py',
     'tests/test_whisper_inputs_contract.py',
     'tests/test_encoder_lengths_contract.py',
+    'tests/test_prefix_platform_contract.py',
     'tests/test_perses_dashboard.py',
     'tests/test_cuda_utils_ops.py',
     'tests/test_shuffle_rows_contract.py',
@@ -80,6 +81,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_prefix_platform_cuda.py',
     'tests/test_replay_multi_shape.py',
     'tests/test_generation_integration.py',
     'tests/test_server_integration.py',

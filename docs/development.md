@@ -218,3 +218,9 @@ CUDA私有`_C.top_k_per_row_prefill`按每行显式`[rowStart,rowEnd)`区间选�
 V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。
 
 Persistent TopK独立限制`max_seq_len`与实际logits列宽均不超过32768；二者不要求相等，不随Decode的300000列上限扩张。
+
+## Chunked Prefix CUDA平台分派
+
+固定 vLLM 0.29 的 `chunked_prefill_paged_decode` 在 CUDA 上跳过仅适用于 ROCm 的能力导入，继续执行原 Prefill 和 Paged Decode Triton Kernel。适配核验完整模块、函数源码和签名，仅将 ROCm import/probe 两个 AST 语句改为 `use_custom=False`；生成函数保留原模块 globals、默认值和注解，非 CUDA 调用保留原函数，安装使用公开事务。既有 Kernel 对象、调用参数、输出存储和 KV Cache 不替换或复制。
+
+CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sync_all(True)` 完成已有延迟读操作，保留旧 clone 与输出别名的语义。该全局同步增加开销，性能未测；没有 Graph 捕获、训练、完整 Prefix/ROCm 或其他窗口/量化配置的验收声明。本项 CUDA 对照限记录的三个原始 SW0/auto/FP16 节点和小型 FP16/BF16 混合 Prefill/Decode 存储用例。
