@@ -1,0 +1,100 @@
+"""Metadata-only guards for the Kimi prefill no-RoPE private ABI."""
+from types import SimpleNamespace
+import math
+
+import jittor as jt
+import pytest
+from jittor_vllm import custom_ops, kimi_prefill as api
+
+
+class Tensor(jt.Var):
+    def __init__(self,shape,ptr,dtype='bfloat16'):
+        self.shape,self.ptr,self.dtype=shape,ptr,dtype
+        self.device,self.is_cuda,self.contiguous='cuda:0',True,True
+        self.strides=tuple(math.prod(shape[i+1:])for i in range(len(shape)))
+    def stride(self,dim=None):return self.strides if dim is None else self.strides[dim]
+    def data_ptr(self):return self.ptr
+    def numel(self):return math.prod(self.shape)
+    def element_size(self):return 8 if self.dtype=='int64'else 2
+    def is_contiguous(self):return self.contiguous
+
+
+def inputs(tokens=3):
+    shapes=[(tokens,2,192),(tokens,2,128),(tokens,64),(tokens,512),(tokens,2,192),(3,8,576),(tokens,)]
+    return[Tensor(s,(i+1)*65536,'int64'if i==6 else'bfloat16')for i,s in enumerate(shapes)]
+
+
+@pytest.mark.parametrize('strided',[False,True])
+def test_private_abi_and_original_buffers(monkeypatch,strided):
+    args=inputs();calls=[]
+    if strided:
+        args[1].strides=(128,384,1);args[2].strides=(80,1);args[5].strides=(5256,584,1)
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:SimpleNamespace(launch=lambda *xs:calls.append(xs)))
+    assert api.prefill(*args,8)is None
+    assert calls==[tuple(args[1:])+(8,)]
+    assert ('fused_kimi_k3_mla_key_concat_kv_cache_insert',api.SCHEMA)in custom_ops._OPERATORS
+    assert custom_ops._IMPLEMENTATIONS['fused_kimi_k3_mla_key_concat_kv_cache_insert']is api.prefill
+    assert api.SCHEMA==('fused_kimi_k3_mla_key_concat_kv_cache_insert(Tensor! q, Tensor k_nope, '
+                        'Tensor k_pe, Tensor kv_c_normed, Tensor! k_out, Tensor! k_cache, '
+                        'Tensor slot_mapping, int cache_block_size, Tensor? position_ids=None, '
+                        'Tensor? cos_sin_cache=None) -> ()')
+
+
+@pytest.mark.parametrize('case,error',[
+    ('backend',NotImplementedError),('cpu',NotImplementedError),('device',ValueError),
+    ('dtype',NotImplementedError),('mixed',NotImplementedError),('nope_rank',ValueError),
+    ('nope_dim',ValueError),('q_shape',ValueError),('pe_shape',ValueError),
+    ('latent_shape',ValueError),('latent_stride',ValueError),('out_shape',ValueError),
+    ('out_stride',ValueError),('cache_shape',ValueError),('block',ValueError),
+    ('bool_block',ValueError),('slot_shape',ValueError),('slot_dtype',ValueError),
+    ('slot_stride',ValueError),('nope_stride',NotImplementedError),('pe_stride',NotImplementedError),
+    ('negative_stride',NotImplementedError),('cache_inner',NotImplementedError),
+    ('cache_rows',NotImplementedError),('cache_blocks',NotImplementedError),
+    ('alignment',NotImplementedError),('row_alignment',NotImplementedError),
+    ('alias_query',ValueError),('alias_inputs',ValueError),('alias_outputs',ValueError),
+    ('rope_pair',ValueError),('rope_unsupported',NotImplementedError)])
+def test_invalid_call_refused_before_kernel(monkeypatch,case,error):
+    args=inputs();bs=8;pos=cos=None
+    monkeypatch.setattr(api,'_native_cuda',lambda:case!='backend')
+    def refuse(name):raise AssertionError('invalid call reached CUDA import')
+    monkeypatch.setattr(api,'import_module',refuse)
+    if case=='cpu':args[0].is_cuda=False
+    if case=='device':args[2].device='cuda:1'
+    if case=='dtype':args[1].dtype='float32'
+    if case=='mixed':args[2].dtype='float16'
+    if case=='nope_rank':args[1].shape=(6,128)
+    if case=='nope_dim':args[1].shape=(3,2,64)
+    if case=='q_shape':args[0].shape=(3,1,192)
+    if case=='pe_shape':args[2].shape=(3,32)
+    if case=='latent_shape':args[3].shape=(3,256)
+    if case=='latent_stride':args[3].contiguous=False
+    if case=='out_shape':args[4].shape=(3,3,192)
+    if case=='out_stride':args[4].contiguous=False
+    if case=='cache_shape':args[5].shape=(3,8,512)
+    if case=='block':bs=4
+    if case=='bool_block':bs=True
+    if case=='slot_shape':args[6].shape=(4,)
+    if case=='slot_dtype':args[6].dtype='int32'
+    if case=='slot_stride':args[6].contiguous=False
+    if case=='nope_stride':args[1].strides=(512,256,2)
+    if case=='pe_stride':args[2].strides=(128,2)
+    if case=='negative_stride':args[1].strides=(-256,128,1)
+    if case=='cache_inner':args[5].strides=(9216,1152,2)
+    if case=='cache_rows':args[5].strides=(4096,512,1)
+    if case=='cache_blocks':args[5].strides=(576,576,1)
+    if case=='alignment':args[1].ptr+=2
+    if case=='row_alignment':args[2].strides=(65,1)
+    if case=='alias_query':args[4].ptr=args[0].ptr
+    if case=='alias_inputs':args[5].ptr=args[3].ptr
+    if case=='alias_outputs':args[4].ptr=args[5].ptr
+    if case=='rope_pair':pos=object()
+    if case=='rope_unsupported':pos=cos=object()
+    with pytest.raises(error):api.prefill(*args,bs,pos,cos)
+
+
+def test_zero_tokens_never_import_kernel(monkeypatch):
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    def refuse(name):raise AssertionError('zero tokens launched')
+    monkeypatch.setattr(api,'import_module',refuse)
+    assert api.prefill(*inputs(0),8)is None
