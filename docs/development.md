@@ -4,6 +4,14 @@
 
 ## 代码边界
 
+### Whisper Encoder的单音频批次维
+
+固定vLLM 0.29的`WhisperEncoder.forward`本身支持二维单音频特征和三维批次特征。CUDA前端仅对全部为二维Jittor特征的输入增加只读单例批次维，沿原函数已有的三维Conv1d与`cat`路径输出相同的`(B,T,D)`结构；已有三维输入及其他后端保留原路径。不修改全局Conv1d、Tensor、模型权重或模块注册。原方法源码与签名受保护，安装可通过公开事务回滚。该形状兼容不代表完整语音模型的数值或转录正确性已验收，性能也未声明等价。
+
+### 固定Perses Dashboard的部署信封
+
+`python -m jittor_vllm.perses_dashboard --official-yaml <原件路径>`默认输出原始资源的JSON表示。显式添加`--deployment-envelope native --project <项目>`时，仅将两个固定vLLM 0.29 YAML资源的`kind: PersesDashboard`转换为Perses 0.55原生API所需的`Dashboard`并设置项目；所有`spec`字段、顺序、变量、数据源和查询保持不变。命令要求环境已有PyYAML（vLLM依赖），不修改原件、不连接服务、不安装运行时补丁。源文件名与完整SHA均受保护；此兼容入口不代表原始`percli apply`已能直接接受该资源。导入和全部真实查询仍须单独验收，不据转换成功声明Support PASS。
+
 每个下游库独立发行 adapter。通用算子、存储和设备能力归 Jittor；Torch 公共接口与语义归 compat；本仓只维护 vLLM 特有的接入。
 
 `jittor.module_patches` 提供 before-import / after-import 注册，使用公开事务处理所有权与回滚。`vllm.general_plugins` 提供 worker 运行检查。不得修改框架命名空间来伪装支持。
@@ -183,3 +191,17 @@ vLLM的基础`RotaryEmbedding`接受`[B,S,H,D]`、`[T,H,D]`及末维打包输入
 私有`_C.persistent_topk`为原生CUDA FP32 logits、int32逐行长度与输出补齐独立ABI，K限定512/1024/2048，最多32768列与同范围`max_seq_len`提示。连续一维或二维长度按行展开，不使用Decode入口的一维推测长度偏移。复用精确CUDA分块选择实现；短行顺序输出有效范围并补`-1`，长行按分数选择，Native不保证长行索引整体顺序或并列成员身份。有效长度须非负且不超过行宽；选择分支有效前缀须有限。logits末维stride须为1，可有行间隙，连续输出原位写入；输入输出及工作区不得重叠。
 
 工作区是Native算法的临时scratch而非跨调用状态；此实现不使用或修改调用方uint8工作区，重复调用直接读取新长度和分数。选择前复用公开同步与设备验证，保留旧读取者、输出偏移及别名，不复制整份logits或输出。该实现采用普通Triton精确选择，不复现Native持久/协作Kernel调度；存在同步和排序开销，未承诺性能、图捕获或完整DSA模型支持。未新增通用TopK或Framework接口，不改变既有Decode TopK实现。
+
+## DSpark FP32候选Markov bias
+
+在公开Frontend缺少`Tensor.baddbmm_`时，Adapter仅对固定vLLM的`DSparkMarkovHead.apply_bias_gathered`安装有源码保护的CUDA FP32局部适配：复用非原位`baddbmm`，用公开`copy_`写回原候选值，再将scatter结果写回原logits，保留两者的存储与别名。支持同设备二维FP32参数/Embedding/logits/values、int64候选索引及有限实数scale；零scale的推理分支不计算可能含NaN/Inf的无效乘积。零scale启用梯度、CPU、低精度及其他未覆盖配置保留上游路径，不声称补齐通用Tensor接口或训练支持。非原位候选计算和稠密scatter会产生临时结果，显式写回增加内存流量，未作吞吐承诺。本项仅验证Markov更新边界，不证明完整DSpark草稿模型、编译或端到端推测解码支持。
+
+候选索引在任何values/logits写入前按当前int64值验证`0 <= index < vocab_size`，零scale与非零scale共用此检查。非法索引抛出RuntimeError，不执行gather、baddbmm或scatter；拒绝后原内容、指针和别名不变。空索引不作空归约。该局部校验增加一次设备布尔归约及Host同步，不缓存范围结果、不窄化索引，也不改变Framework对负索引的通用语义。
+
+### 分页FA2因果滑窗
+
+分页入口除全局窗口外，支持`causal=True`及`window_size=(left,0)`，其中`-1 <= left <= 2**31-2`；`left=-1`表示无左界，其他值表示当前Key位置左侧可见的Token数。直接将原二元组转发给固定上游`unified_attention`，其窗口宽度为`left+1`，保留底部右对齐、GQA、原页表与输出存储。没有新增Attention公式或KV副本；Q长于KV的空前缀仍由原有零行补齐处理。非因果局部窗口、任意非零/无限右窗口、非整数或越界窗口明确拒绝，不声明一般非对称窗口支持。局部CUDA配对限FP16/BF16及声明布局，不等于完整FlashAttention后端、训练、编译或性能验收。
+
+对调用方提供的输出，外部Triton写入前使用公开`jt.sync_all(True)`完成旧读取者，避免延迟clone读到新值；输出存储不重绑定，不复制整个KV或输出。新分配输出不需要此旧读取屏障。此同步也适用于原全局窗口调用，增加的延迟未做性能评估；不宣称CUDA Graph捕获支持。
+
+V2 EncoderDecoder 长度元数据在 CUDA 适配器中使用显式 NumPy 数组计算，再通过公开 `copy_` 写入原 GPU int32 向量（包括清零尾部），避免将 `Tensor.numpy()` 快照误当可写视图。适配仅作用于固定源码/签名的模型状态方法；返回的 GPU 切片、跨注意力分组及原分配保持不变。此修复不改变 Framework、全局 Tensor/NumPy 或旧 V1 规则，也不单独代表 Speech 正式验收通过。

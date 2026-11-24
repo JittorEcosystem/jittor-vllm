@@ -613,7 +613,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r85 jittor rag embedding prerequisite](#execution-r85-jittor-rag-embedding-prerequisite) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r369 jittor langchain interactive](#execution-b-r369-jittor-langchain-interactive)<br>[Jittor — b r369 jittor llamaindex interactive](#execution-b-r369-jittor-llamaindex-interactive) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -621,13 +621,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "embedding_convert": "embed", "enforce_eager": true, "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus", "max_model_len": 4096, "pooler": "LAST", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run.", "run_id": "r85_native_rag_langchain"}; {"l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"} | 98dff2a / 0a23c24 / b688c30 | ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."] |
-| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "embedding_convert": "embed", "enforce_eager": true, "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus", "max_model_len": 4096, "pooler": "LAST", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run.", "run_id": "r85_native_rag_llamaindex"}; {"l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"} | 98dff2a / 0a23c24 / b688c30 | ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."] |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}, {"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "chat_model": "Qwen3-0.6B", "chat_runner": "V2", "chunk_overlap": 64, "chunk_size": 256, "dtype": "float32", "embedding_dimensions": 384, "embedding_input_mode": "explicit reviewed text launcher", "embedding_model": "intfloat/e5-small-v2", "embedding_pooling": "MEAN", "embedding_runner": "V1 Bert", "enforce_eager": true, "input": "Unchanged officialsingle-query and two-questioninteractive+quit workflows; frozen authentic Quickstart source;real localMilvus", "retrieval_top_k": 3, "sampling": "LangChain service defaults temperature0.6/topk20/topp0.95;LlamaIndex requesttemperature0.1;max_tokens128;seed7 server;not identical RNGhistory claim", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Full real Embedding/storage/retrieval/contextgeneration workflow pair in bothmodes; see per-mode actualSHAs and explicitsamplinghistory limits", "run_id": "b_r369_native_langchain_interactive"}; {"l2": "Descriptive complete Embedding Max/Mean/P99/RMSE/relative/NF and fullToken/text comparison; no invented numeric threshold orbitwisegeneration criterion"} | 98dff2a / 2e46cfc / 812aba3 | ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."] |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` | {"models": [{"checkpoint": "intfloat/e5-small-v2", "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52", "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"}, {"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "chat_model": "Qwen3-0.6B", "chat_runner": "V2", "chunk_overlap": 64, "chunk_size": 256, "dtype": "float32", "embedding_dimensions": 384, "embedding_input_mode": "original LlamaIndex", "embedding_model": "intfloat/e5-small-v2", "embedding_pooling": "MEAN", "embedding_runner": "V1 Bert", "enforce_eager": true, "input": "Unchanged officialsingle-query and two-questioninteractive+quit workflows; frozen authentic Quickstart source;real localMilvus", "retrieval_top_k": 3, "sampling": "LangChain service defaults temperature0.6/topk20/topp0.95;LlamaIndex requesttemperature0.1;max_tokens128;seed7 server;not identical RNGhistory claim", "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Full real Embedding/storage/retrieval/contextgeneration workflow pair in bothmodes; see per-mode actualSHAs and explicitsamplinghistory limits", "run_id": "b_r369_native_llamaindex_interactive"}; {"l2": "Descriptive complete Embedding Max/Mean/P99/RMSE/relative/NF and fullToken/text comparison; no invented numeric threshold orbitwisegeneration criterion"} | 98dff2a / 2e46cfc / 923ac67 | ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` / cuda | reason: Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.; target_level: L2; command: Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record; reference_command: Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained | Unverified (previous baseline: Blocked); ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` / cuda | reason: Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.; target_level: L2; command: Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record; reference_command: Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained | Unverified (previous baseline: Blocked); ["Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.", "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.", "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.", "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.", "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.", "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.", "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.", "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.", "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.", "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` / cuda | reason: BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.; target_level: L2; command: Same reviewed publicRAGlauncher --embedding-input-mode text --official-script &lt;unchangedLangChain.py> -- &lt;officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.; reference_command: Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ. | Verified (previous baseline: Blocked); ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate. |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` / cuda | reason: BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.; target_level: L2; command: Same reviewed publicRAGlauncher --embedding-input-mode text --official-script &lt;unchangedLangChain.py> -- &lt;officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.; reference_command: Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ. | Verified (previous baseline: Blocked); ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -793,7 +793,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r77 jittor whisper service prerequisite](#execution-r77-jittor-whisper-service-prerequisite) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r378 jittor speech official4](#execution-b-r378-jittor-speech-official4) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -801,13 +801,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/speech_to_text/openai/openai_transcription_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json", "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"attention_backend": "TRITON_ATTN", "audio_assets": ["mary_had_lamb", "winning_call", "azacinto_foscolo"], "dtype": "float32", "enforce_eager": true, "input": "Unchanged original transcription main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput.", "run_id": "r77_native_speech_transcription"}; {"l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."} | 98dff2a / 0a23c24 / 71f102f | ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."] |
-| `example:examples/speech_to_text/openai/openai_translation_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json", "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"attention_backend": "TRITON_ATTN", "audio_assets": ["mary_had_lamb", "winning_call", "azacinto_foscolo"], "dtype": "float32", "enforce_eager": true, "input": "Unchanged original translation main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "independent Native PyTorch-vLLM", "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput.", "run_id": "r77_native_speech_translation"}; {"l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."} | 98dff2a / 0a23c24 / 71f102f | ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."] |
+| `example:examples/speech_to_text/openai/openai_transcription_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"VLLM_USE_FLASHINFER_SAMPLER": "0", "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unmodified official two client mains, real3official audio assets, both sync andstream paths; sameprivateendpoint mapping", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "SameWhisper-tiny files/audio/config/GPU; Native4requests at originalb4a SHA, Jit4requests atbe650; descriptiveRaw/features/fulltokens/protocol/lifecycle. No alltokens-exact benchmark criterion.", "run_id": "b_r378_native_speech_official4"}; {"l2": "Descriptive audit, no maintained atol/rtol; firstactualRaw andfeatures, relativeerror plus finite/zero masks, completeTokenagreement/firstdivergence recorded. No invented numericalPASS."} | 98dff2a / 2e46cfc / be6504b | ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."] |
+| `example:examples/speech_to_text/openai/openai_translation_client.py` | {"models": [{"checkpoint": "openai/whisper-tiny", "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af", "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}], "parameters": {"VLLM_USE_FLASHINFER_SAMPLER": "0", "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Unmodified official two client mains, real3official audio assets, both sync andstream paths; sameprivateendpoint mapping", "max_model_len": 448, "max_num_batched_tokens": 2048, "max_num_seqs": 1, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "SameWhisper-tiny files/audio/config/GPU; Native4requests at originalb4a SHA, Jit4requests atbe650; descriptiveRaw/features/fulltokens/protocol/lifecycle. No alltokens-exact benchmark criterion.", "run_id": "b_r378_native_speech_official4"}; {"l2": "Descriptive audit, no maintained atol/rtol; firstactualRaw andfeatures, relativeerror plus finite/zero masks, completeTokenagreement/firstdivergence recorded. No invented numericalPASS."} | 98dff2a / 2e46cfc / be6504b | ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/speech_to_text/openai/openai_transcription_client.py` / cuda | reason: Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.; target_level: L2; command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02; reference_command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02 | Unverified (previous baseline: Blocked); ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/speech_to_text/openai/openai_translation_client.py` / cuda | reason: Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.; target_level: L2; command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02; reference_command: python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02 | Unverified (previous baseline: Blocked); ["Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.", "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.", "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.", "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.", "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.", "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.", "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/speech_to_text/openai/openai_transcription_client.py` / cuda | reason: Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.; target_level: L2; command: python &lt;private-original-client-runner> jittor &lt;newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.; reference_command: Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA. | Verified (previous baseline: Blocked); ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit. |
+| `example:examples/speech_to_text/openai/openai_translation_client.py` / cuda | reason: Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.; target_level: L2; command: python &lt;private-original-client-runner> jittor &lt;newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.; reference_command: Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA. | Verified (previous baseline: Blocked); ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -1094,7 +1094,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 3 configurations; Host-only monitoring services | Unverified | [Jittor — r91 grafana jittor metric snapshot](#execution-r91-grafana-jittor-metric-snapshot) | Other nodes, models and devices |
-| NVIDIA / CUDA | 3 configurations; Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics | Blocked | — | Other nodes, models and devices |
+| NVIDIA / CUDA | 3 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r375 jittor dashboards complete](#execution-b-r375-jittor-dashboards-complete) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -1102,18 +1102,18 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `example:examples/observability/dashboards/README.md` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "scope": "historical real CUDA metric producer only; no new model execution"}], "parameters": {"deployment": "loopback standalone services; Kubernetes operators untested", "dtype": "not_applicable_to_dashboard_protocol", "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies"}} | {"backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol", "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"}; {"L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"} | 98dff2a / 0a23c24 / e2fea52 | ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."] |
-| `example:examples/observability/dashboards/grafana/README.md` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "scope": "historical real CUDA metric producer only; no new model execution"}], "parameters": {"deployment": "loopback standalone services; Kubernetes operators untested", "dtype": "not_applicable_to_dashboard_protocol", "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies"}} | {"backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol", "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"}; {"L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"} | 98dff2a / 0a23c24 / e2fea52 | ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."] |
-| `example:examples/observability/dashboards/perses/README.md` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "scope": "historical real CUDA metric producer only; no new model execution"}], "parameters": {"deployment": "loopback standalone services; Kubernetes operators untested", "dtype": "not_applicable_to_dashboard_protocol", "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies"}} | {"backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol", "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"}; {"L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"} | 98dff2a / 0a23c24 / 556b63d | ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."] |
+| `example:examples/observability/dashboards/README.md` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dashboard_protocol_dtype": "not_applicable", "deployment": "Standalone loopback, explicit reviewed deployment-envelope native andproject; noKubernetes operator claim", "dtype": "float32", "enforce_eager": true, "input": "Two unchanged original GrafanaJSON andtwo unchanged originalPersesYAML; real perbackend metrics,4requestsx32Tokens newF2e labeledproducer", "labels": {"namespace": "standalone", "pod": "standalone-qwen3", "service": "vllm-qwen3-0-6b"}, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM andreal service protocol", "comparison": "35Grafana+43Perses queries and4variables perbackend; realnonempty querybranches; original definitions; actualnewCUDA inputs/fullTokens/text equal128perbackend; metricvalues neednot be identical", "run_id": "b_r375_native_dashboards_complete"}; {"L2": "N/A to import/query protocol; no crossbackend latency/throughputequality criterion or invented numericthreshold"} | 98dff2a / 2e46cfc / 62f410f | ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."] |
+| `example:examples/observability/dashboards/grafana/README.md` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dashboard_protocol_dtype": "not_applicable", "deployment": "Standalone loopback, explicit reviewed deployment-envelope native andproject; noKubernetes operator claim", "dtype": "float32", "enforce_eager": true, "input": "Two unchanged original GrafanaJSON andtwo unchanged originalPersesYAML; real perbackend metrics,4requestsx32Tokens newF2e labeledproducer", "labels": {"namespace": "standalone", "pod": "standalone-qwen3", "service": "vllm-qwen3-0-6b"}, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM andreal service protocol", "comparison": "35Grafana+43Perses queries and4variables perbackend; realnonempty querybranches; original definitions; actualnewCUDA inputs/fullTokens/text equal128perbackend; metricvalues neednot be identical", "run_id": "b_r375_native_dashboards_complete"}; {"L2": "N/A to import/query protocol; no crossbackend latency/throughputequality criterion or invented numericthreshold"} | 98dff2a / 2e46cfc / 62f410f | ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."] |
+| `example:examples/observability/dashboards/perses/README.md` | {"models": [{"checkpoint": "Qwen/Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dashboard_protocol_dtype": "not_applicable", "deployment": "Standalone loopback, explicit reviewed deployment-envelope native andproject; noKubernetes operator claim", "dtype": "float32", "enforce_eager": true, "input": "Two unchanged original GrafanaJSON andtwo unchanged originalPersesYAML; real perbackend metrics,4requestsx32Tokens newF2e labeledproducer", "labels": {"namespace": "standalone", "pod": "standalone-qwen3", "service": "vllm-qwen3-0-6b"}, "seed": 7, "tensor_parallel_size": 1}} | {"backend": "Independent NativePyTorch-vLLM andreal service protocol", "comparison": "35Grafana+43Perses queries and4variables perbackend; realnonempty querybranches; original definitions; actualnewCUDA inputs/fullTokens/text equal128perbackend; metricvalues neednot be identical", "run_id": "b_r375_native_dashboards_complete"}; {"L2": "N/A to import/query protocol; no crossbackend latency/throughputequality criterion or invented numericthreshold"} | 98dff2a / 2e46cfc / 62f410f | ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `example:examples/observability/dashboards/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Unverified (previous baseline: Blocked); ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/observability/dashboards/README.md` / cuda | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: L1; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Blocked; ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."]; No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution. |
-| `example:examples/observability/dashboards/grafana/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Unverified (previous baseline: Blocked); ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/observability/dashboards/grafana/README.md` / cuda | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: L1; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Blocked; ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."]; No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution. |
-| `example:examples/observability/dashboards/perses/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Blocked; ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."]; Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim. |
-| `example:examples/observability/dashboards/perses/README.md` / cuda | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: L1; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Blocked; ["Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.", "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.", "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.", "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.", "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."]; No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution. |
+| `example:examples/observability/dashboards/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Unverified (previous baseline: Blocked); ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/observability/dashboards/README.md` / cuda | reason: All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.; target_level: L1; command: python -m jittor_vllm.perses_dashboard --official-yaml &lt;unchanged-official-YAML> --deployment-envelope native --project &lt;explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.; reference_command: SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics. | Verified; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run. |
+| `example:examples/observability/dashboards/grafana/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Unverified (previous baseline: Blocked); ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/observability/dashboards/grafana/README.md` / cuda | reason: All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.; target_level: L1; command: python -m jittor_vllm.perses_dashboard --official-yaml &lt;unchanged-official-YAML> --deployment-envelope native --project &lt;explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.; reference_command: SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics. | Verified; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run. |
+| `example:examples/observability/dashboards/perses/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | Blocked; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim. |
+| `example:examples/observability/dashboards/perses/README.md` / cuda | reason: All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.; target_level: L1; command: python -m jittor_vllm.perses_dashboard --official-yaml &lt;unchanged-official-YAML> --deployment-envelope native --project &lt;explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.; reference_command: SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics. | Verified; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run. |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`9e0ce9e`](https://github.com/JittorEcosystem/jittor-vllm/commit/9e0ce9eece30ba4ac7f96419fc95992f8d07104d)
+- vLLM integration: [`9672c48`](https://github.com/JittorEcosystem/jittor-vllm/commit/9672c48d53b188e9900d7f3670b7a9e9c007d4a1)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -14036,5 +14036,659 @@ Device record: NVIDIA GeForce RTX 4090; cuda.
 
 Recorded versions: vLLM Not recorded, torch API Not recorded.
 
+
+<a id="execution-b-r372-native-dspark-markov"></a>
+
+### PyTorch — b r372 native dspark markov
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/spec_decode/test_dspark_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/spec_decode/test_dspark_topk.py) | 2 |
+
+<a id="execution-b-r372-jittor-dspark-markov"></a>
+
+### Jittor — b r372 jittor dspark markov
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/v1/spec_decode/test_dspark_topk.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/v1/spec_decode/test_dspark_topk.py) | 2 |
+
+<a id="execution-b-r372-native-current-dtype-official"></a>
+
+### PyTorch — b r372 native current dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 2 |
+
+<a id="execution-b-r372-jittor-current-dtype-official"></a>
+
+### Jittor — b r372 jittor current dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 2 |
+
+<a id="execution-b-r372-jittor-current-dtype-float16"></a>
+
+### Jittor — b r372 jittor current dtype float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r372-jittor-current-dtype-bfloat16"></a>
+
+### Jittor — b r372 jittor current dtype bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r369-native-langchain-single"></a>
+
+### PyTorch — b r369 native langchain single
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r369-native-langchain-interactive"></a>
+
+### PyTorch — b r369 native langchain interactive
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r369-jittor-langchain-single"></a>
+
+### Jittor — b r369 jittor langchain single
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r369-jittor-langchain-interactive"></a>
+
+### Jittor — b r369 jittor langchain interactive
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt comparison across separatemode sources. Raw/ProcessedLogits,KV and retrievalscores NOT_COLLECTED, not requiredbythese5conditions. No RNG/numericcause attribution, no new threshold orbitwisegeneration criterion.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all_declared_embedding_modes (float32) | 0.0001567751169204712 | 1.7333767343082946e-05 | 6.587209645658731e-05 | 2.2657184588004885e-05 | 0.025738492786744335 |
+
+Discrete: {"Token_comparison": "83/83,85/85,46/46 all equal", "actual_generation_context": "verified in complete HTTPpayloads", "actual_source_by_mode": {"interactive": {"jittor": "812aba3caa55cf7d59bf0992149ffc6f0f13029f", "native": "812aba3caa55cf7d59bf0992149ffc6f0f13029f"}, "single": {"jittor": "812aba3caa55cf7d59bf0992149ffc6f0f13029f", "native": "812aba3caa55cf7d59bf0992149ffc6f0f13029f"}}, "document_chunks_permode": 93, "embedding_dimension": 384, "retrieval_top3_text_and_order": "equal", "vectors": 189}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r369-native-llamaindex-single"></a>
+
+### PyTorch — b r369 native llamaindex single
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r369-native-llamaindex-interactive"></a>
+
+### PyTorch — b r369 native llamaindex interactive
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r369-jittor-llamaindex-single"></a>
+
+### Jittor — b r369 jittor llamaindex single
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r369-jittor-llamaindex-interactive"></a>
+
+### Jittor — b r369 jittor llamaindex interactive
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt comparison across separatemode sources. Raw/ProcessedLogits,KV and retrievalscores NOT_COLLECTED, not requiredbythese5conditions. No RNG/numericcause attribution, no new threshold orbitwisegeneration criterion.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| all_declared_embedding_modes (float32) | 0.00018232129514217377 | 1.7715451420589147e-05 | 6.58328365534544e-05 | 2.3267136802141487e-05 | 0.027179596348501943 |
+
+Discrete: {"Token_comparison": "single56/60 firstdiff8;interactive50/56 firstdiff34 and63/63equal;historydiff,rootcauseUNKNOWN", "actual_generation_context": "verified in complete HTTPpayloads", "actual_source_by_mode": {"interactive": {"jittor": "923ac67724543b7cad08c06d14b60565e10aec75", "native": "923ac67724543b7cad08c06d14b60565e10aec75"}, "single": {"jittor": "812aba3caa55cf7d59bf0992149ffc6f0f13029f", "native": "923ac67724543b7cad08c06d14b60565e10aec75"}}, "document_chunks_permode": 24, "embedding_dimension": 384, "retrieval_top3_text_and_order": "equal", "vectors": 53}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-b-r369-integrated-native-dtype-official"></a>
+
+### PyTorch — b r369 integrated native dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r369-integrated-jittor-dtype-official"></a>
+
+### Jittor — b r369 integrated jittor dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r369-integrated-jittor-float32"></a>
+
+### Jittor — b r369 integrated jittor float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r369-integrated-jittor-float16"></a>
+
+### Jittor — b r369 integrated jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r369-integrated-jittor-bfloat16"></a>
+
+### Jittor — b r369 integrated jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r374-native-paged-causal-window"></a>
+
+### PyTorch — b r374 native paged causal window
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_flash_attn.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_flash_attn.py) | 9 |
+
+<a id="execution-b-r374-jittor-paged-causal-window"></a>
+
+### Jittor — b r374 jittor paged causal window
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 9 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_flash_attn.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_flash_attn.py) | 9 |
+
+<a id="execution-b-r374-jittor-paged-window-float16"></a>
+
+### Jittor — b r374 jittor paged window float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 4 |
+
+<a id="execution-b-r374-jittor-paged-window-bfloat16"></a>
+
+### Jittor — b r374 jittor paged window bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 4 |
+
+<a id="execution-b-r374-native-fresh-fp32-official"></a>
+
+### PyTorch — b r374 native fresh fp32 official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r374-jittor-fresh-fp32-official"></a>
+
+### Jittor — b r374 jittor fresh fp32 official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r375-native-dashboards-metric-producer"></a>
+
+### PyTorch — b r375 native dashboards metric producer
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r375-native-dashboards-complete"></a>
+
+### PyTorch — b r375 native dashboards complete
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r375-jittor-dashboards-metric-producer"></a>
+
+### Jittor — b r375 jittor dashboards metric producer
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r375-jittor-dashboards-complete"></a>
+
+### Jittor — b r375 jittor dashboards complete
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+
+<a id="execution-b-r375-integrated-native-fresh-dtype-official"></a>
+
+### PyTorch — b r375 integrated native fresh dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r375-integrated-jittor-fresh-dtype-official"></a>
+
+### Jittor — b r375 integrated jittor fresh dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r375-integrated-jittor-float32"></a>
+
+### Jittor — b r375 integrated jittor float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r375-integrated-jittor-float16"></a>
+
+### Jittor — b r375 integrated jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r375-integrated-jittor-bfloat16"></a>
+
+### Jittor — b r375 integrated jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r378-native-speech-official4"></a>
+
+### PyTorch — b r378 native speech official4
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r378-jittor-speech-official4"></a>
+
+### Jittor — b r378 jittor speech official4
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/requestrow; featurebytes numericallydiffer, no identicalfeatureconditionalclaim. Fulltokens/text/SSE/termination/lifecycle retained. LaterRaw/Processed/KV NOT_COLLECTED. No gradients forpureinference. No new numericalthreshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_Raw_transcription_sync (float32) | 0.02460193634033203 | 0.005454843899937774 | 0.013742961883544923 | 0.006297354299741064 | Not recorded |
+| audio_features_transcription_sync (float32) | 2.658367156982422e-05 | 3.80749503771464e-08 | 3.5762786865234375e-07 | 2.143588190431052e-07 | Not recorded |
+| first_Raw_transcription_stream (float32) | 0.05032491683959961 | 0.037354664140151345 | 0.04307941436767578 | 0.03742896058251626 | Not recorded |
+| audio_features_transcription_stream (float32) | 8.702278137207031e-06 | 6.392473975817362e-08 | 4.76837158203125e-07 | 1.3152118625409907e-07 | Not recorded |
+| first_Raw_translation_sync (float32) | 0.027057409286499023 | 0.015720737563383495 | 0.02119926452636719 | 0.0158861644447969 | Not recorded |
+| audio_features_translation_sync (float32) | 1.33514404296875e-05 | 1.1892393231391907e-07 | 1.6689300537109375e-06 | 3.739150608230862e-07 | Not recorded |
+| first_Raw_translation_stream (float32) | 0.027057409286499023 | 0.015720737563383495 | 0.02119926452636719 | 0.0158861644447969 | Not recorded |
+| audio_features_translation_stream (float32) | 1.33514404296875e-05 | 1.1892393231391907e-07 | 1.6689300537109375e-06 | 3.739150608230862e-07 | Not recorded |
+
+Discrete: {"complete_sequence_matches": 3, "first_divergence_attribution": "UNKNOWN; no randomsampling assertion. Sync translation85 N337/J570, bothEOS; fulltext/IDs retained.", "per_phase": [{"finish_reasons": ["stop", "stop"], "first_divergence": null, "phase": "transcription_sync", "token_lengths": [49, 49]}, {"finish_reasons": ["stop", "stop"], "first_divergence": null, "phase": "transcription_stream", "token_lengths": [84, 84]}, {"finish_reasons": ["stop", "stop"], "first_divergence": {"index": 85, "jittor": 570, "native": 337}, "phase": "translation_sync", "token_lengths": [95, 92]}, {"finish_reasons": ["length", "length"], "first_divergence": null, "phase": "translation_stream", "token_lengths": [444, 444]}], "total_requests": 4}
+Nonfinite: {"Raw_and_features": [[0, 0], [0, 0], [0, 0], [0, 0]], "all_observed_masks_finite": true}
+
+
+<a id="execution-b-r378-integrated-native-fresh-dtype-official"></a>
+
+### PyTorch — b r378 integrated native fresh dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r378-integrated-jittor-fresh-dtype-official"></a>
+
+### Jittor — b r378 integrated jittor fresh dtype official
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-b-r378-integrated-jittor-float32"></a>
+
+### Jittor — b r378 integrated jittor float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r378-integrated-jittor-float16"></a>
+
+### Jittor — b r378 integrated jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-b-r378-integrated-jittor-bfloat16"></a>
+
+### Jittor — b r378 integrated jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

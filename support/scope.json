@@ -144,11 +144,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -390,11 +390,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -641,11 +641,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -824,11 +824,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -2162,11 +2162,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -2360,11 +2360,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -2398,17 +2398,22 @@
       "catalog_refs": [
         "example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "b688c30ad98ab1604d0be628cb27f9ec4165f754",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "812aba3caa55cf7d59bf0992149ffc6f0f13029f",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "gpu": "NVIDIA GeForce RTX 4090",
-        "client_dependencies": "Separate pinned client environments; PyMilvus2.6.7 LangChain,2.6.18 LlamaIndex; full hash manifests retained privately"
+        "client_dependencies": "Locked original client environments, exact versions and allsource/model/data hashes retained in private-evidence R369 manifests"
       },
       "models": [
+        {
+          "checkpoint": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"
+        },
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -2421,10 +2426,18 @@
         "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
         "seed": 7,
-        "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus",
-        "embedding_convert": "embed",
-        "pooler": "LAST",
-        "max_model_len": 4096
+        "input": "Unchanged officialsingle-query and two-questioninteractive+quit workflows; frozen authentic Quickstart source;real localMilvus",
+        "embedding_model": "intfloat/e5-small-v2",
+        "embedding_pooling": "MEAN",
+        "embedding_dimensions": 384,
+        "embedding_runner": "V1 Bert",
+        "chat_model": "Qwen3-0.6B",
+        "chat_runner": "V2",
+        "chunk_size": 256,
+        "chunk_overlap": 64,
+        "retrieval_top_k": 3,
+        "embedding_input_mode": "explicit reviewed text launcher",
+        "sampling": "LangChain service defaults temperature0.6/topk20/topp0.95;LlamaIndex requesttemperature0.1;max_tokens128;seed7 server;not identical RNGhistory claim"
       },
       "test_nodes": [],
       "official_examples": [
@@ -2432,16 +2445,17 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r85_native_rag_langchain",
-        "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run."
+        "run_id": "b_r369_native_langchain_interactive",
+        "comparison": "Full real Embedding/storage/retrieval/contextgeneration workflow pair in bothmodes; see per-mode actualSHAs and explicitsamplinghistory limits"
       },
       "tolerances": {
-        "l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"
+        "l2": "Descriptive complete Embedding Max/Mean/P99/RMSE/relative/NF and fullToken/text comparison; no invented numeric threshold orbitwisegeneration criterion"
       },
       "device_execution": {
-        "selected_hardware": "RTX4090; identity verified privately",
-        "jittor_embedding_model_placement": "NOT_COLLECTED_BEFORE_CONSTRUCTION_FAILED",
-        "fallback_count": null
+        "selected_hardware": "NVIDIA GeForce RTX 4090",
+        "actual_embedding_model": "BertEmbeddingModel,FP32,all parameters CUDA",
+        "actual_chat_model": "Qwen3ForCausalLM,FP32,all parameters CUDA",
+        "Jittor_fallback_before_after": 0
       },
       "performance": {},
       "evidence": [
@@ -2452,22 +2466,29 @@
         "r90_native_candidate_rag_langchain",
         "r90_native_candidate_rag_llamaindex",
         "r90_jittor_candidate_rag_core_sigsegv",
-        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json"
+        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json",
+        "b_r369_native_langchain_single",
+        "b_r369_native_langchain_interactive",
+        "b_r369_jittor_langchain_single",
+        "b_r369_jittor_langchain_interactive",
+        "b_r369_native_llamaindex_single",
+        "b_r369_native_llamaindex_interactive",
+        "b_r369_jittor_llamaindex_single",
+        "b_r369_jittor_llamaindex_interactive",
+        "private-evidence:support-rag-independent-review-b-r369/RAG_REAL_OFFICIAL_L1_L2_INDEPENDENT_REVIEW.json",
+        "private-evidence:support-rag-independent-review-b-r369/PER_OFFICIAL_COMPLETE_L2.json"
       ],
       "limitations": [
-        "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
-        "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.",
-        "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
-        "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
-        "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
-        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.",
-        "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.",
-        "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.",
-        "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.",
-        "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."
+        "Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.",
+        "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.",
+        "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.",
+        "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.",
+        "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.",
+        "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.",
+        "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-15",
+      "reviewed_at": "2026-11-24",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2476,9 +2497,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r369_jittor_langchain_interactive",
+          "l1_status": "PASS_BOTH_ORIGINAL_WORKFLOWS_AND_MODES_IN_DECLARED_CONFIG",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Complete384D Embedding forwardoutputs inbothmodes plus fullretrieval/Prompt/Token/text comparison;Raw/Processed/KV notcollected"
+          },
+          "selection": {
+            "reason": "BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.",
+            "target_level": "L2",
+            "command": "Same reviewed publicRAGlauncher --embedding-input-mode text --official-script <unchangedLangChain.py> -- <officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.",
+            "reference_command": "Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ."
+          },
+          "scope": "Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "b688c30ad98ab1604d0be628cb27f9ec4165f754",
@@ -2503,16 +2539,14 @@
               "scope": "Framework compatibility BLOCKED for selected conversion path; no whole-task PASS and no assertion that an Adapter-local solution is impossible."
             }
           },
-          "selection": {
-            "reason": "Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.",
-            "target_level": "L2",
-            "command": "Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record",
-            "reference_command": "Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r85_jittor_rag_embedding_prerequisite"
+          "version_review": {
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r378_integrated_jittor_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2535,17 +2569,22 @@
       "catalog_refs": [
         "example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "b688c30ad98ab1604d0be628cb27f9ec4165f754",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "923ac67724543b7cad08c06d14b60565e10aec75",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "gpu": "NVIDIA GeForce RTX 4090",
-        "client_dependencies": "Separate pinned client environments; PyMilvus2.6.7 LangChain,2.6.18 LlamaIndex; full hash manifests retained privately"
+        "client_dependencies": "Locked original client environments, exact versions and allsource/model/data hashes retained in private-evidence R369 manifests"
       },
       "models": [
+        {
+          "checkpoint": "intfloat/e5-small-v2",
+          "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+          "weight_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"
+        },
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -2558,10 +2597,18 @@
         "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
         "seed": 7,
-        "input": "Original single-query and two-question interactive CLI, frozen authentic upstream quickstart document; two real model services and local Milvus",
-        "embedding_convert": "embed",
-        "pooler": "LAST",
-        "max_model_len": 4096
+        "input": "Unchanged officialsingle-query and two-questioninteractive+quit workflows; frozen authentic Quickstart source;real localMilvus",
+        "embedding_model": "intfloat/e5-small-v2",
+        "embedding_pooling": "MEAN",
+        "embedding_dimensions": 384,
+        "embedding_runner": "V1 Bert",
+        "chat_model": "Qwen3-0.6B",
+        "chat_runner": "V2",
+        "chunk_size": 256,
+        "chunk_overlap": 64,
+        "retrieval_top_k": 3,
+        "embedding_input_mode": "original LlamaIndex",
+        "sampling": "LangChain service defaults temperature0.6/topk20/topp0.95;LlamaIndex requesttemperature0.1;max_tokens128;seed7 server;not identical RNGhistory claim"
       },
       "test_nodes": [],
       "official_examples": [
@@ -2569,16 +2616,17 @@
       ],
       "oracle": {
         "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r85_native_rag_llamaindex",
-        "comparison": "Native two modes complete; corresponding Jittor original client NOT_RUN because required embedding service failed. Not a completed paired run."
+        "run_id": "b_r369_native_llamaindex_interactive",
+        "comparison": "Full real Embedding/storage/retrieval/contextgeneration workflow pair in bothmodes; see per-mode actualSHAs and explicitsamplinghistory limits"
       },
       "tolerances": {
-        "l2": "NOT_EVALUATED: Jittor vectors/logits/QA NOT_COLLECTED; no fabricated Max/Mean/P99/RMSE or thresholds"
+        "l2": "Descriptive complete Embedding Max/Mean/P99/RMSE/relative/NF and fullToken/text comparison; no invented numeric threshold orbitwisegeneration criterion"
       },
       "device_execution": {
-        "selected_hardware": "RTX4090; identity verified privately",
-        "jittor_embedding_model_placement": "NOT_COLLECTED_BEFORE_CONSTRUCTION_FAILED",
-        "fallback_count": null
+        "selected_hardware": "NVIDIA GeForce RTX 4090",
+        "actual_embedding_model": "BertEmbeddingModel,FP32,all parameters CUDA",
+        "actual_chat_model": "Qwen3ForCausalLM,FP32,all parameters CUDA",
+        "Jittor_fallback_before_after": 0
       },
       "performance": {},
       "evidence": [
@@ -2589,22 +2637,29 @@
         "r90_native_candidate_rag_langchain",
         "r90_native_candidate_rag_llamaindex",
         "r90_jittor_candidate_rag_core_sigsegv",
-        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json"
+        "private-evidence:r90/AGENT_A_RAG_CORE_STABILITY_HANDOFF.json",
+        "b_r369_native_langchain_single",
+        "b_r369_native_langchain_interactive",
+        "b_r369_jittor_langchain_single",
+        "b_r369_jittor_langchain_interactive",
+        "b_r369_native_llamaindex_single",
+        "b_r369_native_llamaindex_interactive",
+        "b_r369_jittor_llamaindex_single",
+        "b_r369_jittor_llamaindex_interactive",
+        "private-evidence:support-rag-independent-review-b-r369/RAG_REAL_OFFICIAL_L1_L2_INDEPENDENT_REVIEW.json",
+        "private-evidence:support-rag-independent-review-b-r369/PER_OFFICIAL_COMPLETE_L2.json"
       ],
       "limitations": [
-        "Public Framework compatibility blocker observed during Qwen automatic convert=embed: upstream registration hook frees unused LM head using to(meta), explicitly rejected by the pinned Framework. This is evidence for this conversion path, not proof that every embedding model fails or that Adapter cannot provide a safe alternative.",
-        "Both Jittor original clients are NOT_RUN after shared prerequisite failure; not counted as two executed client FAILs. No model placement, final fallback0 or paired L2 claimed for the failed service.",
-        "Native both unchanged originals completed single and interactive modes: six QA requests,112 complete finite1024-dimensional vectors across group. Actual persistence and retrieved context audited; prior preparation and observation errors retained.",
-        "Only declared Qwen3-0.6B FP32 TP1 eager LAST conversion scope; original default embedding/chat models, default compilation, other models/dtypes and retrieval-quality/performance unverified.",
-        "CLI-selected frozen authentic upstream document used after original docs site returned403. Public response Token IDs collected with metadata-only return_token_ids flag; sampling retained, no token-equality or arithmetic-attribution claim.",
-        "Classification PR56 remains independent Draft with reproduced Core SIGSEGV; no dependency on its private/unmerged changes, no Framework or L2 rule modification.",
-        "Additional independent exact PR68 candidatee2fea527 evidence:Native both originals each single+interactive complete112finite1024vectors,6QA/473tokens;Jittor first42-document embedding request producesEngineCoreSIGSEGV(-11)andHTTP500. This candidate evidence is separate from the preserved current-main meta-construction blocker.",
-        "Candidate uses publicFramework0a23c241;1202installedsourcefiles andfullmodelweight rehashed unchanged. Explicitly rebuiltCore9eb6a7d forLinux5.14 differs from prior A successfulLinux6.1build;causeunknown,not proof of patch introduction or environmental harmlessness.",
-        "Finalcandidatefallback NOT_COLLECTED afterCoredeath(pre0);noJittorembeddingoutput,noBpairedL2. LaterLlamaIndexsingleconnectionfailureisconsequenceofdeadservice,notsecondCorefailure;interactiveJittormodesNOT_RUN.",
-        "PR68 staysDraft;bothsharedRewardpathriskandindependentRAGCorecrashblocksafeacceptance. OriginalsourceCI failuresremain;no dtype source-certificate regressions run after realL1failure. Historical A vectorauditpreservedseparately."
+        "Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.",
+        "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.",
+        "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.",
+        "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.",
+        "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.",
+        "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.",
+        "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-15",
+      "reviewed_at": "2026-11-24",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -2613,9 +2668,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "coverage_complete": true,
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r369_jittor_llamaindex_interactive",
+          "l1_status": "PASS_BOTH_ORIGINAL_WORKFLOWS_AND_MODES_IN_DECLARED_CONFIG",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Complete384D Embedding forwardoutputs inbothmodes plus fullretrieval/Prompt/Token/text comparison;Raw/Processed/KV notcollected"
+          },
+          "selection": {
+            "reason": "BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.",
+            "target_level": "L2",
+            "command": "Same reviewed publicRAGlauncher --embedding-input-mode text --official-script <unchangedLangChain.py> -- <officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.",
+            "reference_command": "Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ."
+          },
+          "scope": "Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "b688c30ad98ab1604d0be628cb27f9ec4165f754",
@@ -2640,16 +2710,14 @@
               "scope": "Framework compatibility BLOCKED for selected conversion path; no whole-task PASS and no assertion that an Adapter-local solution is impossible."
             }
           },
-          "selection": {
-            "reason": "Both official CLI-configurable RAG workflows selected; real Native complete and shared Jittor service conversion compatibility failure retained. Safe Adapter alternative not ruled out.",
-            "target_level": "L2",
-            "command": "Official client NOT_RUN; required vllm serve Qwen3-0.6B --runner pooling --convert embed failed; exact redacted command in execution record",
-            "reference_command": "Both unchanged official RAG mains using their CLI model/URL/endpoint overrides, single query and interactive; exact recorded argv retained"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r85_jittor_rag_embedding_prerequisite"
+          "version_review": {
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r378_integrated_jittor_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -2807,11 +2875,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -3007,11 +3075,11 @@
           },
           "scope": "TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           },
           "previous_baseline": {
@@ -3191,11 +3259,11 @@
           },
           "scope": "Selected E5V1 original only; whole seven-source task remainsPARTIAL",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -3333,11 +3401,11 @@
             "reference_command": "Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -3500,11 +3568,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -3744,11 +3812,11 @@
             "scope": "All30 printed numeric Logprob/cumulative values; all4 complete returned sequences; one originalrequest0 strict firstPrefill FP32 row, full151936 values. OtherRawsteps/Processed/KVbytes NOT_COLLECTED."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -3980,11 +4048,11 @@
           },
           "scope": "Original --no-rewrite proxy; public ec_both full-model E + ec_consumer PD, Qwen3VL2BFP16TP1eager, same JPEG/processorresize,32768modelcapacity/4GiBKV each, E default1 and PD16cap/nonstream+stream. Not dedicated Encoder-only or either full shell/benchmark.",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -4159,11 +4227,11 @@
             "scope": "Firstactualprefillcomputed0/decodecomputed224each151936FP32Raw, matchedfullprompt/residualinput/positions/row/stage/dtype; plus complete112paired on-diskKVpayloads/53215232FP32elements. Fourcompleteuseroutputs retained. LaterRaw/Processed/Logprobs/destinationCUDAKVbytes NOT_COLLECTED."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -4995,11 +5063,11 @@
             "scope": "Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 elements), matched by internal request ordinal, exact source batch row, token history, position and stage. All 56 frozen serialized F32 KV payload pairs (85,327,872 elements) separately decoded and compared; not post-injection GPU arrays. Later Raw/Processed/Logprobs and duplicate APC block pointers NOT_COLLECTED. Observed zero error is not a general bitwise guarantee."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -5177,11 +5245,11 @@
             "scope": "Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 elements), matched by internal request ordinal, exact source batch row, token history, position and stage. All 56 frozen serialized F32 KV payload pairs (85,327,872 elements) separately decoded and compared; not post-injection GPU arrays. Later Raw/Processed/Logprobs and duplicate APC block pointers NOT_COLLECTED. Observed zero error is not a general bitwise guarantee."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -5821,11 +5889,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -6003,11 +6071,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -6213,11 +6281,11 @@
             "b_r283_jittor_directed_batch_order"
           ],
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -6388,11 +6456,11 @@
             "scope": "Full151936vocabulary first generated-position actualFP16 Raw only, matched original37Token prompt/positions0..36/row0/stage/dtype. Later Raw/Processed/Logprobs/KV NOT_COLLECTED; no fresh long input or full131K/1M proof."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -6614,11 +6682,11 @@
             "reason": "Existing task contract validates integer/string cache event protocol, real prefix caching/eviction/reset and direct replay; complete discrete event/Token comparison performed. No floating model accuracy or KV-byte numerical claim; Raw/Logprobs/tensor nonfinite NOT_COLLECTED, no new numeric threshold."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -6793,11 +6861,11 @@
           "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -6968,11 +7036,11 @@
           "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -7143,11 +7211,11 @@
           "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -7399,11 +7467,11 @@
             "reason": "Existing official scheduling/protocol contract;originalSDKdoesnotreturnTokenIDs or RawLogits;fulltext/control/timing/waits retained,no numericmodelclaim"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -7595,11 +7663,11 @@
             "reason": "Existing scheduling/protocol contract. No Raw/Processed/logprobs/KVarrays collected and no modelnumericalaccuracy assertion. FullTokens/text/control/timing/lifecycle retained; originalstochasticdifferences not thresholdFAIL."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -7794,11 +7862,11 @@
             "b_r249_jittor_profiling_both"
           ],
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -8082,11 +8150,11 @@
             "scope": "FullBF16producerarrays, originalcompleteacceptedTokens/text, and2originalactualfirstschedulerFP16Rawrows for thissource; not all3offlinebatchrows orlatersteps. Supplementalonline2requests/Rawseparate."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -8261,11 +8329,11 @@
             "scope": "FullBF16producerarrays, originalcompleteacceptedTokens/text, and2originalactualfirstschedulerFP16Rawrows for thissource; not all3offlinebatchrows orlatersteps. Supplementalonline2requests/Rawseparate."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -8473,11 +8541,11 @@
             "scope": "954 printed numericLP values+full5 accepted sequences+strict1x151936firstPrefillRaw, differences/nonfinite/ranks/context explicit"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -8964,11 +9032,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_bfloat16"
+              "b_r378_integrated_jittor_bfloat16"
             ]
           }
         },
@@ -9243,11 +9311,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -9436,11 +9504,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -9864,11 +9932,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -10281,11 +10349,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_bfloat16"
+              "b_r378_integrated_jittor_bfloat16"
             ]
           }
         },
@@ -10573,11 +10641,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -10755,11 +10823,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -11051,11 +11119,11 @@
           ],
           "l1_status": "PASS_ALL_8_ORIGINAL_DECLARED_CONDITIONS",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_bfloat16"
+              "b_r378_integrated_jittor_bfloat16"
             ]
           }
         },
@@ -11324,11 +11392,11 @@
             "scope": "All four original prompts/default16/temp.8/topp.95/seedNone and actualtypedmetric snapshot. Counters against actualoutputs; hist buckets/count/sum finite and consistent. Only explicitly listed paired firstPrefill FP32 Raw rows matched by actualpromptIDs/positions/stage/dtype/logitsindices/selectedrow/requestIDs; every missingNative row is reported. LaterRaw/Processed/Logprobs/KVbytes NOT_COLLECTED. Duration values retained as observations without equality/performance conditions. Non-speculative Vector branch not claimed if noVector emitted."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -11480,11 +11548,11 @@
           },
           "scope": "TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -12016,11 +12084,11 @@
             "scope": "Complete returned2x384 SDK final vectors; transport wire NOT_COLLECTED"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -12153,11 +12221,11 @@
             "reference_command": "Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -12301,11 +12369,11 @@
             "reference_command": "Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -13780,11 +13848,11 @@
             "reference_command": "Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -14260,11 +14328,11 @@
             "scope": "Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -14431,11 +14499,11 @@
             "scope": "Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -14732,11 +14800,11 @@
           },
           "scope": "SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim.",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -14863,11 +14931,11 @@
           },
           "scope": "SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim.",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -15195,11 +15263,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -15375,11 +15443,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -15555,11 +15623,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -15735,11 +15803,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -16423,11 +16491,11 @@
             "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_bfloat16"
+              "b_r378_integrated_jittor_bfloat16"
             ]
           }
         },
@@ -16619,11 +16687,11 @@
             "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -16650,29 +16718,26 @@
       "catalog_refs": [
         "example:examples/speech_to_text/openai/openai_transcription_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "71f102fa09eba525ac5b53d621b4323e203f03c4",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "be6504bf4b01e0907e9d50819fa5ee2f4a6418da",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090",
-        "audio_extras": "R77isolatedownvenvs:av18.1.0,soundfile0.14.0,librosa0.11.0,soxr1.1.0",
-        "openai_client": "3.31.0"
+        "device": "NVIDIA GeForce RTX 4090",
+        "audio": "Existing isolated av18.1/soundfile0.14/librosa0.11/soxr1.1; exact file hashes private",
+        "runtime_identity": "Public Framework source2e46cfc3/compiledCoref998; shim version strings not substituted for source SHA"
       },
       "models": [
         {
           "checkpoint": "openai/whisper-tiny",
           "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
-          "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482"
+          "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"
         }
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "Unchanged original transcription main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.",
         "tensor_parallel_size": 1,
         "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
@@ -16680,52 +16745,52 @@
         "max_num_seqs": 1,
         "max_num_batched_tokens": 2048,
         "seed": 7,
-        "audio_assets": [
-          "mary_had_lamb",
-          "winning_call",
-          "azacinto_foscolo"
-        ]
+        "input": "Unmodified official two client mains, real3official audio assets, both sync andstream paths; sameprivateendpoint mapping",
+        "VLLM_USE_FLASHINFER_SAMPLER": "0"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/speech_to_text/openai/openai_transcription_client.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r77_native_speech_transcription",
-        "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput."
+        "backend": "Independent NativePyTorch-vLLM",
+        "run_id": "b_r378_native_speech_official4",
+        "comparison": "SameWhisper-tiny files/audio/config/GPU; Native4requests at originalb4a SHA, Jit4requests atbe650; descriptiveRaw/features/fulltokens/protocol/lifecycle. No alltokens-exact benchmark criterion."
       },
       "tolerances": {
-        "l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."
+        "l2": "Descriptive audit, no maintained atol/rtol; firstactualRaw andfeatures, relativeerror plus finite/zero masks, completeTokenagreement/firstdivergence recorded. No invented numericalPASS."
       },
       "device_execution": {
-        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
-        "parameter_devices": [
+        "parameter_count": 139,
+        "devices": [
           "cuda:0"
         ],
-        "model_parameters": 139,
-        "fallback_before": 0,
-        "fallback_final": null,
-        "fallback_scope": "Observed0atmodel_load;finalRPCnotavailableafterenginefailure."
+        "dtype": "float32",
+        "Jittor_fallback_before": 0,
+        "Jittor_fallback_after": 0,
+        "Core_SHA256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
       },
       "performance": {},
       "evidence": [
         "r77_native_speech_transcription",
         "r77_jittor_whisper_service_prerequisite",
         "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/AGENT_A_SPEECH_HANDOFF.json"
+        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/AGENT_A_SPEECH_HANDOFF.json",
+        "b_r378_native_speech_official4",
+        "b_r378_jittor_speech_official4",
+        "private-evidence:support-speech-encoder-lengths-b2-r377/FINAL_ENCODER_LENGTHS_AND_SPEECH_HANDOFF.json",
+        "private-evidence:support-dashboards-independent-b-r375/SPEECH_NEW_CANDIDATE_INDEPENDENT_REAL_EXECUTION_REVIEW.json"
       ],
       "limitations": [
-        "Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.",
-        "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.",
-        "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.",
-        "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.",
-        "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.",
-        "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.",
-        "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."
+        "DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.",
+        "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.",
+        "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.",
+        "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.",
+        "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.",
+        "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-24",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -16734,9 +16799,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r378_jittor_speech_official4",
+          "coverage_complete": true,
+          "l1_status": "PASS_TWO_OFFICIAL_MAINS_FOUR_REAL_AUDIO_PATHS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/requestrow; featurebytes numericallydiffer, no identicalfeatureconditionalclaim. Fulltokens/text/SSE/termination/lifecycle retained. LaterRaw/Processed/KV NOT_COLLECTED. No gradients forpureinference. No new numericalthreshold."
+          },
+          "selection": {
+            "reason": "Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.",
+            "target_level": "L2",
+            "command": "python <private-original-client-runner> jittor <newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.",
+            "reference_command": "Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA."
+          },
+          "scope": "Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "71f102fa09eba525ac5b53d621b4323e203f03c4",
@@ -16761,16 +16841,14 @@
               "scope": "DependencyBLOCKEDafterrealsharedserviceL1failure;bothJittorclientsNOT_RUN. No whole-taskPASS."
             }
           },
-          "selection": {
-            "reason": "Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.",
-            "target_level": "L2",
-            "command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02",
-            "reference_command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r77_jittor_whisper_service_prerequisite"
+          "version_review": {
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r378_integrated_jittor_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -16793,29 +16871,26 @@
       "catalog_refs": [
         "example:examples/speech_to_text/openai/openai_translation_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "71f102fa09eba525ac5b53d621b4323e203f03c4",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "be6504bf4b01e0907e9d50819fa5ee2f4a6418da",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090",
-        "audio_extras": "R77isolatedownvenvs:av18.1.0,soundfile0.14.0,librosa0.11.0,soxr1.1.0",
-        "openai_client": "3.31.0"
+        "device": "NVIDIA GeForce RTX 4090",
+        "audio": "Existing isolated av18.1/soundfile0.14/librosa0.11/soxr1.1; exact file hashes private",
+        "runtime_identity": "Public Framework source2e46cfc3/compiledCoref998; shim version strings not substituted for source SHA"
       },
       "models": [
         {
           "checkpoint": "openai/whisper-tiny",
           "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
-          "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
-          "file_manifest_artifact": "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "94267e86dc7eed157c6b611dc53683cd4066b79d1970b498680c49fede367482"
+          "weight_sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"
         }
       ],
       "parameters": {
         "dtype": "float32",
-        "input": "Unchanged original translation main,synchronous and streaming paths with officialaudio;JittorclientsNOT_RUNbecause sharedencoderwarmupfails.",
         "tensor_parallel_size": 1,
         "enforce_eager": true,
         "attention_backend": "TRITON_ATTN",
@@ -16823,52 +16898,52 @@
         "max_num_seqs": 1,
         "max_num_batched_tokens": 2048,
         "seed": 7,
-        "audio_assets": [
-          "mary_had_lamb",
-          "winning_call",
-          "azacinto_foscolo"
-        ]
+        "input": "Unmodified official two client mains, real3official audio assets, both sync andstream paths; sameprivateendpoint mapping",
+        "VLLM_USE_FLASHINFER_SAMPLER": "0"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/speech_to_text/openai/openai_translation_client.py"
       ],
       "oracle": {
-        "backend": "independent Native PyTorch-vLLM",
-        "run_id": "r77_native_speech_translation",
-        "comparison": "Same frozen Whisper-tiny checkpoint,audioassets,FP32 TP1 eager/TRITON_ATTN,physicalGPU andserverconfig. Native original sync/stream paths complete;Jittor service fails before requestso no pairedoutput."
+        "backend": "Independent NativePyTorch-vLLM",
+        "run_id": "b_r378_native_speech_official4",
+        "comparison": "SameWhisper-tiny files/audio/config/GPU; Native4requests at originalb4a SHA, Jit4requests atbe650; descriptiveRaw/features/fulltokens/protocol/lifecycle. No alltokens-exact benchmark criterion."
       },
       "tolerances": {
-        "l2": "NOT_EVALUATED;JittorLogits/textNOT_COLLECTED. Native four full first-step arrays preserved;no inventedmetrics or numericalPASS."
+        "l2": "Descriptive audit, no maintained atol/rtol; firstactualRaw andfeatures, relativeerror plus finite/zero masks, completeTokenagreement/firstdivergence recorded. No invented numericalPASS."
       },
       "device_execution": {
-        "gpu_uuid": "GPU-abfc457a-8a35-d7c1-420b-941aca8f76b9",
-        "parameter_devices": [
+        "parameter_count": 139,
+        "devices": [
           "cuda:0"
         ],
-        "model_parameters": 139,
-        "fallback_before": 0,
-        "fallback_final": null,
-        "fallback_scope": "Observed0atmodel_load;finalRPCnotavailableafterenginefailure."
+        "dtype": "float32",
+        "Jittor_fallback_before": 0,
+        "Jittor_fallback_after": 0,
+        "Core_SHA256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
       },
       "performance": {},
       "evidence": [
         "r77_native_speech_translation",
         "r77_jittor_whisper_service_prerequisite",
         "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json",
-        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/AGENT_A_SPEECH_HANDOFF.json"
+        "/home/chk/jittor-lab/_state/support-speech-openai-b-r77/AGENT_A_SPEECH_HANDOFF.json",
+        "b_r378_native_speech_official4",
+        "b_r378_jittor_speech_official4",
+        "private-evidence:support-speech-encoder-lengths-b2-r377/FINAL_ENCODER_LENGTHS_AND_SPEECH_HANDOFF.json",
+        "private-evidence:support-dashboards-independent-b-r375/SPEECH_NEW_CANDIDATE_INDEPENDENT_REAL_EXECUTION_REVIEW.json"
       ],
       "limitations": [
-        "Shared vllm serve prerequisite genuinely fails in WhisperEncoder profiling:official unbatched(C,L)input is rejected by public Framework Conv1d requiring(N,C,L). Actual model139parameters are CUDA FP32;server/EngineCoreexit1.",
-        "Jittor original synchronous/streaming clients were NOT_RUN because service never became ready;do not count these unexecutedrequests as separate clientFAILs. Bothofficialsources are dependencyBLOCKED,notaccepted.",
-        "Native unmodified two original mains complete four realaudio requests. Full TokenIDs/text,rawfirst-stepLogits,JSON/SSE chunks and actualexit0 retained. Whisper-tiny is not a transcription/translation-quality benchmark.",
-        "Native translation stream reaches the original model448Token sequence cap,produces444generatedTokens and finish_reason=length;this truncation remains explicit. No silent omission or qualityclaim.",
-        "Selected publicWhisper-tiny FP32 TP1 eager scope only;defaultlarge-v3,othermodels/dtypes/TP,optionalhotwords/prompt,non-openai rawtranscriptionbranch anddefaultcompile unverified.",
-        "Initial Native512tokenbudget and JittorNO_BUILD missingBLAS attempts are preparationerrors retained unchanged. OfficialCLI2048budget and explicitpublicbootstrap resolved them beforeacceptedmodelattempt.",
-        "Cross-backendL2NOT_EVALUATED: noJittorRaw/Processed/Logprobs/text/Tokenoutputs. Nativearraysalone do notsupporterrorstatistics. Backwardnotapplicabletoinference. NoFramework/product/tolerancechange."
+        "DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.",
+        "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.",
+        "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.",
+        "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.",
+        "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.",
+        "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-14",
+      "reviewed_at": "2026-11-24",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -16877,9 +16952,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r378_jittor_speech_official4",
+          "coverage_complete": true,
+          "l1_status": "PASS_TWO_OFFICIAL_MAINS_FOUR_REAL_AUDIO_PATHS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/requestrow; featurebytes numericallydiffer, no identicalfeatureconditionalclaim. Fulltokens/text/SSE/termination/lifecycle retained. LaterRaw/Processed/KV NOT_COLLECTED. No gradients forpureinference. No new numericalthreshold."
+          },
+          "selection": {
+            "reason": "Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.",
+            "target_level": "L2",
+            "command": "python <private-original-client-runner> jittor <newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.",
+            "reference_command": "Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA."
+          },
+          "scope": "Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit.",
           "previous_baseline": {
             "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
             "adapter_commit": "71f102fa09eba525ac5b53d621b4323e203f03c4",
@@ -16904,16 +16994,14 @@
               "scope": "DependencyBLOCKEDafterrealsharedserviceL1failure;bothJittorclientsNOT_RUN. No whole-taskPASS."
             }
           },
-          "selection": {
-            "reason": "Bothoriginalclientmains selected;independentNativecomplete but sharedJittorserviceinitialization fails on publicConv1dinputsemantics.",
-            "target_level": "L2",
-            "command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py jittor jittor_02",
-            "reference_command": "python3.11 -B /home/chk/jittor-lab/_state/support-speech-openai-b-r77/run_speech.py native native_02"
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r77_jittor_whisper_service_prerequisite"
+          "version_review": {
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r378_integrated_jittor_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -17232,11 +17320,11 @@
             "scope": "Only this auto source initial uncached firstPrefill151936FP16 Raw + all3 accepted sequences; laterRaw NC."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -17411,11 +17499,11 @@
             "reason": "Complete accepted IDs/tools/finish/history paired; this source firstPrefillRaw NOT_COLLECTED, no numeric Raw claim or model rerun."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -17551,11 +17639,11 @@
           },
           "scope": "Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL.",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -17691,11 +17779,11 @@
           },
           "scope": "Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL.",
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -17913,11 +18001,11 @@
             "reason": "Complete accepted IDs/tools/finish/history paired; this source firstPrefillRaw NOT_COLLECTED, no numeric Raw claim or model rerun."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_fp16_compatibility"
+              "b_r378_integrated_jittor_float16"
             ]
           }
         },
@@ -25211,11 +25299,11 @@
             "scope": "6 strictly matched commonprefix Raw/Processed/prehead rows;remaining10notcrosspaired;32choicesNativeKernelreplay;allnumerical/startupcaveats retained"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_bfloat16"
+              "b_r378_integrated_jittor_bfloat16"
             ]
           }
         },
@@ -33992,11 +34080,11 @@
             "reason": "No-RoPE ABI copies16bit storage without arithmetic; complete raw bit payload/caller backing comparisons are recorded separately, not fullmodel floating numerical acceptance."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -34190,11 +34278,11 @@
             "reference_command": "python <private-controller> native merge_runtime"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -34385,11 +34473,11 @@
             "reference_command": "Same original nodes/deterministic fixtures in independent Native environment"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -35653,11 +35741,11 @@
             "reference_command": "python <private-controller> native rmsnorm_reference_valid"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -39377,11 +39465,11 @@
             "reason": "Official integerexact own-reference assertions audited;full48sameinputintegerarraydescriptive metrics separately recorded in b_r208_jittor_batched_moe_storage, not floatingmodel outputs."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -43075,11 +43163,11 @@
             "reference_command": "Same officialnodes and deterministicfixtures in independent Native environment"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -78854,11 +78942,11 @@
             "reference_command": "python <private-controller> native official_numeric"
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -84951,11 +85039,11 @@
             "scope": "All156 actual returned sampled/commonTop2 Logprob numeric elements across four invocations, strict matching full generated Token IDs and prompt/history. No threshold, no laterRaw/Processed/KV claim."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -85134,11 +85222,11 @@
             "scope": "Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 elements), matched by internal request ordinal, exact source batch row, token history, position and stage. All 56 frozen serialized F32 KV payload pairs (85,327,872 elements) separately decoded and compared; not post-injection GPU arrays. Later Raw/Processed/Logprobs and duplicate APC block pointers NOT_COLLECTED. Observed zero error is not a general bitwise guarantee."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -85507,11 +85595,11 @@
             "b_r261_jittor_opentelemetry"
           ],
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -85910,11 +85998,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -86204,11 +86292,11 @@
             "reason": "This task claims logging behavior and endpoint access filtering; generation is a liveness check, not a numerical-correctness claim."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -86373,11 +86461,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
@@ -86421,41 +86509,56 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/README.md"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "62f410f392081ab823a1839668e737fd63d6158a",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
+        "python": "3.11.17",
         "vllm": "0.29.0",
         "Grafana": "13.3.1",
         "Prometheus": "3.16.0",
-        "Perses": "0.55.1"
+        "Perses": "0.55.1",
+        "PyYAML": "6.0.3",
+        "tool_provenance": "Exact restored official release digest verified;private isolatedloopbackservices only"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
-          "scope": "historical real CUDA metric producer only; no new model execution"
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
         }
       ],
       "parameters": {
-        "dtype": "not_applicable_to_dashboard_protocol",
-        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
-        "deployment": "loopback standalone services; Kubernetes operators untested"
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "input": "Two unchanged original GrafanaJSON andtwo unchanged originalPersesYAML; real perbackend metrics,4requestsx32Tokens newF2e labeledproducer",
+        "dashboard_protocol_dtype": "not_applicable",
+        "deployment": "Standalone loopback, explicit reviewed deployment-envelope native andproject; noKubernetes operator claim",
+        "labels": {
+          "namespace": "standalone",
+          "service": "vllm-qwen3-0-6b",
+          "pod": "standalone-qwen3"
+        }
       },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/README.md"
       ],
       "oracle": {
-        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
-        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+        "backend": "Independent NativePyTorch-vLLM andreal service protocol",
+        "run_id": "b_r375_native_dashboards_complete",
+        "comparison": "35Grafana+43Perses queries and4variables perbackend; realnonempty querybranches; original definitions; actualnewCUDA inputs/fullTokens/text equal128perbackend; metricvalues neednot be identical"
       },
       "tolerances": {
-        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+        "L2": "N/A to import/query protocol; no crossbackend latency/throughputequality criterion or invented numericthreshold"
       },
       "device_execution": {
-        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
-        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+        "current_CUDA": "QwenFP32/TP1/eager realNative/Jittor metricproducer, allparameterscuda, Jittorfallback0",
+        "dashboard_services": "Host Grafana/Perses/Prometheus protocol. HistoricalGrafanaHost evidence sourceidentity preserved, not newF2e model execution."
       },
       "performance": {},
       "evidence": [
@@ -86463,17 +86566,25 @@
         "r91_grafana_jittor_metric_snapshot",
         "r74_perses_original_import_prerequisite",
         "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
-        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json",
+        "b_r375_native_dashboards_metric_producer",
+        "b_r375_native_dashboards_complete",
+        "b_r375_jittor_dashboards_metric_producer",
+        "b_r375_jittor_dashboards_complete",
+        "private-evidence:support-dashboards-independent-b-r375/INDEPENDENT_DASHBOARDS_FUNCTIONAL_REVIEW.json",
+        "private-evidence:support-dashboards-perses-b2-r373/AGENT_B_DASHBOARDS_COMPLETE_HANDOFF.json"
       ],
       "limitations": [
-        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
-        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
-        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
-        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
-        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+        "Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.",
+        "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.",
+        "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.",
+        "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.",
+        "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.",
+        "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.",
+        "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-16",
+      "reviewed_at": "2026-11-24",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -86513,23 +86624,32 @@
           "run_id": "r91_grafana_jittor_metric_snapshot"
         },
         "cuda": {
-          "status": "blocked",
+          "status": "supported",
           "hardware": [
-            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+            "NVIDIA GeForce RTX 4090"
           ],
-          "coverage_complete": false,
-          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "run_id": "b_r375_jittor_dashboards_complete",
+          "coverage_complete": true,
+          "l1_status": "PASS_BOTH_GRAFANA_AND_PERSES_WITH_REAL_METRICS_AND_NORMAL_LIFECYCLE",
           "l2_audit": {
             "status": "not_applicable",
-            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+            "reason": "Three formal conditions concern original dashboard import/query protocol, genuine metrics and lifecycle;no model numericalaccuracy or crossbackend latency-equality oracle. Raw/Processed/KV notcollected, notrequired; all finite metrics and actual fullToken comparison retained."
           },
           "selection": {
-            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "reason": "All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.",
             "target_level": "L1",
-            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
-            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+            "command": "python -m jittor_vllm.perses_dashboard --official-yaml <unchanged-official-YAML> --deployment-envelope native --project <explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.",
+            "reference_command": "SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics."
           },
-          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
+          "scope": "Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run.",
+          "version_review": {
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r378_integrated_jittor_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified",
@@ -86552,41 +86672,56 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/grafana/README.md"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e2fea52710a75d140bcd1c119bb930eeccd75fc8",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "62f410f392081ab823a1839668e737fd63d6158a",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
+        "python": "3.11.17",
         "vllm": "0.29.0",
         "Grafana": "13.3.1",
         "Prometheus": "3.16.0",
-        "Perses": "0.55.1"
+        "Perses": "0.55.1",
+        "PyYAML": "6.0.3",
+        "tool_provenance": "Exact restored official release digest verified;private isolatedloopbackservices only"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
-          "scope": "historical real CUDA metric producer only; no new model execution"
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
         }
       ],
       "parameters": {
-        "dtype": "not_applicable_to_dashboard_protocol",
-        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
-        "deployment": "loopback standalone services; Kubernetes operators untested"
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "input": "Two unchanged original GrafanaJSON andtwo unchanged originalPersesYAML; real perbackend metrics,4requestsx32Tokens newF2e labeledproducer",
+        "dashboard_protocol_dtype": "not_applicable",
+        "deployment": "Standalone loopback, explicit reviewed deployment-envelope native andproject; noKubernetes operator claim",
+        "labels": {
+          "namespace": "standalone",
+          "service": "vllm-qwen3-0-6b",
+          "pod": "standalone-qwen3"
+        }
       },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/grafana/README.md"
       ],
       "oracle": {
-        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
-        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+        "backend": "Independent NativePyTorch-vLLM andreal service protocol",
+        "run_id": "b_r375_native_dashboards_complete",
+        "comparison": "35Grafana+43Perses queries and4variables perbackend; realnonempty querybranches; original definitions; actualnewCUDA inputs/fullTokens/text equal128perbackend; metricvalues neednot be identical"
       },
       "tolerances": {
-        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+        "L2": "N/A to import/query protocol; no crossbackend latency/throughputequality criterion or invented numericthreshold"
       },
       "device_execution": {
-        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
-        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+        "current_CUDA": "QwenFP32/TP1/eager realNative/Jittor metricproducer, allparameterscuda, Jittorfallback0",
+        "dashboard_services": "Host Grafana/Perses/Prometheus protocol. HistoricalGrafanaHost evidence sourceidentity preserved, not newF2e model execution."
       },
       "performance": {},
       "evidence": [
@@ -86594,17 +86729,25 @@
         "r91_grafana_jittor_metric_snapshot",
         "r74_perses_original_import_prerequisite",
         "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
-        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json",
+        "b_r375_native_dashboards_metric_producer",
+        "b_r375_native_dashboards_complete",
+        "b_r375_jittor_dashboards_metric_producer",
+        "b_r375_jittor_dashboards_complete",
+        "private-evidence:support-dashboards-independent-b-r375/INDEPENDENT_DASHBOARDS_FUNCTIONAL_REVIEW.json",
+        "private-evidence:support-dashboards-perses-b2-r373/AGENT_B_DASHBOARDS_COMPLETE_HANDOFF.json"
       ],
       "limitations": [
-        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
-        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
-        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
-        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
-        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+        "Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.",
+        "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.",
+        "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.",
+        "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.",
+        "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.",
+        "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.",
+        "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-16",
+      "reviewed_at": "2026-11-24",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -86644,23 +86787,32 @@
           "run_id": "r91_grafana_jittor_metric_snapshot"
         },
         "cuda": {
-          "status": "blocked",
+          "status": "supported",
           "hardware": [
-            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+            "NVIDIA GeForce RTX 4090"
           ],
-          "coverage_complete": false,
-          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "run_id": "b_r375_jittor_dashboards_complete",
+          "coverage_complete": true,
+          "l1_status": "PASS_BOTH_GRAFANA_AND_PERSES_WITH_REAL_METRICS_AND_NORMAL_LIFECYCLE",
           "l2_audit": {
             "status": "not_applicable",
-            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+            "reason": "Three formal conditions concern original dashboard import/query protocol, genuine metrics and lifecycle;no model numericalaccuracy or crossbackend latency-equality oracle. Raw/Processed/KV notcollected, notrequired; all finite metrics and actual fullToken comparison retained."
           },
           "selection": {
-            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "reason": "All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.",
             "target_level": "L1",
-            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
-            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+            "command": "python -m jittor_vllm.perses_dashboard --official-yaml <unchanged-official-YAML> --deployment-envelope native --project <explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.",
+            "reference_command": "SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics."
           },
-          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
+          "scope": "Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run.",
+          "version_review": {
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r378_integrated_jittor_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified",
@@ -86683,41 +86835,56 @@
       "catalog_refs": [
         "example:examples/observability/dashboards/perses/README.md"
       ],
-      "status": "blocked",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "556b63d1dba6cc7a7f10a819e186f9ca25f3d6bd",
-      "framework_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "adapter_commit": "62f410f392081ab823a1839668e737fd63d6158a",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
+        "python": "3.11.17",
         "vllm": "0.29.0",
         "Grafana": "13.3.1",
         "Prometheus": "3.16.0",
-        "Perses": "0.55.1"
+        "Perses": "0.55.1",
+        "PyYAML": "6.0.3",
+        "tool_provenance": "Exact restored official release digest verified;private isolatedloopbackservices only"
       },
       "models": [
         {
           "checkpoint": "Qwen/Qwen3-0.6B",
-          "scope": "historical real CUDA metric producer only; no new model execution"
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
         }
       ],
       "parameters": {
-        "dtype": "not_applicable_to_dashboard_protocol",
-        "input": "two unchanged Grafana JSON dashboards and two unchanged Perses YAML resources; real historical Native/Jittor metric TSDB copies",
-        "deployment": "loopback standalone services; Kubernetes operators untested"
+        "dtype": "float32",
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "input": "Two unchanged original GrafanaJSON andtwo unchanged originalPersesYAML; real perbackend metrics,4requestsx32Tokens newF2e labeledproducer",
+        "dashboard_protocol_dtype": "not_applicable",
+        "deployment": "Standalone loopback, explicit reviewed deployment-envelope native andproject; noKubernetes operator claim",
+        "labels": {
+          "namespace": "standalone",
+          "service": "vllm-qwen3-0-6b",
+          "pod": "standalone-qwen3"
+        }
       },
       "test_nodes": [],
       "official_examples": [
         "examples/observability/dashboards/perses/README.md"
       ],
       "oracle": {
-        "backend": "Native/Jittor metric producer histories, independently loaded by Prometheus; official original import/query protocol",
-        "comparison": "70 actual Grafana queries, all finite; no claim that latency/throughput must equal across backends"
+        "backend": "Independent NativePyTorch-vLLM andreal service protocol",
+        "run_id": "b_r375_native_dashboards_complete",
+        "comparison": "35Grafana+43Perses queries and4variables perbackend; realnonempty querybranches; original definitions; actualnewCUDA inputs/fullTokens/text equal128perbackend; metricvalues neednot be identical"
       },
       "tolerances": {
-        "L2": "not_applicable to file import/query protocol; historical model L2 remains separate, no new numerical threshold"
+        "L2": "N/A to import/query protocol; no crossbackend latency/throughputequality criterion or invented numericthreshold"
       },
       "device_execution": {
-        "current_workflow": "Host-only Grafana/Prometheus/Perses; no new CUDA placement/fallback sample",
-        "historical_metrics": "actual CUDA producer identity/receipt hashes retained; not relabeled as current-source model runs"
+        "current_CUDA": "QwenFP32/TP1/eager realNative/Jittor metricproducer, allparameterscuda, Jittorfallback0",
+        "dashboard_services": "Host Grafana/Perses/Prometheus protocol. HistoricalGrafanaHost evidence sourceidentity preserved, not newF2e model execution."
       },
       "performance": {},
       "evidence": [
@@ -86725,17 +86892,25 @@
         "r91_grafana_jittor_metric_snapshot",
         "r74_perses_original_import_prerequisite",
         "private-evidence:r91/GRAFANA_ACCEPTANCE.json",
-        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json"
+        "private-evidence:r74/PERSES_RESOURCE_SOURCE_AUDIT.json",
+        "b_r375_native_dashboards_metric_producer",
+        "b_r375_native_dashboards_complete",
+        "b_r375_jittor_dashboards_metric_producer",
+        "b_r375_jittor_dashboards_complete",
+        "private-evidence:support-dashboards-independent-b-r375/INDEPENDENT_DASHBOARDS_FUNCTIONAL_REVIEW.json",
+        "private-evidence:support-dashboards-perses-b2-r373/AGENT_B_DASHBOARDS_COMPLETE_HANDOFF.json"
       ],
       "limitations": [
-        "Whole task remains BLOCKED by two original Perses YAML files using PersesDashboard, rejected by exact official percli0.55.1 standalone lint/apply after successful login. Original four failures retained without repeating.",
-        "Grafana component: both original dashboards imported with manual-import-equivalent API wrapper; 21+14 expressions queried independently against each real prior backend TSDB,70 queries total,all finite/nonempty. No original PromQL changes.",
-        "Root README raw-JSON API POST returnsHTTP400; original response retained. Recommended manual import succeeds through the documented dashboard import operation.",
-        "Historical metrics were generated at7d3517a,not currentmain. Current monitoring protocol imports unchanged original bytes; no new model run, no new CUDA fallback/placement or numerical comparison.",
-        "Kubernetes operator alternatives and other tool versions untested; no universal Perses incompatibility claim and no Jittor Adapter bug attribution."
+        "Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.",
+        "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.",
+        "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.",
+        "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.",
+        "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.",
+        "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.",
+        "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-16",
+      "reviewed_at": "2026-11-24",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -86752,23 +86927,32 @@
           "scope": "Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim."
         },
         "cuda": {
-          "status": "blocked",
+          "status": "supported",
           "hardware": [
-            "Target CUDA workflow; new monitoring checks are host-only with historical CUDA metrics"
+            "NVIDIA GeForce RTX 4090"
           ],
-          "coverage_complete": false,
-          "l1_status": "BLOCKED_OFFICIAL_PERSES_STANDALONE_FORMAT;GRAFANA_COMPONENT_PROTOCOL_COMPLETE",
+          "run_id": "b_r375_jittor_dashboards_complete",
+          "coverage_complete": true,
+          "l1_status": "PASS_BOTH_GRAFANA_AND_PERSES_WITH_REAL_METRICS_AND_NORMAL_LIFECYCLE",
           "l2_audit": {
             "status": "not_applicable",
-            "reason": "Dashboard import/query protocol has no model numerical-correctness assertion; source-tagged genuine historical metrics are query inputs,not new paired logits or latency-equality evidence."
+            "reason": "Three formal conditions concern original dashboard import/query protocol, genuine metrics and lifecycle;no model numericalaccuracy or crossbackend latency-equality oracle. Raw/Processed/KV notcollected, notrequired; all finite metrics and actual fullToken comparison retained."
           },
           "selection": {
-            "reason": "Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.",
+            "reason": "All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.",
             "target_level": "L1",
-            "command": "Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.",
-            "reference_command": "Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference."
+            "command": "python -m jittor_vllm.perses_dashboard --official-yaml <unchanged-official-YAML> --deployment-envelope native --project <explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.",
+            "reference_command": "SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics."
           },
-          "scope": "No full CUDA Support PASS or new CUDA model L1 PASS; whole task closes BLOCKED by observed native tool/official file format prerequisite,not Jittor product failure. CUDA model workflow NOT_RUN this round; prerequisite evidence is Host-only and linked in case evidence, not misregistered as a CUDA execution."
+          "scope": "Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run.",
+          "version_review": {
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
+            "kind": "cuda-fp32",
+            "actual_original_run_unchanged": true,
+            "regression_run_ids": [
+              "b_r378_integrated_jittor_float32"
+            ]
+          }
         },
         "rocm": {
           "status": "unverified",
@@ -86966,11 +87150,11 @@
             "scope": "DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selectedShareGPTrequests/max32/rate3; real5sscrape/datasource/import/all27originalexpr queries. Full151936FP32Raw firstactualrequest firstgeneratedposition only. LaterRaw/Processed/LP/KV NOT_COLLECTED. CompleteAPIaccepted4outputs retained; latencymetrics are observations not cleanperformance comparisons."
           },
           "version_review": {
-            "current_adapter_commit": "9e0ce9eece30ba4ac7f96419fc95992f8d07104d",
+            "current_adapter_commit": "9672c48d53b188e9900d7f3670b7a9e9c007d4a1",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "b_r367_jittor_rope_runtime_float32"
+              "b_r378_integrated_jittor_float32"
             ]
           }
         },
