@@ -2,6 +2,7 @@
 from types import SimpleNamespace
 from uuid import uuid4
 import hashlib
+import math
 
 import jittor as jt
 import pytest
@@ -9,11 +10,22 @@ from jittor.compat.transaction import runtime_hook
 from jittor_vllm import dspark_markov as patch
 
 
+class Bounds:
+    def __init__(self,index,invalid):self.index,self.invalid=index,invalid
+    def __or__(self,other):return Bounds(self.index,self.invalid or other.invalid)
+    def any(self):return self
+    def item(self):self.index.bounds_reads+=1;return self.invalid
+
+
 class Tensor(jt.Var):
     def __init__(self,shape,trace,name,dtype='fp32',device='cuda:0',base=None):
         self.shape,self.trace,self.name=tuple(shape),trace,name
         self.dtype,self.device,self.is_cuda=dtype,device,device.startswith('cuda')
         self.base=base
+        self.entries=[0];self.bounds_reads=0
+    def numel(self):return math.prod(self.shape)
+    def __lt__(self,value):return Bounds(self,any(x<value for x in self.entries))
+    def __ge__(self,value):return Bounds(self,any(x>=value for x in self.entries))
     def __getitem__(self,index):
         self.trace.append(('gather_weight',index))
         return Tensor((*index.shape,self.shape[1]),self.trace,'selected')
@@ -53,6 +65,7 @@ def test_owned_patch_keeps_values_write_and_logits_identity(monkeypatch,scale):
         assert patch.patch_markov_head(module)
         assert not patch.patch_markov_head(module)
         assert obj.apply_bias_gathered(*args,scale)is args[1]
+        assert args[3].bounds_reads==1
         assert calls[0]==('gather_weight',args[3])
         assert calls[1]==('baddbmm',1.0,scale,(2,4,3),(2,3,1))
         assert calls[2]==('copy_original_view',args[2],'corrected')
@@ -114,3 +127,28 @@ def test_available_native_inplace_method_is_not_replaced(monkeypatch):
     module.torch.Tensor=type('NativeTensor',(),{'baddbmm_':object()})
     assert not patch.patch_markov_head(module)
     assert module.DSparkMarkovHead.apply_bias_gathered is original
+
+
+@pytest.mark.parametrize('index',[-1,7,8,-(2**63),2**63-1])
+@pytest.mark.parametrize('scale',[0.0,1.0,-.75])
+def test_invalid_index_rejected_before_gather_or_any_write(monkeypatch,index,scale):
+    module,obj,args,calls=fixture(monkeypatch);args[3].entries=[0,index]
+    monkeypatch.setattr(patch,'jt',SimpleNamespace(Var=Tensor,flags=SimpleNamespace(no_grad=True)))
+    with runtime_hook(('dspark-invalid',uuid4().hex))as owner:
+        assert patch.patch_markov_head(module)
+        with pytest.raises(RuntimeError,match='index out of bounds'):
+            obj.apply_bias_gathered(*args,scale)
+        assert args[3].bounds_reads==1
+        assert calls==[]  # no weight gather, baddbmm, copy or scatter
+        owner.rollback()
+
+
+def test_empty_index_has_no_invalid_reduction(monkeypatch):
+    module,obj,args,calls=fixture(monkeypatch)
+    args[2].shape=args[3].shape=(2,0);args[3].entries=[]
+    monkeypatch.setattr(patch,'jt',SimpleNamespace(Var=Tensor,flags=SimpleNamespace(no_grad=True)))
+    with runtime_hook(('dspark-empty',uuid4().hex))as owner:
+        assert patch.patch_markov_head(module)
+        assert obj.apply_bias_gathered(*args,0.)is args[1]
+        assert args[3].bounds_reads==0
+        owner.rollback()

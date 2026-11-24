@@ -46,6 +46,13 @@ def patch_markov_head(module):
                 and logits.shape[1] == weight.shape[0]
                 and type(scale) in (float, int) and math.isfinite(scale)):
             return original(self, markov_embed, logits, values, index, scale)
+        # Jittor indexing accepts negative indices, unlike Native scatter_.
+        # Validate the shared weight/logits vocabulary before either values
+        # or logits can be modified, including the alpha=0 shortcut. The
+        # device reduction reads current indices; no cached bounds or casts.
+        if index.numel() and bool(((index < 0) | (index >= logits.shape[1])).any().item()):
+            raise RuntimeError('DSpark candidate index out of bounds for vocabulary')
+
         def publish(corrected_values):
             # scatter_ can rebind this frontend's output on a no-op bias.
             # An explicit public copy preserves logits and its existing views.
