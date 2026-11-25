@@ -54,6 +54,10 @@ def merge_attn_states(output, output_lse, prefix_output, prefix_lse,
                 'suffix_lse', 'output_lse', 'prefill_tokens_with_context', 'output_scale')
     if tuple(inspect.signature(upstream).parameters) != expected:
         raise RuntimeError('vLLM Triton merge_attn_states signature changed')
+    # The external Triton stores bypass Framework's lazy dependency graph.
+    # Finish pending readers (including clones) before mutating either caller
+    # output allocation; syncing only the kernel inputs does not protect them.
+    jt.sync_all(True)
     return upstream(output, prefix_output, prefix_lse, suffix_output, suffix_lse,
                     output_lse=output_lse,
                     prefill_tokens_with_context=prefill_tokens_with_context,
