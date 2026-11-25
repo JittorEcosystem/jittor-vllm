@@ -6,6 +6,7 @@ import inspect
 import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
+from .indexer_cache import NAME as _INDEXER_NAME, SCHEMA as _INDEXER_SCHEMA, write as write_indexer_cache
 from .mla_query import concat_mla_q
 from .mla_cache_gather import NAME as _GATHER_NAME, SCHEMA as _GATHER_SCHEMA, gather as gather_cache
 
@@ -91,7 +92,7 @@ def register(torch_module):
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_C_cache_ops')
     if namespace is not None and any(name in vars(namespace).get('_ops', {})
-                                     for name in (_NAME, 'concat_mla_q', _GATHER_NAME)):
+                                     for name in (_NAME, 'concat_mla_q', _GATHER_NAME, _INDEXER_NAME)):
         raise TransactionConflict('vLLM cannot replace an existing cache operator')
     fragment = torch_module.library.Library('_C_cache_ops', 'FRAGMENT')
     if not getattr(fragment, '_transactional_registry', False):
@@ -102,4 +103,6 @@ def register(torch_module):
     fragment.impl("concat_mla_q", concat_mla_q)
     fragment.define(_GATHER_SCHEMA)
     fragment.impl(_GATHER_NAME, gather_cache)
-    return (_NAME, "concat_mla_q", _GATHER_NAME)
+    fragment.define(_INDEXER_SCHEMA)
+    fragment.impl(_INDEXER_NAME, write_indexer_cache)
+    return (_NAME, "concat_mla_q", _GATHER_NAME, _INDEXER_NAME)

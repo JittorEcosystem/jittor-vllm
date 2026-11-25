@@ -303,3 +303,8 @@ Paged calls with `return_softmax_lse=True` use a derivative of the pinned vLLM 0
 Native leaves LSE uninitialized for entirely empty KV sequences; this form is rejected before writes.
 
 This entry accepts CUDA FP16/BF16, unquantized FA2 inference and power-of-two GQA ratios, with global masking or the existing causal left windows. Suffix block tables may have contiguous columns and a larger row stride; other inputs must remain contiguous. Compact index metadata is read back and validated before writes, and pending readers of caller output finish before external kernel stores. FA3, training, dropout, softcap, ALiBi, sinks and other unimplemented options remain explicit rejections. Calls without LSE continue through the original pinned upstream entry. This implementation and local validation do not establish full service or Support acceptance.
+
+
+## Indexer KV byte writes
+
+Private `_C_cache_ops.indexer_k_quant_and_cache` has a local kernel for native CUDA SM89+, finite contiguous BF16 `[tokens,128]` keys, quantization block128 and `ue8m0`. The actual uint8 cache uses page sizes1/4/64: each block stores E4M3 value bytes followed by one four-byte FP32 scale per slot, not interleaved per token. Nonzero offsets and enlarged block strides retain the original backing, with no Framework FP8 Tensor or whole-cache copy. Negative slots skip writes; out-of-range/duplicate positive slots, overlapping inputs and unvalidated dtypes/layouts are rejected before stores. Compact-slot readback, finite checks and synchronization of old readers add unmeasured overhead; no performance, graph or whole-model support claim is made.

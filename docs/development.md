@@ -266,3 +266,8 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
 
 该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。
+
+
+## Indexer KV字节写入
+
+私有`_C_cache_ops.indexer_k_quant_and_cache`仅在SM89及以上原生CUDA、有限BF16连续`[tokens,128]`、量化块128、`ue8m0`下接入局部Kernel。缓存保持真实uint8容器，页大小仅1/4/64；每块先存E4M3值字节、再存每slot的4字节FP32 scale，不能按每Token交错解释。支持非零offset及加大的块stride，写回同一Backing，不分配Framework FP8 Tensor或整缓存副本。负slot跳过；正slot越界、重复、输入重叠及未验证dtype/layout在写前拒绝。紧凑slot回读、有限值检查和旧读取者同步有开销，未作性能/Graph/完整模型支持声明。
