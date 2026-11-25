@@ -243,6 +243,8 @@ warmup，并旁路 basic 候选的全局状态 warmup 替代。
 Doctor 从当前解释器的标准安装目录读取唯一 compat wheel，以其 RECORD、文件大小和
 固定整文件 SHA256 认证来源。允许正常 wheel 布局，或加载中 Jittor 包下的 canonical
 compat 源码布局；后者还须匹配源码 distribution manifest，并通过同一 wheel 认证。
+使用官方 Torch shim 时，即使全局 metadata 选择 installed wheel，Doctor 仍按加载中
+Jittor 包定位唯一且版本匹配的源码 metadata；无需将 compat 内部目录加入 PYTHONPATH。
 模块路径、函数源码路径、实际代码与精确 Tensor owner 守卫均保留，随后仍检查实际
 ACL 驻留及 SDK 设备映射。这只是 Framework 配对和源码布局兼容，不改变随机算法，
 不代表 Engine 已验收；默认 fb556 getter 合同不变。

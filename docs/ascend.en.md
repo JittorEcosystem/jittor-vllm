@@ -307,7 +307,10 @@ compat wheel in the current interpreter's standard installation directories
 against its RECORD, file size and pinned whole-file SHA256. It admits the normal
 wheel layout or the canonical compat source layout within the loaded Jittor
 package. Source layout also requires the source distribution manifest and the
-same installed wheel witness. Module path, function source path, loaded code and
+same installed wheel witness. With the official Torch shim, global metadata may
+select the installed wheel; the doctor still locates unique, version-matched
+source metadata within the loaded Jittor package, without adding the internal
+compat directory to PYTHONPATH. Module path, function source path, loaded code and
 exact Tensor ownership guards remain, followed by actual ACL residency and SDK
 device mapping checks. This is Framework pairing and source-layout compatibility;
 it changes no RNG algorithm and establishes no Engine acceptance. The default

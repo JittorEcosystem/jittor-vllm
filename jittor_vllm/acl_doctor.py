@@ -54,18 +54,25 @@ def _private_getter_source(jt, distribution):
     if distribution.metadata.get("Name", "").lower().replace("_", "-") != "jittor-compat":
         raise RuntimeError("NPU private doctor source metadata is not jittor-compat")
     installed = _private_wheel_getter()
-    relative = DEVICE_GETTER_MODULE.replace(".", "/") + ".py"
-    if Path(distribution.locate_file(relative)).resolve() == installed:
+    relative = "torch/installers/tensor/method_api.py"
+    package = Path(jt.__file__).resolve(strict=True).parent
+    compat = (package / "compat").resolve(strict=True)
+    source = (compat / relative).resolve(strict=True)
+    if source == installed:
         return installed
     # Explicit canonical source layout from compat/pyproject.toml: the
     # jittor.compat package maps to compat/, with an egg-info source manifest.
-    # This branch still needs the independently installed wheel witness above.
-    relative = "torch/installers/tensor/method_api.py"
-    if relative not in {str(entry) for entry in distribution.files or ()}:
+    # The official Torch shim can leave metadata pointing to the wheel. Locate
+    # source metadata only within the loaded package, never via PYTHONPATH.
+    from .runtime import FRAMEWORK_VERSION
+    matches = [dist for dist in metadata.distributions(path=[str(compat)])
+               if dist.metadata.get("Name", "").lower().replace("_", "-") == "jittor-compat"]
+    if len(matches) != 1 or matches[0].version != FRAMEWORK_VERSION:
+        raise RuntimeError("NPU private doctor requires one pinned canonical compat distribution")
+    canonical = matches[0]
+    if relative not in {str(entry) for entry in canonical.files or ()}:
         raise RuntimeError("NPU private doctor source manifest lacks the compat getter")
-    source = Path(distribution.locate_file(relative)).resolve(strict=True)
-    package = Path(jt.__file__).resolve(strict=True).parent
-    if source != (package / "compat" / relative).resolve(strict=True):
+    if Path(canonical.locate_file(relative)).resolve(strict=True) != source:
         raise RuntimeError("NPU private doctor source is not the loaded Jittor compat package")
     return source
 

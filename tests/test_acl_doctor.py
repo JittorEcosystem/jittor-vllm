@@ -146,6 +146,14 @@ def test_private_canonical_source_needs_real_installed_record(private_tensors):
     assert identity["physical_device"] == 3 and identity["location"] == "device"
 
 
+def test_private_wheel_metadata_with_canonical_source(private_tensors, monkeypatch):
+    # Official shim activation need not expose compat/ on PYTHONPATH. Metadata
+    # then selects the wheel while jt and the loaded getter remain canonical.
+    monkeypatch.setattr(acl_doctor.metadata, "distribution",
+                        lambda name: metadata.PathDistribution(private_tensors.info))
+    assert checked(private_tensors)["device_getter_sha256"] == acl_doctor.PRIVATE_DEVICE_GETTER_SHA256
+
+
 def test_private_normal_wheel_layout(private_tensors, monkeypatch):
     fixture = private_tensors
     source = fixture.wheel_source
@@ -155,6 +163,9 @@ def test_private_normal_wheel_layout(private_tensors, monkeypatch):
     monkeypatch.setattr(fixture.module, "__file__", str(source))
     monkeypatch.setattr(fixture.module, "_device", getter)
     monkeypatch.setattr(fixture.Tensor, "device", property(getter))
+    package = source.parents[4] / "__init__.py"
+    package.write_text("# Explicit installed-package fixture only.\n")
+    monkeypatch.setattr(fixture.jt, "__file__", str(package))
     monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: metadata.PathDistribution(fixture.info))
     assert checked(fixture)["device_getter_sha256"] == acl_doctor.PRIVATE_DEVICE_GETTER_SHA256
 
@@ -163,9 +174,15 @@ def test_private_normal_wheel_layout(private_tensors, monkeypatch):
     "wheel_name", "wheel_version", "no_wheel", "no_record", "record_hash", "record_size",
     "wheel_bytes", "duplicate_wheel", "wheel_symlink", "source_name", "source_version",
     "source_manifest", "source_bytes", "package_path", "module_path", "forged_code",
+    "missing_source_metadata", "duplicate_source_metadata",
 ])
-def test_private_provenance_rejects_drift_before_device(private_tensors, monkeypatch, tmp_path, failure):
+@pytest.mark.parametrize("metadata_layout", ["source", "wheel"])
+def test_private_provenance_rejects_drift_before_device(
+        private_tensors, monkeypatch, tmp_path, failure, metadata_layout):
     fixture = private_tensors
+    if metadata_layout == "wheel":
+        monkeypatch.setattr(acl_doctor.metadata, "distribution",
+                            lambda name: metadata.PathDistribution(fixture.info))
     if failure in ("wheel_name", "wheel_version"):
         (fixture.info / "METADATA").write_text(
             "Name: %s\nVersion: %s\n" % (
@@ -194,6 +211,12 @@ def test_private_provenance_rejects_drift_before_device(private_tensors, monkeyp
             "2.0.3" if failure == "source_version" else "2.0.2"))
     elif failure == "source_manifest":
         (fixture.egg / "SOURCES.txt").write_text("other.py\n")
+    elif failure == "missing_source_metadata":
+        (fixture.egg / "PKG-INFO").unlink()
+    elif failure == "duplicate_source_metadata":
+        other = fixture.egg.with_name("other.egg-info")
+        other.mkdir()
+        (other / "PKG-INFO").write_text((fixture.egg / "PKG-INFO").read_text())
     elif failure == "source_bytes":
         fixture.source.write_bytes(fixture.source.read_bytes() + b"\n")
     elif failure == "package_path":
