@@ -41,7 +41,7 @@ def test_compatibility_rejects_declaration_drift(tmp_path):
     for file in ("pyproject.toml", "compatibility.json"):
         shutil.copyfile(root / file, tmp_path / file)
     shutil.copytree(root / "jittor_vllm", tmp_path / "jittor_vllm")
-    assert checker.validate(tmp_path) == (1, 9)
+    assert checker.validate(tmp_path) == (1, 12)
     p = tmp_path / "compatibility.json"
     matrix = json.loads(p.read_text())
     matrix["adapters"][0]["version_guard"]["accepted_distribution_module_pairs"][1]["distribution"] = "0.29.0+cuda"
@@ -53,6 +53,8 @@ def test_compatibility_rejects_declaration_drift(tmp_path):
 @pytest.mark.parametrize("name,value", [
     ("DEVICE_GETTER_MODULE", "untrusted.tensor"),
     ("DEVICE_GETTER_SHA256", "0" * 64),
+    ("PRIVATE_FRAMEWORK_COMMIT", "0" * 40),
+    ("PRIVATE_DEVICE_GETTER_SHA256", "0" * 64),
 ])
 def test_doctor_source_contract_rejects_declaration_drift(tmp_path, name, value):
     root = Path(__file__).resolve().parents[1]

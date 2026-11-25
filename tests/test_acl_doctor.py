@@ -4,6 +4,8 @@ The getter code is the exact pinned source. Native holder fields, SDK outputs
 and arithmetic stage results are explicit test inputs; no NPU is initialized.
 """
 import hashlib
+import base64
+from importlib import metadata
 import sys
 import types
 from types import SimpleNamespace as NS
@@ -86,6 +88,146 @@ def tensors(platform, acl_env, monkeypatch):
 def checked(fixture, tensor=None, user=0):
     return acl_doctor.checked_tensor(fixture.jt, fixture.torch,
                                     fixture.result if tensor is None else tensor, user_device=user)
+
+
+@pytest.fixture
+def private_tensors(tensors, monkeypatch, tmp_path):
+    """Explicit metadata/layout simulation, not native ownership evidence.
+
+    Reuse the public fixture's actual getter bytes as a synthetic private pin.
+    The f09 file/RECORD pairing is audited separately without importing Core.
+    """
+    raw = tensors.source.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    monkeypatch.setattr(acl_doctor, "PRIVATE_DEVICE_GETTER_SHA256", digest)
+    monkeypatch.setenv("JITTOR_VLLM_ACL_PRIVATE_GENERATOR", "1")
+    site = tmp_path / "site-packages"
+    relative = "jittor/compat/torch/installers/tensor/method_api.py"
+    wheel_source = site / relative
+    wheel_source.parent.mkdir(parents=True)
+    wheel_source.write_bytes(raw)
+    info = site / "jittor_compat-2.0.2.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text("Name: jittor-compat\nVersion: 2.0.2\n")
+    (info / "WHEEL").write_text("Wheel-Version: 1.0\n")
+    record = "%s,sha256=%s,%d\n" % (
+        relative, base64.urlsafe_b64encode(bytes.fromhex(digest)).decode().rstrip("="), len(raw))
+    (info / "RECORD").write_text(record)
+    root = tmp_path / "source"
+    source = root / "compat/torch/installers/tensor/method_api.py"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(raw)
+    egg = root / "compat/jittor_compat.egg-info"
+    egg.mkdir()
+    (egg / "PKG-INFO").write_text("Name: jittor-compat\nVersion: 2.0.2\n")
+    (egg / "SOURCES.txt").write_text("torch/installers/tensor/method_api.py\n")
+    package = root / "python/jittor"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("# Explicit control-flow fixture only.\n")
+    (package / "compat").symlink_to(root / "compat", target_is_directory=True)
+    monkeypatch.setattr(tensors.jt, "__file__", str(package / "__init__.py"), raising=False)
+    monkeypatch.setattr(acl_doctor.sysconfig, "get_path", lambda name: str(site))
+    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: metadata.PathDistribution(egg))
+    tensors.source = source
+    tensors.wheel_source, tensors.info, tensors.egg = wheel_source, info, egg
+    tensors.record = record
+    code = next(c for c in compile(raw, str(source), "exec", dont_inherit=True).co_consts
+                if isinstance(c, types.CodeType) and c.co_name == "_device")
+    tensors.getter = types.FunctionType(code, vars(tensors.module), "_device")
+    monkeypatch.setattr(tensors.module, "__file__", str(source))
+    monkeypatch.setattr(tensors.module, "_device", tensors.getter)
+    monkeypatch.setattr(tensors.Tensor, "device", property(tensors.getter))
+    return tensors
+
+
+def test_private_canonical_source_needs_real_installed_record(private_tensors):
+    identity = checked(private_tensors)
+    assert identity["device_getter_sha256"] == acl_doctor.PRIVATE_DEVICE_GETTER_SHA256
+    assert identity["physical_device"] == 3 and identity["location"] == "device"
+
+
+def test_private_normal_wheel_layout(private_tensors, monkeypatch):
+    fixture = private_tensors
+    source = fixture.wheel_source
+    code = next(c for c in compile(source.read_bytes(), str(source), "exec", dont_inherit=True).co_consts
+                if isinstance(c, types.CodeType) and c.co_name == "_device")
+    getter = types.FunctionType(code, vars(fixture.module), "_device")
+    monkeypatch.setattr(fixture.module, "__file__", str(source))
+    monkeypatch.setattr(fixture.module, "_device", getter)
+    monkeypatch.setattr(fixture.Tensor, "device", property(getter))
+    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: metadata.PathDistribution(fixture.info))
+    assert checked(fixture)["device_getter_sha256"] == acl_doctor.PRIVATE_DEVICE_GETTER_SHA256
+
+
+@pytest.mark.parametrize("failure", [
+    "wheel_name", "wheel_version", "no_wheel", "no_record", "record_hash", "record_size",
+    "wheel_bytes", "duplicate_wheel", "wheel_symlink", "source_name", "source_version",
+    "source_manifest", "source_bytes", "package_path", "module_path", "forged_code",
+])
+def test_private_provenance_rejects_drift_before_device(private_tensors, monkeypatch, tmp_path, failure):
+    fixture = private_tensors
+    if failure in ("wheel_name", "wheel_version"):
+        (fixture.info / "METADATA").write_text(
+            "Name: %s\nVersion: %s\n" % (
+                "untrusted" if failure == "wheel_name" else "jittor-compat",
+                "2.0.3" if failure == "wheel_version" else "2.0.2"))
+    elif failure == "no_wheel":
+        (fixture.info / "WHEEL").unlink()
+    elif failure == "no_record":
+        (fixture.info / "RECORD").unlink()
+    elif failure == "record_hash":
+        (fixture.info / "RECORD").write_text(fixture.record.replace("sha256=", "sha512="))
+    elif failure == "record_size":
+        (fixture.info / "RECORD").write_text(fixture.record.rsplit(",", 1)[0] + ",0\n")
+    elif failure == "wheel_bytes":
+        fixture.wheel_source.write_bytes(fixture.wheel_source.read_bytes() + b"\n")
+    elif failure == "duplicate_wheel":
+        other = fixture.info.with_name("other-2.0.2.dist-info")
+        other.mkdir()
+        (other / "METADATA").write_text((fixture.info / "METADATA").read_text())
+    elif failure == "wheel_symlink":
+        fixture.wheel_source.unlink()
+        fixture.wheel_source.symlink_to(fixture.source)
+    elif failure in ("source_name", "source_version"):
+        (fixture.egg / "PKG-INFO").write_text("Name: %s\nVersion: %s\n" % (
+            "untrusted" if failure == "source_name" else "jittor-compat",
+            "2.0.3" if failure == "source_version" else "2.0.2"))
+    elif failure == "source_manifest":
+        (fixture.egg / "SOURCES.txt").write_text("other.py\n")
+    elif failure == "source_bytes":
+        fixture.source.write_bytes(fixture.source.read_bytes() + b"\n")
+    elif failure == "package_path":
+        wrong = tmp_path / "unrelated/__init__.py"
+        wrong.parent.mkdir()
+        wrong.write_text("")
+        monkeypatch.setattr(fixture.jt, "__file__", str(wrong))
+    elif failure == "module_path":
+        monkeypatch.setattr(fixture.module, "__file__", str(fixture.wheel_source))
+    elif failure == "forged_code":
+        code = compile("def _device(self): return 'npu:0'", str(fixture.source), "exec").co_consts[0]
+        getter = types.FunctionType(code, vars(fixture.module), "_device")
+        monkeypatch.setattr(fixture.module, "_device", getter)
+        monkeypatch.setattr(fixture.Tensor, "device", property(getter))
+    with pytest.raises((RuntimeError, FileNotFoundError)):
+        checked(fixture)
+    assert fixture.events == [] and fixture.sdk_calls == []
+
+
+@pytest.mark.parametrize("key,value", [
+    ("JITTOR_VLLM_ACL_PRIVATE_GENERATOR", "0"),
+    ("JITTOR_VLLM_PLATFORM", "cuda"), ("JT_BACKEND", "cuda"),
+])
+def test_private_source_admission_is_never_enabled_for_default_or_cuda(private_tensors, monkeypatch, key, value):
+    monkeypatch.setenv(key, value)
+    with pytest.raises(FileNotFoundError):
+        checked(private_tensors)
+    assert private_tensors.events == []
+
+
+def test_private_still_requires_real_placement(private_tensors):
+    private_tensors.result._location = "host"
+    with pytest.raises(RuntimeError, match="resident"):
+        checked(private_tensors)
 
 
 def test_acl_uses_pinned_getter_and_real_mapping_composition(tensors):

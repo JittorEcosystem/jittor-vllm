@@ -239,6 +239,14 @@ warmup，并旁路 basic 候选的全局状态 warmup 替代。
 源码文件、实际加载方法和唯一 AST 替换位置均受守卫约束。异常会清理事务引用；
 异常后不承诺继续请求的随机流重放。完整快照 API 会同步 pending 工作，性能尚未验收。
 
+该私有配置的设备 getter 合同固定为 Framework `f09fbd1cd76c714be8e3a6234ac3d05d6c95b6f3`。
+Doctor 从当前解释器的标准安装目录读取唯一 compat wheel，以其 RECORD、文件大小和
+固定整文件 SHA256 认证来源。允许正常 wheel 布局，或加载中 Jittor 包下的 canonical
+compat 源码布局；后者还须匹配源码 distribution manifest，并通过同一 wheel 认证。
+模块路径、函数源码路径、实际代码与精确 Tensor owner 守卫均保留，随后仍检查实际
+ACL 驻留及 SDK 设备映射。这只是 Framework 配对和源码布局兼容，不改变随机算法，
+不代表 Engine 已验收；默认 fb556 getter 合同不变。
+
 默认、CUDA 和未启用开关的候选行为保持原样。仅在同时启用 basic profile 与
 私有 Generator 开关时，允许调用者显式传入公共 `enable_chunked_prefill=True`、
 `max_num_batched_tokens=16`，并要求 `max_model_len=128`、`max_num_seqs=1`、

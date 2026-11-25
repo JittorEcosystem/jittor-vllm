@@ -3,15 +3,71 @@
 Read the public Tensor property through its pinned implementation; never
 replace a getter, infer physical IDs, or install a Torch namespace attribute.
 """
+import base64
 import hashlib
 from importlib import metadata
 import inspect
 from pathlib import Path
 import sys
+import sysconfig
 import types
 
 DEVICE_GETTER_MODULE = "jittor.compat.torch.installers.tensor.method_api"
 DEVICE_GETTER_SHA256 = "3c69a406c4dfdcb0262130a612d9dbe076741fe599f7b8875a27a5f2bd1b3f5e"
+PRIVATE_FRAMEWORK_COMMIT = "f09fbd1cd76c714be8e3a6234ac3d05d6c95b6f3"
+PRIVATE_DEVICE_GETTER_SHA256 = "e8389186462d59872d9cce5a423b481506c51c60626da1111b29a33043259d81"
+
+
+def _private_wheel_getter():
+    """Authenticate the private getter against this interpreter's installed wheel.
+
+    A canonical source checkout can shadow wheel metadata on PYTHONPATH. Only
+    the interpreter's installation directories may supply the wheel witness.
+    """
+    from .runtime import FRAMEWORK_VERSION
+    roots = {Path(sysconfig.get_path(name)).resolve(strict=True)
+             for name in ("purelib", "platlib")}
+    matches = [dist for dist in metadata.distributions(path=sorted(map(str, roots)))
+               if dist.metadata.get("Name", "").lower().replace("_", "-") == "jittor-compat"]
+    if len(matches) != 1:
+        raise RuntimeError("NPU private doctor requires one installed compat wheel")
+    dist = matches[0]
+    if dist.version != FRAMEWORK_VERSION or not dist.read_text("WHEEL"):
+        raise RuntimeError("NPU private doctor requires the pinned compat wheel")
+    relative = DEVICE_GETTER_MODULE.replace(".", "/") + ".py"
+    entries = [entry for entry in dist.files or () if str(entry) == relative]
+    expected = base64.urlsafe_b64encode(bytes.fromhex(PRIVATE_DEVICE_GETTER_SHA256)).decode().rstrip("=")
+    if (len(entries) != 1 or entries[0].hash is None
+            or entries[0].hash.mode != "sha256" or entries[0].hash.value != expected):
+        raise RuntimeError("NPU private doctor compat wheel RECORD differs from f09 getter")
+    source = Path(dist.locate_file(entries[0])).resolve(strict=True)
+    if source not in {root / relative for root in roots}:
+        raise RuntimeError("NPU private doctor compat wheel source escaped its installation")
+    raw = source.read_bytes()
+    if (entries[0].size != len(raw)
+            or hashlib.sha256(raw).hexdigest() != PRIVATE_DEVICE_GETTER_SHA256):
+        raise RuntimeError("NPU private doctor compat wheel getter SHA256/size changed")
+    return source
+
+
+def _private_getter_source(jt, distribution):
+    if distribution.metadata.get("Name", "").lower().replace("_", "-") != "jittor-compat":
+        raise RuntimeError("NPU private doctor source metadata is not jittor-compat")
+    installed = _private_wheel_getter()
+    relative = DEVICE_GETTER_MODULE.replace(".", "/") + ".py"
+    if Path(distribution.locate_file(relative)).resolve() == installed:
+        return installed
+    # Explicit canonical source layout from compat/pyproject.toml: the
+    # jittor.compat package maps to compat/, with an egg-info source manifest.
+    # This branch still needs the independently installed wheel witness above.
+    relative = "torch/installers/tensor/method_api.py"
+    if relative not in {str(entry) for entry in distribution.files or ()}:
+        raise RuntimeError("NPU private doctor source manifest lacks the compat getter")
+    source = Path(distribution.locate_file(relative)).resolve(strict=True)
+    package = Path(jt.__file__).resolve(strict=True).parent
+    if source != (package / "compat" / relative).resolve(strict=True):
+        raise RuntimeError("NPU private doctor source is not the loaded Jittor compat package")
+    return source
 
 
 def _require_device_getter(jt, torch, tensor):
@@ -38,13 +94,17 @@ def _require_device_getter(jt, torch, tensor):
     distribution = metadata.distribution("jittor-compat")
     if distribution.version != FRAMEWORK_VERSION:
         raise RuntimeError("NPU doctor requires the pinned compat distribution")
-    source = Path(distribution.locate_file(DEVICE_GETTER_MODULE.replace(".", "/") + ".py")).resolve(strict=True)
+    from .acl_private_generator import selected
+    private = selected()
+    source = (_private_getter_source(jt, distribution) if private else
+              Path(distribution.locate_file(DEVICE_GETTER_MODULE.replace(".", "/") + ".py")).resolve(strict=True))
     if (not namespace.get("__file__")
             or Path(namespace["__file__"]).resolve(strict=True) != source
             or Path(getter.__code__.co_filename).resolve(strict=True) != source):
         raise RuntimeError("NPU doctor device getter source differs from installed compat")
     raw = source.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != DEVICE_GETTER_SHA256:
+    digest = PRIVATE_DEVICE_GETTER_SHA256 if private else DEVICE_GETTER_SHA256
+    if hashlib.sha256(raw).hexdigest() != digest:
         raise RuntimeError("NPU doctor compat device getter source SHA256 changed")
     # Compilation only: never execute/import the framework source. Comparing
     # code also rejects an in-memory replacement that borrows the right path.
@@ -53,13 +113,14 @@ def _require_device_getter(jt, torch, tensor):
                  if isinstance(code, types.CodeType) and code.co_name == "_device"]
     if len(originals) != 1 or getter.__code__ != originals[0]:
         raise RuntimeError("NPU doctor loaded device getter code differs from source")
+    return digest
 
 
 def checked_tensor(jt, torch, tensor, *, user_device):
     """Authenticate label provenance and actual ACL/user/physical placement."""
     if type(user_device) is not int or user_device < 0:
         raise ValueError("NPU doctor requires a nonnegative user ordinal")
-    _require_device_getter(jt, torch, tensor)
+    digest = _require_device_getter(jt, torch, tensor)
     from .acl_platform import tensor_identity
     # This synchronizes and validates the actual current SDK mapping, admitted
     # physical allocation, device residency, ACL backend2 and user ordinal.
@@ -71,4 +132,4 @@ def checked_tensor(jt, torch, tensor, *, user_device):
             or label.index != user_device or str(label) != "npu:%d" % user_device):
         raise RuntimeError("NPU doctor Tensor label disagrees with its ACL placement")
     return dict(identity, device=str(label), api_device="cuda:%d" % user_device,
-                device_getter_sha256=DEVICE_GETTER_SHA256)
+                device_getter_sha256=digest)
