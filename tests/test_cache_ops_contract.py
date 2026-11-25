@@ -82,7 +82,7 @@ def test_registration_uses_real_public_ledger_and_rolls_back(monkeypatch):
     target=SimpleNamespace(ops=dispatcher, library=api)
     name='test_cache_binding_'+uuid.uuid4().hex
     with tx.runtime_hook(name):
-        assert cache.register(target)==('reshape_and_cache_flash','concat_mla_q',cache._GATHER_NAME,cache._INDEXER_NAME)
+        assert cache.register(target)==('reshape_and_cache_flash','concat_mla_q',cache._GATHER_NAME,cache._INDEXER_NAME,cache._INDEXER_GATHER_NAME)
     op=dispatcher._C_cache_ops.reshape_and_cache_flash
     assert op._schema=='_C_cache_ops::'+cache._SCHEMA
     assert op._implementations['CompositeExplicitAutograd'] is cache.reshape_and_cache_flash
@@ -91,11 +91,13 @@ def test_registration_uses_real_public_ledger_and_rolls_back(monkeypatch):
     assert dispatcher._C_cache_ops.gather_and_maybe_dequant_cache._schema == '_C_cache_ops::'+cache._GATHER_SCHEMA
     assert dispatcher._C_cache_ops.indexer_k_quant_and_cache._implementations['CompositeExplicitAutograd'] is cache.write_indexer_cache
     assert dispatcher._C_cache_ops.indexer_k_quant_and_cache._schema == '_C_cache_ops::'+cache._INDEXER_SCHEMA
+    assert dispatcher._C_cache_ops.cp_gather_indexer_k_quant_cache._schema == "_C_cache_ops::"+cache._INDEXER_GATHER_SCHEMA
+    assert dispatcher._C_cache_ops.cp_gather_indexer_k_quant_cache._implementations["CompositeExplicitAutograd"] is cache.gather_indexer_cache
     tx.release_runtime_hooks(name)
     assert dispatcher._namespaces=={}
 
 
-@pytest.mark.parametrize('name',[cache._NAME,'concat_mla_q',cache._GATHER_NAME,cache._INDEXER_NAME])
+@pytest.mark.parametrize('name',[cache._NAME,'concat_mla_q',cache._GATHER_NAME,cache._INDEXER_NAME,cache._INDEXER_GATHER_NAME])
 def test_foreign_operator_is_not_replaced(name):
     foreign=object();ops=SimpleNamespace(_namespaces={'_C_cache_ops':SimpleNamespace(_ops={name:foreign})})
     with pytest.raises(tx.TransactionConflict,match='existing cache operator'):
