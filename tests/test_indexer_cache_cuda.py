@@ -20,14 +20,17 @@ def test_quantized_bytes_scale_layout_and_backing(page,offset_view):
     rng=np.random.default_rng(44)
     values=rng.normal(size=(tokens,128)).astype(np.float32)
     values[0]=0.;values[0,1::2]=-0.;values[1]*=1e-7;values[2]*=1e30
-    values[3]*=448.;values[4]=np.resize(np.array([1.,-1.,.5,-.5,0.,-0.,448.,-448.],dtype=np.float32),128)
+    values[3]*=448.;values[4]=np.resize(np.array([1.0625,-1.0625,1.1875,-1.1875,448.,-448.,0.,-0.],dtype=np.float32),128)
     slots=np.array([capacity-1,0,-1]+list(range(1,tokens-2)),dtype=np.int64)
     k=torch.tensor(values,dtype=torch.bfloat16,device='cuda');mapping=torch.tensor(slots,dtype=torch.int64,device='cuda')
     parent=torch.full((blocks,3, page,132) if offset_view else (blocks,page,132),19,dtype=torch.uint8,device='cuda')
     cache=parent[:,1] if offset_view else parent
     alias=parent.view(-1);ptr=cache.data_ptr();identity=id(cache);before=array(parent);key_before=k.float().cpu().numpy().copy();slots_before=array(mapping)
     snapshots=[]
-    for repeat in range(2):
+    for repeat in range(3):
+        if repeat==2:
+            k=torch.tensor(values*2,dtype=torch.bfloat16,device='cuda')
+            key_before=k.float().cpu().numpy().copy()
         old=parent.clone();consumer=parent.to(torch.int32)+3
         previous=array(parent)
         assert ops.indexer_k_quant_and_cache(k,cache,mapping,128,'ue8m0') is None
@@ -52,7 +55,12 @@ def test_quantized_bytes_scale_layout_and_backing(page,offset_view):
         np.testing.assert_array_equal(target[untouched],np.full(int(untouched.sum()),19,np.uint8))
         if offset_view:
             np.testing.assert_array_equal(current[:,0],before[:,0]);np.testing.assert_array_equal(current[:,2],before[:,2])
-        if repeat:np.testing.assert_array_equal(current,snapshots[0])
+        # Row4 has amax448 (or896 on overwrite): nearest-even E4M3 ties.
+        b,t=divmod(int(slots[4]),page)
+        np.testing.assert_array_equal(target[b,t*128:t*128+8],np.array([0x38,0xb8,0x3a,0xba,0x7e,0xfe,0,0x80],np.uint8))
+        if repeat==1:np.testing.assert_array_equal(current,snapshots[0])
+        if repeat==2:assert not np.array_equal(current,snapshots[0])
+        save(f'p{page}_v{offset_view}_keys{repeat}',key_before)
         save(f'p{page}_v{offset_view}_parent{repeat}',current)
         save(f'p{page}_v{offset_view}_cache{repeat}',array(cache))
     save(f'p{page}_v{offset_view}_keys',key_before);save(f'p{page}_v{offset_view}_slots',slots_before)
