@@ -277,3 +277,7 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 ## 私有 RMSNorm 大维度重复性
 
 在原生 CUDA 上，私有 `_C.rms_norm` 对连续、非空、rank 2–4、4096 < H <= 8192 且 H 为8倍数的 FP16/BF16/FP32 输入，可复用已有的 Adapter CUDA 归约 Kernel。输入/输出及一维权重须同 dtype/device，输出同形状，epsilon 有限且为正；仅接收现有 Kernel 实际采用256或1024线程的配置，权重也可为 None。该局部路径避免大维度通用归约在重复调用时漂移，继续 `out.copy_` 写回，不改变输出存储或 Framework 通用 RMSNorm。二维权重、fused residual、非连续输入、Batch Invariance及其他未验证域保留原路径。此范围需独立数值与生命周期审核，不声明训练、Graph或性能提升。
+
+### RMSNorm的5120/7168维小批次
+
+私有`_C.rms_norm`额外接收5120/7168维、少于256行的连续FP16/BF16输入，继续复用现有CUDA归约及原输出`copy_`路径。这些输入只有640/896个有效向量线程，局部启动补足CUB模板的1024线程；额外线程贡献零，不读取越界元素。已有256/1024线程、残差融合、Batch Invariance及其他未验证维度保留原路径。此为vLLM私有算子局部实现，不修改Framework通用归约、官方容差或Tensor语义；性能未评估。

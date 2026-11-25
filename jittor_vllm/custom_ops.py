@@ -194,7 +194,9 @@ def _rms_norm_cuda_supported(out, x, weight, epsilon):
     rows = x.numel() // size
     vector = 4 if dtype == "float32" else 8
     threads = min(size // vector, 1024 if rows < 256 else 256)
-    if threads not in (256, 1024):
+    partial_tile = (rows < 256 and dtype in ("float16", "bfloat16")
+                    and size in (5120, 7168))
+    if threads not in (256, 1024) and not partial_tile:
         return False
     return weight is None or (
         isinstance(weight, jt.Var) and weight.is_cuda and weight.device == x.device
