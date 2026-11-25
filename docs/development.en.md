@@ -303,3 +303,8 @@ Paged calls with `return_softmax_lse=True` use a derivative of the pinned vLLM 0
 Native leaves LSE uninitialized for entirely empty KV sequences; this form is rejected before writes.
 
 This entry accepts CUDA FP16/BF16, unquantized FA2 inference and power-of-two GQA ratios, with global masking or the existing causal left windows. Suffix block tables may have contiguous columns and a larger row stride; other inputs must remain contiguous. Compact index metadata is read back and validated before writes, and pending readers of caller output finish before external kernel stores. FA3, training, dropout, softcap, ALiBi, sinks and other unimplemented options remain explicit rejections. Calls without LSE continue through the original pinned upstream entry. This implementation and local validation do not establish full service or Support acceptance.
+
+
+## Private RMSNorm repeatability at large hidden sizes
+
+On native CUDA, private `_C.rms_norm` can reuse the existing Adapter CUDA reduction for contiguous, nonempty rank 2–4 FP16/BF16/FP32 inputs with 4096 < H <= 8192 and H divisible by eight. Input, output and one-dimensional weight must share dtype/device, output shape must match, and epsilon must be finite and positive. Only configurations using 256 or 1024 threads in that kernel are admitted; weight may also be None. This local path avoids repeated-call drift in the large-size general reduction and retains `out.copy_` without rebinding output storage or changing Framework RMSNorm. Batched weights, fused residuals, strided inputs, Batch Invariance and other unverified domains retain their existing paths. Independent numerical and lifecycle review is required; no training, graph or performance claim is made.
