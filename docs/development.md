@@ -167,6 +167,8 @@ CUDA私有`_moe_C.topk_sigmoid`对连续FP32/FP16/BF16 logits以FP32计算Sigmoi
 
 CUDA私有`_moe_C.topk_softmax`对FP32/FP16/BF16 logits以FP32计算Softmax、选择TopK并按需重归一化。保留低Expert ID优先的并列规则、Softmax之后的NaN/Inf钳零、未加bias的输出权重、source-row映射和原输出存储；padding及选择哨兵分别遵循固定Native的专用/工作区分支，不将两者擅自统一。支持连续同设备矩阵、int32/int64 Expert ID、1–1024 Expert和最多32个TopK；可选bias须为有限FP32向量，其检查增加一次设备归约和Host同步。一个Triton Kernel直接写入调用方三个互不重叠的输出，无整份logits或输出临时副本。其他打分函数、uint32输出、分布式EP、模型吞吐和完整MoE模型未在本项验收。
 
+外部Kernel写入前，Adapter以公开`jt.sync_all(True)`完成已有输出的延迟clone和读取表达式；仅写后同步不能恢复已被覆盖的旧值。该顺序保证保留原位存储与数值，但增加一次执行器/设备同步；空行及非法元数据不进入此同步，性能和Graph尚未验收。
+
 ## 分组INT8量化binding
 
 私有`_C.per_token_group_quant_int8`直接调用固定vLLM的Triton分组量化Kernel，并核验其源码哈希。当前支持同设备、连续二维FP32/FP16/BF16输入、64/128分组、INT8输出及行优先FP32尺度；按组最大绝对值缩放并向零截断，直接写入调用方原存储。不分配整激活副本、不启用CPU fallback，也不修改Framework。输入须为有限值且输入输出不重叠；其他布局、量化边界或不产生正常FP32尺度的epsilon明确拒绝。此为量化入口兼容，不声明完整W8A8模型、FP8或模型性能验收。

@@ -250,6 +250,9 @@ def topk_softmax(topk_weights, topk_indices, token_expert_indices,
         if not bool(torch.isfinite(bias).all().item()):
             raise NotImplementedError('topk_softmax requires finite correction bias')
     if rows:
+        # The opaque kernel writes caller storage outside the lazy graph.
+        # Complete pre-existing clones/consumers before those writes.
+        jt.sync_all(True)
         import_module('jittor_vllm.cuda_topk_softmax').launch(
             *outputs, gating_output, renormalize, bias, is_padding)
     return None

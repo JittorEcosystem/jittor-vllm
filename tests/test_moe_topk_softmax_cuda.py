@@ -78,3 +78,57 @@ def test_nonfinite_bias_rejected_without_overwriting_outputs():
         with pytest.raises(NotImplementedError,match='finite correction bias'):
             _custom_ops.topk_softmax(w,ids,src,x,False,bias,None)
         np.testing.assert_array_equal(w.cpu().numpy(),-99.)
+
+
+@pytest.mark.parametrize('dtype,experts,k,renormalize,idtype', [
+    (torch.float32,4,2,True,torch.int64),
+    (torch.float16,6,3,False,torch.int32),
+    (torch.bfloat16,192,6,True,torch.int32)])
+@pytest.mark.parametrize('offset', [0,3])
+def test_pending_output_readers_survive_public_call(dtype,experts,k,renormalize,idtype,offset):
+    rows=2
+    data=np.arange(experts,dtype=np.float32)*.125-experts/16
+    data=np.stack([data,data[::-1]+.03125])
+    x=torch.tensor(data,dtype=dtype,device='cuda')
+    sentinels=[-7.,-99,-88]
+    parents=[torch.full((rows*k+2*offset,),v,dtype=d,device='cuda')
+             for v,d in zip(sentinels,[torch.float32,idtype,torch.int32])]
+    outputs=[t[offset:offset+rows*k].view(rows,k)for t in parents]
+    aliases=[t.view(-1)for t in outputs]
+    pointers=[t.data_ptr()for t in [x,*parents,*outputs,*aliases]]
+    raw=lambda t:t.detach().cpu().numpy().copy()
+    for rep in range(2):
+        if rep:
+            x.copy_(torch.tensor(data[::-1].copy(),dtype=dtype,device='cuda'))
+            for parent,value in zip(parents,sentinels):parent.fill_(value)
+        before=[raw(t)for t in parents]
+        gate=x.float().cpu().numpy().copy()
+        old=[t.clone()for t in parents]
+        old_expression=outputs[0]+5.25
+        # No extra sync or old-reader materialization between creation and call.
+        assert _custom_ops.topk_softmax(*outputs,x,renormalize,None,None)is None
+        old_values=[raw(t)for t in old]
+        expr=raw(old_expression)
+        for value,previous in zip(old_values,before):np.testing.assert_array_equal(value,previous)
+        np.testing.assert_array_equal(expr,np.full((rows,k),-1.75,np.float32))
+        actual=[raw(t)for t in outputs]
+        expected_ids=np.argsort(-gate,axis=1,kind='stable')[:,:k]
+        np.testing.assert_array_equal(actual[1],expected_ids)
+        np.testing.assert_array_equal(actual[2],np.arange(rows,dtype=np.int32)[:,None]+rows*np.arange(k,dtype=np.int32)[None,:])
+        scores=np.exp(gate.astype(np.float64)-gate.max(axis=1,keepdims=True))
+        scores/=scores.sum(axis=1,keepdims=True)
+        expected=np.take_along_axis(scores,expected_ids,axis=1)
+        if renormalize:expected/=expected.sum(axis=1,keepdims=True)
+        np.testing.assert_allclose(actual[0],expected,rtol=1e-6,atol=1e-6)
+        assert np.isfinite(actual[0]).all()
+        for alias,parent,value,previous in zip(aliases,parents,actual,before):
+            np.testing.assert_array_equal(raw(alias),value.reshape(-1))
+            full=raw(parent)
+            np.testing.assert_array_equal(full[:offset],previous[:offset])
+            np.testing.assert_array_equal(full[offset+rows*k:],previous[offset+rows*k:])
+        np.testing.assert_array_equal(x.float().cpu().numpy(),gate)
+        assert pointers==[t.data_ptr()for t in [x,*parents,*outputs,*aliases]]
+        if os.environ.get('B1_OUT'):
+            tag=f'pending_{dtype}_{experts}_{k}_{renormalize}_{idtype}_{offset}_{rep}'
+            values=list(zip(['weights','ids','sources'],actual))+list(zip(['old_weights','old_ids','old_sources'],old_values))+[('old_expr',expr),('input',gate)]
+            for name,value in values:np.save(Path(os.environ['B1_OUT'])/(tag+'_'+name+'.npy'),value,allow_pickle=False)
