@@ -94,6 +94,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_moe_permute_cuda.py',
     'tests/test_indexer_gather_cuda.py',
     'tests/test_indexer_cache_cuda.py',
+    'tests/test_rms_norm_partial_cuda.py',
     'tests/test_rms_norm_dispatch_cuda.py',
     'tests/test_int8_kv_readers_cuda.py',
     'tests/test_prefix_platform_cuda.py',

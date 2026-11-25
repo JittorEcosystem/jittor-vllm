@@ -27,6 +27,12 @@ def cuda_rms_norm(x, weight, epsilon, residual=None, invariant=False):
     if invariant:
         width = 1
     threads = min(size if residual is not None else size // width, limit)
+    # The checked small-row 5120/7168 low-precision domain has only
+    # 640/896 contributing vector lanes. Launch the full CUB block; idle
+    # lanes contribute zero. Existing 256/1024 and residual paths are unchanged.
+    if (residual is None and not invariant and rows < 256
+            and size in (5120, 7168) and width == 8):
+        threads = 1024
     src = r"""
     __global__ static void norm(@ARGS_DEF) {
         @PRECALC
