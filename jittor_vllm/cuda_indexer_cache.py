@@ -12,7 +12,7 @@ from triton.language.extra.cuda import libdevice
 
 def launch(k,cache,slots):
     _write[(int(k.shape[0]),)](k,cache,slots,int(cache.stride(0)),
-                              PAGE=int(cache.shape[1]),num_warps=4,enable_fp_fusion=False)
+                              PAGE=int(cache.shape[1]),num_warps=4)
 
 
 @triton.jit
