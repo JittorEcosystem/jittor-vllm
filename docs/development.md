@@ -270,4 +270,4 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 
 ## EP1 MoE置换与逆置换
 
-私有MoE置换的五个ABI在原生CUDA上提供受限、非量化BF16 EP1实现：canonical展开索引、无expert_map、1..1024 Token、topk2/6/8、专家数<=256及8对齐hidden<=8192。公开稳定排序、lower_bound及已有shuffle_rows构成置换；scratch的sorted expert/row、offset和逆映射真实写入并保留原Backing及容量后缀，EP1未使用的topk_ids_for_sort保持不变。公共排序自有临时分配，本实现需要的caller字节workspace为0，不声称无内部显存分配。逆置换按k顺序在FP32中FMA，末尾一次转BF16；固定Native构建的FMA行为通过对消反例核验。写前验证范围、形状、设备及重叠，并同步旧读取者；查询True表示受限路径可调用，不扩大为EP/量化/Graph/性能或完整模型支持。
+私有MoE置换的五个ABI在原生CUDA上提供受限、非量化BF16 EP1实现：canonical展开索引、无expert_map、1..1024 Token、topk2/4/6/8、专家数<=256及8对齐hidden<=8192。公开稳定排序、lower_bound及已有shuffle_rows构成置换；scratch的sorted expert/row、offset和逆映射真实写入并保留原Backing及容量后缀，EP1未使用的topk_ids_for_sort保持不变。公共排序自有临时分配，本实现需要的caller字节workspace为0，不声称无内部显存分配。逆置换按k顺序在FP32中FMA，末尾一次转BF16；固定Native构建的FMA行为通过对消反例核验。写前验证范围、形状、设备及重叠，并同步旧读取者；查询True表示受限路径可调用，不扩大为EP/量化/Graph/性能或完整模型支持。

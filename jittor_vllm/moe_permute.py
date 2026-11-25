@@ -45,7 +45,7 @@ def _permute(input,topk_ids,token_expert_indices,expert_map,n_expert,n_local_exp
     if expert_map is not None or n_local_expert!=n_expert:
         raise NotImplementedError('MoE permutation currently supports EP1 without expert_map')
     if (type(n_expert) is not int or not 1<=n_expert<=256 or type(topk) is not int
-            or topk not in (2,6,8) or topk>n_expert):
+            or topk not in (2,4,6,8) or topk>n_expert):
         raise ValueError('MoE permutation expert/topk domain is invalid')
     if not isinstance(input,jt.Var) or len(input.shape)!=2:
         raise ValueError('MoE permutation input must be [tokens,hidden]')
@@ -109,8 +109,8 @@ def permute_with_scratch(input,topk_ids,token_expert_indices,expert_map,n_expert
 def unpermute(permuted_hidden_states,topk_weights,inv_permuted_idx,expert_first_token_offset,topk,hidden_states):
     if not supported():raise NotImplementedError('MoE unpermute requires native CUDA')
     if (not isinstance(hidden_states,jt.Var) or len(hidden_states.shape)!=2
-            or type(topk) is not int or topk not in (2,6,8)):
-        raise ValueError('MoE unpermute requires output matrix and topk2/6/8')
+            or type(topk) is not int or topk not in (2,4,6,8)):
+        raise ValueError('MoE unpermute requires output matrix and topk2/4/6/8')
     tokens,width=map(int,hidden_states.shape);expanded=tokens*topk;dev=hidden_states.device
     if not 1<=tokens<=1024 or not 8<=width<=8192 or width%8:
         raise NotImplementedError('MoE unpermute shape exceeds validated domain')

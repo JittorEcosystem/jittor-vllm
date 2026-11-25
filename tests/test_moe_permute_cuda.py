@@ -12,7 +12,7 @@ def save(n,a):
     if os.environ.get('B1_OUT'):np.save(Path(os.environ['B1_OUT'])/(n+'.npy'),a)
 
 
-@pytest.mark.parametrize('tokens,width,topk,experts',[(1,128,2,16),(7,128,6,16),(33,2048,2,64),(5,7168,8,64)])
+@pytest.mark.parametrize('tokens,width,topk,experts',[(4,128,4,16),(1,128,2,16),(7,128,6,16),(33,2048,2,64),(5,7168,8,64)])
 @pytest.mark.parametrize('scratch',[False,True])
 @torch.inference_mode()
 def test_frozen_sort_offsets_scratch_and_unpermute(tokens,width,topk,experts,scratch):
@@ -26,6 +26,7 @@ def test_frozen_sort_offsets_scratch_and_unpermute(tokens,width,topk,experts,scr
         pointers={n:getattr(state,n).data_ptr() for n in fields}
     for rep,shift in enumerate([0,0,1]):
         ids=(routes+shift)%experts;mapping=torch.tensor(ids,device='cuda',dtype=torch.int32)
+        previous={n:array(getattr(state,n)) for n in fields} if state else {}
         old={n:getattr(state,n).clone() for n in fields} if state else {}
         result=moe_permute(x,None,mapping,experts,scratch=state)
         perm,scale,offsets,inv,order=result;assert scale is None
@@ -48,8 +49,8 @@ def test_frozen_sort_offsets_scratch_and_unpermute(tokens,width,topk,experts,scr
             for n in ['permuted_idx','inv_permuted_idx','permuted_experts_id','sorted_row_idx']:
                 np.testing.assert_array_equal(array(getattr(state,n))[tokens*topk:],np.full(3*topk,77))
             np.testing.assert_array_equal(array(state.permuted_hidden_states)[tokens*topk*width:],np.full(3*topk*width,77))
-            if rep==0:
-                for n in fields:np.testing.assert_array_equal(array(old[n]),np.full(tuple(old[n].shape),77))
+            for n in fields:np.testing.assert_array_equal(array(old[n]),previous[n])
+            for n in ['permuted_experts_id','sorted_row_idx','topk_ids_for_sort']:save(tag+'_'+n,array(getattr(state,n)))
         values=torch.tensor(rng.normal(size=(tokens*topk,width)).astype(np.float32),device='cuda',dtype=torch.bfloat16)
         weights=torch.tensor(rng.uniform(-1,1,size=(tokens,topk)).astype(np.float32),device='cuda')
         out=torch.full_like(x,19.);alias=out.view(-1);ptr=out.data_ptr();old=out.clone();consumer=out.float()+3
@@ -102,3 +103,16 @@ def test_invalid_before_output_writes(case):
         else:
             torch.ops._moe_C.moe_permute(x,ids,canonical,expert_map,e,local,k,out,offsets,inv,order)
     for t,a,p in zip(outputs,before,pointers):assert t.data_ptr()==p;np.testing.assert_array_equal(array(t),a)
+
+
+@torch.inference_mode()
+def test_unpermute_nonfinite_masks_and_zero_sign():
+    src=torch.tensor([[float('nan'),float('inf'),-float('inf'),0.,-0.,1e38,1e-38,2.],[1.,1.,1.,0.,-0.,3.,-2.,-1.]],dtype=torch.bfloat16,device='cuda')
+    weights=torch.tensor([[0.,1.]],dtype=torch.float32,device='cuda')
+    inv=torch.tensor([0,1],dtype=torch.int32,device='cuda');out=torch.zeros((1,8),dtype=torch.bfloat16,device='cuda')
+    moe_unpermute(out,src,weights,inv,None)
+    actual=array(out)
+    np.testing.assert_array_equal(np.isnan(actual),[[True,True,True,False,False,False,False,False]])
+    np.testing.assert_array_equal(actual[:,3:],[[0.,0.,3.,-2.,-1.]])
+    assert not np.signbit(actual[0,3:5]).any()
+    save('nonfinite_output',actual)
