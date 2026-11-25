@@ -288,3 +288,6 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 本接口只搬运真实原始字节，不创建或解码FP8 Tensor，不改变Framework dtype或view语义。局部Native/Jittor逐字节CUDA对照不代表完整官方FP8 roundtrip节点PASS；该节点后续的真实FP8视图/转换仍需Framework支持。其他Head维数、scale格式和非连续输出未验收。
 
 请求边界与块表地址使用int64算术，二分中点为`lo+(hi-lo)//2`；避免合法int32请求数接近上限时`lo+hi`溢出。小型CUDA回归直接调用生产中点helper，并保留原溢出反例；没有分配巨型块表或声称全尺寸执行。
+### RMSNorm的5120/7168维小批次
+
+私有`_C.rms_norm`额外接收5120/7168维、少于256行的连续FP16/BF16输入，继续复用现有CUDA归约及原输出`copy_`路径。这些输入只有640/896个有效向量线程，局部启动补足CUB模板的1024线程；额外线程贡献零，不读取越界元素。已有256/1024线程、残差融合、Batch Invariance及其他未验证维度保留原路径。此为vLLM私有算子局部实现，不修改Framework通用归约、官方容差或Tensor语义；性能未评估。

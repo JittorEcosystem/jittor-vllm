@@ -41,7 +41,7 @@ def test_real_cuda_domain_forwards_original_tensors_and_copy_target(call, monkey
 @pytest.mark.parametrize('case', ['backend','disabled','cpu_input','cpu_output','cpu_weight',
  'output_dtype','output_device','output_shape','weight_dtype','weight_device','weight_shape',
  'input_strided','output_strided','weight_strided','empty','rank1','rank5','too_small',
- 'too_large','unaligned','partial_threads','integer','batched_weight','batch_invariant',
+ 'too_large','unaligned','unverified_partial','integer','batched_weight','batch_invariant',
  'zero_eps','negative_eps','nan_eps','inf_eps','bool_eps','non_scalar_eps'])
 def test_unverified_domains_keep_original_path(call, monkeypatch, case):
     out,x,w,eps=call
@@ -61,7 +61,7 @@ def test_unverified_domains_keep_original_path(call, monkeypatch, case):
     elif case=='too_small':x.shape=out.shape=(32,4096);w.shape=(4096,)
     elif case=='too_large':x.shape=out.shape=(32,16384);w.shape=(16384,)
     elif case=='unaligned':x.shape=out.shape=(32,8191);w.shape=(8191,)
-    elif case=='partial_threads':x.shape=out.shape=(1,7168);w.shape=(7168,);x.dtype=out.dtype=w.dtype='float16'
+    elif case=='unverified_partial':x.shape=out.shape=(1,6144);w.shape=(6144,);x.dtype=out.dtype=w.dtype='float16'
     elif case=='integer':x.dtype=out.dtype=w.dtype='int32'
     elif case=='batched_weight':w.shape=(32,8192)
     elif case=='batch_invariant':monkeypatch.setenv('VLLM_BATCH_INVARIANT','1')
@@ -88,3 +88,23 @@ def test_declined_non_batched_call_preserves_old_function_and_storage(call, monk
     assert ops._rms_norm(*call) is None
     assert seen==[tuple(call[1:])]
     assert call[0].copies==[token]
+
+
+@pytest.mark.parametrize('hidden',[5120,7168])
+@pytest.mark.parametrize('dtype',['float16','bfloat16'])
+def test_partial_tile_private_op_is_admitted(call,hidden,dtype):
+    out,x,w,_=call
+    x.shape=out.shape=(17,hidden);w.shape=(hidden,)
+    x.dtype=out.dtype=w.dtype=dtype
+    assert ops._rms_norm_cuda_supported(*call)
+
+
+@pytest.mark.parametrize('hidden',[5120,7168])
+def test_partial_tile_launches_complete_block_without_changing_math(monkeypatch,hidden):
+    calls=[]
+    monkeypatch.setattr(cuda.jt,'code',lambda *a,**kw:calls.append((a,kw)) or object(),raising=False)
+    x=Tensor((17,hidden),'float16');w=Tensor((hidden,),'float16')
+    cuda.cuda_rms_norm(x,w,1e-6)
+    src=calls[0][1]['cuda_src']
+    assert 'cub::BlockReduce<float, 1024>' in src
+    assert 'norm<<<out0->num / '+str(hidden)+', 1024>>>' in src
