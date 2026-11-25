@@ -249,6 +249,12 @@ Jittor 包定位唯一且版本匹配的源码 metadata；无需将 compat 内�
 ACL 驻留及 SDK 设备映射。这只是 Framework 配对和源码布局兼容，不改变随机算法，
 不代表 Engine 已验收；默认 fb556 getter 合同不变。
 
+私有配置的 singleton compat provider 和原生 DataView 源文件也固定为 f09。
+canonical checkout 的 compat 链接及独立 src 目录必须同时匹配源码 manifest、
+唯一 installed wheel 的 RECORD 和精确 SHA；公开函数代码、owner、默认参数、
+当前 ACL Core 与原生 descriptor 检查保持不变。
+
+
 默认、CUDA 和未启用开关的候选行为保持原样。仅在同时启用 basic profile 与
 私有 Generator 开关时，允许调用者显式传入公共 `enable_chunked_prefill=True`、
 `max_num_batched_tokens=16`，并要求 `max_model_len=128`、`max_num_seqs=1`、

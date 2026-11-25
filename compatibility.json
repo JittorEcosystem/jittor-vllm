@@ -125,6 +125,11 @@
           "src/core/var_holder.cc": "cd7882c87308e704c7ca25593a1126da417d5502c0a60ad126b06611d6447cbb",
           "src/core/var_holder.h": "b56ab4e18b710e36d2324071531c3ca814708a113b82fd0f534655a81be00df0",
           "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1"
+        },
+        "PRIVATE_SOURCE_GUARDS": {
+          "src/core/var_holder.cc": "db401db60de0f9b0313468c9a24c3074a12053078b706df8a56c8f36fd489360",
+          "src/core/var_holder.h": "dc5821c61a18e183b86a6fc6384e3ec126d4fb71f001f064f7ff9c0f3b4a32ac",
+          "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1"
         }
       }
     },
@@ -137,7 +142,8 @@
           "distributed/process_group.py": "9ec69ed1063c9a244aa653f5ee22a0d2bc38f01cd6c2f7b3e881593ce748e5f6",
           "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
           "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d"
-        }
+        },
+        "PRIVATE_DISTRIBUTED_SHA256": "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3"
       }
     },
     {

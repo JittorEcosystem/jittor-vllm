@@ -24,12 +24,21 @@ FRAMEWORK_SOURCES = {
     "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
     "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d",
 }
+PRIVATE_DISTRIBUTED_SHA256 = "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3"
 _owned = None
 _MARKER = "_jittor_acl_single_rank_init"
 
 
 def _selected():
     return acl_variant_selected() and os.environ.get(FLAG) == "1"
+
+
+def _framework_sources():
+    from .acl_private_generator import selected
+    sources = dict(FRAMEWORK_SOURCES)
+    if selected():
+        sources["compat/torch/installers/distributed.py"] = PRIVATE_DISTRIBUTED_SHA256
+    return sources
 
 
 def _verify_function(module, name, source, path, fn=None):
@@ -64,10 +73,15 @@ def _providers(torch):
         raise RuntimeError("ACL singleton requires the Jittor-owned Torch namespace")
     root = Path(inspect.getfile(jt)).resolve().parent
     sources = {}
-    for rel, digest in FRAMEWORK_SOURCES.items():
-        path = (root / rel).resolve(strict=True)
-        if not path.is_relative_to(root):
-            raise RuntimeError("ACL singleton source escaped the framework")
+    for rel, digest in _framework_sources().items():
+        from .acl_private_generator import selected
+        if selected() and rel.startswith("compat/"):
+            from .acl_doctor import _private_provider_source
+            path = _private_provider_source(jt, rel, digest)
+        else:
+            path = (root / rel).resolve(strict=True)
+            if not path.is_relative_to(root):
+                raise RuntimeError("ACL singleton source escaped the framework")
         source = path.read_bytes()
         if hashlib.sha256(source).hexdigest() != digest:
             raise RuntimeError("ACL singleton framework source changed: " + rel)
@@ -168,7 +182,7 @@ def _prepare(module, arguments):
                       "communicator": "NOT_REQUIRED_FOR_SINGLETON",
                       "native_provider": inspect.getsourcefile(native.init_process_group),
                       "compat_provider": inspect.getsourcefile(dist.init_process_group),
-                      "provider_source_sha256": FRAMEWORK_SOURCES}), flush=True)
+                      "provider_source_sha256": _framework_sources()}), flush=True)
     return True
 
 

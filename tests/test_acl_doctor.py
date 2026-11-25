@@ -91,6 +91,29 @@ def checked(fixture, tensor=None, user=0):
 
 
 @pytest.fixture
+def provider_wheel(tmp_path, monkeypatch):
+    """Real metadata/RECORD fixture bytes, not native execution evidence."""
+    site = tmp_path / "provider-site"
+    site.mkdir()
+    monkeypatch.setattr(acl_doctor.sysconfig, "get_path", lambda name: str(site))
+    def create(name, files):
+        info = site / (name.replace("-", "_") + "-2.0.2.dist-info")
+        info.mkdir()
+        (info / "METADATA").write_text("Name: %s\nVersion: 2.0.2\n" % name)
+        (info / "WHEEL").write_text("Wheel-Version: 1.0\n")
+        record = []
+        for relative, raw in files.items():
+            source = site / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(raw)
+            digest = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).decode().rstrip("=")
+            record.append("%s,sha256=%s,%d\n" % (relative, digest, len(raw)))
+        (info / "RECORD").write_text("".join(record))
+        return site, info
+    return create
+
+
+@pytest.fixture
 def private_tensors(tensors, monkeypatch, tmp_path):
     """Explicit metadata/layout simulation, not native ownership evidence.
 

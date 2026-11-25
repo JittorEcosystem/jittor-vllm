@@ -15,6 +15,7 @@ import pytest
 from _support.paths import compat_source
 from jittor.compat.transaction import InstallTransaction
 from jittor_vllm import acl_single_rank as single
+from test_acl_doctor import provider_wheel  # noqa: F401
 
 
 @pytest.fixture(params=['qwen', 'basic'])
@@ -146,6 +147,38 @@ def install(v):
         assert single.patch_parallel_state(v.module)
     finally:
         v.tx.release()
+
+
+@pytest.mark.parametrize('fault', [None, 'manifest', 'version', 'source', 'record', 'code', 'defaults'])
+def test_private_canonical_provider_layout(control, provider_wheel, monkeypatch, tmp_path, fault):
+    v = control
+    monkeypatch.setenv('JITTOR_VLLM_ACL_PRIVATE_GENERATOR', '1')
+    rel = 'compat/torch/installers/distributed.py'
+    raw = (v.root / rel).read_bytes()
+    # Reuse the pinned public implementation as an explicit private-pin fixture.
+    monkeypatch.setattr(single, 'PRIVATE_DISTRIBUTED_SHA256', hashlib.sha256(raw).hexdigest())
+    site, info = provider_wheel('jittor-compat', {'jittor/' + rel: raw})
+    canonical = tmp_path / 'canonical-compat'
+    shutil.move(str(v.root / 'compat'), canonical)
+    (v.root / 'compat').symlink_to(canonical, target_is_directory=True)
+    (v.root / '__init__.py').write_text('')
+    egg = canonical / 'jittor_compat.egg-info'
+    egg.mkdir()
+    (egg / 'PKG-INFO').write_text('Name: jittor-compat\nVersion: 2.0.2\n')
+    (egg / 'SOURCES.txt').write_text('torch/installers/distributed.py\n')
+    if fault == 'manifest': (egg / 'SOURCES.txt').write_text('other.py\n')
+    elif fault == 'version': (egg / 'PKG-INFO').write_text('Name: jittor-compat\nVersion: 2.0.3\n')
+    elif fault == 'source': (canonical / 'torch/installers/distributed.py').write_bytes(raw + b'\n')
+    elif fault == 'record': (info / 'RECORD').write_text('')
+    elif fault == 'code': v.dist.init_process_group.__code__ = (lambda: None).__code__
+    elif fault == 'defaults': v.dist.init_process_group.__defaults__ = (2,)
+    if fault:
+        with pytest.raises(RuntimeError): single._providers(v.torch)
+    else:
+        assert single._providers(v.torch) == (v.native, v.dist)
+        monkeypatch.setenv('JITTOR_VLLM_ACL_PRIVATE_GENERATOR', '0')
+        with pytest.raises(RuntimeError, match='escaped'): single._providers(v.torch)
+    assert not v.native.is_initialized()
 
 
 def test_original_refusal_then_real_singleton_and_cleanup(control):

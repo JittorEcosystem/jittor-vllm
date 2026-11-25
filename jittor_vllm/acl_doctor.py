@@ -19,6 +19,11 @@ PRIVATE_DEVICE_GETTER_SHA256 = "e8389186462d59872d9cce5a423b481506c51c60626da111
 
 
 def _private_wheel_getter():
+    return _private_wheel_source("jittor-compat", DEVICE_GETTER_MODULE.replace(".", "/") + ".py",
+                                 PRIVATE_DEVICE_GETTER_SHA256)
+
+
+def _private_wheel_source(name, relative, digest):
     """Authenticate the private getter against this interpreter's installed wheel.
 
     A canonical source checkout can shadow wheel metadata on PYTHONPATH. Only
@@ -28,15 +33,14 @@ def _private_wheel_getter():
     roots = {Path(sysconfig.get_path(name)).resolve(strict=True)
              for name in ("purelib", "platlib")}
     matches = [dist for dist in metadata.distributions(path=sorted(map(str, roots)))
-               if dist.metadata.get("Name", "").lower().replace("_", "-") == "jittor-compat"]
+               if dist.metadata.get("Name", "").lower().replace("_", "-") == name]
     if len(matches) != 1:
         raise RuntimeError("NPU private doctor requires one installed compat wheel")
     dist = matches[0]
     if dist.version != FRAMEWORK_VERSION or not dist.read_text("WHEEL"):
         raise RuntimeError("NPU private doctor requires the pinned compat wheel")
-    relative = DEVICE_GETTER_MODULE.replace(".", "/") + ".py"
     entries = [entry for entry in dist.files or () if str(entry) == relative]
-    expected = base64.urlsafe_b64encode(bytes.fromhex(PRIVATE_DEVICE_GETTER_SHA256)).decode().rstrip("=")
+    expected = base64.urlsafe_b64encode(bytes.fromhex(digest)).decode().rstrip("=")
     if (len(entries) != 1 or entries[0].hash is None
             or entries[0].hash.mode != "sha256" or entries[0].hash.value != expected):
         raise RuntimeError("NPU private doctor compat wheel RECORD differs from f09 getter")
@@ -45,8 +49,47 @@ def _private_wheel_getter():
         raise RuntimeError("NPU private doctor compat wheel source escaped its installation")
     raw = source.read_bytes()
     if (entries[0].size != len(raw)
-            or hashlib.sha256(raw).hexdigest() != PRIVATE_DEVICE_GETTER_SHA256):
+            or hashlib.sha256(raw).hexdigest() != digest):
         raise RuntimeError("NPU private doctor compat wheel getter SHA256/size changed")
+    return source
+
+
+def _private_provider_source(jt, relative, digest):
+    """Authenticate a pinned provider file in wheel or canonical source layout."""
+    from .runtime import FRAMEWORK_VERSION
+    compat = relative.startswith("compat/")
+    name = "jittor-compat" if compat else "jittor"
+    installed = _private_wheel_source(name, "jittor/" + relative, digest)
+    package = Path(jt.__file__).resolve(strict=True).parent
+    if (package / relative).resolve() == installed:
+        return installed
+    if compat:
+        base = (package / "compat").resolve(strict=True)
+        manifest_name = relative.removeprefix("compat/")
+        source = (base / manifest_name).resolve(strict=True)
+        metadata_root = base
+    else:
+        # Framework's declared package-dir maps python/jittor and jittor.src
+        # to different directories. Its egg-info manifest is project-relative.
+        if package.name != "jittor" or package.parent.name != "python" or not relative.startswith("src/"):
+            raise RuntimeError("NPU private provider requires canonical Framework source layout")
+        base = package.parent.parent
+        manifest_name = relative
+        source = (base / relative).resolve(strict=True)
+        metadata_root = package.parent
+    if not source.is_relative_to(base):
+        raise RuntimeError("NPU private provider source escaped its canonical package")
+    matches = [dist for dist in metadata.distributions(path=[str(metadata_root)])
+               if dist.metadata.get("Name", "").lower().replace("_", "-") == name]
+    if len(matches) != 1 or matches[0].version != FRAMEWORK_VERSION:
+        raise RuntimeError("NPU private provider requires one pinned source distribution")
+    manifest = {str(entry) for entry in matches[0].files or ()}
+    if manifest_name not in manifest or (not compat and "python/jittor/__init__.py" not in manifest):
+        raise RuntimeError("NPU private provider source manifest changed")
+    if compat and Path(matches[0].locate_file(manifest_name)).resolve(strict=True) != source:
+        raise RuntimeError("NPU private provider source metadata path changed")
+    if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
+        raise RuntimeError("NPU private provider source SHA256 changed")
     return source
 
 

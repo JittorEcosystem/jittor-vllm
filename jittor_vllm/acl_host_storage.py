@@ -17,6 +17,11 @@ SOURCE_GUARDS = {
     "src/core/var_holder.h": "b56ab4e18b710e36d2324071531c3ca814708a113b82fd0f534655a81be00df0",
     "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1",
 }
+PRIVATE_SOURCE_GUARDS = {
+    "src/core/var_holder.cc": "db401db60de0f9b0313468c9a24c3074a12053078b706df8a56c8f36fd489360",
+    "src/core/var_holder.h": "dc5821c61a18e183b86a6fc6384e3ec126d4fb71f001f064f7ff9c0f3b4a32ac",
+    "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1",
+}
 
 
 def _verify_core_sources(jt):
@@ -24,10 +29,16 @@ def _verify_core_sources(jt):
             or metadata.version("jittor-compat") != "2.0.2"):
         raise RuntimeError("ACL host views require the pinned framework versions")
     root = Path(inspect.getfile(jt)).resolve(strict=True).parent
-    for relative, expected in SOURCE_GUARDS.items():
-        path = (root / relative).resolve(strict=True)
-        if not path.is_relative_to(root) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-            raise RuntimeError("ACL native DataView source changed: " + relative)
+    from .acl_private_generator import selected
+    if selected():
+        from .acl_doctor import _private_provider_source
+        for relative, expected in PRIVATE_SOURCE_GUARDS.items():
+            _private_provider_source(jt, relative, expected)
+    else:
+        for relative, expected in SOURCE_GUARDS.items():
+            path = (root / relative).resolve(strict=True)
+            if not path.is_relative_to(root) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                raise RuntimeError("ACL native DataView source changed: " + relative)
     if (not jt.compiler.has_acl or jt.compiler.build_config.backend != "acl"
             or not jt.compiler.core_build_is_current()):
         raise RuntimeError("ACL host views require a current ACL Core")

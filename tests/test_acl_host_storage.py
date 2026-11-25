@@ -15,6 +15,7 @@ import pytest
 from _support.paths import compat_source
 from jittor.compat.transaction import InstallTransaction
 from jittor_vllm import acl_host_storage as host, buffers
+from test_acl_doctor import provider_wheel  # noqa: F401
 
 
 @pytest.fixture
@@ -171,6 +172,44 @@ def source_contract(tmp_path, monkeypatch):
 
 def test_pinned_native_lease_source_contract(source_contract):
     host._verify_core_sources(source_contract.jt)
+
+
+@pytest.mark.parametrize('fault', [None, 'manifest', 'version', 'duplicate', 'source',
+                                  'record', 'escape', 'stale_core'])
+def test_private_native_source_layout(source_contract, provider_wheel, monkeypatch, fault):
+    v = source_contract
+    for key in ('JT_BACKEND', 'JITTOR_VLLM_PLATFORM'):
+        monkeypatch.setenv(key, 'acl')
+    monkeypatch.setenv('JITTOR_VLLM_ACL_PRIVATE_GENERATOR', '1')
+    monkeypatch.setattr(host, 'PRIVATE_SOURCE_GUARDS', host.SOURCE_GUARDS)
+    site, info = provider_wheel('jittor', {
+        'jittor/' + rel: (v.root / rel).read_bytes() for rel in host.SOURCE_GUARDS})
+    package = v.root / 'python/jittor'
+    package.mkdir(parents=True)
+    (package / '__init__.py').write_text('')
+    v.jt.__file__ = str(package / '__init__.py')
+    egg = package.parent / 'jittor.egg-info'
+    egg.mkdir()
+    (egg / 'PKG-INFO').write_text('Name: jittor\nVersion: 2.0.2\n')
+    (egg / 'SOURCES.txt').write_text('python/jittor/__init__.py\n' + '\n'.join(host.SOURCE_GUARDS) + '\n')
+    if fault == 'manifest': (egg / 'SOURCES.txt').write_text('other.py\n')
+    elif fault == 'version': (egg / 'PKG-INFO').write_text('Name: jittor\nVersion: 2.0.3\n')
+    elif fault == 'duplicate':
+        other = egg.with_name('other.egg-info'); other.mkdir()
+        (other / 'PKG-INFO').write_text((egg / 'PKG-INFO').read_text())
+    elif fault == 'source': (v.root / next(iter(host.SOURCE_GUARDS))).write_text('changed')
+    elif fault == 'record': (info / 'RECORD').write_text('')
+    elif fault == 'escape':
+        path = v.root / next(iter(host.SOURCE_GUARDS))
+        external = v.root.parent / (v.root.name + '-external')
+        external.write_bytes(path.read_bytes()); path.unlink(); path.symlink_to(external)
+    elif fault == 'stale_core': v.jt.compiler.core_build_is_current = lambda: False
+    if fault:
+        with pytest.raises(RuntimeError): host._verify_core_sources(v.jt)
+    else:
+        host._verify_core_sources(v.jt)
+        monkeypatch.setenv('JITTOR_VLLM_ACL_PRIVATE_GENERATOR', '0')
+        with pytest.raises(FileNotFoundError): host._verify_core_sources(v.jt)
 
 
 @pytest.mark.parametrize('fault', ['version', 'source', 'stale_core', 'cuda', 'no_acl', 'escape'])

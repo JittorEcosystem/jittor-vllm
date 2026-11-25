@@ -316,6 +316,12 @@ device mapping checks. This is Framework pairing and source-layout compatibility
 it changes no RNG algorithm and establishes no Engine acceptance. The default
 fb556 getter contract is unchanged.
 
+The private singleton compat provider and native DataView sources also pin f09.
+Canonical compat links and the separate src directory must match source manifests,
+the unique installed wheel RECORD and exact SHA. Public callable code, ownership,
+defaults, current ACL Core and native descriptor checks remain unchanged.
+
+
 Default, CUDA and non-opt-in candidates retain their behavior. Only with both
 the basic profile and private Generator flag enabled may callers explicitly
 select public `enable_chunked_prefill=True` and `max_num_batched_tokens=16`,
