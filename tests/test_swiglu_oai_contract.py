@@ -27,6 +27,7 @@ class Tensor(jt.Var):
 
 
 def activate(monkeypatch):
+    monkeypatch.setattr(jt, 'sync_all', lambda *args: None, raising=False)
     monkeypatch.setattr(jt, 'capability', SimpleNamespace(accelerator=lambda name:
         SimpleNamespace(enabled=True, evidence={'build_backend': 'cuda'})))
 
