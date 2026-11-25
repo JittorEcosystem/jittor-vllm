@@ -1765,7 +1765,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`daf717c`](https://github.com/JittorEcosystem/jittor-vllm/commit/daf717cb7c53fbd34d2867c6305b9a9c00fe2d28)
+- vLLM integration: [`ce3b5e5`](https://github.com/JittorEcosystem/jittor-vllm/commit/ce3b5e53443e63bc31a64b8edcaa10ac28bb9041)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -17176,6 +17176,134 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 <a id="execution-b-r4231-jittor-current-float32"></a>
 
 ### Jittor — b r4231 jittor current float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4234-native-fp32-grouped-router"></a>
+
+### PyTorch — b r4234 native fp32 grouped router
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_routing.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_routing.py) | 8 |
+
+<a id="execution-b-r4234-native-current-float16"></a>
+
+### PyTorch — b r4234 native current float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4234-native-current-bfloat16"></a>
+
+### PyTorch — b r4234 native current bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4234-native-current-float32"></a>
+
+### PyTorch — b r4234 native current float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4234-jittor-fp32-grouped-router"></a>
+
+### Jittor — b r4234 jittor fp32 grouped router
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 8 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/moe/test_routing.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_routing.py) | 8 |
+
+<a id="execution-b-r4234-jittor-current-float16"></a>
+
+### Jittor — b r4234 jittor current float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4234-jittor-current-bfloat16"></a>
+
+### Jittor — b r4234 jittor current bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4234-jittor-current-float32"></a>
+
+### Jittor — b r4234 jittor current float32
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|

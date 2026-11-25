@@ -291,3 +291,7 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 ### RMSNorm的5120/7168维小批次
 
 私有`_C.rms_norm`额外接收5120/7168维、少于256行的连续FP16/BF16输入，继续复用现有CUDA归约及原输出`copy_`路径。这些输入只有640/896个有效向量线程，局部启动补足CUB模板的1024线程；额外线程贡献零，不读取越界元素。已有256/1024线程、残差融合、Batch Invariance及其他未验证维度保留原路径。此为vLLM私有算子局部实现，不修改Framework通用归约、官方容差或Tensor语义；性能未评估。
+
+## FP32小型分组MoE路由
+
+私有`_moe_C.grouped_topk`为连续CUDA FP32分数及FP32 bias提供受控binding，仅覆盖`(组数,Expert数)=(4,32)/(8,64)`、最多4个选中组和8个TopK。SF0读取调用方已计算的概率，SF1在Kernel内按Native计算Sigmoid；bias仅影响Top2组选择及Expert排序，权重来自未加bias的分数。输出为新分配的FP32权重与int32索引，保留输入存储、偏移和别名；不修改通用Tensor或Framework。输入与bias须有限，概率限定[0,1]；检查带来Host同步，未做吞吐验收。低精度、其他布局和大组配置明确拒绝；旧BF16 compiled/eager参考链FAIL保持独立，不据本项声明完整MoE支持。
