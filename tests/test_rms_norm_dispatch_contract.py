@@ -1,0 +1,90 @@
+"""Host domain/forwarding contracts; actual math/storage run on CUDA."""
+from contextlib import nullcontext
+from types import SimpleNamespace
+import pytest
+from jittor_vllm import custom_ops as ops
+from jittor_vllm import cuda_rms_norm as cuda
+
+
+class Tensor:
+    def __init__(self, shape=(32, 8192), dtype='float32', device='cuda:0', dense=True):
+        self.shape, self.dtype, self.device = shape, dtype, device
+        self.is_cuda, self.dense, self.copies = device.startswith('cuda'), dense, []
+    def numel(self):
+        import math
+        return math.prod(self.shape)
+    def is_contiguous(self): return self.dense
+    def copy_(self, value): self.copies.append(value); return self
+
+
+@pytest.fixture
+def call(monkeypatch):
+    monkeypatch.delenv('VLLM_BATCH_INVARIANT', raising=False)
+    monkeypatch.setattr(ops.jt, 'Var', Tensor)
+    monkeypatch.setattr(ops.jt, 'no_grad', nullcontext, raising=False)
+    monkeypatch.setattr(ops.jt, 'capability', SimpleNamespace(accelerator=lambda name:
+        SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'})), raising=False)
+    return [Tensor(), Tensor(), Tensor((8192,)), 1e-6]
+
+
+@pytest.mark.parametrize('dtype', ['float32','float16','bfloat16'])
+def test_real_cuda_domain_forwards_original_tensors_and_copy_target(call, monkeypatch, dtype):
+    for t in call[:3]: t.dtype=dtype
+    result=object();seen=[]
+    monkeypatch.setattr(cuda,'cuda_rms_norm',lambda x,w,eps:seen.append((x,w,eps)) or result)
+    monkeypatch.setattr(ops,'_rms_norm_value',lambda *args:pytest.fail('must use CUDA kernel'))
+    assert ops._rms_norm(*call) is None
+    assert seen==[(call[1],call[2],call[3])]
+    assert call[0].copies==[result]
+
+
+@pytest.mark.parametrize('case', ['backend','disabled','cpu_input','cpu_output','cpu_weight',
+ 'output_dtype','output_device','output_shape','weight_dtype','weight_device','weight_shape',
+ 'input_strided','output_strided','weight_strided','empty','rank1','rank5','too_small',
+ 'too_large','unaligned','partial_threads','integer','batched_weight','batch_invariant',
+ 'zero_eps','negative_eps','nan_eps','inf_eps','bool_eps','non_scalar_eps'])
+def test_unverified_domains_keep_original_path(call, monkeypatch, case):
+    out,x,w,eps=call
+    if case=='backend':monkeypatch.setattr(ops.jt,'capability',SimpleNamespace(accelerator=lambda n:SimpleNamespace(enabled=True,evidence={'build_backend':'rocm'})))
+    elif case=='disabled':monkeypatch.setattr(ops.jt,'capability',SimpleNamespace(accelerator=lambda n:SimpleNamespace(enabled=False,evidence={'build_backend':'cuda'})))
+    elif case.startswith('cpu_'):call[{'input':1,'output':0,'weight':2}[case[4:]]].is_cuda=False
+    elif case=='output_dtype':out.dtype='float16'
+    elif case=='output_device':out.device='cuda:1'
+    elif case=='output_shape':out.shape=(1,8192)
+    elif case=='weight_dtype':w.dtype='float16'
+    elif case=='weight_device':w.device='cuda:1'
+    elif case=='weight_shape':w.shape=(8191,)
+    elif case.endswith('_strided'):call[{'input':1,'output':0,'weight':2}[case[:-8]]].dense=False
+    elif case=='empty':x.shape=out.shape=(0,8192)
+    elif case=='rank1':x.shape=out.shape=(8192,)
+    elif case=='rank5':x.shape=out.shape=(1,1,1,32,8192)
+    elif case=='too_small':x.shape=out.shape=(32,4096);w.shape=(4096,)
+    elif case=='too_large':x.shape=out.shape=(32,16384);w.shape=(16384,)
+    elif case=='unaligned':x.shape=out.shape=(32,8191);w.shape=(8191,)
+    elif case=='partial_threads':x.shape=out.shape=(1,7168);w.shape=(7168,);x.dtype=out.dtype=w.dtype='float16'
+    elif case=='integer':x.dtype=out.dtype=w.dtype='int32'
+    elif case=='batched_weight':w.shape=(32,8192)
+    elif case=='batch_invariant':monkeypatch.setenv('VLLM_BATCH_INVARIANT','1')
+    elif case=='zero_eps':call[3]=0.
+    elif case=='negative_eps':call[3]=-1.
+    elif case=='nan_eps':call[3]=float('nan')
+    elif case=='inf_eps':call[3]=float('inf')
+    elif case=='bool_eps':call[3]=True
+    elif case=='non_scalar_eps':call[3]=object()
+    assert not ops._rms_norm_cuda_supported(*call)
+    assert not out.copies
+
+
+def test_weight_none_is_admitted_only_in_same_valid_domain(call):
+    call[2]=None
+    assert ops._rms_norm_cuda_supported(*call)
+
+
+def test_declined_non_batched_call_preserves_old_function_and_storage(call, monkeypatch):
+    call[1].dense=False
+    token=object();seen=[]
+    monkeypatch.setattr(ops,'_rms_norm_value',lambda *args:seen.append(args) or token)
+    monkeypatch.setattr(cuda,'cuda_rms_norm',lambda *args:pytest.fail('outside CUDA domain'))
+    assert ops._rms_norm(*call) is None
+    assert seen==[tuple(call[1:])]
+    assert call[0].copies==[token]
