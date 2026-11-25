@@ -277,3 +277,11 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 ## 私有 RMSNorm 大维度重复性
 
 在原生 CUDA 上，私有 `_C.rms_norm` 对连续、非空、rank 2–4、4096 < H <= 8192 且 H 为8倍数的 FP16/BF16/FP32 输入，可复用已有的 Adapter CUDA 归约 Kernel。输入/输出及一维权重须同 dtype/device，输出同形状，epsilon 有限且为正；仅接收现有 Kernel 实际采用256或1024线程的配置，权重也可为 None。该局部路径避免大维度通用归约在重复调用时漂移，继续 `out.copy_` 写回，不改变输出存储或 Framework 通用 RMSNorm。二维权重、fused residual、非连续输入、Batch Invariance及其他未验证域保留原路径。此范围需独立数值与生命周期审核，不声明训练、Graph或性能提升。
+
+## Indexer量化缓存的原始字节收集
+
+私有`_C_cache_ops.cp_gather_indexer_k_quant_cache`按固定vLLM的块布局，将每块前部K字节和尾部FP32 scale字节直接写入原输出，支持128维K及每Token四个scale字节。只接受同设备CUDA uint8缓存/输出、连续int32元数据、Native向量对齐及连续输出；块间允许间隙。只读取有效请求和物理块，保留上界容量中的尾部padding、输入、原指针、偏移和别名，不分配整缓存或输出副本。写前检查累计长度、容量、所引用块及重叠，并以公开同步完成旧读取者；元数据Host传输及同步可能增加开销，尚无模型级性能结论。
+
+本接口只搬运真实原始字节，不创建或解码FP8 Tensor，不改变Framework dtype或view语义。局部Native/Jittor逐字节CUDA对照不代表完整官方FP8 roundtrip节点PASS；该节点后续的真实FP8视图/转换仍需Framework支持。其他Head维数、scale格式和非连续输出未验收。
+
+请求边界与块表地址使用int64算术，二分中点为`lo+(hi-lo)//2`；避免合法int32请求数接近上限时`lo+hi`溢出。小型CUDA回归直接调用生产中点helper，并保留原溢出反例；没有分配巨型块表或声称全尺寸执行。
