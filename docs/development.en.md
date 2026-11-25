@@ -314,3 +314,6 @@ Private `_C_cache_ops.indexer_k_quant_and_cache` has a local kernel for native C
 ## Private RMSNorm repeatability at large hidden sizes
 
 On native CUDA, private `_C.rms_norm` can reuse the existing Adapter CUDA reduction for contiguous, nonempty rank 2–4 FP16/BF16/FP32 inputs with 4096 < H <= 8192 and H divisible by eight. Input, output and one-dimensional weight must share dtype/device, output shape must match, and epsilon must be finite and positive. Only configurations using 256 or 1024 threads in that kernel are admitted; weight may also be None. This local path avoids repeated-call drift in the large-size general reduction and retains `out.copy_` without rebinding output storage or changing Framework RMSNorm. Batched weights, fused residuals, strided inputs, Batch Invariance and other unverified domains retain their existing paths. Independent numerical and lifecycle review is required; no training, graph or performance claim is made.
+
+
+Before external CUDA SwiGLU-OAI stores, public `jt.sync_all(True)` completes pending readers of caller output after all argument checks. Legal empty output still launches no kernel. Kernel arithmetic, rounding, output pointers and aliases stay unchanged. This process-wide barrier may add latency; model performance, graph and training equivalence are not claimed.

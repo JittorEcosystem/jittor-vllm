@@ -277,3 +277,6 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 ## 私有 RMSNorm 大维度重复性
 
 在原生 CUDA 上，私有 `_C.rms_norm` 对连续、非空、rank 2–4、4096 < H <= 8192 且 H 为8倍数的 FP16/BF16/FP32 输入，可复用已有的 Adapter CUDA 归约 Kernel。输入/输出及一维权重须同 dtype/device，输出同形状，epsilon 有限且为正；仅接收现有 Kernel 实际采用256或1024线程的配置，权重也可为 None。该局部路径避免大维度通用归约在重复调用时漂移，继续 `out.copy_` 写回，不改变输出存储或 Framework 通用 RMSNorm。二维权重、fused residual、非连续输入、Batch Invariance及其他未验证域保留原路径。此范围需独立数值与生命周期审核，不声明训练、Graph或性能提升。
+
+
+SwiGLU-OAI 的外部 CUDA 写入在所有参数校验通过后，使用公开 `jt.sync_all(True)` 完成调用方输出的旧读取者；合法空输出仍不发射 Kernel。原 Kernel、舍入、输出指针及别名不变。该进程范围同步可能增加延迟，未声明模型性能、Graph 或训练等效。
