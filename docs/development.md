@@ -285,3 +285,7 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 本接口只搬运真实原始字节，不创建或解码FP8 Tensor，不改变Framework dtype或view语义。局部Native/Jittor逐字节CUDA对照不代表完整官方FP8 roundtrip节点PASS；该节点后续的真实FP8视图/转换仍需Framework支持。其他Head维数、scale格式和非连续输出未验收。
 
 请求边界与块表地址使用int64算术，二分中点为`lo+(hi-lo)//2`；避免合法int32请求数接近上限时`lo+hi`溢出。小型CUDA回归直接调用生产中点helper，并保留原溢出反例；没有分配巨型块表或声称全尺寸执行。
+
+## FP32小型分组MoE路由
+
+私有`_moe_C.grouped_topk`为连续CUDA FP32分数及FP32 bias提供受控binding，仅覆盖`(组数,Expert数)=(4,32)/(8,64)`、最多4个选中组和8个TopK。SF0读取调用方已计算的概率，SF1在Kernel内按Native计算Sigmoid；bias仅影响Top2组选择及Expert排序，权重来自未加bias的分数。输出为新分配的FP32权重与int32索引，保留输入存储、偏移和别名；不修改通用Tensor或Framework。输入与bias须有限，概率限定[0,1]；检查带来Host同步，未做吞吐验收。低精度、其他布局和大组配置明确拒绝；旧BF16 compiled/eager参考链FAIL保持独立，不据本项声明完整MoE支持。

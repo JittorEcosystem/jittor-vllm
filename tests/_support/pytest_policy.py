@@ -15,6 +15,7 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_fp32_grouped_topk_contract.py',
     'tests/test_moe_permute_contract.py',
     'tests/test_indexer_gather_contract.py',
     'tests/test_indexer_cache_contract.py',
@@ -91,6 +92,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_fp32_grouped_topk_cuda.py',
     'tests/test_moe_permute_cuda.py',
     'tests/test_indexer_gather_cuda.py',
     'tests/test_indexer_cache_cuda.py',
