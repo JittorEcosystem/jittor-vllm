@@ -300,3 +300,9 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 
 
 SwiGLU-OAI 的外部 CUDA 写入在所有参数校验通过后，使用公开 `jt.sync_all(True)` 完成调用方输出的旧读取者；合法空输出仍不发射 Kernel。原 Kernel、舍入、输出指针及别名不变。该进程范围同步可能增加延迟，未声明模型性能、Graph 或训练等效。
+
+## DS-MLA原始字节缓存写入
+
+CUDA私有`_C_cache_ops.concat_and_cache_mla`的`fp8_ds_mla`分支，以及`_C.fused_kimi_k3_mla_key_concat_ds_mla_insert`的无RoPE分支，支持BF16潜变量和uint8分页缓存。每个656字节行包含四组128元素的E4M3字节、四个FP32动态尺度和64个BF16位置分量的原始位；不创建Framework FP8 Tensor或视图。两个入口分别与固定Native入口逐字节比较，随后执行官方两入口相等测试，不能只以两个Adapter实现互相一致作为证明。
+
+一个Triton Kernel按实际对齐行stride写入调用方原存储，融合入口同时拼接完整Key并保持Query不变；负slot仅跳过缓存写入。参考入口按slot数读取有效输入前缀，DS模式忽略传入的全局scale，与Native一致。仅接受SM89及更新CUDA、有限BF16潜变量、连续潜变量/slot与16字节对齐且互不重叠的行；活跃slot须合法且唯一。元数据复制到Host验证，Kernel写前使用公开同步完成旧读取者；不复制整缓存，不启用CPU计算fallback。空批次在Adapter中不写入；Native参考入口的零网格失败单独保留，不能宣称该项Native配对通过。非有限潜变量、旋转RoPE、FP16、其他KV格式、完整Kimi模型及性能未在此适配中验收。新增同步及Host校验的性能开销未测。

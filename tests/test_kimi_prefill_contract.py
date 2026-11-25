@@ -98,3 +98,34 @@ def test_zero_tokens_never_import_kernel(monkeypatch):
     def refuse(name):raise AssertionError('zero tokens launched')
     monkeypatch.setattr(api,'import_module',refuse)
     assert api.prefill(*inputs(0),8)is None
+
+
+@pytest.mark.parametrize('name',['reference','fused'])
+def test_ds_mla_owned_schema_registration(name):
+    from jittor_vllm import ds_mla_cache as ds, cache_ops
+    if name=='fused':
+        assert (ds.FUSED_NAME,ds.FUSED_SCHEMA)in custom_ops._OPERATORS
+        assert custom_ops._IMPLEMENTATIONS[ds.FUSED_NAME]is ds.fused_insert
+        assert ds.FUSED_SCHEMA==('fused_kimi_k3_mla_key_concat_ds_mla_insert(Tensor! q, Tensor k_nope, Tensor k_pe, Tensor kv_c_normed, Tensor! k_out, Tensor! k_cache, Tensor slot_mapping, int cache_block_size, Tensor? position_ids=None, Tensor? cos_sin_cache=None) -> ()')
+    else:
+        assert cache_ops._DS_NAME==ds.REFERENCE_NAME
+        assert cache_ops._DS_SCHEMA==ds.REFERENCE_SCHEMA
+        assert cache_ops.concat_ds_cache is ds.concat_and_cache
+        assert ds.REFERENCE_SCHEMA==('concat_and_cache_mla(Tensor kv_c, Tensor k_pe, Tensor! kv_cache, Tensor slot_mapping, str kv_cache_dtype, Tensor scale) -> ()')
+
+
+@pytest.mark.parametrize('fused',[False,True])
+def test_ds_mla_zero_validated_without_kernel_or_sync(monkeypatch,fused):
+    from jittor_vllm import ds_mla_cache as ds
+    monkeypatch.setattr(ds,'_cuda',lambda tensors:None)
+    monkeypatch.setattr(ds,'_metadata',lambda *args:0)
+    monkeypatch.setattr(ds,'_values',lambda *args:None)
+    monkeypatch.setattr(ds,'_disjoint',lambda *args:None)
+    monkeypatch.setattr(ds,'import_module',lambda *args:pytest.fail('empty DS-MLA launched'))
+    monkeypatch.setattr(ds.jt,'sync_all',lambda *args:pytest.fail('empty DS-MLA synchronized'),raising=False)
+    if fused:
+        args=inputs(0);args[5].shape=(3,8,656);args[5].dtype='uint8'
+        assert ds.fused_insert(*args,8)is None
+    else:
+        scale=Tensor((1,),131072,'float32')
+        assert ds.concat_and_cache(None,None,None,None,'fp8_ds_mla',scale)is None
