@@ -37,5 +37,8 @@ def swigluoai_and_mul(out, input, alpha=1.702, limit=7.):
     end = start + input.numel() * input.element_size()
     if lo < end and start < hi:
         raise ValueError('swigluoai_and_mul input/output must not overlap')
+    # External stores must not overtake pending readers of caller output.
+    # Complete them after validation; keep the original backing and arithmetic.
+    jt.sync_all(True)
     import_module('jittor_vllm.cuda_swiglu_oai').launch(out, input, alpha, limit)
     return None

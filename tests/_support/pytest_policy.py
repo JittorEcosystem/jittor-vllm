@@ -70,6 +70,7 @@ HOST_FILES = frozenset((
     'tests/test_packed_clamp_contract.py',
 
     'tests/test_swiglu_oai_contract.py',
+    'tests/test_swiglu_reader_order_contract.py',
     'tests/test_dspark_markov_contract.py',
     'tests/test_bert_token_type_contract.py',
     'tests/test_structured_output.py',
@@ -140,6 +141,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_packed_clamp_cuda.py',
 
     'tests/test_swiglu_oai_cuda.py',
+    'tests/test_swiglu_reader_order_cuda.py',
     'tests/test_gumbel_sampling.py',
     'tests/test_layers.py',
     'tests/test_merge_attn_states_cuda.py',
