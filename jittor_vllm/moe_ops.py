@@ -6,6 +6,7 @@ from jittor.compat.transaction import TransactionConflict
 
 from .moe_permute import OPERATORS as _PERMUTE_OPERATORS
 from .moe_sigmoid import SCHEMA as TOPK_SIGMOID_SCHEMA, topk_sigmoid
+from .fp32_grouped_topk import SCHEMA as GROUPED_TOPK_SCHEMA, grouped_topk
 from .lora_moe_ops import SCHEMA as LORA_ALIGN_SCHEMA, moe_lora_align_block_size
 
 _SCHEMA = 'shuffle_rows(Tensor input_tensor, Tensor dst2src_map, Tensor! output_tensor) -> ()'
@@ -261,7 +262,8 @@ def register(torch_module):
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),
                  ('moe_sum', _SUM_SCHEMA, moe_sum),
                  ('topk_softmax', _TOPK_SOFTMAX_SCHEMA, topk_softmax),
-                 ('topk_sigmoid', TOPK_SIGMOID_SCHEMA, topk_sigmoid)) + _PERMUTE_OPERATORS
+                 ('topk_sigmoid', TOPK_SIGMOID_SCHEMA, topk_sigmoid),
+                 ('grouped_topk', GROUPED_TOPK_SCHEMA, grouped_topk)) + _PERMUTE_OPERATORS
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_moe_C')
     if namespace is not None and any(name in vars(namespace).get('_ops', {}) for name, _, _ in operators):
