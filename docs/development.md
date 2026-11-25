@@ -266,3 +266,8 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
 
 该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。
+
+
+## 私有 RMSNorm 大维度重复性
+
+在原生 CUDA 上，私有 `_C.rms_norm` 对连续、非空、rank 2–4、4096 < H <= 8192 且 H 为8倍数的 FP16/BF16/FP32 输入，可复用已有的 Adapter CUDA 归约 Kernel。输入/输出及一维权重须同 dtype/device，输出同形状，epsilon 有限且为正；仅接收现有 Kernel 实际采用256或1024线程的配置，权重也可为 None。该局部路径避免大维度通用归约在重复调用时漂移，继续 `out.copy_` 写回，不改变输出存储或 Framework 通用 RMSNorm。二维权重、fused residual、非连续输入、Batch Invariance及其他未验证域保留原路径。此范围需独立数值与生命周期审核，不声明训练、Graph或性能提升。

@@ -20,6 +20,7 @@ detail with it.
 """
 
 import os
+import math
 
 import jittor as jt
 
@@ -170,13 +171,54 @@ def _rms_norm_value(x, weight, epsilon):
     return jt.nn.rms_norm(x, weight, epsilon)
 
 
+def _rms_norm_cuda_supported(out, x, weight, epsilon):
+    """Domain validated for the existing vLLM CUDA reduction, not generic RMS."""
+    if (os.environ.get("VLLM_BATCH_INVARIANT") == "1"
+            or not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
+            or not math.isfinite(epsilon) or epsilon <= 0):
+        return False
+    cap = jt.capability.accelerator("cuda")
+    if not cap.enabled or cap.evidence.get("build_backend") != "cuda":
+        return False
+    if not all(isinstance(t, jt.Var) and t.is_cuda for t in (out, x)):
+        return False
+    dtype = str(x.dtype).removeprefix("torch.")
+    if (dtype not in ("float16", "bfloat16", "float32")
+            or out.dtype != x.dtype or out.device != x.device
+            or tuple(out.shape) != tuple(x.shape) or not 2 <= len(x.shape) <= 4
+            or not x.numel() or not x.is_contiguous() or not out.is_contiguous()):
+        return False
+    size = int(x.shape[-1])
+    if not 4096 < size <= 8192 or size % 8:
+        return False
+    rows = x.numel() // size
+    vector = 4 if dtype == "float32" else 8
+    threads = min(size // vector, 1024 if rows < 256 else 256)
+    if threads not in (256, 1024):
+        return False
+    return weight is None or (
+        isinstance(weight, jt.Var) and weight.is_cuda and weight.device == x.device
+        and weight.dtype == x.dtype and tuple(weight.shape) == (size,)
+        and weight.is_contiguous())
+
+
 def _rms_norm(out, x, weight, epsilon):
     # vLLM's private operator selects weight[i] using the OUTERMOST input
     # dimension. It is not ordinary trailing-dimension broadcasting. Reusing
     # the one-weight primitive also retains the row-loop reduction/rounding.
     # This inference op has no autograd formula; copy_ preserves output aliases.
     with jt.no_grad():
-        if weight is not None and len(weight.shape) == 2:
+        if _rms_norm_cuda_supported(out, x, weight, epsilon):
+            from .cuda_rms_norm import cuda_rms_norm
+            if weight is None:
+                import torch
+                weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
+            # vLLM's compiled op is repeatable for fixed inputs. The general
+            # Framework reduction can drift in the validated large-width cases.
+            # Reuse our existing non-atomic CUDA kernel only in its checked
+            # dense domain, and retain the established storage writeback.
+            out.copy_(cuda_rms_norm(x, weight, epsilon))
+        elif weight is not None and len(weight.shape) == 2:
             if (len(x.shape) < 2 or tuple(out.shape) != tuple(x.shape)
                     or int(weight.shape[0]) != int(x.shape[0])
                     or int(weight.shape[1]) != int(x.shape[-1])):
