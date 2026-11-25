@@ -273,7 +273,7 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 
 ## EP1 MoE置换与逆置换
 
-私有MoE置换的五个ABI在原生CUDA上提供受限、非量化BF16 EP1实现：canonical展开索引、无expert_map、1..1024 Token、topk2/4/6/8、专家数<=256及8对齐hidden<=8192。公开稳定排序、lower_bound及已有shuffle_rows构成置换；scratch的sorted expert/row、offset和逆映射真实写入并保留原Backing及容量后缀，EP1未使用的topk_ids_for_sort保持不变。公共排序自有临时分配，本实现需要的caller字节workspace为0，不声称无内部显存分配。逆置换按k顺序在FP32中FMA，末尾一次转BF16；固定Native构建的FMA行为通过对消反例核验。写前验证范围、形状、设备及重叠，并同步旧读取者；查询True表示受限路径可调用，不扩大为EP/量化/Graph/性能或完整模型支持。
+私有MoE置换的五个ABI在原生CUDA上提供受限、非量化BF16 EP1实现：canonical展开索引、无expert_map、1..5000 Token、topk2/4/6/8、专家数<=256及8对齐hidden<=8192。公开稳定排序、lower_bound及已有shuffle_rows构成置换；scratch的sorted expert/row、offset和逆映射真实写入并保留原Backing及容量后缀，EP1未使用的topk_ids_for_sort保持不变。公共排序自有临时分配；workspace查询限定0..40000展开行，返回caller字节数0，不声称无内部显存分配。5000行准入复用原排序、shuffle及FMA路径，不改变计算或同步；更大Token数、容量超界及其他未声明域仍在写入前拒绝。逆置换按k顺序在FP32中FMA，末尾一次转BF16；固定Native构建的FMA行为通过对消反例核验。写前验证范围、形状、设备及重叠，并同步旧读取者；查询True表示受限路径可调用，不扩大为EP/量化/Graph/性能或完整模型支持。
 ## Indexer KV字节写入
 
 私有`_C_cache_ops.indexer_k_quant_and_cache`仅在SM89及以上原生CUDA、有限BF16连续`[tokens,128]`、量化块128、`ue8m0`下接入局部Kernel。缓存保持真实uint8容器，页大小仅1/4/64；每块先存E4M3值字节、再存每slot的4字节FP32 scale，不能按每Token交错解释。支持非零offset及加大的块stride，写回同一Backing，不分配Framework FP8 Tensor或整缓存副本。负slot跳过；正slot越界、重复、输入重叠及未验证dtype/layout在写前拒绝。紧凑slot回读、有限值检查和旧读取者同步有开销，未作性能/Graph/完整模型支持声明。
