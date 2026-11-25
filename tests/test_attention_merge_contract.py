@@ -30,8 +30,11 @@ def inputs():
 @pytest.mark.parametrize('cutoff', [None, 0, 4])
 def test_compiled_abi_forwards_exact_buffers_and_zero_cutoff(monkeypatch, cutoff):
     seen = []
+    events = []
+    monkeypatch.setattr(jt, 'sync_all', lambda blocking: events.append(('sync', blocking)), raising=False)
     def upstream(output, prefix_output, prefix_lse, suffix_output, suffix_lse,
                  output_lse=None, prefill_tokens_with_context=None, output_scale=None):
+        events.append(('launch', None))
         seen.append((output, output_lse, prefix_output, prefix_lse, suffix_output,
                      suffix_lse, prefill_tokens_with_context, output_scale))
     monkeypatch.setattr(merge, '_cuda_kernel_available', lambda: True)
@@ -40,6 +43,7 @@ def test_compiled_abi_forwards_exact_buffers_and_zero_cutoff(monkeypatch, cutoff
     args = inputs()
     assert merge.merge_attn_states(*args, prefill_tokens_with_context=cutoff) is None
     assert seen == [tuple(args) + (cutoff, None)]
+    assert events == [('sync', True), ('launch', None)]
 
 
 @pytest.mark.parametrize('case,error', [('cpu', NotImplementedError),
@@ -47,6 +51,7 @@ def test_compiled_abi_forwards_exact_buffers_and_zero_cutoff(monkeypatch, cutoff
     ('lse', ValueError), ('stride', NotImplementedError), ('scale', NotImplementedError)])
 def test_invalid_inputs_do_not_launch_kernel(monkeypatch, case, error):
     monkeypatch.setattr(merge, '_cuda_kernel_available', lambda: True)
+    monkeypatch.setattr(jt, 'sync_all', lambda *a: pytest.fail('invalid input must not synchronize'), raising=False)
     def refuse(*args, **kwargs):
         raise AssertionError('invalid inputs must not import/launch Triton')
     monkeypatch.setattr(merge, 'import_module', refuse)
