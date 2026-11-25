@@ -42,3 +42,17 @@ def test_invalid_metadata_rejected_before_kernel_or_device_reads(case,monkeypatc
     elif case=='output_overlap':args[2].ptr=args[1].ptr
     elif case=='input_overlap':args[1].ptr=args[0].ptr
     with pytest.raises((ValueError,NotImplementedError)):op.gather(*args)
+
+
+def test_search_widens_request_bounds_before_pointer_index_arithmetic():
+    import ast
+    from pathlib import Path
+    source=(Path(op.__file__).parent/'cuda_indexer_gather.py').read_text()
+    tree=ast.parse(source)
+    helper=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_request_midpoint')
+    text=ast.unparse(helper)
+    assert text.count('.to(tl.int64)')==2
+    assert 'lo + (hi - lo) // 2' in text
+    assert 'lo = tl.full((), 0, tl.int64)' in source
+    assert 'hi = tl.full((), ROWS, tl.int64)' in source
+    assert 'mid = _request_midpoint(lo, hi)' in source

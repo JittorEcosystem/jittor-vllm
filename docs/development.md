@@ -283,3 +283,5 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 私有`_C_cache_ops.cp_gather_indexer_k_quant_cache`按固定vLLM的块布局，将每块前部K字节和尾部FP32 scale字节直接写入原输出，支持128维K及每Token四个scale字节。只接受同设备CUDA uint8缓存/输出、连续int32元数据、Native向量对齐及连续输出；块间允许间隙。只读取有效请求和物理块，保留上界容量中的尾部padding、输入、原指针、偏移和别名，不分配整缓存或输出副本。写前检查累计长度、容量、所引用块及重叠，并以公开同步完成旧读取者；元数据Host传输及同步可能增加开销，尚无模型级性能结论。
 
 本接口只搬运真实原始字节，不创建或解码FP8 Tensor，不改变Framework dtype或view语义。局部Native/Jittor逐字节CUDA对照不代表完整官方FP8 roundtrip节点PASS；该节点后续的真实FP8视图/转换仍需Framework支持。其他Head维数、scale格式和非连续输出未验收。
+
+请求边界与块表地址使用int64算术，二分中点为`lo+(hi-lo)//2`；避免合法int32请求数接近上限时`lo+hi`溢出。小型CUDA回归直接调用生产中点helper，并保留原溢出反例；没有分配巨型块表或声称全尺寸执行。

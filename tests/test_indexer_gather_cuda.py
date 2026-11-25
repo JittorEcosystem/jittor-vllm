@@ -167,3 +167,41 @@ def test_rejected_domains_never_modify_buffers(case):
     assert ptrs==[t.data_ptr() for t in tensors]
     for t,alias,old in zip(tensors,aliases,before):
         np.testing.assert_array_equal(array(t),old);np.testing.assert_array_equal(array(alias),old)
+
+
+# Exercise the same JIT helper used by the production search, without allocating
+# a giant table or dereferencing a large CUDA address. The two inputs are i32;
+# the helper must widen before evaluating the midpoint.
+from vllm.triton_utils import triton, tl
+from jittor_vllm.cuda_indexer_gather import _request_midpoint
+
+
+@triton.jit
+def _midpoint_boundary(PAIRS, RESULT, OLD, COUNT: tl.constexpr):
+    i=tl.arange(0,16)
+    lo=tl.load(PAIRS+2*i,mask=i<COUNT,other=0)
+    hi=tl.load(PAIRS+2*i+1,mask=i<COUNT,other=0)
+    value=_request_midpoint(lo,hi)
+    tl.store(RESULT+i,value,mask=i<COUNT)
+    # Preserve the reported old arithmetic counterexample, not a public op.
+    tl.store(OLD+i,(lo+hi)//2,mask=i<COUNT)
+
+
+@torch.inference_mode()
+def test_production_midpoint_int32_limit_without_large_allocations():
+    pairs=np.array([(0,0),(0,2147483647),(1073741823,1073741824),
+                    (1073741824,1073741825),(2147483646,2147483647),
+                    (2147483647,2147483647),(1,2147483647),(0,1)],np.int32)
+    expected=np.array([int(lo)+(int(hi)-int(lo))//2 for lo,hi in pairs],np.int64)
+    inp=torch.tensor(pairs,device='cuda');before=array(inp);ptr=inp.data_ptr()
+    result=torch.full((len(pairs)+2,),-123,dtype=torch.int64,device='cuda')
+    old=torch.empty((len(pairs),),dtype=torch.int32,device='cuda')
+    target=result[1:-1];alias=result.view(-1);out_ptr=target.data_ptr()
+    _midpoint_boundary[(1,)](inp,target,old,COUNT=len(pairs),num_warps=4)
+    np.testing.assert_array_equal(array(target),expected)
+    assert int(array(old)[3])==-1073741823
+    np.testing.assert_array_equal(array(result)[[0,-1]],-123)
+    np.testing.assert_array_equal(array(alias),array(result))
+    np.testing.assert_array_equal(array(inp),before)
+    assert inp.data_ptr()==ptr and target.data_ptr()==out_ptr
+    save('midpoint_inputs',pairs);save('midpoint_safe',array(target));save('midpoint_original_overflow',array(old))

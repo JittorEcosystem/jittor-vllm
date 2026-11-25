@@ -17,14 +17,23 @@ def launch(cache, keys, scales, table, cumulative, tokens):
 
 
 @triton.jit
+def _request_midpoint(lo, hi):
+    # Valid request counts may approach INT32_MAX. Widen before arithmetic;
+    # a nonnegative hi-lo and the half-open bounds keep the midpoint in range.
+    lo = lo.to(tl.int64)
+    hi = hi.to(tl.int64)
+    return lo+(hi-lo)//2
+
+
+@triton.jit
 def _gather(CACHE, KEYS, SCALES, TABLE, CU, stride,
             PAGE: tl.constexpr, ROWS: tl.constexpr, COLS: tl.constexpr):
     token = tl.program_id(0)
-    lo = 0
-    hi = ROWS
+    lo = tl.full((), 0, tl.int64)
+    hi = tl.full((), ROWS, tl.int64)
     # First cumulative end greater than token; empty requests are skipped.
     while lo < hi:
-        mid = (lo+hi)//2
+        mid = _request_midpoint(lo, hi)
         end = tl.load(CU+mid+1)
         after = token >= end
         lo = tl.where(after, mid+1, lo)
