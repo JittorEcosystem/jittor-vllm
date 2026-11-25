@@ -19,7 +19,7 @@ def test_quantized_bytes_scale_layout_and_backing(page,offset_view):
     blocks=16;capacity=blocks*page;tokens=min(11,capacity)
     rng=np.random.default_rng(44)
     values=rng.normal(size=(tokens,128)).astype(np.float32)
-    values[0]=0.;values[0,1::2]=-0.;values[1]*=1e-7;values[2]*=1e30
+    values[0]=0.;values[0,1::2]=-0.;values[1]*=1e-7;values[5]*=1e30
     values[3]*=448.;values[4]=np.resize(np.array([1.0625,-1.0625,1.1875,-1.1875,448.,-448.,0.,-0.],dtype=np.float32),128)
     slots=np.array([capacity-1,0,-1]+list(range(1,tokens-2)),dtype=np.int64)
     k=torch.tensor(values,dtype=torch.bfloat16,device='cuda');mapping=torch.tensor(slots,dtype=torch.int64,device='cuda')
@@ -31,8 +31,8 @@ def test_quantized_bytes_scale_layout_and_backing(page,offset_view):
         if repeat==2:
             k=torch.tensor(values*2,dtype=torch.bfloat16,device='cuda')
             key_before=k.float().cpu().numpy().copy()
-        old=parent.clone();consumer=parent.to(torch.int32)+3
         previous=array(parent)
+        old=parent.clone();consumer=parent.to(torch.int32)+3
         assert ops.indexer_k_quant_and_cache(k,cache,mapping,128,'ue8m0') is None
         current=array(parent);snapshots.append(current)
         assert id(cache)==identity and cache.data_ptr()==ptr
@@ -100,3 +100,17 @@ def test_guarded_domains_preserve_cache(case):
     assert ptr==cache.data_ptr()==alias.data_ptr()
     np.testing.assert_array_equal(array(cache),before)
     np.testing.assert_array_equal(array(alias),before)
+
+
+@pytest.mark.parametrize('bad_format',[np.array('ue8m0'),7],ids=['numpy_scalar_string','integer'])
+@torch.inference_mode()
+def test_format_type_errors_preserve_backing(bad_format):
+    k=torch.ones((2,128),dtype=torch.bfloat16,device='cuda')
+    cache=torch.full((2,4,132),19,dtype=torch.uint8,device='cuda')
+    slots=torch.tensor([0,1],dtype=torch.int64,device='cuda')
+    before=array(cache);alias=cache.view(-1);ptr=cache.data_ptr()
+    with pytest.raises((TypeError,RuntimeError)):
+        ops.indexer_k_quant_and_cache(k,cache,slots,128,bad_format)
+    assert cache.data_ptr()==ptr==alias.data_ptr()
+    np.testing.assert_array_equal(array(cache),before)
+    np.testing.assert_array_equal(array(alias),before.reshape(-1))

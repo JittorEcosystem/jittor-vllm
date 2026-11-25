@@ -18,6 +18,8 @@ def write(k, kv_cache, slot_mapping, quant_block_size, kv_cache_dtype):
     dtype = lambda t: str(t.dtype).removeprefix('torch.')
     if dtype(k) != 'bfloat16' or dtype(kv_cache) != 'uint8':
         raise NotImplementedError('Indexer writer supports BF16 keys and opaque uint8 cache')
+    if not isinstance(kv_cache_dtype,str):
+        raise TypeError('Indexer kv_cache_dtype must be a string')
     if type(quant_block_size) is not int or quant_block_size != 128 or kv_cache_dtype != 'ue8m0':
         raise NotImplementedError('Indexer writer supports quant_block_size128 and ue8m0 only')
     if len(k.shape) != 2 or int(k.shape[1]) != 128 or not k.is_contiguous():
