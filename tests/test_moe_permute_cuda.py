@@ -12,14 +12,15 @@ def save(n,a):
     if os.environ.get('B1_OUT'):np.save(Path(os.environ['B1_OUT'])/(n+'.npy'),a)
 
 
-@pytest.mark.parametrize('tokens,width,topk,experts',[(4,128,4,16),(1,128,2,16),(7,128,6,16),(33,2048,2,64),(5,7168,8,64)])
+@pytest.mark.parametrize('tokens,width,topk,experts',[(4,128,4,16),(1,128,2,16),(7,128,6,16),(33,2048,2,64),(5,7168,8,64),(1025,128,6,64),(4997,128,8,256),(5000,128,8,256)])
 @pytest.mark.parametrize('scratch',[False,True])
 @torch.inference_mode()
 def test_frozen_sort_offsets_scratch_and_unpermute(tokens,width,topk,experts,scratch):
     rng=np.random.default_rng(45)
     x=torch.tensor(rng.normal(size=(tokens,width)).astype(np.float32),device='cuda',dtype=torch.bfloat16)
     x_before=array(x);routes=np.stack([rng.choice(experts,size=topk,replace=False) for _ in range(tokens)]).astype(np.int32)
-    state=MoEPermuteScratch(tokens+3,topk,experts,experts,x.device,width,x.dtype) if scratch else None
+    extra=min(3,5000-tokens)
+    state=MoEPermuteScratch(tokens+extra,topk,experts,experts,x.device,width,x.dtype) if scratch else None
     fields=['permuted_hidden_states','expert_first_token_offset','permuted_idx','inv_permuted_idx','permuted_experts_id','sorted_row_idx','topk_ids_for_sort']
     if state:
         for n in fields:getattr(state,n).fill_(77)
@@ -45,13 +46,18 @@ def test_frozen_sort_offsets_scratch_and_unpermute(tokens,width,topk,experts,scr
             for n in fields:assert getattr(state,n).data_ptr()==pointers[n]
             np.testing.assert_array_equal(array(state.permuted_experts_id)[:tokens*topk],sorted_ids)
             np.testing.assert_array_equal(array(state.sorted_row_idx)[:tokens*topk],expected_order)
-            np.testing.assert_array_equal(array(state.topk_ids_for_sort),np.full((tokens+3)*topk,77))
+            np.testing.assert_array_equal(array(state.topk_ids_for_sort),np.full((tokens+extra)*topk,77))
             for n in ['permuted_idx','inv_permuted_idx','permuted_experts_id','sorted_row_idx']:
-                np.testing.assert_array_equal(array(getattr(state,n))[tokens*topk:],np.full(3*topk,77))
-            np.testing.assert_array_equal(array(state.permuted_hidden_states)[tokens*topk*width:],np.full(3*topk*width,77))
+                np.testing.assert_array_equal(array(getattr(state,n))[tokens*topk:],np.full(extra*topk,77))
+            np.testing.assert_array_equal(array(state.permuted_hidden_states)[tokens*topk*width:],np.full(extra*topk*width,77))
             for n in fields:np.testing.assert_array_equal(array(old[n]),previous[n])
             for n in ['permuted_experts_id','sorted_row_idx','topk_ids_for_sort']:save(tag+'_'+n,array(getattr(state,n)))
-        values=torch.tensor(rng.normal(size=(tokens*topk,width)).astype(np.float32),device='cuda',dtype=torch.bfloat16)
+        gemm=rng.normal(size=(tokens*topk,width)).astype(np.float32)
+        if tokens>1024:
+            # Large-row storage fixtures use bounded magnitudes; the two
+            # original5000-row tests retain their unmodified random GEMM data.
+            gemm *= np.float32(0.125)
+        values=torch.tensor(gemm,device='cuda',dtype=torch.bfloat16)
         weights=torch.tensor(rng.uniform(-1,1,size=(tokens,topk)).astype(np.float32),device='cuda')
         out=torch.full_like(x,19.);alias=out.view(-1);ptr=out.data_ptr();old=out.clone();consumer=out.float()+3
         assert moe_unpermute(out,values,weights,inv,offsets) is None
@@ -116,3 +122,39 @@ def test_unpermute_nonfinite_masks_and_zero_sign():
     np.testing.assert_array_equal(actual[:,3:],[[0.,0.,3.,-2.,-1.]])
     assert not np.signbit(actual[0,3:5]).any()
     save('nonfinite_output',actual)
+
+
+@pytest.mark.skipif(os.environ.get('B1_ROLE')!='jittor', reason='Adapter-only range rejection; do not launch undefined Native metadata')
+@pytest.mark.parametrize('operation', ['permute', 'unpermute'])
+@torch.inference_mode()
+def test_large_domain_rejected_before_output_writes(operation):
+    import vllm._custom_ops
+    tokens, width, topk, experts = 5001, 8, 2, 16
+    x = torch.ones((tokens, width), dtype=torch.bfloat16, device='cuda')
+    ids = torch.zeros((tokens, topk), dtype=torch.int32, device='cuda')
+    canonical = torch.arange(tokens*topk, dtype=torch.int32, device='cuda').view(tokens, topk)
+    permuted = torch.full((tokens*topk, width), 19., dtype=torch.bfloat16, device='cuda')
+    offsets = torch.full((experts+1,), 19, dtype=torch.int64, device='cuda')
+    inverse = torch.full((tokens, topk), 19, dtype=torch.int32, device='cuda')
+    order = torch.full((tokens*topk,), 19, dtype=torch.int32, device='cuda')
+    output = torch.full_like(x, 23.)
+    weights = torch.ones((tokens, topk), dtype=torch.float32, device='cuda')
+    tensors = [x, ids, canonical, permuted, offsets, inverse, order, output, weights]
+    aliases = [t.view(-1) for t in tensors]
+    old = [t.clone() for t in tensors]
+    before = [array(t) for t in tensors]
+    pointers = [t.data_ptr() for t in tensors+aliases]
+    with pytest.raises(NotImplementedError):
+        if operation == 'permute':
+            torch.ops._moe_C.moe_permute(x, ids, canonical, None, experts, experts, topk,
+                                       permuted, offsets, inverse, order)
+        else:
+            torch.ops._moe_C.moe_unpermute(permuted, weights, inverse.view(-1), None, topk, output)
+    for tensor, alias, reader, previous in zip(tensors, aliases, old, before):
+        np.testing.assert_array_equal(array(tensor), previous)
+        np.testing.assert_array_equal(array(alias), previous.reshape(-1))
+        np.testing.assert_array_equal(array(reader), previous)
+    assert pointers == [t.data_ptr() for t in tensors+aliases]
+    assert torch.ops._moe_C.moe_permute_sort_workspace_size(40000, experts) == 0
+    with pytest.raises(ValueError):
+        torch.ops._moe_C.moe_permute_sort_workspace_size(40001, experts)

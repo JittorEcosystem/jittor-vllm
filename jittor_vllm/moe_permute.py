@@ -2,6 +2,10 @@
 from importlib import import_module
 import jittor as jt
 
+# Bound admission for both APIs and the largest accepted scratch capacity.
+_MAX_TOKENS = 5000
+_MAX_EXPANDED_ROWS = _MAX_TOKENS * 8
+
 
 def supported():
     cap=jt.capability.accelerator('cuda')
@@ -9,7 +13,7 @@ def supported():
 
 
 def workspace_size(num_expanded_rows,n_expert):
-    if (type(num_expanded_rows) is not int or not 0<=num_expanded_rows<=8192
+    if (type(num_expanded_rows) is not int or not 0<=num_expanded_rows<=_MAX_EXPANDED_ROWS
             or type(n_expert) is not int or not 1<=n_expert<=256):
         raise ValueError('MoE permutation workspace query exceeds validated domain')
     # This implementation uses public stable sort, whose temporary allocation
@@ -50,8 +54,8 @@ def _permute(input,topk_ids,token_expert_indices,expert_map,n_expert,n_local_exp
     if not isinstance(input,jt.Var) or len(input.shape)!=2:
         raise ValueError('MoE permutation input must be [tokens,hidden]')
     tokens,width=map(int,input.shape);expanded=tokens*topk
-    if not 1<=tokens<=1024 or not 8<=width<=8192 or width%8:
-        raise NotImplementedError('MoE permutation requires 1..1024 rows and aligned hidden<=8192')
+    if not 1<=tokens<=_MAX_TOKENS or not 8<=width<=8192 or width%8:
+        raise NotImplementedError(f'MoE permutation requires 1..{_MAX_TOKENS} rows and aligned hidden<=8192')
     dev=input.device
     specs=[(input,'bfloat16',(tokens,width)),(topk_ids,'int32',(tokens,topk)),
            (token_expert_indices,'int32',(tokens,topk)),(permuted_input,'bfloat16',(expanded,width)),
@@ -112,7 +116,7 @@ def unpermute(permuted_hidden_states,topk_weights,inv_permuted_idx,expert_first_
             or type(topk) is not int or topk not in (2,4,6,8)):
         raise ValueError('MoE unpermute requires output matrix and topk2/4/6/8')
     tokens,width=map(int,hidden_states.shape);expanded=tokens*topk;dev=hidden_states.device
-    if not 1<=tokens<=1024 or not 8<=width<=8192 or width%8:
+    if not 1<=tokens<=_MAX_TOKENS or not 8<=width<=8192 or width%8:
         raise NotImplementedError('MoE unpermute shape exceeds validated domain')
     _tensor(hidden_states,'bfloat16',(tokens,width),dev)
     _tensor(permuted_hidden_states,'bfloat16',(expanded,width),dev)
