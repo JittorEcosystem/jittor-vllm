@@ -266,3 +266,8 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
 
 该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。
+
+
+## EP1 MoE置换与逆置换
+
+私有MoE置换的五个ABI在原生CUDA上提供受限、非量化BF16 EP1实现：canonical展开索引、无expert_map、1..1024 Token、topk2/6/8、专家数<=256及8对齐hidden<=8192。公开稳定排序、lower_bound及已有shuffle_rows构成置换；scratch的sorted expert/row、offset和逆映射真实写入并保留原Backing及容量后缀，EP1未使用的topk_ids_for_sort保持不变。公共排序自有临时分配，本实现需要的caller字节workspace为0，不声称无内部显存分配。逆置换按k顺序在FP32中FMA，末尾一次转BF16；固定Native构建的FMA行为通过对消反例核验。写前验证范围、形状、设备及重叠，并同步旧读取者；查询True表示受限路径可调用，不扩大为EP/量化/Graph/性能或完整模型支持。
