@@ -62,3 +62,57 @@ def test_binding_errors_preserve_output(bad):
     assert out.data_ptr()==ptr==alias.data_ptr()
     np.testing.assert_array_equal(array(out),before)
     np.testing.assert_array_equal(array(alias),before.reshape(-1))
+
+
+@pytest.mark.parametrize('dtype',[torch.float16,torch.bfloat16,torch.float32])
+@torch.inference_mode()
+def test_exact_input_output_alias_preserves_old_readers(dtype):
+    rng=np.random.default_rng(43)
+    x=torch.tensor(rng.normal(size=(1,8192)).astype(np.float32),dtype=dtype,device='cuda')
+    w=torch.tensor(rng.uniform(.5,1.5,size=8192).astype(np.float32),dtype=dtype,device='cuda')
+    before=array(x);before_w=array(w);old=x.clone();consumer=x.float()+3.
+    alias=x.view(-1);ptr=x.data_ptr();identity=id(x)
+    expected=before.astype(np.float64)
+    expected=expected/np.sqrt(np.mean(expected*expected,axis=-1,keepdims=True)+1e-6)*before_w
+    assert ops.rms_norm(x,x,w,1e-6) is None
+    actual=array(x)
+    assert id(x)==identity and x.data_ptr()==ptr==alias.data_ptr()
+    np.testing.assert_allclose(actual,expected,**ir.ops.rms_norm.get_tolerance(dtype))
+    np.testing.assert_array_equal(array(alias),actual.reshape(-1))
+    np.testing.assert_array_equal(array(old),before)
+    np.testing.assert_array_equal(array(consumer),before+3.)
+    np.testing.assert_array_equal(array(w),before_w)
+    tag=f'alias_{str(dtype).split(".")[-1]}'
+    save(tag+'_input',before);save(tag+'_weight',before_w);save(tag+'_output',actual)
+
+
+@pytest.mark.parametrize('special_weight',[False,True])
+@torch.inference_mode()
+def test_special_value_masks_and_zero_sign(special_weight):
+    values=np.ones((6,8192),dtype=np.float32)
+    values[0]=0.;values[0,1::2]=-0.
+    values[1,0]=np.nan;values[2,0]=np.inf;values[3,0]=-np.inf
+    values[4]=np.float32(1e20);values[4,1::2]*=-1
+    weights=np.ones(8192,dtype=np.float32)
+    if special_weight:weights[8]=np.inf;weights[9]=np.nan
+    x=torch.tensor(values,device='cuda',dtype=torch.float32)
+    w=torch.tensor(weights,device='cuda',dtype=torch.float32)
+    out=torch.empty_like(x);ptr=out.data_ptr();outputs=[]
+    with np.errstate(invalid='ignore',over='ignore',divide='ignore'):
+        expected=(values/np.sqrt(np.mean(values*values,axis=-1,keepdims=True,dtype=np.float32)+np.float32(1e-6)))*weights
+    for i in range(3):
+        assert ops.rms_norm(out,x,w,1e-6) is None
+        actual=array(out);outputs.append(actual)
+        assert out.data_ptr()==ptr
+        for mask in (np.isnan,np.isposinf,np.isneginf):
+            np.testing.assert_array_equal(mask(actual),mask(expected))
+        finite=np.isfinite(expected)
+        np.testing.assert_allclose(actual[finite],expected[finite],**ir.ops.rms_norm.get_tolerance(torch.float32))
+        zero=finite&(expected==0)
+        np.testing.assert_array_equal(np.signbit(actual[zero]),np.signbit(expected[zero]))
+        if i:
+            np.testing.assert_array_equal(actual.view(np.uint32),outputs[0].view(np.uint32))
+        save(f'special_{special_weight}_output{i}',actual)
+    np.testing.assert_array_equal(array(x).view(np.uint32),values.view(np.uint32))
+    np.testing.assert_array_equal(array(w).view(np.uint32),weights.view(np.uint32))
+    save(f'special_{special_weight}_input',values);save(f'special_{special_weight}_weight',weights)

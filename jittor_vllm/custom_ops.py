@@ -214,7 +214,7 @@ def _rms_norm(out, x, weight, epsilon):
                 import torch
                 weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
             # vLLM's compiled op is repeatable for fixed inputs. The general
-            # Framework reduction above 4096 columns is not bit-repeatable.
+            # Framework reduction can drift in the validated large-width cases.
             # Reuse our existing non-atomic CUDA kernel only in its checked
             # dense domain, and retain the established storage writeback.
             out.copy_(cuda_rms_norm(x, weight, epsilon))
