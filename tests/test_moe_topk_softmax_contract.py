@@ -25,9 +25,10 @@ def args():return [Tensor((2,3),'float32',1000),Tensor((2,3),'int64',2000),Tenso
 def test_exact_buffers_and_scalar_options_forwarded(monkeypatch):
     xs=args();calls=[]
     monkeypatch.setattr(ops,'_native_cuda',lambda:True)
+    monkeypatch.setattr(ops.jt,'sync_all',lambda wait:calls.append(('sync',wait)),raising=False)
     monkeypatch.setattr(ops,'import_module',lambda n:SimpleNamespace(launch=lambda *a:calls.append((n,a))))
     assert ops.topk_softmax(*xs)is None
-    assert calls==[('jittor_vllm.cuda_topk_softmax',tuple(xs))]
+    assert calls==[('sync',True),('jittor_vllm.cuda_topk_softmax',tuple(xs))]
 
 
 @pytest.mark.parametrize('case,error',[
@@ -39,6 +40,7 @@ def test_exact_buffers_and_scalar_options_forwarded(monkeypatch):
  ('padding',ValueError),('renorm',TypeError),('overlap_input',ValueError),('overlap_outputs',ValueError)])
 def test_invalid_metadata_never_launches(monkeypatch,case,error):
     xs=args();monkeypatch.setattr(ops,'_native_cuda',lambda:case!='backend')
+    monkeypatch.setattr(ops.jt,'sync_all',lambda *a:pytest.fail('invalid metadata must not synchronize'),raising=False)
     def refuse(n):raise AssertionError('invalid metadata launched routing')
     monkeypatch.setattr(ops,'import_module',refuse)
     if case=='cpu':xs[0].is_cuda=False
@@ -67,3 +69,24 @@ def test_foreign_router_not_overwritten():
     op=object();ns=SimpleNamespace(_ops={'topk_softmax':op})
     with pytest.raises(TransactionConflict):ops.register(SimpleNamespace(ops=SimpleNamespace(_namespaces={'_moe_C':ns})))
     assert ns._ops=={'topk_softmax':op}
+
+
+def test_empty_rows_neither_synchronize_nor_launch(monkeypatch):
+    xs=args()
+    for value in xs[:4]:value.shape=(0,value.shape[1])
+    monkeypatch.setattr(ops,'_native_cuda',lambda:True)
+    def refuse(*args):raise AssertionError('empty routing must not synchronize or launch')
+    monkeypatch.setattr(ops.jt,'sync_all',refuse,raising=False)
+    monkeypatch.setattr(ops,'import_module',refuse)
+    assert ops.topk_softmax(*xs)is None
+
+
+def test_sync_failure_propagates_before_kernel_import(monkeypatch):
+    monkeypatch.setattr(ops,'_native_cuda',lambda:True)
+    def fail(wait):
+        assert wait is True
+        raise RuntimeError('synchronization failed')
+    def refuse(name):raise AssertionError('failed synchronization reached kernel import')
+    monkeypatch.setattr(ops.jt,'sync_all',fail,raising=False)
+    monkeypatch.setattr(ops,'import_module',refuse)
+    with pytest.raises(RuntimeError,match='synchronization failed'):ops.topk_softmax(*args())
