@@ -115,6 +115,66 @@ def test_invalid_binding_rejected_before_output_write(case):
     assert pointers == [t.data_ptr() for t in tensors]
 
 
+@pytest.mark.parametrize('dtype',[torch.float16,torch.bfloat16])
+@pytest.mark.parametrize('tokens,qsize,kvsize,layout',[(0,192,576,'packed'),(1,192,576,'split'),(17,192,576,'split'),(3,7,33,'split'),(257,256,512,'packed')])
+def test_qkv_rmsnorm_frozen_inputs(dtype,tokens,qsize,kvsize,layout):
+    from vllm.models.common.ops import fused_q_kv_rmsnorm
+    rng=np.random.default_rng(4323+tokens)
+    raw=rng.uniform(-4,4,(tokens,qsize+kvsize+8)).astype(np.float32)
+    if tokens:raw[0]=0
+    base=torch.tensor(raw,device='cuda',dtype=dtype)if tokens else torch.empty(raw.shape,device='cuda',dtype=dtype)
+    q=base[:,:qsize];kv=base[:,qsize:qsize+kvsize]
+    if layout=='packed':q=q.contiguous();kv=kv.contiguous()
+    qw=torch.tensor(rng.uniform(-2,2,qsize).astype(np.float32),device='cuda',dtype=dtype)
+    kw=torch.tensor(rng.uniform(-2,2,kvsize).astype(np.float32),device='cuda',dtype=dtype)
+    inputs=[base,q,kv,qw,kw];aliases=[q[:],kv[:]]
+    before=[t.view(torch.int16).cpu().numpy().copy()for t in inputs]
+    ptrs=[t.data_ptr()for t in inputs+aliases];old=[t.clone()for t in inputs]
+    outputs=[]
+    for step in range(2):
+        qo,ko=fused_q_kv_rmsnorm(q,kv,qw,kw,1.e-6)
+        assert tuple(qo.stride())==(qsize,1)and tuple(ko.stride())==(kvsize,1)
+        assert qo.dtype==ko.dtype==dtype and qo.device==ko.device==q.device
+        consumer=qo.float()+.75
+        def ref(x,w):
+            f=x.float();return(f*torch.rsqrt((f*f).mean(dim=-1,keepdim=True)+1.e-6)*w.float()).to(dtype)
+        torch.testing.assert_close(qo,ref(q,qw),rtol=1.e-2,atol=1.e-2)
+        torch.testing.assert_close(ko,ref(kv,kw),rtol=1.e-2,atol=1.e-2)
+        qa,ka=array(qo.float()),array(ko.float())
+        assert np.isfinite(qa).all()and np.isfinite(ka).all()
+        np.testing.assert_array_equal(array(consumer),qa+.75)
+        for out in outputs:
+            np.testing.assert_array_equal(array(out[0].float()),out[2]);np.testing.assert_array_equal(array(out[1].float()),out[3])
+            if tokens:assert qo.data_ptr()!=out[0].data_ptr()and ko.data_ptr()!=out[1].data_ptr()
+        outputs.append((qo,ko,qa,ka))
+        if os.environ.get('B1_OUT'):
+            stem='qkv_%s_%d_%d_%d_%s_s%d'%(str(dtype).split('.')[-1],tokens,qsize,kvsize,layout,step)
+            for name,value in [('qout',qa),('kvout',ka),('qin',array(q.float())),('kvin',array(kv.float())),('qw',array(qw.float())),('kw',array(kw.float()))]:
+                np.save(Path(os.environ['B1_OUT'])/(stem+'_'+name+'.npy'),value,allow_pickle=False)
+    for t,b,r in zip(inputs,before,old):
+        np.testing.assert_array_equal(t.view(torch.int16).cpu().numpy(),b)
+        np.testing.assert_array_equal(r.view(torch.int16).cpu().numpy(),b)
+    assert ptrs==[t.data_ptr()for t in inputs+aliases]
+    for alias,b in zip(aliases,before[1:3]):np.testing.assert_array_equal(alias.view(torch.int16).cpu().numpy(),b)
+
+
+@pytest.mark.parametrize('case',['rank','token_count','inner_stride','weight_stride'])
+def test_qkv_rmsnorm_invalid_public_inputs_preserve_storage(case):
+    from vllm.models.common.ops import fused_q_kv_rmsnorm
+    q=torch.ones((2,192),device='cuda',dtype=torch.bfloat16)
+    kv=torch.ones((2,576),device='cuda',dtype=torch.bfloat16)
+    qw=torch.ones((192,),device='cuda',dtype=torch.bfloat16)
+    kw=torch.ones((576,),device='cuda',dtype=torch.bfloat16)
+    if case=='rank':q=q.view(-1)
+    if case=='token_count':kv=kv[:1]
+    if case=='inner_stride':q=q[:,::2]
+    if case=='weight_stride':qw=qw[::2]
+    tensors=[q,kv,qw,kw];ptrs=[t.data_ptr()for t in tensors];before=[array(t.float())for t in tensors]
+    with pytest.raises(AssertionError):fused_q_kv_rmsnorm(q,kv,qw,kw,1.e-6)
+    assert ptrs==[t.data_ptr()for t in tensors]
+    for t,b in zip(tensors,before):np.testing.assert_array_equal(array(t.float()),b)
+
+
 def _kda_save(stem, values):
     if os.environ.get('B1_OUT'):
         for name, value in values.items():
