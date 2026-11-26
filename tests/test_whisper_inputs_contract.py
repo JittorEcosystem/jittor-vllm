@@ -150,7 +150,9 @@ def causal_module_fixture(monkeypatch):
     module = SimpleNamespace(WhisperCausalConv1d=CausalConv, _pad1d=pad,
                              WhisperCausalEncoder=SimpleNamespace(
                                  forward_conv=forward_conv),
-                             torch=SimpleNamespace(float32='fp32'))
+                             torch=SimpleNamespace(float32='fp32',
+                                                   float16='fp16',
+                                                   bfloat16='bf16'))
     original = CausalConv.forward
     pinned = [(module, 'module source', '_CAUSAL_MODULE_SOURCE_SHA256'),
               (original, 'conv source', '_CAUSAL_CONV_SOURCE_SHA256'),
@@ -168,10 +170,11 @@ def causal_module_fixture(monkeypatch):
     return module, trace, original
 
 
-def test_causal_singleton_route_preserves_owner_and_rolls_back(monkeypatch):
+@pytest.mark.parametrize('dtype', ['fp32', 'fp16', 'bf16'])
+def test_causal_singleton_route_preserves_owner_and_rolls_back(monkeypatch, dtype):
     module, trace, original = causal_module_fixture(monkeypatch)
     conv = module.WhisperCausalConv1d()
-    x = CausalFeature((4, 9))
+    x = CausalFeature((4, 9), dtype=dtype)
     before = dict(vars(conv))
     input_before = dict(vars(x))
     tensor_members = dict(vars(jt.Var))
@@ -192,18 +195,19 @@ def test_causal_singleton_route_preserves_owner_and_rolls_back(monkeypatch):
     assert not hasattr(module.WhisperCausalConv1d, patch._CAUSAL_MARKER)
 
 
+@pytest.mark.parametrize('dtype', ['fp32', 'fp16', 'bf16'])
 @pytest.mark.parametrize('case', ['rank3', 'rank1', 'zero_frames',
-                                 'zero_channels', 'cpu', 'fp16', 'bf16',
+                                 'zero_channels', 'cpu', 'fp64', 'int32',
                                  'foreign', 'backend'])
-def test_causal_outside_fp32_nonempty_rank2_delegates_identity(monkeypatch, case):
+def test_causal_outside_floating_nonempty_rank2_delegates_identity(monkeypatch, case, dtype):
     module, trace, original = causal_module_fixture(monkeypatch)
-    x = CausalFeature((4, 9))
-    if case == 'rank3': x = CausalFeature((1, 4, 9))
-    if case == 'rank1': x = CausalFeature((9,))
-    if case == 'zero_frames': x = CausalFeature((4, 0))
-    if case == 'zero_channels': x = CausalFeature((0, 9))
-    if case == 'cpu': x = CausalFeature((4, 9), device='cpu')
-    if case in ('fp16', 'bf16'): x = CausalFeature((4, 9), dtype=case)
+    x = CausalFeature((4, 9), dtype=dtype)
+    if case == 'rank3': x = CausalFeature((1, 4, 9), dtype=dtype)
+    if case == 'rank1': x = CausalFeature((9,), dtype=dtype)
+    if case == 'zero_frames': x = CausalFeature((4, 0), dtype=dtype)
+    if case == 'zero_channels': x = CausalFeature((0, 9), dtype=dtype)
+    if case == 'cpu': x = CausalFeature((4, 9), device='cpu', dtype=dtype)
+    if case in ('fp64', 'int32'): x = CausalFeature((4, 9), dtype=case)
     if case == 'foreign': x = object()
     if case == 'backend': monkeypatch.setattr(patch, '_native_cuda', lambda: False)
     with runtime_hook(('causal-whisper-outside', uuid4().hex)) as owner:

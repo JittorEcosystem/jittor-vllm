@@ -60,7 +60,7 @@ def patch_encoder_inputs(module):
 
 
 def patch_causal_conv_inputs(module):
-    """Bridge only the pinned model's unbatched CUDA FP32 convolution input."""
+    """Bridge the pinned model's unbatched CUDA FP32/FP16/BF16 input."""
     conv = getattr(module, 'WhisperCausalConv1d', None)
     if conv is None or getattr(conv, _CAUSAL_MARKER, False):
         return False
@@ -79,7 +79,8 @@ def patch_causal_conv_inputs(module):
                        for fn, expected in signatures)
                    and all(hashlib.sha256(inspect.getsource(obj).encode()).hexdigest()
                            == expected for obj, expected in sources))
-        fp32 = module.torch.float32
+        dtypes = (module.torch.float32, module.torch.float16,
+                  module.torch.bfloat16)
     except (AttributeError, OSError, TypeError) as error:
         raise RuntimeError('vLLM causal Whisper source/signature changed') from error
     if not matches:
@@ -88,7 +89,7 @@ def patch_causal_conv_inputs(module):
     @wraps(original)
     def forward(self, x):
         if (_native_cuda() and isinstance(x, jt.Var) and x.is_cuda
-                and x.ndim == 2 and x.dtype == fp32 and x.numel() > 0):
+                and x.ndim == 2 and x.dtype in dtypes and x.numel() > 0):
             # The model's padding acts only on the last axis. Keep its exact
             # padding/convolution, then restore the original unbatched rank.
             return original(self, x.unsqueeze(0)).squeeze(0)
