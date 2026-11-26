@@ -1795,7 +1795,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`821cd8c`](https://github.com/JittorEcosystem/jittor-vllm/commit/821cd8cf15bfdb78a069ca61172e33b08706ef98)
+- vLLM integration: [`9081537`](https://github.com/JittorEcosystem/jittor-vllm/commit/9081537f316eb6a069499bf6c73f2132ebfad801)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -18948,5 +18948,83 @@ Recorded versions: vLLM 0.29.0, torch API 2.0.2.
 | Original test file | Selected nodes |
 |---|---|
 | [tests/kernels/moe/test_routing.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_routing.py) | 156 |
+
+<a id="execution-pr214-b-r4835-native-configured-local-conv-float32"></a>
+
+### PyTorch — pr214 b r4835 native configured local conv float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-pr214-b-r4835-native-configured-local-conv-float16"></a>
+
+### PyTorch — pr214 b r4835 native configured local conv float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-pr214-b-r4835-native-configured-local-conv-bfloat16"></a>
+
+### PyTorch — pr214 b r4835 native configured local conv bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-pr214-b-r4835-jittor-configured-local-conv-float32"></a>
+
+### Jittor — pr214 b r4835 jittor configured local conv float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-pr214-b-r4835-jittor-configured-local-conv-float16"></a>
+
+### Jittor — pr214 b r4835 jittor configured local conv float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-pr214-b-r4835-jittor-configured-local-conv-bfloat16"></a>
+
+### Jittor — pr214 b r4835 jittor configured local conv bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

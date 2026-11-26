@@ -1795,7 +1795,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`821cd8c`](https://github.com/JittorEcosystem/jittor-vllm/commit/821cd8cf15bfdb78a069ca61172e33b08706ef98)
+- vLLM 集成: [`9081537`](https://github.com/JittorEcosystem/jittor-vllm/commit/9081537f316eb6a069499bf6c73f2132ebfad801)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -18948,5 +18948,83 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 官方测试文件 | 选定节点数 |
 |---|---|
 | [tests/kernels/moe/test_routing.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/moe/test_routing.py) | 156 |
+
+<a id="execution-pr214-b-r4835-native-configured-local-conv-float32"></a>
+
+### PyTorch：pr214 b r4835 native configured local conv float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-pr214-b-r4835-native-configured-local-conv-float16"></a>
+
+### PyTorch：pr214 b r4835 native configured local conv float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-pr214-b-r4835-native-configured-local-conv-bfloat16"></a>
+
+### PyTorch：pr214 b r4835 native configured local conv bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-pr214-b-r4835-jittor-configured-local-conv-float32"></a>
+
+### Jittor：pr214 b r4835 jittor configured local conv float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-pr214-b-r4835-jittor-configured-local-conv-float16"></a>
+
+### Jittor：pr214 b r4835 jittor configured local conv float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-pr214-b-r4835-jittor-configured-local-conv-bfloat16"></a>
+
+### Jittor：pr214 b r4835 jittor configured local conv bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
