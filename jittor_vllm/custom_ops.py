@@ -238,7 +238,33 @@ def _rms_norm(out, x, weight, epsilon):
             out.copy_(_rms_norm_value(x, weight, epsilon))
 
 
+def _unweighted_fused_add_cuda_supported(x, residual, epsilon):
+    if (not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
+            or not math.isfinite(epsilon) or epsilon <= 0):
+        return False
+    capability = jt.capability.accelerator('cuda')
+    return (capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+            and all(isinstance(t, jt.Var) and t.is_cuda for t in (x, residual))
+            and str(x.dtype).removeprefix('torch.') in ('float16', 'bfloat16', 'float32')
+            and residual.dtype == x.dtype and residual.device == x.device
+            and len(x.shape) == 2 and int(x.shape[-1]) > 0 and x.numel() > 0
+            and tuple(x.shape) == tuple(residual.shape)
+            and x.is_contiguous() and residual.is_contiguous())
+
+
 def _fused_add_rms_norm(x, residual, weight, epsilon):
+    if weight is None and _unweighted_fused_add_cuda_supported(x, residual, epsilon):
+        # The vLLM private ABI accepts no affine weight. The public primitive
+        # requires a Tensor; a unit vector is its exact affine identity.
+        import torch
+        unit_weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
+        with jt.no_grad():
+            normalised, carried = jt.nn.fused_add_rms_norm(
+                x, residual, unit_weight, epsilon)
+            # Preserve the optional-weight ABI's caller-owned buffers/readers.
+            x.copy_(normalised)
+            residual.copy_(carried)
+        return
     normalised, carried = jt.nn.fused_add_rms_norm(x, residual, weight, epsilon)
     # Both are written back in place: vLLM reads the normalised activations
     # from `input` and hands `residual` on to the next layer.

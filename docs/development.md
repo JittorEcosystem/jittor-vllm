@@ -171,7 +171,7 @@ CUDA私有`_moe_C.topk_softmax`对FP32/FP16/BF16 logits以FP32计算Softmax、�
 
 ## 分组INT8量化binding
 
-私有`_C.per_token_group_quant_int8`直接调用固定vLLM的Triton分组量化Kernel，并核验其源码哈希。当前支持同设备、连续二维FP32/FP16/BF16输入、64/128分组、INT8输出及行优先FP32尺度；按组最大绝对值缩放并向零截断，直接写入调用方原存储。不分配整激活副本、不启用CPU fallback，也不修改Framework。输入须为有限值且输入输出不重叠；其他布局、量化边界或不产生正常FP32尺度的epsilon明确拒绝。此为量化入口兼容，不声明完整W8A8模型、FP8或模型性能验收。
+私有`_C.per_token_group_quant_int8`直接调用固定vLLM的Triton分组量化Kernel，并核验其源码哈希。当前支持同设备、连续非空二维FP32/FP16/BF16输入、64/128分组、INT8输出及行优先FP32尺度；按组最大绝对值缩放并向零截断，直接写入调用方原存储。不分配整激活副本、不启用CPU fallback，也不修改Framework。输入须为有限值且输入输出不重叠；其他布局、量化边界或不产生正常FP32尺度的epsilon明确拒绝。此为量化入口兼容，不声明完整W8A8模型、FP8或模型性能验收。
 
 ## 未量化MLA缓存收集
 
@@ -317,3 +317,7 @@ FP16/BF16的原官方文件包含13个节点，覆盖打包输出及131072 Token
 ## 固定KDA元数据的非PDL启动绑定
 
 仅在原生CUDA后端、不支持PDL的平台且调用方实际传入`launch_pdl=False`时，Adapter将固定vLLM的两个KDA元数据Kernel参数按原签名绑定后以位置参数转发，避免该constexpr被公开桥误当成启动选项移除。原Kernel、网格、stride、输出存储与`do_not_specialize`保持不变；两个入口在完整源码及签名核验后一起注册，支持所有权回滚。暂存入口在原位写入前通过公开`sync_all()`完成旧读取者，避免惰性计算延后读取被覆盖的缓冲；这是每次暂存新增的Host同步，尚无性能结论。新分配输出的对齐索引入口不增加该同步。其他后端、CPU或PDL路径不改写。本项只覆盖元数据暂存与对齐状态索引，不代表完整KDA模型、PDL、图捕获或性能验收。
+
+## Fused Add RMSNorm的可选权重
+
+固定vLLM私有`_C.fused_add_rms_norm`允许`weight=None`。Adapter仅对原生CUDA、同设备同dtype的连续非空二维FP32/FP16/BF16输入与残差，以及有限正epsilon，构造同dtype/device的单位权重向量并复用公开融合原语，最后通过`copy_`保留调用方存储、别名和旧读取者；空batch未纳入兼容范围，保留原路径。向量长度为Hidden维，不复制模型权重或整缓存。其他配置及已有加权路径保持原实现；该局部修复不表示Framework通用可选权重、训练、图捕获或完整模型已验收。单位向量分配和输出拷贝的性能未测。

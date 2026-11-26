@@ -116,3 +116,59 @@ def test_special_value_masks_and_zero_sign(special_weight):
     np.testing.assert_array_equal(array(x).view(np.uint32),values.view(np.uint32))
     np.testing.assert_array_equal(array(w).view(np.uint32),weights.view(np.uint32))
     save(f'special_{special_weight}_input',values);save(f'special_{special_weight}_weight',weights)
+
+
+@pytest.mark.parametrize('dtype',[torch.float16,torch.bfloat16,torch.float32])
+@pytest.mark.parametrize('rows,hidden',[(1,2048),(3,128),(2,37)])
+@torch.inference_mode()
+def test_unweighted_fused_values_backing_and_pending_readers(dtype,rows,hidden):
+    rng=np.random.default_rng(4697+rows+hidden)
+    xp=torch.full((rows*hidden+8,),7.,dtype=dtype,device='cuda');rp=torch.full_like(xp,-9.)
+    x=xp[4:-4].view(rows,hidden);r=rp[4:-4].view(rows,hidden)
+    if rows:
+        x.copy_(torch.tensor(rng.normal(size=(rows,hidden)).astype(np.float32),dtype=dtype,device='cuda'))
+        r.copy_(torch.tensor(rng.normal(size=(rows,hidden)).astype(np.float32),dtype=dtype,device='cuda'))
+    inputs=[x,r,xp,rp];aliases=[x.view(-1),r.view(-1)];ptr=[t.data_ptr()for t in inputs+aliases];before=[array(t)for t in inputs]
+    old=[t.clone()for t in inputs];old_consumer=x.float()+3.
+    assert ops.fused_add_rms_norm(x,r,None,1e-6)is None
+    actual,carried=array(x),array(r)
+    expected_residual=(before[0]+before[1])
+    # Match the operation's declared reference and unchanged tolerance.
+    ref_total=torch.tensor(expected_residual,device='cuda',dtype=dtype)
+    ref_out=ir.ops.rms_norm.impls['native'].impl_fn(ref_total,None,1e-6)
+    torch.testing.assert_close(x,ref_out,**ir.ops.fused_add_rms_norm.get_tolerance(dtype))
+    expected_residual=array(ref_total)
+    np.testing.assert_array_equal(carried,expected_residual)
+    for t,b in zip(old,before):np.testing.assert_array_equal(array(t),b)
+    np.testing.assert_array_equal(array(old_consumer),before[0]+3.)
+    for a,e in zip(aliases,[actual,carried]):np.testing.assert_array_equal(array(a),e.reshape(-1))
+    assert ptr==[t.data_ptr()for t in inputs+aliases]
+    for p,v in [(xp,7.),(rp,-9.)]:
+        np.testing.assert_array_equal(array(p)[:4],np.full(4,v,np.float32));np.testing.assert_array_equal(array(p)[-4:],np.full(4,v,np.float32))
+    assert np.isfinite(actual).all()and np.isfinite(carried).all()
+    np.testing.assert_array_equal(array(x.float()+1.),actual+1.)
+    if rows:
+        # Both IR overloads must retain their existing ownership contracts.
+        original_x=torch.tensor(before[0],dtype=dtype,device='cuda');original_r=torch.tensor(before[1],dtype=dtype,device='cuda')
+        p0=[t.data_ptr()for t in [original_x,original_r]]
+        with ir.ops.fused_add_rms_norm.set_priority(['vllm_c','native']):
+            d,dr=ir.ops.fused_add_rms_norm(original_x,original_r,None,1e-6)
+            assert d.data_ptr()!=p0[0]and dr.data_ptr()!=p0[1]
+            np.testing.assert_array_equal(array(original_x),before[0]);np.testing.assert_array_equal(array(original_r),before[1])
+            inplace,inplace_r=ir.ops.fused_add_rms_norm.maybe_inplace(original_x,original_r,None,1e-6)
+            assert [inplace.data_ptr(),inplace_r.data_ptr()]==p0
+            torch.testing.assert_close(d,inplace,atol=0,rtol=0);torch.testing.assert_close(dr,inplace_r,atol=0,rtol=0)
+    tag=f'unweighted_fused_{str(dtype).split(".")[-1]}_{rows}_{hidden}'
+    for name,value in [('input',before[0]),('residual',before[1]),('output',actual),('carried',carried)]:save(tag+'_'+name,value)
+
+
+@pytest.mark.parametrize('case',['missing_epsilon','extra_keyword','extra_positional'])
+def test_unweighted_fused_binding_errors_leave_storage_unchanged(case):
+    x=torch.ones((1,128),device='cuda',dtype=torch.float32);r=torch.full_like(x,3.)
+    ts=[x,r,x.view(-1),r.view(-1)];before=[array(t)for t in ts];ptr=[t.data_ptr()for t in ts]
+    with pytest.raises((TypeError,RuntimeError)):
+        if case=='missing_epsilon':torch.ops._C.fused_add_rms_norm(x,r,None)
+        elif case=='extra_keyword':torch.ops._C.fused_add_rms_norm(x,r,None,1e-6,unknown=True)
+        else:torch.ops._C.fused_add_rms_norm(x,r,None,1e-6,False)
+    for t,b in zip(ts,before):np.testing.assert_array_equal(array(t),b)
+    assert ptr==[t.data_ptr()for t in ts]

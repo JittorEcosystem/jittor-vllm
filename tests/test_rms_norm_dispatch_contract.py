@@ -108,3 +108,35 @@ def test_partial_tile_launches_complete_block_without_changing_math(monkeypatch,
     src=calls[0][1]['cuda_src']
     assert 'cub::BlockReduce<float, 1024>' in src
     assert 'norm<<<out0->num / '+str(hidden)+', 1024>>>' in src
+
+
+@pytest.mark.parametrize('dtype',['float32','float16','bfloat16'])
+def test_unweighted_fused_identity_weight_and_copy_targets(call,monkeypatch,dtype):
+    import sys
+    x,residual=Tensor((3,128),dtype),Tensor((3,128),dtype)
+    weight=object();normalized=object();carried=object();seen=[]
+    monkeypatch.setitem(sys.modules,'torch',SimpleNamespace(ones=lambda size,**kwargs:seen.append(('ones',size,kwargs))or weight))
+    monkeypatch.setattr(ops.jt,'nn',SimpleNamespace(fused_add_rms_norm=lambda *args:seen.append(('fused',args))or(normalized,carried)),raising=False)
+    assert ops._fused_add_rms_norm(x,residual,None,1e-6)is None
+    assert seen==[('ones',128,dict(dtype=dtype,device='cuda:0')),('fused',(x,residual,weight,1e-6))]
+    assert x.copies==[normalized]and residual.copies==[carried]
+
+
+@pytest.mark.parametrize('case',['weighted','backend','cpu','dtype','device','shape','strided','rank','epsilon','empty'])
+def test_unweighted_fused_unverified_domain_keeps_primitive(call,monkeypatch,case):
+    x,residual=Tensor((3,128)),Tensor((3,128));weight=None;eps=1e-6
+    if case=='weighted':weight=object()
+    if case=='backend':monkeypatch.setattr(ops.jt,'capability',SimpleNamespace(accelerator=lambda n:SimpleNamespace(enabled=True,evidence={'build_backend':'rocm'})))
+    if case=='cpu':x.is_cuda=False
+    if case=='dtype':x.dtype=residual.dtype='int32'
+    if case=='device':residual.device='cuda:1'
+    if case=='shape':residual.shape=(4,128)
+    if case=='strided':x.dense=False
+    if case=='rank':x.shape=residual.shape=(2,3,128)
+    if case=='epsilon':eps=-1.
+    if case=='empty':x.shape=residual.shape=(0,128)
+    seen=[]
+    def original(*args):seen.append(args);raise RuntimeError('original primitive')
+    monkeypatch.setattr(ops.jt,'nn',SimpleNamespace(fused_add_rms_norm=original),raising=False)
+    with pytest.raises(RuntimeError,match='original primitive'):ops._fused_add_rms_norm(x,residual,weight,eps)
+    assert seen==[(x,residual,weight,eps)]and x.copies==residual.copies==[]
