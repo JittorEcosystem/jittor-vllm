@@ -144,11 +144,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -390,11 +390,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -641,11 +641,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -824,11 +824,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -2162,11 +2162,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -2360,11 +2360,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -2540,11 +2540,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -2711,11 +2711,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -2875,11 +2875,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -3075,11 +3075,11 @@
           },
           "scope": "TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           },
           "previous_baseline": {
@@ -3259,11 +3259,11 @@
           },
           "scope": "Selected E5V1 original only; whole seven-source task remainsPARTIAL",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -3401,11 +3401,11 @@
             "reference_command": "Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -3568,11 +3568,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -3812,11 +3812,11 @@
             "scope": "All30 printed numeric Logprob/cumulative values; all4 complete returned sequences; one originalrequest0 strict firstPrefill FP32 row, full151936 values. OtherRawsteps/Processed/KVbytes NOT_COLLECTED."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -4048,11 +4048,11 @@
           },
           "scope": "Original --no-rewrite proxy; public ec_both full-model E + ec_consumer PD, Qwen3VL2BFP16TP1eager, same JPEG/processorresize,32768modelcapacity/4GiBKV each, E default1 and PD16cap/nonstream+stream. Not dedicated Encoder-only or either full shell/benchmark.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -4227,11 +4227,11 @@
             "scope": "Firstactualprefillcomputed0/decodecomputed224each151936FP32Raw, matchedfullprompt/residualinput/positions/row/stage/dtype; plus complete112paired on-diskKVpayloads/53215232FP32elements. Fourcompleteuseroutputs retained. LaterRaw/Processed/Logprobs/destinationCUDAKVbytes NOT_COLLECTED."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -5063,11 +5063,11 @@
             "scope": "Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 elements), matched by internal request ordinal, exact source batch row, token history, position and stage. All 56 frozen serialized F32 KV payload pairs (85,327,872 elements) separately decoded and compared; not post-injection GPU arrays. Later Raw/Processed/Logprobs and duplicate APC block pointers NOT_COLLECTED. Observed zero error is not a general bitwise guarantee."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -5245,11 +5245,11 @@
             "scope": "Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 elements), matched by internal request ordinal, exact source batch row, token history, position and stage. All 56 frozen serialized F32 KV payload pairs (85,327,872 elements) separately decoded and compared; not post-injection GPU arrays. Later Raw/Processed/Logprobs and duplicate APC block pointers NOT_COLLECTED. Observed zero error is not a general bitwise guarantee."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -5889,11 +5889,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -6071,11 +6071,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -6281,11 +6281,11 @@
             "b_r283_jittor_directed_batch_order"
           ],
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -6456,11 +6456,11 @@
             "scope": "Full151936vocabulary first generated-position actualFP16 Raw only, matched original37Token prompt/positions0..36/row0/stage/dtype. Later Raw/Processed/Logprobs/KV NOT_COLLECTED; no fresh long input or full131K/1M proof."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -6682,11 +6682,11 @@
             "reason": "Existing task contract validates integer/string cache event protocol, real prefix caching/eviction/reset and direct replay; complete discrete event/Token comparison performed. No floating model accuracy or KV-byte numerical claim; Raw/Logprobs/tensor nonfinite NOT_COLLECTED, no new numeric threshold."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -6861,11 +6861,11 @@
           "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -7036,11 +7036,11 @@
           "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -7211,11 +7211,11 @@
           "scope": "Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed",
           "coverage_complete": true,
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -7467,11 +7467,11 @@
             "reason": "Existing official scheduling/protocol contract;originalSDKdoesnotreturnTokenIDs or RawLogits;fulltext/control/timing/waits retained,no numericmodelclaim"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -7663,11 +7663,11 @@
             "reason": "Existing scheduling/protocol contract. No Raw/Processed/logprobs/KVarrays collected and no modelnumericalaccuracy assertion. FullTokens/text/control/timing/lifecycle retained; originalstochasticdifferences not thresholdFAIL."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -7862,11 +7862,11 @@
             "b_r249_jittor_profiling_both"
           ],
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -8150,11 +8150,11 @@
             "scope": "FullBF16producerarrays, originalcompleteacceptedTokens/text, and2originalactualfirstschedulerFP16Rawrows for thissource; not all3offlinebatchrows orlatersteps. Supplementalonline2requests/Rawseparate."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -8329,11 +8329,11 @@
             "scope": "FullBF16producerarrays, originalcompleteacceptedTokens/text, and2originalactualfirstschedulerFP16Rawrows for thissource; not all3offlinebatchrows orlatersteps. Supplementalonline2requests/Rawseparate."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -8541,11 +8541,11 @@
             "scope": "954 printed numericLP values+full5 accepted sequences+strict1x151936firstPrefillRaw, differences/nonfinite/ranks/context explicit"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -9032,11 +9032,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_bfloat16"
+              "pr211_b_r4715_jittor_current_bfloat16"
             ]
           }
         },
@@ -9311,11 +9311,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -9504,11 +9504,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -9932,11 +9932,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -10349,11 +10349,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_bfloat16"
+              "pr211_b_r4715_jittor_current_bfloat16"
             ]
           }
         },
@@ -10641,11 +10641,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -10823,11 +10823,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -11119,11 +11119,11 @@
           ],
           "l1_status": "PASS_ALL_8_ORIGINAL_DECLARED_CONDITIONS",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_bfloat16"
+              "pr211_b_r4715_jittor_current_bfloat16"
             ]
           }
         },
@@ -11392,11 +11392,11 @@
             "scope": "All four original prompts/default16/temp.8/topp.95/seedNone and actualtypedmetric snapshot. Counters against actualoutputs; hist buckets/count/sum finite and consistent. Only explicitly listed paired firstPrefill FP32 Raw rows matched by actualpromptIDs/positions/stage/dtype/logitsindices/selectedrow/requestIDs; every missingNative row is reported. LaterRaw/Processed/Logprobs/KVbytes NOT_COLLECTED. Duration values retained as observations without equality/performance conditions. Non-speculative Vector branch not claimed if noVector emitted."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -11548,11 +11548,11 @@
           },
           "scope": "TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -12084,11 +12084,11 @@
             "scope": "Complete returned2x384 SDK final vectors; transport wire NOT_COLLECTED"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -12221,11 +12221,11 @@
             "reference_command": "Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -12369,11 +12369,11 @@
             "reference_command": "Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -12581,11 +12581,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_bfloat16"
+              "pr211_b_r4715_jittor_current_bfloat16"
             ]
           }
         },
@@ -12720,11 +12720,11 @@
           },
           "scope": "Complete selected two-source VisionEmbeddingworkflow, all3modalities, fullvectors audited; not universalmodel/quality/determinism.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_bfloat16"
+              "pr211_b_r4715_jittor_current_bfloat16"
             ]
           }
         },
@@ -13193,11 +13193,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -13355,11 +13355,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -14003,11 +14003,11 @@
             "reference_command": "Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -14255,25 +14255,96 @@
       "catalog_refs": [
         "example:examples/pooling/token_classify/forced_alignment_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "device": "NVIDIA GeForce RTX 4090",
+        "execution": "IndependentNative/Jittor environments,sequentialphysicalGPU5;actualCoref998andallfourCoreexits0.",
+        "resource_config": "ExplicitKV512MiB/2336tokens;publicgpuutil0.35;Nativeoffline0.92reference reusewithfixedKVsourceeffectproof."
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-ForcedAligner-0.6B",
+          "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+          "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+          "file_manifest_artifact": "private-evidence:support-forced-aligner-admission-b2-20261126-r1/MODEL_READY.json",
+          "file_manifest_sha256": "d7257fc659c24e4ddac186cf854b210aa679c2dba41a001bf326c6cb1cf59978"
+        }
+      ],
+      "parameters": {
+        "model": "Qwen/Qwen3-ForcedAligner-0.6B",
+        "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+        "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+        "dtype": "float32",
+        "tp": 1,
+        "runner": "pooling",
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "seed": 0,
+        "hf_overrides": {
+          "architectures": [
+            "Qwen3ASRForcedAlignerForTokenClassification"
+          ]
+        },
+        "words": [
+          "Hello",
+          "world"
+        ],
+        "audio_samples": 80000,
+        "audio_sample_rate": 16000,
+        "classify_num": 5000,
+        "timestamp_segment_time_ms": 80,
+        "official_sources": {
+          "examples/pooling/token_classify/forced_alignment_offline.py": "c181d30a37b3491373f5b4bdcba3bb202e3241bc6e5023dad68ebdfe088adff6"
+        },
+        "input": "One originalHello/world5secondssilent16000Hzaudio;expanded73tokens,fourtimestamppositions;offlinefloat32silence/onlineoriginalint16WAV."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/token_classify/forced_alignment_offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native PyTorch vLLM",
+        "run_id": "b_r4715_native_forced_alignment_offline",
+        "comparison": "Same verifiedcheckpoint/tokenizer/input/dtype/TP/eager/attention/KV. CPUint64byteexportonlyAdapterchange;allcomputedmodelsourceunchanged. CompleteactivatedscoreL2;stateprovenanceanduncollectedactualbuffersdisclosed."
+      },
+      "tolerances": {
+        "l2": "DescriptivecompleteMax/Mean/P99/RMSE/relative/NF; no newatol/rtol or numericthresholdPASS."
+      },
+      "device_execution": {
+        "devices": [
+          "cuda:0"
+        ],
+        "model_dtype": "float32",
+        "fallback_before": 0,
+        "fallback_after": 0,
+        "Core_SHA256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+        "actual_model_class": "Qwen3ASRForcedAlignerForTokenClassification"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r4715_native_forced_alignment_offline",
+        "b_r4715_jittor_forced_alignment_offline",
+        "private-evidence:support-next-formal-pass-independent-b-r4715/INDEPENDENT_COMPLETE_FORCED_ALIGNMENT_FUNCTION_REVIEW.json",
+        "private-evidence:support-forced-aligner-admission-b2-20261126-r1/FINAL_FORCED_ALIGNMENT_PASS_CANDIDATE_HANDOFF.json"
+      ],
+      "limitations": [
+        "Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.",
+        "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.",
+        "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.",
+        "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.",
+        "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-26",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -14282,7 +14353,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r4715_jittor_forced_alignment_offline",
+          "coverage_complete": true,
+          "l1_status": "PASS_ORIGINAL_MAIN_ALL_DECLARED_INPUT_AND_LIFECYCLE_CHECKS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full73x5000activatedclassscores,argmax/timestampmapping;completeabsolute/relative/NFaudit. No newnumericalthreshold;actualbuffersnotdumped/sourceprovenanceretained."
+          },
+          "selection": {
+            "reason": "Bothunchangedofficialofflineandonline sourcesrunatfixedoriginalmodel/inputs;actualCUDAzeroFallbackandallnormalexitsevidenced;fullfunction independentreviewpassed.",
+            "target_level": "L2",
+            "command": "Originalofflinemain via frozenread-onlyobserver; completeactualcommandinrunreceipt.",
+            "reference_command": "Sameoriginalmain/input/checkpoint/calculationconfigurationinindependentNativeenvironment;resource-onlyutil0.92/0.35differencedisclosedwithfixedKVsourceproof."
+          },
+          "scope": "Complete declared originalForcedAlignmenttask; noaudioqualitybenchmark or expandedmodelclaim."
         },
         "rocm": {
           "status": "unverified"
@@ -14290,7 +14378,13 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_source_main_complete",
+        "original_silence_prompt_and_timestamp_mapping_complete",
+        "same_computation_configuration_native_jittor_descriptive_audit",
+        "actual_cuda_zero_fallback_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/pooling/token_classify/forced_alignment_online.py",
@@ -14298,25 +14392,96 @@
       "catalog_refs": [
         "example:examples/pooling/token_classify/forced_alignment_online.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "device": "NVIDIA GeForce RTX 4090",
+        "execution": "IndependentNative/Jittor environments,sequentialphysicalGPU5;actualCoref998andallfourCoreexits0.",
+        "resource_config": "ExplicitKV512MiB/2336tokens;publicgpuutil0.35;Nativeoffline0.92reference reusewithfixedKVsourceeffectproof."
+      },
+      "models": [
+        {
+          "checkpoint": "Qwen/Qwen3-ForcedAligner-0.6B",
+          "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+          "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+          "file_manifest_artifact": "private-evidence:support-forced-aligner-admission-b2-20261126-r1/MODEL_READY.json",
+          "file_manifest_sha256": "d7257fc659c24e4ddac186cf854b210aa679c2dba41a001bf326c6cb1cf59978"
+        }
+      ],
+      "parameters": {
+        "model": "Qwen/Qwen3-ForcedAligner-0.6B",
+        "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+        "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+        "dtype": "float32",
+        "tp": 1,
+        "runner": "pooling",
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "seed": 0,
+        "hf_overrides": {
+          "architectures": [
+            "Qwen3ASRForcedAlignerForTokenClassification"
+          ]
+        },
+        "words": [
+          "Hello",
+          "world"
+        ],
+        "audio_samples": 80000,
+        "audio_sample_rate": 16000,
+        "classify_num": 5000,
+        "timestamp_segment_time_ms": 80,
+        "official_sources": {
+          "examples/pooling/token_classify/forced_alignment_online.py": "6235c0113d5f85826ca5e564cf08b66ceac7ace706fe9c276b057419b35bd07d"
+        },
+        "input": "One originalHello/world5secondssilent16000Hzaudio;expanded73tokens,fourtimestamppositions;offlinefloat32silence/onlineoriginalint16WAV."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/token_classify/forced_alignment_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Native PyTorch vLLM",
+        "run_id": "b_r4715_native_forced_alignment_online",
+        "comparison": "Same verifiedcheckpoint/tokenizer/input/dtype/TP/eager/attention/KV. CPUint64byteexportonlyAdapterchange;allcomputedmodelsourceunchanged. CompleteactivatedscoreL2;stateprovenanceanduncollectedactualbuffersdisclosed."
+      },
+      "tolerances": {
+        "l2": "DescriptivecompleteMax/Mean/P99/RMSE/relative/NF; no newatol/rtol or numericthresholdPASS."
+      },
+      "device_execution": {
+        "devices": [
+          "cuda:0"
+        ],
+        "model_dtype": "float32",
+        "fallback_before": 0,
+        "fallback_after": 0,
+        "Core_SHA256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+        "actual_model_class": "Qwen3ASRForcedAlignerForTokenClassification"
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r4715_native_forced_alignment_online",
+        "b_r4715_jittor_forced_alignment_online",
+        "private-evidence:support-next-formal-pass-independent-b-r4715/INDEPENDENT_COMPLETE_FORCED_ALIGNMENT_FUNCTION_REVIEW.json",
+        "private-evidence:support-forced-aligner-admission-b2-20261126-r1/FINAL_FORCED_ALIGNMENT_PASS_CANDIDATE_HANDOFF.json"
+      ],
+      "limitations": [
+        "Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.",
+        "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.",
+        "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.",
+        "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.",
+        "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-26",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -14325,7 +14490,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_r4715_jittor_forced_alignment_online",
+          "coverage_complete": true,
+          "l1_status": "PASS_ORIGINAL_MAIN_ALL_DECLARED_INPUT_AND_LIFECYCLE_CHECKS",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Full73x5000activatedclassscores,argmax/timestampmapping;completeabsolute/relative/NFaudit. No newnumericalthreshold;actualbuffersnotdumped/sourceprovenanceretained."
+          },
+          "selection": {
+            "reason": "Bothunchangedofficialofflineandonline sourcesrunatfixedoriginalmodel/inputs;actualCUDAzeroFallbackandallnormalexitsevidenced;fullfunction independentreviewpassed.",
+            "target_level": "L2",
+            "command": "Originalonlinemain via frozenread-onlyobserver; completeactualcommandinrunreceipt.",
+            "reference_command": "Sameoriginalmain/input/checkpoint/calculationconfigurationinindependentNativeenvironment;resource-onlyutil0.92/0.35differencedisclosedwithfixedKVsourceproof."
+          },
+          "scope": "Complete declared originalForcedAlignmenttask; noaudioqualitybenchmark or expandedmodelclaim."
         },
         "rocm": {
           "status": "unverified"
@@ -14333,7 +14515,13 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_source_main_complete",
+        "original_silence_prompt_and_timestamp_mapping_complete",
+        "same_computation_configuration_native_jittor_descriptive_audit",
+        "actual_cuda_zero_fallback_normal_lifecycle"
+      ]
     },
     {
       "id": "example:examples/pooling/token_classify/ner_offline.py",
@@ -14483,11 +14671,11 @@
             "scope": "Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -14654,11 +14842,11 @@
             "scope": "Completeactualreturned14x37classification probabilities, FP32modelcompute; onlineJSONnumbersstoredfloat64foraudit. Nointernalpreactivation/vocabRaw/onlineIDtensorpositions orquality/performanceclaim."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -14955,11 +15143,11 @@
           },
           "scope": "SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -15086,11 +15274,11 @@
           },
           "scope": "SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -15418,11 +15606,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -15598,11 +15786,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -15778,11 +15966,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -15958,11 +16146,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -16646,11 +16834,11 @@
             "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_bfloat16"
+              "pr211_b_r4715_jittor_current_bfloat16"
             ]
           }
         },
@@ -16842,11 +17030,11 @@
             "scope": "Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagefeatures/linearbatchpositions/row/stage/dtype matched. No laterRaw/Processed/LP/KV/universalthreshold or bitwise/performance claim."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -16997,11 +17185,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -17150,11 +17338,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -17475,11 +17663,11 @@
             "scope": "Only this auto source initial uncached firstPrefill151936FP16 Raw + all3 accepted sequences; laterRaw NC."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -17654,11 +17842,11 @@
             "reason": "Complete accepted IDs/tools/finish/history paired; this source firstPrefillRaw NOT_COLLECTED, no numeric Raw claim or model rerun."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -17794,11 +17982,11 @@
           },
           "scope": "Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -17934,11 +18122,11 @@
           },
           "scope": "Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -18156,11 +18344,11 @@
             "reason": "Complete accepted IDs/tools/finish/history paired; this source firstPrefillRaw NOT_COLLECTED, no numeric Raw claim or model rerun."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float16"
+              "pr211_b_r4715_jittor_current_float16"
             ]
           }
         },
@@ -25454,11 +25642,11 @@
             "scope": "6 strictly matched commonprefix Raw/Processed/prehead rows;remaining10notcrosspaired;32choicesNativeKernelreplay;allnumerical/startupcaveats retained"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-recorded-dtype",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_bfloat16"
+              "pr211_b_r4715_jittor_current_bfloat16"
             ]
           }
         },
@@ -34235,11 +34423,11 @@
             "reason": "No-RoPE ABI copies16bit storage without arithmetic; complete raw bit payload/caller backing comparisons are recorded separately, not fullmodel floating numerical acceptance."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -34433,11 +34621,11 @@
             "reference_command": "python <private-controller> native merge_runtime"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -34628,11 +34816,11 @@
             "reference_command": "Same original nodes/deterministic fixtures in independent Native environment"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -35896,11 +36084,11 @@
             "reference_command": "python <private-controller> native rmsnorm_reference_valid"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -39620,11 +39808,11 @@
             "reason": "Official integerexact own-reference assertions audited;full48sameinputintegerarraydescriptive metrics separately recorded in b_r208_jittor_batched_moe_storage, not floatingmodel outputs."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -43318,11 +43506,11 @@
             "reference_command": "Same officialnodes and deterministicfixtures in independent Native environment"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -79097,11 +79285,11 @@
             "reference_command": "python <private-controller> native official_numeric"
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "unchanged-api-contract",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -85194,11 +85382,11 @@
             "scope": "All156 actual returned sampled/commonTop2 Logprob numeric elements across four invocations, strict matching full generated Token IDs and prompt/history. No threshold, no laterRaw/Processed/KV claim."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -85377,11 +85565,11 @@
             "scope": "Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 elements), matched by internal request ordinal, exact source batch row, token history, position and stage. All 56 frozen serialized F32 KV payload pairs (85,327,872 elements) separately decoded and compared; not post-injection GPU arrays. Later Raw/Processed/Logprobs and duplicate APC block pointers NOT_COLLECTED. Observed zero error is not a general bitwise guarantee."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -85750,11 +85938,11 @@
             "b_r261_jittor_opentelemetry"
           ],
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -86153,11 +86341,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -86447,11 +86635,11 @@
             "reason": "This task claims logging behavior and endpoint access filtering; generation is a liveness check, not a numerical-correctness claim."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -86616,11 +86804,11 @@
             }
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -86798,11 +86986,11 @@
           },
           "scope": "Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -86961,11 +87149,11 @@
           },
           "scope": "Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -87101,11 +87289,11 @@
           },
           "scope": "Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run.",
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
@@ -87305,11 +87493,11 @@
             "scope": "DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selectedShareGPTrequests/max32/rate3; real5sscrape/datasource/import/all27originalexpr queries. Full151936FP32Raw firstactualrequest firstgeneratedposition only. LaterRaw/Processed/LP/KV NOT_COLLECTED. CompleteAPIaccepted4outputs retained; latencymetrics are observations not cleanperformance comparisons."
           },
           "version_review": {
-            "current_adapter_commit": "a13b6f8cff1f74ccf442eec17398a9a242146d76",
+            "current_adapter_commit": "7e719698dfc3ce01baa9a354909601cb3cfa19da",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "pr210_b_r4714_jittor_current_float32"
+              "pr211_b_r4715_jittor_current_float32"
             ]
           }
         },
