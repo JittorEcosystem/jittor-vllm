@@ -1793,7 +1793,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`4984af1`](https://github.com/JittorEcosystem/jittor-vllm/commit/4984af1d27905e8eae492cc9462019aa866ecbed)
+- vLLM 集成: [`2ca2a43`](https://github.com/JittorEcosystem/jittor-vllm/commit/2ca2a43d7e125963e1bced2e48940638eb440799)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -18710,5 +18710,101 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 离散输出：{"generation_Token": "N/A puretokenclassify", "input_Token_IDs": "Complete all original inputs match", "positions": "ActualInputBatch and positions match; no padding rows included", "request_order": "4offlineor2online originalorder preserved; actual rowreqids traced"}
 非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
 
+
+<a id="execution-pr169-b-r4780-native-weighted-storage-float32"></a>
+
+### PyTorch：pr169 b r4780 native weighted storage float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-native-weighted-storage-float16"></a>
+
+### PyTorch：pr169 b r4780 native weighted storage float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-native-weighted-storage-bfloat16"></a>
+
+### PyTorch：pr169 b r4780 native weighted storage bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-jittor-weighted-storage-float32"></a>
+
+### Jittor：pr169 b r4780 jittor weighted storage float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-jittor-weighted-storage-float16"></a>
+
+### Jittor：pr169 b r4780 jittor weighted storage float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-jittor-weighted-storage-bfloat16"></a>
+
+### Jittor：pr169 b r4780 jittor weighted storage bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

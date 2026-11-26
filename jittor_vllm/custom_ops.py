@@ -268,8 +268,8 @@ def _fused_add_rms_norm(x, residual, weight, epsilon):
     normalised, carried = jt.nn.fused_add_rms_norm(x, residual, weight, epsilon)
     # Both are written back in place: vLLM reads the normalised activations
     # from `input` and hands `residual` on to the next layer.
-    x.assign(normalised)
-    residual.assign(carried)
+    x.copy_(normalised)
+    residual.copy_(carried)
 
 
 def _rotary_embedding(positions, query, key, head_size, cos_sin_cache, is_neox,
