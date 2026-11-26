@@ -781,9 +781,23 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r4715 jittor token reward offline](#execution-b-r4715-jittor-token-reward-offline)<br>[Jittor：b r4715 jittor token reward online](#execution-b-r4715-jittor-token-reward-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/pooling/reward/token_reward_offline.py` | {"models": [{"checkpoint": "internlm/internlm2-1_8b-reward", "file_manifest_artifact": "private-evidence:support-token-reward-admission-b2-20261126-r1/MODEL_READY.json", "file_manifest_sha256": "b7cc4513e0af9c49e8d276278c84b76cdb55505415e336a7c4d245e2f0a7de46", "revision": "25f3593492ab4625ce00fce8c5e67802d6e702ca"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.35, "head_dtype": "float32", "input": ["Hello, my name is", "The president of the United States is", "The capital of France is", "The future of AI is"], "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 1, "model": "internlm/internlm2-1_8b-reward", "model_file_manifest_sha256": "b7cc4513e0af9c49e8d276278c84b76cdb55505415e336a7c4d245e2f0a7de46", "official_sources": {"examples/pooling/reward/token_reward_offline.py": "511d7c79aab97fe6efbb4a6dc783ac604c97bb744f85f068e0e0f2675d2e98d3"}, "pp": 1, "revision": "25f3593492ab4625ce00fce8c5e67802d6e702ca", "reward_token_id": 92527, "runner": "pooling", "seed": 0, "task": "token_classify", "tokenizer_backend_actual": "CachedTokenizersBackend via fixed vLLM registry override", "tokenizer_mode_requested": "slow", "tp": 1, "vocab_size": 92544, "weight_sha256": ["b0cbcdad5899d93dd653a4bf7fdf65e1d9668aaf61c0d5d41be1529e96b902ea", "6421a9ec59b5e7b127c1b99fb80b88e5e013a9f2769a2f3000b8c99c99ad4630"]}} | {"backend": "Native PyTorch vLLM", "comparison": "Same fixed checkpoint/tokenizer/input/dtype/TP/eager/TRITON configuration; complete full values and request row mapping.", "run_id": "b_r4715_native_token_reward_offline"}; {"l2": "Descriptive Max/Mean/P99/RMSE/relative/nonfinite, no new atol/rtol or numeric threshold."} | 98dff2a / 2e46cfc / 4984af1 | ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."] |
+| `example:examples/pooling/reward/token_reward_online.py` | {"models": [{"checkpoint": "internlm/internlm2-1_8b-reward", "file_manifest_artifact": "private-evidence:support-token-reward-admission-b2-20261126-r1/MODEL_READY.json", "file_manifest_sha256": "b7cc4513e0af9c49e8d276278c84b76cdb55505415e336a7c4d245e2f0a7de46", "revision": "25f3593492ab4625ce00fce8c5e67802d6e702ca"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "gpu_memory_utilization": 0.35, "head_dtype": "float32", "input": {"chat_messages": [{"content": [{"text": "vLLM is great!", "type": "text"}], "role": "user"}], "completion": "vLLM is great!"}, "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 1, "model": "internlm/internlm2-1_8b-reward", "model_file_manifest_sha256": "b7cc4513e0af9c49e8d276278c84b76cdb55505415e336a7c4d245e2f0a7de46", "official_sources": {"examples/pooling/reward/token_reward_online.py": "90c3282ee5babb268e6eb6714d2fc82d0da0ab46a458998d895ccbd6399c7be2"}, "pp": 1, "revision": "25f3593492ab4625ce00fce8c5e67802d6e702ca", "reward_token_id": 92527, "runner": "pooling", "seed": 0, "task": "token_classify", "tokenizer_backend_actual": "CachedTokenizersBackend via fixed vLLM registry override", "tokenizer_mode_requested": "slow", "tp": 1, "vocab_size": 92544, "weight_sha256": ["b0cbcdad5899d93dd653a4bf7fdf65e1d9668aaf61c0d5d41be1529e96b902ea", "6421a9ec59b5e7b127c1b99fb80b88e5e013a9f2769a2f3000b8c99c99ad4630"]}} | {"backend": "Native PyTorch vLLM", "comparison": "Same fixed checkpoint/tokenizer/input/dtype/TP/eager/TRITON configuration; complete full values and request row mapping.", "run_id": "b_r4715_native_token_reward_online"}; {"l2": "Descriptive Max/Mean/P99/RMSE/relative/nonfinite, no new atol/rtol or numeric threshold."} | 98dff2a / 2e46cfc / 4984af1 | ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."] |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/pooling/reward/token_reward_offline.py` / cuda | reason: Both original offline/online sources complete at originalmodel and all originalinputs; actualCUDAzeroFallbacknormalexits; independent completefunctionreview.; target_level: L2; command: Unmodified officialofflinemain via frozen transparent observer; exact command in runreceipt.; reference_command: Same original source/input/checkpoint/config in independent Native environment; Nativeofflineactual4c69 explicitly reused. | 通过; ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."]; Complete declared original Token Reward officialtask; no expandedmodel,dtype,training,distributedorperformanceclaim. |
+| `example:examples/pooling/reward/token_reward_online.py` / cuda | reason: Both original offline/online sources complete at originalmodel and all originalinputs; actualCUDAzeroFallbacknormalexits; independent completefunctionreview.; target_level: L2; command: Unmodified officialonlinemain via frozen transparent observer; exact command in runreceipt.; reference_command: Same original source/input/checkpoint/config in independent Native environment; Nativeofflineactual4c69 explicitly reused. | 通过; ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."]; Complete declared original Token Reward officialtask; no expandedmodel,dtype,training,distributedorperformanceclaim. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-speech-to-text-openai"></a>
 
@@ -1779,7 +1793,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`7e71969`](https://github.com/JittorEcosystem/jittor-vllm/commit/7e719698dfc3ce01baa9a354909601cb3cfa19da)
+- vLLM 集成: [`4984af1`](https://github.com/JittorEcosystem/jittor-vllm/commit/4984af1d27905e8eae492cc9462019aa866ecbed)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -18522,6 +18536,178 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 | activated_classification_probabilities (float32) | 0.0002796053886413574 | 6.54037931689527e-08 | 2.147462510038201e-07 | 1.5402625770546518e-06 | 0.002247316704788847 |
 
 离散输出：{"argmax_rows_equal": 73, "generation_tokens": "N/A tokenclassification", "online_actual_Core_input_token_ids": "NOT_COLLECTED; originalclientmappingandactualusage73audited", "rows": 73, "timestamp_bins": [0, 2, 2, 24], "timestamp_ms": [0, 160, 160, 1920], "timestamp_rows": [68, 69, 71, 72]}
+非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-pr212-b-r4715-native-maintenance-float16"></a>
+
+### PyTorch：pr212 b r4715 native maintenance float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr212-b-r4715-native-maintenance-bfloat16"></a>
+
+### PyTorch：pr212 b r4715 native maintenance bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr212-b-r4715-native-maintenance-float32"></a>
+
+### PyTorch：pr212 b r4715 native maintenance float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr212-b-r4715-jittor-maintenance-float16"></a>
+
+### Jittor：pr212 b r4715 jittor maintenance float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr212-b-r4715-jittor-maintenance-bfloat16"></a>
+
+### Jittor：pr212 b r4715 jittor maintenance bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr212-b-r4715-jittor-maintenance-float32"></a>
+
+### Jittor：pr212 b r4715 jittor maintenance float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4715-native-token-reward-offline"></a>
+
+### PyTorch：b r4715 native token reward offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r4715-jittor-token-reward-offline"></a>
+
+### Jittor：b r4715 jittor token reward offline
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All complete per-token reward and actual raw v_head vectors; actual147parameter metadata/2048head/97buffer provenance audited. No new numeric threshold or universal bitwise requirement.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| returned_token_reward (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| raw_v_head (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"generation_Token": "N/A puretokenclassify", "input_Token_IDs": "Complete all original inputs match", "positions": "ActualInputBatch and positions match; no padding rows included", "request_order": "4offlineor2online originalorder preserved; actual rowreqids traced"}
+非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r4715-native-token-reward-online"></a>
+
+### PyTorch：b r4715 native token reward online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-b-r4715-jittor-token-reward-online"></a>
+
+### Jittor：b r4715 jittor token reward online
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+All complete per-token reward and actual raw v_head vectors; actual147parameter metadata/2048head/97buffer provenance audited. No new numeric threshold or universal bitwise requirement.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| returned_token_reward (JSON numeric values decoded float64) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| raw_v_head (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：{"generation_Token": "N/A puretokenclassify", "input_Token_IDs": "Complete all original inputs match", "positions": "ActualInputBatch and positions match; no padding rows included", "request_order": "4offlineor2online originalorder preserved; actual rowreqids traced"}
 非有限值：{"Jittor": 0, "Native": 0, "full_masks_equal": true}
 
 
