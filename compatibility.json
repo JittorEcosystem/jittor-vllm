@@ -106,6 +106,13 @@
       "constants": {
         "FRAMEWORK_COMMIT": "0a23c2410cf3571e15200466b4caf4019f90d8cf"
       }
+    },
+    {
+      "module": "jittor_vllm/model_loader.py",
+      "constants": {
+        "_VOCAB_MODULE": "vllm.model_executor.layers.vocab_parallel_embedding",
+        "_VOCAB_SOURCE_SHA256": "9801f63a41b499b4e462ebca6ac8e48566d55b7dbe3f24f90fe144c22a6c6200"
+      }
     }
   ],
   "framework_prerequisites": {
