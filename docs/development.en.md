@@ -175,7 +175,7 @@ Causal calls launch one additional small Triton kernel that zeros only prefix ro
 
 ## Msgpack byte export for scalar pooling results
 
-The public Framework still has a default `flatten()` semantic gap for zero-dimensional tensors. Only at the pinned vLLM `serial_utils.tensor_data` binding, the adapter passes a shared-storage one-element view of CPU FP32 scalar results from the native CUDA backend to the original byte-export helper. The encoder still receives the original scalar object: shape, dtype, thresholds, OOB consumer and wire format remain unchanged. Other shapes, dtypes, output devices and backends retain the original path. Installation checks the helper source/signature and uses transactional rollback; it does not modify Framework or global Tensor methods and does not claim a general flatten fix.
+The public Framework still has a default `flatten()` semantic gap for zero-dimensional tensors. Only at the pinned vLLM `serial_utils.tensor_data` binding, the adapter passes a shared-storage one-element view of CPU FP32 result scalars and INT64 audio-length metadata scalars from the native CUDA backend to the original byte-export helper. The encoder still receives the original scalar object: shape, dtype, thresholds, OOB consumer and wire format remain unchanged. Other shapes, dtypes, output devices and backends retain the original path. Installation checks the helper source/signature and uses transactional rollback; it does not modify Framework or global Tensor methods and does not claim a general flatten fix.
 
 ## MoE expert-output reduction binding
 

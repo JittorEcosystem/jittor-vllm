@@ -1455,9 +1455,23 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — b r4715 jittor forced alignment offline](#execution-b-r4715-jittor-forced-alignment-offline)<br>[Jittor — b r4715 jittor forced alignment online](#execution-b-r4715-jittor-forced-alignment-online) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/pooling/token_classify/forced_alignment_offline.py` | {"models": [{"checkpoint": "Qwen/Qwen3-ForcedAligner-0.6B", "file_manifest_artifact": "private-evidence:support-forced-aligner-admission-b2-20261126-r1/MODEL_READY.json", "file_manifest_sha256": "d7257fc659c24e4ddac186cf854b210aa679c2dba41a001bf326c6cb1cf59978", "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7", "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7"}], "parameters": {"attention_backend": "TRITON_ATTN", "audio_sample_rate": 16000, "audio_samples": 80000, "classify_num": 5000, "dtype": "float32", "enforce_eager": true, "hf_overrides": {"architectures": ["Qwen3ASRForcedAlignerForTokenClassification"]}, "input": "One originalHello/world5secondssilent16000Hzaudio;expanded73tokens,fourtimestamppositions;offlinefloat32silence/onlineoriginalint16WAV.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_batched_tokens": 1024, "max_num_seqs": 1, "model": "Qwen/Qwen3-ForcedAligner-0.6B", "official_sources": {"examples/pooling/token_classify/forced_alignment_offline.py": "c181d30a37b3491373f5b4bdcba3bb202e3241bc6e5023dad68ebdfe088adff6"}, "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7", "runner": "pooling", "seed": 0, "timestamp_segment_time_ms": 80, "tp": 1, "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7", "words": ["Hello", "world"]}} | {"backend": "Native PyTorch vLLM", "comparison": "Same verifiedcheckpoint/tokenizer/input/dtype/TP/eager/attention/KV. CPUint64byteexportonlyAdapterchange;allcomputedmodelsourceunchanged. CompleteactivatedscoreL2;stateprovenanceanduncollectedactualbuffersdisclosed.", "run_id": "b_r4715_native_forced_alignment_offline"}; {"l2": "DescriptivecompleteMax/Mean/P99/RMSE/relative/NF; no newatol/rtol or numericthresholdPASS."} | 98dff2a / 2e46cfc / 7e71969 | ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."] |
+| `example:examples/pooling/token_classify/forced_alignment_online.py` | {"models": [{"checkpoint": "Qwen/Qwen3-ForcedAligner-0.6B", "file_manifest_artifact": "private-evidence:support-forced-aligner-admission-b2-20261126-r1/MODEL_READY.json", "file_manifest_sha256": "d7257fc659c24e4ddac186cf854b210aa679c2dba41a001bf326c6cb1cf59978", "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7", "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7"}], "parameters": {"attention_backend": "TRITON_ATTN", "audio_sample_rate": 16000, "audio_samples": 80000, "classify_num": 5000, "dtype": "float32", "enforce_eager": true, "hf_overrides": {"architectures": ["Qwen3ASRForcedAlignerForTokenClassification"]}, "input": "One originalHello/world5secondssilent16000Hzaudio;expanded73tokens,fourtimestamppositions;offlinefloat32silence/onlineoriginalint16WAV.", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_batched_tokens": 1024, "max_num_seqs": 1, "model": "Qwen/Qwen3-ForcedAligner-0.6B", "official_sources": {"examples/pooling/token_classify/forced_alignment_online.py": "6235c0113d5f85826ca5e564cf08b66ceac7ace706fe9c276b057419b35bd07d"}, "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7", "runner": "pooling", "seed": 0, "timestamp_segment_time_ms": 80, "tp": 1, "weight_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7", "words": ["Hello", "world"]}} | {"backend": "Native PyTorch vLLM", "comparison": "Same verifiedcheckpoint/tokenizer/input/dtype/TP/eager/attention/KV. CPUint64byteexportonlyAdapterchange;allcomputedmodelsourceunchanged. CompleteactivatedscoreL2;stateprovenanceanduncollectedactualbuffersdisclosed.", "run_id": "b_r4715_native_forced_alignment_online"}; {"l2": "DescriptivecompleteMax/Mean/P99/RMSE/relative/NF; no newatol/rtol or numericthresholdPASS."} | 98dff2a / 2e46cfc / 7e71969 | ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."] |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/pooling/token_classify/forced_alignment_offline.py` / cuda | reason: Bothunchangedofficialofflineandonline sourcesrunatfixedoriginalmodel/inputs;actualCUDAzeroFallbackandallnormalexitsevidenced;fullfunction independentreviewpassed.; target_level: L2; command: Originalofflinemain via frozenread-onlyobserver; completeactualcommandinrunreceipt.; reference_command: Sameoriginalmain/input/checkpoint/calculationconfigurationinindependentNativeenvironment;resource-onlyutil0.92/0.35differencedisclosedwithfixedKVsourceproof. | Verified; ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."]; Complete declared originalForcedAlignmenttask; noaudioqualitybenchmark or expandedmodelclaim. |
+| `example:examples/pooling/token_classify/forced_alignment_online.py` / cuda | reason: Bothunchangedofficialofflineandonline sourcesrunatfixedoriginalmodel/inputs;actualCUDAzeroFallbackandallnormalexitsevidenced;fullfunction independentreviewpassed.; target_level: L2; command: Originalonlinemain via frozenread-onlyobserver; completeactualcommandinrunreceipt.; reference_command: Sameoriginalmain/input/checkpoint/calculationconfigurationinindependentNativeenvironment;resource-onlyutil0.92/0.35differencedisclosedwithfixedKVsourceproof. | Verified; ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."]; Complete declared originalForcedAlignmenttask; noaudioqualitybenchmark or expandedmodelclaim. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-generate-trace-replay-offline-py"></a>
 
@@ -1765,7 +1779,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`a13b6f8`](https://github.com/JittorEcosystem/jittor-vllm/commit/a13b6f8cff1f74ccf442eec17398a9a242146d76)
+- vLLM integration: [`7e71969`](https://github.com/JittorEcosystem/jittor-vllm/commit/7e719698dfc3ce01baa9a354909601cb3cfa19da)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -18340,5 +18354,175 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 | Original test file | Selected nodes |
 |---|---|
 | [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr211-b-r4715-native-current-float16"></a>
+
+### PyTorch — pr211 b r4715 native current float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr211-b-r4715-native-current-bfloat16"></a>
+
+### PyTorch — pr211 b r4715 native current bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr211-b-r4715-native-current-float32"></a>
+
+### PyTorch — pr211 b r4715 native current float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr211-b-r4715-jittor-current-float16"></a>
+
+### Jittor — pr211 b r4715 jittor current float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr211-b-r4715-jittor-current-bfloat16"></a>
+
+### Jittor — pr211 b r4715 jittor current bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-pr211-b-r4715-jittor-current-float32"></a>
+
+### Jittor — pr211 b r4715 jittor current float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/ir/test_layernorm.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/ir/test_layernorm.py) | 1 |
+
+<a id="execution-b-r4715-native-forced-alignment-offline"></a>
+
+### PyTorch — b r4715 native forced alignment offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r4715-jittor-forced-alignment-offline"></a>
+
+### Jittor — b r4715 jittor forced alignment offline
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRaw/ProcessedLMlogits. Checkpoint/sourceinvariantprovenance,actualsame-runcompleteparameters/privatebuffersNOT_COLLECTED;no fabricatedstateequality or numericalthreshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| activated_classification_probabilities (float32) | 0.0002796053886413574 | 6.54037931689527e-08 | 2.147462510038201e-07 | 1.5402625770546518e-06 | 0.002247316704788847 |
+
+Discrete: {"argmax_rows_equal": 73, "generation_tokens": "N/A tokenclassification", "online_actual_Core_input_token_ids": "Actualexpanded73TokenIDsidentical", "rows": 73, "timestamp_bins": [0, 2, 2, 24], "timestamp_ms": [0, 160, 160, 1920], "timestamp_rows": [68, 69, 71, 72]}
+Nonfinite: {"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
+
+<a id="execution-b-r4715-native-forced-alignment-online"></a>
+
+### PyTorch — b r4715 native forced alignment online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-b-r4715-jittor-forced-alignment-online"></a>
+
+### Jittor — b r4715 jittor forced alignment online
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRaw/ProcessedLMlogits. Checkpoint/sourceinvariantprovenance,actualsame-runcompleteparameters/privatebuffersNOT_COLLECTED;no fabricatedstateequality or numericalthreshold.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| activated_classification_probabilities (float32) | 0.0002796053886413574 | 6.54037931689527e-08 | 2.147462510038201e-07 | 1.5402625770546518e-06 | 0.002247316704788847 |
+
+Discrete: {"argmax_rows_equal": 73, "generation_tokens": "N/A tokenclassification", "online_actual_Core_input_token_ids": "NOT_COLLECTED; originalclientmappingandactualusage73audited", "rows": 73, "timestamp_bins": [0, 2, 2, 24], "timestamp_ms": [0, 160, 160, 1920], "timestamp_rows": [68, 69, 71, 72]}
+Nonfinite: {"Jittor": 0, "Native": 0, "full_masks_equal": true}
+
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

@@ -47,3 +47,34 @@ def test_out_of_band_consumer_keeps_original_scalar_object():
     parts=encoder.encode(tensor)
     assert consumer.messages==1 and consumer.seen==[tensor]
     assert tuple(consumer.seen[0].shape)==() and len(parts)==1
+
+
+@pytest.mark.parametrize('value',[500,0,-1,2**63-1,-2**63])
+@pytest.mark.parametrize('threshold',[0,256])
+def test_cpu_int64_audio_scalar_roundtrip_wire_shape_and_lifetime(value,threshold):
+    tensor=torch.tensor(value,dtype=torch.int64,device='cpu')
+    original_shape=tuple(tensor.shape);ptr=tensor.data_ptr()
+    view=tensor.reshape(1)
+    assert view.data_ptr()==ptr
+    parts=MsgpackEncoder(size_threshold=threshold).encode(tensor)
+    assert tuple(tensor.shape)==original_shape==() and tensor.data_ptr()==ptr
+    decoded=MsgpackDecoder(torch.Tensor).decode(parts)
+    assert tuple(decoded.shape)==() and decoded.dtype==torch.int64
+    assert decoded.numpy().tobytes()==struct.pack('q',value)
+    assert tensor.item()==value
+    if threshold==0:
+        del tensor,view;gc.collect()
+        assert bytes(parts[1])==struct.pack('q',value)
+
+
+def test_int64_out_of_band_consumer_keeps_original_scalar_object():
+    class Consumer:
+        def __init__(self):self.seen=[];self.messages=0
+        def new_message(self):self.messages+=1
+        def __call__(self,tensor):
+            self.seen.append(tensor)
+            return {'test_owner':'original-int64-audio-scalar'}
+    tensor=torch.tensor(500,dtype=torch.int64,device='cpu');consumer=Consumer()
+    parts=MsgpackEncoder(size_threshold=0,oob_tensor_consumer=consumer).encode(tensor)
+    assert consumer.messages==1 and len(consumer.seen)==1 and consumer.seen[0] is tensor
+    assert tuple(consumer.seen[0].shape)==() and len(parts)==1
