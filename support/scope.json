@@ -40619,25 +40619,252 @@
       "catalog_refs": [
         "test_file:tests/kernels/moe/test_routing.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
+      "adapter_commit": "86f40652a70105ac713396f19170c2dfaf4e1c19",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "vllm": "0.29.0",
+        "hardware": "NVIDIA GeForce RTX 4090 (SM89)",
+        "execution": "Eleven independent CUDA processes per backend"
+      },
       "models": [],
-      "parameters": {},
+      "parameters": {
+        "dtype": "float32",
+        "device": "cuda",
+        "official_parameter_values": {
+          "scoring_func": [
+            "sigmoid",
+            "softmax"
+          ],
+          "routed_scaling_factor": [
+            1.0,
+            1.1
+          ],
+          "e_score_correction_bias_val": [
+            0.9
+          ],
+          "enable_eplb": [
+            false,
+            true
+          ],
+          "renormalize": [
+            false,
+            true
+          ],
+          "global_num_experts": [
+            32,
+            64
+          ],
+          "num_expert_group": [
+            4,
+            8
+          ],
+          "topk_group": [
+            2,
+            4
+          ],
+          "top_k": [
+            2,
+            4,
+            6
+          ],
+          "m": [
+            32,
+            64
+          ],
+          "k": [
+            256,
+            512
+          ]
+        }
+      },
       "test_nodes": [
-        "tests/kernels/moe/test_routing.py"
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-False-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.0-0.9-True-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-False-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-64-8-4-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-False-64-8-4-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-64-8-4-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[sigmoid-1.1-0.9-True-True-64-8-4-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-False-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.0-0.9-True-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-False-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-64-8-4-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-64-8-4-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-False-64-8-4-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-32-4-2-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-32-4-2-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-32-4-2-4-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-32-4-2-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-32-4-2-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-32-4-2-6-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-64-8-4-2-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-64-8-4-2-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-64-8-4-4-64-512]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-64-8-4-6-32-256]",
+        "tests/kernels/moe/test_routing.py::test_grouped_topk[softmax-1.1-0.9-True-True-64-8-4-6-64-512]"
       ],
       "official_examples": [],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "reference_run_id": "b_r4828_native_grouped_router_156_current_official_bundle",
+        "method": "Unmodified official Native and Jittor assertions against each backend own upstream reference; no matching RNG/output-array claim."
+      },
+      "tolerances": {
+        "policy": "Original upstream assertion tolerances unchanged; no new numerical acceptance threshold."
+      },
+      "device_execution": {
+        "backend": "cuda",
+        "verified": true,
+        "scope": "Actual CUDA-configured kernel tests; no model EngineCore."
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_r4828_native_grouped_router_156_current_official_bundle",
+        "b_r4828_jittor_grouped_router_156_current_official_bundle"
+      ],
+      "limitations": [
+        "Aggregate of eleven independently recorded CUDA processes per backend; not one new process or model run.",
+        "All 156 IDs ran on exact86f406. Four had earlier PR203 B official PASS evidence; no all-agent first-execution claim.",
+        "Official assertions and tolerances unchanged; backend RNG streams and frozen crossbackend outputs were not captured.",
+        "L2 numerical comparison, model inference, other routing functions, FP16/BF16 and full MoE support not certified.",
+        "Historical192-scope records and previous failures retain their original source identities outside this current156 subset.",
+        "No CUDA rerun performed for this registration. Recorded fallback counters apply to the eleven counter-owning test processes."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-11-26",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -40646,7 +40873,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "run_id": "b_r4828_jittor_grouped_router_156_current_official_bundle",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": false,
+          "l1_status": "PASS_156_SELECTED_OFFICIAL_FP32_CUDA_NODES",
+          "selection": {
+            "reason": "Register independently audited existing core router coverage; maintain partial whole-file and whole-unit-tests status.",
+            "target_level": "L1",
+            "command": "Eleven original Jittor pytest invocations in the hashed bundle.",
+            "reference_command": "Matching eleven original Native pytest invocations in the hashed bundle."
+          },
+          "l2_audit": {
+            "status": "not_evaluated",
+            "scope": "Crossbackend identical-input outputs were not collected; official own-reference assertions passed."
+          }
         },
         "rocm": {
           "status": "unverified"
