@@ -362,3 +362,7 @@ On native CUDA, only when the platform does not support PDL and the caller suppl
 ## Optional weight for Fused Add RMSNorm
 
 The fixed vLLM private `_C.fused_add_rms_norm` accepts `weight=None`. Only for native CUDA, contiguous nonempty two-dimensional FP32/FP16/BF16 input and residual with matching device/dtype/shape and a finite positive epsilon, the Adapter creates a unit vector on the same dtype/device and reuses the public fused primitive. Public `copy_` preserves caller storage, aliases and pending old readers; empty batches are outside this compatibility domain and retain the original path. The vector has Hidden elements; no model weights or entire cache are copied. Other configurations and the existing weighted path retain their original implementation. This does not validate general Framework optional weights, training, graph capture or a full model. Allocation/copy performance is unmeasured.
+
+## Pooling warmup without KV cache
+
+The V2 block metadata adapter reads fusion operands only after a paired gather has actually entered its single-group fused path. An ordinary call with no deferred gather retains the upstream slot-mapping path, so zero KV groups return the original empty slot tensor without fabricated block tables or caches. Existing single-group kernels, runner scope and other-device paths remain unchanged. This adds no computation or synchronization and makes no model performance claim.

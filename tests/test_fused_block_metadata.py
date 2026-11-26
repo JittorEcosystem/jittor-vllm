@@ -146,3 +146,52 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
     # Rollback clears Framework resolution caches and needs the real module.
     monkeypatch.setitem(sys.modules, "jittor", real_jittor)
     hook.rollback()
+
+
+def test_zero_kv_slots_delegate_without_reading_single_group_operands(monkeypatch):
+    """Pooling has no table zero, both in warmup and the runner pair."""
+    from jittor_vllm import buffers
+    monkeypatch.setenv('JITTOR_VLLM_FUSED_BLOCK_METADATA', '1')
+    calls = []
+    class Var:
+        shape = (2,)
+    jt = types.ModuleType('jittor')
+    jt.Var = Var
+    real_jittor = sys.modules['jittor']
+    monkeypatch.setitem(sys.modules, 'jittor', jt)
+    monkeypatch.setattr(buffers, '_native_cuda_active', lambda _: True)
+    monkeypatch.setattr(buffers, '_acl_active', lambda _: False)
+    monkeypatch.setattr(buffers, '_flush_pending_combine', lambda idx: calls.append(('flush', idx)))
+    result = object()
+    class BlockTables:
+        num_kv_cache_groups = 0
+        cp_size = 1
+        input_block_tables = []
+        @property
+        def block_tables(self):
+            raise AssertionError('No single-group operands exist for pooling')
+        def gather_block_tables(self, idx, padded):
+            calls.append(('gather', idx, padded)); return ()
+        def compute_slot_mappings(self, idx, starts, positions, padded):
+            calls.append(('slots', idx, starts, positions, padded)); return result
+    class Runner:
+        pcp_manager = None
+        def __init__(self, table): self.block_tables = table
+        def prepare_attn(self, idx, starts, positions, padded):
+            gathered = self.block_tables.gather_block_tables(idx, 2)
+            slots = self.block_tables.compute_slot_mappings(idx, starts, positions, padded)
+            return gathered, slots
+    original_slots = BlockTables.compute_slot_mappings
+    module = types.SimpleNamespace(BlockTables=BlockTables)
+    with tx.runtime_hook('pooling-empty-kv-' + uuid.uuid4().hex) as hook:
+        assert patch_block_table_metadata(module)
+        assert patch_v2_model_runner_block_metadata_scope(types.SimpleNamespace(GPUModelRunner=Runner))
+        table = BlockTables(); idx = Var(); starts = object(); positions = object()
+        for padded in (0, 3, 8):
+            assert table.compute_slot_mappings(idx, starts, positions, padded) is result
+            assert calls[-2:] == [('flush', idx), ('slots', idx, starts, positions, padded)]
+            assert Runner(table).prepare_attn(idx, starts, positions, padded) == ((), result)
+            assert calls[-3:] == [('gather', idx, 2), ('flush', idx), ('slots', idx, starts, positions, padded)]
+    monkeypatch.setitem(sys.modules, 'jittor', real_jittor)
+    hook.rollback()
+    assert BlockTables.compute_slot_mappings is original_slots

@@ -325,3 +325,7 @@ FP16/BF16的原官方文件包含13个节点，覆盖打包输出及131072 Token
 ## Fused Add RMSNorm的可选权重
 
 固定vLLM私有`_C.fused_add_rms_norm`允许`weight=None`。Adapter仅对原生CUDA、同设备同dtype的连续非空二维FP32/FP16/BF16输入与残差，以及有限正epsilon，构造同dtype/device的单位权重向量并复用公开融合原语，最后通过`copy_`保留调用方存储、别名和旧读取者；空batch未纳入兼容范围，保留原路径。向量长度为Hidden维，不复制模型权重或整缓存。其他配置及已有加权路径保持原实现；该局部修复不表示Framework通用可选权重、训练、图捕获或完整模型已验收。单位向量分配和输出拷贝的性能未测。
+
+## 无KV Cache的Pooling预热
+
+V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读取融合操作数。没有待执行Gather的普通调用直接保留上游Slot Mapping路径，因此零KV组返回原来的空slot张量，不虚构块表或缓存。已有单组融合Kernel、Runner作用域及其他设备路径不变；本修复不增加计算或同步，也不宣称模型性能提升。
