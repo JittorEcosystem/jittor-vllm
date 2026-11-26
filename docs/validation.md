@@ -1793,7 +1793,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`2ca2a43`](https://github.com/JittorEcosystem/jittor-vllm/commit/2ca2a43d7e125963e1bced2e48940638eb440799)
+- vLLM 集成: [`821cd8c`](https://github.com/JittorEcosystem/jittor-vllm/commit/821cd8cf15bfdb78a069ca61172e33b08706ef98)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -18806,5 +18806,113 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 官方测试文件 | 选定节点数 |
 |---|---|
 | [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr147-b-r4786-native-block-metadata-payload-float32"></a>
+
+### PyTorch：pr147 b r4786 native block metadata payload float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [float32_ordinary](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float32_ordinary) | 1 |
+| [float32_scoped_duplicate](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float32_scoped_duplicate) | 1 |
+| [float32_scoped_reorder](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float32_scoped_reorder) | 1 |
+
+<a id="execution-pr147-b-r4786-native-block-metadata-payload-float16"></a>
+
+### PyTorch：pr147 b r4786 native block metadata payload float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [float16_ordinary](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float16_ordinary) | 1 |
+| [float16_scoped_duplicate](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float16_scoped_duplicate) | 1 |
+| [float16_scoped_reorder](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float16_scoped_reorder) | 1 |
+
+<a id="execution-pr147-b-r4786-native-block-metadata-payload-bfloat16"></a>
+
+### PyTorch：pr147 b r4786 native block metadata payload bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [bfloat16_ordinary](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/bfloat16_ordinary) | 1 |
+| [bfloat16_scoped_duplicate](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/bfloat16_scoped_duplicate) | 1 |
+| [bfloat16_scoped_reorder](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/bfloat16_scoped_reorder) | 1 |
+
+<a id="execution-pr147-b-r4786-jittor-block-metadata-payload-float32"></a>
+
+### Jittor：pr147 b r4786 jittor block metadata payload float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [float32_ordinary](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float32_ordinary) | 1 |
+| [float32_scoped_duplicate](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float32_scoped_duplicate) | 1 |
+| [float32_scoped_reorder](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float32_scoped_reorder) | 1 |
+
+<a id="execution-pr147-b-r4786-jittor-block-metadata-payload-float16"></a>
+
+### Jittor：pr147 b r4786 jittor block metadata payload float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [float16_ordinary](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float16_ordinary) | 1 |
+| [float16_scoped_duplicate](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float16_scoped_duplicate) | 1 |
+| [float16_scoped_reorder](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/float16_scoped_reorder) | 1 |
+
+<a id="execution-pr147-b-r4786-jittor-block-metadata-payload-bfloat16"></a>
+
+### Jittor：pr147 b r4786 jittor block metadata payload bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [bfloat16_ordinary](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/bfloat16_ordinary) | 1 |
+| [bfloat16_scoped_duplicate](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/bfloat16_scoped_duplicate) | 1 |
+| [bfloat16_scoped_reorder](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/bfloat16_scoped_reorder) | 1 |
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
