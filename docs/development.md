@@ -97,6 +97,10 @@ CUDA私有`_C.swigluoai_and_mul`按交错的gate/up读取连续FP32/FP16/BF16输
 
 私有`_C.rms_norm`收到`weight=None`时，Adapter每次按输入dtype、显式在输入设备上创建hidden长度的一维全1权重，复用已有归约与输出写回。FP16/BF16仍在FP32中归约并转换回输入dtype，`out.copy_`保留调用方存储与别名；已有权重、二维权重和残差融合路径未改。此补偿不缓存权重、不分配激活大小的全1张量，也不新增通用RMSNorm数学实现。
 
+## Fused RMSNorm输出存储
+
+私有`_C.fused_add_rms_norm`通过公开`copy_`将既有primitive的双输出写回input与residual原存储，保留已物化的parent/sibling别名与旧读取者。Adapter不额外同步、克隆或修改Framework状态；公开写入接口负责等待已有读取。当前开发侧验证针对有权重、eager、无梯度的CUDA FP32/FP16/BF16路径及IR默认/可原位调用关系。两份输出写回复制及读取同步可能增加开销，尚未作模型性能评测。
+
 ## 批量权重RMSNorm
 
 vLLM私有`_C.rms_norm`的二维权重按输入最外层索引选择对应行，不能按普通广播解释。Adapter对该配置逐行调用已有一维权重实现，再写回原输出存储；保持FP32累加及仿射计算、原dtype输出和已有别名。一维权重路径不变。保守实现每个权重行增加一次算子调用，并产生与输出同规模的临时结果及合并结果；尚未进行模型级性能评测。此修复不改变Framework的通用RMSNorm或正式数值容差。
