@@ -170,3 +170,84 @@ def test_selected_reward_scope_is_bounded(monkeypatch, problem):
     elif problem=='other_model':owner=Module()
     actual=product._scope(owner,(Logits,Head))
     assert actual == ((Logits,Head,Method) if problem is None else None)
+
+
+@pytest.mark.parametrize('problem', [None, 'quant', 'runner', 'convert', 'dtype',
+    'head_dtype', 'architecture', 'model_type', 'hidden_size', 'num_hidden_layers',
+    'vocab_size', 'num_attention_heads', 'num_key_value_heads', 'reward_token_id',
+    'tied', 'missing_tied', 'tp', 'pp', 'missing_parallel', 'other_owner', 'subclass',
+    'init_source', 'init_signature'])
+def test_internlm_token_reward_scope_is_exact_and_guarded(monkeypatch, problem):
+    class Qwen3: pass
+    class Vision: pass
+    class InternLM:
+        def __init__(self, *, vllm_config=None, prefix='', model_type=None): pass
+    class Derived(InternLM): pass
+    hf = SimpleNamespace(architectures=['InternLM2ForRewardModel'],
+        model_type='internlm2', hidden_size=2048, num_hidden_layers=24,
+        vocab_size=92544, num_attention_heads=16, num_key_value_heads=8,
+        reward_token_id=92527, tie_word_embeddings=False)
+    mc = SimpleNamespace(runner_type='pooling', convert_type='none',
+        dtype='torch.float32', head_dtype='torch.float32', hf_config=hf)
+    parallel = SimpleNamespace(tensor_parallel_size=1, pipeline_parallel_size=1)
+    config = SimpleNamespace(model_config=mc, quant_config=None, parallel_config=parallel)
+    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'}))))
+    modules = {
+      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
+      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
+          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
+      'vllm.model_executor.models.qwen3_vl': SimpleNamespace(Qwen3VLForConditionalGeneration=Vision),
+      'vllm.model_executor.models.qwen3': SimpleNamespace(Qwen3ForCausalLM=Qwen3),
+      'vllm.model_executor.models.internlm2': SimpleNamespace(InternLM2ForRewardModel=InternLM),
+    }
+    for name, module in modules.items(): monkeypatch.setitem(sys.modules, name, module)
+    original_source = product.inspect.getsource(InternLM.__init__)
+    monkeypatch.setattr(product, '_INTERNLM_INIT_SOURCE',
+        product.hashlib.sha256(original_source.encode()).hexdigest())
+    owner = InternLM()
+    if problem == 'quant': config.quant_config = object()
+    elif problem == 'runner': mc.runner_type = 'generate'
+    elif problem == 'convert': mc.convert_type = 'classify'
+    elif problem in ('dtype', 'head_dtype'): setattr(mc, problem, 'torch.bfloat16')
+    elif problem == 'architecture': hf.architectures = ['InternLM2ForCausalLM']
+    elif problem in ('model_type', 'hidden_size', 'num_hidden_layers', 'vocab_size',
+                     'num_attention_heads', 'num_key_value_heads', 'reward_token_id'):
+        setattr(hf, problem, 'unsupported')
+    elif problem == 'tied': hf.tie_word_embeddings = True
+    elif problem == 'missing_tied': del hf.tie_word_embeddings
+    elif problem == 'tp': parallel.tensor_parallel_size = 2
+    elif problem == 'pp': parallel.pipeline_parallel_size = 2
+    elif problem == 'missing_parallel': del config.parallel_config
+    elif problem == 'other_owner': owner = Module()
+    elif problem == 'subclass': owner = Derived()
+    elif problem == 'init_source': monkeypatch.setattr(product, '_INTERNLM_INIT_SOURCE', 'drift')
+    elif problem == 'init_signature':
+        monkeypatch.setattr(InternLM, '__init__', lambda self:None)
+    if problem in ('init_source', 'init_signature'):
+        with pytest.raises(RuntimeError, match='initializer source/signature'):
+            product._scope(owner, (Logits, Head))
+    else:
+        actual = product._scope(owner, (Logits, Head))
+        assert actual == ((Logits, Head, Method) if problem is None else None)
+
+
+def test_discard_context_preserves_real_embedding_and_scalar_head(fixture):
+    _, module = fixture
+    owner = Module()
+    embedding, scalar_head = Module(), Module()
+    embedding.weight = Parameter()
+    scalar_head.weight = Parameter()
+    kept = (embedding.weight, scalar_head.weight)
+    discarded = Head()
+    with runtime_hook(('pooling-output', uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        with module.no_init_weights(owner, lambda h:('placeholder', h), targets=(Logits, Head)):
+            owner.assign('tok_embeddings', embedding)
+            owner.assign('output', discarded)
+            owner.assign('v_head', scalar_head)
+        assert owner.assigned['tok_embeddings'] is embedding
+        assert owner.assigned['v_head'] is scalar_head
+        assert (embedding.weight, scalar_head.weight) == kept
+        assert owner.assigned['output'] == ('placeholder', discarded)

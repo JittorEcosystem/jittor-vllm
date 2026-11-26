@@ -1,4 +1,4 @@
-"""CPU-only metadata for output heads discarded by selected Qwen pooling.
+"""CPU-only metadata for output heads discarded by selected pooling models.
 
 This is not a meta Tensor implementation. Values of the discarded head are
 undefined and cannot be executed, just as the original StageMissingLayer.
@@ -12,6 +12,7 @@ import jittor as jt
 from jittor.compat.transaction import set_attr
 
 _SOURCE = '0a12c9a6636a8a786df3c8e53539303e458bc6aea2f72041919f3068ca8c735f'
+_INTERNLM_INIT_SOURCE = 'e61974b79a3f56a3d5f104f84f4d81a1223ebab52afce3065e4e26b0600b047a'
 _MARKER = '_jittor_qwen_pooling_output_metadata'
 
 
@@ -48,7 +49,35 @@ def _scope(module, targets):
               and getattr(hf, 'classifier_from_token', None) is None
               and getattr(hf, 'method', None) is None)
     if not (vision or reward):
-        return None
+        # This built-in token reward architecture discards the same causal-LM
+        # head while retaining its real token embedding and scalar v_head.
+        if (getattr(hf, 'model_type', None) != 'internlm2'
+                or getattr(hf, 'architectures', None) != ['InternLM2ForRewardModel']):
+            return None
+        from vllm.model_executor.models.internlm2 import InternLM2ForRewardModel
+        parallel = getattr(config, 'parallel_config', None)
+        token_reward = (
+            type(module) is InternLM2ForRewardModel
+            and model_config.convert_type == 'none'
+            and str(model_config.dtype) == 'torch.float32'
+            and str(model_config.head_dtype) == 'torch.float32'
+            and getattr(parallel, 'tensor_parallel_size', None) == 1
+            and getattr(parallel, 'pipeline_parallel_size', None) == 1
+            and getattr(hf, 'hidden_size', None) == 2048
+            and getattr(hf, 'num_hidden_layers', None) == 24
+            and getattr(hf, 'vocab_size', None) == 92544
+            and getattr(hf, 'num_attention_heads', None) == 16
+            and getattr(hf, 'num_key_value_heads', None) == 8
+            and getattr(hf, 'reward_token_id', None) == 92527
+            and getattr(hf, 'tie_word_embeddings', None) is False)
+        if not token_reward:
+            return None
+        init = InternLM2ForRewardModel.__init__
+        if (tuple(inspect.signature(init).parameters)
+                != ('self', 'vllm_config', 'prefix', 'model_type')
+                or hashlib.sha256(inspect.getsource(init).encode()).hexdigest()
+                != _INTERNLM_INIT_SOURCE):
+            raise RuntimeError('vLLM InternLM2 reward initializer source/signature changed')
     return LogitsProcessor, ParallelLMHead, UnquantizedEmbeddingMethod
 
 
@@ -69,7 +98,7 @@ def _replace_discarded_head(head, torch, classes):
     if (type(head) is not head_cls or head.quant_config is not None
             or type(head.quant_method) is not method_cls
             or 'weight' not in parameters or set(parameters) - {'weight', 'bias'}):
-        raise NotImplementedError('only unquantized Qwen pooling output heads are adapted')
+        raise NotImplementedError('only unquantized pooling output heads are adapted')
     replacements = {}
     for name, old in parameters.items():
         if (not isinstance(old, torch.nn.Parameter) or old.requires_grad
