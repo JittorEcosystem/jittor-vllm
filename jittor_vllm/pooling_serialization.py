@@ -1,4 +1,4 @@
-"""Scalar pooling result bytes at the pinned vLLM Msgpack boundary."""
+"""Scalar pooling/audio metadata bytes at the pinned vLLM Msgpack boundary."""
 import hashlib
 import inspect
 
@@ -24,13 +24,13 @@ def patch_msgpack_scalar_data(module):
         raise RuntimeError("vLLM tensor_data source/signature changed")
 
     def tensor_data(tensor):
-        # Only the observed CPU FP32 scalar result of the CUDA pooling runner.
+        # Only observed CPU FP32 pooling results and INT64 audio length scalars.
         # Keep the encoder's original object (and its shape/OOB consumer) intact.
         # A one-element view supplies Native flatten's byte-export shape without
         # changing Framework's global Tensor methods or the wire shape metadata.
         if (_native_cuda() and isinstance(tensor, jt.Var) and tensor.is_cpu
                 and tuple(tensor.shape) == ()
-                and str(tensor.dtype).removeprefix("torch.") == "float32"):
+                and str(tensor.dtype).removeprefix("torch.") in ("float32", "int64")):
             return original(tensor.reshape(1))
         return original(tensor)
 

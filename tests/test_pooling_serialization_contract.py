@@ -25,8 +25,9 @@ def module_fixture(monkeypatch):
     return module,calls,payload,original
 
 
-def test_only_observed_scalar_uses_one_element_view_and_preserves_payload(monkeypatch):
-    module,calls,payload,original=module_fixture(monkeypatch);tensor=Tensor()
+@pytest.mark.parametrize("dtype", ["torch.float32", "torch.int64"])
+def test_only_observed_scalar_uses_one_element_view_and_preserves_payload(monkeypatch,dtype):
+    module,calls,payload,original=module_fixture(monkeypatch);tensor=Tensor(dtype=dtype)
     before=dict(vars(Tensor))
     with runtime_hook(('scalar-export',uuid4().hex))as owner:
         assert patch.patch_msgpack_scalar_data(module)
@@ -45,12 +46,13 @@ def test_only_observed_scalar_uses_one_element_view_and_preserves_payload(monkey
     assert module.tensor_data is original
 
 
-@pytest.mark.parametrize('case',['vector','matrix','other_dtype','gpu_output','other_backend','foreign'])
+@pytest.mark.parametrize('case',['vector','matrix','other_dtype','int32_scalar','gpu_output','other_backend','foreign'])
 def test_non_target_paths_delegate_original_object(monkeypatch,case):
     module,calls,payload,original=module_fixture(monkeypatch);tensor=Tensor()
     if case=='vector':tensor.shape=(1,)
     if case=='matrix':tensor.shape=(2,3)
     if case=='other_dtype':tensor.dtype='torch.float64'
+    if case=='int32_scalar':tensor.dtype='torch.int32'
     if case=='gpu_output':tensor.is_cpu=False
     if case=='other_backend':monkeypatch.setattr(patch,'_native_cuda',lambda:False)
     if case=='foreign':tensor=object()
