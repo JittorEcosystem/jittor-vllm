@@ -313,3 +313,7 @@ CUDA私有`_C_cache_ops.concat_and_cache_mla`的`fp8_ds_mla`分支，以及`_C.f
 固定vLLM 0.29的`fused_q_kv_rmsnorm`在CUDA上使用与启动选项同名的`launch_pdl` Kernel constexpr。Adapter只在原值为`False`、平台不支持PDL且六个Tensor参数均为原生CUDA Tensor时，将完整绑定的Kernel参数按原签名位置传递；原Kernel源码、grid、数值计算、False取值、输出分配及启动选项保持一致。安装核验固定模块/Kernel哈希与签名，并通过公开事务维护所有权及回滚。未改变Framework的通用Triton启动器，也不增加同步、缓存或CPU计算回退。
 
 FP16/BF16的原官方文件包含13个节点，覆盖打包输出及131072 Token启动边界；独立冻结输入另查零批次、带间隙输入行、非2次幂宽度、重复调用、旧输出、只读别名和非法形状。Native/Jittor输出存在少量低精度舍入差异，按原官方`rtol=atol=1e-2`检验并保留完整数组，不声明逐bit一致。PDL开启、支持PDL的设备、其他后端及完整模型/性能未由本项验收。
+
+## 固定KDA元数据的非PDL启动绑定
+
+仅在原生CUDA后端、不支持PDL的平台且调用方实际传入`launch_pdl=False`时，Adapter将固定vLLM的两个KDA元数据Kernel参数按原签名绑定后以位置参数转发，避免该constexpr被公开桥误当成启动选项移除。原Kernel、网格、stride、输出存储与`do_not_specialize`保持不变；两个入口在完整源码及签名核验后一起注册，支持所有权回滚。暂存入口在原位写入前通过公开`sync_all()`完成旧读取者，避免惰性计算延后读取被覆盖的缓冲；这是每次暂存新增的Host同步，尚无性能结论。新分配输出的对齐索引入口不增加该同步。其他后端、CPU或PDL路径不改写。本项只覆盖元数据暂存与对齐状态索引，不代表完整KDA模型、PDL、图捕获或性能验收。

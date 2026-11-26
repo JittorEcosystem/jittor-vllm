@@ -173,3 +173,117 @@ def test_qkv_rmsnorm_invalid_public_inputs_preserve_storage(case):
     with pytest.raises(AssertionError):fused_q_kv_rmsnorm(q,kv,qw,kw,1.e-6)
     assert ptrs==[t.data_ptr()for t in tensors]
     for t,b in zip(tensors,before):np.testing.assert_array_equal(array(t.float()),b)
+
+
+def _kda_save(stem, values):
+    if os.environ.get('B1_OUT'):
+        for name, value in values.items():
+            np.save(Path(os.environ['B1_OUT']) / (stem + '_' + name + '.npy'), value, allow_pickle=False)
+
+
+@pytest.mark.parametrize('real,batch,slots', [(0,0,1),(0,1,3),(1,1,1),(1,2,3),(31,33,5),(32,32,3),(33,65,3),(65,65,1)])
+def test_kda_staging_frozen_values_persistent_storage_and_old_readers(real, batch, slots):
+    from vllm.models.kimi_k3.nvidia import kda_metadata as kda
+    # Noncontiguous input/output views retain real backing and guard columns.
+    source = torch.arange(max(real,1) * (slots+4), dtype=torch.int32, device='cuda').reshape(max(real,1), slots+4)
+    states = source[:real,:slots]
+    query = torch.tensor(np.arange(real+1,dtype=np.int32)*slots, device='cuda')
+    accepted = torch.tensor(np.arange(real,dtype=np.int32)%slots+1, device='cuda') if real else torch.empty((0,),dtype=torch.int32,device='cuda')
+    state_backing = torch.full((batch,slots+2),-77,dtype=torch.int32,device='cuda')
+    staged = state_backing[:,1:-1]
+    qback = torch.full((batch+3,),-88,dtype=torch.int32,device='cuda');qout=qback[1:-1]
+    aback = torch.full((batch+2,),-99,dtype=torch.int32,device='cuda');aout=aback[1:-1]
+    tensors=[source,states,query,accepted,state_backing,staged,qback,qout,aback,aout]
+    aliases=[staged[:],qout[:],aout[:]]
+    before=[array(t)for t in tensors]
+    pointers=[t.data_ptr()for t in tensors+aliases]
+    expected_state=np.zeros((batch,slots),dtype=np.int32)
+    expected_state[:real]=np.arange(max(real,1)*(slots+4),dtype=np.int32).reshape(max(real,1),slots+4)[:real,:slots]
+    expected_query=np.full(batch+1,real*slots,dtype=np.int32);expected_query[:real+1]=np.arange(real+1,dtype=np.int32)*slots
+    expected_accepted=np.ones(batch,dtype=np.int32);expected_accepted[:real]=np.arange(real,dtype=np.int32)%slots+1
+    # These are deliberately not evaluated before the external write.
+    old_readers=[t.clone()for t in tensors]
+    assert kda.stage_spec_decode_metadata(states,query,accepted,staged,qout,aout,num_spec_decodes=real) is None
+    consumer=staged+17
+    actual=[array(staged),array(qout),array(aout)]
+    for value,expected in zip(actual,[expected_state,expected_query,expected_accepted]):np.testing.assert_array_equal(value,expected)
+    np.testing.assert_array_equal(array(consumer),expected_state+17)
+    for alias,expected in zip(aliases,actual):np.testing.assert_array_equal(array(alias),expected)
+    for reader,expected in zip(old_readers,before):np.testing.assert_array_equal(array(reader),expected)
+    for tensor,expected in zip(tensors[:4],before[:4]):np.testing.assert_array_equal(array(tensor),expected)
+    np.testing.assert_array_equal(array(state_backing)[:,[0,-1]],np.full((batch,2),-77,dtype=np.int32))
+    assert array(qback)[0]==array(qback)[-1]==-88 and array(aback)[0]==array(aback)[-1]==-99
+    # Reuse identical output objects for a second write; old consumers stay old.
+    previous=staged.clone();previous_q=qout.clone();previous_a=aout.clone()
+    kda.stage_spec_decode_metadata(states,query,accepted,staged,qout,aout,num_spec_decodes=0)
+    for t,e in zip([previous,previous_q,previous_a],actual):np.testing.assert_array_equal(array(t),e)
+    np.testing.assert_array_equal(array(staged),np.zeros((batch,slots),np.int32))
+    np.testing.assert_array_equal(array(qout),np.zeros(batch+1,np.int32))
+    np.testing.assert_array_equal(array(aout),np.ones(batch,np.int32))
+    assert pointers==[t.data_ptr()for t in tensors+aliases]
+    _kda_save(f'kda_stage_{real}_{batch}_{slots}',dict(state=actual[0],query=actual[1],accepted=actual[2],source=before[0],second_state=array(staged),second_query=array(qout),second_accepted=array(aout)))
+
+
+@pytest.mark.parametrize('rows,slots',[(1,1),(31,3),(32,5),(33,3),(65,3)])
+def test_kda_aligned_gather_strides_and_inputs_unchanged(rows,slots):
+    from vllm.models.kimi_k3.nvidia import kda_metadata as kda
+    from vllm.v1.kv_cache_interface import MambaSpec
+    source=np.arange(rows*128,dtype=np.int32).reshape(rows,128)
+    storage=torch.tensor(source,device='cuda');table=storage[:,::2]
+    lengths=np.resize(np.array([-1,0,1,15,16,17,31,32,33,511,512,513],dtype=np.int32),rows)
+    seqback=torch.tensor(np.column_stack([lengths,np.full(rows,-33,np.int32)]),device='cuda');seq=seqback[:,0]
+    spec=MambaSpec(block_size=16,shapes=((16,64),),dtypes=(torch.float16,),num_speculative_blocks=slots-1)
+    inputs=[storage,table,seqback,seq];before=[array(t)for t in inputs];ptr=[t.data_ptr()for t in inputs]
+    readers=[t.clone()for t in inputs]
+    out=kda._mamba_get_block_table_tensor(table,seq,spec,'align')
+    expected=np.empty((rows,slots),np.int32)
+    for row in range(rows):
+        start=max((int(lengths[row])-1)//16,0)
+        expected[row]=source[row,2*(start+np.arange(slots))]
+    actual=array(out);np.testing.assert_array_equal(actual,expected)
+    assert out.dtype==table.dtype and out.device==table.device
+    consumer=out+1;np.testing.assert_array_equal(array(consumer),expected+1)
+    other=kda._mamba_get_block_table_tensor(table,seq,spec,'align')
+    assert other.data_ptr()!=out.data_ptr();np.testing.assert_array_equal(array(other),expected)
+    for mode in ['all','none']:assert kda._mamba_get_block_table_tensor(table,seq,spec,mode) is table
+    for t,b,r in zip(inputs,before,readers):np.testing.assert_array_equal(array(t),b);np.testing.assert_array_equal(array(r),b)
+    assert ptr==[t.data_ptr()for t in inputs]
+    _kda_save(f'kda_align_{rows}_{slots}',dict(output=actual,source=source,lengths=lengths))
+
+
+@pytest.mark.parametrize('name', ['_stage_spec_decode_metadata_kernel','_get_aligned_state_indices_kernel'])
+@pytest.mark.parametrize('case', ['missing_pdl','missing_size','duplicate_pdl'])
+def test_kda_invalid_binding_rejected_without_writes(name,case):
+    from vllm.models.kimi_k3.nvidia import kda_metadata as kda
+    stage='stage' in name
+    inputs=[torch.full((4,4),7,dtype=torch.int32,device='cuda')for _ in range(6 if stage else 3)]
+    tensors=inputs+[t[:]for t in inputs];before=[array(t)for t in tensors];ptrs=[t.data_ptr()for t in tensors]
+    args=inputs+([4,1,4,1,2,4]if stage else[4,1,1,4,1,4])
+    kw=dict(NUM_STATE_SLOTS=3,BLOCK_STATE_SLOTS=4,BLOCK_ROWS=32,launch_pdl=False)
+    kw.update(NULL_STATE_ID=0)if stage else kw.update(CACHE_BLOCK_SIZE=16)
+    if case=='missing_pdl':kw.pop('launch_pdl')
+    if case=='missing_size':kw.pop('NUM_STATE_SLOTS')
+    if case=='duplicate_pdl':
+        args+=[3,4,0,32,False]if stage else[16,3,4,32,False]
+        kw={'launch_pdl':False}
+    # The delegated public bridge wraps missing-argument TypeError in RuntimeError.
+    with pytest.raises((TypeError,RuntimeError),match='(launch_pdl|NUM_STATE_SLOTS|multiple)'):getattr(kda,name)[(1,)](*args,**kw,num_warps=1)
+    for t,b in zip(tensors,before):np.testing.assert_array_equal(array(t),b)
+    assert ptrs==[t.data_ptr()for t in tensors]
+
+
+def test_kda_positional_stage_keeps_old_readers_and_backing():
+    from vllm.models.kimi_k3.nvidia import kda_metadata as kda
+    s=torch.tensor([[4,5,6]],dtype=torch.int32,device='cuda')
+    q=torch.tensor([0,3],dtype=torch.int32,device='cuda')
+    a=torch.tensor([2],dtype=torch.int32,device='cuda')
+    outs=[torch.full((2,3),-7,dtype=torch.int32,device='cuda'),torch.full((3,),-8,dtype=torch.int32,device='cuda'),torch.full((2,),-9,dtype=torch.int32,device='cuda')]
+    aliases=[t[:]for t in outs];pointers=[t.data_ptr()for t in outs+aliases]
+    before=[array(t)for t in outs];old=[t.clone()for t in outs]
+    # Native returns a CompiledKernel handle; the public Jittor bridge returns None.
+    # The owned wrapper preserves its backend's return (covered by Host contract).
+    kda._stage_spec_decode_metadata_kernel[(1,)](s,q,a,*outs,3,1,3,1,1,2,3,4,0,32,False,num_warps=1)
+    for t,e in zip(outs,[np.array([[4,5,6],[0,0,0]],np.int32),np.array([0,3,3],np.int32),np.array([2,1],np.int32)]):np.testing.assert_array_equal(array(t),e)
+    for t,e in zip(old,before):np.testing.assert_array_equal(array(t),e)
+    for alias,t in zip(aliases,outs):np.testing.assert_array_equal(array(alias),array(t))
+    assert pointers==[t.data_ptr()for t in outs+aliases]

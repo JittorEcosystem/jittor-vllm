@@ -273,3 +273,122 @@ def test_qkv_rmsnorm_rollback_does_not_overwrite_foreign_replacement(qkv_kernel)
             module._fused_q_kv_rmsnorm_kernel=foreign
             raise ValueError('force rollback')
     assert module._fused_q_kv_rmsnorm_kernel is foreign
+
+
+@pytest.fixture
+def kda_kernels(monkeypatch):
+    from jittor_vllm import kda_metadata_launch as op
+    tl = SimpleNamespace(constexpr=object())
+    module = SimpleNamespace(tl=tl, current_platform=SimpleNamespace(is_arch_support_pdl=lambda: False))
+    sources = {}
+    definitions = {}
+    for name, (_, parameters, tensors, constexpr) in op._KERNELS.items():
+        signature = ','.join(p + (': tl.constexpr' if p in constexpr else '') for p in parameters)
+        source = 'def kernel(' + signature + '):\n    pass\n'
+        ns = {'tl': tl}
+        exec(compile(source, '<KDA metadata fixture>', 'exec'), ns)
+        original = Kernel(ns['kernel'])
+        original.do_not_specialize = ['num_requests'] if 'aligned' in name else ['num_spec_decodes', 'batch_size']
+        setattr(module, name, original)
+        sources[original.fn] = source
+        definitions[name] = (hashlib.sha256(source.encode()).hexdigest(), parameters, tensors, constexpr)
+    module._sync_calls = []
+    # Host suite exposes an intentionally minimal, opaque Jittor test double.
+    monkeypatch.setattr(op.jt, 'sync_all', lambda: module._sync_calls.append('sync'), raising=False)
+    monkeypatch.setattr(op, '_KERNELS', definitions)
+    monkeypatch.setattr(op, '_MODULE_SHA256', hashlib.sha256(b'kda-module').hexdigest())
+    monkeypatch.setattr(op.inspect, 'getsource', lambda obj: sources[obj] if callable(obj) else 'kda-module')
+    monkeypatch.setattr(op, '_native_cuda', lambda: True)
+    return op, module, {n: getattr(module, n) for n in definitions}
+
+
+@pytest.mark.parametrize('name', ['_get_aligned_state_indices_kernel', '_stage_spec_decode_metadata_kernel'])
+@pytest.mark.parametrize('keywords', [False, True, 'positionals'])
+def test_kda_launch_preserves_arguments_metadata_and_owned_rollback(kda_kernels, name, keywords):
+    op, module, originals = kda_kernels
+    original = originals[name]
+    _, parameters, tensors, _ = op._KERNELS[name]
+    values = [Tensor() if p in tensors else False if p == 'launch_pdl' else 3 for p in parameters]
+    with owner() as tx:
+        assert op.patch_kda_metadata_launch(module)
+        wrapped = getattr(module, name)
+        assert wrapped.fn is original.fn and wrapped.signature is original.signature
+        assert wrapped.do_not_specialize is original.do_not_specialize
+        args, kwargs = ([], dict(zip(parameters, values))) if keywords else (values[:len(tensors)], dict(zip(parameters[len(tensors):], values[len(tensors):])))
+        if keywords == 'positionals': args, kwargs = values, {}
+        assert wrapped[(3,)](*args, **kwargs, num_warps=1, num_stages=2) == 'original-result'
+        assert original.calls == [((3,), tuple(values), {'num_warps': 1, 'num_stages': 2})]
+        assert module._sync_calls == (['sync'] if 'stage' in name else [])
+        assert not op.patch_kda_metadata_launch(module)
+        tx.rollback()
+    assert all(getattr(module, n) is k for n, k in originals.items())
+
+
+@pytest.mark.parametrize('case', ['module', 'second_source', 'second_signature', 'missing_second', 'mixed_owned'])
+def test_kda_drift_rejected_before_either_install(kda_kernels, monkeypatch, case):
+    op, module, originals = kda_kernels
+    name = list(originals)[1]
+    if case == 'module':
+        monkeypatch.setattr(op, '_MODULE_SHA256', '0' * 64)
+    elif case == 'second_source':
+        defs = dict(op._KERNELS)
+        _, *rest = defs[name]
+        defs[name] = ('0' * 64, *rest)
+        monkeypatch.setattr(op, '_KERNELS', defs)
+    elif case == 'second_signature':
+        originals[name].signature = inspect.Signature()
+    elif case == 'missing_second':
+        delattr(module, name)
+    else:
+        setattr(module, name, op._KernelLaunch(originals[name], module.current_platform, op._KERNELS[name][2]))
+    before = {n: getattr(module, n, None) for n in originals}
+    with owner():
+        with pytest.raises(RuntimeError, match='source/signature changed'):
+            op.patch_kda_metadata_launch(module)
+    assert all(getattr(module, n, None) is obj for n, obj in before.items())
+
+
+@pytest.mark.parametrize('name', ['_get_aligned_state_indices_kernel', '_stage_spec_decode_metadata_kernel'])
+@pytest.mark.parametrize('case', ['pdl_true', 'missing_pdl', 'other_backend', 'pdl_platform', 'cpu', 'non_tensor', 'bad_binding'])
+def test_kda_outside_scope_delegates_and_bad_binding_never_launches(kda_kernels, monkeypatch, name, case):
+    op, module, originals = kda_kernels
+    _, parameters, tensors, _ = op._KERNELS[name]
+    values = [Tensor() if p in tensors else 3 for p in parameters[:-1]]
+    kwargs = {'launch_pdl': False}
+    if case == 'pdl_true': kwargs['launch_pdl'] = True
+    if case == 'missing_pdl': kwargs = {}
+    if case == 'other_backend': monkeypatch.setattr(op, '_native_cuda', lambda: False)
+    if case == 'pdl_platform': module.current_platform.is_arch_support_pdl = lambda: True
+    if case == 'cpu': values[0] = Tensor(False)
+    if case == 'non_tensor': values[0] = object()
+    if case == 'bad_binding': values.pop()
+    with owner() as tx:
+        op.patch_kda_metadata_launch(module)
+        wrapped = getattr(module, name)
+        if case == 'bad_binding':
+            with pytest.raises(TypeError): wrapped[(1,)](*values, **kwargs)
+            assert originals[name].calls == []
+            assert module._sync_calls == []
+        else:
+            wrapped[(1,)](*values, **kwargs)
+            assert originals[name].calls == [((1,), tuple(values), kwargs)]
+        tx.rollback()
+
+
+def test_kda_rollback_does_not_clobber_foreign_replacement(kda_kernels):
+    op, module, _ = kda_kernels
+    foreign = object()
+    name = next(iter(op._KERNELS))
+    with pytest.raises(TransactionConflict):
+        with owner():
+            op.patch_kda_metadata_launch(module)
+            setattr(module, name, foreign)
+            raise ValueError('rollback')
+    assert getattr(module, name) is foreign
+
+
+def test_kda_no_kernels_no_mutation():
+    from jittor_vllm import kda_metadata_launch as op
+    module = SimpleNamespace()
+    assert not op.patch_kda_metadata_launch(module)
+    assert vars(module) == {}
