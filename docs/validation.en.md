@@ -1795,7 +1795,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`9081537`](https://github.com/JittorEcosystem/jittor-vllm/commit/9081537f316eb6a069499bf6c73f2132ebfad801)
+- vLLM integration: [`d9d457c`](https://github.com/JittorEcosystem/jittor-vllm/commit/d9d457c4eecc9f36c20ef783cd078050e1b3b6a5)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -19017,6 +19017,84 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 <a id="execution-pr214-b-r4835-jittor-configured-local-conv-bfloat16"></a>
 
 ### Jittor — pr214 b r4835 jittor configured local conv bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-causal-lowprecision-b-r4843-native-float16"></a>
+
+### PyTorch — causal lowprecision b r4843 native float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-causal-lowprecision-b-r4843-native-bfloat16"></a>
+
+### PyTorch — causal lowprecision b r4843 native bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-causal-lowprecision-b-r4843-native-float32"></a>
+
+### PyTorch — causal lowprecision b r4843 native float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-causal-lowprecision-b-r4843-jittor-float16"></a>
+
+### Jittor — causal lowprecision b r4843 jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-causal-lowprecision-b-r4843-jittor-bfloat16"></a>
+
+### Jittor — causal lowprecision b r4843 jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-causal-lowprecision-b-r4843-jittor-float32"></a>
+
+### Jittor — causal lowprecision b r4843 jittor float32
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
