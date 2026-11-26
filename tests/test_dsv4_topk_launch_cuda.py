@@ -220,7 +220,9 @@ def test_kda_positional_stage_keeps_old_readers_and_backing():
     outs=[torch.full((2,3),-7,dtype=torch.int32,device='cuda'),torch.full((3,),-8,dtype=torch.int32,device='cuda'),torch.full((2,),-9,dtype=torch.int32,device='cuda')]
     aliases=[t[:]for t in outs];pointers=[t.data_ptr()for t in outs+aliases]
     before=[array(t)for t in outs];old=[t.clone()for t in outs]
-    assert kda._stage_spec_decode_metadata_kernel[(1,)](s,q,a,*outs,3,1,3,1,1,2,3,4,0,32,False,num_warps=1) is None
+    # Native returns a CompiledKernel handle; the public Jittor bridge returns None.
+    # The owned wrapper preserves its backend's return (covered by Host contract).
+    kda._stage_spec_decode_metadata_kernel[(1,)](s,q,a,*outs,3,1,3,1,1,2,3,4,0,32,False,num_warps=1)
     for t,e in zip(outs,[np.array([[4,5,6],[0,0,0]],np.int32),np.array([0,3,3],np.int32),np.array([2,1],np.int32)]):np.testing.assert_array_equal(array(t),e)
     for t,e in zip(old,before):np.testing.assert_array_equal(array(t),e)
     for alias,t in zip(aliases,outs):np.testing.assert_array_equal(array(alias),array(t))
