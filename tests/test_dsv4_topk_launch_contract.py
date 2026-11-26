@@ -169,3 +169,107 @@ def test_module_without_cuda_kernel_is_not_modified():
     module = SimpleNamespace()
     assert impl.patch_dsv4_launch(module) is False
     assert vars(module) == {}
+
+
+# The fixed Q/KV RMSNorm has its own source-guarded launch boundary. It does
+# not change the DSV4 patch or the Framework's general launch-option handling.
+QKV_SOURCE = """def kernel(q_ptr,q_out_ptr,q_weight_ptr,q_in_stride,q_out_stride,
+           kv_ptr,kv_out_ptr,kv_weight_ptr,kv_in_stride,kv_out_stride,eps,
+           Q_SIZE:tl.constexpr,KV_SIZE:tl.constexpr,BLOCK_SIZE:tl.constexpr,
+           launch_pdl:tl.constexpr):
+    pass
+"""
+
+
+@pytest.fixture
+def qkv_kernel(monkeypatch):
+    from jittor_vllm import qkv_rmsnorm_launch as op
+    tl=SimpleNamespace(constexpr=object());ns={'tl':tl}
+    exec(compile(QKV_SOURCE,'<QKV metadata fixture>','exec'),ns)
+    original=Kernel(ns['kernel'])
+    module=SimpleNamespace(_fused_q_kv_rmsnorm_kernel=original,tl=tl,
+                           current_platform=SimpleNamespace(is_arch_support_pdl=lambda:False))
+    monkeypatch.setattr(op.inspect,'getsource',lambda obj:QKV_SOURCE if callable(obj)else'qkv-module')
+    monkeypatch.setattr(op,'_MODULE_SHA256',hashlib.sha256(b'qkv-module').hexdigest())
+    monkeypatch.setattr(op,'_KERNEL_SHA256',hashlib.sha256(QKV_SOURCE.encode()).hexdigest())
+    monkeypatch.setattr(op,'_native_cuda',lambda:True)
+    return op,module,original
+
+
+def qkv_args():
+    return[Tensor(),Tensor(),Tensor(),768,192,Tensor(),Tensor(),Tensor(),768,576,1.e-6]
+
+
+@pytest.mark.parametrize('keywords',[False,True])
+def test_qkv_rmsnorm_preserves_kernel_arguments_options_and_ownership(qkv_kernel,keywords):
+    op,module,original=qkv_kernel;args=qkv_args();kw=dict(Q_SIZE=192,KV_SIZE=576,BLOCK_SIZE=1024,launch_pdl=False)
+    expected=tuple(args+[192,576,1024,False])
+    with owner()as tx:
+        assert op.patch_qkv_rmsnorm_launch(module)
+        wrapper=module._fused_q_kv_rmsnorm_kernel
+        assert wrapper.fn is original.fn and wrapper.signature is original.signature
+        if keywords:kw.update(zip(op._PARAMETERS[:11],args));args=[]
+        assert wrapper[(17,2)](*args,**kw,num_warps=4,num_stages=2)=='original-result'
+        assert original.calls==[((17,2),expected,{'num_warps':4,'num_stages':2})]
+        assert not op.patch_qkv_rmsnorm_launch(module)
+        tx.rollback()
+    assert module._fused_q_kv_rmsnorm_kernel is original
+
+
+@pytest.mark.parametrize('case',['pdl_true','pdl_missing','pdl_platform','other_backend','cpu','non_tensor'])
+def test_qkv_rmsnorm_outside_scope_delegates_unchanged(qkv_kernel,monkeypatch,case):
+    op,module,original=qkv_kernel;args=qkv_args();kw=dict(Q_SIZE=192,KV_SIZE=576,BLOCK_SIZE=1024,launch_pdl=False)
+    if case=='pdl_true':kw['launch_pdl']=True
+    if case=='pdl_missing':kw.pop('launch_pdl')
+    if case=='pdl_platform':module.current_platform.is_arch_support_pdl=lambda:True
+    if case=='other_backend':monkeypatch.setattr(op,'_native_cuda',lambda:False)
+    if case=='cpu':args[5]=Tensor(False)
+    if case=='non_tensor':args[7]=object()
+    with owner()as tx:
+        op.patch_qkv_rmsnorm_launch(module)
+        module._fused_q_kv_rmsnorm_kernel[(1,2)](*args,**kw)
+        assert original.calls==[((1,2),tuple(args),kw)]
+        tx.rollback()
+
+
+@pytest.mark.parametrize('case',['missing_block','missing_weight','duplicate_size','unknown_option'])
+def test_qkv_rmsnorm_binding_rejection_before_launch(qkv_kernel,case):
+    op,module,original=qkv_kernel;args=qkv_args();kw=dict(Q_SIZE=192,KV_SIZE=576,BLOCK_SIZE=1024,launch_pdl=False)
+    if case=='missing_block':kw.pop('BLOCK_SIZE')
+    if case=='missing_weight':args.pop(7)
+    if case=='duplicate_size':args+=[192]
+    if case=='unknown_option':kw['not_kernel_option']=4
+    with owner()as tx:
+        op.patch_qkv_rmsnorm_launch(module)
+        if case=='unknown_option':
+            module._fused_q_kv_rmsnorm_kernel[(1,2)](*args,**kw)
+            assert original.calls[0][2]=={'not_kernel_option':4}
+        else:
+            with pytest.raises(TypeError):module._fused_q_kv_rmsnorm_kernel[(1,2)](*args,**kw)
+            assert original.calls==[]
+        tx.rollback()
+
+
+@pytest.mark.parametrize('case',['module','kernel','signature','annotation','default'])
+def test_qkv_rmsnorm_source_drift_rejected_atomically(qkv_kernel,monkeypatch,case):
+    op,module,original=qkv_kernel
+    if case=='module':monkeypatch.setattr(op,'_MODULE_SHA256','0'*64)
+    if case=='kernel':monkeypatch.setattr(op,'_KERNEL_SHA256','0'*64)
+    if case=='signature':original.signature=inspect.Signature()
+    if case=='annotation':
+        original.fn.__annotations__['launch_pdl']=object();original.signature=inspect.signature(original.fn)
+    if case=='default':
+        original.fn.__defaults__=(False,);original.signature=inspect.signature(original.fn)
+    with owner():
+        with pytest.raises(RuntimeError,match='source/signature changed'):op.patch_qkv_rmsnorm_launch(module)
+    assert module._fused_q_kv_rmsnorm_kernel is original
+
+
+def test_qkv_rmsnorm_rollback_does_not_overwrite_foreign_replacement(qkv_kernel):
+    op,module,_=qkv_kernel;foreign=object()
+    with pytest.raises(TransactionConflict):
+        with owner():
+            op.patch_qkv_rmsnorm_launch(module)
+            module._fused_q_kv_rmsnorm_kernel=foreign
+            raise ValueError('force rollback')
+    assert module._fused_q_kv_rmsnorm_kernel is foreign

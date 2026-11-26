@@ -306,3 +306,10 @@ SwiGLU-OAI 的外部 CUDA 写入在所有参数校验通过后，使用公开 `j
 CUDA私有`_C_cache_ops.concat_and_cache_mla`的`fp8_ds_mla`分支，以及`_C.fused_kimi_k3_mla_key_concat_ds_mla_insert`的无RoPE分支，支持BF16潜变量和uint8分页缓存。每个656字节行包含四组128元素的E4M3字节、四个FP32动态尺度和64个BF16位置分量的原始位；不创建Framework FP8 Tensor或视图。两个入口分别与固定Native入口逐字节比较，随后执行官方两入口相等测试，不能只以两个Adapter实现互相一致作为证明。
 
 一个Triton Kernel按实际对齐行stride写入调用方原存储，融合入口同时拼接完整Key并保持Query不变；负slot仅跳过缓存写入。参考入口按slot数读取有效输入前缀，DS模式忽略传入的全局scale，与Native一致。仅接受SM89及更新CUDA、有限BF16潜变量、连续潜变量/slot与16字节对齐且互不重叠的行；活跃slot须合法且唯一。元数据复制到Host验证，Kernel写前使用公开同步完成旧读取者；不复制整缓存，不启用CPU计算fallback。空批次在Adapter中不写入；Native参考入口的零网格失败单独保留，不能宣称该项Native配对通过。非有限潜变量、旋转RoPE、FP16、其他KV格式、完整Kimi模型及性能未在此适配中验收。新增同步及Host校验的性能开销未测。
+
+
+## Q/KV融合RMSNorm的非PDL启动参数
+
+固定vLLM 0.29的`fused_q_kv_rmsnorm`在CUDA上使用与启动选项同名的`launch_pdl` Kernel constexpr。Adapter只在原值为`False`、平台不支持PDL且六个Tensor参数均为原生CUDA Tensor时，将完整绑定的Kernel参数按原签名位置传递；原Kernel源码、grid、数值计算、False取值、输出分配及启动选项保持一致。安装核验固定模块/Kernel哈希与签名，并通过公开事务维护所有权及回滚。未改变Framework的通用Triton启动器，也不增加同步、缓存或CPU计算回退。
+
+FP16/BF16的原官方文件包含13个节点，覆盖打包输出及131072 Token启动边界；独立冻结输入另查零批次、带间隙输入行、非2次幂宽度、重复调用、旧输出、只读别名和非法形状。Native/Jittor输出存在少量低精度舍入差异，按原官方`rtol=atol=1e-2`检验并保留完整数组，不声明逐bit一致。PDL开启、支持PDL的设备、其他后端及完整模型/性能未由本项验收。
