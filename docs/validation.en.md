@@ -1793,7 +1793,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`4984af1`](https://github.com/JittorEcosystem/jittor-vllm/commit/4984af1d27905e8eae492cc9462019aa866ecbed)
+- vLLM integration: [`2ca2a43`](https://github.com/JittorEcosystem/jittor-vllm/commit/2ca2a43d7e125963e1bced2e48940638eb440799)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -18710,5 +18710,101 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 Discrete: {"generation_Token": "N/A puretokenclassify", "input_Token_IDs": "Complete all original inputs match", "positions": "ActualInputBatch and positions match; no padding rows included", "request_order": "4offlineor2online originalorder preserved; actual rowreqids traced"}
 Nonfinite: {"Jittor": 0, "Native": 0, "full_masks_equal": true}
 
+
+<a id="execution-pr169-b-r4780-native-weighted-storage-float32"></a>
+
+### PyTorch — pr169 b r4780 native weighted storage float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-native-weighted-storage-float16"></a>
+
+### PyTorch — pr169 b r4780 native weighted storage float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-native-weighted-storage-bfloat16"></a>
+
+### PyTorch — pr169 b r4780 native weighted storage bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-jittor-weighted-storage-float32"></a>
+
+### Jittor — pr169 b r4780 jittor weighted storage float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-jittor-weighted-storage-float16"></a>
+
+### Jittor — pr169 b r4780 jittor weighted storage float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
+
+<a id="execution-pr169-b-r4780-jittor-weighted-storage-bfloat16"></a>
+
+### Jittor — pr169 b r4780 jittor weighted storage bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+| Original test file | Selected nodes |
+|---|---|
+| [](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/) | 2 |
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
