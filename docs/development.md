@@ -12,7 +12,7 @@
 
 固定vLLM 0.29的`WhisperEncoder.forward`本身支持二维单音频特征和三维批次特征。CUDA前端仅对全部为二维Jittor特征的输入增加只读单例批次维，沿原函数已有的三维Conv1d与`cat`路径输出相同的`(B,T,D)`结构；已有三维输入及其他后端保留原路径。不修改全局Conv1d、Tensor、模型权重或模块注册。原方法源码与签名受保护，安装可通过公开事务回滚。该形状兼容不代表完整语音模型的数值或转录正确性已验收，性能也未声明等价。
 
-固定vLLM的`WhisperCausalConv1d.forward`另对非空二维CUDA FP32输入增加单例批次维，调用原方法后移除该维；原因果padding、两层卷积、编码器逐音频循环和变长时间轴拼接保持原实现。CPU、FP16/BF16、三维及空输入沿原路径。模块、原卷积、padding和编码器源码及签名受保护，安装通过公开事务支持回滚；不修改Framework或全局Conv1d。验证范围仅为局部小张量FP32形状兼容，不代表Voxtral默认BF16、完整模型、实时WebSocket或麦克风工作流恢复，也不声明性能等价。
+固定vLLM的`WhisperCausalConv1d.forward`另对非空二维CUDA FP32/FP16/BF16输入增加单例批次维，调用原方法后移除该维；原因果padding、两层卷积、编码器逐音频循环和变长时间轴拼接保持原实现，不转换计算dtype。CPU、其他dtype、三维及空输入沿原路径。模块、原卷积、padding和编码器源码及签名受保护，安装通过公开事务支持回滚；不修改Framework或全局Conv1d。验证范围仅为局部小张量的形状与数值对照，不代表完整Voxtral默认BF16模型、实时WebSocket或麦克风工作流恢复，也不声明性能等价。
 
 ### 固定Perses Dashboard的部署信封
 
