@@ -259541,8 +259541,8 @@
         "sha256": "4015e2b55c767fcd308e7bf84dd5b5157e54adf8c5668d2de32c68b1bf0b1518"
       },
       "independent_actual_CUDA_review": {
-        "artifact": "private-evidence:support-pr147-current-integration-independent-b-r4786/INDEPENDENT_CUDA_ARRAY_AND_STORAGE_REVIEW.json",
-        "sha256": "a086ad0fdc487a975ede9f6957b391ded5734b77b88191258660d3ab687800da"
+        "artifact": "private-evidence:support-pr147-current-integration-independent-b-r4786/INDEPENDENT_CUDA_ARRAY_AND_STORAGE_REVIEW_CORRECTED.json",
+        "sha256": "2f180d0fa98861ee7df0d67fe2748d5776d30030ea3ff6110b95627556889a3c"
       },
       "private_Host_lifecycle": {
         "artifact": "private-evidence:support-pr147-current-integration-independent-b-r4786/PRIVATE_HOST_LIFECYCLE_RESULT.json",
@@ -259574,7 +259574,15 @@
       "original8identity_FAIL_count": 8,
       "all_historical_runs_immutable": true,
       "formalSupportIncrement": false,
-      "GitHub_Actions": "NOT_STARTED_BILLING"
+      "GitHub_Actions": "NOT_STARTED_BILLING",
+      "original_independent_array_report_preserved": {
+        "artifact": "private-evidence:support-pr147-current-integration-independent-b-r4786/INDEPENDENT_CUDA_ARRAY_AND_STORAGE_REVIEW.json",
+        "sha256": "a086ad0fdc487a975ede9f6957b391ded5734b77b88191258660d3ab687800da"
+      },
+      "B2_read_only_cross_review": {
+        "agent": "/root/b2_lora_norm_storage_impact_r4782",
+        "scope": "Recomputed54pairs/1512elements and verified official1node receipts; local declared product scope approved pending root gates. Corrected BF16-export/pointer evidence limitations explicit; zero new CUDA."
+      }
     }
   },
   "baseline_transition": {
