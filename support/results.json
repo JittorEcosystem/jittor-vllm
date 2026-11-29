@@ -117847,6 +117847,274 @@
       },
       "revalidation_unique_increment": 0,
       "run_type": "One actual dtype subset of configured local CUDA product pair; no official-node or whole-model increment"
+    },
+    "b_realtime_minimum_20261129_native_two_clients": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "6323b0f1a971118186f281e602b7a504f9e5c998",
+      "source_framework_commit": null,
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/speech_to_text/realtime/openai_realtime_client.py",
+        "examples/speech_to_text/realtime/openai_realtime_microphone_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/speech_to_text/realtime/openai_realtime_client.py": "1147f749fbc76696351c981ff36f63de390cbd607c132794ec82ec1b6543b324",
+        "examples/speech_to_text/realtime/openai_realtime_microphone_client.py": "69df575777e31b6e5349d45c608c3fbcb264bc2c387cbea4f550b5336053dad3"
+      },
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+        "model_revision": "2769294da9567371363522aac9bbcfdd19447add",
+        "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.5,
+        "server_seed": 0,
+        "request_temperature": 0.0,
+        "request_seed": null,
+        "request_max_tokens": 1,
+        "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks",
+        "tokenizer_mode": "mistral",
+        "config_format": "mistral",
+        "load_format": "mistral"
+      },
+      "run_type": "Two actual official client workflows in one model load; no pytest-node increment. Wrapper/client exits0 do not assert Core0.",
+      "raw_artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/native_minimum_process/receipt.json",
+      "raw_sha256": "ec2e01cef16d6aff9cc688eb56632a57f932b7e90c46e0da024a11e2aa1fd26a",
+      "actual_CPU_output_events": {
+        "artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/native_minimum_process/minimum_observer/events.jsonl",
+        "sha256": "361968ba4868e1542b2c32be6a5c7c1826bc8a38842ec7658cff356b0adf4c4f"
+      },
+      "original_client_protocol": {
+        "artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/native_minimum_process/workflow_evidence.json",
+        "sha256": "437a4b6fddbfa95021615ec1ab503bd06feebc244d24437f116e8049292ee18d"
+      },
+      "passed_conditions": [
+        "two_unmodified_official_clients_real_cuda",
+        "full_audio_PCM_request_protocol_and_transcript_checked",
+        "actual_generated_tokens_compared_with_specials_and_control_boundaries",
+        "worker_identity_and_fallback_checked",
+        "independent_Core_exit_code_observed",
+        "owned_resources_released"
+      ],
+      "observed_exit_codes": {
+        "API": 0,
+        "file_client": 0,
+        "Gradio_driver": 0,
+        "Core": -9
+      },
+      "Core_start": {
+        "epoch": 1795961930.2969933,
+        "kind": "core_started",
+        "name": "EngineCore",
+        "observer_pid": 2218363,
+        "observer_ppid": 2218300,
+        "parent_pid": 2218363,
+        "pid": 2221929
+      },
+      "Core_wait": {
+        "epoch": 1795962000.5884252,
+        "exitcode": -9,
+        "exitcode_before_observer_reap": null,
+        "is_alive": false,
+        "kind": "core_final_actual_exit",
+        "name": "EngineCore",
+        "observer_pid": 2218363,
+        "observer_ppid": 2218300,
+        "parent_pid": 2218363,
+        "pid": 2221929,
+        "popen_type": "Popen"
+      },
+      "shutdown_notices": {
+        "forced_kill_warning": true,
+        "EngineDeadError": true,
+        "semaphore_cleanup_warning": true
+      },
+      "worker_identity_before": {
+        "phase": "begin",
+        "pid": 2221929,
+        "torch_file": "/home/chk/jittor-lab/_state/cuda-support-offline-029-20261104-r1/r3/native/venv/lib/python3.11/site-packages/torch/__init__.py",
+        "torch_version": "2.13.0+cu130",
+        "fallback_count": null
+      },
+      "worker_identity_after": {
+        "phase": "end",
+        "pid": 2221929,
+        "torch_file": "/home/chk/jittor-lab/_state/cuda-support-offline-029-20261104-r1/r3/native/venv/lib/python3.11/site-packages/torch/__init__.py",
+        "torch_version": "2.13.0+cu130",
+        "fallback_count": null
+      },
+      "actual_token_arrays": {
+        "file": {
+          "path": "/home/chk/jittor-lab/_state/support-realtime-token-core-supplement-b2-20261129-r2/native_minimum_process/actual_token_arrays/file_actual_ids.npy",
+          "sha256": "294fa3a17406acc228222870e9adbd955c1071e31617433d1dc67ee09d6dec6f"
+        },
+        "Gradio": {
+          "path": "/home/chk/jittor-lab/_state/support-realtime-token-core-supplement-b2-20261129-r2/native_minimum_process/actual_token_arrays/Gradio_actual_ids.npy",
+          "sha256": "eb471d8b814269420014c54dbeb72a0d969e987bfa583802129cb19aece139e2"
+        }
+      },
+      "independent_review": {
+        "artifact": "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json",
+        "sha256": "eb0f572f239605385e834913111dbdefca8373a2f36ab217ff072a1e4f3f8135"
+      },
+      "scope": "Minimal missing-ID and Core-parent-wait supplement only; no new Raw/Hidden/weight/Buffer snapshot experiment.",
+      "limitations": [
+        "Core actual-9 after timeout0 shutdown, not natural0; lifecycle remainsPARTIAL",
+        "Complete generated IDs differ at167..169; no random-sampling explanation, numeric/state/streaming causeUNKNOWN",
+        "No approved Raw atol/rtol: quantitative criterionUNDETERMINED; historical first4Max0.25 retained with own8b6 source",
+        "Gradio Stop live snapshot may be shorter than subsequently received full transcript; no final-drain assumption"
+      ]
+    },
+    "b_realtime_minimum_20261129_jittor_two_clients": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "6323b0f1a971118186f281e602b7a504f9e5c998",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/speech_to_text/realtime/openai_realtime_client.py",
+        "examples/speech_to_text/realtime/openai_realtime_microphone_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/speech_to_text/realtime/openai_realtime_client.py": "1147f749fbc76696351c981ff36f63de390cbd607c132794ec82ec1b6543b324",
+        "examples/speech_to_text/realtime/openai_realtime_microphone_client.py": "69df575777e31b6e5349d45c608c3fbcb264bc2c387cbea4f550b5336053dad3"
+      },
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+        "model_revision": "2769294da9567371363522aac9bbcfdd19447add",
+        "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.5,
+        "server_seed": 0,
+        "request_temperature": 0.0,
+        "request_seed": null,
+        "request_max_tokens": 1,
+        "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks",
+        "tokenizer_mode": "mistral",
+        "config_format": "mistral",
+        "load_format": "mistral"
+      },
+      "run_type": "Two actual official client workflows in one model load; no pytest-node increment. Wrapper/client exits0 do not assert Core0.",
+      "raw_artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/jittor_minimum_process/receipt.json",
+      "raw_sha256": "72e9a54985e1901ac71cfc26c45528c5e7b88349a09f0548cdf739f1d570ea2c",
+      "actual_CPU_output_events": {
+        "artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/jittor_minimum_process/minimum_observer/events.jsonl",
+        "sha256": "3e2b8530ed5a7e75e6dcc630319519c614cf580ed31bd17d1f844e63be4123ff"
+      },
+      "original_client_protocol": {
+        "artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/jittor_minimum_process/workflow_evidence.json",
+        "sha256": "df208d84f5ea0c2ac237386930f9d1f15282a939f247a249fcef8220c3592f87"
+      },
+      "passed_conditions": [
+        "two_unmodified_official_clients_real_cuda",
+        "full_audio_PCM_request_protocol_and_transcript_checked",
+        "actual_generated_tokens_compared_with_specials_and_control_boundaries",
+        "worker_identity_and_fallback_checked",
+        "independent_Core_exit_code_observed",
+        "owned_resources_released"
+      ],
+      "observed_exit_codes": {
+        "API": 0,
+        "file_client": 0,
+        "Gradio_driver": 0,
+        "Core": -9
+      },
+      "Core_start": {
+        "epoch": 1795962032.735708,
+        "kind": "core_started",
+        "name": "EngineCore",
+        "observer_pid": 2231122,
+        "observer_ppid": 2231077,
+        "parent_pid": 2231122,
+        "pid": 2234093
+      },
+      "Core_wait": {
+        "epoch": 1795962127.9681513,
+        "exitcode": -9,
+        "exitcode_before_observer_reap": null,
+        "is_alive": false,
+        "kind": "core_final_actual_exit",
+        "name": "EngineCore",
+        "observer_pid": 2231122,
+        "observer_ppid": 2231077,
+        "parent_pid": 2231122,
+        "pid": 2234093,
+        "popen_type": "Popen"
+      },
+      "shutdown_notices": {
+        "forced_kill_warning": true,
+        "EngineDeadError": false,
+        "semaphore_cleanup_warning": true
+      },
+      "worker_identity_before": {
+        "phase": "begin",
+        "pid": 2234093,
+        "torch_file": "/home/chk/jittor-lab/_state/support-multimodal-resume-b2-r136/jittor_venv/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+        "torch_version": "2.11.0",
+        "fallback_count": 0,
+        "core_path": "/home/chk/jittor-lab/_state/support-multimodal-resume-b2-r136/jittor_home/.cache/jittor/jt2.0/g++11.5.0/py3.11.17/Linux-5.14.0-6xf1/arch3291d09583/1974ce37dceb/default/cfgaf545236/cu13.0.88_sm_89/jittor_core.cpython-311-x86_64-linux-gnu.so",
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
+      },
+      "worker_identity_after": {
+        "phase": "end",
+        "pid": 2234093,
+        "torch_file": "/home/chk/jittor-lab/_state/support-multimodal-resume-b2-r136/jittor_venv/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+        "torch_version": "2.11.0",
+        "fallback_count": 0,
+        "core_path": "/home/chk/jittor-lab/_state/support-multimodal-resume-b2-r136/jittor_home/.cache/jittor/jt2.0/g++11.5.0/py3.11.17/Linux-5.14.0-6xf1/arch3291d09583/1974ce37dceb/default/cfgaf545236/cu13.0.88_sm_89/jittor_core.cpython-311-x86_64-linux-gnu.so",
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
+      },
+      "actual_token_arrays": {
+        "file": {
+          "path": "/home/chk/jittor-lab/_state/support-realtime-token-core-supplement-b2-20261129-r2/jittor_minimum_process/actual_token_arrays/file_actual_ids.npy",
+          "sha256": "7e7bc18d9633e84bf17fbc2477df31984001f29dcd61b41c8d3b74336842342f"
+        },
+        "Gradio": {
+          "path": "/home/chk/jittor-lab/_state/support-realtime-token-core-supplement-b2-20261129-r2/jittor_minimum_process/actual_token_arrays/Gradio_actual_ids.npy",
+          "sha256": "d08c0fe359860f2cf0d3f5a3ecb153f413dfe9d56beca22787a462e2964857c6"
+        }
+      },
+      "independent_review": {
+        "artifact": "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json",
+        "sha256": "eb0f572f239605385e834913111dbdefca8373a2f36ab217ff072a1e4f3f8135"
+      },
+      "scope": "Minimal missing-ID and Core-parent-wait supplement only; no new Raw/Hidden/weight/Buffer snapshot experiment.",
+      "limitations": [
+        "Core actual-9 after timeout0 shutdown, not natural0; lifecycle remainsPARTIAL",
+        "Complete generated IDs differ at167..169; no random-sampling explanation, numeric/state/streaming causeUNKNOWN",
+        "No approved Raw atol/rtol: quantitative criterionUNDETERMINED; historical first4Max0.25 retained with own8b6 source",
+        "Gradio Stop live snapshot may be shorter than subsequently received full transcript; no final-drain assumption"
+      ]
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -118650,6 +118918,10 @@
         "content_sha256": "f22dd57a14cde3541e2d2220849db4358718ea2d1b6316e81f9c337f65305b9d"
       },
       "a942b251820a8ad9085abd5fcf087cea81c13473": {
+        "runtime_tree": "d5cdf674d4c59acb28582ead2995b8aa179217b0",
+        "content_sha256": "d507085b76c3908abe21be3d4e2d377775e83f34f50aadb9a507b9313e69d834"
+      },
+      "6323b0f1a971118186f281e602b7a504f9e5c998": {
         "runtime_tree": "d5cdf674d4c59acb28582ead2995b8aa179217b0",
         "content_sha256": "d507085b76c3908abe21be3d4e2d377775e83f34f50aadb9a507b9313e69d834"
       }
@@ -272574,5 +272846,119 @@
         "adapter_code_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20"
       }
     ]
+  },
+  "realtime_support26_minimum_supplement_b_20261129": {
+    "verdict": "PARTIAL",
+    "current_source": "6323b0f1a971118186f281e602b7a504f9e5c998",
+    "new_actual_runs": {
+      "native": "b_realtime_minimum_20261129_native_two_clients",
+      "jittor": "b_realtime_minimum_20261129_jittor_two_clients"
+    },
+    "independent_review": {
+      "artifact": "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json",
+      "sha256": "eb0f572f239605385e834913111dbdefca8373a2f36ab217ff072a1e4f3f8135"
+    },
+    "B2_handoff": {
+      "artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/FINAL_MINIMUM_REALTIME_SUPPLEMENT_HANDOFF.json",
+      "sha256": "355906591df8504bd6bf1786cf4326dafba00a0ad85188a60e209451d6971248"
+    },
+    "B2_manifest": {
+      "artifact": "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/EVIDENCE_MANIFEST.json",
+      "sha256": "420462b2e666f5c0635d73aa8ea490130ee02cc7ab5b89f807752d3a438d685c"
+    },
+    "historical86_evidence": {
+      "artifact": "private-evidence:support-realtime-complete-review-b2-20261129-r1/EVIDENCE_MANIFEST.json",
+      "sha256": "2ecb6ae65c236945f940aaeb73a60daa26bb57d33f66439ef7427cf2acfb10b5"
+    },
+    "historical_first4_Raw": {
+      "artifact": "private-evidence:support-realtime-complete-review-b2-20261129-r1/FILE_WORKFLOW_FIRST4_L2_AUDIT.json",
+      "sha256": "36065e107b9c5c976a50837a136c604198d6006aa7da960dfd49a45536588ef4"
+    },
+    "historical_parameter_buffer_audit": {
+      "artifact": "private-evidence:support-realtime-complete-review-b2-20261129-r1/LOADED_STATE_AND_FREQUENCY_BUFFER_AUDIT.json",
+      "sha256": "d2a7b230d178902560ddaba8bb2dc7ec56451529f2c1cd7ccd70d0182d8cd78b"
+    },
+    "source_equivalence": {
+      "artifact": "private-evidence:support-realtime-final-independent-b-20261129-r3/CURRENT_SOURCE_EQUIVALENCE_REVIEW.json",
+      "sha256": "f0917822097e98260ef90acbf0ba341c250403c7e2ee275d4d33e9dfad25bd33"
+    },
+    "Raw_quantitative_status": "UNDETERMINED_NO_APPROVED_THRESHOLD",
+    "actual_Token_comparison": {
+      "file": {
+        "counts": [
+          210,
+          210
+        ],
+        "all_IDs_equal": false,
+        "matching_positions": 207,
+        "position_agreement": 0.9857142857142858,
+        "first_divergence_zero_based": 167,
+        "differing_positions": [
+          167,
+          168,
+          169
+        ],
+        "Native_actual_IDs": [
+          32,
+          33,
+          10350
+        ],
+        "Jittor_actual_IDs": [
+          33,
+          10350,
+          32
+        ],
+        "PAD_removed_IDs_equal": true,
+        "special_counts_equal": true,
+        "complete_multiset_equal": true,
+        "decoded_text_equal": true,
+        "processed_PCM_size_hash_order_equal": true,
+        "first_engine_prompt_ID_difference": 168,
+        "effective_streaming_audio_state_at167": "NOT_COLLECTED; matching PCM and prompt IDs do not prove every effective audio/KV state matches",
+        "cause": "UNKNOWN; real generated PAD/WORD placement difference, not random sampling or Parser rewrite. No Raw/Processed at167; first4Raw error is not causal proof."
+      },
+      "Gradio": {
+        "counts": [
+          193,
+          193
+        ],
+        "all_IDs_equal": false,
+        "matching_positions": 190,
+        "position_agreement": 0.9844559585492227,
+        "first_divergence_zero_based": 167,
+        "differing_positions": [
+          167,
+          168,
+          169
+        ],
+        "Native_actual_IDs": [
+          32,
+          33,
+          10350
+        ],
+        "Jittor_actual_IDs": [
+          33,
+          10350,
+          32
+        ],
+        "PAD_removed_IDs_equal": true,
+        "special_counts_equal": true,
+        "complete_multiset_equal": true,
+        "decoded_text_equal": true,
+        "processed_PCM_size_hash_order_equal": true,
+        "first_engine_prompt_ID_difference": 168,
+        "effective_streaming_audio_state_at167": "NOT_COLLECTED; matching PCM and prompt IDs do not prove every effective audio/KV state matches",
+        "cause": "UNKNOWN; real generated PAD/WORD placement difference, not random sampling or Parser rewrite. No Raw/Processed at167; first4Raw error is not causal proof."
+      }
+    },
+    "Core_actual_exit_codes": {
+      "native": -9,
+      "jittor": -9
+    },
+    "formal_Support_increment": 0,
+    "remaining_formal_condition": "Contract-compliant normal independentCore lifecycle; current timeout0 forced-9 cannot be registered as natural0. Stream-marker/numeric uncertainty explicitly retained.",
+    "product_patch": false,
+    "Framework_changed": false,
+    "original_runs_immutable": true
   }
 }
