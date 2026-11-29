@@ -331,3 +331,7 @@ FP16/BF16的原官方文件包含13个节点，覆盖打包输出及131072 Token
 ## 无KV Cache的Pooling预热
 
 V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读取融合操作数。没有待执行Gather的普通调用直接保留上游Slot Mapping路径，因此零KV组返回原来的空slot张量，不虚构块表或缓存。已有单组融合Kernel、Runner作用域及其他设备路径不变；本修复不增加计算或同步，也不宣称模型性能提升。
+
+### ACL文本路径的可选音频扩展
+
+显式ACL、已激活的vLLM和Jittor-owned Torch下，仅对固定Transformers 5.22.1的完整audio_utils源码延迟torchaudio导入，移动到load_audio的torchaudio分支、原requires_backends检查之后。版本、模块所有权、源码SHA和消费者AST均受保护。真实音频解码仍导入原包，缺少libtorch扩展ABI时保留原错误；不提供音频能力、替代模块或可用性标志。不改写安装文件，不改变CUDA路径。此导入兼容不代表官方节点数值或音频功能已验收。

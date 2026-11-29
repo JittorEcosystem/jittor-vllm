@@ -125,6 +125,10 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
     """
 
     def find_spec(self, fullname, path=None, target=None):
+        if fullname == "transformers.audio_utils" and _installed:
+            from . import transformers_audio
+            if transformers_audio.selected():
+                return transformers_audio.find_spec(fullname, path, target)
         if fullname != "vllm" and not fullname.startswith("vllm."):
             return None
         install()

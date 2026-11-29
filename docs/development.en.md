@@ -368,3 +368,7 @@ The fixed vLLM private `_C.fused_add_rms_norm` accepts `weight=None`. Only for n
 ## Pooling warmup without KV cache
 
 The V2 block metadata adapter reads fusion operands only after a paired gather has actually entered its single-group fused path. An ordinary call with no deferred gather retains the upstream slot-mapping path, so zero KV groups return the original empty slot tensor without fabricated block tables or caches. Existing single-group kernels, runner scope and other-device paths remain unchanged. This adds no computation or synchronization and makes no model performance claim.
+
+### Optional audio extensions on the ACL text path
+
+For explicit ACL with active vLLM and Jittor-owned Torch, only the exact Transformers 5.22.1 audio_utils source defers torchaudio to its load_audio backend branch, after the original requires_backends check. Version, ownership, full-source SHA and consumer AST guards remain mandatory. Real decoding imports the installed provider and retains its original missing libtorch ABI error. No audio capability, replacement module or availability flag is supplied. Installed sources and CUDA imports are unchanged. Import compatibility does not establish numerical or audio acceptance.
