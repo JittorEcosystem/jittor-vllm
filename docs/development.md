@@ -331,3 +331,7 @@ FP16/BF16的原官方文件包含13个节点，覆盖打包输出及131072 Token
 ## 无KV Cache的Pooling预热
 
 V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读取融合操作数。没有待执行Gather的普通调用直接保留上游Slot Mapping路径，因此零KV组返回原来的空slot张量，不虚构块表或缓存。已有单组融合Kernel、Runner作用域及其他设备路径不变；本修复不增加计算或同步，也不宣称模型性能提升。
+
+## KDA初始状态Gather的非PDL启动
+
+固定vLLM 0.29的`gather_initial_states`在原始`launch_pdl=False`、设备不支持PDL且四个参数均为原生CUDA Tensor时，复用既有启动适配，按原签名位置传递真实constexpr。模块与Kernel源码、签名和constexpr注解均受保护；公开事务负责所有权与回滚。原Kernel、page padding、mask、stride、新输出分配及启动选项保持不变，不添加同步或计算替代。CPU、其他后端及PDL路径沿原实现。局部验证不代表完整KDA模型、PDL、图捕获或性能验收；有效行索引仍须满足上游调用方前置条件。

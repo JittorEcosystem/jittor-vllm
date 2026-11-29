@@ -392,3 +392,100 @@ def test_kda_no_kernels_no_mutation():
     module = SimpleNamespace()
     assert not op.patch_kda_metadata_launch(module)
     assert vars(module) == {}
+
+
+@pytest.fixture
+def gather_kernel(monkeypatch):
+    from jittor_vllm import kda_metadata_launch as op
+    tl = SimpleNamespace(constexpr=object())
+    source = 'def kernel(' + ','.join(
+        p + (': tl.constexpr' if p in op._GATHER_PARAMETERS[-3:] else '')
+        for p in op._GATHER_PARAMETERS) + '):\n    pass\n'
+    namespace = {'tl': tl}
+    exec(compile(source, '<state gather fixture>', 'exec'), namespace)
+    original = Kernel(namespace['kernel'])
+    module = SimpleNamespace(_gather_initial_states_kernel=original, tl=tl,
+                             current_platform=SimpleNamespace(is_arch_support_pdl=lambda: False))
+    monkeypatch.setattr(op, '_GATHER_MODULE_SHA256', hashlib.sha256(b'gather-module').hexdigest())
+    monkeypatch.setattr(op, '_GATHER_KERNEL_SHA256', hashlib.sha256(source.encode()).hexdigest())
+    monkeypatch.setattr(op.inspect, 'getsource', lambda obj: source if callable(obj) else 'gather-module')
+    monkeypatch.setattr(op, '_native_cuda', lambda: True)
+    syncs = []
+    monkeypatch.setattr(op.jt, 'sync_all', lambda: syncs.append(True), raising=False)
+    return op, module, original, syncs
+
+
+@pytest.mark.parametrize('style', ['mixed', 'keywords', 'positional'])
+def test_gather_initial_states_owned_binding_and_no_sync(gather_kernel, style):
+    op, module, original, syncs = gather_kernel
+    values = [Tensor() for _ in range(4)] + [13, 2, 2, 7, 8, False]
+    args, kw = values[:7], dict(zip(op._GATHER_PARAMETERS[7:], values[7:]))
+    if style == 'keywords': args, kw = [], dict(zip(op._GATHER_PARAMETERS, values))
+    if style == 'positional': args, kw = values, {}
+    grid = lambda meta: (1, 3)
+    with owner() as tx:
+        assert op.patch_gather_initial_states_launch(module)
+        wrapped = module._gather_initial_states_kernel
+        assert wrapped.fn is original.fn and wrapped.signature is original.signature
+        assert wrapped[grid](*args, **kw, num_warps=8, num_stages=1) == 'original-result'
+        assert original.calls == [(grid, tuple(values), dict(num_warps=8, num_stages=1))]
+        assert not op.patch_gather_initial_states_launch(module)
+        assert syncs == []
+        tx.rollback()
+    assert module._gather_initial_states_kernel is original
+
+
+@pytest.mark.parametrize('case', ['pdl_true', 'missing_pdl', 'other_backend', 'pdl_platform', 'cpu', 'non_tensor', 'missing_size', 'duplicate_pdl'])
+def test_gather_initial_states_delegation_and_binding_rejection(gather_kernel, monkeypatch, case):
+    op, module, original, syncs = gather_kernel
+    args = [Tensor() for _ in range(4)] + [13, 2, 2]
+    kw = dict(row_size=7, BLOCK_SIZE=8, launch_pdl=False)
+    if case == 'pdl_true': kw['launch_pdl'] = True
+    if case == 'missing_pdl': kw.pop('launch_pdl')
+    if case == 'other_backend': monkeypatch.setattr(op, '_native_cuda', lambda: False)
+    if case == 'pdl_platform': module.current_platform.is_arch_support_pdl = lambda: True
+    if case == 'cpu': args[0] = Tensor(False)
+    if case == 'non_tensor': args[2] = object()
+    if case == 'missing_size': kw.pop('row_size')
+    if case == 'duplicate_pdl': args += [7, 8, False]; kw = {'launch_pdl': False}
+    with owner() as tx:
+        op.patch_gather_initial_states_launch(module)
+        wrapped = module._gather_initial_states_kernel
+        if case in ('missing_size', 'duplicate_pdl'):
+            with pytest.raises(TypeError): wrapped[(1, 3)](*args, **kw)
+            assert original.calls == []
+        else:
+            wrapped[(1, 3)](*args, **kw)
+            assert original.calls == [((1, 3), tuple(args), kw)]
+        assert syncs == []
+        tx.rollback()
+
+
+@pytest.mark.parametrize('case', ['module_source', 'kernel_source', 'signature', 'annotation', 'default'])
+def test_gather_initial_states_source_signature_guards(gather_kernel, monkeypatch, case):
+    op, module, original, _ = gather_kernel
+    if case == 'module_source': monkeypatch.setattr(op, '_GATHER_MODULE_SHA256', '0' * 64)
+    elif case == 'kernel_source': monkeypatch.setattr(op, '_GATHER_KERNEL_SHA256', '0' * 64)
+    elif case == 'signature': original.signature = inspect.Signature()
+    else:
+        sig = inspect.signature(original.fn)
+        parameters = list(sig.parameters.values())
+        parameters[-1] = parameters[-1].replace(**({'annotation': object()} if case == 'annotation' else {'default': False}))
+        original.fn.__signature__ = original.signature = sig.replace(parameters=parameters)
+    with owner():
+        with pytest.raises(RuntimeError, match='source/signature changed'):
+            op.patch_gather_initial_states_launch(module)
+    assert module._gather_initial_states_kernel is original
+    assert original.calls == []
+
+
+def test_gather_initial_states_foreign_owner_and_absence(gather_kernel):
+    op, module, _, _ = gather_kernel
+    assert not op.patch_gather_initial_states_launch(SimpleNamespace())
+    foreign = object()
+    with pytest.raises(TransactionConflict):
+        with owner():
+            op.patch_gather_initial_states_launch(module)
+            module._gather_initial_states_kernel = foreign
+            raise ValueError('rollback')
+    assert module._gather_initial_states_kernel is foreign
