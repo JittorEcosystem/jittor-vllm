@@ -113,6 +113,14 @@
         "_VOCAB_MODULE": "vllm.model_executor.layers.vocab_parallel_embedding",
         "_VOCAB_SOURCE_SHA256": "9801f63a41b499b4e462ebca6ac8e48566d55b7dbe3f24f90fe144c22a6c6200"
       }
+    },
+    {
+      "module": "jittor_vllm/transformers_audio.py",
+      "constants": {
+        "TARGET_MODULE": "transformers.audio_utils",
+        "TRANSFORMERS_VERSION": "5.22.1",
+        "SOURCE_SHA256": "eaf95e79c399cadaaa951b5984803bf1931c08e78ee112cbe5f7750306d474d4"
+      }
     }
   ],
   "framework_prerequisites": {

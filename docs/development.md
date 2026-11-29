@@ -53,3 +53,7 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
 
 [Ascend ACL 单仓库候选](ascend.md) 给出官方框架 pin 下的算子范围与模型阻塞边界。
+
+### ACL文本路径的可选音频扩展
+
+显式ACL、已激活的vLLM和Jittor-owned Torch下，仅对固定Transformers 5.22.1的完整audio_utils源码延迟torchaudio导入，移动到load_audio的torchaudio分支、原requires_backends检查之后。版本、模块所有权、源码SHA和消费者AST均受保护。真实音频解码仍导入原包，缺少libtorch扩展ABI时保留原错误；不提供音频能力、替代模块或可用性标志。不改写安装文件，不改变CUDA路径。此导入兼容不代表官方节点数值或音频功能已验收。

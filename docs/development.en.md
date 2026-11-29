@@ -75,3 +75,7 @@ Wheels contain runtime implementation only; sdists retain tests, documentation a
 The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
 
 [Ascend ACL single-repository candidate](ascend.en.md) describes stock-framework operator scope and model blockers.
+
+### Optional audio extensions on the ACL text path
+
+For explicit ACL with active vLLM and Jittor-owned Torch, only the exact Transformers 5.22.1 audio_utils source defers torchaudio to its load_audio backend branch, after the original requires_backends check. Version, ownership, full-source SHA and consumer AST guards remain mandatory. Real decoding imports the installed provider and retains its original missing libtorch ABI error. No audio capability, replacement module or availability flag is supplied. Installed sources and CUDA imports are unchanged. Import compatibility does not establish numerical or audio acceptance.
