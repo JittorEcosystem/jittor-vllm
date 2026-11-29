@@ -17597,25 +17597,79 @@
       "catalog_refs": [
         "example:examples/speech_to_text/realtime/openai_realtime_client.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "6323b0f1a971118186f281e602b7a504f9e5c998",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "device": "NVIDIA GeForce RTX 4090",
+        "Framework_source": "2e46cfc373953940817450afa7354f696419bef2",
+        "compiled_Core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+        "private_environment": "Existing verified audio/UI dependencies; no downloads/new installations"
+      },
+      "models": [
+        "mistralai/Voxtral-Mini-4B-Realtime-2602@2769294da9567371363522aac9bbcfdd19447add"
+      ],
+      "parameters": {
+        "model": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+        "model_revision": "2769294da9567371363522aac9bbcfdd19447add",
+        "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.5,
+        "server_seed": 0,
+        "request_temperature": 0.0,
+        "request_seed": null,
+        "request_max_tokens": 1,
+        "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks",
+        "tokenizer_mode": "mistral",
+        "config_format": "mistral",
+        "load_format": "mistral",
+        "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/speech_to_text/realtime/openai_realtime_client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent NativePyTorch-vLLM",
+        "run_id": "b_realtime_minimum_20261129_native_two_clients",
+        "comparison": "Same original clients/model/audio/config; actual IDs and independent Core exits measured. Equal decoded text is not complete ID or numeric equality."
+      },
+      "tolerances": {
+        "l2": "No approvedatol/rtol; Raw thresholdUNDETERMINED. Historical first4BF16 Max0.25 is descriptive data, not numericPASS. No tolerances changed."
+      },
+      "device_execution": {
+        "hardware_backend": "cuda",
+        "device": "cuda:0",
+        "worker_fallback_before": 0,
+        "worker_fallback_after": 0,
+        "Core_exit_code": -9,
+        "all_owned_resources_released": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_realtime_minimum_20261129_native_two_clients",
+        "b_realtime_minimum_20261129_jittor_two_clients",
+        "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/FINAL_MINIMUM_REALTIME_SUPPLEMENT_HANDOFF.json",
+        "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json"
+      ],
+      "limitations": [
+        "Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.",
+        "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.",
+        "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.",
+        "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.",
+        "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.",
+        "No default131072context, training, graph or performance claim."
+      ],
+      "owner": "Agent B independent review",
+      "reviewed_at": "2026-11-29",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -17624,7 +17678,25 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_realtime_minimum_20261129_jittor_two_clients",
+          "coverage_complete": false,
+          "l1_status": "TWO_ORIGINAL_CLIENTS_COMPLETE_CORE_LIFECYCLE_PARTIAL",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Whole-task numeric acceptanceUNDETERMINED without approved threshold; first4declared historical descriptive metrics and full current discrete difference audit retained separately, not relabeled numericPASS.",
+            "scope": "First4BF16 Raw/hidden/input/positions audit remains completed in historical packet; current CPU actual-ID supplement adds full discrete sequence comparison only."
+          },
+          "selection": {
+            "reason": "Minimal missing observations on two real original workflows; mandatory independent normalCore shutdown unresolved, no whole-taskPASS.",
+            "target_level": "L2",
+            "command": "python3 <private-evidence>/run_minimum_guarded.py jittor; exact commands/environment in actual receipt",
+            "reference_command": "Same private runner native, same official clients/checkpoint/full audio/config/observer; one model load per role"
+          },
+          "scope": "DeclaredBF16 TP1 eager realtime file and actual Gradio workflows; Core lifecyclePARTIAL and numeric thresholdUNDETERMINED."
         },
         "rocm": {
           "status": "unverified"
@@ -17632,7 +17704,16 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "two_unmodified_official_clients_real_cuda",
+        "full_audio_PCM_request_protocol_and_transcript_checked",
+        "actual_generated_tokens_compared_with_specials_and_control_boundaries",
+        "worker_identity_and_fallback_checked",
+        "independent_Core_exit_code_observed",
+        "owned_resources_released",
+        "contract_compliant_independent_engine_core_shutdown"
+      ]
     },
     {
       "id": "example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py",
@@ -17640,25 +17721,79 @@
       "catalog_refs": [
         "example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "6323b0f1a971118186f281e602b7a504f9e5c998",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "device": "NVIDIA GeForce RTX 4090",
+        "Framework_source": "2e46cfc373953940817450afa7354f696419bef2",
+        "compiled_Core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+        "private_environment": "Existing verified audio/UI dependencies; no downloads/new installations"
+      },
+      "models": [
+        "mistralai/Voxtral-Mini-4B-Realtime-2602@2769294da9567371363522aac9bbcfdd19447add"
+      ],
+      "parameters": {
+        "model": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+        "model_revision": "2769294da9567371363522aac9bbcfdd19447add",
+        "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "max_model_len": 1024,
+        "max_num_seqs": 1,
+        "gpu_memory_utilization": 0.5,
+        "server_seed": 0,
+        "request_temperature": 0.0,
+        "request_seed": null,
+        "request_max_tokens": 1,
+        "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks",
+        "tokenizer_mode": "mistral",
+        "config_format": "mistral",
+        "load_format": "mistral",
+        "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution."
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/speech_to_text/realtime/openai_realtime_microphone_client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "backend": "Independent NativePyTorch-vLLM",
+        "run_id": "b_realtime_minimum_20261129_native_two_clients",
+        "comparison": "Same original clients/model/audio/config; actual IDs and independent Core exits measured. Equal decoded text is not complete ID or numeric equality."
+      },
+      "tolerances": {
+        "l2": "No approvedatol/rtol; Raw thresholdUNDETERMINED. Historical first4BF16 Max0.25 is descriptive data, not numericPASS. No tolerances changed."
+      },
+      "device_execution": {
+        "hardware_backend": "cuda",
+        "device": "cuda:0",
+        "worker_fallback_before": 0,
+        "worker_fallback_after": 0,
+        "Core_exit_code": -9,
+        "all_owned_resources_released": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        "b_realtime_minimum_20261129_native_two_clients",
+        "b_realtime_minimum_20261129_jittor_two_clients",
+        "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/FINAL_MINIMUM_REALTIME_SUPPLEMENT_HANDOFF.json",
+        "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json"
+      ],
+      "limitations": [
+        "Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.",
+        "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.",
+        "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.",
+        "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.",
+        "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.",
+        "No default131072context, training, graph or performance claim."
+      ],
+      "owner": "Agent B independent review",
+      "reviewed_at": "2026-11-29",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -17667,7 +17802,25 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_realtime_minimum_20261129_jittor_two_clients",
+          "coverage_complete": false,
+          "l1_status": "TWO_ORIGINAL_CLIENTS_COMPLETE_CORE_LIFECYCLE_PARTIAL",
+          "l2_audit": {
+            "status": "not_evaluated",
+            "reason": "Whole-task numeric acceptanceUNDETERMINED without approved threshold; first4declared historical descriptive metrics and full current discrete difference audit retained separately, not relabeled numericPASS.",
+            "scope": "First4BF16 Raw/hidden/input/positions audit remains completed in historical packet; current CPU actual-ID supplement adds full discrete sequence comparison only."
+          },
+          "selection": {
+            "reason": "Minimal missing observations on two real original workflows; mandatory independent normalCore shutdown unresolved, no whole-taskPASS.",
+            "target_level": "L2",
+            "command": "python3 <private-evidence>/run_minimum_guarded.py jittor; exact commands/environment in actual receipt",
+            "reference_command": "Same private runner native, same official clients/checkpoint/full audio/config/observer; one model load per role"
+          },
+          "scope": "DeclaredBF16 TP1 eager realtime file and actual Gradio workflows; Core lifecyclePARTIAL and numeric thresholdUNDETERMINED."
         },
         "rocm": {
           "status": "unverified"
@@ -17675,7 +17828,16 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "two_unmodified_official_clients_real_cuda",
+        "full_audio_PCM_request_protocol_and_transcript_checked",
+        "actual_generated_tokens_compared_with_specials_and_control_boundaries",
+        "worker_identity_and_fallback_checked",
+        "independent_Core_exit_code_observed",
+        "owned_resources_released",
+        "contract_compliant_independent_engine_core_shutdown"
+      ]
     },
     {
       "id": "example:examples/tool_calling/chat_with_tools_offline.py",
