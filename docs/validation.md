@@ -1795,7 +1795,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`d9d457c`](https://github.com/JittorEcosystem/jittor-vllm/commit/d9d457c4eecc9f36c20ef783cd078050e1b3b6a5)
+- vLLM 集成: [`a942b25`](https://github.com/JittorEcosystem/jittor-vllm/commit/a942b251820a8ad9085abd5fcf087cea81c13473)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -19095,6 +19095,84 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 <a id="execution-causal-lowprecision-b-r4843-jittor-float32"></a>
 
 ### Jittor：causal lowprecision b r4843 jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-gather-initial-states-b-20261129-native-float32"></a>
+
+### PyTorch：gather initial states b 20261129 native float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-gather-initial-states-b-20261129-native-float16"></a>
+
+### PyTorch：gather initial states b 20261129 native float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-gather-initial-states-b-20261129-native-bfloat16"></a>
+
+### PyTorch：gather initial states b 20261129 native bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-gather-initial-states-b-20261129-jittor-float32"></a>
+
+### Jittor：gather initial states b 20261129 jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-gather-initial-states-b-20261129-jittor-float16"></a>
+
+### Jittor：gather initial states b 20261129 jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-gather-initial-states-b-20261129-jittor-bfloat16"></a>
+
+### Jittor：gather initial states b 20261129 jittor bfloat16
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
