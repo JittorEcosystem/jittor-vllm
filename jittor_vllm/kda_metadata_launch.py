@@ -1,4 +1,4 @@
-"""Preserve the fixed KDA metadata kernels' actual non-PDL constexpr."""
+"""Preserve pinned KDA metadata/state gather kernels' non-PDL constexpr."""
 import hashlib
 import inspect
 
@@ -18,6 +18,13 @@ _KERNELS = {
         ('state_indices_ptr', 'query_start_loc_ptr', 'num_accepted_tokens_ptr', 'staged_state_indices_ptr', 'staged_query_start_loc_ptr', 'staged_num_accepted_tokens_ptr'),
         ('state_indices_stride_0', 'state_indices_stride_1', 'staged_state_indices_stride_0', 'staged_state_indices_stride_1', 'NUM_STATE_SLOTS', 'BLOCK_STATE_SLOTS', 'NULL_STATE_ID', 'BLOCK_ROWS', 'launch_pdl')),
 }
+
+
+_GATHER_MODULE_SHA256 = '5198bb6de6d91c583a5f65d926412a76ee04a06fa72aaba76eaf156b27cd0523'
+_GATHER_KERNEL_SHA256 = '9fab98b8cc3859e568002f1a4a72a561d26621d17ae11927613cc9043bc3e826'
+_GATHER_PARAMETERS = ('state_ptr', 'indices_ptr', 'has_initial_state_ptr', 'output_ptr',
+                      'stride_state_batch', 'stride_indices', 'stride_has_initial_state',
+                      'row_size', 'BLOCK_SIZE', 'launch_pdl')
 
 
 def _native_cuda():
@@ -96,6 +103,33 @@ def patch_kda_metadata_launch(module):
     return True
 
 
+def patch_gather_initial_states_launch(module):
+    kernel = getattr(module, '_gather_initial_states_kernel', None)
+    if kernel is None or isinstance(kernel, _KernelLaunch):
+        return False
+    signature = getattr(kernel, 'signature', None)
+    fn = getattr(kernel, 'fn', None)
+    if (not isinstance(signature, inspect.Signature)
+            or not callable(fn)
+            or signature != inspect.signature(fn)
+            or tuple(signature.parameters) != _GATHER_PARAMETERS
+            or any(p.kind != inspect.Parameter.POSITIONAL_OR_KEYWORD
+                   or p.default is not inspect.Parameter.empty
+                   for p in signature.parameters.values())
+            or any(signature.parameters[name].annotation is not module.tl.constexpr
+                   for name in _GATHER_PARAMETERS[-3:])
+            or hashlib.sha256(inspect.getsource(fn).encode()).hexdigest()
+            != _GATHER_KERNEL_SHA256
+            or hashlib.sha256(inspect.getsource(module).encode()).hexdigest()
+            != _GATHER_MODULE_SHA256):
+        raise RuntimeError('vLLM gather initial states kernel source/signature changed')
+    # The upstream helper allocates fresh output: no caller storage is overwritten.
+    set_attr(module, '_gather_initial_states_kernel',
+             _KernelLaunch(kernel, module.current_platform, _GATHER_PARAMETERS[:4]))
+    return True
+
+
 PATCHES = {
     'vllm.models.kimi_k3.nvidia.kda_metadata': patch_kda_metadata_launch,
+    'vllm.model_executor.layers.mamba.ops.gather_initial_states': patch_gather_initial_states_launch,
 }

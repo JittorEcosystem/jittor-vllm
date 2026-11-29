@@ -368,3 +368,7 @@ The fixed vLLM private `_C.fused_add_rms_norm` accepts `weight=None`. Only for n
 ## Pooling warmup without KV cache
 
 The V2 block metadata adapter reads fusion operands only after a paired gather has actually entered its single-group fused path. An ordinary call with no deferred gather retains the upstream slot-mapping path, so zero KV groups return the original empty slot tensor without fabricated block tables or caches. Existing single-group kernels, runner scope and other-device paths remain unchanged. This adds no computation or synchronization and makes no model performance claim.
+
+## Non-PDL launch binding for KDA initial state gather
+
+For pinned vLLM 0.29 `gather_initial_states`, the existing launch adapter forwards the actual constexpr positionally only for original `launch_pdl=False`, a non-PDL platform and four native CUDA Tensor arguments. Module/kernel source, signatures and constexpr annotations are guarded; public transactions own registration and rollback. Original kernel, page padding, masks, strides, fresh output allocation and launch options are preserved, without new synchronization or substitute computation. CPU, other backends and PDL paths retain the original behavior. Local validation does not establish full KDA model, PDL, graph capture or performance support; active row indices retain the upstream caller precondition.

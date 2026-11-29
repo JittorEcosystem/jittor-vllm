@@ -287,3 +287,88 @@ def test_kda_positional_stage_keeps_old_readers_and_backing():
     for t,e in zip(old,before):np.testing.assert_array_equal(array(t),e)
     for alias,t in zip(aliases,outs):np.testing.assert_array_equal(array(alias),array(t))
     assert pointers==[t.data_ptr()for t in outs+aliases]
+
+
+@pytest.mark.parametrize('dtype', [torch.float32, torch.float16, torch.bfloat16])
+@pytest.mark.parametrize('index_dtype', [torch.int32, torch.int64])
+@pytest.mark.parametrize('row_size,padding', [(7, 0), (1031, 17)])
+def test_gather_initial_states_frozen_copy_and_lifecycle(dtype, index_dtype, row_size, padding):
+    from vllm.model_executor.layers.mamba.ops.gather_initial_states import gather_initial_states
+    raw = (np.arange(5 * (row_size + padding), dtype=np.float32) % 257 - 128).reshape(5, -1) / 8
+    backing = torch.tensor(raw, dtype=dtype, device='cuda')
+    state = backing[:, :row_size]
+    ids = torch.tensor([4, 99, -7, 99, 0, 99, 2, 99], dtype=index_dtype, device='cuda')
+    flags = torch.tensor([True, False, False, False, True, False, True, False], dtype=torch.bool, device='cuda')
+    indices, has = ids[::2], flags[::2]
+    inputs = [backing, state, ids, indices, flags, has]
+    before = [array(t.float()) for t in inputs]
+    pointers = [t.data_ptr() for t in inputs]
+    old_readers = [t.clone() for t in inputs]
+    out = gather_initial_states(state, indices, has)
+    expected = raw[[4, 0, 0, 2], :row_size].copy()
+    expected[1] = 0
+    actual = array(out.float())
+    np.testing.assert_array_equal(actual, expected)
+    assert out.dtype == dtype and out.device == state.device
+    assert out.data_ptr() not in pointers
+    alias, old_output = out[:], out.clone()
+    consumer = out + 1
+    second = gather_initial_states(state, indices, has)
+    assert second.data_ptr() != out.data_ptr()
+    for t in [out, alias, old_output, second]: np.testing.assert_array_equal(array(t.float()), expected)
+    np.testing.assert_array_equal(array(consumer.float()), expected + 1)
+    for t, old, b in zip(inputs, old_readers, before):
+        np.testing.assert_array_equal(array(t.float()), b)
+        np.testing.assert_array_equal(array(old.float()), b)
+    assert pointers == [t.data_ptr() for t in inputs]
+    assert np.isfinite(actual).all()
+    _kda_save(f'gather_initial_states_{str(dtype).split(".")[-1]}_{str(index_dtype).split(".")[-1]}_{row_size}', dict(output=actual, backing=raw, indices=array(indices), flags=array(has)))
+
+
+@pytest.mark.parametrize('flags', [[True, True, True], [False, False, False]])
+def test_gather_initial_states_uniform_masks(flags):
+    from vllm.model_executor.layers.mamba.ops.gather_initial_states import gather_initial_states
+    state = torch.tensor(np.arange(15, dtype=np.float32).reshape(3, 5), device='cuda')
+    ids = [2, 0, 2] if flags[0] else [-1, 2147483647, -123]
+    out = gather_initial_states(state, torch.tensor(ids, dtype=torch.int64, device='cuda'), torch.tensor(flags, device='cuda'))
+    expected = np.arange(15, dtype=np.float32).reshape(3, 5)[[2, 0, 2]] if flags[0] else np.zeros((3, 5), np.float32)
+    np.testing.assert_array_equal(array(out), expected)
+    _kda_save(f'gather_initial_states_mask_{flags[0]}', dict(output=array(out)))
+
+
+@pytest.mark.parametrize('case', ['state_rank', 'index_rank', 'flag_shape', 'index_dtype', 'flag_dtype', 'row_stride'])
+def test_gather_initial_states_public_invalid_input_no_writes(case):
+    from vllm.model_executor.layers.mamba.ops.gather_initial_states import gather_initial_states
+    state = torch.ones((3, 7), device='cuda')
+    indices = torch.tensor([2, 0], dtype=torch.int32, device='cuda')
+    has = torch.tensor([True, False], device='cuda')
+    if case == 'state_rank': state = state[0]
+    if case == 'index_rank': indices = indices.view(1, 2)
+    if case == 'flag_shape': has = has[:1]
+    if case == 'index_dtype': indices = indices.float()
+    if case == 'flag_dtype': has = has.to(torch.int32)
+    if case == 'row_stride': state = state[:, ::2]
+    inputs = [state, indices, has]; before = [array(t.float()) for t in inputs]; pointers = [t.data_ptr() for t in inputs]
+    with pytest.raises(AssertionError): gather_initial_states(state, indices, has)
+    for t, b in zip(inputs, before): np.testing.assert_array_equal(array(t.float()), b)
+    assert pointers == [t.data_ptr() for t in inputs]
+
+
+@pytest.mark.parametrize('case', ['missing_pdl', 'missing_size', 'duplicate_pdl'])
+def test_gather_initial_states_bad_kernel_binding_no_writes(case):
+    from vllm.model_executor.layers.mamba.ops import gather_initial_states as g
+    state = torch.ones((3, 7), device='cuda')
+    indices = torch.tensor([2, 0], dtype=torch.int32, device='cuda')
+    has = torch.tensor([True, False], device='cuda')
+    output = torch.full((2, 7), -17., device='cuda')
+    args = [state, indices, has, output, 7, 1, 1]
+    kw = dict(row_size=7, BLOCK_SIZE=8, launch_pdl=False)
+    if case == 'missing_pdl': kw.pop('launch_pdl')
+    if case == 'missing_size': kw.pop('row_size')
+    if case == 'duplicate_pdl': args += [7, 8, False]; kw = {'launch_pdl': False}
+    inputs = [state, indices, has, output, output[:]]
+    before = [array(t.float()) for t in inputs]; pointers = [t.data_ptr() for t in inputs]
+    with pytest.raises((TypeError, RuntimeError), match='(launch_pdl|row_size|multiple)'):
+        g._gather_initial_states_kernel[(1, 2)](*args, **kw, num_warps=8)
+    for t, b in zip(inputs, before): np.testing.assert_array_equal(array(t.float()), b)
+    assert pointers == [t.data_ptr() for t in inputs]
