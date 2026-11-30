@@ -3,6 +3,7 @@
 The reviewed compat exporter explicitly rejects export and has no symbolic
 registration API. Normal vision operators still import as written. Explicit
 registration imports the real provider and preserves its original failure.
+The separately reviewed real exporter preserves original vision registration.
 This does not implement an ONNX module, exporter, graph or symbolic function.
 """
 import ast
@@ -26,6 +27,8 @@ ROOT_MODULE = "torchvision"
 META_REGISTRATION_SHA256 = "7c55fdb854bb38899949edfa4e68c7bd69190ea1fed4ae51bf593277661fcbc3"
 AUTOGRAD_SHA256 = "3ff4c259c313aeeeffede07ef1232ac19f82b7ed77fee3fc95256a413a21fd3d"
 COMPAT_COMPILER_SHA256 = "807adaede074f8257c84ccec9ee51bc81b8833de6b84ed189f344cbf3bad6938"
+IMPLEMENTED_COMPILER_SHA256 = "0cd40492fb0d040719025b1ca2793fab7bb0e45a5973fa843b9618f4e9be5968"
+IMPLEMENTED_ONNX_SHA256 = "e0807529f3e525e2f9d1685848a503567ba4e91ebab3f8373cb6283eca1101e8"
 
 
 class UnsupportedOnnxImport(ImportError):
@@ -50,14 +53,49 @@ def _require_integration():
             or getattr(sys.modules.get("vllm"), "__version__", None) != "0.29.0"
             or metadata.version("torchvision") != TORCHVISION_VERSION):
         raise UnsupportedOnnxImport("Unsupported vLLM/TorchVision version pair")
-    # Never suppress registration for an implemented exporter or accept a
-    # synthetic availability flag. This exact fixed provider raises for every
-    # export call; its public object and original source must both match.
-    if (torch.onnx.export is not compiler.onnx_export
-            or hashlib.sha256(Path(compiler.__file__).read_bytes()).hexdigest()
-            != COMPAT_COMPILER_SHA256
-            or hasattr(torch.onnx, "register_custom_op_symbolic")):
-        raise UnsupportedOnnxImport("Requires the exact reviewed Python-backport ONNX provider")
+    implementation = None
+    if hashlib.sha256(Path(compiler.__file__).read_bytes()).hexdigest() == IMPLEMENTED_COMPILER_SHA256:
+        if getattr(jt, "__version__", None) != "2.0.2":
+            raise UnsupportedOnnxImport("Unsupported Jittor ONNX provider version")
+        from jittor.compat.torch import onnx as implementation
+    return _provider_mode(torch.onnx, compiler, implementation)
+
+
+def _provider_mode(public, compiler, implementation):
+    """Recognize exact providers, never a presence or availability claim."""
+    digest = hashlib.sha256(Path(compiler.__file__).read_bytes()).hexdigest()
+    if digest == IMPLEMENTED_COMPILER_SHA256 and implementation is not None:
+        if (hashlib.sha256(Path(implementation.__file__).read_bytes()).hexdigest()
+                == IMPLEMENTED_ONNX_SHA256
+                and public.export is implementation.export
+                and getattr(public, "register_custom_op_symbolic", None)
+                is compiler._api_onnx_register_custom_op_symbolic):
+            return "implemented"
+        raise UnsupportedOnnxImport("Implemented ONNX provider identity/source changed")
+    # The old provider deliberately lacks symbolic registration. Keep its
+    # exact source/identity guard; unknown versions do not gain a bypass.
+    if (digest == COMPAT_COMPILER_SHA256
+            and public.export is compiler.onnx_export
+            and not hasattr(public, "register_custom_op_symbolic")):
+        return "unsupported"
+    raise UnsupportedOnnxImport("Requires an exact reviewed ONNX provider")
+
+
+def _check_original_sources(fullname, filename):
+    """Validate original vision source before returning its untouched loader."""
+    path = Path(filename)
+    root = path.parent if fullname == ROOT_MODULE else path.parent.parent
+    expected = (("__init__.py", PACKAGE_SHA256),
+                ("_autograd_registrations.py", AUTOGRAD_SHA256),
+                ("_meta_registrations.py", META_REGISTRATION_SHA256),
+                ("ops/__init__.py", SOURCE_SHA256),
+                ("ops/_register_onnx_ops.py", REGISTRATION_SHA256))
+    for relative, digest in expected:
+        source = root / relative
+        if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != digest:
+            raise UnsupportedOnnxImport("TorchVision original registration source changed")
+    if fullname == TARGET_MODULE:
+        _check_sources(filename)
 
 
 def _compile_source(source, filename, version):
@@ -184,11 +222,14 @@ class _DeferredRegistration(importlib.abc.Loader):
 def find_spec(fullname, path=None, target=None):
     if fullname not in (TARGET_MODULE, ROOT_MODULE):
         return None
-    _require_integration()
+    mode = _require_integration()
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)
     if (spec is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader)
             or not spec.origin or spec.submodule_search_locations is None):
         raise UnsupportedOnnxImport("Requires original TorchVision ops package source loader")
+    if mode == "implemented":
+        _check_original_sources(fullname, spec.origin)
+        return spec
     loader = _NativeAutogradRegistration if fullname == ROOT_MODULE else _DeferredRegistration
     spec.loader = loader(spec.loader, spec.origin)
     return spec

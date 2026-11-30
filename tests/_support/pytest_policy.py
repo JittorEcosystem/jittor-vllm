@@ -18,6 +18,7 @@ HOST_FILES = frozenset((
     'tests/test_cpu_import_profile.py',
     'tests/test_torchvision_native_registration.py',
     'tests/test_torchvision_onnx_import.py',
+    'tests/test_torchvision_real_onnx_provider.py',
     'tests/test_transformers_audio_import.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
