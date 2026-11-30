@@ -24,15 +24,22 @@ PRIVATE_SOURCE_GUARDS = {
 }
 
 
+META_SOURCE_GUARDS = {'src/core/var_holder.cc': '1c4d8f87f5e47503c2d7a496d1164b4e55360d5cdcf5b03e35776a2a4ca5fd2d',
+ 'src/core/var_holder.h': '7e132305324e894aa8458fd4cddbb4f68cc20a4622d07bb8dc00df631eec71fa',
+ 'src/bindings/pyjt/py_converter.h': 'ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1'}
+
+
 def _verify_core_sources(jt):
     if (metadata.version("jittor") != "2.0.2"
             or metadata.version("jittor-compat") != "2.0.2"):
         raise RuntimeError("ACL host views require the pinned framework versions")
     root = Path(inspect.getfile(jt)).resolve(strict=True).parent
     from .acl_private_generator import selected
-    if selected():
+    from .acl_scope import meta_profile_selected
+    if selected() or meta_profile_selected():
         from .acl_doctor import _private_provider_source
-        for relative, expected in PRIVATE_SOURCE_GUARDS.items():
+        sources = META_SOURCE_GUARDS if meta_profile_selected() else PRIVATE_SOURCE_GUARDS
+        for relative, expected in sources.items():
             _private_provider_source(jt, relative, expected)
     else:
         for relative, expected in SOURCE_GUARDS.items():

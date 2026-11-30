@@ -17,3 +17,10 @@ def require_single_rank_environment(environment):
              if name in environment]
     if mixed:
         raise RuntimeError("ACL count/attention candidate requires no distributed WORLD: " + ",".join(mixed))
+
+
+def meta_profile_selected():
+    """Select only this immutable native Meta source profile, never an RNG mode."""
+    from .version_contract import acl_variant_selected
+    return (FRAMEWORK_COMMIT == "3b97c9c653a21d3382e9a88d6749883bd74cb792"
+            and acl_variant_selected())
