@@ -39,7 +39,7 @@ def _require_integration():
     import jittor as jt
     import torch
     from jittor.compat.torch import namespace_owner
-    from jittor.compat.torch.installers import compiler
+    from jittor.compat.torch import compiler
     if namespace_owner(torch) is not jt:
         raise UnsupportedOnnxImport("Requires Jittor-owned Torch")
     if (metadata.version("vllm") not in ("0.29.0", "0.29.0+cpu")
