@@ -22,6 +22,8 @@ TORCHVISION_VERSION = "0.28.0+cpu"
 SOURCE_SHA256 = "795bf5e90481c2029aa233941cc3c2cb8a2ef5978587e1e8095e03a6aad91b85"
 REGISTRATION_SHA256 = "1726f5902da6d8ea9975f5bf33cea9b7df92eba7b5a8d5215cdbb511045ad37e"
 PACKAGE_SHA256 = "775cb7a87f9b26eb9fcb498f79313560a4878968d458acaf95b9b5ae6b4656d3"
+ROOT_MODULE = "torchvision"
+AUTOGRAD_SHA256 = "3ff4c259c313aeeeffede07ef1232ac19f82b7ed77fee3fc95256a413a21fd3d"
 COMPAT_COMPILER_SHA256 = "904bdb151b26e4f0f60646939c8b083944878801199e314a443372bfca137a0f"
 
 
@@ -89,6 +91,60 @@ def _compile_source(source, filename, version):
     return compile(tree, filename, "exec", dont_inherit=True)
 
 
+
+def _compile_root_source(source, filename, version):
+    """Native autograd registration has no effect without native extension ops."""
+    if version != TORCHVISION_VERSION or hashlib.sha256(source).hexdigest() != PACKAGE_SHA256:
+        raise UnsupportedOnnxImport("TorchVision root version/source SHA256 changed")
+    tree = ast.parse(source, filename=filename)
+    imports = [n for n in tree.body if isinstance(n, ast.ImportFrom)
+               and n.level == 0 and n.module == "torchvision"
+               and any(a.name == "_autograd_registrations" for a in n.names)]
+    expected = ["_autograd_registrations", "_meta_registrations", "datasets",
+                "io", "models", "ops", "transforms", "utils"]
+    if (len(imports) != 1 or [a.name for a in imports[0].names] != expected
+            or any(a.asname is not None for a in imports[0].names)
+            or any(isinstance(n, ast.Name) and n.id == "_autograd_registrations"
+                   for n in ast.walk(tree))):
+        raise UnsupportedOnnxImport("TorchVision autograd import/consumer changed")
+    provider = [n for n in tree.body if isinstance(n, ast.ImportFrom)
+                and n.level == 1 and n.module is None
+                and [(a.name, a.asname) for a in n.names] == [("extension", None)]]
+    if len(provider) != 1 or tree.body.index(provider[0]) >= tree.body.index(imports[0]):
+        raise UnsupportedOnnxImport("TorchVision extension initialization order changed")
+    registration = ast.ImportFrom(module="torchvision",
+                                  names=[ast.alias(name="_autograd_registrations")], level=0)
+    guarded = ast.If(test=ast.parse("extension._has_ops()", mode="eval").body,
+                     body=[registration], orelse=[])
+    original = imports[0]
+    original.names = original.names[1:]
+    tree.body.insert(tree.body.index(original), ast.copy_location(guarded, original))
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
+class _NativeAutogradRegistration(importlib.abc.Loader):
+    def __init__(self, delegate, filename):
+        self.delegate, self.filename = delegate, filename
+
+    def create_module(self, spec):
+        return self.delegate.create_module(spec)
+
+    def exec_module(self, module):
+        _require_integration()
+        dependency = Path(self.filename).parent / "_autograd_registrations.py"
+        if hashlib.sha256(dependency.read_bytes()).hexdigest() != AUTOGRAD_SHA256:
+            raise UnsupportedOnnxImport("TorchVision autograd registration source changed")
+        exec(_compile_root_source(self.delegate.get_data(self.filename), self.filename,
+                                  TORCHVISION_VERSION), vars(module))
+
+    def get_source(self, fullname):
+        return self.delegate.get_source(fullname)
+
+    def get_filename(self, fullname):
+        return self.delegate.get_filename(fullname)
+
+
 def _check_sources(filename):
     path = Path(filename)
     for source, expected in ((path.parent / "_register_onnx_ops.py", REGISTRATION_SHA256),
@@ -122,12 +178,13 @@ class _DeferredRegistration(importlib.abc.Loader):
 
 
 def find_spec(fullname, path=None, target=None):
-    if fullname != TARGET_MODULE:
+    if fullname not in (TARGET_MODULE, ROOT_MODULE):
         return None
     _require_integration()
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)
     if (spec is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader)
             or not spec.origin or spec.submodule_search_locations is None):
         raise UnsupportedOnnxImport("Requires original TorchVision ops package source loader")
-    spec.loader = _DeferredRegistration(spec.loader, spec.origin)
+    loader = _NativeAutogradRegistration if fullname == ROOT_MODULE else _DeferredRegistration
+    spec.loader = loader(spec.loader, spec.origin)
     return spec
