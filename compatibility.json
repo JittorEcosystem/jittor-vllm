@@ -7,7 +7,7 @@
     "release_status": "development",
     "requires": {
       "jittor": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz",
-      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/818cba7adbb96d825ad43f60fc1621747ee1df1a.tar.gz#subdirectory=compat",
+      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/ae37f34bf3196bea9b7eb1f5caecc8ea75ca3859.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -184,7 +184,7 @@
   },
   "frontend_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "818cba7adbb96d825ad43f60fc1621747ee1df1a",
+    "commit": "ae37f34bf3196bea9b7eb1f5caecc8ea75ca3859",
     "version": "2.0.2",
     "kind": "python_compat_backport",
     "native_base_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
