@@ -28,6 +28,7 @@ META_REGISTRATION_SHA256 = "7c55fdb854bb38899949edfa4e68c7bd69190ea1fed4ae51bf59
 AUTOGRAD_SHA256 = "3ff4c259c313aeeeffede07ef1232ac19f82b7ed77fee3fc95256a413a21fd3d"
 COMPAT_COMPILER_SHA256 = "807adaede074f8257c84ccec9ee51bc81b8833de6b84ed189f344cbf3bad6938"
 IMPLEMENTED_COMPILER_SHA256 = "0cd40492fb0d040719025b1ca2793fab7bb0e45a5973fa843b9618f4e9be5968"
+REVIEWED_VISION_FACADE_SHA256 = "ac288043480e2512801dfdf99994d6eaedef3068b8d028fb91a742ff6f966bae"
 IMPLEMENTED_ONNX_SHA256 = "e0807529f3e525e2f9d1685848a503567ba4e91ebab3f8373cb6283eca1101e8"
 
 
@@ -228,6 +229,25 @@ def find_spec(fullname, path=None, target=None):
             or not spec.origin or spec.submodule_search_locations is None):
         raise UnsupportedOnnxImport("Requires original TorchVision ops package source loader")
     if mode == "implemented":
+        # Activation deploys this reviewed facade ahead of installed packages.
+        # Resolve only this exact shadow to the actual distribution; arbitrary
+        # user shadows remain subject to the original-source rejection below.
+        if (fullname == ROOT_MODULE and
+                hashlib.sha256(Path(spec.origin).read_bytes()).hexdigest()
+                == REVIEWED_VISION_FACADE_SHA256):
+            distribution = metadata.distribution("torchvision")
+            if distribution.version != TORCHVISION_VERSION:
+                raise UnsupportedOnnxImport("Unsupported original TorchVision distribution version")
+            original = Path(distribution.locate_file("torchvision/__init__.py")).resolve()
+            original_spec = importlib.machinery.PathFinder.find_spec(
+                fullname, [str(original.parent.parent)], target)
+            if (original_spec is None
+                    or not isinstance(original_spec.loader, importlib.machinery.SourceFileLoader)
+                    or not original_spec.origin
+                    or original_spec.submodule_search_locations is None
+                    or Path(original_spec.origin).resolve() != original):
+                raise UnsupportedOnnxImport("Requires original TorchVision distribution source loader")
+            spec = original_spec
         _check_original_sources(fullname, spec.origin)
         return spec
     loader = _NativeAutogradRegistration if fullname == ROOT_MODULE else _DeferredRegistration

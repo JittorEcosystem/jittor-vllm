@@ -103,3 +103,54 @@ def test_full_original_source_guards(tmp_path,monkeypatch,changed):
         with pytest.raises(boundary.UnsupportedOnnxImport,match='source'):
             boundary._check_original_sources('torchvision',str(tmp_path/'__init__.py'))
     else:boundary._check_original_sources('torchvision',str(tmp_path/'__init__.py'))
+
+
+@pytest.mark.parametrize('failure', [None, 'version', 'loader', 'origin', 'original_source'])
+def test_reviewed_facade_routes_to_original_distribution(monkeypatch, tmp_path, failure):
+    facade = tmp_path / 'facade' / 'torchvision' / '__init__.py'
+    facade.parent.mkdir(parents=True)
+    facade.write_bytes(b'reviewed facade')
+    original = tmp_path / 'installed' / 'torchvision' / '__init__.py'
+    original.parent.mkdir(parents=True)
+    original.write_bytes(b'original')
+    def spec_at(path):
+        loader = importlib.machinery.SourceFileLoader('torchvision', str(path))
+        return importlib.machinery.ModuleSpec('torchvision', loader, origin=str(path), is_package=True)
+    shadow_spec, original_spec = spec_at(facade), spec_at(original)
+    if failure == 'loader': original_spec.loader = object()
+    if failure == 'origin': original_spec.origin = str(facade)
+    monkeypatch.setattr(boundary, 'REVIEWED_VISION_FACADE_SHA256', hashlib.sha256(b'reviewed facade').hexdigest())
+    monkeypatch.setattr(boundary, '_require_integration', lambda: 'implemented')
+    distribution = types.SimpleNamespace(version='changed' if failure == 'version' else boundary.TORCHVISION_VERSION,
+                                        locate_file=lambda name: original)
+    monkeypatch.setattr(boundary.metadata, 'distribution', lambda name: distribution)
+    paths = []
+    def find(name, path=None, target=None):
+        paths.append(path)
+        return shadow_spec if path is None else original_spec
+    monkeypatch.setattr(boundary.importlib.machinery.PathFinder, 'find_spec', find)
+    checked = []
+    def check(name, filename):
+        checked.append(filename)
+        if failure == 'original_source': raise boundary.UnsupportedOnnxImport('original source changed')
+    monkeypatch.setattr(boundary, '_check_original_sources', check)
+    before = list(boundary.sys.path)
+    if failure:
+        with pytest.raises(boundary.UnsupportedOnnxImport): boundary.find_spec('torchvision')
+    else:
+        assert boundary.find_spec('torchvision') is original_spec
+        assert checked == [str(original)]
+        assert paths == [None, [str(original.parent.parent)]]
+    assert boundary.sys.path == before
+
+
+def test_unknown_shadow_never_routes_to_distribution(monkeypatch, tmp_path):
+    path = tmp_path / '__init__.py'
+    path.write_bytes(b'unknown shadow')
+    loader = importlib.machinery.SourceFileLoader('torchvision', str(path))
+    spec = importlib.machinery.ModuleSpec('torchvision', loader, origin=str(path), is_package=True)
+    monkeypatch.setattr(boundary, '_require_integration', lambda: 'implemented')
+    monkeypatch.setattr(boundary.importlib.machinery.PathFinder, 'find_spec', lambda *args: spec)
+    monkeypatch.setattr(boundary.metadata, 'distribution', lambda name: pytest.fail('unknown shadow bypass'))
+    with pytest.raises(boundary.UnsupportedOnnxImport, match='source'):
+        boundary.find_spec('torchvision')
