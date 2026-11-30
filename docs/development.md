@@ -340,6 +340,12 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 
 固定vLLM 0.29 NVIDIA dense recurrent入口在原heuristics推导完成后，仅对显式`launch_pdl=False`、实际以关键字传入`num_stages`的非PDL原生CUDA调用，将Kernel参数按原签名位置传入，同时将同一个`num_stages`值保留为编译选项。不硬编码stage值，也不重新执行heuristics；仅位置传参、warmup、其他设备和PDL路径沿原实现。同模块packed入口复用既有false constexpr启动适配，保留其独立的stage编译选项。两处源码、签名、constexpr和heuristics均受保护，并使用公开事务回滚。Kernel、grid、布局和数学未改；原位state/out写入前通过公开同步完成旧读取者，每次调用增加同步开销，性能未测。该局部验证不声明完整KDA模型、PDL、训练或图捕获支持；有效状态索引仍须满足上游调用方前置条件。
 
+## Kimi Prefill的GPT-J RoPE
+
+私有`_C.fused_kimi_k3_mla_key_concat_kv_cache_insert`的非量化CUDA FP16/BF16入口可在同一Kernel中旋转Query末64维、拼接Key，并将512维潜变量原始位及旋转后的64维位置分量写入调用方分页缓存。Query前128维和只读输入不变；负slot仅跳过缓存写入，仍旋转Query并输出完整Key。原无RoPE实现和分派保持不变，不涉及Decode或DS-MLA量化入口。
+
+位置须为连续CUDA int64 `[tokens]`；cos/sin须为连续CUDA FP32 `[positions,64]`，与Native实际按`position*64`寻址一致。Query允许对齐且不重叠的打包、带间隙或head-major行；输出与其他操作数不得重叠。写前回读紧凑位置/slot元数据，拒绝位置越界、非负slot越界或重复，再以公开同步完成旧读取者。原始NoPE/潜变量按16位搬运；旋转以FP32计算后一次转回目标dtype，按原官方容差验证，不声明旋转值逐bit一致。新增元数据Host传输和同步的性能未测；本项不表示完整Kimi模型、PDL、训练、图捕获或量化支持。
+
 ## Kimi Decode的GPT-J RoPE
 
 私有`_C.fused_kimi_k3_mla_decode_q_concat_kv_cache_insert`的非量化CUDA FP16/BF16入口可读取只读`ql_nope/q_pe/kv_c_normed/k_pe`，旋转64维位置分量后直接写入原576维Query输出及分页缓存。512维NoPE/潜变量按16位原始位搬运；负slot仅跳过缓存写入，不跳过Query输出。既有无RoPE Kernel和分派不变，不涉及Prefill、FP8或DS-MLA入口。
