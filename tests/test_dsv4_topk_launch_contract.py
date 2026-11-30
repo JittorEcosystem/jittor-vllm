@@ -489,3 +489,159 @@ def test_gather_initial_states_foreign_owner_and_absence(gather_kernel):
             module._gather_initial_states_kernel = foreign
             raise ValueError('rollback')
     assert module._gather_initial_states_kernel is foreign
+
+
+@pytest.fixture
+def recurrent_kernels(monkeypatch):
+    from jittor_vllm import kda_metadata_launch as op
+    tl = SimpleNamespace(constexpr=object())
+    sources = {}
+    class Leaf(Kernel):
+        def __init__(self, fn):
+            super().__init__(fn)
+            self.arg_names = list(self.signature.parameters)
+        def run(self, *args, **kwargs):
+            self.calls.append((args, kwargs))
+            return 'original-result'
+    class Heuristics:
+        def __init__(self, fn, values):
+            self.fn, self.values, self.arg_names = fn, values, fn.arg_names
+        def run(self, *args, **kwargs):
+            for name, fn in self.values.items():
+                kwargs[name] = fn({**dict(zip(self.arg_names, args)), **kwargs})
+            return self.fn.run(*args, **kwargs)
+    def make(parameters, constexpr):
+        source = 'def kernel(' + ','.join(p + (': tl.constexpr' if p in constexpr else '') for p in parameters) + '):\n    pass\n'
+        namespace = {'tl': tl};exec(compile(source, '<recurrent fixture>', 'exec'), namespace)
+        leaf = Leaf(namespace['kernel']);sources[leaf.fn] = source
+        return leaf, hashlib.sha256(source.encode()).hexdigest()
+    dense, dense_hash = make(op._RECURRENT_PARAMETERS, op._RECURRENT_CONSTEXPR)
+    packed, packed_hash = make(op._PACKED_RECURRENT_PARAMETERS, op._PACKED_RECURRENT_CONSTEXPR)
+    values = {'IS_SPEC_DECODING': lambda args: args['num_accepted_tokens'] is not None,
+              'HAS_DT_BIAS': lambda args: args['dt_bias'] is not None,
+              'USE_LOWER_BOUND': lambda args: args['lower_bound'] is not None}
+    for name, fn in values.items(): sources[fn] = 'heuristic:' + name
+    original = Heuristics(dense, values)
+    module = SimpleNamespace(fused_recurrent_kda_fwd_kernel=original,
+        fused_recurrent_kda_packed_decode_kernel=packed, tl=tl,
+        current_platform=SimpleNamespace(is_arch_support_pdl=lambda: False),
+        triton=SimpleNamespace(heuristics=lambda values: lambda fn: Heuristics(fn, values)))
+    monkeypatch.setattr(op, '_RECURRENT_MODULE_SHA256', hashlib.sha256(b'recurrent-module').hexdigest())
+    monkeypatch.setattr(op, '_RECURRENT_KERNEL_SHA256', dense_hash)
+    monkeypatch.setattr(op, '_PACKED_RECURRENT_KERNEL_SHA256', packed_hash)
+    monkeypatch.setattr(op, '_RECURRENT_HEURISTIC_SHA256', {n:hashlib.sha256(sources[f].encode()).hexdigest() for n,f in values.items()})
+    monkeypatch.setattr(op.inspect, 'getsource', lambda obj: sources.get(obj, 'foreign') if callable(obj) else 'recurrent-module')
+    monkeypatch.setattr(op, '_native_cuda', lambda: True)
+    syncs=[];monkeypatch.setattr(op.jt, 'sync_all', lambda: syncs.append('sync'), raising=False)
+    return op,module,original,dense,packed,syncs
+
+
+def recurrent_arguments(op):
+    kw = {n: Tensor() if n in op._RECURRENT_TENSORS else 3 for n in op._RECURRENT_PARAMETERS}
+    kw.update(A_log=None,dt_bias=None,num_accepted_tokens=None,lower_bound=None,launch_pdl=False)
+    return kw
+
+
+@pytest.mark.parametrize('stages', [2,3,4])
+@pytest.mark.parametrize('mixed', [False,True])
+def test_kda_recurrent_launch_preserves_both_stage_roles_and_original_heuristics(recurrent_kernels, stages, mixed):
+    op,module,original,dense,packed,syncs=recurrent_kernels
+    kw=recurrent_arguments(op);kw['num_stages']=stages
+    args=tuple(kw.pop(n) for n in op._RECURRENT_PARAMETERS[:5]) if mixed else ()
+    with owner() as tx:
+        assert op.patch_kda_recurrent_launch(module)
+        wrapped=module.fused_recurrent_kda_fwd_kernel
+        assert wrapped.values is original.values and wrapped.fn.fn is dense.fn
+        assert wrapped.run(*args,**kw,grid=(2,),num_warps=1)=='original-result'
+        positional,options=dense.calls[0]
+        assert options==dict(grid=(2,),warmup=False,num_warps=1,num_stages=stages,launch_pdl=False)
+        # Model the real bridge: options are removed before kernel binding.
+        bound=dense.signature.bind(*positional)
+        assert bound.arguments['num_stages']==options['num_stages']==stages
+        assert bound.arguments['launch_pdl'] is False
+        assert bound.arguments['IS_SPEC_DECODING'] is False
+        assert bound.arguments['HAS_DT_BIAS'] is False
+        assert bound.arguments['USE_LOWER_BOUND'] is False
+        assert syncs==['sync'] and not packed.calls
+        assert not op.patch_kda_recurrent_launch(module)
+        tx.rollback()
+    assert module.fused_recurrent_kda_fwd_kernel is original
+    assert module.fused_recurrent_kda_packed_decode_kernel is packed
+
+
+@pytest.mark.parametrize('case',['cpu','non_tensor','other_backend','pdl_platform','pdl_true','missing_pdl','warmup','positional_stage'])
+def test_kda_recurrent_launch_outside_scope_retains_original_call(recurrent_kernels,monkeypatch,case):
+    op,module,original,dense,_,syncs=recurrent_kernels
+    kw=recurrent_arguments(op);args=()
+    if case=='cpu':kw['state']=Tensor(False)
+    if case=='non_tensor':kw['q']=object()
+    if case=='other_backend':monkeypatch.setattr(op,'_native_cuda',lambda:False)
+    if case=='pdl_platform':module.current_platform.is_arch_support_pdl=lambda:True
+    if case=='pdl_true':kw['launch_pdl']=True
+    if case=='missing_pdl':kw.pop('launch_pdl')
+    if case=='positional_stage':args=tuple(kw.values());kw={}
+    with owner() as tx:
+        op.patch_kda_recurrent_launch(module)
+        # Direct leaf call isolates delegation from original outer heuristics.
+        module.fused_recurrent_kda_fwd_kernel.fn.run(*args,**kw,grid=(1,),warmup=case=='warmup')
+        assert dense.calls==[(args,dict(kw,grid=(1,),warmup=case=='warmup'))]
+        assert syncs==[]
+        tx.rollback()
+
+
+@pytest.mark.parametrize('case',['module','dense_source','packed_source','signature','annotation','heuristic_keys','heuristic_function','missing_packed'])
+def test_kda_recurrent_launch_all_source_guards_before_either_install(recurrent_kernels,monkeypatch,case):
+    op,module,original,dense,packed,syncs=recurrent_kernels
+    if case=='module':monkeypatch.setattr(op,'_RECURRENT_MODULE_SHA256','0'*64)
+    if case=='dense_source':monkeypatch.setattr(op,'_RECURRENT_KERNEL_SHA256','0'*64)
+    if case=='packed_source':monkeypatch.setattr(op,'_PACKED_RECURRENT_KERNEL_SHA256','0'*64)
+    if case=='signature':dense.signature=inspect.Signature()
+    if case=='annotation':
+        sig=dense.signature;ps=list(sig.parameters.values());ps[-2]=ps[-2].replace(annotation=object());dense.fn.__signature__=dense.signature=sig.replace(parameters=ps)
+    if case=='heuristic_keys':original.values.pop('HAS_DT_BIAS')
+    if case=='heuristic_function':original.values['HAS_DT_BIAS']=lambda args: True
+    if case=='missing_packed':module.fused_recurrent_kda_packed_decode_kernel=None
+    before=vars(module).copy()
+    with owner():
+        with pytest.raises(RuntimeError,match='source/signature changed'):op.patch_kda_recurrent_launch(module)
+    assert vars(module)==before and syncs==[]
+
+
+@pytest.mark.parametrize('case',['missing_stage','duplicate_stage'])
+def test_kda_recurrent_launch_bad_binding_never_writes(recurrent_kernels,case):
+    op,module,_,dense,_,syncs=recurrent_kernels
+    kw=recurrent_arguments(op);args=()
+    if case=='missing_stage':kw.pop('H')
+    else:args=tuple(kw.values())
+    with owner() as tx:
+        op.patch_kda_recurrent_launch(module)
+        with pytest.raises(TypeError):module.fused_recurrent_kda_fwd_kernel.fn.run(*args,**kw,grid=(1,))
+        assert not dense.calls and not syncs
+        tx.rollback()
+
+
+def test_kda_recurrent_launch_foreign_owner_conflict(recurrent_kernels):
+    op,module,_,_,_,_=recurrent_kernels;foreign=object()
+    with pytest.raises(TransactionConflict):
+        with owner():
+            op.patch_kda_recurrent_launch(module)
+            module.fused_recurrent_kda_fwd_kernel=foreign
+            raise ValueError('rollback')
+    assert module.fused_recurrent_kda_fwd_kernel is foreign
+
+
+@pytest.mark.parametrize('case',['subclass','instance_run'])
+def test_kda_recurrent_launch_rejects_foreign_outer_behavior(recurrent_kernels,case):
+    op,module,original,_,packed,syncs=recurrent_kernels
+    if case=='subclass':
+        class Foreign(type(original)):
+            def run(self,*args,**kwargs): return 'foreign-result'
+        original=Foreign(original.fn,original.values)
+        module.fused_recurrent_kda_fwd_kernel=original
+    else:
+        original.run=lambda *args,**kwargs:'foreign-result'
+    with owner():
+        with pytest.raises(RuntimeError,match='ownership changed'):op.patch_kda_recurrent_launch(module)
+    assert module.fused_recurrent_kda_fwd_kernel is original
+    assert module.fused_recurrent_kda_packed_decode_kernel is packed
+    assert syncs==[]
