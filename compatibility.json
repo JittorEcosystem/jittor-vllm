@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/Jittor/jittor/archive/fb556055ecaf740752f9a3c841d438ac54ff73cc.tar.gz",
-      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/fb556055ecaf740752f9a3c841d438ac54ff73cc.tar.gz#subdirectory=compat",
+      "jittor": " @ https://github.com/Jittor/jittor/archive/3b97c9c653a21d3382e9a88d6749883bd74cb792.tar.gz",
+      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/3b97c9c653a21d3382e9a88d6749883bd74cb792.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -108,7 +108,7 @@
     {
       "module": "jittor_vllm/acl_scope.py",
       "constants": {
-        "FRAMEWORK_COMMIT": "fb556055ecaf740752f9a3c841d438ac54ff73cc"
+        "FRAMEWORK_COMMIT": "3b97c9c653a21d3382e9a88d6749883bd74cb792"
       }
     },
     {
@@ -150,9 +150,9 @@
       "module": "jittor_vllm/acl_doctor.py",
       "constants": {
         "DEVICE_GETTER_MODULE": "jittor.compat.torch.installers.tensor.method_api",
-        "DEVICE_GETTER_SHA256": "3c69a406c4dfdcb0262130a612d9dbe076741fe599f7b8875a27a5f2bd1b3f5e",
-        "PRIVATE_FRAMEWORK_COMMIT": "f09fbd1cd76c714be8e3a6234ac3d05d6c95b6f3",
-        "PRIVATE_DEVICE_GETTER_SHA256": "e8389186462d59872d9cce5a423b481506c51c60626da1111b29a33043259d81"
+        "DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80",
+        "PRIVATE_FRAMEWORK_COMMIT": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+        "PRIVATE_DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
       }
     },
     {
@@ -178,16 +178,18 @@
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
+    "source_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
-    "upstream_merged": true
+    "upstream_merged": false
   },
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
+    "commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
     "version": "2.0.2",
-    "integration_branch": "2.0-refactor"
+    "integration_branch": "2.0-refactor",
+    "upstream_merged": false,
+    "review": "https://github.com/Jittor/jittor/pull/18333"
   },
   "acl_candidate": {
     "status": "SINGLE_REPOSITORY_CPU_CANDIDATE_DEVICE_NOT_RUN",
@@ -195,13 +197,14 @@
     "physical_backend": "acl",
     "distributed_backend": "hccl (not initialized or tested by this scope)",
     "framework_profile": {
-      "kind": "unmodified_official_pin",
-      "commit": "fb556055ecaf740752f9a3c841d438ac54ff73cc",
+      "kind": "pinned_meta_backport",
+      "commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
       "core_version": "2.0.2",
       "compat_version": "2.0.2",
       "source_override_allowed": false,
       "companion_required": false,
-      "reuses_historical_Core": false
+      "reuses_historical_Core": false,
+      "review": "https://github.com/Jittor/jittor/pull/18333"
     },
     "executable_candidates": [
       "official_batched_count_greater_than_correctness",

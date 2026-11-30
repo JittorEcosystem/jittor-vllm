@@ -1,6 +1,6 @@
 """Single-repository ACL scope; import and planning remain host-only."""
 
-FRAMEWORK_COMMIT = "fb556055ecaf740752f9a3c841d438ac54ff73cc"
+FRAMEWORK_COMMIT = "3b97c9c653a21d3382e9a88d6749883bd74cb792"
 MODEL_BLOCKERS = (
     "ACL_PRIVATE_GENERATOR_UNAVAILABLE: stock Core has no ACL private seed/offset stream; normal sampler warmup creates one",
     "ACL_WRITABLE_HOST_VIEW_NATIVE_UNVERIFIED: public native Var.data bridge is prepared; exact-source native Tensor validation remains required",
