@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = {file = "LICENSE.txt"}
 dependencies = [
     "jittor @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz",
-    "jittor-compat @ https://github.com/Jittor/jittor/archive/be3f16e993679e4de23a633f2b217b1fcaf0bf7b.tar.gz#subdirectory=compat",
+    "jittor-compat @ https://github.com/Jittor/jittor/archive/cbed1f7beb8e032eba368d673eb4a395358dcab7.tar.gz#subdirectory=compat",
     "vllm==0.29.0",
 ]
 
