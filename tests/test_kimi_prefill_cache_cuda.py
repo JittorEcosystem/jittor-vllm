@@ -343,3 +343,65 @@ def test_rope_rejection_precedes_all_writes(case):
 
 def test_rope_extension_preserves_no_rope_dispatch():
     test_prefill_key_and_cache_backing(torch.bfloat16,4,2,'split','mixed')
+
+
+@pytest.mark.parametrize('tokens,heads,dtype',[(1,65534,torch.bfloat16),(1,65535,torch.bfloat16),(1,65536,torch.bfloat16),(2,65535,torch.bfloat16),(0,65535,torch.bfloat16),(3,0,torch.bfloat16),(1,65535,torch.float16)])
+def test_rope_grid_boundaries_original_backing(tokens,heads,dtype):
+    # Full arrays have distinct token/head values. Two rotations catch repeated
+    # tasks; mixed slots and the extra head check cache work across grid rounds.
+    rows=(np.arange(tokens,dtype=np.float32)[:,None,None]*8+(np.arange(heads,dtype=np.float32)[None,:,None]%7)+1)
+    prefix=128;width=prefix+64
+    def make(x):return torch.tensor(x,device='cuda',dtype=dtype)if x.size else torch.empty(x.shape,device='cuda',dtype=dtype)
+    def bits(x):return x.contiguous().view(torch.int16).cpu().numpy().copy()
+    source_np=np.broadcast_to(rows+1,(tokens,heads,prefix)).copy();nope=make(source_np)
+    query_np=np.broadcast_to(rows,(tokens,heads,192)).copy();query=make(query_np)
+    pe_np=np.broadcast_to(np.arange(tokens,dtype=np.float32)[:,None]*8+1,(tokens,64)).copy();pe=make(pe_np)
+    latent_np=np.broadcast_to(np.arange(tokens,dtype=np.float32)[:,None]*8+4,(tokens,512)).copy();latent=make(latent_np)
+    ob=torch.full((tokens*heads*width+16,),-7,device='cuda',dtype=dtype);out=ob[8:-8].view(tokens,heads,width);oa=out[:]
+    cb=torch.full((2,9,584),-9,device='cuda',dtype=dtype);cache=cb[:,:8,:576];ca=cache[:]
+    slot_np=np.arange(tokens,dtype=np.int64)*3
+    if tokens:slot_np[0]=15
+    if tokens>1:slot_np[1]=-1
+    if tokens>2:slot_np[2]=0
+    slots=torch.tensor(slot_np,device='cuda');pos_np=np.arange(tokens,dtype=np.int64)%2;pos=torch.tensor(pos_np,device='cuda')
+    table_np=np.concatenate((np.array([[0]*32,[-1]*32],np.float32),np.array([[1]*32,[0]*32],np.float32)),axis=1);table=torch.tensor(table_np,device='cuda')
+    args=(query,nope,pe,latent,out,cache,slots)
+    monitored=(*args,oa,cb,ca,pos,table);ptrs=[x.data_ptr()for x in monitored]
+    immutable=(nope,pe,latent)
+    originals=[bits(x)for x in immutable]
+    expected_q=query_np.copy();expected_out=np.full((tokens,heads,width),-7,np.float32);expected_cache=np.full((2,9,584),-9,np.float32)
+    for step in range(2):
+        if step:slot_np=np.roll(slot_np,1).copy();slots.copy_(torch.tensor(slot_np,device='cuda'))
+        before_q=bits(query);before_o=bits(ob);before_c=bits(cb)
+        expected_old=expected_out[...,prefix:].copy()+np.float32(.25)
+        oldq=query.clone();oldo=ob.clone();oldc=cb.clone();oldexpr=out[...,prefix:].float()+.25
+        assert torch.ops._C.fused_kimi_k3_mla_key_concat_kv_cache_insert(*args,8,pos,table)is None
+        # Consume original aliases before the old readers.
+        output_np=oa.float().cpu().numpy();cache_np=ca.float().cpu().numpy()
+        qnew=query.float().cpu().numpy()
+        rotated_pe=pe_np.copy()
+        for t in range(tokens):
+            c,s=table_np[pos_np[t],0],table_np[pos_np[t],32]
+            tail=expected_q[t,...,128:];even=tail[...,::2].copy();odd=tail[...,1::2].copy()
+            tail[...,::2]=even*c-odd*s;tail[...,1::2]=even*s+odd*c
+            rotated_pe[t,::2]=pe_np[t,::2]*c-pe_np[t,1::2]*s
+            rotated_pe[t,1::2]=pe_np[t,::2]*s+pe_np[t,1::2]*c
+        expected_out[...,:prefix]=source_np
+        expected_out[...,prefix:]=np.broadcast_to(rotated_pe[:,None,:],(tokens,heads,64))
+        np.testing.assert_array_equal(output_np,expected_out)
+        np.testing.assert_array_equal(qnew,expected_q)
+        for t,slot in enumerate(slot_np):
+            if slot>=0:
+                expected_cache[slot//8,slot%8,:512]=latent_np[t]
+                expected_cache[slot//8,slot%8,512:576]=rotated_pe[t]
+        np.testing.assert_array_equal(cache_np,expected_cache[:,:8,:576])
+        np.testing.assert_array_equal(cb.float().cpu().numpy(),expected_cache)
+        np.testing.assert_array_equal(bits(oldq),before_q);np.testing.assert_array_equal(bits(oldo),before_o);np.testing.assert_array_equal(bits(oldc),before_c)
+        np.testing.assert_array_equal(oldexpr.cpu().numpy(),expected_old)
+        np.testing.assert_array_equal(bits(ob)[:8],before_o[:8]);np.testing.assert_array_equal(bits(ob)[-8:],before_o[-8:])
+        for x,original in zip(immutable,originals):np.testing.assert_array_equal(bits(x),original)
+        assert ptrs==[x.data_ptr()for x in monitored]
+        np.testing.assert_array_equal(pos.cpu().numpy(),pos_np);np.testing.assert_array_equal(slots.cpu().numpy(),slot_np);np.testing.assert_array_equal(table.cpu().numpy(),table_np)
+        if os.environ.get('B1_OUT'):
+            stem='grid_%d_%d_%s_s%d'%(tokens,heads,str(dtype).split('.')[-1],step)
+            np.savez_compressed(Path(os.environ['B1_OUT'])/(stem+'.npz'),query=bits(query),nope=bits(nope),pe=bits(pe),latent=bits(latent),output=bits(ob),cache=bits(cb),slots=slot_np,positions=pos_np,table=table_np)
