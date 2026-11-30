@@ -335,3 +335,9 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 ## KDA初始状态Gather的非PDL启动
 
 固定vLLM 0.29的`gather_initial_states`在原始`launch_pdl=False`、设备不支持PDL且四个参数均为原生CUDA Tensor时，复用既有启动适配，按原签名位置传递真实constexpr。模块与Kernel源码、签名和constexpr注解均受保护；公开事务负责所有权与回滚。原Kernel、page padding、mask、stride、新输出分配及启动选项保持不变，不添加同步或计算替代。CPU、其他后端及PDL路径沿原实现。局部验证不代表完整KDA模型、PDL、图捕获或性能验收；有效行索引仍须满足上游调用方前置条件。
+
+## Kimi Decode的GPT-J RoPE
+
+私有`_C.fused_kimi_k3_mla_decode_q_concat_kv_cache_insert`的非量化CUDA FP16/BF16入口可读取只读`ql_nope/q_pe/kv_c_normed/k_pe`，旋转64维位置分量后直接写入原576维Query输出及分页缓存。512维NoPE/潜变量按16位原始位搬运；负slot仅跳过缓存写入，不跳过Query输出。既有无RoPE Kernel和分派不变，不涉及Prefill、FP8或DS-MLA入口。
+
+位置须为连续CUDA int64 `[tokens]`，cos/sin为连续CUDA FP32 `[positions,64]`；保留Native实际`position*64`寻址与FP32旋转后一次目标dtype转换。原对齐行stride准入继续适用，输出不能与任何输入或其他输出重叠。写前校验紧凑位置/slot范围及活跃slot唯一性，并以公开同步完成旧输出读取者。元数据Host复制与进程同步的性能开销未测；局部数值与存储验证不构成完整Kimi模型、PDL、训练或图捕获支持。

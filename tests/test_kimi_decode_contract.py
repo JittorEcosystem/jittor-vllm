@@ -1,4 +1,4 @@
-"""Kimi decode no-RoPE ABI guards with opaque buffers."""
+"""Kimi decode ABI guards with opaque buffers."""
 from types import SimpleNamespace
 import jittor as jt
 import pytest
@@ -20,6 +20,9 @@ class Tensor(jt.Var):
         return n
     def element_size(self):return 8 if self.dtype=='int64'else 4 if self.dtype=='float32'else 2
     def is_contiguous(self):return self.contiguous
+    def detach(self):return self
+    def cpu(self):return self
+    def numpy(self):return SimpleNamespace(tolist=lambda:self.values)
 
 
 def inputs(tokens=3):
@@ -88,3 +91,49 @@ def test_zero_tokens_does_not_launch(monkeypatch):
     def refuse(name):raise AssertionError('zero tokens launched')
     monkeypatch.setattr(api,'import_module',refuse)
     assert api.decode_concat_cache(*inputs(0),8)is None
+
+
+def rope_inputs(tokens=3):
+    args=inputs(tokens);args[6].values=[0,3,9][:tokens]
+    pos=Tensor((tokens,),3000000,'int64');pos.values=[0,7,31][:tokens]
+    table=Tensor((32,64),4000000,'float32')
+    return args,pos,table
+
+
+@pytest.mark.parametrize('empty',[False,True])
+def test_rope_dispatch_retains_all_buffers(monkeypatch,empty):
+    args,pos,table=rope_inputs(0 if empty else 3);calls=[]
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:SimpleNamespace(launch_rope=lambda *a:calls.append(a)))
+    assert api.decode_concat_cache(*args,8,pos,table)is None
+    assert calls==([]if empty else[tuple(args)+(8,pos,table)])
+
+
+@pytest.mark.parametrize('case,error',[
+    ('pos_cpu',NotImplementedError),('table_cpu',NotImplementedError),('device',ValueError),
+    ('pos_shape',ValueError),('pos_dtype',ValueError),('pos_stride',ValueError),
+    ('table_shape',ValueError),('table_dtype',ValueError),('table_stride',ValueError),
+    ('table_alias_output',ValueError),('pos_alias_cache',ValueError),
+    ('pos_negative',ValueError),('pos_upper',ValueError),('table_empty',ValueError),
+    ('slot_upper',ValueError),('slot_duplicate',ValueError)])
+def test_rope_invalid_before_kernel(monkeypatch,case,error):
+    args,pos,table=rope_inputs()
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:pytest.fail('invalid RoPE launched'))
+    if case=='pos_cpu':pos.is_cuda=False
+    if case=='table_cpu':table.is_cuda=False
+    if case=='device':pos.device='cuda:1'
+    if case=='pos_shape':pos.shape=(3,1)
+    if case=='pos_dtype':pos.dtype='int32'
+    if case=='pos_stride':pos.contiguous=False
+    if case=='table_shape':table.shape=(32,32)
+    if case=='table_dtype':table.dtype='float16'
+    if case=='table_stride':table.strides=(80,1)
+    if case=='table_alias_output':table.ptr=args[4].ptr
+    if case=='pos_alias_cache':pos.ptr=args[5].ptr
+    if case=='pos_negative':pos.values=[-1,7,31]
+    if case=='pos_upper':pos.values=[0,7,32]
+    if case=='table_empty':table.shape=(0,64)
+    if case=='slot_upper':args[6].values=[0,3,16]
+    if case=='slot_duplicate':args[6].values=[0,0,9]
+    with pytest.raises(error):api.decode_concat_cache(*args,8,pos,table)
