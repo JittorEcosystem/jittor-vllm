@@ -71,15 +71,14 @@ def test_integration_guard_rejects_wrong_owner_or_version(providers,monkeypatch,
     jt=types.SimpleNamespace(__version__='2.0.2')
     torch=types.SimpleNamespace(onnx=public)
     owner=lambda value: jt if bad!='owner' else object()
-    domain=types.SimpleNamespace(namespace_owner=owner,onnx=provider)
+    domain=types.SimpleNamespace(namespace_owner=owner,onnx=provider,compiler=compiler)
     versions={'vllm':'0.29.0+cpu','torchvision':boundary.TORCHVISION_VERSION}
     if bad=='distribution':versions['vllm']='0.30.0'
     if bad=='vision_version':versions['torchvision']='0.28.1'
     if bad=='framework_version':jt.__version__='2.0.3'
     def import_local(name,globals=None,locals=None,fromlist=(),level=0):
         if level: return types.SimpleNamespace(bootstrap=types.SimpleNamespace(_installed=bad!='inactive'))
-        return {'jittor':jt,'torch':torch,'jittor.compat.torch':domain,
-                'jittor.compat.torch.installers':types.SimpleNamespace(compiler=compiler)}[name]
+        return {'jittor':jt,'torch':torch,'jittor.compat.torch':domain}[name]
     namespace=dict(boundary._require_integration.__globals__)
     namespace.update(__builtins__=dict(vars(builtins),__import__=import_local),
         metadata=types.SimpleNamespace(version=versions.__getitem__),
