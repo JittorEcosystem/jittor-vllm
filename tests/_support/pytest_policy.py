@@ -15,6 +15,7 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_torchvision_onnx_import.py',
     'tests/test_transformers_audio_import.py',
     'tests/test_fp32_grouped_topk_contract.py',
     'tests/test_dsv4_topk_launch_contract.py',

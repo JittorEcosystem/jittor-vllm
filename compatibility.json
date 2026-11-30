@@ -70,6 +70,17 @@
         "TRANSFORMERS_VERSION": "5.22.1",
         "SOURCE_SHA256": "eaf95e79c399cadaaa951b5984803bf1931c08e78ee112cbe5f7750306d474d4"
       }
+    },
+    {
+      "module": "jittor_vllm/torchvision_onnx.py",
+      "constants": {
+        "TARGET_MODULE": "torchvision.ops",
+        "TORCHVISION_VERSION": "0.28.0+cpu",
+        "SOURCE_SHA256": "795bf5e90481c2029aa233941cc3c2cb8a2ef5978587e1e8095e03a6aad91b85",
+        "REGISTRATION_SHA256": "1726f5902da6d8ea9975f5bf33cea9b7df92eba7b5a8d5215cdbb511045ad37e",
+        "PACKAGE_SHA256": "775cb7a87f9b26eb9fcb498f79313560a4878968d458acaf95b9b5ae6b4656d3",
+        "COMPAT_COMPILER_SHA256": "03fc28cc45c1cd553fb72a12caf43e0673076b0058e5146b33cf056b32ceb223"
+      }
     }
   ],
   "framework_prerequisites": {
