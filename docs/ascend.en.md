@@ -162,3 +162,7 @@ offline fixtures are not runtime capabilities.
 
 The historical5s Worker-exit FAIL/root cause UNKNOWN is independent and not reinvestigated.
 Training, serving, stochastic sampling, other models/topologies and complete Support are unverified.
+
+### Batched RMSNorm weights
+
+vLLM rank2 gamma selects a weight row by the outermost input index rather than ordinary trailing-axis broadcasting. CPU/ACL execution reuses the identical rank1 RMSNorm primitive per outer row, preserving FP32 affine/final-cast order and the original output storage. Shape mismatches reject before any write. This correctness path issues multiple real row operations; no fusion or performance improvement is claimed. The CUDA branch retains its original path. Host bitwise loop comparison does not establish official ACL node acceptance.

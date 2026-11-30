@@ -101,7 +101,27 @@ def _gelu_tanh_and_mul(out, x):
     out.assign(jt.nn.gelu(x[..., :d], approximate="tanh") * x[..., d:])
 
 
+def _rms_norm_batched_weights(out, x, weight, epsilon):
+    """vLLM rank2 gamma selects the *outermost* input row, not a trailing axis.
+
+    Reuse exactly the proven rank1 operation per row. Besides preserving FP32
+    affine/final-cast order, this retains bitwise equivalence to vLLM's loop
+    oracle and writes each original output view rather than rebinding storage.
+    """
+    shape = tuple(x.shape)
+    if (len(shape) < 2 or tuple(out.shape) != shape
+            or tuple(weight.shape) != (shape[0], shape[-1])):
+        raise RuntimeError("Batched RMSNorm requires matching output and [outer_rows, hidden] weights")
+    # Check every shape before the first write. No accidental broadcast of a
+    # singleton row or a hidden dimension is admitted.
+    for row in range(shape[0]):
+        _rms_norm(out[row], x[row], weight[row], epsilon)
+
+
 def _rms_norm(out, x, weight, epsilon):
+    if (weight is not None and len(weight.shape) == 2
+            and jt.compiler.build_config.backend in ("cpu", "acl")):
+        return _rms_norm_batched_weights(out, x, weight, epsilon)
     # The compiled vLLM operator multiplies the affine weight in FP32 before
     # its final low-precision cast. The public native/HF RMS primitive keeps
     # its own contract; express this private operator through FP32 operands.
