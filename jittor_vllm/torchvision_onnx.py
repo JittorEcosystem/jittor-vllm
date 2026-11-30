@@ -1,0 +1,132 @@
+"""Keep optional torchvision ONNX registration out of the fixed ACL text path.
+
+The reviewed compat exporter explicitly rejects export and has no symbolic
+registration API. Normal vision operators still import as written. Explicit
+registration imports the real provider and preserves its original failure.
+This does not implement an ONNX module, exporter, graph or symbolic function.
+"""
+import ast
+import copy
+import hashlib
+import importlib.abc
+import importlib.machinery
+from importlib import metadata
+from pathlib import Path
+import os
+import sys
+
+TARGET_MODULE = "torchvision.ops"
+TORCHVISION_VERSION = "0.28.0+cpu"
+SOURCE_SHA256 = "795bf5e90481c2029aa233941cc3c2cb8a2ef5978587e1e8095e03a6aad91b85"
+REGISTRATION_SHA256 = "1726f5902da6d8ea9975f5bf33cea9b7df92eba7b5a8d5215cdbb511045ad37e"
+PACKAGE_SHA256 = "775cb7a87f9b26eb9fcb498f79313560a4878968d458acaf95b9b5ae6b4656d3"
+COMPAT_COMPILER_SHA256 = "03fc28cc45c1cd553fb72a12caf43e0673076b0058e5146b33cf056b32ceb223"
+
+
+class UnsupportedOnnxImport(ImportError):
+    """The source, owner or unsupported-export contract was not reviewed."""
+
+
+def selected():
+    return (os.environ.get("JT_BACKEND") == "acl"
+            and os.environ.get("JITTOR_VLLM_PLATFORM") == "acl")
+
+
+def _require_integration():
+    from . import bootstrap
+    if not bootstrap._installed or not selected():
+        raise UnsupportedOnnxImport("Requires active vLLM and explicit ACL selection")
+    import jittor as jt
+    import torch
+    from jittor.compat.torch import namespace_owner
+    from jittor.compat.torch.installers import compiler
+    if namespace_owner(torch) is not jt:
+        raise UnsupportedOnnxImport("Requires Jittor-owned Torch")
+    if (metadata.version("vllm") not in ("0.29.0", "0.29.0+cpu")
+            or getattr(sys.modules.get("vllm"), "__version__", None) != "0.29.0"
+            or metadata.version("torchvision") != TORCHVISION_VERSION):
+        raise UnsupportedOnnxImport("Unsupported vLLM/TorchVision version pair")
+    # Never suppress registration for an implemented exporter or accept a
+    # synthetic availability flag. This exact fixed provider raises for every
+    # export call; its public object and original source must both match.
+    if (torch.onnx.export is not compiler.onnx_export
+            or hashlib.sha256(Path(compiler.__file__).read_bytes()).hexdigest()
+            != COMPAT_COMPILER_SHA256
+            or hasattr(torch.onnx, "register_custom_op_symbolic")):
+        raise UnsupportedOnnxImport("Requires the exact unsupported 0a23+ed77 ONNX provider")
+
+
+def _compile_source(source, filename, version):
+    if version != TORCHVISION_VERSION or hashlib.sha256(source).hexdigest() != SOURCE_SHA256:
+        raise UnsupportedOnnxImport("TorchVision ops version/source SHA256 changed")
+    tree = ast.parse(source, filename=filename)
+    expected_import = ast.parse("from ._register_onnx_ops import _register_custom_op").body[0]
+    expected_call = ast.parse("_register_custom_op()").body[0]
+    imports = [n for n in tree.body if ast.dump(n) == ast.dump(expected_import)]
+    calls = [n for n in tree.body if ast.dump(n) == ast.dump(expected_call)]
+    uses = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "_register_custom_op"]
+    if (len(imports) != 1 or len(calls) != 1 or len(uses) != 1
+            or uses[0] is not calls[0].value.func):
+        raise UnsupportedOnnxImport("TorchVision ONNX import/call consumer changed")
+    if any(isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == "_register_custom_op"
+           for n in tree.body):
+        raise UnsupportedOnnxImport("TorchVision registration name already defined")
+    # Preserve the actual provider; no-op registration is never installed.
+    deferred = ast.parse("def _register_custom_op():\n from ._register_onnx_ops import _register_custom_op as register\n return register()").body[0]
+    deferred = ast.copy_location(deferred, imports[0])
+    import_torch = ast.copy_location(
+        ast.Import(names=[ast.alias(name="torch", asname="_jittor_onnx_torch")]), imports[0])
+    index = tree.body.index(imports[0])
+    tree.body[index:index + 1] = [import_torch, deferred]
+    # Native/supported providers keep registration at import. The fixed compat
+    # provider is genuinely absent and export already raises NotImplementedError.
+    guarded = ast.If(test=ast.parse(
+        'callable(getattr(_jittor_onnx_torch.onnx, "register_custom_op_symbolic", None))', mode="eval").body,
+        body=[copy.deepcopy(calls[0])], orelse=[])
+    tree.body[tree.body.index(calls[0])] = ast.copy_location(guarded, calls[0])
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
+def _check_sources(filename):
+    path = Path(filename)
+    for source, expected in ((path.parent / "_register_onnx_ops.py", REGISTRATION_SHA256),
+                             (path.parent.parent / "__init__.py", PACKAGE_SHA256)):
+        if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+            raise UnsupportedOnnxImport("TorchVision package/registration source SHA256 changed")
+    parent = sys.modules.get("torchvision")
+    if (parent is None or Path(parent.__file__).resolve()
+            != (path.parent.parent / "__init__.py").resolve()):
+        raise UnsupportedOnnxImport("TorchVision package source owner changed")
+
+
+class _DeferredRegistration(importlib.abc.Loader):
+    def __init__(self, delegate, filename):
+        self.delegate, self.filename = delegate, filename
+
+    def create_module(self, spec):
+        return self.delegate.create_module(spec)
+
+    def exec_module(self, module):
+        _require_integration()
+        _check_sources(self.filename)
+        exec(_compile_source(self.delegate.get_data(self.filename), self.filename,
+                             TORCHVISION_VERSION), vars(module))
+
+    def get_source(self, fullname):
+        return self.delegate.get_source(fullname)
+
+    def get_filename(self, fullname):
+        return self.delegate.get_filename(fullname)
+
+
+def find_spec(fullname, path=None, target=None):
+    if fullname != TARGET_MODULE:
+        return None
+    _require_integration()
+    spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)
+    if (spec is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader)
+            or not spec.origin or spec.submodule_search_locations is None):
+        raise UnsupportedOnnxImport("Requires original TorchVision ops package source loader")
+    spec.loader = _DeferredRegistration(spec.loader, spec.origin)
+    return spec

@@ -335,3 +335,7 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 ## KDA初始状态Gather的非PDL启动
 
 固定vLLM 0.29的`gather_initial_states`在原始`launch_pdl=False`、设备不支持PDL且四个参数均为原生CUDA Tensor时，复用既有启动适配，按原签名位置传递真实constexpr。模块与Kernel源码、签名和constexpr注解均受保护；公开事务负责所有权与回滚。原Kernel、page padding、mask、stride、新输出分配及启动选项保持不变，不添加同步或计算替代。CPU、其他后端及PDL路径沿原实现。局部验证不代表完整KDA模型、PDL、图捕获或性能验收；有效行索引仍须满足上游调用方前置条件。
+
+### 固定ACL基线的可选ONNX注册
+
+仅在显式ACL、已激活owned vLLM、TorchVision 0.28.0+cpu及精确0a23+ed77 compat exporter来源下，延迟TorchVision ops的ONNX符号注册。原exporter明确抛NotImplementedError且没有register_custom_op_symbolic；本适配不添加该接口、opset模块或可用性标志。普通算子导入保持，显式调用_register_custom_op仍导入真实注册模块并保留原始错误。有真实注册接口的源码分支仍在初始化时注册。包、ops、注册源码SHA与AST受保护，不改安装原件、官方测试或CUDA路径。此导入边界不代表ONNX或NPU算术已验收。

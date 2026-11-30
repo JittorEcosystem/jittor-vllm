@@ -125,6 +125,10 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
     """
 
     def find_spec(self, fullname, path=None, target=None):
+        if fullname == "torchvision.ops" and _installed:
+            from . import torchvision_onnx
+            if torchvision_onnx.selected():
+                return torchvision_onnx.find_spec(fullname, path, target)
         if fullname != "vllm" and not fullname.startswith("vllm."):
             return None
         install()
