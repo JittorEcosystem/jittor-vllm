@@ -145,7 +145,8 @@ def _require_device_getter(jt, torch, tensor):
     if distribution.version != FRAMEWORK_VERSION:
         raise RuntimeError("NPU doctor requires the pinned compat distribution")
     from .acl_private_generator import selected
-    private = selected()
+    from .acl_scope import meta_profile_selected
+    private = selected() or meta_profile_selected()
     source = (_private_getter_source(jt, distribution) if private else
               Path(distribution.locate_file(DEVICE_GETTER_MODULE.replace(".", "/") + ".py")).resolve(strict=True))
     if (not namespace.get("__file__")

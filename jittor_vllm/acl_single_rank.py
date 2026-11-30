@@ -75,7 +75,8 @@ def _providers(torch):
     sources = {}
     for rel, digest in _framework_sources().items():
         from .acl_private_generator import selected
-        if selected() and rel.startswith("compat/"):
+        from .acl_scope import meta_profile_selected
+        if (selected() or meta_profile_selected()) and rel.startswith("compat/"):
             from .acl_doctor import _private_provider_source
             path = _private_provider_source(jt, rel, digest)
         else:
