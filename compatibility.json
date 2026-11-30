@@ -251,6 +251,15 @@
       "warmup": "original private Generator sampler warmup retained; acl_basic default-state replacement bypassed",
       "device_acceptance": "PENDING_INDEPENDENT_NATIVE_VALIDATION",
       "engine_chunked_prefill_acceptance": "NOT_RUN; only basic profile explicit chunked=True, token budget=16, model_len=128, max_seqs=1, synchronous"
+    },
+    "experimental_acl_http": {
+      "opt_in": "JITTOR_VLLM_ACL_HTTP=1",
+      "implementation": "original vLLM AsyncLLM/AsyncMP EngineCore with one uni Worker",
+      "scope": "existing BF16 OPT-125m/basic eager single-device model policy; synchronous model scheduler",
+      "startup": "spawn; independent real child Core/SDK/parameter/fallback receipt before custom launcher serves",
+      "sampling": "existing basic RNG warmup; separate private Generator profile explicitly refused",
+      "Host_only_not_NPU_acceptance": true,
+      "workflow_or_group_PASS": false
     }
   }
 }

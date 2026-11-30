@@ -1,0 +1,158 @@
+"""Source/identity policy regressions only; synthetic receipts are not NPU evidence."""
+import copy
+import hashlib
+import multiprocessing
+import os
+from pathlib import Path
+import pytest
+from jittor_vllm import acl_async, acl_greedy, runtime
+
+
+def environment():
+    return {acl_async.FLAG:"1", "JT_BACKEND":"acl", "JITTOR_VLLM_PLATFORM":"acl",
+            "JITTOR_VLLM_ACL_GREEDY_ENGINE":"1", "JITTOR_VLLM_ACL_BASIC_ENGINE":"1",
+            "VLLM_USE_V2_MODEL_RUNNER":"0", "VLLM_ENABLE_V1_MULTIPROCESSING":"1",
+            "VLLM_WORKER_MULTIPROC_METHOD":"spawn", "JITTOR_VLLM_EXPERIMENTAL_ENGINE":"1",
+            "JITTOR_VLLM_ACL_PHYSICAL_DEVICES":"3", "ASCEND_RT_VISIBLE_DEVICES":"3"}
+
+
+@pytest.fixture
+def selected(monkeypatch):
+    for key,value in environment().items(): monkeypatch.setenv(key,value)
+    for key in (acl_async.SESSION, acl_async.PARENT, acl_async.PARENT_TICKS,
+                "JITTOR_VLLM_ACL_PRIVATE_GENERATOR"):monkeypatch.delenv(key,raising=False)
+
+
+def test_new_profile_requires_all_explicit_selections(selected):
+    acl_async.require_environment()
+    acl_greedy.require_environment()
+    for key in environment():
+        if key in ("ASCEND_RT_VISIBLE_DEVICES",): continue
+        env=environment();env.pop(key)
+        # Allocation is checked against actual environment by the allocator,
+        # which owns this contract independently of an optional dict input.
+        if key=="JITTOR_VLLM_ACL_PHYSICAL_DEVICES":continue
+        with pytest.raises(RuntimeError):acl_async.require_environment(env)
+
+
+@pytest.mark.parametrize("key,value",[
+    ("VLLM_ENABLE_V1_MULTIPROCESSING","0"),("VLLM_USE_V2_MODEL_RUNNER","1"),
+    ("VLLM_WORKER_MULTIPROC_METHOD","fork"),("JITTOR_VLLM_ACL_PRIVATE_GENERATOR","1"),
+    ("JITTOR_VLLM_SERVE","garbage")])
+def test_wrong_execution_profile_refused(selected,monkeypatch,key,value):
+    monkeypatch.setenv(key,value)
+    with pytest.raises(RuntimeError):acl_async.require_environment()
+
+
+def test_allocation_requires_one_physical_device(selected,monkeypatch):
+    monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES","3,6")
+    monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES","3,6")
+    with pytest.raises(RuntimeError,match="exactly one"):acl_async.require_environment()
+
+
+def test_api_identity_matches_live_kernel_and_repeats(selected):
+    first=acl_async.prepare_identity()
+    assert acl_async.prepare_identity()==first
+    session,parent=acl_async.validate_identity()
+    assert parent["pid"]==os.getpid() and parent["uid"]==os.getuid()
+    assert str(parent["start_ticks"])==first[acl_async.PARENT_TICKS]
+
+
+@pytest.mark.parametrize("key,value",[
+    (acl_async.SESSION,"bad"),(acl_async.PARENT_TICKS,"0"),(acl_async.PARENT,"-1")])
+def test_parent_identity_cannot_be_relabelled(selected,monkeypatch,key,value):
+    acl_async.prepare_identity();monkeypatch.setenv(key,value)
+    with pytest.raises(RuntimeError):acl_async.validate_identity()
+
+
+def test_wrong_source_rejected_before_any_import(tmp_path):
+    for relative in acl_async.SOURCES:
+        path=tmp_path/relative;path.parent.mkdir(parents=True,exist_ok=True);path.write_text("changed")
+    with pytest.raises(RuntimeError,match="source changed"):acl_async.verify_sources(tmp_path)
+
+
+def test_actual_original_mp_sources():
+    from importlib.metadata import distribution
+    root=distribution("vllm").locate_file("")
+    acl_async.verify_sources(root)
+
+
+def test_old_non_serving_configuration_unchanged(monkeypatch):
+    env={"JITTOR_VLLM_ACL_GREEDY_ENGINE":"1","JT_BACKEND":"acl",
+         "JITTOR_VLLM_PLATFORM":"acl","VLLM_USE_V2_MODEL_RUNNER":"0",
+         "VLLM_ENABLE_V1_MULTIPROCESSING":"0"}
+    acl_greedy.require_environment(env)
+    env["JITTOR_VLLM_SERVE"]="1"
+    with pytest.raises(RuntimeError,match="not a serving"):acl_greedy.require_environment(env)
+
+
+def test_non_target_selection():
+    assert not acl_async.selected({})
+    assert not acl_async.selected({acl_async.FLAG:"1","JT_BACKEND":"cuda","JITTOR_VLLM_PLATFORM":"acl"})
+
+
+def test_no_warmup_or_engine_method_replacement():
+    root=Path(__file__).resolve().parents[1]
+    source=(root/"jittor_vllm/acl_async.py").read_text()
+    assert "patch_runner" not in source and "setattr(" not in source
+    assert "worker_extension_cls = EXTENSION" in source
+    assert "scope.close()" in source
+
+
+def _identity_child(connection):
+    try:
+        session,parent=acl_async.validate_identity()
+        connection.send({"identity":acl_async.process_identity(),"session":session,
+                         "parent":parent,"method":multiprocessing.get_start_method()})
+        connection.recv()
+    finally:connection.close()
+
+
+def test_real_spawn_identity_and_metadata_receipt_refusals(selected,tmp_path):
+    # Process identity is real; ACL fields below are deliberately synthetic
+    # policy fixtures. This test does not claim Tensor or physical execution.
+    acl_async.prepare_identity()
+    session,parent=acl_async.validate_identity()
+    context=multiprocessing.get_context("spawn")
+    receiver,sender=context.Pipe()
+    process=context.Process(target=_identity_child,args=(sender,))
+    process.start();sender.close()
+    try:
+        assert receiver.poll(20)
+        actual=receiver.recv()
+        assert actual["session"]==session and actual["parent"]==parent
+        assert actual["method"]=="spawn"
+        mapping={"backend":"acl","api_device_type":"cuda","user_device":0,"physical_device":3}
+        param=dict(mapping,location="device",placement_backend=2,tensor_device_id=0)
+        checks=[{"name":name,"status":"passed"} for name in
+                ("device_execution","accelerator_memory_info","int32_cumsum",
+                 "noncontiguous_dtype_view","backend_fallback")]
+        binary=tmp_path/"explicit-policy-fixture";binary.write_bytes(b"not-a-native-Core")
+        stamp=tmp_path/"explicit-policy-stamp";stamp.write_bytes(b"not-a-native-stamp")
+        core={"backend":"acl","source_current":True,"path":str(binary),
+              "sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),"stamp_path":str(stamp),
+              "stamp_sha256":hashlib.sha256(stamp.read_bytes()).hexdigest()}
+        report=dict(actual["identity"],guard_pid=process.pid,parent_pid=os.getpid(),
+                    parent_start_ticks=parent["start_ticks"],session=session,
+                    start_method="spawn",frontend="jittor",device="npu:0",api_target="cuda:0",
+                    parameter_devices=["npu:0"],parameter_count=10,parameters_are_jittor_vars=True,
+                    model_class="explicit.policy.Fixture",physical_backend="acl",
+                    acl_mapping=mapping,parameter_acl_identity=param,runtime_checks=checks,core_identity=core,
+                    fallback_baseline=0,fallback_count=0,versions={"vllm":"0.29.0"})
+        assert acl_async.validate_reports([report],session,parent["pid"])==[report]
+        for key,value in [
+                ("start_ticks",0),("uid",-1),("guard_pid",parent["pid"]),
+                ("parent_start_ticks",0),("session","foreign"),("start_method","fork"),
+                ("frontend","native"),("core_identity",{}),("device","cuda:0"),("physical_backend","cpu"),
+                ("api_target","cuda:1"),("parameter_devices",["cpu"]),("parameter_count",True),
+                ("parameters_are_jittor_vars",False),("model_class",""),
+                ("fallback_count",1),("fallback_count",False),("runtime_checks",[])]:
+            bad=copy.deepcopy(report);bad[key]=value
+            with pytest.raises(runtime.PrerequisiteError):acl_async.validate_reports([bad],session,parent["pid"])
+        for key,value in [("physical_device",6),("placement_backend",0),
+                          ("location","cpu"),("tensor_device_id",1)]:
+            bad=copy.deepcopy(report);bad["parameter_acl_identity"][key]=value
+            with pytest.raises(runtime.PrerequisiteError):acl_async.validate_reports([bad],session,parent["pid"])
+    finally:
+        receiver.send("close");receiver.close();process.join(10)
+    assert process.exitcode==0 and not process.is_alive()

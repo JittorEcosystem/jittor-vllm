@@ -76,6 +76,9 @@ def apply_defaults(config):
     if not selected():
         return False
     _require_model(config)
+    from . import acl_async
+    if acl_async.selected():
+        acl_async.configure(config)
     from vllm.config.compilation import CompilationMode, CUDAGraphMode
     from vllm.v1.attention.backends.registry import AttentionBackendEnum
     m, p, s = config.model_config, config.parallel_config, config.scheduler_config

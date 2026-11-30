@@ -84,6 +84,9 @@ def _official_args(model, host, port, max_model_len, kv_cache_memory_bytes,
 
 
 def _validate_workers(reports, session, parent_pid, target="cuda:0"):
+    from . import acl_async
+    if acl_async.selected():
+        return acl_async.validate_reports(reports, session, parent_pid)
     if not isinstance(reports, list) or len(reports) != 1:
         raise runtime.PrerequisiteError("Single-device serve requires evidence from exactly one model worker")
     for report in reports:
@@ -149,6 +152,13 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
           skip_tokenizer_init=False, seed=0, handshake_timeout=120,
           evidence_output=None, experimental=False):
     """Run one official async engine and HTTP frontend; never reload per request."""
+    from . import acl_async
+    if acl_async.selected():
+        from .acl_serve import serve as acl_serve
+        return acl_serve(model, host, port, max_model_len, kv_cache_memory_bytes,
+                         gpu_memory_utilization, attention_backend, served_model_name,
+                         skip_tokenizer_init, seed, handshake_timeout, evidence_output,
+                         experimental)
     if not experimental:
         raise runtime.PrerequisiteError("HTTP serving is experimental; pass --experimental explicitly")
     if str(attention_backend).upper() == "FLASH_ATTN":

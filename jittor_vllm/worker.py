@@ -28,6 +28,9 @@ def _close_scope():
 def bootstrap():
     """Called by vLLM in EngineCore before model construction; errors escape."""
     global _STATE, _SCOPE
+    from . import acl_async
+    if acl_async.selected():
+        return acl_async.bootstrap()
     flag = os.environ.get("JITTOR_VLLM_SERVE")
     if flag in (None, "", "0"):
         if os.environ.get("JITTOR_VLLM_EXPERIMENTAL_ENGINE") == "1":
@@ -131,11 +134,20 @@ class RuntimeEvidenceExtension:
         jt = sys.modules.get("jittor")
         if jt is None or jt.runtime.backend_fallback != "error":
             raise runtime.PrerequisiteError("Worker's fail-closed backend policy is no longer active")
-        evidence = runtime._model_evidence(self.get_model(), state["target"], state["pid"])
+        if state.get("physical_backend") == "acl":
+            from . import acl_async
+            acl_async.validate_identity()
+            evidence = acl_async.model_evidence(self.get_model(), jt, sys.modules["torch"], state)
+        else:
+            evidence = runtime._model_evidence(self.get_model(), state["target"], state["pid"])
         if evidence["fallback_count"] != state["fallback_baseline"]:
             raise runtime.PrerequisiteError("Worker observed a backend fallback during model initialization")
         evidence.update(session=state["session"], guard_pid=state["pid"],
                         parent_pid=state["parent_pid"], fallback_baseline=state["fallback_baseline"],
                         runtime_checks=state["runtime_checks"], versions=state["versions"],
                         start_method=state.get("start_method", "spawn"))
+        if state.get("physical_backend") == "acl":
+            evidence.update({key: state[key] for key in (
+                "uid", "start_ticks", "parent_start_ticks", "api_target",
+                "acl_mapping", "physical_backend", "core_identity")})
         return evidence

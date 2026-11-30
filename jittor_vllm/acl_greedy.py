@@ -23,6 +23,9 @@ def verify_sources(distribution_root):
 
 def require_environment(environment=None):
     env = os.environ if environment is None else environment
+    from . import acl_async
+    if acl_async.selected(env):
+        return acl_async.require_environment(env)
     expected = {FLAG: "1", "JT_BACKEND": "acl", "JITTOR_VLLM_PLATFORM": "acl",
                 "VLLM_USE_V2_MODEL_RUNNER": "0", "VLLM_ENABLE_V1_MULTIPROCESSING": "0"}
     if any(env.get(k) != v for k, v in expected.items()):
