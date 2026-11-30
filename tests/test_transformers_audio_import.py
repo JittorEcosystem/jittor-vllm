@@ -117,7 +117,8 @@ def test_activation_router_only_enters_explicit_acl(monkeypatch):
  tree = ast.parse((PATH.parent / "bootstrap.py").read_text())
  cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "_ArmOnFirstImport")
  method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "find_spec")
- branch = method.body[0]
+ branch = next(n for n in method.body if isinstance(n, ast.If)
+               and ast.unparse(n.test) == "fullname == 'transformers.audio_utils' and _installed")
  assert ast.unparse(branch.test) == "fullname == 'transformers.audio_utils' and _installed"
  assert ast.unparse(branch.body[1].test) == "transformers_audio.selected()"
  assert ast.unparse(branch.body[1].body[0]) == "return transformers_audio.find_spec(fullname, path, target)"

@@ -7,7 +7,7 @@
     "release_status": "development",
     "requires": {
       "jittor": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz",
-      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/0e7a9e4fff62302a2cb6c3f790df3b80cc640de8.tar.gz#subdirectory=compat",
+      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/818cba7adbb96d825ad43f60fc1621747ee1df1a.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -141,7 +141,8 @@
         "PACKAGE_SHA256": "775cb7a87f9b26eb9fcb498f79313560a4878968d458acaf95b9b5ae6b4656d3",
         "COMPAT_COMPILER_SHA256": "904bdb151b26e4f0f60646939c8b083944878801199e314a443372bfca137a0f",
         "ROOT_MODULE": "torchvision",
-        "AUTOGRAD_SHA256": "3ff4c259c313aeeeffede07ef1232ac19f82b7ed77fee3fc95256a413a21fd3d"
+        "AUTOGRAD_SHA256": "3ff4c259c313aeeeffede07ef1232ac19f82b7ed77fee3fc95256a413a21fd3d",
+        "META_REGISTRATION_SHA256": "7c55fdb854bb38899949edfa4e68c7bd69190ea1fed4ae51bf593277661fcbc3"
       }
     }
   ],
@@ -183,7 +184,7 @@
   },
   "frontend_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "0e7a9e4fff62302a2cb6c3f790df3b80cc640de8",
+    "commit": "818cba7adbb96d825ad43f60fc1621747ee1df1a",
     "version": "2.0.2",
     "kind": "python_compat_backport",
     "native_base_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",

@@ -128,3 +128,6 @@ ACL 平台模型配置入口同样拒绝。原因：
 
 历史 Worker 原5秒自然退出 FAIL/根因 UNKNOWN 保持独立，不续做专项。
 训练、serve、随机采样、其它模型/拓扑与完整 Support 仍未验证。
+
+
+固定源码的 Host 导入检查必须显式使用 `JT_BACKEND=cpu` 和 `JITTOR_VLLM_PLATFORM=cpu`，并加载与声明 native 基线匹配的 CPU Core。该入口不代表 NPU 执行验收。独立运行时可设置 `JITTOR_TORCH_DEPLOY_OPTIONAL_STUBS=0`，保留真实安装的可选依赖；原生 TorchVision 扩展不可加载时，只推迟其私有 autograd/meta 注册，显式使用原生算子仍由原始实现拒绝。此受限导入适配只接受固定 TorchVision 版本、源码 SHA 和 AST。

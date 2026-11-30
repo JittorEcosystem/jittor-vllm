@@ -23,6 +23,7 @@ SOURCE_SHA256 = "795bf5e90481c2029aa233941cc3c2cb8a2ef5978587e1e8095e03a6aad91b8
 REGISTRATION_SHA256 = "1726f5902da6d8ea9975f5bf33cea9b7df92eba7b5a8d5215cdbb511045ad37e"
 PACKAGE_SHA256 = "775cb7a87f9b26eb9fcb498f79313560a4878968d458acaf95b9b5ae6b4656d3"
 ROOT_MODULE = "torchvision"
+META_REGISTRATION_SHA256 = "7c55fdb854bb38899949edfa4e68c7bd69190ea1fed4ae51bf593277661fcbc3"
 AUTOGRAD_SHA256 = "3ff4c259c313aeeeffede07ef1232ac19f82b7ed77fee3fc95256a413a21fd3d"
 COMPAT_COMPILER_SHA256 = "904bdb151b26e4f0f60646939c8b083944878801199e314a443372bfca137a0f"
 
@@ -93,7 +94,7 @@ def _compile_source(source, filename, version):
 
 
 def _compile_root_source(source, filename, version):
-    """Native autograd registration has no effect without native extension ops."""
+    """Native vision registrations need the actual native extension provider."""
     if version != TORCHVISION_VERSION or hashlib.sha256(source).hexdigest() != PACKAGE_SHA256:
         raise UnsupportedOnnxImport("TorchVision root version/source SHA256 changed")
     tree = ast.parse(source, filename=filename)
@@ -104,7 +105,7 @@ def _compile_root_source(source, filename, version):
                 "io", "models", "ops", "transforms", "utils"]
     if (len(imports) != 1 or [a.name for a in imports[0].names] != expected
             or any(a.asname is not None for a in imports[0].names)
-            or any(isinstance(n, ast.Name) and n.id == "_autograd_registrations"
+            or any(isinstance(n, ast.Name) and n.id in ("_autograd_registrations", "_meta_registrations")
                    for n in ast.walk(tree))):
         raise UnsupportedOnnxImport("TorchVision autograd import/consumer changed")
     provider = [n for n in tree.body if isinstance(n, ast.ImportFrom)
@@ -113,11 +114,12 @@ def _compile_root_source(source, filename, version):
     if len(provider) != 1 or tree.body.index(provider[0]) >= tree.body.index(imports[0]):
         raise UnsupportedOnnxImport("TorchVision extension initialization order changed")
     registration = ast.ImportFrom(module="torchvision",
-                                  names=[ast.alias(name="_autograd_registrations")], level=0)
+                                  names=[ast.alias(name="_autograd_registrations"),
+                                         ast.alias(name="_meta_registrations")], level=0)
     guarded = ast.If(test=ast.parse("extension._has_ops()", mode="eval").body,
                      body=[registration], orelse=[])
     original = imports[0]
-    original.names = original.names[1:]
+    original.names = original.names[2:]
     tree.body.insert(tree.body.index(original), ast.copy_location(guarded, original))
     ast.fix_missing_locations(tree)
     return compile(tree, filename, "exec", dont_inherit=True)
@@ -132,9 +134,11 @@ class _NativeAutogradRegistration(importlib.abc.Loader):
 
     def exec_module(self, module):
         _require_integration()
-        dependency = Path(self.filename).parent / "_autograd_registrations.py"
-        if hashlib.sha256(dependency.read_bytes()).hexdigest() != AUTOGRAD_SHA256:
-            raise UnsupportedOnnxImport("TorchVision autograd registration source changed")
+        for name, digest in (("_autograd_registrations.py", AUTOGRAD_SHA256),
+                             ("_meta_registrations.py", META_REGISTRATION_SHA256)):
+            dependency = Path(self.filename).parent / name
+            if hashlib.sha256(dependency.read_bytes()).hexdigest() != digest:
+                raise UnsupportedOnnxImport("TorchVision native registration source changed")
         exec(_compile_root_source(self.delegate.get_data(self.filename), self.filename,
                                   TORCHVISION_VERSION), vars(module))
 

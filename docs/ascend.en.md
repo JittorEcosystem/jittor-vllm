@@ -162,3 +162,6 @@ offline fixtures are not runtime capabilities.
 
 The historical5s Worker-exit FAIL/root cause UNKNOWN is independent and not reinvestigated.
 Training, serving, stochastic sampling, other models/topologies and complete Support are unverified.
+
+
+Source-bound Host import checks require explicit `JT_BACKEND=cpu` and `JITTOR_VLLM_PLATFORM=cpu`, plus a CPU Core matching the declared native baseline. This is not NPU execution acceptance. A fresh private runtime may set `JITTOR_TORCH_DEPLOY_OPTIONAL_STUBS=0` to retain installed optional providers. If the native TorchVision extension cannot load, only its private autograd/meta registration imports are deferred; explicit native operator calls retain the original rejection. This restricted import adaptation requires the exact TorchVision version, source SHA and AST.

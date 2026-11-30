@@ -118,6 +118,6 @@ def test_activation_router_bound_to_explicit_acl():
  cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "_ArmOnFirstImport")
  function = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "find_spec")
  branch = function.body[0]
- assert ast.unparse(branch.test) == "fullname == 'torchvision.ops' and _installed"
+ assert ast.unparse(branch.test) == "fullname in ('torchvision', 'torchvision.ops') and _installed"
  assert ast.unparse(branch.body[1].test) == "torchvision_onnx.selected()"
  assert ast.unparse(branch.body[1].body[0]) == "return torchvision_onnx.find_spec(fullname, path, target)"
