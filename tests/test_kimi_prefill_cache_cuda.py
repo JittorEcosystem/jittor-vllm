@@ -227,3 +227,119 @@ def test_ds_mla_reference_prefix_slot_count(padding_slots):
     if os.environ.get('B1_OUT'):
         for name,x in [('cache',observed),('latent',latent.view(torch.int16).cpu().numpy()),('pe',pe.view(torch.int16).cpu().numpy()),('scale',scale.cpu().numpy()),('slots',slots_np)]:
             np.save(Path(os.environ['B1_OUT'])/('ds_ref_prefix_%s_%s.npy'%(padding_slots,name)),x,allow_pickle=False)
+
+
+@pytest.mark.parametrize('dtype',[torch.bfloat16,torch.float16])
+@pytest.mark.parametrize('tokens,heads,layout',[(0,2,'packed'),(1,1,'packed'),(4,2,'padded'),(5,3,'transposed'),(3,0,'packed')])
+def test_rope_frozen_values_and_original_backing(dtype,tokens,heads,layout):
+    rng=np.random.default_rng(19937+tokens)
+    def make(x):
+        # Native tensor(np.empty) carries zero strides; construct an actual
+        # packed empty buffer so this case exercises the accepted empty ABI.
+        return torch.tensor(x,device='cuda',dtype=dtype)if x.size else torch.empty(x.shape,device='cuda',dtype=dtype)
+    def bits(x):return x.view(torch.int16).cpu().numpy().copy()
+    # Explicit fixed Native defaults; compat assert_close has different defaults.
+    tolerances={'rtol':.016 if dtype==torch.bfloat16 else .001,'atol':1e-5}
+    def rotate(x,pos,table):
+        a=x.to(torch.float32);c=table[pos,:32];s=table[pos,32:]
+        while c.ndim<a.ndim:c=c.unsqueeze(1);s=s.unsqueeze(1)
+        even=a[...,::2];odd=a[...,1::2]
+        return torch.stack((even*c-odd*s,even*s+odd*c),dim=-1).flatten(-2).to(dtype)
+    qshape=(heads,tokens,208)if layout=='transposed'else(tokens,heads,208)
+    qb=make(rng.uniform(-3,3,qshape).astype(np.float32));qv=qb.transpose(0,1)if layout=='transposed'else qb
+    q=qv[...,:192];qa=q[:]
+    # All source NoPE/latent bits are copied exactly; Q NoPE is never written.
+    payload=np.resize(np.array([0,-32768,1,-1,32705,31744,-1024,15360],np.int16),tokens*heads*128).reshape(tokens,heads,128)
+    q[...,:128].copy_(torch.tensor(payload,device='cuda').view(dtype))
+    nshape=(heads,tokens,144)if layout=='transposed'else(tokens,heads,144)
+    nb=make(rng.uniform(-2,2,nshape).astype(np.float32));nv=nb.transpose(0,1)if layout=='transposed'else nb
+    nope=nv[...,:128];nope.copy_(torch.tensor(payload,device='cuda').view(dtype))
+    pb=make(rng.uniform(-3,3,(tokens,80)).astype(np.float32));pe=pb[:,8:72]
+    latent=make(rng.uniform(-3,3,(tokens,512)).astype(np.float32))
+    ob=make(np.full(tokens*heads*192+16,-7,np.float32));out=ob[8:-8].view(tokens,heads,192);oa=out[:]
+    cb=make(np.full((3,9,584),-9,np.float32));cache=cb[:,:8,:576];ca=cache[:]
+    slots_np=np.resize(np.array([0,-1,9,23,-7],np.int64),tokens);slots=torch.tensor(slots_np,device='cuda')
+    positions_np=np.resize(np.array([0,31,7,13,1],np.int64),tokens);positions=torch.tensor(positions_np,device='cuda')
+    # Include exact identity/sign and cancellation-sensitive coefficients.
+    table_np=rng.uniform(-1,1,(32,64)).astype(np.float32)
+    table_np[0,:32]=1;table_np[0,32:]=0;table_np[31,:32]=-.5;table_np[31,32:]=.5
+    table=torch.tensor(table_np,device='cuda')
+    monitored=(qb,q,qa,nb,nope,pb,pe,latent,ob,out,oa,cb,cache,ca,slots,positions,table)
+    pointers=[x.data_ptr()for x in monitored]
+    q_initial=bits(qb);nope_bits=bits(nb);pe_bits=bits(pb);latent_bits=bits(latent)
+    for step in range(2):
+        previous_q=bits(qb);previous_o=bits(ob);previous_c=bits(cb)
+        expected_old_expr=qb[...,128:192].float().cpu().numpy().copy()+np.float32(.25)
+        q_expected=rotate(q[...,128:192],positions,table);p_expected=rotate(pe,positions,table)
+        oldq=qb.clone();oldo=ob.clone();oldc=cb.clone();oldexpr=qb[...,128:192].float()+.25
+        assert torch.ops._C.fused_kimi_k3_mla_key_concat_kv_cache_insert(q,nope,pe,latent,out,cache,slots,8,positions,table)is None
+        # First post-call reads are through aliases of the original backing.
+        torch.testing.assert_close(qa[...,128:192],q_expected,**tolerances)
+        parent=qb.transpose(0,1)if layout=='transposed'else qb
+        torch.testing.assert_close(parent[...,128:192],q_expected,**tolerances)
+        torch.testing.assert_close(oa[...,128:],p_expected[:,None,:].expand(tokens,heads,64),**tolerances)
+        np.testing.assert_array_equal(bits(qa[...,:128]),payload)
+        np.testing.assert_array_equal(bits(oa[...,:128]),payload)
+        np.testing.assert_array_equal(bits(oldq),previous_q);np.testing.assert_array_equal(bits(oldo),previous_o);np.testing.assert_array_equal(bits(oldc),previous_c)
+        np.testing.assert_array_equal(oldexpr.cpu().numpy(),expected_old_expr)
+        np.testing.assert_array_equal(bits(ob)[:8],previous_o[:8]);np.testing.assert_array_equal(bits(ob)[-8:],previous_o[-8:])
+        for block in range(3):
+            for row in range(9):
+                slot=block*8+row
+                matches=np.flatnonzero(slots_np==slot)if row<8 else[]
+                if len(matches):
+                    t=int(matches[0]);np.testing.assert_array_equal(bits(ca[block,row,:512]),latent_bits[t])
+                    torch.testing.assert_close(ca[block,row,512:],p_expected[t],**tolerances)
+                    np.testing.assert_array_equal(bits(cb[block,row,576:]),previous_c[block,row,576:])
+                else:np.testing.assert_array_equal(bits(cb[block,row]),previous_c[block,row])
+        # Padded Q tails and all read-only inputs survive both calls.
+        np.testing.assert_array_equal(bits(qb)[...,192:],q_initial[...,192:])
+        for x,expected in [(nb,nope_bits),(pb,pe_bits),(latent,latent_bits)]:np.testing.assert_array_equal(bits(x),expected)
+        np.testing.assert_array_equal(positions.cpu().numpy(),positions_np);np.testing.assert_array_equal(slots.cpu().numpy(),slots_np);np.testing.assert_array_equal(table.cpu().numpy(),table_np)
+        assert pointers==[x.data_ptr()for x in monitored]
+        if os.environ.get('B1_OUT'):
+            stem='rope_%s_%d_%d_%s_s%d'%(str(dtype).split('.')[-1],tokens,heads,layout,step)
+            for name,x in [('q',qb.float().cpu().numpy()),('out',ob.float().cpu().numpy()),('cache',cb.float().cpu().numpy()),('q_bits',bits(qb)),('out_bits',bits(ob)),('cache_bits',bits(cb)),('nope',nope_bits),('pe',pe_bits),('latent',latent_bits),('slots',slots_np),('positions',positions_np),('table',table_np)]:
+                np.save(Path(os.environ['B1_OUT'])/(stem+'_'+name+'.npy'),x,allow_pickle=False)
+
+
+@pytest.mark.parametrize('case',[
+    'pos_negative','pos_upper','slot_upper','slot_duplicate','pos_dtype','pos_stride',
+    'table_dtype','table_stride','q_overlap','q_inner','q_alias_out','q_alias_nope','table_alias_q'])
+def test_rope_rejection_precedes_all_writes(case):
+    if not os.environ.get('JITTOR_TORCH_SHIM'):
+        pytest.skip('Adapter admission for Native unsafe caller preconditions; no invalid Native launch')
+    q=torch.ones((3,2,192),device='cuda',dtype=torch.bfloat16)
+    nope=torch.ones((3,2,128),device='cuda',dtype=torch.bfloat16)
+    pe=torch.ones((3,64),device='cuda',dtype=torch.bfloat16)
+    latent=torch.ones((3,512),device='cuda',dtype=torch.bfloat16)
+    out=torch.full_like(q,-7);cache=torch.full((3,8,576),-9,device='cuda',dtype=torch.bfloat16)
+    slots=torch.tensor([0,3,9],device='cuda',dtype=torch.int64)
+    pos=torch.tensor([0,7,31],device='cuda',dtype=torch.int64);table=torch.ones((32,64),device='cuda',dtype=torch.float32)
+    if case=='pos_negative':pos=torch.tensor([-1,7,31],device='cuda',dtype=torch.int64)
+    if case=='pos_upper':pos=torch.tensor([0,7,32],device='cuda',dtype=torch.int64)
+    if case=='slot_upper':slots=torch.tensor([0,3,24],device='cuda',dtype=torch.int64)
+    if case=='slot_duplicate':slots=torch.tensor([0,0,9],device='cuda',dtype=torch.int64)
+    if case=='pos_dtype':pos=pos.to(torch.int32)
+    if case=='pos_stride':pos=torch.zeros((6,),device='cuda',dtype=torch.int64)[::2]
+    if case=='table_dtype':table=table.to(torch.bfloat16)
+    if case=='table_stride':table=torch.ones((32,80),device='cuda',dtype=torch.float32)[:,:64]
+    if case=='q_overlap':
+        q=q.as_strided((3,2,192),(192,192,1))
+        if tuple(q.stride())!=(192,192,1):
+            pytest.skip('Framework materializes as_strided; genuine overlapping-row fixture unavailable')
+    if case=='q_inner':q=torch.ones((3,2,384),device='cuda',dtype=torch.bfloat16)[...,::2]
+    if case=='q_alias_out':out=q
+    if case=='q_alias_nope':nope=q[...,:128]
+    if case=='table_alias_q':table=q.view(torch.float32).view(-1)[:64].view(1,64);pos=pos*0
+    monitored=(q,nope,pe,latent,out,cache,slots,pos,table)
+    ptrs=[x.data_ptr()for x in monitored]
+    before=[x.contiguous().view(torch.uint8).cpu().numpy().copy()for x in monitored]
+    with pytest.raises((ValueError,NotImplementedError)):
+        torch.ops._C.fused_kimi_k3_mla_key_concat_kv_cache_insert(q,nope,pe,latent,out,cache,slots,8,pos,table)
+    assert ptrs==[x.data_ptr()for x in monitored]
+    for x,expected in zip(monitored,before):np.testing.assert_array_equal(x.contiguous().view(torch.uint8).cpu().numpy(),expected)
+
+
+def test_rope_extension_preserves_no_rope_dispatch():
+    test_prefill_key_and_cache_backing(torch.bfloat16,4,2,'split','mixed')

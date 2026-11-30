@@ -1,4 +1,4 @@
-"""Metadata-only guards for the Kimi prefill no-RoPE private ABI."""
+"""Metadata-only guards for the Kimi prefill private ABI."""
 from types import SimpleNamespace
 import math
 
@@ -15,7 +15,10 @@ class Tensor(jt.Var):
     def stride(self,dim=None):return self.strides if dim is None else self.strides[dim]
     def data_ptr(self):return self.ptr
     def numel(self):return math.prod(self.shape)
-    def element_size(self):return 8 if self.dtype=='int64'else 2
+    def element_size(self):return {'int64':8,'float32':4}.get(self.dtype,2)
+    def detach(self):return self
+    def cpu(self):return self
+    def numpy(self):return SimpleNamespace(tolist=lambda:self.values)
     def is_contiguous(self):return self.contiguous
 
 
@@ -129,3 +132,57 @@ def test_ds_mla_zero_validated_without_kernel_or_sync(monkeypatch,fused):
     else:
         scale=Tensor((1,),131072,'float32')
         assert ds.concat_and_cache(None,None,None,None,'fp8_ds_mla',scale)is None
+
+
+def rope_inputs(tokens=3):
+    args=inputs(tokens)
+    pos=Tensor((tokens,),8*65536,'int64');pos.values=[0,7,31][:tokens]
+    table=Tensor((32,64),9*65536,'float32')
+    args[6].values=[0,3,9][:tokens]
+    return args,pos,table
+
+
+@pytest.mark.parametrize('layout',['packed','transposed','padded','empty'])
+def test_rope_metadata_dispatch_preserves_buffers(monkeypatch,layout):
+    args,pos,table=rope_inputs(0 if layout=='empty'else 3);calls=[]
+    if layout=='transposed':args[0].strides=(192,576,1)
+    if layout=='padded':args[0].strides=(800,256,1)
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:SimpleNamespace(launch_rope=lambda *xs:calls.append(xs)))
+    assert api.prefill(*args,8,pos,table)is None
+    assert calls==([]if layout=='empty'else[tuple(args)+(8,pos,table)])
+
+
+@pytest.mark.parametrize('case,error',[
+    ('pos_cpu',NotImplementedError),('table_cpu',NotImplementedError),('device',ValueError),
+    ('pos_shape',ValueError),('pos_dtype',ValueError),('pos_stride',ValueError),
+    ('table_shape',ValueError),('table_dtype',ValueError),('table_stride',ValueError),
+    ('q_inner',NotImplementedError),('q_overlap',ValueError),('q_alignment',NotImplementedError),
+    ('q_alias_nope',ValueError),('table_alias_q',ValueError),('pos_alias_out',ValueError),
+    ('pos_negative',ValueError),('pos_upper',ValueError),('table_empty',ValueError),
+    ('slot_upper',ValueError),('slot_duplicate',ValueError)])
+def test_rope_invalid_before_import_or_write(monkeypatch,case,error):
+    args,pos,table=rope_inputs()
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:pytest.fail('invalid RoPE launched'))
+    if case=='pos_cpu':pos.is_cuda=False
+    if case=='table_cpu':table.is_cuda=False
+    if case=='device':table.device='cuda:1'
+    if case=='pos_shape':pos.shape=(3,1)
+    if case=='pos_dtype':pos.dtype='int32'
+    if case=='pos_stride':pos.contiguous=False
+    if case=='table_shape':table.shape=(32,32)
+    if case=='table_dtype':table.dtype='float16'
+    if case=='table_stride':table.strides=(80,1)
+    if case=='q_inner':args[0].strides=(768,384,2)
+    if case=='q_overlap':args[0].strides=(192,192,1)
+    if case=='q_alignment':args[0].ptr+=2
+    if case=='q_alias_nope':args[0].ptr=args[1].ptr
+    if case=='table_alias_q':table.ptr=args[0].ptr
+    if case=='pos_alias_out':pos.ptr=args[4].ptr
+    if case=='pos_negative':pos.values=[-1,7,31]
+    if case=='pos_upper':pos.values=[0,7,32]
+    if case=='table_empty':table.shape=(0,64)
+    if case=='slot_upper':args[6].values=[0,3,24]
+    if case=='slot_duplicate':args[6].values=[0,0,9]
+    with pytest.raises(error):api.prefill(*args,8,pos,table)
