@@ -372,3 +372,101 @@ def test_gather_initial_states_bad_kernel_binding_no_writes(case):
         g._gather_initial_states_kernel[(1, 2)](*args, **kw, num_warps=8)
     for t, b in zip(inputs, before): np.testing.assert_array_equal(array(t.float()), b)
     assert pointers == [t.data_ptr() for t in inputs]
+
+
+@pytest.mark.parametrize('heads,gate,dtype',[(2,False,torch.float32),(2,True,torch.float32),(48,True,torch.float32),(2,True,torch.bfloat16)])
+def test_kda_recurrent_launch_frozen_state_strides_and_old_readers(heads,gate,dtype):
+    from vllm.models.kimi_k3.nvidia.ops.third_party.kda.fused_recurrent import fused_recurrent_kda_fwd
+    rng=np.random.default_rng(731);tokens=4;dim=16
+    arrays=[rng.standard_normal((1,tokens,heads*dim+5)).astype(np.float32)*.2 for _ in range(3)]
+    backs=[torch.tensor(a,dtype=dtype,device='cuda') for a in arrays]
+    q,k,v=[b[:,:,:heads*dim].view(1,tokens,heads,dim) for b in backs]
+    rawg=-np.abs(rng.standard_normal((1,tokens,heads,dim)).astype(np.float32))*.05
+    g=torch.tensor(rawg,dtype=dtype,device='cuda')
+    beta=torch.full((1,tokens,heads),.4,dtype=dtype,device='cuda')
+    alog=torch.zeros(heads,device='cuda') if gate else None
+    bias=torch.full((heads,dim),.1,device='cuda') if gate else None
+    initial=rng.standard_normal((5,heads*dim*dim+17)).astype(np.float32)*.1
+    stateback=torch.tensor(initial,device='cuda');state=stateback[:,:heads*dim*dim].view(5,heads,dim,dim)
+    cu=torch.tensor([0,2,4],dtype=torch.int32,device='cuda')
+    idback=torch.tensor([[1,2,99],[3,4,99]],dtype=torch.int32,device='cuda');indices=idback[:,:2]
+    outback=torch.full((1,tokens,heads*dim+11),-19.,dtype=dtype,device='cuda');out=outback[:,:,:heads*dim].view(1,tokens,heads,dim)
+    inputs=backs+[g,beta,cu,idback]+([alog,bias] if gate else [])
+    before=[array(t.float())for t in inputs];pointers=[t.data_ptr()for t in inputs+[stateback,state,outback,out]]
+    old=[t.clone()for t in [stateback,outback]];old_expr=[t+1 for t in [stateback,outback]]
+    aliases=[state[:],out[:]]
+    output,final=fused_recurrent_kda_fwd(q,k,v,g,beta,initial_state=state,cu_seqlens=cu,ssm_state_indices=indices,use_gate_in_kernel=gate,A_log=alog,dt_bias=bias,lower_bound=-5. if gate else None,use_beta_sigmoid_in_kernel=gate,out=out)
+    assert output is out and final is state
+    actual=array(out.float());actual_state=array(state)
+    assert np.isfinite(actual).all()and np.isfinite(actual_state).all()
+    for t,b in zip(inputs,before):np.testing.assert_array_equal(array(t.float()),b)
+    assert pointers==[t.data_ptr()for t in inputs+[stateback,state,outback,out]]
+    for alias,t in zip(aliases,[state,out]):np.testing.assert_array_equal(array(alias.float()),array(t.float()))
+    np.testing.assert_array_equal(array(old[0]),initial)
+    np.testing.assert_array_equal(array(old[1].float()),np.full((1,tokens,heads*dim+11),-19,np.float32))
+    np.testing.assert_array_equal(array(old_expr[0]),initial+1)
+    np.testing.assert_array_equal(array(old_expr[1].float()),np.full((1,tokens,heads*dim+11),-18,np.float32))
+    np.testing.assert_array_equal(array(stateback)[:,-17:],initial[:,-17:])
+    np.testing.assert_array_equal(array(outback.float())[:,:,-11:],np.full((1,tokens,11),-19,np.float32))
+    np.testing.assert_array_equal(array(state)[0],initial[0,:heads*dim*dim].reshape(heads,dim,dim))
+    consumer=out.float()*2;np.testing.assert_array_equal(array(consumer),actual*2)
+    fresh=torch.tensor(initial,device='cuda')[:,:heads*dim*dim].view(5,heads,dim,dim)
+    again,again_state=fused_recurrent_kda_fwd(q,k,v,g,beta,initial_state=fresh,cu_seqlens=cu,ssm_state_indices=indices,use_gate_in_kernel=gate,A_log=alog,dt_bias=bias,lower_bound=-5. if gate else None,use_beta_sigmoid_in_kernel=gate)
+    np.testing.assert_array_equal(array(again.float()),actual);np.testing.assert_array_equal(array(again_state),actual_state)
+    _kda_save(f'kda_recurrent_launch_{heads}_{gate}_{str(dtype).split(".")[-1]}',dict(output=actual,state=actual_state,initial=initial,q=array(q.float()),g=array(g.float())))
+
+
+@pytest.mark.parametrize('slot',[0,-1])
+def test_kda_recurrent_launch_null_state_is_not_written(slot):
+    from vllm.models.kimi_k3.nvidia.ops.third_party.kda.fused_recurrent import fused_recurrent_kda_fwd
+    q=torch.ones((1,1,2,16),device='cuda');state=torch.full((2,2,16,16),.25,device='cuda')
+    cu=torch.tensor([0,1],dtype=torch.int32,device='cuda');ids=torch.tensor([slot],dtype=torch.int32,device='cuda')
+    before=array(state);pointer=state.data_ptr();old=state.clone()
+    out,final=fused_recurrent_kda_fwd(q,q,q,q,torch.ones((1,1,2),device='cuda'),initial_state=state,cu_seqlens=cu,ssm_state_indices=ids)
+    assert final is state and state.data_ptr()==pointer
+    np.testing.assert_array_equal(array(out),np.zeros((1,1,2,16),np.float32))
+    np.testing.assert_array_equal(array(state),before);np.testing.assert_array_equal(array(old),before)
+    _kda_save(f'kda_recurrent_launch_null_{slot}',dict(output=array(out),state=array(state)))
+
+
+@pytest.mark.parametrize('case',['missing_stage','missing_size','duplicate_stage'])
+def test_kda_recurrent_launch_invalid_binding_without_writes(case):
+    from vllm.models.kimi_k3.nvidia.ops.third_party.kda import fused_recurrent as m
+    tensor=torch.ones((1,1,2,16),device='cuda');state=torch.full((2,2,16,16),.25,device='cuda')
+    cu=torch.tensor([0,1],dtype=torch.int32,device='cuda');ids=torch.tensor([1],dtype=torch.int32,device='cuda')
+    kw=dict(q=tensor,k=tensor,v=tensor,g=tensor,beta=tensor,A_log=None,dt_bias=None,out=tensor,state=state,cu_seqlens=cu,state_indices=ids,num_accepted_tokens=None,lower_bound=None,scale=.25,N=1,T=1,H=2,K=16,V=16,BK=16,BV=8,stride_qkv_token=32,stride_g_token=32,stride_beta_token=2,stride_out_token=32,stride_state_token=512,stride_indices_seq=1,IS_SPEC_DECODING=False,USE_QK_L2NORM_IN_KERNEL=True,USE_GATE_IN_KERNEL=False,APPLY_BETA_SIGMOID=False,HAS_DT_BIAS=False,USE_LOWER_BOUND=False,num_stages=2,launch_pdl=False)
+    args=[]
+    if case=='missing_stage':kw.pop('num_stages')
+    if case=='missing_size':kw.pop('H')
+    if case=='duplicate_stage':args=list(kw.values());kw={'num_stages':2,'launch_pdl':False}
+    inputs=[tensor,state,cu,ids];before=[array(t.float())for t in inputs];pointers=[t.data_ptr()for t in inputs]
+    # Bypass only the outer heuristics to test the real leaf binding boundary.
+    with pytest.raises((TypeError,RuntimeError),match='(num_stages|H|multiple)'):
+        m.fused_recurrent_kda_fwd_kernel.fn.run(*args,**kw,grid=(4,),warmup=False,num_warps=1)
+    for t,b in zip(inputs,before):np.testing.assert_array_equal(array(t.float()),b)
+    assert pointers==[t.data_ptr()for t in inputs]
+
+
+@pytest.mark.parametrize('lower,stride',[(-5.,1),(None,8)])
+def test_kda_recurrent_launch_packed_state_old_readers(lower,stride):
+    from vllm.models.kimi_k3.nvidia.ops.third_party.kda.fused_recurrent import fused_recurrent_kda_packed_decode
+    rng=np.random.default_rng(613);n=2;heads=2;dim=16
+    packed=torch.tensor(rng.standard_normal((n,3*heads*dim+1)).astype(np.float32)*.1,dtype=torch.bfloat16,device='cuda')
+    mixed=packed[:,:3*heads*dim]
+    g=torch.tensor(rng.standard_normal((1,n,heads,dim)).astype(np.float32)*.1,dtype=torch.bfloat16,device='cuda')
+    beta=torch.tensor(rng.standard_normal((1,n,heads)).astype(np.float32)*.1,dtype=torch.bfloat16,device='cuda')
+    alog=torch.zeros(heads,device='cuda');bias=torch.full((heads,dim),.1,device='cuda')
+    initial=rng.standard_normal((n+1,heads*dim*dim+17)).astype(np.float32)*.1
+    backing=torch.tensor(initial,device='cuda');state=backing[:,:heads*dim*dim].view(n+1,heads,dim,dim)
+    idsback=torch.tensor(np.tile(np.arange(1,n+1,dtype=np.int32)[:,None],(1,stride)),device='cuda');ids=idsback[:,0]
+    inputs=[packed,g,beta,alog,bias,idsback];before=[array(t.float())for t in inputs];pointers=[t.data_ptr()for t in inputs+[state,backing]]
+    alias=state[:];old=backing.clone();old_expr=backing+1
+    out,final=fused_recurrent_kda_packed_decode(mixed,g,beta,alog,bias,lower,state,ids)
+    assert final is state and out.data_ptr()not in pointers
+    np.testing.assert_array_equal(array(alias),array(state))
+    np.testing.assert_array_equal(array(old),initial);np.testing.assert_array_equal(array(old_expr),initial+1)
+    np.testing.assert_array_equal(array(backing)[:,-17:],initial[:,-17:])
+    np.testing.assert_array_equal(array(state)[0],initial[0,:heads*dim*dim].reshape(heads,dim,dim))
+    assert pointers==[t.data_ptr()for t in inputs+[state,backing]]
+    for t,b in zip(inputs,before):np.testing.assert_array_equal(array(t.float()),b)
+    _kda_save(f'kda_recurrent_launch_packed_{lower}_{stride}',dict(output=array(out.float()),state=array(state),initial=initial))
