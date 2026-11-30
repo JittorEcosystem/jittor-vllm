@@ -62,6 +62,14 @@
         "ENGINE_API_VERSION": "0.29.0",
         "FRAMEWORK_VERSION": "2.0.2"
       }
+    },
+    {
+      "module": "jittor_vllm/transformers_audio.py",
+      "constants": {
+        "TARGET_MODULE": "transformers.audio_utils",
+        "TRANSFORMERS_VERSION": "5.22.1",
+        "SOURCE_SHA256": "eaf95e79c399cadaaa951b5984803bf1931c08e78ee112cbe5f7750306d474d4"
+      }
     }
   ],
   "framework_prerequisites": {

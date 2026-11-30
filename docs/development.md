@@ -353,3 +353,7 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 位置须为连续CUDA int64 `[tokens]`，cos/sin为连续CUDA FP32 `[positions,64]`；保留Native实际`position*64`寻址与FP32旋转后一次目标dtype转换。原对齐行stride准入继续适用，输出不能与任何输入或其他输出重叠。写前校验紧凑位置/slot范围及活跃slot唯一性，并以公开同步完成旧输出读取者。元数据Host复制与进程同步的性能开销未测；局部数值与存储验证不构成完整Kimi模型、PDL、训练或图捕获支持。
 
 RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多65535个program，由int64轮次恢复Token/Head。Python整数计算任务数，写前拒绝超过int64寻址域的不可表示元数据；轮次计数避免末次task递增溢出。空Token不启动Kernel，零Head仍保留Cache任务。此几何修复不改变旋转公式、存储布局或原无RoPE路径；高任务数下的性能未测。
+
+### ACL文本路径的可选音频扩展
+
+显式ACL、已激活的vLLM和Jittor-owned Torch下，仅对固定Transformers 5.22.1的完整audio_utils源码延迟torchaudio导入，移动到load_audio的torchaudio分支、原requires_backends检查之后。版本、模块所有权、源码SHA和消费者AST均受保护。真实音频解码仍导入原包，缺少libtorch扩展ABI时保留原错误；不提供音频能力、替代模块或可用性标志。不改写安装文件，不改变CUDA路径。此导入兼容不代表官方节点数值或音频功能已验收。
