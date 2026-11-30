@@ -57,3 +57,7 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 ### ACL文本路径的可选音频扩展
 
 显式ACL、已激活的vLLM和Jittor-owned Torch下，仅对固定Transformers 5.22.1的完整audio_utils源码延迟torchaudio导入，移动到load_audio的torchaudio分支、原requires_backends检查之后。版本、模块所有权、源码SHA和消费者AST均受保护。真实音频解码仍导入原包，缺少libtorch扩展ABI时保留原错误；不提供音频能力、替代模块或可用性标志。不改写安装文件，不改变CUDA路径。此导入兼容不代表官方节点数值或音频功能已验收。
+
+### 固定ACL基线的可选ONNX注册
+
+仅在显式ACL、已激活owned vLLM、TorchVision 0.28.0+cpu及精确0a23+ed77 compat exporter来源下，延迟TorchVision ops的ONNX符号注册。原exporter明确抛NotImplementedError且没有register_custom_op_symbolic；本适配不添加该接口、opset模块或可用性标志。普通算子导入保持，显式调用_register_custom_op仍导入真实注册模块并保留原始错误。有真实注册接口的源码分支仍在初始化时注册。包、ops、注册源码SHA与AST受保护，不改安装原件、官方测试或CUDA路径。此导入边界不代表ONNX或NPU算术已验收。

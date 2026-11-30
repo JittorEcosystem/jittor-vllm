@@ -79,3 +79,7 @@ The support table groups unit tests and example tasks. Configuration details and
 ### Optional audio extensions on the ACL text path
 
 For explicit ACL with active vLLM and Jittor-owned Torch, only the exact Transformers 5.22.1 audio_utils source defers torchaudio to its load_audio backend branch, after the original requires_backends check. Version, ownership, full-source SHA and consumer AST guards remain mandatory. Real decoding imports the installed provider and retains its original missing libtorch ABI error. No audio capability, replacement module or availability flag is supplied. Installed sources and CUDA imports are unchanged. Import compatibility does not establish numerical or audio acceptance.
+
+### Optional ONNX registration on the fixed ACL baseline
+
+Only active owned vLLM with explicit ACL, TorchVision 0.28.0+cpu and the exact 0a23+ed77 compat exporter source defers the TorchVision ops ONNX registration. That exporter raises NotImplementedError and has no register_custom_op_symbolic API. No such API, opset module or availability flag is supplied. Ordinary operator imports remain intact; explicit _register_custom_op calls import the real registration module and preserve its original failure. A real registration provider still executes the import-time registration branch. Package, ops and registration source SHA/AST guards reject drift. Installed sources, official tests and CUDA paths are unchanged. This import boundary does not establish ONNX or NPU numerical acceptance.
