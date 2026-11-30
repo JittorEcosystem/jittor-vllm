@@ -20,10 +20,12 @@ Repository = "https://github.com/JittorEcosystem/jittor-vllm"
 Issues = "https://github.com/JittorEcosystem/jittor-vllm/issues"
 
 [project.optional-dependencies]
+tensorizer = ["tensorizer==2.10.1"]
 test = ["pytest==7.4.4; python_version >= '3.10'", "numpy>=1.26,<3; python_version >= '3.10'", "packaging==24.2; python_version >= '3.10'"]
 
 [project.scripts]
 jittor-vllm = "jittor_vllm.cli:main"
+jittor-vllm-acl = "jittor_vllm.acl_upstream:main"
 
 [project.entry-points."jittor.module_patches"]
 jittor_vllm = "jittor_vllm:register"

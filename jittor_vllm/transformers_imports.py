@@ -19,7 +19,7 @@ reviewed source. Their function bodies and real device-provider calls remain
 unchanged; no stream, graph, or context-manager API is installed by this loader.
 
 Only the existing owned vLLM finder selects this loader, after vLLM activation
-and explicit ACL selection. Other Transformers versions/sources fail closed;
+and explicit ACL/CPU selection. Other Transformers versions/sources fail closed;
 ordinary Transformers and CUDA imports retain their original loader.
 """
 
@@ -31,7 +31,9 @@ import importlib.machinery
 from importlib import metadata
 import sys
 
-from .version_contract import acl_variant_selected, supported_version_pair
+from .version_contract import (acl_variant_selected, cpu_variant_selected,
+                               import_variant_selected, import_backend_selected,
+                               supported_version_pair)
 
 TARGET_MODULE = "transformers.distributed.parallel_utils"
 TRANSFORMERS_VERSION = "5.22.1"
@@ -166,12 +168,12 @@ def _compile_tensor_parallel_source(source, filename, version):
 
 def _require_integration():
     from . import bootstrap
-    if not bootstrap._installed or not acl_variant_selected():
+    if not bootstrap._installed or not import_variant_selected():
         raise UnsupportedDistributedImport("Requires active vLLM integration and explicit ACL selection")
     import jittor as jt
     import torch
     from jittor.compat.torch import namespace_owner
-    if namespace_owner(torch) is not jt:
+    if namespace_owner(torch) is not jt or not import_backend_selected(jt):
         raise UnsupportedDistributedImport("Requires Jittor-owned torch namespace")
     try:
         vllm_distribution = metadata.version("vllm")
@@ -180,7 +182,8 @@ def _require_integration():
         raise UnsupportedDistributedImport("Installed dependency metadata is required") from error
     if not supported_version_pair(vllm_distribution,
                                   getattr(sys.modules.get("vllm"), "__version__", None),
-                                  acl_mode=True):
+                                  acl_mode=acl_variant_selected(),
+                                  cpu_mode=cpu_variant_selected()):
         raise UnsupportedDistributedImport("Unsupported exact vLLM module/distribution pair")
     if (transformers_distribution != TRANSFORMERS_VERSION
             or getattr(sys.modules.get("transformers"), "__version__", None) != TRANSFORMERS_VERSION):

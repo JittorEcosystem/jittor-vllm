@@ -33,7 +33,8 @@ import types
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
 from .optional_imports import UPSTREAM_VERSION
-from .version_contract import acl_variant_selected, supported_distribution
+from .version_contract import (acl_variant_selected, cpu_variant_selected,
+                               import_variant_selected, supported_distribution)
 
 
 # The compiled bundles vLLM tries to import. Being importable-but-empty is what
@@ -58,7 +59,15 @@ def _require_supported_version():
         raise RuntimeError(
             "The Jittor adapter requires installed vllm==%s metadata" % UPSTREAM_VERSION
         ) from error
-    if not supported_distribution(version, acl_mode=acl_variant_selected()):
+    if cpu_variant_selected():
+        import jittor as jt
+        import torch
+        from jittor.compat.torch import namespace_owner
+        if (jt.compiler.build_config.backend != "cpu"
+                or namespace_owner(torch) is not jt):
+            raise RuntimeError("CPU import profile requires the real owned CPU frontend")
+    if not supported_distribution(version, acl_mode=acl_variant_selected(),
+                                  cpu_mode=cpu_variant_selected()):
         raise RuntimeError(
             "The Jittor adapter requires vllm==%s; found %s" % (UPSTREAM_VERSION, version)
         )
@@ -125,7 +134,7 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
                          "transformers.distributed.expert_parallel",
                          "transformers.distributed.checkpoint",
                          "transformers.generation.continuous_batching.utils")
-                and _installed and acl_variant_selected()):
+                and _installed and import_variant_selected()):
             # vLLM's optional distributed dependency, after owned activation.
             # No global torch API or ordinary Transformers/CUDA import changes.
             from .transformers_imports import find_spec as distributed_import_spec
@@ -168,12 +177,13 @@ def arm(transaction=None, *, register_callback=None):
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, acl_model_memory, acl_single_rank,
-                   acl_pooling)
+                   acl_pooling, acl_async, acl_service_entry)
     registrar = register_module_patch if register_callback is None else register_callback
     cuda_attention = {} if acl_variant_selected() else triton_attn.PATCHES
     acl_memory = acl_model_memory.PATCHES if acl_variant_selected() else {}
     acl_singleton = acl_single_rank.PATCHES if acl_single_rank._selected() else {}
     acl_pooler = acl_pooling.PATCHES if acl_pooling._selected() else {}
+    acl_service = acl_service_entry.PATCHES if acl_async.selected() else {}
 
     if not any(isinstance(finder, _ArmOnFirstImport) for finder in sys.meta_path):
         finder = _ArmOnFirstImport()
@@ -196,7 +206,7 @@ def arm(transaction=None, *, register_callback=None):
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, cuda_attention,
                     model_loader.PATCHES, buffers.PATCHES, acl_memory, acl_singleton,
-                    acl_pooler):
+                    acl_pooler, acl_service):
         for path, patch in patches.items():
             registrar(path, patch)
     return True

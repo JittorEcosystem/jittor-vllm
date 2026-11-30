@@ -27,7 +27,8 @@ def launch_environment():
 
 
 def official_args(model, host, port, max_model_len, kv_cache_memory_bytes,
-                  gpu_memory_utilization, served_model_name, skip_tokenizer_init, seed):
+                  gpu_memory_utilization, served_model_name, skip_tokenizer_init, seed,
+                  load_format="auto", model_loader_extra_config=None):
     from vllm.entrypoints.launchers.cli_args import make_arg_parser, validate_parsed_serve_args
     from vllm.utils.argparse_utils import FlexibleArgumentParser
     from .worker import EXTENSION
@@ -51,6 +52,9 @@ def official_args(model, host, port, max_model_len, kv_cache_memory_bytes,
         argv += ["--served-model-name", served_model_name]
     if skip_tokenizer_init:
         argv.append("--skip-tokenizer-init")
+    argv += ["--load-format", load_format]
+    if model_loader_extra_config is not None:
+        argv += ["--model-loader-extra-config", json.dumps(model_loader_extra_config)]
     args = parser.parse_args(argv)
     validate_parsed_serve_args(args)
     return args
@@ -60,7 +64,8 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
           kv_cache_memory_bytes=None, gpu_memory_utilization=0.5,
           attention_backend="FLASH_ATTN", served_model_name=None,
           skip_tokenizer_init=False, seed=0, handshake_timeout=120,
-          evidence_output=None, experimental=False):
+          evidence_output=None, experimental=False, load_format="auto",
+          model_loader_extra_config=None):
     from . import serve as shared
     from .acl_worker import worker_device
     from .worker import GUARD_NAME
@@ -74,7 +79,13 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
             or not 0 < gpu_memory_utilization < 1 or handshake_timeout <= 0
             or (kv_cache_memory_bytes is not None and kv_cache_memory_bytes < 1)):
         raise ValueError("Invalid ACL server address/context/memory/handshake configuration")
-    checks = runtime.doctor(model=model, device="npu")
+    if load_format not in ("auto", "tensorizer"):
+        raise ValueError("ACL serving supports auto or the original tensorizer loader")
+    if load_format == "tensorizer":
+        from . import acl_tensorizer
+        if not acl_tensorizer.selected():
+            raise runtime.PrerequisiteError("Select the exact ACL Tensorizer profile explicitly")
+    checks = runtime.doctor(model=None if load_format == "tensorizer" else model, device="npu")
     if not checks["preflight_ok"]:
         raise runtime.PrerequisiteError("; ".join(checks["issues"]))
     shared._require_guard_installation()
@@ -87,6 +98,11 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
               acl_async.PARENT: str(parent_identity["pid"]),
               acl_async.PARENT_TICKS: str(parent_identity["start_ticks"])})
     with shared._environ(values):
+        if load_format == "tensorizer":
+            from .acl_installation import verify as verify_installation
+            checks["source_identity"] = verify_installation()
+            checks["model"] = acl_tensorizer.inspect_checkpoint(model)
+            checks["tensorizer_dependencies"] = acl_tensorizer.dependency_preflight()
         acl_async.prepare_identity()
         session = os.environ[acl_async.SESSION]
         jt, torch = runtime._activate_frontend()
@@ -100,7 +116,7 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
             with shared._environ({"PYTHONPATH": shared._child_pythonpath(jt)}):
                 args = official_args(checks["model"]["path"], host, port, max_model_len,
                     kv_cache_memory_bytes, gpu_memory_utilization, served_model_name,
-                    skip_tokenizer_init, seed)
+                    skip_tokenizer_init, seed, load_format, model_loader_extra_config)
                 previous = signal.getsignal(signal.SIGTERM)
                 def interrupt_initialization(signum, frame):
                     raise KeyboardInterrupt("ACL serving terminated")

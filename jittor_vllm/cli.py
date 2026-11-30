@@ -50,6 +50,8 @@ def main(argv=None):
     execute.add_argument("--output", type=Path, help="also save the evidence JSON to this file")
     service = commands.add_parser("serve", help="experimental CUDA float32 OpenAI HTTP server; spawned Jittor worker")
     service.add_argument("--experimental", action="store_true")
+    service.add_argument("--load-format", choices=("auto", "tensorizer"), default="auto")
+    service.add_argument("--model-loader-extra-config", type=json.loads)
     service.add_argument("--model", type=Path, required=True)
     service.add_argument("--host", default="127.0.0.1")
     service.add_argument("--port", type=int, default=8000)

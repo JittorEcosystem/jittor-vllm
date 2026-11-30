@@ -150,7 +150,8 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
           kv_cache_memory_bytes=None, gpu_memory_utilization=0.5,
           attention_backend="TRITON_ATTN", served_model_name=None,
           skip_tokenizer_init=False, seed=0, handshake_timeout=120,
-          evidence_output=None, experimental=False):
+          evidence_output=None, experimental=False, load_format="auto",
+          model_loader_extra_config=None):
     """Run one official async engine and HTTP frontend; never reload per request."""
     from . import acl_async
     if acl_async.selected():
@@ -158,7 +159,9 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
         return acl_serve(model, host, port, max_model_len, kv_cache_memory_bytes,
                          gpu_memory_utilization, attention_backend, served_model_name,
                          skip_tokenizer_init, seed, handshake_timeout, evidence_output,
-                         experimental)
+                         experimental, load_format, model_loader_extra_config)
+    if load_format != "auto" or model_loader_extra_config is not None:
+        raise runtime.PrerequisiteError("Explicit loaders require the selected ACL service profile")
     if not experimental:
         raise runtime.PrerequisiteError("HTTP serving is experimental; pass --experimental explicitly")
     if str(attention_backend).upper() == "FLASH_ATTN":

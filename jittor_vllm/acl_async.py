@@ -14,6 +14,8 @@ SESSION = "JITTOR_VLLM_SERVE_SESSION"
 PARENT = "JITTOR_VLLM_SERVE_PARENT_PID"
 PARENT_TICKS = "JITTOR_VLLM_ACL_HTTP_PARENT_TICKS"
 SOURCES = {
+    'vllm/entrypoints/cli/serve.py': '1eacebf2b301302d91e4244a7c3846cb5954778a49e0f3a6789216b2751697e0',
+    'vllm/entrypoints/cli/main.py': '70f8b27493fd62b8675434b08a90c7379a8c4732a68b505fd08b43c35c60ecbb',
     "vllm/v1/engine/core_client.py": "969832582303057621f5c3ced4561a6bcc2ecc73d4d79b4dd97da0e84cb43e6c",
     "vllm/v1/engine/core.py": "f990e260cebf0826d08cfd30955c0c7a85b9af00504841b91759ca5bc7b036f6",
     "vllm/v1/engine/utils.py": "d09f86b107b3c63b62f40a6590036be5b711778ea997fc5a6af6de94fdd2ccd3",

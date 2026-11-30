@@ -58,7 +58,11 @@ def _require_model(config):
     from .acl_greedy import require_environment
     require_environment()
     m, p = config.model_config, config.parallel_config
-    if (not _original_model_identity(m) or list(m.architectures) != ["OPTForCausalLM"]
+    from . import acl_tensorizer
+    original_model = _original_model_identity(m)
+    if not original_model and acl_tensorizer.selected():
+        original_model = acl_tensorizer.model_identity(config)
+    if (not original_model or list(m.architectures) != ["OPTForCausalLM"]
             or m.logprobs_mode != "raw_logprobs" or m.quantization is not None
             or m.use_fp64_gumbel is not False
             or str(m.dtype) not in ("bfloat16", "torch.bfloat16")

@@ -10,7 +10,12 @@
       "jittor-compat": " @ https://github.com/Jittor/jittor/archive/3b97c9c653a21d3382e9a88d6749883bd74cb792.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
-    "upstream_library_installation": "required exact dependency: vllm==0.29.0"
+    "upstream_library_installation": "required exact dependency: vllm==0.29.0",
+    "optional_requires": {
+      "tensorizer": [
+        "tensorizer==2.10.1"
+      ]
+    }
   },
   "interpretation": {
     "version_guard": "Admission is not feature/device acceptance",
@@ -47,6 +52,16 @@
               "JT_BACKEND": "acl"
             },
             "admission_is_not_acl_acceptance": true
+          },
+          {
+            "distribution": "0.29.0+cpu",
+            "module": "0.29.0",
+            "required_environment": {
+              "JITTOR_VLLM_PLATFORM": "cpu",
+              "JT_BACKEND": "cpu"
+            },
+            "required_actual_native_backend": "cpu",
+            "admission_is_not_feature_acceptance": true
           }
         ]
       },
@@ -261,5 +276,14 @@
       "Host_only_not_NPU_acceptance": true,
       "workflow_or_group_PASS": false
     }
+  },
+  "experimental_acl_tensorizer": {
+    "framework_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+    "flag": "JITTOR_VLLM_ACL_TENSORIZER",
+    "original_entry": "vllm serve <serialized checkpoint> --load-format tensorizer",
+    "activation_launcher": "jittor-vllm-acl",
+    "loader_replaced": false,
+    "checkpoint_identity": "config/tokenizer equal to pinned real offline OPT HF snapshot; original Tensorizer reads real model.tensors",
+    "NPU_validated": false
   }
 }

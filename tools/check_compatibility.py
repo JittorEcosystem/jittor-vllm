@@ -79,6 +79,9 @@ def validate_version_pairs(root, guard):
         {"distribution": "0.29.0+cpu", "module": "0.29.0",
          "required_environment": {"JITTOR_VLLM_PLATFORM": "acl", "JT_BACKEND": "acl"},
          "admission_is_not_acl_acceptance": True},
+        {"distribution": "0.29.0+cpu", "module": "0.29.0",
+         "required_environment": {"JITTOR_VLLM_PLATFORM": "cpu", "JT_BACKEND": "cpu"},
+         "required_actual_native_backend": "cpu", "admission_is_not_feature_acceptance": True},
     ]
     if (guard.get("mode") != "exact_distribution_module_pair"
             or guard.get("normalization") != "none"
@@ -95,6 +98,20 @@ def validate_version_pairs(root, guard):
                 wanted = module == "0.29.0" and (dist == "0.29.0" or dist == "0.29.0+cpu" and acl is True)
                 if pair(dist, module, acl_mode=acl) is not wanted:
                     raise ValueError("version pair helper differs from declaration")
+    for dist in ("0.29.0", "0.29.0+cpu", "0.29.0+cuda", "0.30.0", None):
+        for module in ("0.29.0", "0.29.0+cpu", None):
+            for acl in (True, False, 1, "acl"):
+                for cpu in (True, False, 1, "cpu"):
+                    wanted = module == "0.29.0" and (dist == "0.29.0" or
+                        dist == "0.29.0+cpu" and (acl is True or cpu is True))
+                    if pair(dist, module, acl_mode=acl, cpu_mode=cpu) is not wanted:
+                        raise ValueError("CPU version admission differs from exact declaration")
+    for env, wanted in (({}, False), ({"JT_BACKEND": "cpu"}, False),
+                        ({"JITTOR_VLLM_PLATFORM": "cpu"}, False),
+                        ({"JITTOR_VLLM_PLATFORM": "cpu", "JT_BACKEND": "acl"}, False),
+                        ({"JITTOR_VLLM_PLATFORM": "cpu", "JT_BACKEND": "cpu"}, True)):
+        if namespace["cpu_variant_selected"](env) is not wanted:
+            raise ValueError("CPU import environment policy drift")
     for env, wanted in (({}, False), ({"JT_BACKEND": "acl"}, False),
                         ({"JITTOR_VLLM_PLATFORM": "acl"}, False),
                         ({"JITTOR_VLLM_PLATFORM": "acl", "JT_BACKEND": "acl"}, True)):
