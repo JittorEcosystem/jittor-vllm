@@ -156,3 +156,51 @@ def test_real_spawn_identity_and_metadata_receipt_refusals(selected,tmp_path):
     finally:
         receiver.send("close");receiver.close();process.join(10)
     assert process.exitcode==0 and not process.is_alive()
+
+def test_launcher_scopes_offline_and_child_shim_without_disabling_mp(selected, monkeypatch):
+    import sys
+    from jittor_vllm import acl_serve, serve
+    for name in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "JITTOR_TORCH_SHIM"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delitem(sys.modules, "huggingface_hub.constants", raising=False)
+    values = acl_serve.launch_environment()
+    with pytest.raises(ValueError, match="unwind"):
+        with serve._environ(values):
+            assert os.environ["HF_HUB_OFFLINE"] == "1"
+            assert os.environ["TRANSFORMERS_OFFLINE"] == "1"
+            assert os.environ["JITTOR_TORCH_SHIM"] == "1"
+            assert os.environ["JITTOR_TORCH_KEEP_HOME"] == "1"
+            assert os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] == "1"
+            assert os.environ["VLLM_WORKER_MULTIPROC_METHOD"] == "spawn"
+            assert os.environ["VLLM_USE_FLASHINFER_SAMPLER"] == "0"
+            raise ValueError("unwind")
+    assert "HF_HUB_OFFLINE" not in os.environ
+    assert "JITTOR_TORCH_SHIM" not in os.environ
+    assert os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] == "1"
+
+
+def test_launcher_rejects_preloaded_online_policy_without_mutating_it(monkeypatch):
+    from types import SimpleNamespace
+    import sys
+    from jittor_vllm import acl_serve
+    constants = SimpleNamespace(HF_HUB_OFFLINE=False)
+    monkeypatch.setitem(sys.modules, "huggingface_hub.constants", constants)
+    with pytest.raises(runtime.PrerequisiteError, match="fresh process"):
+        acl_serve.launch_environment()
+    assert constants.HF_HUB_OFFLINE is False
+    constants.HF_HUB_OFFLINE = True
+    assert acl_serve.launch_environment()["HF_HUB_OFFLINE"] == "1"
+
+
+def test_real_hf_first_import_observes_launcher_offline_policy(monkeypatch):
+    import subprocess, sys
+    from jittor_vllm import acl_serve
+    monkeypatch.delitem(sys.modules, "huggingface_hub.constants", raising=False)
+    env = dict(os.environ, **acl_serve.launch_environment())
+    env["PYTHONPATH"] = os.pathsep.join(sys.path)
+    result = subprocess.run([sys.executable, "-c",
+        "from huggingface_hub import constants; "
+        "assert constants.HF_HUB_OFFLINE is True; print(constants.__file__)"],
+        env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    assert "huggingface_hub" in result.stdout

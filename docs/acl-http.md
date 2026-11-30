@@ -7,3 +7,5 @@
 通过 jittor-vllm serve --experimental --attention-backend FLASH_ATTN --model <原模型资产> 启动。使用原始公共参数解析器和服务器，不添加替代 HTTP 输出。真实 ACL Worker 必须返回 PID/start_ticks/UID、父会话、原始 Core/源码匹配证明、SDK 映射、真实参数驻留及零 fallback 握手。API 父进程不得代替子进程取证；失败异常原样传播，原始 vLLM 上下文负责 shutdown。
 
 Host 验证与 NPU 服务验收分开。CPU loopback/IPC 与原始 CLI 参数解析通过不能证明模型生成、流式输出或任一完整 Support 组通过。模型资产、Tokenizer、输出、并发/取消和自然退出均需对应官方工作流独立验收。非 ACL 路径继续原实现。
+
+入口会在首次 HF 导入之前作用域设置离线模式及子进程 shim，并保持 AsyncMP=1；退出时恢复环境。若预先导入的 HF 缓存了在线策略，必须使用新进程或在首次导入前设置 HF_HUB_OFFLINE=1。模型仍必须是原始 OPT 固定 revision 的合法 HF snapshot，不接受任意目录冒充该模型。

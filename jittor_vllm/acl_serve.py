@@ -3,8 +3,27 @@ import asyncio
 import json
 import os
 import signal
+import sys
 import uuid
 from . import acl_async, runtime
+
+
+def launch_environment():
+    """Set local-asset/shim policy before HF import, without selecting MP0.
+
+    HF caches its offline policy at import time. A preloaded online policy
+    needs a fresh process; never mutate the dependency's cached constants.
+    """
+    constants = sys.modules.get("huggingface_hub.constants")
+    if constants is not None and not constants.HF_HUB_OFFLINE:
+        raise runtime.PrerequisiteError(
+            "ACL HTTP needs a fresh process or HF_HUB_OFFLINE=1 before importing huggingface_hub")
+    return {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+            "JITTOR_TORCH_SHIM": "1", "JITTOR_TORCH_KEEP_HOME": "1",
+            "VLLM_USE_FLASHINFER_SAMPLER": "0", "VLLM_NO_USAGE_STATS": "1",
+            "DO_NOT_TRACK": "1", "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1",
+            "VLLM_ENABLE_V1_MULTIPROCESSING": "1",
+            "VLLM_WORKER_MULTIPROC_METHOD": "spawn"}
 
 
 def official_args(model, host, port, max_model_len, kv_cache_memory_bytes,
@@ -61,11 +80,12 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
     shared._require_guard_installation()
     runtime._require_fresh_process()
     parent_identity = acl_async.process_identity()
-    values = {"JITTOR_VLLM_SERVE": "1",
+    values = launch_environment()
+    values.update({"JITTOR_VLLM_SERVE": "1",
               "VLLM_PLUGINS": GUARD_NAME + ",jittor_vllm_acl",
               acl_async.SESSION: uuid.uuid4().hex,
               acl_async.PARENT: str(parent_identity["pid"]),
-              acl_async.PARENT_TICKS: str(parent_identity["start_ticks"])}
+              acl_async.PARENT_TICKS: str(parent_identity["start_ticks"])})
     with shared._environ(values):
         acl_async.prepare_identity()
         session = os.environ[acl_async.SESSION]
