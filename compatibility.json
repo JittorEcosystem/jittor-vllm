@@ -7,7 +7,7 @@
     "release_status": "development",
     "requires": {
       "jittor": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz",
-      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/0a23c2410cf3571e15200466b4caf4019f90d8cf.tar.gz#subdirectory=compat",
+      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/0e7a9e4fff62302a2cb6c3f790df3b80cc640de8.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -47,6 +47,15 @@
               "JT_BACKEND": "acl"
             },
             "admission_is_not_acl_acceptance": true
+          },
+          {
+            "distribution": "0.29.0+cpu",
+            "module": "0.29.0",
+            "required_environment": {
+              "JITTOR_VLLM_PLATFORM": "cpu",
+              "JT_BACKEND": "cpu"
+            },
+            "admission_is_not_device_acceptance": true
           }
         ]
       },
@@ -130,7 +139,7 @@
         "SOURCE_SHA256": "795bf5e90481c2029aa233941cc3c2cb8a2ef5978587e1e8095e03a6aad91b85",
         "REGISTRATION_SHA256": "1726f5902da6d8ea9975f5bf33cea9b7df92eba7b5a8d5215cdbb511045ad37e",
         "PACKAGE_SHA256": "775cb7a87f9b26eb9fcb498f79313560a4878968d458acaf95b9b5ae6b4656d3",
-        "COMPAT_COMPILER_SHA256": "03fc28cc45c1cd553fb72a12caf43e0673076b0058e5146b33cf056b32ceb223"
+        "COMPAT_COMPILER_SHA256": "904bdb151b26e4f0f60646939c8b083944878801199e314a443372bfca137a0f"
       }
     }
   ],
@@ -169,5 +178,14 @@
     "worker_natural_exit": "KNOWN_HISTORICAL_FAIL_UNRESOLVED",
     "support_results_modified": false,
     "formal_merge_gate": "independent exact-source installation and bounded NPU device evidence; no full-library claim"
+  },
+  "frontend_source": {
+    "repository": "https://github.com/Jittor/jittor",
+    "commit": "0e7a9e4fff62302a2cb6c3f790df3b80cc640de8",
+    "version": "2.0.2",
+    "kind": "python_compat_backport",
+    "native_base_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+    "upstream_merged": false,
+    "review": "https://github.com/Jittor/jittor/pull/18323"
   }
 }

@@ -61,3 +61,7 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 ### 固定ACL基线的可选ONNX注册
 
 仅在显式ACL、已激活owned vLLM、TorchVision 0.28.0+cpu及精确0a23+ed77 compat exporter来源下，延迟TorchVision ops的ONNX符号注册。原exporter明确抛NotImplementedError且没有register_custom_op_symbolic；本适配不添加该接口、opset模块或可用性标志。普通算子导入保持，显式调用_register_custom_op仍导入真实注册模块并保留原始错误。有真实注册接口的源码分支仍在初始化时注册。包、ops、注册源码SHA与AST受保护，不改安装原件、官方测试或CUDA路径。此导入边界不代表ONNX或NPU算术已验收。
+
+### 独立CPU导入验证组合
+
+显式 `JT_BACKEND=cpu`、`JITTOR_VLLM_PLATFORM=cpu` 可接收精确vLLM 0.29.0+cpu/0.29.0配对。运行时必须为真实Jittor-owned CPU前端；不改CUDA选择，不代表NPU或模型验收。已审查的可选依赖延迟导入仍保留全部版本、源SHA、AST和实际消费者错误。Native固定0a23，Python compat使用独立声明的不可变回迁提交；正常依赖解析不应把回迁覆盖为原0a23前端。

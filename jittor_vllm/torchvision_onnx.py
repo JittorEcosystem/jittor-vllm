@@ -15,12 +15,14 @@ from pathlib import Path
 import os
 import sys
 
+from jittor_vllm.version_contract import import_variant_selected, import_backend_selected
+
 TARGET_MODULE = "torchvision.ops"
 TORCHVISION_VERSION = "0.28.0+cpu"
 SOURCE_SHA256 = "795bf5e90481c2029aa233941cc3c2cb8a2ef5978587e1e8095e03a6aad91b85"
 REGISTRATION_SHA256 = "1726f5902da6d8ea9975f5bf33cea9b7df92eba7b5a8d5215cdbb511045ad37e"
 PACKAGE_SHA256 = "775cb7a87f9b26eb9fcb498f79313560a4878968d458acaf95b9b5ae6b4656d3"
-COMPAT_COMPILER_SHA256 = "03fc28cc45c1cd553fb72a12caf43e0673076b0058e5146b33cf056b32ceb223"
+COMPAT_COMPILER_SHA256 = "904bdb151b26e4f0f60646939c8b083944878801199e314a443372bfca137a0f"
 
 
 class UnsupportedOnnxImport(ImportError):
@@ -28,8 +30,7 @@ class UnsupportedOnnxImport(ImportError):
 
 
 def selected():
-    return (os.environ.get("JT_BACKEND") == "acl"
-            and os.environ.get("JITTOR_VLLM_PLATFORM") == "acl")
+    return import_variant_selected()
 
 
 def _require_integration():
@@ -40,7 +41,7 @@ def _require_integration():
     import torch
     from jittor.compat.torch import namespace_owner
     from jittor.compat.torch.installers import compiler
-    if namespace_owner(torch) is not jt:
+    if namespace_owner(torch) is not jt or not import_backend_selected(jt):
         raise UnsupportedOnnxImport("Requires Jittor-owned Torch")
     if (metadata.version("vllm") not in ("0.29.0", "0.29.0+cpu")
             or getattr(sys.modules.get("vllm"), "__version__", None) != "0.29.0"
@@ -53,7 +54,7 @@ def _require_integration():
             or hashlib.sha256(Path(compiler.__file__).read_bytes()).hexdigest()
             != COMPAT_COMPILER_SHA256
             or hasattr(torch.onnx, "register_custom_op_symbolic")):
-        raise UnsupportedOnnxImport("Requires the exact unsupported 0a23+ed77 ONNX provider")
+        raise UnsupportedOnnxImport("Requires the exact reviewed Python-backport ONNX provider")
 
 
 def _compile_source(source, filename, version):

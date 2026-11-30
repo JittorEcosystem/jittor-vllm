@@ -33,7 +33,8 @@ import types
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
 from .optional_imports import UPSTREAM_VERSION
-from .version_contract import acl_variant_selected, supported_distribution
+from .version_contract import (acl_variant_selected, cpu_variant_selected,
+                               import_variant_selected, supported_distribution)
 
 
 # The compiled bundles vLLM tries to import. Being importable-but-empty is what
@@ -58,7 +59,15 @@ def _require_supported_version():
         raise RuntimeError(
             "The Jittor adapter requires installed vllm==%s metadata" % UPSTREAM_VERSION
         ) from error
-    if not supported_distribution(version, acl_mode=acl_variant_selected()):
+    if cpu_variant_selected():
+        import jittor as jt
+        import torch
+        from jittor.compat.torch import namespace_owner
+        if (jt.compiler.build_config.backend != "cpu"
+                or namespace_owner(torch) is not jt):
+            raise RuntimeError("CPU import profile requires the real owned CPU frontend")
+    if not supported_distribution(version, acl_mode=acl_variant_selected(),
+                                  cpu_mode=cpu_variant_selected()):
         raise RuntimeError(
             "The Jittor adapter requires vllm==%s; found %s" % (UPSTREAM_VERSION, version)
         )
@@ -133,7 +142,7 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
                          "transformers.distributed.expert_parallel",
                          "transformers.distributed.checkpoint",
                          "transformers.generation.continuous_batching.utils")
-                and _installed and acl_variant_selected()):
+                and _installed and import_variant_selected()):
             # vLLM's optional distributed dependency, after owned activation.
             # No global torch API or ordinary Transformers/CUDA import changes.
             from .transformers_imports import find_spec as distributed_import_spec

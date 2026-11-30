@@ -12,6 +12,8 @@ from importlib import metadata
 import os
 import sys
 
+from jittor_vllm.version_contract import import_variant_selected, import_backend_selected
+
 TARGET_MODULE = "transformers.audio_utils"
 TRANSFORMERS_VERSION = "5.22.1"
 SOURCE_SHA256 = "eaf95e79c399cadaaa951b5984803bf1931c08e78ee112cbe5f7750306d474d4"
@@ -22,8 +24,7 @@ class UnsupportedAudioImport(ImportError):
 
 
 def selected():
-    return (os.environ.get("JT_BACKEND") == "acl"
-            and os.environ.get("JITTOR_VLLM_PLATFORM") == "acl")
+    return import_variant_selected()
 
 
 def _require_integration():
@@ -31,7 +32,7 @@ def _require_integration():
     import jittor as jt
     import torch
     from jittor.compat.torch import namespace_owner
-    if not bootstrap._installed or not selected() or namespace_owner(torch) is not jt:
+    if not bootstrap._installed or not selected() or namespace_owner(torch) is not jt or not import_backend_selected(jt):
         raise UnsupportedAudioImport("Requires active owned vLLM integration and explicit ACL")
     if (metadata.version("vllm") not in ("0.29.0", "0.29.0+cpu")
             or getattr(sys.modules.get("vllm"), "__version__", None) != "0.29.0"

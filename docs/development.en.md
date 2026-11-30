@@ -83,3 +83,7 @@ For explicit ACL with active vLLM and Jittor-owned Torch, only the exact Transfo
 ### Optional ONNX registration on the fixed ACL baseline
 
 Only active owned vLLM with explicit ACL, TorchVision 0.28.0+cpu and the exact 0a23+ed77 compat exporter source defers the TorchVision ops ONNX registration. That exporter raises NotImplementedError and has no register_custom_op_symbolic API. No such API, opset module or availability flag is supplied. Ordinary operator imports remain intact; explicit _register_custom_op calls import the real registration module and preserve its original failure. A real registration provider still executes the import-time registration branch. Package, ops and registration source SHA/AST guards reject drift. Installed sources, official tests and CUDA paths are unchanged. This import boundary does not establish ONNX or NPU numerical acceptance.
+
+### Independent CPU import cohort
+
+Explicit `JT_BACKEND=cpu` and `JITTOR_VLLM_PLATFORM=cpu` admit the exact vLLM 0.29.0+cpu/0.29.0 pair only with the real Jittor-owned CPU frontend. CUDA selection is unchanged; this is not device or model acceptance. Reviewed optional-import loaders retain version, SHA, AST and real-consumer failures. Native stays at 0a23; Python compat has its separately declared immutable backport pin so normal resolution does not replace it with the original frontend.

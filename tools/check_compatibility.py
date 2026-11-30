@@ -54,7 +54,18 @@ def validate_framework_source(matrix, project):
             or prerequisites.get('frontend_version') != version):
         raise ValueError('framework prerequisite commit/version differs from source pin')
     archive = 'https://github.com/Jittor/jittor/archive/' + commit + '.tar.gz'
-    expected = {'jittor': archive, 'jittor-compat': archive + '#subdirectory=compat'}
+    frontend = matrix.get('frontend_source')
+    frontend_archive = archive
+    if frontend is not None:
+        if (frontend.get('repository') != source['repository']
+                or frontend.get('kind') != 'python_compat_backport'
+                or frontend.get('native_base_commit') != commit
+                or frontend.get('version') != version
+                or not isinstance(frontend.get('commit'), str)
+                or not re.fullmatch(r'[0-9a-f]{40}', frontend['commit'])):
+            raise ValueError('invalid explicit Python frontend backport source')
+        frontend_archive = source['repository'] + '/archive/' + frontend['commit'] + '.tar.gz'
+    expected = {'jittor': archive, 'jittor-compat': frontend_archive + '#subdirectory=compat'}
     dependencies = {}
     for value in project.get('dependencies', []):
         requirement = Requirement(value)
@@ -79,6 +90,9 @@ def validate_version_pairs(root, guard):
         {"distribution": "0.29.0+cpu", "module": "0.29.0",
          "required_environment": {"JITTOR_VLLM_PLATFORM": "acl", "JT_BACKEND": "acl"},
          "admission_is_not_acl_acceptance": True},
+        {"distribution": "0.29.0+cpu", "module": "0.29.0",
+         "required_environment": {"JITTOR_VLLM_PLATFORM": "cpu", "JT_BACKEND": "cpu"},
+         "admission_is_not_device_acceptance": True},
     ]
     if (guard.get("mode") != "exact_distribution_module_pair"
             or guard.get("normalization") != "none"
