@@ -346,4 +346,10 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 
 位置须为连续CUDA int64 `[tokens]`；cos/sin须为连续CUDA FP32 `[positions,64]`，与Native实际按`position*64`寻址一致。Query允许对齐且不重叠的打包、带间隙或head-major行；输出与其他操作数不得重叠。写前回读紧凑位置/slot元数据，拒绝位置越界、非负slot越界或重复，再以公开同步完成旧读取者。原始NoPE/潜变量按16位搬运；旋转以FP32计算后一次转回目标dtype，按原官方容差验证，不声明旋转值逐bit一致。新增元数据Host传输和同步的性能未测；本项不表示完整Kimi模型、PDL、训练、图捕获或量化支持。
 
+## Kimi Decode的GPT-J RoPE
+
+私有`_C.fused_kimi_k3_mla_decode_q_concat_kv_cache_insert`的非量化CUDA FP16/BF16入口可读取只读`ql_nope/q_pe/kv_c_normed/k_pe`，旋转64维位置分量后直接写入原576维Query输出及分页缓存。512维NoPE/潜变量按16位原始位搬运；负slot仅跳过缓存写入，不跳过Query输出。既有无RoPE Kernel和分派不变，不涉及Prefill、FP8或DS-MLA入口。
+
+位置须为连续CUDA int64 `[tokens]`，cos/sin为连续CUDA FP32 `[positions,64]`；保留Native实际`position*64`寻址与FP32旋转后一次目标dtype转换。原对齐行stride准入继续适用，输出不能与任何输入或其他输出重叠。写前校验紧凑位置/slot范围及活跃slot唯一性，并以公开同步完成旧输出读取者。元数据Host复制与进程同步的性能开销未测；局部数值与存储验证不构成完整Kimi模型、PDL、训练或图捕获支持。
+
 RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多65535个program，由int64轮次恢复Token/Head。Python整数计算任务数，写前拒绝超过int64寻址域的不可表示元数据；轮次计数避免末次task递增溢出。空Token不启动Kernel，零Head仍保留Cache任务。此几何修复不改变旋转公式、存储布局或原无RoPE路径；高任务数下的性能未测。

@@ -1809,7 +1809,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`d1d318d`](https://github.com/JittorEcosystem/jittor-vllm/commit/d1d318dbbf0e0c9dfeb09f1f9a7ae9cbbaf6157b)
+- vLLM 集成: [`7c6177e`](https://github.com/JittorEcosystem/jittor-vllm/commit/7c6177e3d7442077fb2c4d0fd3ed748d44ca6a6f)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -19369,6 +19369,84 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 <a id="execution-kimi-prefill-rope-r2-b-20261130-jittor-bfloat16"></a>
 
 ### Jittor：kimi prefill rope r2 b 20261130 jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-kimi-decode-rope-r2-b-20261130-native-float32"></a>
+
+### PyTorch：kimi decode rope r2 b 20261130 native float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-kimi-decode-rope-r2-b-20261130-native-float16"></a>
+
+### PyTorch：kimi decode rope r2 b 20261130 native float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-kimi-decode-rope-r2-b-20261130-native-bfloat16"></a>
+
+### PyTorch：kimi decode rope r2 b 20261130 native bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-kimi-decode-rope-r2-b-20261130-jittor-float32"></a>
+
+### Jittor：kimi decode rope r2 b 20261130 jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-kimi-decode-rope-r2-b-20261130-jittor-float16"></a>
+
+### Jittor：kimi decode rope r2 b 20261130 jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-kimi-decode-rope-r2-b-20261130-jittor-bfloat16"></a>
+
+### Jittor：kimi decode rope r2 b 20261130 jittor bfloat16
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-"""Kimi decode no-RoPE ABI guards with opaque buffers."""
+"""Kimi decode ABI guards with opaque buffers."""
 from types import SimpleNamespace
 import jittor as jt
 import pytest
@@ -20,6 +20,9 @@ class Tensor(jt.Var):
         return n
     def element_size(self):return 8 if self.dtype=='int64'else 4 if self.dtype=='float32'else 2
     def is_contiguous(self):return self.contiguous
+    def detach(self):return self
+    def cpu(self):return self
+    def numpy(self):return SimpleNamespace(tolist=lambda:self.values)
 
 
 def inputs(tokens=3):
@@ -88,3 +91,118 @@ def test_zero_tokens_does_not_launch(monkeypatch):
     def refuse(name):raise AssertionError('zero tokens launched')
     monkeypatch.setattr(api,'import_module',refuse)
     assert api.decode_concat_cache(*inputs(0),8)is None
+
+
+def rope_inputs(tokens=3):
+    args=inputs(tokens);args[6].values=[0,3,9][:tokens]
+    pos=Tensor((tokens,),3000000,'int64');pos.values=[0,7,31][:tokens]
+    table=Tensor((32,64),4000000,'float32')
+    return args,pos,table
+
+
+@pytest.mark.parametrize('empty',[False,True])
+def test_rope_dispatch_retains_all_buffers(monkeypatch,empty):
+    args,pos,table=rope_inputs(0 if empty else 3);calls=[]
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:SimpleNamespace(launch_rope=lambda *a:calls.append(a)))
+    assert api.decode_concat_cache(*args,8,pos,table)is None
+    assert calls==([]if empty else[tuple(args)+(8,pos,table)])
+
+
+@pytest.mark.parametrize('case,error',[
+    ('pos_cpu',NotImplementedError),('table_cpu',NotImplementedError),('device',ValueError),
+    ('pos_shape',ValueError),('pos_dtype',ValueError),('pos_stride',ValueError),
+    ('table_shape',ValueError),('table_dtype',ValueError),('table_stride',ValueError),
+    ('table_alias_output',ValueError),('pos_alias_cache',ValueError),
+    ('pos_negative',ValueError),('pos_upper',ValueError),('table_empty',ValueError),
+    ('slot_upper',ValueError),('slot_duplicate',ValueError)])
+def test_rope_invalid_before_kernel(monkeypatch,case,error):
+    args,pos,table=rope_inputs()
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    monkeypatch.setattr(api,'import_module',lambda name:pytest.fail('invalid RoPE launched'))
+    if case=='pos_cpu':pos.is_cuda=False
+    if case=='table_cpu':table.is_cuda=False
+    if case=='device':pos.device='cuda:1'
+    if case=='pos_shape':pos.shape=(3,1)
+    if case=='pos_dtype':pos.dtype='int32'
+    if case=='pos_stride':pos.contiguous=False
+    if case=='table_shape':table.shape=(32,32)
+    if case=='table_dtype':table.dtype='float16'
+    if case=='table_stride':table.strides=(80,1)
+    if case=='table_alias_output':table.ptr=args[4].ptr
+    if case=='pos_alias_cache':pos.ptr=args[5].ptr
+    if case=='pos_negative':pos.values=[-1,7,31]
+    if case=='pos_upper':pos.values=[0,7,32]
+    if case=='table_empty':table.shape=(0,64)
+    if case=='slot_upper':args[6].values=[0,3,16]
+    if case=='slot_duplicate':args[6].values=[0,0,9]
+    with pytest.raises(error):api.decode_concat_cache(*args,8,pos,table)
+
+
+def _rope_launch_namespace(monkeypatch):
+    # Execute the production Python launch/helper only, with a recording kernel.
+    # This checks geometry/admission without simulating any numerical CUDA work.
+    import ast
+    from pathlib import Path
+    source=Path(api.__file__).with_name('cuda_kimi_decode.py').read_text()
+    tree=ast.parse(source);selected=[n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name in ('_rope_grid','launch_rope')]
+    calls=[];syncs=[]
+    class Kernel:
+        def __getitem__(self,grid):
+            def call(*args):calls.append((grid,args))
+            return call
+    monkeypatch.setattr(jt,'sync_all',lambda *a:syncs.append(a),raising=False)
+    namespace={'jt':jt,'_copy_rope':Kernel()}
+    exec(compile(ast.Module(body=selected,type_ignores=[]),'<production_rope_launch>','exec'),namespace)
+    return namespace,calls,syncs
+
+
+@pytest.mark.parametrize('tokens,heads',[(0,65535),(1,0),(3,0),(1,65534),(1,65535),(1,65536),(2,65535),(1<<32,65535)])
+def test_rope_grid_launch_boundary_and_original_arguments(monkeypatch,tokens,heads):
+    import math
+    ns,calls,syncs=_rope_launch_namespace(monkeypatch)
+    args=inputs(tokens)
+    for i,width in [(0,512),(1,64),(4,576)]:
+        args[i].shape=(tokens,heads,width)
+        args[i].strides=tuple(math.prod(args[i].shape[j+1:])for j in range(3))
+    pos=Tensor((tokens,),30000000,'int64');table=Tensor((32,64),40000000,'float32')
+    assert ns['launch_rope'](*args,8,pos,table)is None
+    total=tokens*(heads+1)
+    if not total:assert not calls and not syncs
+    else:
+        assert len(calls)==len(syncs)==1
+        grid,forwarded=calls[0]
+        assert grid==(min(total,65535),)and forwarded[:7]==tuple(args)
+        assert forwarded[7:12]==(pos,table,heads,total,8)
+
+
+@pytest.mark.parametrize('tokens,heads',[(1<<63,0),((1<<62),1),(-1,2),(1,-1)])
+def test_rope_grid_overflow_before_sync_or_launch(monkeypatch,tokens,heads):
+    ns,calls,syncs=_rope_launch_namespace(monkeypatch)
+    args=inputs();args[0].shape=(tokens,heads,512)
+    args[1].shape=(tokens,heads,64)
+    with pytest.raises(OverflowError):ns['launch_rope'](*args,8,None,None)
+    assert not calls and not syncs
+
+
+@pytest.mark.parametrize('tokens,heads',[(1,65534),(1,65535),(2,65535),(3,0)])
+def test_rope_grid_task_bijection_and_single_cache_task(monkeypatch,tokens,heads):
+    ns,_,_=_rope_launch_namespace(monkeypatch);(grid,),total=ns['_rope_grid'](tokens,heads)
+    seen=set();cache=[0]*tokens
+    for pid in range(grid):
+        rounds=(total-1-pid)//grid+1
+        for iteration in range(rounds):
+            task=pid+iteration*grid;token,head=divmod(task,heads+1)
+            assert (token,head)not in seen and 0<=token<tokens and 0<=head<=heads
+            seen.add((token,head))
+            if head==heads:cache[token]+=1
+    assert len(seen)==total and cache==[1]*tokens
+
+
+def test_rope_grid_int64_last_round_does_not_overflow(monkeypatch):
+    ns,_,_=_rope_launch_namespace(monkeypatch);maximum=(1<<63)-1
+    (grid,),total=ns['_rope_grid'](maximum,0)
+    for pid in (0,1,grid-1):
+        rounds=(total-1-pid)//grid+1;last=pid+(rounds-1)*grid
+        assert 0<=last<total and 0<rounds<maximum
+        assert last+grid>=total # A direct task+=grid may overflow; round induction does not.
