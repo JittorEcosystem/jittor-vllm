@@ -13683,28 +13683,108 @@
       "catalog_refs": [
         "example:examples/pooling/score/cohere_rerank_client.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "35e6e314b244bad99e4ea44577e7624071055484",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "backend": "cuda",
+        "physical_device": "GPU5",
+        "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+        "vllm": "0.29.0"
+      },
+      "models": [
+        "BAAI/bge-reranker-base"
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": [
+          "CohereClient",
+          "CohereClientV2"
+        ],
+        "score_count": 6,
+        "tp": 1,
+        "selected_source": "examples/pooling/score/cohere_rerank_client.py",
+        "config_identity": {
+          "model": "BAAI/bge-reranker-base",
+          "model_revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+          "weight_sha256": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd",
+          "model_manifest": {
+            "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+            "sha256": "5a8b82fd0e967d9fb1e938d468d08b37437d06ead3f92b5b3d3680d8c2afb931"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.2,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_sources": [
+            "examples/pooling/score/cohere_rerank_client.py",
+            "examples/pooling/score/rerank_api_online.py"
+          ],
+          "input": "Unchanged CohereClient v1 andClientV2 original3documents each, plus originalREST3documents;3HTTP requests/9scores;6unique packed inputs",
+          "client": "Common independent Native CPU original clients against both CUDA servers; same BGE model literals and public SDK; deployment private user+netnamespace lo:8000",
+          "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12"
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/score/cohere_rerank_client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": "Independent Native CUDA same original model/TokenIDs/positions,FP32 TP1 V1 eager TRITON and trained XLMRoberta classifier/pooler",
+      "tolerances": {
+        "mode": "descriptive",
+        "criterion": "Existing descriptiveL2; all actual metrics reported; no approved numerical atol/rtol added"
+      },
+      "device_execution": {
+        "parameter_count": 153,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameters_jittor_vars": true,
+        "fallback_count": 0,
+        "owner_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [
-        "CUDA NOT_RUN prerequisite: BAAI/bge-reranker-base server+cohereSDK; defaultweightsabsent; zeroKVprecondition. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
-        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      "evidence": [
+        {
+          "run_id": "b_20261201_r22_jittor_bge_original_pair",
+          "reference_run_id": "b_20261201_r22_native_bge_original_pair",
+          "source_request_indices": [
+            0,
+            1
+          ],
+          "artifact": "private-evidence:support-bge-pair-independent-b-20261201-r28/RAW_BGE_PAIR_INDEPENDENT_REVIEW.json",
+          "sha256": "4665cfe854f819c3b068680d82b361a1d9a6f7a832053f26fb1295918e1dd09a"
+        }
       ],
-      "owner": null,
-      "reviewed_at": null,
+      "limitations": [
+        "Shutdown EngineDeadError warnings retained despite actual Core0",
+        "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved",
+        "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits",
+        "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized",
+        "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory",
+        "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim",
+        "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated",
+        "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers",
+        "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.",
+        "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.",
+        "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-12-01",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -13713,7 +13793,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_20261201_r22_jittor_bge_original_pair",
+          "coverage_complete": false,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_BGE_DECLARED_FP32_CONFIGURATION",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "6 source-specific finalscores and corresponding actual headinputs/rawhead; sharedrun audit exactly maps source/client/doc/actualTokenIDs"
+          },
+          "selection": {
+            "reason": "Authorized original BGE checkpoint and Cohere SDK restored; unchanged complete source workflow independently paired and reviewed",
+            "target_level": "L2",
+            "command": "Byte-preserved examples/pooling/score/cohere_rerank_client.py original full functions with private lo:8000 deployment;FP32 TP1 V1 eager TRITON",
+            "reference_command": "Same official source/model/tokenizer/inputs/publicconfig independently in Native CUDA"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -13721,6 +13817,19 @@
         "ascend": {
           "status": "unverified"
         }
+      },
+      "historical_evidence": [],
+      "historical_limitations": {
+        "status": "HISTORICAL_RESOLVED_BY_THIS_PAIR",
+        "original_limitations": [
+          "CUDA NOT_RUN prerequisite: BAAI/bge-reranker-base server+cohereSDK; defaultweightsabsent; zeroKVprecondition. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+          "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+        ],
+        "original_case_snapshot": {
+          "artifact": "private-evidence:support-bge-source-registration-draft-b2-20261201-r29/ORIGINAL_TWO_CASE_SNAPSHOTS.json",
+          "sha256": "e3ea9bb45cf2cb94f50e9a6b1e64718920a6bda2cfb9e607a47e3a019dd89c5f"
+        },
+        "reason": "Original missing BGE model/SDK and no-run preconditions genuinely resolved by actual Native03/J01; historical statements are not current blockers"
       }
     },
     {
@@ -14051,28 +14160,106 @@
       "catalog_refs": [
         "example:examples/pooling/score/rerank_api_online.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "35e6e314b244bad99e4ea44577e7624071055484",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "backend": "cuda",
+        "physical_device": "GPU5",
+        "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+        "vllm": "0.29.0"
+      },
+      "models": [
+        "BAAI/bge-reranker-base"
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": [
+          "OriginalREST"
+        ],
+        "score_count": 3,
+        "tp": 1,
+        "selected_source": "examples/pooling/score/rerank_api_online.py",
+        "config_identity": {
+          "model": "BAAI/bge-reranker-base",
+          "model_revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+          "weight_sha256": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd",
+          "model_manifest": {
+            "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+            "sha256": "5a8b82fd0e967d9fb1e938d468d08b37437d06ead3f92b5b3d3680d8c2afb931"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.2,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_sources": [
+            "examples/pooling/score/cohere_rerank_client.py",
+            "examples/pooling/score/rerank_api_online.py"
+          ],
+          "input": "Unchanged CohereClient v1 andClientV2 original3documents each, plus originalREST3documents;3HTTP requests/9scores;6unique packed inputs",
+          "client": "Common independent Native CPU original clients against both CUDA servers; same BGE model literals and public SDK; deployment private user+netnamespace lo:8000",
+          "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12"
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/score/rerank_api_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": "Independent Native CUDA same original model/TokenIDs/positions,FP32 TP1 V1 eager TRITON and trained XLMRoberta classifier/pooler",
+      "tolerances": {
+        "mode": "descriptive",
+        "criterion": "Existing descriptiveL2; all actual metrics reported; no approved numerical atol/rtol added"
+      },
+      "device_execution": {
+        "parameter_count": 153,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameters_jittor_vars": true,
+        "fallback_count": 0,
+        "owner_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [
-        "CUDA NOT_RUN prerequisite: declaredreranker server e.gBAAI-base; absentdefault; sharedzeroKV. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
-        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      "evidence": [
+        {
+          "run_id": "b_20261201_r22_jittor_bge_original_pair",
+          "reference_run_id": "b_20261201_r22_native_bge_original_pair",
+          "source_request_indices": [
+            2
+          ],
+          "artifact": "private-evidence:support-bge-pair-independent-b-20261201-r28/RAW_BGE_PAIR_INDEPENDENT_REVIEW.json",
+          "sha256": "4665cfe854f819c3b068680d82b361a1d9a6f7a832053f26fb1295918e1dd09a"
+        }
       ],
-      "owner": null,
-      "reviewed_at": null,
+      "limitations": [
+        "Shutdown EngineDeadError warnings retained despite actual Core0",
+        "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved",
+        "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits",
+        "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized",
+        "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory",
+        "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim",
+        "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated",
+        "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers",
+        "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.",
+        "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.",
+        "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-12-01",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -14081,7 +14268,23 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_20261201_r22_jittor_bge_original_pair",
+          "coverage_complete": false,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_BGE_DECLARED_FP32_CONFIGURATION",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "3 source-specific finalscores and corresponding actual headinputs/rawhead; sharedrun audit exactly maps source/client/doc/actualTokenIDs"
+          },
+          "selection": {
+            "reason": "Authorized original BGE checkpoint and Cohere SDK restored; unchanged complete source workflow independently paired and reviewed",
+            "target_level": "L2",
+            "command": "Byte-preserved examples/pooling/score/rerank_api_online.py original full functions with private lo:8000 deployment;FP32 TP1 V1 eager TRITON",
+            "reference_command": "Same official source/model/tokenizer/inputs/publicconfig independently in Native CUDA"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -14089,6 +14292,19 @@
         "ascend": {
           "status": "unverified"
         }
+      },
+      "historical_evidence": [],
+      "historical_limitations": {
+        "status": "HISTORICAL_RESOLVED_BY_THIS_PAIR",
+        "original_limitations": [
+          "CUDA NOT_RUN prerequisite: declaredreranker server e.gBAAI-base; absentdefault; sharedzeroKV. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+          "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+        ],
+        "original_case_snapshot": {
+          "artifact": "private-evidence:support-bge-source-registration-draft-b2-20261201-r29/ORIGINAL_TWO_CASE_SNAPSHOTS.json",
+          "sha256": "e3ea9bb45cf2cb94f50e9a6b1e64718920a6bda2cfb9e607a47e3a019dd89c5f"
+        },
+        "reason": "Original missing BGE model/SDK and no-run preconditions genuinely resolved by actual Native03/J01; historical statements are not current blockers"
       }
     },
     {
