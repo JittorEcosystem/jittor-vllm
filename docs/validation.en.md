@@ -1815,7 +1815,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`4df8102`](https://github.com/JittorEcosystem/jittor-vllm/commit/4df81021bc73040be0a6d6811b245ef72671ace5)
+- vLLM integration: [`1f73a0a`](https://github.com/JittorEcosystem/jittor-vllm/commit/1f73a0a3c20abe3917520e8f96b41fb2dc821b49)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -19695,6 +19695,84 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 
 Discrete: {"actual_input_Token_IDs_and_positions_match": true, "actual_nonparameter_state_content_hashes_equal": 169, "complete_input_Token_lengths": [85, 104], "full_parameter_content_hashes_equal": 227, "physical_batches_equal": false, "source_results": {"examples/pooling/score/qwen3_reranker_online.py": {"actual_J_row_mapping": {"artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_ACTUAL_BACKEND_AUDIT.json", "sha256": "b82c96edb5850756278af2f539028853cd2cee141f7a3c36954b7bdc84330e10"}, "actual_row_mapping": {"artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_ACTUAL_BACKEND_AUDIT.json", "sha256": "0dcbb56dc5693a54a7b3b81a6f9e129467ff27c345c3e6415935326416456738"}, "case_id": "example:examples/pooling/score/qwen3_reranker_online.py", "head_input_elements": 2048, "jittor_scores": [0.9995929598808289, 0.9993777275085449], "native_scores": [0.9995911717414856, 0.99937903881073], "official_source_sha256": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f", "request_indices": [0], "scenarios": ["OriginalTwoQueryDocumentPairs"], "score_count": 2}}, "unique_model_inputs": 2}
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-causal-update-launch-b-20261201-native-float32"></a>
+
+### PyTorch — causal update launch b 20261201 native float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-causal-update-launch-b-20261201-native-float16"></a>
+
+### PyTorch — causal update launch b 20261201 native float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-causal-update-launch-b-20261201-native-bfloat16"></a>
+
+### PyTorch — causal update launch b 20261201 native bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-causal-update-launch-b-20261201-jittor-float32"></a>
+
+### Jittor — causal update launch b 20261201 jittor float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-causal-update-launch-b-20261201-jittor-float16"></a>
+
+### Jittor — causal update launch b 20261201 jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-causal-update-launch-b-20261201-jittor-bfloat16"></a>
+
+### Jittor — causal update launch b 20261201 jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
