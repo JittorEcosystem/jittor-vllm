@@ -22,6 +22,7 @@ SOURCES = {
     "vllm.v1.worker.gpu.input_batch": "3929c92e42ae90e4410bb4537dcbdcd171a662e44afc1189a9a3e19037a84410",
     "vllm.v1.worker.gpu.sample.gumbel": "3ec1df510bdad13e8b0a457b5b67c98affdf6e57369e56cb471246cc8f40dd34",
     "vllm.v1.worker.gpu.states": "99418f5df43ca612ded72609fee011620b065b2cab2f249ccb387096bf4ae71a",
+    "vllm.v1.worker.gpu.block_table": "61c004315d5af7e7eae4e2a9e6be92ea82c520327690a7f55a73bb9ce95f520a",
     "vllm.v1.worker.gpu.sample.trace_replay": "d2a7d3b3b55379efabe4740a4b7f14030126dc11be36f6ea974164ce42316a50",
     "vllm.v1.worker.gpu.sample.logprob": "f47479a818192acb6b297c79fa67a3b2f9820e3492a394d5adda777e9b7c832e",
 }
@@ -54,7 +55,7 @@ def buffer_patches(patches):
     # sampler rejects logprobs. Do not graft fake pool/copy_to_uva attributes
     # onto the explicit-copy profile. Retain the original V2 Sampler protocol.
     owned = {"vllm.v1.worker.gpu.sample.states", "vllm.v1.worker.gpu.sample.sampler",
-             "vllm.v1.worker.gpu.input_batch"}
+             "vllm.v1.worker.gpu.input_batch", "vllm.v1.worker.gpu.block_table"}
     return {name: callback for name, callback in patches.items() if name not in owned}
 
 
@@ -632,3 +633,10 @@ PATCHES.update({
     "vllm.v1.worker.gpu.sample.trace_replay": patch_trace,
     "vllm.v1.worker.gpu.sample.logprob": patch_logprobs,
 })
+
+
+def patch_block_table(module):
+    from .trace_block_table import patch
+    return patch(module)
+
+PATCHES["vllm.v1.worker.gpu.block_table"] = patch_block_table

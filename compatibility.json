@@ -221,7 +221,8 @@
           "vllm.v1.worker.gpu.sample.gumbel": "3ec1df510bdad13e8b0a457b5b67c98affdf6e57369e56cb471246cc8f40dd34",
           "vllm.v1.worker.gpu.states": "99418f5df43ca612ded72609fee011620b065b2cab2f249ccb387096bf4ae71a",
           "vllm.v1.worker.gpu.sample.trace_replay": "d2a7d3b3b55379efabe4740a4b7f14030126dc11be36f6ea974164ce42316a50",
-          "vllm.v1.worker.gpu.sample.logprob": "f47479a818192acb6b297c79fa67a3b2f9820e3492a394d5adda777e9b7c832e"
+          "vllm.v1.worker.gpu.sample.logprob": "f47479a818192acb6b297c79fa67a3b2f9820e3492a394d5adda777e9b7c832e",
+          "vllm.v1.worker.gpu.block_table": "61c004315d5af7e7eae4e2a9e6be92ea82c520327690a7f55a73bb9ce95f520a"
         },
         "BACKING_SPECS": {
           "vllm.v1.worker.gpu.sample.bad_words": {
@@ -275,6 +276,13 @@
           "vllm.v1.worker.gpu.sample.states": "4e3671f93695ba5a48fad7d2d13beb231ac8741034904ed5a15d9f7b9b86662e",
           "vllm.v1.worker.gpu.sample.thinking_budget": "020513e1d3406f367de6ad995a95055008fd0c28f2873647e8283c9870e22404"
         }
+      }
+    },
+    {
+      "module": "jittor_vllm/trace_block_table.py",
+      "constants": {
+        "TARGET": "vllm.v1.worker.gpu.block_table",
+        "SOURCE_SHA256": "61c004315d5af7e7eae4e2a9e6be92ea82c520327690a7f55a73bb9ce95f520a"
       }
     }
   ],

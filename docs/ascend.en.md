@@ -436,3 +436,7 @@ V2 Engine admission remains closed; full model-runner/input/block/update and
 warmup integration is not qualified by this sampling component. The original
 Support58 example is not yet ready for complete NPU acceptance. No asynchronous
 UVA, graph or NPU capability is implied.
+
+### Explicit V2 BlockTable publication component
+
+The opt-in trace component now constructs and publishes upstream BlockTables for one KV group without context parallelism. Original append, kernel-block expansion and dummy/warmup helpers remain. Real backend Tensor operations implement gather and slot mapping, preserving real-row tails, padding, explicit outputs and source/metadata refusals. Host DataView storage and published device snapshots are distinct; this does not advertise UVA, asynchronous lifetime or graph capture. Multiple groups and CP remain explicitly unsupported. Full V2 Engine admission stays closed; ACL and complete Support58 acceptance remain independent.

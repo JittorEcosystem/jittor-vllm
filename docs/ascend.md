@@ -346,3 +346,7 @@ Random123向量与独立Native Torch FP32对照覆盖计数、转换、温度、
 draft盐。非零温度FP64及draft/logits-cache协议仍明确拒绝。正式warmup不跳过，
 现有V2 Engine门禁继续关闭；完整model-runner/input/block/update与warmup接入
 不能由本采样组件代替。原第58组示例仍待完整NPU验收，不宣称异步UVA、图或设备能力。
+
+### V2 BlockTable显式发布组件
+
+显式trace组件增加单KV组、无context parallel的原BlockTables构造及发布。保留原append、kernel block拆分、dummy/warmup辅助方法；用真实后端Tensor执行gather/slot映射，保留真实行尾、padding、显式输出及错误身份拒绝。Host存储是原生DataView，设备快照在发布后独立，不声称UVA或异步/图捕获。多KV组和CP仍明确不支持；完整V2 Engine门禁保持，真实ACL/完整第58组待独立验收。
