@@ -334,3 +334,40 @@ GET、HEAD及其认证重定向，检查解析出的提交身份，并拒绝全�
 HTTP serve 前清除元数据策略标志，原有离线合同保持。修复仅涉及 Adapter Python，
 不改变 Framework/C++ 或增加 Core 要求；仅复用 B 独立认证为 source-current 的
 3b97 Core。Host公共入口及真实 SDK 缓存复制通过，不等于第68组或NPU完整通过。
+
+
+### 固定来源的 Jina V3 Matryoshka 候选
+
+新增显式 `JITTOR_VLLM_ACL_JINA_V3=1` 配置，保留原始
+`jinaai/jina-embeddings-v3` 架构、上游 RobertaEmbeddingModel/JinaRobertaModel、
+checkpoint 内私有 LoRA 合并、MEAN Pooling、合法 Matryoshka 维度及归一化。
+固定模型 revision `ab036b023d30b4d1138c4c3bfa9f0c445ab455d6` 和配置代码
+revision `bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3`，检查真实原始 config、
+Pooling 文件、配置类源码及 safetensors 内容身份。仅有 XLM-R 标签或维度列表
+不能通过准入。
+
+该 encoder 使用分段双向注意力，不需要 KV Cache；不能套用 Qwen 的 paged-KV
+解码路径。新的固定源码 EncoderOnlyAttention forward 使用真实前端后端计算
+和原 forward context 的序列边界，拒绝量化、因果、GQA 及 speculative 变体。
+不伪造通用能力、模型注册、Torch 命名空间或官方示例。原无 metadata 的 profiling
+行为保留，未移除正式 Engine/pooler warmup。默认、CUDA 及既有 Qwen 路径不变。
+
+真实 Host 验证使用两层、hidden128 的小结构和已知小权重，执行原始 LoRA 合并、
+Pooler、32维输出及响应编码；不能代替预训练 Jina 质量或 NPU 验收。仅 CPU
+开发配置选择真实的未打包前端 GEMM，避免探测未提供的 AMX/oneDNN，不宣称
+这些 kernel 可用。
+
+B 独立取得并核验原模型/Tokenizer 资产后，可接收本 Adapter 并复用来源匹配的
+3b97 ACL Core。Python Adapter 更新不要求新 Core；保留实际 Framework 安装
+路径、Core/stamp 及资源、SDK、fallback、Worker 全部门禁。本候选不包含完整权重。
+
+原服务入口除既有显式 V1/spawn/uni 策略外，选择 ACL_HTTP=1、
+ACL_POOLING_ENGINE=1，使用原公开 `serve <snapshot> --trust-remote-code
+--revision <模型revision> --code-revision <代码revision> --runner pooling`。
+保留自动转换，不对原生 embedding 架构强制 convert=embed。
+
+公开 `example <原始 embed_matryoshka_fy_offline.py> -- <原始参数>` 入口也接入
+该精确原件；离线执行使用 HTTP=0、V1 multiprocessing=0。model/revision/
+code-revision 均为原公开参数，六个 prompt 和 dimensions32 不改。正式预检必须
+具有原权重，因此配置级 Host fixture 不能制造准入成功。完整第11组仍待 B 的
+真实预训练离线和 HTTP 验收；不据此推断第55/69组不同任务及插件支持。

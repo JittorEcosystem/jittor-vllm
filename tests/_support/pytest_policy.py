@@ -15,6 +15,7 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_acl_jina_contract.py',
     'tests/test_acl_tensorizer_metadata.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
@@ -71,6 +72,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_layers.py',
     'tests/test_logprob_boundary.py',
     'tests/test_multigpu_metadata.py',
+    'tests/test_acl_jina_runtime.py',
     'tests/test_repetition_penalties.py',
     'tests/test_rms_norm_precision.py',
     'tests/test_runner_host_metadata.py',

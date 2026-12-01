@@ -1,0 +1,11 @@
+{
+  "model": "jinaai/jina-embeddings-v3",
+  "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+  "files": {
+    "config.json": "556941599709401b3dc94acf775526f1c4670abe5e123cb53cca8eb5250b0cb5",
+    "modules.json": "5195606c12cbe65635173069d503c1eeb503b6358d6453936f66ca0e38390c29",
+    "config_sentence_transformers.json": "151f37c3e01b7ec0a97f5301ff559496c6a178b7ffb2a2bbb13348a3344072c6",
+    "1_Pooling/config.json": "2dcd38f327d6becc231516951049ddc841d0e0dee9bb4ec5514fb413341b6401"
+  },
+  "scope": "Original small configuration fixtures only, no model weights or remote implementation code. Public source: https://huggingface.co/jinaai/jina-embeddings-v3/tree/ab036b023d30b4d1138c4c3bfa9f0c445ab455d6"
+}

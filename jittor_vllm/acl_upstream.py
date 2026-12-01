@@ -15,6 +15,10 @@ EXAMPLE_SHA256 = "cd55dc20deeda625602cfbc97cf0cac47dd116bd5117d1af0ffb1921164b3b
 
 
 def example_arguments(argv):
+    from . import acl_jina
+    if acl_jina.production_selected():
+        source,args,_ = acl_jina.example_arguments(argv)
+        return source,args
     if len(argv) < 3 or argv[0] != "example":
         raise ValueError("Use example <original tensorize_vllm_model.py> -- <original args>")
     source = Path(argv[1]).resolve(strict=True)
@@ -35,7 +39,17 @@ def preflight(argv):
     from .serve import _require_guard_installation
     from importlib.metadata import distribution
     pooling = acl_pooling_engine.selected()
-    if pooling:
+    from . import acl_jina
+    jina_example = acl_jina.production_selected() and argv and argv[0] == "example"
+    if jina_example:
+        from .acl_greedy import require_environment,verify_sources
+        require_environment()
+        source,args,root=acl_jina.example_arguments(argv)
+        model=runtime._model_info(root)
+        verify_sources(distribution("vllm").locate_file(""))
+        acl_jina.verify_sources()
+        original_argv=[str(source)]+args
+    elif pooling:
         acl_async.require_environment()
         root = acl_pooling_engine.serve_arguments(argv)
         model = runtime._model_info(root)

@@ -143,7 +143,10 @@ def _prepare(module, arguments):
     if config is None:
         raise RuntimeError("ACL singleton requires the current real Engine configuration")
     from . import acl_basic
-    if acl_basic.selected():
+    from . import acl_pooling_engine
+    if acl_pooling_engine.selected():
+        acl_pooling_engine.require_config(config)
+    elif acl_basic.selected():
         acl_basic.require_config(config)
     else:
         require_config(config)

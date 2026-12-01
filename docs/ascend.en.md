@@ -418,3 +418,50 @@ offline. No Framework/C++ source changes or new Core requirement are introduced;
 reuse only B's independently certified, source-current3b97 Core. Host acceptance
 of the public entry and original SDK cache copy is not whole Support68 or NPU
 acceptance.
+
+
+### Source-qualified Jina V3 Matryoshka candidate
+
+The additional `JITTOR_VLLM_ACL_JINA_V3=1` profile retains the original
+`jinaai/jina-embeddings-v3` architecture and upstream
+`RobertaEmbeddingModel/JinaRobertaModel`, checkpoint-private LoRA merge,
+MEAN pooling, allowed Matryoshka dimensions and normalization. It binds model
+revision `ab036b023d30b4d1138c4c3bfa9f0c445ab455d6` and configuration-code
+revision `bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3`. Actual original config,
+pooling files, configuration-class source and safetensors content are checked;
+an XLM-R label or a list of dimensions alone cannot pass admission.
+
+Unlike Qwen decoding, this encoder requires packed bidirectional attention and
+no KV cache. The new source-bound EncoderOnlyAttention forward uses real
+frontend backend operations with original forward-context sequence boundaries.
+It refuses quantized, causal, GQA and speculative variants. No generic backend
+capability, model registry entry, Torch namespace or upstream example is faked.
+The original profiling-without-metadata behavior is retained; formal Engine and
+pooler warmup are not removed. Default/CUDA and existing Qwen paths are unchanged.
+
+Real Host validation uses a two-layer, hidden-size128 structure and known small
+weights, actual original LoRA merging, original Pooler, dimensions32 and original
+response encoding. It is not pretrained Jina quality or NPU acceptance. The
+CPU-only development profile selects real unpacked frontend GEMM instead of
+probing unavailable AMX/oneDNN; it does not claim those kernels exist.
+
+After independently acquiring and authenticating the original model/tokenizer
+assets, B can receive this Adapter with the existing source-matched 3b97 ACL
+Core. A Python-only Adapter update does not require a new Core. Preserve the
+actual Framework installation path, Core/stamp identity and all resource/SDK/
+fallback/worker guards. No complete weights are included in this candidate.
+
+For the original server, select ACL_HTTP=1 and ACL_POOLING_ENGINE=1 in addition
+to the existing explicit V1/spawn/uni policy, then use the original public
+`serve <snapshot> --trust-remote-code --revision <model-revision>
+--code-revision <code-revision> --runner pooling` arguments. Keep automatic
+conversion; do not force convert=embed on this native embedding architecture.
+
+The public `example <original embed_matryoshka_fy_offline.py> -- <original args>`
+route also accepts this exact source under the Jina profile with HTTP=0 and
+V1 multiprocessing=0. Model/revision/code-revision are public original arguments;
+the six prompts and dimensions32 remain untouched. Production preflight
+requires the real original weights and therefore cannot succeed using the
+configuration-only Host fixture. Complete Support11 still requires B's real
+pretrained offline and HTTP workflow acceptance. Pooling success does not
+qualify the different token/reranker/Prithvi tasks in groups55/69.
