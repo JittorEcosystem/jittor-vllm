@@ -19,6 +19,13 @@ FLAG = "JITTOR_VLLM_TRACE_REPLAY_COMPONENT"
 METRIC_MODULE = "vllm.v1.worker.gpu.metrics.logits"
 METRIC_SOURCE_SHA256 = "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
 SOURCES = {
+    "vllm.v1.worker.gpu.model_runner": "d7bae5b05a2a9f02c1ba29f0b4b32434cee43c3b369d3985505d3f8ed89b461b",
+    "vllm.v1.worker.gpu.async_utils": "36bd876f1c2cf648ed9436c66205db39df7bd4f9b0da90f507fed8b3159840c5",
+    "vllm.v1.worker.gpu.sample.prompt_logprob": "4cf22d390e7bf59e44c458cff7180268db63e95d06af2f1e14d720a2d77c9663",
+    "vllm.v1.worker.gpu.sample.min_p": "4cb5e2f45e1ced6f9685283a7a5c8cfd7204d9a249822e866cfff756c7f04f62",
+    "vllm.v1.worker.gpu.structured_outputs": "8d00e766d8d38d87ef16cccd0661d71833e523e1dc8fee5aeab251536b57180c",
+    "vllm.v1.attention.backends.cpu_attn": "76fb02a6bd725125565d84bf04f627cf16da5f7ff8f31f87c01ed6a1439398c7",
+    "vllm.model_executor.layers.utils": "bc4f5701aad407bdd5a7f02872dfb1e14b75d247199619e218482555451502fe",
     "vllm.v1.worker.gpu.input_batch": "3929c92e42ae90e4410bb4537dcbdcd171a662e44afc1189a9a3e19037a84410",
     "vllm.v1.worker.gpu.sample.gumbel": "3ec1df510bdad13e8b0a457b5b67c98affdf6e57369e56cb471246cc8f40dd34",
     "vllm.v1.worker.gpu.states": "99418f5df43ca612ded72609fee011620b065b2cab2f249ccb387096bf4ae71a",
@@ -625,9 +632,14 @@ def find_spec(fullname, path=None, target=None):
     return spec
 
 
+def patch_inputs(module):
+    from .trace_input import patch
+    return patch(module)
+
+
 PATCHES = {module: patch_sampling_backings for module in BACKING_SPECS}
 PATCHES.update({
-    "vllm.v1.worker.gpu.input_batch": patch_sampled_counts,
+    "vllm.v1.worker.gpu.input_batch": patch_inputs,
     "vllm.v1.worker.gpu.sample.gumbel": patch_greedy_gumbel,
     "vllm.v1.worker.gpu.states": patch_request_state,
     "vllm.v1.worker.gpu.sample.trace_replay": patch_trace,
@@ -640,3 +652,66 @@ def patch_block_table(module):
     return patch(module)
 
 PATCHES["vllm.v1.worker.gpu.block_table"] = patch_block_table
+
+
+def patch_cpu_linear(module):
+    from .trace_runner import patch_cpu_linear as patch
+    return patch(module)
+
+PATCHES["vllm.model_executor.layers.utils"] = patch_cpu_linear
+
+
+def patch_penalties(module):
+    from .trace_warmup import patch_penalties as patch
+    return patch(module)
+
+PATCHES['vllm.v1.worker.gpu.sample.penalties'] = patch_penalties
+
+
+def patch_grammar(module):
+    from .trace_grammar import patch
+    return patch(module)
+
+PATCHES['vllm.v1.worker.gpu.structured_outputs'] = patch_grammar
+
+
+def patch_bias(module):
+    from .trace_filters import patch
+    return patch(module,('apply_logit_bias',),backing=True)
+
+
+def patch_bad_words(module):
+    from .trace_filters import patch
+    return patch(module,('apply_bad_words',),backing=True)
+
+
+def patch_temperature(module):
+    from .trace_filters import patch
+    patch(module,('apply_temperature',))
+    return patch_greedy_gumbel(module)
+
+
+def patch_min_p(module):
+    from .trace_filters import patch
+    return patch(module,('apply_min_p',))
+
+PATCHES.update({
+    'vllm.v1.worker.gpu.sample.logit_bias':patch_bias,
+    'vllm.v1.worker.gpu.sample.bad_words':patch_bad_words,
+    'vllm.v1.worker.gpu.sample.gumbel':patch_temperature,
+    'vllm.v1.worker.gpu.sample.min_p':patch_min_p,
+})
+
+
+def patch_prompt_logprobs(module):
+    from .trace_input import patch_prompt_logprobs as patch
+    return patch(module)
+
+PATCHES['vllm.v1.worker.gpu.sample.prompt_logprob'] = patch_prompt_logprobs
+
+
+def patch_cpu_outputs(module):
+    from .trace_cpu_output import patch
+    return patch(module)
+
+PATCHES['vllm.v1.worker.gpu.model_runner'] = patch_cpu_outputs

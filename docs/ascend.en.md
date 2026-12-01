@@ -432,7 +432,7 @@ avoiding signed overflow. The published Random123 known-answer vectors and an
 independent Native Torch FP32 oracle cover the counter, conversion, temperature,
 request mapping and draft salt. FP64 noise and draft/logits-cache semantics
 remain explicit unsupported errors. Formal warmup is not skipped. Existing
-V2 Engine admission remains closed; full model-runner/input/block/update and
+V2 Engine admission remains closed; full model-runner and
 warmup integration is not qualified by this sampling component. The original
 Support58 example is not yet ready for complete NPU acceptance. No asynchronous
 UVA, graph or NPU capability is implied.
@@ -440,3 +440,16 @@ UVA, graph or NPU capability is implied.
 ### Explicit V2 BlockTable publication component
 
 The opt-in trace component now constructs and publishes upstream BlockTables for one KV group without context parallelism. Original append, kernel-block expansion and dummy/warmup helpers remain. Real backend Tensor operations implement gather and slot mapping, preserving real-row tails, padding, explicit outputs and source/metadata refusals. Host DataView storage and published device snapshots are distinct; this does not advertise UVA, asynchronous lifetime or graph capture. Multiple groups and CP remain explicitly unsupported. Full V2 Engine admission stays closed; ACL and complete Support58 acceptance remain independent.
+
+### V2 input and request update components
+
+The same opt-in trace profile retains original InputBatch/RequestState ownership and call order. Source-bound replacements implement prefill/lookahead, positions/sequence padding, sampled/draft input composition, expanded-logit mapping and post-update commits. Actual backend tensors store tokens, counters and repeated-token bin counts; request identity, capacity and boundaries are validated before writes. Negative request rows retain the original post-update skip semantics. CPU regressions cover chunked prefill to decode, slot reuse and the original dummy-context helper. Synchronous scalar routing and explicit publication do not provide UVA, asynchronous lifetimes or graphs. Component acceptance does not qualify formal OPT warmup or the complete V2 Engine; existing admission gates remain.
+
+
+The profile also implements the operations actually consumed by original formal warmup: prompt/output histograms, repetition/frequency/presence penalties, grammar bitmasks, allowed-token/bias/min-token restoration, committed/draft bad-word suffix matching, temperature/min-p and shifted prompt-logprob targets. Original Sampler, top-k/top-p, logprobs, request updates and warmup parameters remain. Adapted original classes snapshot globals only after real math providers are bound.
+
+CPU Host integration uses the public vLLM attention registry for genuine tensor causal attention with a consistently read/written `[blocks, heads, tokens, K||V]` layout and strided allocation. Synchronous outputs retain independent real Tensor snapshots and upstream get_output conversion. CPU does not impersonate ATen AMX/oneDNN or CUDA streams; ACL/CUDA stream paths remain intact. Unquantized decoder execution without CP/spec/EP is the supported component scope. No asynchronous or graph-capture guarantee is offered.
+
+The original OPT V2 Runner class, weight loading, KV initialization and unchanged warmup function can be checked independently against a matching CPU Core. This component carrier uses a base VllmConfig and is not the public LLM/V2 Engine or the original Support58 workflow. Original Triton and ACL Engine gates remain. Formal Engine admission, Worker routing and complete real ACL execution still require independent integration and acceptance.
+
+The actual local OPT-125m FP32 CPU probe completed original V2 Runner model loading, KV allocation and the entire unchanged warmup function. Normal decode matched Native Torch for the first three tokens and their logprobs, then failed the fourth-token logprob comparison. Passive layer snapshots locate the first deviation at layer 1 attention output while that layer’s Q/K/V agree with Native. This numerical failure remains unresolved; this profile is not a qualified full V2 Engine or NPU trace-replay candidate.

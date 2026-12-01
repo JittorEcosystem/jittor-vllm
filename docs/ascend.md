@@ -344,9 +344,22 @@ Philox-4x32-10。请求seed/position确定无状态随机流，词表ID确定dra
 unsigned乘法使用实际int64 Tensor的有界16位部分积，避免signed溢出。已知
 Random123向量与独立Native Torch FP32对照覆盖计数、转换、温度、请求映射与
 draft盐。非零温度FP64及draft/logits-cache协议仍明确拒绝。正式warmup不跳过，
-现有V2 Engine门禁继续关闭；完整model-runner/input/block/update与warmup接入
+现有V2 Engine门禁继续关闭；完整model-runner与正式warmup接入
 不能由本采样组件代替。原第58组示例仍待完整NPU验收，不宣称异步UVA、图或设备能力。
 
 ### V2 BlockTable显式发布组件
 
 显式trace组件增加单KV组、无context parallel的原BlockTables构造及发布。保留原append、kernel block拆分、dummy/warmup辅助方法；用真实后端Tensor执行gather/slot映射，保留真实行尾、padding、显式输出及错误身份拒绝。Host存储是原生DataView，设备快照在发布后独立，不声称UVA或异步/图捕获。多KV组和CP仍明确不支持；完整V2 Engine门禁保持，真实ACL/完整第58组待独立验收。
+
+### V2输入与请求更新组件
+
+同一显式trace profile保留原InputBatch/RequestState及调用顺序，适配原prefill/lookahead、position/seq_len padding、采样与draft输入拼接、logits行映射和post-update提交。真实后端Tensor承载token、计数及重复token频次；在写入前检查请求、容量、边界及来源，负请求行按原post-update语义跳过。CPU定向回归包括分块prefill到decode、请求slot复用和原dummy context辅助流程。同步标量路由与显式发布不提供UVA、异步或图能力；这些组件通过不等于原OPT正式warmup或完整V2 Engine通过，现有准入门禁保留。
+
+
+该profile还提供原正式warmup实际使用的prompt/output直方图、repetition/frequency/presence penalty、grammar bitmask、allowed-token/logit-bias/min-token恢复、bad-word后缀及draft匹配、temperature/min-p与shifted prompt-logprob目标。保留原Sampler、top-k/top-p、logprob、请求更新和warmup配置；不替换随机结果。原类的独立globals快照在绑定真实运算provider后创建。
+
+CPU Host集成通过公开vLLM attention registry选择真实张量causal attention，KV采用该provider一致读写的`[blocks, heads, tokens, K||V]`布局，保留strided allocation；同步输出持有独立真实Tensor快照并使用原get_output转换。CPU不伪装ATen AMX/oneDNN或CUDA流，ACL/CUDA流代码不改。只支持未量化decoder、无CP/spec/EP；不提供异步或图捕获保证。
+
+原OPT的V2 Runner类构造、权重加载、KV初始化及未经删减的原warmup函数可以在匹配CPU Core上单独验证。这种组件入口使用基础VllmConfig，不能冒充公开LLM/V2 Engine或原第58组工作流；原Triton准入和ACL Engine门禁均保留。正式Engine准入、Worker路由及真实ACL完整执行仍须独立完成。
+
+真实本地 OPT-125m FP32 CPU 检查已完成原始 V2 Runner 权重加载、KV 初始化及完整未改写的 warmup。正常解码前三个 Token 及 logprob 与 Native Torch 一致，第4个 Token 的 logprob 对照失败。被动逐层快照显示第1层 attention 输出首先分歧，该层 Q/K/V 仍与 Native 一致。数值首错尚未解决，不能将本组件交付为完整 V2 Engine 或 NPU trace replay 已具备验收条件。

@@ -64,7 +64,8 @@ def _mapping(owner, mapping):
     return torch
 
 
-def gather(owner, mapping, padded, out=None, out_ptrs=None):
+def gather(self, idx_mapping, num_reqs_padded, out=None, out_ptrs=None):
+    owner, mapping, padded = self, idx_mapping, num_reqs_padded
     torch = _mapping(owner, mapping)
     count = mapping.shape[0]
     if type(padded) is not int or not count <= padded <= owner.max_num_reqs:
@@ -100,7 +101,8 @@ def gather(owner, mapping, padded, out=None, out_ptrs=None):
     return (dst[:padded],)
 
 
-def slots(owner, mapping, starts, positions, padded, out=None):
+def slots(self, idx_mapping, query_start_loc, positions, num_tokens_padded, out=None):
+    owner, mapping, starts, padded = self, idx_mapping, query_start_loc, num_tokens_padded
     torch = _mapping(owner, mapping)
     target = owner.slot_mappings if out is None else out
     _materialize(mapping, starts, positions, target, owner.block_tables[0].gpu, owner.num_blocks.gpu)
