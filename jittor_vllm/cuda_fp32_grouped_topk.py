@@ -17,7 +17,7 @@ Reference vLLM 98dff2a81d747d1dba01a47f939f48c3526d4206:
  csrc/libtorch_stable/moe/moeTopKFuncs.cuh SHA256
  b79785b6663ce7d23847675513398138a8ce972b1320701447b09d5ac1be5669
 Upstream derives from NVIDIA TensorRT-LLM v1.3.0rc2 noAuxTcKernels.cu.
-This implementation covers only finite, bounded FP32 routing with (groups,experts)=(4,32)/(8,64).
+This implementation covers only finite, bounded FP32 routing with (groups,experts)=(8,16)/(4,32)/(8,64).
 CUB's float bit ordering distinguishes signed zeros; bias only affects choice.
 """
 from vllm.triton_utils import tl, triton

@@ -50,8 +50,8 @@ def grouped_topk(scores, n_group, topk_group, topk, renormalize,
     rows, experts = (int(n) for n in scores.shape)
     if tuple(bias.shape) != (experts,):
         raise ValueError('grouped_topk bias must be an expert vector')
-    if (n_group, experts) not in ((4, 32), (8, 64)):
-        raise NotImplementedError('grouped_topk supports (groups,experts)=(4,32) or (8,64)')
+    if (n_group, experts) not in ((8, 16), (4, 32), (8, 64)):
+        raise NotImplementedError('grouped_topk supports (groups,experts)=(8,16), (4,32) or (8,64)')
     if not 1 <= topk_group <= min(n_group, 4) or not 1 <= topk <= min(8, topk_group * (experts // n_group)):
         raise NotImplementedError('grouped_topk requires topk_group 1..4 and topk 1..min(8,selected capacity)')
     if rows * experts > 2147483647:
