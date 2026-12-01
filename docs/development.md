@@ -355,3 +355,7 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 位置须为连续CUDA int64 `[tokens]`，cos/sin为连续CUDA FP32 `[positions,64]`；保留Native实际`position*64`寻址与FP32旋转后一次目标dtype转换。原对齐行stride准入继续适用，输出不能与任何输入或其他输出重叠。写前校验紧凑位置/slot范围及活跃slot唯一性，并以公开同步完成旧输出读取者。元数据Host复制与进程同步的性能开销未测；局部数值与存储验证不构成完整Kimi模型、PDL、训练或图捕获支持。
 
 RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多65535个program，由int64轮次恢复Token/Head。Python整数计算任务数，写前拒绝超过int64寻址域的不可表示元数据；轮次计数避免末次task递增溢出。空Token不启动Kernel，零Head仍保留Cache任务。此几何修复不改变旋转公式、存储布局或原无RoPE路径；高任务数下的性能未测。
+
+## Mamba卷积更新的非PDL启动绑定
+
+固定vLLM 0.29的`causal_conv1d_update`只在调用方实际传入`launch_pdl=False`、平台不支持PDL且所有非空指针均为原生CUDA Tensor时，将固定Kernel参数按原签名位置转发。模块与Kernel源码、签名及constexpr受保护；公开事务维护注册、所有权及回滚。原Kernel、grid、数学、stride、输出/状态存储及启动选项保持原样，不改Framework通用Triton语义。原位输入/输出和卷积状态写入前，通过公开同步完成仍惰性的索引/克隆旧读取者；同步在完整参数绑定与CUDA指针准入之后执行，增加Host开销，性能单独记录。其他设备、PDL及纯位置启动沿原路径。局部验证不代表完整Mamba模型、PDL、训练或图捕获支持；索引与布局仍须满足上游调用方前置条件。
