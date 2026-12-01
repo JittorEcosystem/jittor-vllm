@@ -482,3 +482,5 @@ This wire repair benefits real EngineCore pooling responses and other Tensor
 messages; it is not complete HTTP/AsyncMP, model or NPU acceptance by itself.
 
 The Jina public serve entry accepts the original repository ID as well as a local snapshot. Repository resolution uses snapshot_download with the fixed revision and local_files_only=True; it cannot download missing weights. Both public routes retain original arguments and require exact model/code revision pins before runtime loading. A configuration-only cache must still fail at the real safetensors/tokenizer asset guard; this is not complete production Host admission.
+
+The Tensorizer metadata policy explicitly binds the original SDK OPT `tree/main` directory GET to the immutable model revision, preserving query, authentication and transport. It does not admit a moving directory alias or artifact-body GET. Refusals expose only sanitized method/host/path so the first rejected request remains observable.

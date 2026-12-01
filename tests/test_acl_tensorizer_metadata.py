@@ -86,3 +86,34 @@ def test_real_metadata_response_and_only_known_head_redirect():
 
 def test_actual_sdk_source_identity():
     api.verify_sdk()
+
+
+def test_original_default_tree_lookup_is_bound_to_the_frozen_revision():
+    policy=api.MetadataPolicy()
+    request=httpx2.Request("GET","https://huggingface.co/api/models/facebook/opt-125m/tree/main?recursive=true&expand=false")
+    before_query=request.url.query
+    policy.request(request)
+    assert request.url.path=="/api/models/facebook/opt-125m/tree/"+MODEL_REVISION
+    assert request.url.query==before_query
+    assert policy.requests[-1]["requested_path"].endswith("/tree/main")
+    assert policy.requests[-1]["allowed"] is True
+
+
+@pytest.mark.parametrize("method,url",[
+    ("GET","https://huggingface.co/api/models/facebook/opt-125m/tree/foreign"),
+    ("GET","https://huggingface.co/api/models/foreign/model/tree/main"),
+    ("GET","https://foreign.example/api/models/facebook/opt-125m/tree/main"),
+    ("GET","http://huggingface.co/api/models/facebook/opt-125m/tree/main"),
+    ("POST","https://huggingface.co/api/models/facebook/opt-125m/tree/main"),
+])
+def test_tree_policy_does_not_rewrite_or_admit_other_requests(method,url):
+    policy=api.MetadataPolicy();request=httpx2.Request(method,url);original=request.url
+    with pytest.raises(runtime.PrerequisiteError):policy.request(request)
+    assert request.url==original and policy.requests[-1]["allowed"]is False
+
+
+def test_rejected_method_host_path_are_visible_without_credentials_or_query():
+    policy=api.MetadataPolicy();request=httpx2.Request("GET","https://huggingface.co/facebook/opt-125m/resolve/main/model.safetensors?secret=never-log-this")
+    with pytest.raises(runtime.PrerequisiteError)as error:policy.request(request)
+    assert "GET huggingface.co/facebook/opt-125m/resolve/main/model.safetensors"in str(error.value)
+    assert "never-log-this"not in str(error.value)and "secret"not in str(error.value)

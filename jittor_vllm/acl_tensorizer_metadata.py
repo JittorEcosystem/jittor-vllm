@@ -66,6 +66,15 @@ class MetadataPolicy:
     def request(self, request):
         from .acl_basic import MODEL_ID, MODEL_REVISION
         from .runtime import PrerequisiteError
+        requested_path = request.url.path
+        tree_main = "/api/models/" + MODEL_ID + "/tree/main"
+        # The product model is immutable. The original SDK's default/main
+        # directory lookup must use that same revision, not a moving alias.
+        # Preserve query, client, authentication and transport; never reroute
+        # an artifact-body, foreign-host, non-HTTPS or non-GET request.
+        if (request.method == "GET" and request.url.scheme == "https"
+                and request.url.host == "huggingface.co" and requested_path == tree_main):
+            request.url = request.url.copy_with(path="/api/models/" + MODEL_ID + "/tree/" + MODEL_REVISION)
         path = request.url.path
         revisions = {"/api/models/" + MODEL_ID + "/revision/" + revision
                      for revision in ("main", MODEL_REVISION)}
@@ -79,9 +88,10 @@ class MetadataPolicy:
                           or str(request.url) in self._head_redirects))
         allowed = request.url.scheme == "https" and (metadata_get or metadata_head)
         self.requests.append({"method":request.method,"host":request.url.host,
-                              "path":path,"allowed":allowed})
+                              "path":path,"requested_path":requested_path,"allowed":allowed})
         if not allowed:
-            raise PrerequisiteError("HF metadata-only profile refused a body/foreign request")
+            raise PrerequisiteError("HF metadata-only profile refused a body/foreign request: %s %s%s" %
+                                    (request.method, request.url.host, path))
 
     def response(self, response):
         from .acl_basic import MODEL_REVISION
