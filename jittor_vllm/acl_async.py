@@ -14,6 +14,7 @@ SESSION = "JITTOR_VLLM_SERVE_SESSION"
 PARENT = "JITTOR_VLLM_SERVE_PARENT_PID"
 PARENT_TICKS = "JITTOR_VLLM_ACL_HTTP_PARENT_TICKS"
 SOURCES = {
+    "vllm/model_executor/models/registry.py": "fef8293fe19cef01768a4c5bd8adc05e120202f1c1597eb264d090672894fbd7",
     'vllm/entrypoints/cli/serve.py': '1eacebf2b301302d91e4244a7c3846cb5954778a49e0f3a6789216b2751697e0',
     'vllm/entrypoints/cli/main.py': '70f8b27493fd62b8675434b08a90c7379a8c4732a68b505fd08b43c35c60ecbb',
     "vllm/v1/engine/core_client.py": "969832582303057621f5c3ced4561a6bcc2ecc73d4d79b4dd97da0e84cb43e6c",
@@ -79,7 +80,7 @@ def prepare_identity():
     return {key: os.environ[key] for key in keys}
 
 
-def validate_identity():
+def _identity_parent():
     session, pid, ticks = (os.environ.get(key, "") for key in (SESSION, PARENT, PARENT_TICKS))
     if (len(session) != 32 or any(c not in "0123456789abcdef" for c in session)
             or not pid.isascii() or not pid.isdecimal()
@@ -88,11 +89,74 @@ def validate_identity():
     parent = process_identity(int(pid))
     if parent["uid"] != os.getuid() or parent["start_ticks"] != int(ticks):
         raise RuntimeError("ACL HTTP API parent was replaced or belongs to another UID")
+    return session, parent
+
+
+def validate_identity():
+    session, parent = _identity_parent()
     if os.getpid() != parent["pid"] and (
             os.getppid() != parent["pid"]
             or multiprocessing.get_start_method(allow_none=True) != "spawn"):
         raise RuntimeError("ACL EngineCore must be a fresh spawn child of the API parent")
     return session, parent
+
+
+def registry_inspection():
+    """Authenticate the original exec-based architecture inspector, not a Worker.
+
+    vLLM uses subprocess.run(python -m registry), not multiprocessing.spawn.
+    This role cannot acquire a Worker scope or attest for an EngineCore.
+    """
+    import inspect
+    from importlib import metadata
+    import sys
+    from types import CodeType
+    target = "vllm.model_executor.models.registry"
+    main = sys.modules.get("__main__")
+    spec = getattr(main, "__spec__", None)
+    if getattr(spec, "name", None) != target:
+        return False
+    require_environment()
+    _, parent = _identity_parent()
+    if os.getpid() == parent["pid"] or os.getppid() != parent["pid"]:
+        raise RuntimeError("ACL registry must be an actual child of the authenticated API parent")
+    root = Path(metadata.distribution("vllm").locate_file("")).resolve(strict=True)
+    verify_sources(root)
+    path = (root / "vllm/model_executor/models/registry.py").resolve(strict=True)
+    loader = getattr(main, "__loader__", None)
+    if (not callable(getattr(loader, "get_filename", None))
+            or Path(loader.get_filename(target)).resolve(strict=True) != path
+            or Path(main.__file__).resolve(strict=True) != path
+            or Path(spec.origin).resolve(strict=True) != path):
+        raise RuntimeError("ACL registry source/loader owner changed")
+    expected = [str(Path(sys.executable).resolve(strict=True)), "-m", target]
+    actual = [os.fsdecode(x) for x in Path("/proc/self/cmdline").read_bytes().split(b"\0") if x]
+    recorded = list(sys.orig_argv)
+    for argv in (actual, recorded):
+        if (len(argv) != 3 or argv[1:] != expected[1:]
+                or str(Path(argv[0]).resolve(strict=True)) != expected[0]):
+            raise RuntimeError("ACL registry is not the original exec command")
+    source = path.read_bytes()
+    compiled = compile(source, str(path), "exec", dont_inherit=True)
+    original_code = next(x for x in compiled.co_consts
+                         if isinstance(x, CodeType) and x.co_name == "_run")
+    entry = getattr(main, "_run", None)
+    if (not inspect.isfunction(entry) or entry.__code__ != original_code
+            or entry.__globals__ is not vars(main)):
+        raise RuntimeError("ACL registry entry callable changed")
+    frame = inspect.currentframe()
+    active = False
+    try:
+        while frame is not None:
+            if frame.f_code is entry.__code__ and frame.f_globals is vars(main):
+                active = True
+                break
+            frame = frame.f_back
+    finally:
+        del frame
+    if not active:
+        raise RuntimeError("ACL registry is outside its original inspection entry")
+    return True
 
 
 def verify_sources(root):
@@ -130,14 +194,21 @@ def core_receipt(jt):
 
 
 def bootstrap():
-    """Run in the real original EngineCore, before model initialization."""
+    """Verify the original process role; scope only an actual EngineCore."""
     from contextlib import ExitStack
     import atexit
     import sys
     from . import runtime, worker
     from .acl_worker import worker_device
-    from .acl_platform import device_identity
     require_environment()
+    if registry_inspection():
+        jt, torch = sys.modules.get("jittor"), sys.modules.get("torch")
+        if jt is None or torch is None:
+            raise runtime.PrerequisiteError("ACL registry must activate the original Jittor shim")
+        runtime._assert_frontend(jt, torch)
+        # General plugins also run in this metadata-only inspector. It cannot
+        # install model runtime state or emit a false EngineCore receipt.
+        return
     prepare_identity()
     session, parent = validate_identity()
     jt, torch = sys.modules.get("jittor"), sys.modules.get("torch")
@@ -150,6 +221,7 @@ def bootstrap():
         if (worker._STATE["pid"] != os.getpid() or worker._STATE["session"] != session):
             raise runtime.PrerequisiteError("ACL EngineCore inherited foreign runtime state")
         return
+    from .acl_platform import device_identity
     checks = runtime.doctor(device="npu")
     if not checks["preflight_ok"]:
         raise runtime.PrerequisiteError("; ".join(checks["issues"]))

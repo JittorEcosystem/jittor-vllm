@@ -387,3 +387,5 @@ AsyncMP、模型或NPU验收通过。
 Jina公开serve入口同时接纳原始repo ID与本地snapshot。repo解析固定revision并使用真正snapshot_download(local_files_only=True)，不会下载缺失权重。两个公开入口保留原始参数，并在runtime加载前要求模型及代码revision准确配对。仅配置缓存仍必须被真实safetensors/Tokenizer资产门禁拒绝，不视为完整生产Host准入。
 
 Tensorizer元数据策略将原SDK针对固定OPT模型的`tree/main`目录GET显式绑定至冻结revision，保留query、认证和原transport；不开放main浮动目录或文件body GET。拒绝消息记录脱敏method/host/path，避免首错丢失实际拒绝位置。
+
+HTTP general plugin区分两种原生进程角色：源码、实际命令、原`_run`调用栈和内核父身份均经过验证的registry检查进程可以执行元数据检查，但不会获取模型scope或EngineCore回执。真正EngineCore仍要求原spawn、前端所有权、SDK及Tensor/Core合同；普通exec子进程不能借用registry例外。
