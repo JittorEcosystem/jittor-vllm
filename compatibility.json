@@ -259,6 +259,14 @@
           ]
         }
       }
+    },
+    {
+      "module": "jittor_vllm/msgpack_tensor.py",
+      "constants": {
+        "TARGET": "vllm.v1.serial_utils",
+        "SOURCE_SHA256": "d75c17a098231b2398cbdb7da6f9983e5b9229c0ba138b2874934d45fafd1f28",
+        "TENSOR_DATA_SOURCE_SHA256": "4093f1c040a5f3def599bb044b72109301b970f70a5e5b622fd03a450a11e36a"
+      }
     }
   ],
   "framework_prerequisites": {

@@ -371,3 +371,15 @@ ACL_POOLING_ENGINE=1，使用原公开 `serve <snapshot> --trust-remote-code
 code-revision 均为原公开参数，六个 prompt 和 dimensions32 不改。正式预检必须
 具有原权重，因此配置级 Host fixture 不能制造准入成功。完整第11组仍待 B 的
 真实预训练离线和 HTTP 验收；不据此推断第55/69组不同任务及插件支持。
+
+### 原始EngineCore Tensor传输兼容
+
+在实际owned CPU/ACL配置中，仅将Msgpack Tensor的shape元数据转换为标准tuple，
+并与原生Var shape descriptor对照。原始固定源码编码器继续产生inline Ext、
+外部缓冲或OOB consumer元数据，dtype和数据字节不变，不启用不安全pickle。
+OOB consumer仍收到原始Tensor对象。标量仅在vLLM raw-data helper内部使用真实
+单元素view表达原生flatten语义，不修改Framework全局API。编码/解码及源码漂移、
+伪造shape拒绝均以实际Native Torch/vLLM原始协议对照。
+
+该修复用于真实EngineCore Pooling输出及其他Tensor消息，不独立等于完整HTTP/
+AsyncMP、模型或NPU验收通过。

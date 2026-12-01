@@ -465,3 +465,18 @@ requires the real original weights and therefore cannot succeed using the
 configuration-only Host fixture. Complete Support11 still requires B's real
 pretrained offline and HTTP workflow acceptance. Pooling success does not
 qualify the different token/reranker/Prithvi tasks in groups55/69.
+
+### Original EngineCore Tensor wire compatibility
+
+The owned CPU/ACL profile normalizes only Msgpack Tensor shape metadata to a
+standard tuple, after checking it against the native Var shape descriptor.
+The original source-qualified encoder still produces the inline Ext, external
+buffer or OOB consumer metadata; dtype and bytes remain unchanged. Insecure
+pickle is not enabled. The Tensor offered to an OOB consumer remains the
+original object. Scalars use a genuine one-element view only inside vLLM's
+raw-data helper, expressing native flatten semantics without altering global
+Framework APIs. Encoder/decoder and source drift/forged shape negatives are
+validated against the actual original Native Torch/vLLM protocol.
+
+This wire repair benefits real EngineCore pooling responses and other Tensor
+messages; it is not complete HTTP/AsyncMP, model or NPU acceptance by itself.
