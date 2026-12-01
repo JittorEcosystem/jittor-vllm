@@ -336,3 +336,62 @@ Original private Generator warmup and source/device guards remain. CPU tests
 cover original Runner control flow, public configuration preservation and
 negative guards; ACL numerics, original sampler and Engine acceptance require
 separate device evidence.
+
+## Independent pooling HTTP candidate
+
+`JITTOR_VLLM_ACL_POOLING_ENGINE=1` admits the original single-device V1
+AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
+mutually exclusive with the OPT basic, Tensorizer and private Generator
+profiles. Framework/compat remain pinned to
+`3b97c9c653a21d3382e9a88d6749883bd74cb792`. The original Worker, model loader,
+pooler warmup, scheduler and response implementations run unchanged; no
+generation model or fabricated vector substitutes for pooling.
+
+With a matching ACL Core, use an independent receiving environment:
+
+```bash
+env JT_BACKEND=acl JITTOR_VLLM_PLATFORM=acl \
+  JITTOR_VLLM_ACL_HTTP=1 JITTOR_VLLM_ACL_POOLING_ENGINE=1 \
+  JITTOR_VLLM_ACL_BASIC_ENGINE=0 JITTOR_VLLM_ACL_GREEDY_ENGINE=1 \
+  JITTOR_VLLM_EXPERIMENTAL_ENGINE=1 VLLM_USE_V2_MODEL_RUNNER=0 \
+  VLLM_ENABLE_V1_MULTIPROCESSING=1 VLLM_WORKER_MULTIPROC_METHOD=spawn \
+  jittor-vllm-acl --host-check-only serve /path/to/Qwen3-0.6B \
+  --runner pooling --convert embed --dtype bfloat16 --enforce-eager \
+  --max-model-len 128 --gpu-memory-utilization 0.25
+```
+
+Remove `--host-check-only` for the actual service. Live device admission,
+explicit physical allocation, a matching Core, zero fallback and the original
+worker identity handshake remain required. An old fb556 Core is insufficient;
+these new Adapter Python changes require no further rebuild of a matched
+3b97 Core. Preserve the already received Support68 candidate and pending run.
+
+The original `no_init_weights` uses real meta storage; this profile does not
+install the legacy retired-output hook. Original model/tokenizer, Matryoshka
+and dimensions checks remain intact. Ordinary Qwen3 does not acquire
+`dimensions=32` support.
+
+For the active CPU or explicit ACL pooling profile, bytes-response metadata
+converts the actual Tensor shape container to JSON-serializable integer
+tuples. Every byte still comes from the original encoder; shape, byte count,
+index, dtype, endianness and spans are checked. Module/source SHA, loaded code
+and Jittor Tensor ownership are verified. CUDA and foreign Torch are untouched.
+
+Real CPU component validation covers a known small Embedding, original
+LastPool/EmbeddingPoolerHead, a spawned worker, OpenAI SDK, FP32/FP16/BF16
+base64/bytes/bytes_only responses with three byte orders, error propagation,
+subsequent request recovery and natural exit. This is not full vLLM AsyncMP
+Engine or NPU acceptance.
+
+The original pooling HTTP clients require an FP8 wire format, not a server-side
+FP8 Tensor. In the same active CPU or explicit ACL pooling profile, a dedicated
+encoder converts actual inference outputs already staged on CPU by the original
+serving path to E4M3fn/E5M2 bytes. It performs no model computation, implicit
+device transfer or FP8 Tensor construction, and leaves other encodings intact.
+Inputs must be genuine inference CPU FP16/BF16/FP32 Tensors without gradients.
+Rounding, saturation, NaNs and signs match pinned Native Torch 2.13.0+cpu;
+reference header SHAs and their wheel RECORD are checked. Actual Native Torch
+clients decode the bytes through the original decoder. General Framework
+Tensor.to(FP8) remains explicitly unsupported: wire encoding is not FP8 compute
+support. Real model serving, Matryoshka and every complete Support contract
+still require independent evidence.

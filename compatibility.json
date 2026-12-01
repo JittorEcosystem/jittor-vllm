@@ -190,6 +190,25 @@
       "constants": {
         "RUNNER_SHA256": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
       }
+    },
+    {
+      "module": "jittor_vllm/pooling_serialization.py",
+      "constants": {
+        "TARGET_MODULE": "vllm.entrypoints.pooling.utils",
+        "SOURCE_SHA256": "2f4b8a8600b7d0f3aee28a7a5f76fa63f6f6938630b7d49f7b69682df0b276b3"
+      }
+    },
+    {
+      "module": "jittor_vllm/pooling_fp8_wire.py",
+      "constants": {
+        "TARGET_MODULE": "vllm.utils.serial_utils",
+        "SOURCE_SHA256": "f41af4faeb71229109a1909b9ef4f6f24e6e9d2f30e3e8cd83b741f60546043e",
+        "TORCH_VERSION": "2.13.0+cpu",
+        "REFERENCE_HEADERS": {
+          "torch/include/torch/headeronly/util/Float8_e4m3fn.h": "7570fe37c23b679eaa20eec895e20fa81fc482946d18a6bcd55e7fce450908b7",
+          "torch/include/torch/headeronly/util/Float8_e5m2.h": "602101d6f81fe6b478daa61073a5685f3e3ac1e701b657c697945b5d246b05e3"
+        }
+      }
     }
   ],
   "framework_prerequisites": {
@@ -275,6 +294,16 @@
       "sampling": "existing basic RNG warmup; separate private Generator profile explicitly refused",
       "Host_only_not_NPU_acceptance": true,
       "workflow_or_group_PASS": false
+    },
+    "experimental_acl_http_pooling": {
+      "opt_in": "JITTOR_VLLM_ACL_POOLING_ENGINE=1",
+      "framework_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+      "scope": "single-device BF16 Qwen3ForCausalLM runner=pooling convert=embed; original AsyncMP/uni worker and pooler warmup",
+      "legacy_retirement": "not installed in this matched-Meta profile; original no_init_weights uses real meta storage",
+      "sampling": "no sampler or private Generator implementation",
+      "matryoshka": "unchanged original capability/dimensions checks; no overrides",
+      "NPU_validated": false,
+      "fp8_wire": "actual CPU-staged IEEE wire encoding only; no FP8 Tensor/provider or model math; pinned Torch2.13 CPU reference"
     }
   },
   "experimental_acl_tensorizer": {

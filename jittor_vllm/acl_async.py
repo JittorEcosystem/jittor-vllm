@@ -45,10 +45,16 @@ def require_environment(environment=None):
     env = os.environ if environment is None else environment
     expected = {FLAG: "1", "JT_BACKEND": "acl", "JITTOR_VLLM_PLATFORM": "acl",
                 "JITTOR_VLLM_ACL_GREEDY_ENGINE": "1",
-                "JITTOR_VLLM_ACL_BASIC_ENGINE": "1",
                 "VLLM_USE_V2_MODEL_RUNNER": "0", "VLLM_ENABLE_V1_MULTIPROCESSING": "1",
                 "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
                 "JITTOR_VLLM_EXPERIMENTAL_ENGINE": "1"}
+    from . import acl_pooling_engine
+    pooling = acl_pooling_engine.selected(env)
+    basic = env.get("JITTOR_VLLM_ACL_BASIC_ENGINE") == "1"
+    if pooling == basic:
+        raise RuntimeError("ACL HTTP requires exactly one explicit basic or pooling model profile")
+    if pooling and env.get("JITTOR_VLLM_ACL_TENSORIZER") == "1":
+        raise RuntimeError("ACL HTTP pooling does not admit the separate OPT Tensorizer profile")
     if any(env.get(key) != value for key, value in expected.items()):
         raise RuntimeError("ACL HTTP requires explicit one-device V1 spawn/uni execution")
     if env.get("JITTOR_VLLM_SERVE") not in (None, "", "0", "1"):
