@@ -229,7 +229,8 @@
           "vllm.v1.worker.gpu.sample.min_p": "4cb5e2f45e1ced6f9685283a7a5c8cfd7204d9a249822e866cfff756c7f04f62",
           "vllm.v1.worker.gpu.sample.prompt_logprob": "4cf22d390e7bf59e44c458cff7180268db63e95d06af2f1e14d720a2d77c9663",
           "vllm.v1.worker.gpu.model_runner": "d7bae5b05a2a9f02c1ba29f0b4b32434cee43c3b369d3985505d3f8ed89b461b",
-          "vllm.v1.worker.gpu.async_utils": "36bd876f1c2cf648ed9436c66205db39df7bd4f9b0da90f507fed8b3159840c5"
+          "vllm.v1.worker.gpu.async_utils": "36bd876f1c2cf648ed9436c66205db39df7bd4f9b0da90f507fed8b3159840c5",
+          "vllm.config.vllm": "788430b9211a5b0ccda0be565ad2a0f27e9069370f35d2b1f6a333a6ca135186"
         },
         "BACKING_SPECS": {
           "vllm.v1.worker.gpu.sample.bad_words": {
@@ -290,6 +291,13 @@
       "constants": {
         "TARGET": "vllm.v1.worker.gpu.block_table",
         "SOURCE_SHA256": "61c004315d5af7e7eae4e2a9e6be92ea82c520327690a7f55a73bb9ce95f520a"
+      }
+    },
+    {
+      "module": "jittor_vllm/trace_cpu_engine.py",
+      "constants": {
+        "TARGET": "vllm.config.vllm",
+        "SOURCE_SHA256": "788430b9211a5b0ccda0be565ad2a0f27e9069370f35d2b1f6a333a6ca135186"
       }
     }
   ],
@@ -409,6 +417,25 @@
     "counter_contract": "Triton3.5.0 randint4x seed/offset words, signed-fold uniform mapping, pinned vLLM request-seed/position derivation and draft salt1<<30; no global RNG reservation or private Generator",
     "input_update": "source-bound prefill/lookahead, positions/sequence padding, sampled/draft composition, request expansion, post-sampling token/count/bin updates; full V2 Engine remains unqualified",
     "cpu_host_providers": "original OPT weight loading, real unquantized GEMM, causal strided-KV attention via public registry, synchronous immutable outputs with upstream get_output; no ATen ISA/Triton/accelerator stream capability fabricated",
-    "formal_engine_admission": "unchanged: original V2 Engine requires genuine Triton; direct V2 Runner component validation is not LLM/Support58 acceptance"
+    "formal_engine_admission": "Explicit genuine CPU Worker/provider alternative only; original HAS_TRITON stays unchanged and original unsupported-feature validation remains. ACL V2 Engine admission is not qualified.",
+    "cpu_engine_profile": {
+      "opt_in": "JITTOR_VLLM_TRACE_CPU_ENGINE=1",
+      "worker_cls": "jittor_vllm.trace_cpu_worker.TraceCPUWorker",
+      "scope": "source-qualified single-rank uni eager FP32 OPT CPU LLM/V2 Engine; actual Triton availability is unchanged",
+      "required_environment": {
+        "JITTOR_VLLM_PLATFORM": "cpu",
+        "JT_BACKEND": "cpu",
+        "JITTOR_VLLM_TRACE_REPLAY_COMPONENT": "1",
+        "JT_AUTO_GRAPH_REPLAY": "0",
+        "VLLM_USE_V2_MODEL_RUNNER": "1",
+        "VLLM_ENABLE_V1_MULTIPROCESSING": "0"
+      },
+      "KV_storage": "independent snapshot of referenced blocks, preserving real strided cache storage",
+      "model_execution": "original V2 Runner, profile, complete warmup, request scheduler, token/logprob and trace output; no original cpu.shm placeholders",
+      "ACL_Engine_admitted": false,
+      "NPU_acceptance": "NOT_RUN",
+      "admission_when_qualified": true
+    },
+    "V2_Engine_admitted_interpretation": "Component flag alone does not admit an Engine; the separate explicitly qualified CPU profile below provides genuine Host admission, while ACL remains unqualified."
   }
 }

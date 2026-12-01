@@ -344,12 +344,12 @@ Philox-4x32-10。请求seed/position确定无状态随机流，词表ID确定dra
 unsigned乘法使用实际int64 Tensor的有界16位部分积，避免signed溢出。已知
 Random123向量与独立Native Torch FP32对照覆盖计数、转换、温度、请求映射与
 draft盐。非零温度FP64及draft/logits-cache协议仍明确拒绝。正式warmup不跳过，
-现有V2 Engine门禁继续关闭；完整model-runner与正式warmup接入
+单独启用采样组件不开放V2 Engine；完整model-runner与正式warmup接入
 不能由本采样组件代替。原第58组示例仍待完整NPU验收，不宣称异步UVA、图或设备能力。
 
 ### V2 BlockTable显式发布组件
 
-显式trace组件增加单KV组、无context parallel的原BlockTables构造及发布。保留原append、kernel block拆分、dummy/warmup辅助方法；用真实后端Tensor执行gather/slot映射，保留真实行尾、padding、显式输出及错误身份拒绝。Host存储是原生DataView，设备快照在发布后独立，不声称UVA或异步/图捕获。多KV组和CP仍明确不支持；完整V2 Engine门禁保持，真实ACL/完整第58组待独立验收。
+显式trace组件增加单KV组、无context parallel的原BlockTables构造及发布。保留原append、kernel block拆分、dummy/warmup辅助方法；用真实后端Tensor执行gather/slot映射，保留真实行尾、padding、显式输出及错误身份拒绝。Host存储是原生DataView，设备快照在发布后独立，不声称UVA或异步/图捕获。多KV组和CP仍明确不支持；单独组件不开放V2 Engine，真实ACL/完整第58组待独立验收。
 
 ### V2输入与请求更新组件
 
@@ -360,6 +360,14 @@ draft盐。非零温度FP64及draft/logits-cache协议仍明确拒绝。正式wa
 
 CPU Host集成通过公开vLLM attention registry选择真实张量causal attention，KV采用该provider一致读写的`[blocks, heads, tokens, K||V]`布局，保留strided allocation；同步输出持有独立真实Tensor快照并使用原get_output转换。CPU不伪装ATen AMX/oneDNN或CUDA流，ACL/CUDA流代码不改。只支持未量化decoder、无CP/spec/EP；不提供异步或图捕获保证。
 
-原OPT的V2 Runner类构造、权重加载、KV初始化及未经删减的原warmup函数可以在匹配CPU Core上单独验证。这种组件入口使用基础VllmConfig，不能冒充公开LLM/V2 Engine或原第58组工作流；原Triton准入和ACL Engine门禁均保留。正式Engine准入、Worker路由及真实ACL完整执行仍须独立完成。
+原OPT的V2 Runner类构造、权重加载、KV初始化及未经删减的原warmup函数可以在匹配CPU Core上单独验证。这种组件入口使用基础VllmConfig，不能冒充公开LLM/V2 Engine或原第58组工作流；单独组件不更改原Triton准入，真实ACL完整执行仍待独立完成；下述CPU profile另行接入真实Worker/provider。
 
-真实本地 OPT-125m FP32 CPU 检查已完成原始 V2 Runner 权重加载、KV 初始化及完整未改写的 warmup。正常解码前三个 Token 及 logprob 与 Native Torch 一致，第4个 Token 的 logprob 对照失败。被动逐层快照显示第1层 attention 输出首先分歧，该层 Q/K/V 仍与 Native 一致。数值首错尚未解决，不能将本组件交付为完整 V2 Engine 或 NPU trace replay 已具备验收条件。
+### 显式 CPU V2 Engine Host 验证
+
+`JITTOR_VLLM_TRACE_CPU_ENGINE=1` 在同一 trace profile 下提供真实 `WorkerBase` 实现。必须显式选择 `worker_cls="jittor_vllm.trace_cpu_worker.TraceCPUWorker"`、CPU、FP32 OPT、单 rank uni、同步 eager、关闭 prefix caching，并设置 `JT_AUTO_GRAPH_REPLAY=0`。不导入原 CPU Worker 的 placeholder shim，不修改 Torch 命名空间或 `HAS_TRITON`；只在精确 vLLM 源码与真实 CPU provider 合同成立时提供独立的准入条件，原不支持特性校验保留。模型执行始终使用原 V2 Runner，保留原 profile、完整 warmup、调度器、请求状态更新与 shutdown。
+
+forward context 中的动态 KV 元数据不能进入 Jittor 自动图重放；未显式禁用时在缓存写入前拒绝。读取引用的 KV block 时建立独立快照，固定 compat 的单输入 cat 返回原对象，因此该分支显式 clone，避免把快照保留成可写缓存的别名。不复制整份多层 cache。
+
+实际公开 `LLM` Host 检查使用本地原 OPT-125m 权重、FP32、context 32、并发上限 2、64 MiB KV 预算，完成原完整 warmup、8 Token 正常生成、真实 Msgpack trace 写入/读取及原示例函数的 8 Token replay。两次输出 Token、logprob、rank 一致，原 EngineCore shutdown 返回，进程自然退出 0、fallback 0，复用匹配 CPU Core。该有界 CPU 配置与原始完整 NPU Support58 验收分开记录。
+
+原先严格对照 Native FP32 log_softmax 的两个失败保留。对同一真实 logits，Native FP32 归约与其 FP64 结果存在约 6.7e-5 差异；Adapter 输出匹配稳定 FP64 对照，16 项逐 Token 检查通过。没有为匹配该舍入差异修改算法或放宽原断言。ACL V2 Worker/完整模型路径仍未接入及验收，不能据此宣布 NPU trace replay 或完整 Support58 PASS。

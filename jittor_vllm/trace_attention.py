@@ -61,7 +61,9 @@ class Implementation(CPUAttentionBackendImpl):
 
     def _check(self,*tensors):
         if not cpu_variant_selected():raise RuntimeError('Trace attention is a real CPU provider only')
-        api._tensors(*tensors)
+        jt,_=api._tensors(*tensors)
+        if jt.flags.auto_graph_replay:
+            raise RuntimeError('V2 forward-context KV metadata requires JT_AUTO_GRAPH_REPLAY=0')
         for x in tensors:x.sync()
 
     def do_kv_cache_update(self,layer,key,value,kv_cache,slot_mapping):
@@ -113,8 +115,12 @@ class Implementation(CPUAttentionBackendImpl):
             if length<count or length<=0 or (length+n-1)//n>m.block_table.shape[1]:raise IndexError('Trace CPU attention sequence exceeds cache table')
             physical=[int(x)for x in m.block_table[batch,:(length+n-1)//n]]
             if any(x<0 or x>=kv_cache.shape[0]for x in physical):raise IndexError('Trace CPU attention physical cache row invalid')
-            # Copy only referenced blocks; never contiguous() the whole cache.
-            packed=torch.cat([kv_cache[row]for row in physical],dim=1)[:,:length]
+            # Keep an independent snapshot of referenced blocks. In the pinned
+            # compat release cat([one_tensor]) returns that tensor unchanged;
+            # retaining that alias would keep readers of mutable KV storage.
+            # Never clone/contiguous the entire multi-layer cache allocation.
+            blocks=[kv_cache[row]for row in physical]
+            packed=(blocks[0].clone() if len(blocks)==1 else torch.cat(blocks,dim=1))[:,:length]
             k=packed[:,:,:self.head_size];v=packed[:,:,self.head_size:]
             if self.num_heads!=self.num_kv_heads:
                 k=k.repeat_interleave(self.num_heads//self.num_kv_heads,dim=0)

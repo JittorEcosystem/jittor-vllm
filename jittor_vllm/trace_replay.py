@@ -19,6 +19,7 @@ FLAG = "JITTOR_VLLM_TRACE_REPLAY_COMPONENT"
 METRIC_MODULE = "vllm.v1.worker.gpu.metrics.logits"
 METRIC_SOURCE_SHA256 = "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
 SOURCES = {
+    "vllm.config.vllm": "788430b9211a5b0ccda0be565ad2a0f27e9069370f35d2b1f6a333a6ca135186",
     "vllm.v1.worker.gpu.model_runner": "d7bae5b05a2a9f02c1ba29f0b4b32434cee43c3b369d3985505d3f8ed89b461b",
     "vllm.v1.worker.gpu.async_utils": "36bd876f1c2cf648ed9436c66205db39df7bd4f9b0da90f507fed8b3159840c5",
     "vllm.v1.worker.gpu.sample.prompt_logprob": "4cf22d390e7bf59e44c458cff7180268db63e95d06af2f1e14d720a2d77c9663",
@@ -715,3 +716,10 @@ def patch_cpu_outputs(module):
     return patch(module)
 
 PATCHES['vllm.v1.worker.gpu.model_runner'] = patch_cpu_outputs
+
+
+def patch_cpu_engine_config(module):
+    from .trace_cpu_engine import patch_config
+    return patch_config(module)
+
+PATCHES['vllm.config.vllm'] = patch_cpu_engine_config

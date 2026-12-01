@@ -431,15 +431,15 @@ Unsigned products use bounded16-bit partial products in actual int64 tensors,
 avoiding signed overflow. The published Random123 known-answer vectors and an
 independent Native Torch FP32 oracle cover the counter, conversion, temperature,
 request mapping and draft salt. FP64 noise and draft/logits-cache semantics
-remain explicit unsupported errors. Formal warmup is not skipped. Existing
-V2 Engine admission remains closed; full model-runner and
+remain explicit unsupported errors. Formal warmup is not skipped. The sampling component alone
+does not admit a V2 Engine; full model-runner and
 warmup integration is not qualified by this sampling component. The original
 Support58 example is not yet ready for complete NPU acceptance. No asynchronous
 UVA, graph or NPU capability is implied.
 
 ### Explicit V2 BlockTable publication component
 
-The opt-in trace component now constructs and publishes upstream BlockTables for one KV group without context parallelism. Original append, kernel-block expansion and dummy/warmup helpers remain. Real backend Tensor operations implement gather and slot mapping, preserving real-row tails, padding, explicit outputs and source/metadata refusals. Host DataView storage and published device snapshots are distinct; this does not advertise UVA, asynchronous lifetime or graph capture. Multiple groups and CP remain explicitly unsupported. Full V2 Engine admission stays closed; ACL and complete Support58 acceptance remain independent.
+The opt-in trace component now constructs and publishes upstream BlockTables for one KV group without context parallelism. Original append, kernel-block expansion and dummy/warmup helpers remain. Real backend Tensor operations implement gather and slot mapping, preserving real-row tails, padding, explicit outputs and source/metadata refusals. Host DataView storage and published device snapshots are distinct; this does not advertise UVA, asynchronous lifetime or graph capture. Multiple groups and CP remain explicitly unsupported. The component alone does not admit a V2 Engine; ACL and complete Support58 acceptance remain independent.
 
 ### V2 input and request update components
 
@@ -450,6 +450,14 @@ The profile also implements the operations actually consumed by original formal 
 
 CPU Host integration uses the public vLLM attention registry for genuine tensor causal attention with a consistently read/written `[blocks, heads, tokens, K||V]` layout and strided allocation. Synchronous outputs retain independent real Tensor snapshots and upstream get_output conversion. CPU does not impersonate ATen AMX/oneDNN or CUDA streams; ACL/CUDA stream paths remain intact. Unquantized decoder execution without CP/spec/EP is the supported component scope. No asynchronous or graph-capture guarantee is offered.
 
-The original OPT V2 Runner class, weight loading, KV initialization and unchanged warmup function can be checked independently against a matching CPU Core. This component carrier uses a base VllmConfig and is not the public LLM/V2 Engine or the original Support58 workflow. Original Triton and ACL Engine gates remain. Formal Engine admission, Worker routing and complete real ACL execution still require independent integration and acceptance.
+The original OPT V2 Runner class, weight loading, KV initialization and unchanged warmup function can be checked independently against a matching CPU Core. This component carrier uses a base VllmConfig and is not the public LLM/V2 Engine or the original Support58 workflow. The component alone does not change original Triton admission, and complete real ACL execution remains unqualified. The CPU profile below separately integrates a genuine Worker/provider.
 
-The actual local OPT-125m FP32 CPU probe completed original V2 Runner model loading, KV allocation and the entire unchanged warmup function. Normal decode matched Native Torch for the first three tokens and their logprobs, then failed the fourth-token logprob comparison. Passive layer snapshots locate the first deviation at layer 1 attention output while that layer’s Q/K/V agree with Native. This numerical failure remains unresolved; this profile is not a qualified full V2 Engine or NPU trace-replay candidate.
+### Explicit CPU V2 Engine Host validation
+
+`JITTOR_VLLM_TRACE_CPU_ENGINE=1` adds a genuine `WorkerBase` implementation within the trace profile. Explicitly select `worker_cls="jittor_vllm.trace_cpu_worker.TraceCPUWorker"`, CPU, FP32 OPT, singleton uni execution, synchronous eager mode, disabled prefix caching, and `JT_AUTO_GRAPH_REPLAY=0`. This does not import the original CPU Worker's placeholder shim, mutate Torch namespaces or change `HAS_TRITON`. The source-qualified real CPU provider supplies a separate admission condition; original unsupported-feature validation remains. Model execution stays in the original V2 Runner, preserving its profile, complete warmup, scheduler, request-state updates and shutdown.
+
+Dynamic KV metadata in forward context cannot be captured by Jittor automatic graph replay. The provider refuses cache writes unless replay is explicitly disabled. Referenced KV blocks form an independent snapshot: pinned compat returns its input from singleton cat, so this branch explicitly clones rather than retaining a writable cache alias. The entire multi-layer cache is never copied.
+
+An actual public `LLM` Host run with local original OPT-125m weights, FP32, context 32, maximum concurrency 2 and a 64 MiB KV budget completed the full original warmup, eight generated tokens, real Msgpack trace write/read and eight-token replay through the original example functions. Tokens, logprobs and ranks matched, original EngineCore shutdown returned, and the process exited naturally with zero status and zero fallback using the matching existing CPU Core. This bounded CPU configuration is separate from full original NPU Support58 acceptance.
+
+Two old tight comparisons against Native FP32 log_softmax remain recorded as failures. On identical actual logits, Native FP32 reduction differs from its FP64 result by about 6.7e-5; Adapter output matches the stable FP64 reference, with sixteen per-token checks passing. No algorithm or original assertion was weakened to match that rounding difference. The ACL V2 Worker/full model path remains unintegrated and unvalidated; this is not NPU trace-replay or complete Support58 PASS.
