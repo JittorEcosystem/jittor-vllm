@@ -509,23 +509,10 @@ def patch_greedy_gumbel(module):
     def greedy(logits, expanded_idx_mapping, temperature, seed, pos,
                apply_temperature, is_drafting, logits_cache=None,
                logits_cache_col=None, use_fp64=False):
-        _, torch = _tensors(logits, expanded_idx_mapping, temperature, seed, pos)
-        if (logits.ndim != 2 or expanded_idx_mapping.ndim != 1
-                or logits.shape[0] != expanded_idx_mapping.shape[0]
-                or pos.shape != expanded_idx_mapping.shape
-                or temperature.ndim != 1 or seed.shape != temperature.shape):
-            raise ValueError("V2 Gumbel operand layout changed")
-        if logits_cache is not None or logits_cache_col is not None:
-            raise NotImplementedError("V2 draft/logits-cache protocol is not implemented by this component")
-        if bool((expanded_idx_mapping >= temperature.shape[0]).any()):
-            raise IndexError("V2 Gumbel request mapping exceeds sampling state")
-        indices = expanded_idx_mapping.to(torch.int64).clamp(min=0)
-        actual = torch.where(expanded_idx_mapping >= 0, temperature.gather(0, indices), 0.)
-        if bool((actual != 0.).any()):
-            raise NotImplementedError("V2 stateless Philox Gumbel sampling is not implemented by this component; warmup is not skipped")
-        # The pinned kernel adds no noise and performs no temperature scaling
-        # for temp0, independent of seed/position/fp64/draft salt.
-        return logits.argmax(dim=-1).to(torch.int64)
+        from .trace_philox import sample
+        return sample(logits, expanded_idx_mapping, temperature, seed, pos,
+                      apply_temperature, is_drafting, logits_cache,
+                      logits_cache_col, use_fp64)
 
     set_attr(module, "gumbel_sample", greedy)
     set_attr(module, _MARKER, True)

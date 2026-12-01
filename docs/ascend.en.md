@@ -419,8 +419,20 @@ V2 Sampler. A separate prescribed trace changes subsequent real model inputs;
 logits, logprobs and ranks are checked against Native Torch. This is a component
 regression, not the original OPT model or full V2 Engine acceptance.
 
-Nonzero temperature still fails explicitly: stateless Philox Gumbel and draft
-cache sampling are not implemented by this profile. Formal warmup is not
-skipped. Existing V2 Engine admission remains closed; the original Support58
-example must not be submitted as ready for complete acceptance yet. No
-Generator, asynchronous UVA, graph or NPU capability is implied.
+The component now implements nonzero-temperature FP32 Gumbel sampling using
+real backend Philox-4x32-10 integer math. Seed/position selects the request's
+stateless stream; vocabulary IDs select the draws. Ten rounds, unsigned-word
+multiplication, signed-fold uniform conversion and the draft position salt
+follow [Triton3.5.0 random.py](https://github.com/triton-lang/triton/blob/v3.5.0/python/triton/language/random.py)
+and the pinned original vLLM Gumbel source. It does not implement a private
+Generator, use global RNG reservations or invent offset/discard semantics.
+
+Unsigned products use bounded16-bit partial products in actual int64 tensors,
+avoiding signed overflow. The published Random123 known-answer vectors and an
+independent Native Torch FP32 oracle cover the counter, conversion, temperature,
+request mapping and draft salt. FP64 noise and draft/logits-cache semantics
+remain explicit unsupported errors. Formal warmup is not skipped. Existing
+V2 Engine admission remains closed; full model-runner/input/block/update and
+warmup integration is not qualified by this sampling component. The original
+Support58 example is not yet ready for complete NPU acceptance. No asynchronous
+UVA, graph or NPU capability is implied.

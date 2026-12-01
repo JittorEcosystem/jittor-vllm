@@ -335,7 +335,14 @@ trace token、再计算其真实 logprob 的顺序。
 logits、logprob 和 rank 对照 Native Torch。这是组件回归，不能代替原 OPT
 模型、完整 V2 Engine 或第58组官方验收。
 
-非零 temperature 仍明确失败：本配置尚未实现无状态 Philox Gumbel 或 draft
-cache 采样，不跳过正式 warmup。现有 V2 Engine 准入继续关闭，原第58组示例
-尚不能交付为完整可验收工作流。不因此宣称 Generator、异步 UVA、图或 NPU
-能力已通过。
+组件新增非零 temperature 的 FP32 Gumbel，使用真实后端 Tensor 运算实现
+Philox-4x32-10。请求seed/position确定无状态随机流，词表ID确定draw；十轮
+计数、unsigned word乘法、signed-fold uniform映射及draft位置盐遵循
+[Triton3.5.0原始算法](https://github.com/triton-lang/triton/blob/v3.5.0/python/triton/language/random.py)
+和固定vLLM Gumbel源码。没有实现私有Generator、全局RNG reservation或猜测offset/discard。
+
+unsigned乘法使用实际int64 Tensor的有界16位部分积，避免signed溢出。已知
+Random123向量与独立Native Torch FP32对照覆盖计数、转换、温度、请求映射与
+draft盐。非零温度FP64及draft/logits-cache协议仍明确拒绝。正式warmup不跳过，
+现有V2 Engine门禁继续关闭；完整model-runner/input/block/update与warmup接入
+不能由本采样组件代替。原第58组示例仍待完整NPU验收，不宣称异步UVA、图或设备能力。

@@ -125,7 +125,7 @@ def test_nan_metric_is_actual_backend_math():
     assert result.dtype==torch.int32 and result.tolist()==[2,0]
 
 
-def test_actual_v2_sampler_greedy_and_explicit_random_failure():
+def test_actual_v2_sampler_greedy_and_real_stateless_random():
     from vllm.v1.worker.gpu.sample.sampler import Sampler
     req=RequestState(2,8,8,0,4,torch.device("cpu"))
     req.add_request("one",1,[1],0,3);index=req.req_id_to_index["one"]
@@ -138,8 +138,9 @@ def test_actual_v2_sampler_greedy_and_explicit_random_failure():
     np.testing.assert_array_equal(processed.numpy(),logits.numpy())
     sampler.add_request(index,1,SamplingParams(temperature=1,logprobs=2))
     sampler.apply_staged_writes()
-    with pytest.raises(NotImplementedError,match="Philox"):
-        sampler.sample(logits,mapping,mapping,idx,tensor([0]),tensor([1]),tensor([0]),return_logprobs=True)
+    random,processed=sampler.sample(logits,mapping,mapping,idx,tensor([0]),tensor([1]),tensor([0]),return_logprobs=True)
+    repeated,_=sampler.sample(logits,mapping,mapping,idx,tensor([0]),tensor([1]),tensor([0]),return_logprobs=True)
+    assert random.tolist()==repeated.tolist() and 0<=random.item()<4
 
 
 def test_trace_preserves_existing_sampled_view():

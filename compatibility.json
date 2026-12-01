@@ -387,9 +387,10 @@
     "framework_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
     "scope": "original V2 RequestState, Sampler, trace-token override, logprobs and explicit metadata publication; real backend operations",
     "storage": "real shared CPU DataView and distinct explicitly synchronized device snapshot; not UVA",
-    "sampling": "greedy only; nonzero temperature/stateless Philox/draft cache explicitly unsupported",
+    "sampling": "greedy and stateless Philox4x32-10 FP32 Gumbel through genuine backend tensor operations; draft cache and nonzero-temperature FP64 explicitly unsupported",
     "V2_Engine_admitted": false,
     "Support58_acceptance": false,
-    "NPU_validated": false
+    "NPU_validated": false,
+    "counter_contract": "Triton3.5.0 randint4x seed/offset words, signed-fold uniform mapping, pinned vLLM request-seed/position derivation and draft salt1<<30; no global RNG reservation or private Generator"
   }
 }
