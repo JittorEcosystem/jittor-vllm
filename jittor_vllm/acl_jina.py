@@ -9,6 +9,7 @@ import sys
 from .version_contract import acl_variant_selected, cpu_variant_selected, supported_version_pair
 
 FLAG = "JITTOR_VLLM_ACL_JINA_V3"
+MODEL_ID = "jinaai/jina-embeddings-v3"
 MODEL_REVISION = "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6"
 CODE_REVISION = "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3"
 CONFIG_SHA256 = "556941599709401b3dc94acf775526f1c4670abe5e123cb53cca8eb5250b0cb5"
@@ -155,6 +156,25 @@ def patch_encoder(module):
 PATCHES = {TARGET: patch_encoder}
 
 
+def cached_model_root(model):
+    """Resolve the original public model ID using only its exact local cache."""
+    if str(model) == MODEL_ID:
+        from huggingface_hub import snapshot_download
+        return Path(snapshot_download(MODEL_ID, revision=MODEL_REVISION,
+                                      local_files_only=True)).resolve(strict=True)
+    return Path(model).expanduser().resolve(strict=True)
+
+
+def require_source_arguments(args):
+    import argparse
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--revision")
+    parser.add_argument("--code-revision")
+    known, _ = parser.parse_known_args(args)
+    if known.revision != MODEL_REVISION or known.code_revision != CODE_REVISION:
+        raise ValueError("Pin original Jina model and configuration code revisions via public arguments")
+
+
 def inspect_assets(root, *, require_weights=False):
     """Authenticate the original Jina config; never infer MRL from a label."""
     import json
@@ -277,9 +297,6 @@ def example_arguments(argv):
     known,_=parser.parse_known_args(args)
     if known.revision!=MODEL_REVISION or known.code_revision!=CODE_REVISION:
         raise ValueError("Pin original Jina model and configuration code revisions via public arguments")
-    if known.model=="jinaai/jina-embeddings-v3":
-        from huggingface_hub import snapshot_download
-        root=Path(snapshot_download(known.model,revision=MODEL_REVISION,local_files_only=True))
-    else:root=Path(known.model).resolve(strict=True)
+    root=cached_model_root(known.model)
     inspect_assets(root,require_weights=True)
     return source,args,root

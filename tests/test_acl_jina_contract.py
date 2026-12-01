@@ -83,3 +83,18 @@ def test_offline_example_wrong_revision_refused(monkeypatch):
     source=Path(__file__).resolve().parents[1]/"upstream/vllm/examples/pooling/embed/embed_matryoshka_fy_offline.py"
     with pytest.raises(ValueError,match="Pin original Jina"):
         api.example_arguments(["example",str(source),"--","--revision","wrong"])
+
+def test_local_checkpoint_resolution_uses_the_actual_directory(tmp_path):
+    assert api.cached_model_root(str(tmp_path))==tmp_path.resolve()
+
+@pytest.mark.parametrize("args",[[],["--revision","wrong","--code-revision",api.CODE_REVISION],
+    ["--revision",api.MODEL_REVISION,"--code-revision","wrong"]])
+def test_serve_revision_pins_fail_before_any_model_or_runtime_lookup(args):
+    with pytest.raises(ValueError,match="Pin original Jina"):
+        api.require_source_arguments(args)
+
+def test_original_public_revision_arguments_are_accepted_without_rewriting():
+    args=["--revision",api.MODEL_REVISION,"--code-revision",api.CODE_REVISION,"--runner","pooling"]
+    before=list(args)
+    assert api.require_source_arguments(args)is None
+    assert args==before

@@ -124,7 +124,8 @@ def serve_arguments(argv):
     if acl_jina.production_selected():
         if known.runner not in ("auto","pooling") or known.convert not in ("auto","none") or known.load_format != "auto":
             raise PrerequisiteError("Keep original Jina pooling/auto conversion and loader")
-        root = Path(argv[1]).resolve(strict=True)
+        acl_jina.require_source_arguments(argv[2:])
+        root = acl_jina.cached_model_root(argv[1])
         acl_jina.inspect_assets(root,require_weights=True)
         return root
     if (known.runner != "pooling" or known.convert != "embed"

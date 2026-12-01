@@ -383,3 +383,5 @@ OOB consumer仍收到原始Tensor对象。标量仅在vLLM raw-data helper内部
 
 该修复用于真实EngineCore Pooling输出及其他Tensor消息，不独立等于完整HTTP/
 AsyncMP、模型或NPU验收通过。
+
+Jina公开serve入口同时接纳原始repo ID与本地snapshot。repo解析固定revision并使用真正snapshot_download(local_files_only=True)，不会下载缺失权重。两个公开入口保留原始参数，并在runtime加载前要求模型及代码revision准确配对。仅配置缓存仍必须被真实safetensors/Tokenizer资产门禁拒绝，不视为完整生产Host准入。
