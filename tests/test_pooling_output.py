@@ -251,3 +251,99 @@ def test_discard_context_preserves_real_embedding_and_scalar_head(fixture):
         assert owner.assigned['v_head'] is scalar_head
         assert (embedding.weight, scalar_head.weight) == kept
         assert owner.assigned['output'] == ('placeholder', discarded)
+
+
+@pytest.mark.parametrize('problem', [None, 'explicit_fp32_head', 'quant', 'runner',
+    'convert', 'dtype', 'head_dtype', 'tp', 'pp', 'missing_parallel', 'architecture',
+    'model_type', 'flag', 'tokens', 'method', 'num_labels', 'hidden_size',
+    'num_hidden_layers', 'num_attention_heads', 'num_key_value_heads', 'head_dim',
+    'intermediate_size', 'vocab_size', 'tied', 'other_owner', 'targets',
+    'disabled_cuda', 'other_build', 'helper_source', 'helper_signature',
+    'init_source', 'init_signature'])
+def test_qwen_reranker_scope_preserves_original_two_token_loader(monkeypatch, problem):
+    class Qwen3:
+        def __init__(self, *, vllm_config=None, prefix=''): pass
+    class Vision: pass
+    def make_pooling(orig_cls): pass
+    def load_two(model, weights): pass
+    def seq_load(model, weights): pass
+    helpers = SimpleNamespace(_create_pooling_model_cls=make_pooling,
+        load_weights_using_from_2_way_softmax=load_two, seq_cls_model_loader=seq_load)
+    hf = SimpleNamespace(architectures=['Qwen3ForSequenceClassification'],
+        model_type='qwen3', is_original_qwen3_reranker=True,
+        classifier_from_token=['no', 'yes'], method='from_2_way_softmax',
+        num_labels=1, hidden_size=1024, num_hidden_layers=28,
+        num_attention_heads=16, num_key_value_heads=8, head_dim=128,
+        intermediate_size=3072, vocab_size=151669, tie_word_embeddings=True)
+    mc = SimpleNamespace(runner_type='pooling', convert_type='classify',
+        dtype='torch.float32', head_dtype=None, hf_config=hf)
+    config = SimpleNamespace(model_config=mc, quant_config=None,
+        parallel_config=SimpleNamespace(tensor_parallel_size=1, pipeline_parallel_size=1))
+    cap = SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'})
+    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:cap)))
+    modules = {
+      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
+      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
+          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
+      'vllm.model_executor.models.qwen3_vl': SimpleNamespace(Qwen3VLForConditionalGeneration=Vision),
+      'vllm.model_executor.models.qwen3': SimpleNamespace(Qwen3ForCausalLM=Qwen3),
+      'vllm.model_executor.models': SimpleNamespace(adapters=helpers),
+    }
+    for name, module in modules.items(): monkeypatch.setitem(sys.modules, name, module)
+    sources = {name:(tuple(product.inspect.signature(getattr(helpers,name)).parameters),
+        product.hashlib.sha256(product.inspect.getsource(getattr(helpers,name)).encode()).hexdigest())
+        for name in product._QWEN_RERANKER_SOURCES}
+    monkeypatch.setattr(product, '_QWEN_RERANKER_SOURCES', sources)
+    monkeypatch.setattr(product, '_QWEN_INIT_SOURCE',
+        product.hashlib.sha256(product.inspect.getsource(Qwen3.__init__).encode()).hexdigest())
+    owner, targets = Qwen3(), (Logits, Head)
+    if problem == 'explicit_fp32_head': mc.head_dtype = 'torch.float32'
+    elif problem == 'quant': config.quant_config = object()
+    elif problem == 'runner': mc.runner_type = 'generate'
+    elif problem == 'convert': mc.convert_type = 'embed'
+    elif problem in ('dtype', 'head_dtype'): setattr(mc, problem, 'torch.bfloat16')
+    elif problem in ('tp', 'pp'):
+        setattr(config.parallel_config, 'tensor_parallel_size' if problem=='tp' else 'pipeline_parallel_size', 2)
+    elif problem == 'missing_parallel': del config.parallel_config
+    elif problem == 'architecture': hf.architectures = ['Qwen3ForCausalLM']
+    elif problem == 'flag': hf.is_original_qwen3_reranker = False
+    elif problem == 'tokens': hf.classifier_from_token = ['yes', 'no']
+    elif problem == 'method': hf.method = 'no_post_processing'
+    elif problem == 'tied': hf.tie_word_embeddings = False
+    elif problem in ('model_type', 'num_labels', 'hidden_size', 'num_hidden_layers',
+        'num_attention_heads', 'num_key_value_heads', 'head_dim', 'intermediate_size', 'vocab_size'):
+        setattr(hf, problem, 'unsupported')
+    elif problem == 'other_owner': owner = Module()
+    elif problem == 'targets': targets = (Head,)
+    elif problem == 'disabled_cuda': cap.enabled = False
+    elif problem == 'other_build': cap.evidence['build_backend'] = 'cpu'
+    elif problem == 'helper_source': sources['_create_pooling_model_cls'] = (('orig_cls',), 'drift')
+    elif problem == 'helper_signature': helpers.load_weights_using_from_2_way_softmax = lambda model:None
+    elif problem == 'init_source': monkeypatch.setattr(product, '_QWEN_INIT_SOURCE', 'drift')
+    elif problem == 'init_signature': Qwen3.__init__ = lambda self:None
+    if problem in ('helper_source', 'helper_signature', 'init_source', 'init_signature'):
+        with pytest.raises(RuntimeError, match='source/signature'):
+            product._scope(owner, targets)
+    else:
+        actual = product._scope(owner, targets)
+        assert actual == ((Logits, Head, Method) if problem in (None, 'explicit_fp32_head') else None)
+
+
+def test_reranker_real_lm_head_created_after_discard_context_is_untouched(fixture):
+    _, module = fixture
+    owner = Module()
+    embedding_weight = Parameter()
+    initial_head, real_loader_head = Head(), Head()
+    initial_head.params['weight'] = embedding_weight
+    real_loader_head.params['weight'] = embedding_weight
+    with runtime_hook(('pooling-output', uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        with module.no_init_weights(owner, lambda h:('placeholder',h), targets=(Logits,Head)):
+            owner.assign('lm_head', initial_head)
+        assert initial_head.params['weight'] is not embedding_weight
+        owner.assign('lm_head', real_loader_head)
+        assert owner.assigned['lm_head'] is real_loader_head
+        assert real_loader_head.params['weight'] is embedding_weight
+        assert HOOKS == []
