@@ -315,3 +315,22 @@ CPU FP16/BF16/FP32 Tensor。算法与固定 Native Torch 2.13.0+cpu 的舍入、
 实际 Native Torch 客户端使用原始解码器读取 FP8 字节。框架通用
 Tensor.to(FP8) 仍明确不支持；服务端线格式编码不代表 FP8 计算能力。
 真实模型服务、Matryoshka 和相应完整 Support 合同仍须分别取得证据。
+
+
+## 原始 Tensorizer serialize 的只读元数据联网策略
+
+原始导出器使用 HfApi.snapshot_download 填充新的 local_dir。固定 SDK 在全局
+离线模式下无法完成该操作，即使全部文件已在真实缓存中。仅对此固定源码的
+serialize 入口，显式设置 JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY=1，
+并在导入 Hugging Face 前设置 HF_HUB_OFFLINE=0。TRANSFORMERS_OFFLINE
+保持1；模型及来源查询仍使用固定 revision 和 local_files_only=True。
+
+使用 SDK 公共客户端的 request/response hooks，仅允许固定 OPT 模型的元数据
+GET、HEAD及其认证重定向，检查解析出的提交身份，并拒绝全部文件 body GET。
+保留调用者原有 factory、代理、认证、transport 和 hooks；不修改 SDK 函数、
+缓存常量或原始导出参数。缺少真实缓存文件时明确失败，不是开放下载模式。
+
+继续通过 jittor-vllm-acl example 执行未修改的原始示例。进入 deserialize 或
+HTTP serve 前清除元数据策略标志，原有离线合同保持。修复仅涉及 Adapter Python，
+不改变 Framework/C++ 或增加 Core 要求；仅复用 B 独立认证为 source-current 的
+3b97 Core。Host公共入口及真实 SDK 缓存复制通过，不等于第68组或NPU完整通过。

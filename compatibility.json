@@ -209,6 +209,14 @@
           "torch/include/torch/headeronly/util/Float8_e5m2.h": "602101d6f81fe6b478daa61073a5685f3e3ac1e701b657c697945b5d246b05e3"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/acl_tensorizer_metadata.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY",
+        "HUB_VERSION": "2.4.0",
+        "SNAPSHOT_SOURCE_SHA256": "33aea763186df2d6600e2008e91ebb862cfc12907638caeab97e9865cf052d97"
+      }
     }
   ],
   "framework_prerequisites": {
@@ -313,6 +321,16 @@
     "activation_launcher": "jittor-vllm-acl",
     "loader_replaced": false,
     "checkpoint_identity": "config/tokenizer equal to pinned real offline OPT HF snapshot; original Tensorizer reads real model.tensors",
-    "NPU_validated": false
+    "NPU_validated": false,
+    "metadata_only_serialize": {
+      "flag": "JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY",
+      "HF_HUB_OFFLINE": "0",
+      "TRANSFORMERS_OFFLINE": "1",
+      "local_source_lookup": "unchanged exact revision and local_files_only=True",
+      "network": "fixed model metadata GET/HEAD only; all artifact body GET refused by public client hooks",
+      "SDK": "2.4.0 source-bound",
+      "Core_changes": false,
+      "NPU_validated": false
+    }
   }
 }

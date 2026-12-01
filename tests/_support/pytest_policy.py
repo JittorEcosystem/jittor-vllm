@@ -15,6 +15,7 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_acl_tensorizer_metadata.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
     'tests/test_serve.py',
