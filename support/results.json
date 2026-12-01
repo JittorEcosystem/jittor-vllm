@@ -118727,6 +118727,996 @@
       },
       "revalidation_unique_increment": 0,
       "run_type": "One actual dtype subset of configured local CUDA product pair; no official-node or whole-model increment"
+    },
+    "b_20261201_r22_native_bge_original_pair": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "35e6e314b244bad99e4ea44577e7624071055484",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/score/cohere_rerank_client.py",
+        "examples/pooling/score/rerank_api_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/score/cohere_rerank_client.py": "935539ac8bfdb57fb68bc25f36e2799b1368d29edd31e62ad6fdace5b0526e3f",
+        "examples/pooling/score/rerank_api_online.py": "70e66482ec95618ec3a5f98bb694ee322a2cf992222e75a24bc620256d63d4e9"
+      },
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "Two exact official source workflows in one actual server run;3HTTPrequests/9scorevalues; not9officialtests",
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "BAAI/bge-reranker-base",
+        "model_revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+        "weight_sha256": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd",
+        "model_manifest": {
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+          "sha256": "5a8b82fd0e967d9fb1e938d468d08b37437d06ead3f92b5b3d3680d8c2afb931"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.2,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "official_sources": [
+          "examples/pooling/score/cohere_rerank_client.py",
+          "examples/pooling/score/rerank_api_online.py"
+        ],
+        "input": "Unchanged CohereClient v1 andClientV2 original3documents each, plus originalREST3documents;3HTTP requests/9scores;6unique packed inputs",
+        "client": "Common independent Native CPU original clients against both CUDA servers; same BGE model literals and public SDK; deployment private user+netnamespace lo:8000",
+        "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12"
+      },
+      "raw_artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/client/client_result.json",
+      "raw_sha256": "97c502a165aca3e95d1d7e7e7a6f5ef6237bf15ba0631ecd40a27c3368d3c826",
+      "receipt": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/receipt.json",
+        "sha256": "f44e465208ad68ec9bbfef5050dfaa55579da36a53b614c011fde3154dc03e21"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/client/client.log",
+        "sha256": "ae2116366ec949ba3ca63db969e60d9278a2f6b3b45925d063a0b9dc271b196a"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/server.log",
+        "sha256": "cc20b287465ab9b59f1021a347413bac45ed7447abdbb9ad3774c3f4e5a97159"
+      },
+      "actual_Manager": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/server_manager.json",
+        "sha256": "e267107c19d60a6ab8e552c335bd973f6d24cde7e63169b15dbde0bc7fc5de85"
+      },
+      "actual_outer_wait": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03_outer.json",
+        "sha256": "019f124bf51c2f415f6f5b07d678846348d8def2bf580af32dde165feddd0365"
+      },
+      "namespace": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03_namespace.json",
+        "sha256": "d4d1c3568f06e61b8eeaf87d607c3981d992c34d9269bcfec9443ee2d05a6fd2"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/FROZEN_NEW_ORIGINAL_RUN_INCREMENT_MANIFEST.json",
+        "sha256": "1680540adc735c2d4f11a4b99558a1b91c10c94bef8c1dcce30ccf9a20f5e999"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-bge-pair-independent-b-20261201-r28/RAW_BGE_PAIR_INDEPENDENT_REVIEW.json",
+        "sha256": "4665cfe854f819c3b068680d82b361a1d9a6f7a832053f26fb1295918e1dd09a"
+      },
+      "lifecycle_audit": {
+        "artifact": "private-evidence:support-bge-pair-independent-b-20261201-r28/ACTUAL_LIFECYCLE_AND_NAMESPACE_INDEPENDENT_REVIEW.json",
+        "sha256": "f2661193f4479988bff8d8a027dc4c631bab7d20a8ffbbd3cb7cf5d1bcabb5c1"
+      },
+      "command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/server.py",
+        "serve",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/model",
+        "--served-model-name",
+        "BAAI/bge-reranker-base",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.20",
+        "--seed",
+        "7",
+        "--shutdown-timeout",
+        "30",
+        "--worker-extension-cls",
+        "bge_extension.BGEEvidence"
+      ],
+      "client_command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/client.py",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/native_official03/client",
+        "/home/chk/jittor-lab/worktrees/support-active-independent-b-20261130-r3"
+      ],
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "outer_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 153,
+      "actual_state_tensor_count": 73,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "registered_buffer_count": 49,
+      "additional_private_Tensor_attr_count": 24,
+      "score_count": 9,
+      "input_Token_IDs_and_Positions_equal": true,
+      "rankings": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "full_score_values": [
+        0.9991531372070312,
+        3.736134385690093e-05,
+        3.740055763046257e-05,
+        0.9991527795791626,
+        3.736127109732479e-05,
+        3.740055763046257e-05,
+        0.0005886920844204724,
+        0.9985523819923401,
+        3.730655225808732e-05
+      ],
+      "source_results": {
+        "examples/pooling/score/cohere_rerank_client.py": {
+          "case_id": "example:examples/pooling/score/cohere_rerank_client.py",
+          "official_source_sha256": "935539ac8bfdb57fb68bc25f36e2799b1368d29edd31e62ad6fdace5b0526e3f",
+          "request_indices": [
+            0,
+            1
+          ],
+          "scenarios": [
+            "CohereClient",
+            "CohereClientV2"
+          ],
+          "score_count": 6,
+          "head_input_elements": 4608,
+          "native_scores": [
+            0.9991531372070312,
+            3.736134385690093e-05,
+            3.740055763046257e-05,
+            0.9991527795791626,
+            3.736127109732479e-05,
+            3.740055763046257e-05
+          ],
+          "jittor_scores": [
+            0.9991534948348999,
+            3.736134385690093e-05,
+            3.740059401025064e-05,
+            0.9991542100906372,
+            3.7361380236689e-05,
+            3.740059401025064e-05
+          ],
+          "actual_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"
+          },
+          "actual_J_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"
+          }
+        },
+        "examples/pooling/score/rerank_api_online.py": {
+          "case_id": "example:examples/pooling/score/rerank_api_online.py",
+          "official_source_sha256": "70e66482ec95618ec3a5f98bb694ee322a2cf992222e75a24bc620256d63d4e9",
+          "request_indices": [
+            2
+          ],
+          "scenarios": [
+            "OriginalREST"
+          ],
+          "score_count": 3,
+          "head_input_elements": 2304,
+          "native_scores": [
+            0.0005886920844204724,
+            0.9985523819923401,
+            3.730655225808732e-05
+          ],
+          "jittor_scores": [
+            0.0005891414475627244,
+            0.9985532164573669,
+            3.730658863787539e-05
+          ],
+          "actual_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"
+          },
+          "actual_J_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"
+          }
+        }
+      },
+      "actual_raw_arrays": [
+        {
+          "kind": "input_ids",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-0-input_ids.npy",
+          "sha256": "f79da634b11ae4db9e5e858107b2f6eb05301951127d0309bdaa7c838bce2d8a"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-0-positions.npy",
+          "sha256": "ffd1a0866a1b78e45c686686559eba7776984ff9e1b31239e1a15447a996732f"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-1-input_ids.npy",
+          "sha256": "f3284b7e7d77110b8120d48955ce9bf662a80b603b1da8c89b2c05ac491bf033"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-1-positions.npy",
+          "sha256": "df4d982fc8bf606e18c5f955c781a482e9f3a765e11288797c1cc4fcacdabde1"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-2-input_ids.npy",
+          "sha256": "5d354dd2a2cfcc1b154b3e1f8f4aef99ff3736422f6d642f3b11a50587767ac7"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-2-positions.npy",
+          "sha256": "029e6a20c81a7d340b7b722ab231d4751e1c50fcfed7403e60516e116255ff48"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-3-input_ids.npy",
+          "sha256": "4ddae3009c4b1da91d39edeb143351361f37ed90c7eec24f39b33f0e9e2563f6"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-3-positions.npy",
+          "sha256": "b739467d669479b439fe9f370dac4c0a4ed446e2c43a64facde84a3044e44dde"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-4-input_ids.npy",
+          "sha256": "a42f673355f0db6e310bac135bec281e4d096c260d23d7b7d8c4404af1595d03"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/forward-4-positions.npy",
+          "sha256": "a226c3ba5bbc4b9391152168f133a7d0557f0f5827771d88ee220102e411482b"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-0-input.npy",
+          "sha256": "eb53f63a1d91b54429ddd1c47f989e61ad3f2a5b50eaeb281b63a0df825dd612"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-0-raw.npy",
+          "sha256": "19a7bd8cb0bb35994ce580becf02580e53937e358dc8dddd8f6bfe0c38e27228"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-1-input.npy",
+          "sha256": "d5898bf06a642a14e86dad1d81424cfa35104c48dfa01c71cc0b6f7b8744c1d6"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-1-raw.npy",
+          "sha256": "24a0c5a96ac125c6b74f475747e129b1a0477ec2eaf09d6e3f465eacc3d43848"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-2-input.npy",
+          "sha256": "cbe380b7b0ba95062fdb88baedac3de28ed73bbc48594e69e8d7e2852392c888"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-2-raw.npy",
+          "sha256": "9bf8555b821937da2bc52ac96140514c2223309ff8bd232b84c83dadada7d1ab"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-3-input.npy",
+          "sha256": "ea494e46372af2d647cbf2c22910c4fc5c2eee091a0d17422c01be8d775a425a"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-3-raw.npy",
+          "sha256": "a7a0f228d4ca2c0544afc36e8fd84e12cf1a2ee111228b9965dc0e6434bfc259"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-4-input.npy",
+          "sha256": "4f46ef5610056ba60d8fa0966ea5e1ad360dfc4b04fb43eee634fb35e5355696"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/native_official03/head-4-raw.npy",
+          "sha256": "f9fd406107a23355998cee4720f10430c452051783871aae6aa690495fc67899"
+        }
+      ],
+      "state_payload_scope": "Native226 complete arrays and hashes",
+      "state_content_mapping": {
+        "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/ACTUAL_CROSS_GROUP_STATE_CONTENT_MAPPING.json",
+        "sha256": "39f57528469deadbe0b51ff6790dee8e287aaaa72f7149737faa3e213ae28fc3"
+      },
+      "limits": [
+        "Shutdown EngineDeadError warnings retained despite actual Core0",
+        "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved",
+        "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits",
+        "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized",
+        "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory",
+        "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim",
+        "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated",
+        "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers",
+        "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.",
+        "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.",
+        "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."
+      ]
+    },
+    "b_20261201_r22_jittor_bge_original_pair": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "35e6e314b244bad99e4ea44577e7624071055484",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/score/cohere_rerank_client.py",
+        "examples/pooling/score/rerank_api_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/score/cohere_rerank_client.py": "935539ac8bfdb57fb68bc25f36e2799b1368d29edd31e62ad6fdace5b0526e3f",
+        "examples/pooling/score/rerank_api_online.py": "70e66482ec95618ec3a5f98bb694ee322a2cf992222e75a24bc620256d63d4e9"
+      },
+      "collected": [],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "Two exact official source workflows in one actual server run;3HTTPrequests/9scorevalues; not9officialtests",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "BAAI/bge-reranker-base",
+        "model_revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+        "weight_sha256": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd",
+        "model_manifest": {
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+          "sha256": "5a8b82fd0e967d9fb1e938d468d08b37437d06ead3f92b5b3d3680d8c2afb931"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.2,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "official_sources": [
+          "examples/pooling/score/cohere_rerank_client.py",
+          "examples/pooling/score/rerank_api_online.py"
+        ],
+        "input": "Unchanged CohereClient v1 andClientV2 original3documents each, plus originalREST3documents;3HTTP requests/9scores;6unique packed inputs",
+        "client": "Common independent Native CPU original clients against both CUDA servers; same BGE model literals and public SDK; deployment private user+netnamespace lo:8000",
+        "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12"
+      },
+      "raw_artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/client/client_result.json",
+      "raw_sha256": "8f45d1c275b68f851b5ca2166c51b944f4e0f189bcaac410673a1c19d2326a5c",
+      "receipt": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/receipt.json",
+        "sha256": "590c7a859666cde6eee23168bce4983232a6e88d46d1cb04a3bcef10a8e48b89"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/client/client.log",
+        "sha256": "410c29464ae6043ada955353e800dfef536cbfb4557c9160fbbeefbb06116d23"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/server.log",
+        "sha256": "2bf558671a46d05a2d94447901990fbe30462c8764cff8ebc60a42178b176193"
+      },
+      "actual_Manager": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/server_manager.json",
+        "sha256": "a15de675baadc59845d86aef02beb5626bfa08cb14ff6797eddb67314393d83f"
+      },
+      "actual_outer_wait": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01_outer.json",
+        "sha256": "73884631d193b21b90b4048d5d63068a3806bc7224f7879af1a974ecfed19d7e"
+      },
+      "namespace": {
+        "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01_namespace.json",
+        "sha256": "e98a71d98d7e77464075ab0d3b7eed55e8b943f21416a42c681af5e02d01d483"
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/FROZEN_NEW_ORIGINAL_RUN_INCREMENT_MANIFEST.json",
+        "sha256": "1680540adc735c2d4f11a4b99558a1b91c10c94bef8c1dcce30ccf9a20f5e999"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-bge-pair-independent-b-20261201-r28/RAW_BGE_PAIR_INDEPENDENT_REVIEW.json",
+        "sha256": "4665cfe854f819c3b068680d82b361a1d9a6f7a832053f26fb1295918e1dd09a"
+      },
+      "lifecycle_audit": {
+        "artifact": "private-evidence:support-bge-pair-independent-b-20261201-r28/ACTUAL_LIFECYCLE_AND_NAMESPACE_INDEPENDENT_REVIEW.json",
+        "sha256": "f2661193f4479988bff8d8a027dc4c631bab7d20a8ffbbd3cb7cf5d1bcabb5c1"
+      },
+      "command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/jittor_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/server.py",
+        "serve",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/model",
+        "--served-model-name",
+        "BAAI/bge-reranker-base",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.20",
+        "--seed",
+        "7",
+        "--shutdown-timeout",
+        "30",
+        "--worker-extension-cls",
+        "bge_extension.BGEEvidence"
+      ],
+      "client_command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/client.py",
+        "/home/chk/jittor-lab/_state/support-score-bge-official-pair-b2-20261201-r22/jittor_official01/client",
+        "/home/chk/jittor-lab/worktrees/support-active-independent-b-20261130-r3"
+      ],
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "outer_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 153,
+      "actual_state_tensor_count": 73,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "registered_buffer_count": 1,
+      "additional_private_Tensor_attr_count": 72,
+      "score_count": 9,
+      "input_Token_IDs_and_Positions_equal": true,
+      "rankings": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "full_score_values": [
+        0.9991534948348999,
+        3.736134385690093e-05,
+        3.740059401025064e-05,
+        0.9991542100906372,
+        3.7361380236689e-05,
+        3.740059401025064e-05,
+        0.0005891414475627244,
+        0.9985532164573669,
+        3.730658863787539e-05
+      ],
+      "source_results": {
+        "examples/pooling/score/cohere_rerank_client.py": {
+          "case_id": "example:examples/pooling/score/cohere_rerank_client.py",
+          "official_source_sha256": "935539ac8bfdb57fb68bc25f36e2799b1368d29edd31e62ad6fdace5b0526e3f",
+          "request_indices": [
+            0,
+            1
+          ],
+          "scenarios": [
+            "CohereClient",
+            "CohereClientV2"
+          ],
+          "score_count": 6,
+          "head_input_elements": 4608,
+          "native_scores": [
+            0.9991531372070312,
+            3.736134385690093e-05,
+            3.740055763046257e-05,
+            0.9991527795791626,
+            3.736127109732479e-05,
+            3.740055763046257e-05
+          ],
+          "jittor_scores": [
+            0.9991534948348999,
+            3.736134385690093e-05,
+            3.740059401025064e-05,
+            0.9991542100906372,
+            3.7361380236689e-05,
+            3.740059401025064e-05
+          ],
+          "actual_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"
+          },
+          "actual_J_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"
+          }
+        },
+        "examples/pooling/score/rerank_api_online.py": {
+          "case_id": "example:examples/pooling/score/rerank_api_online.py",
+          "official_source_sha256": "70e66482ec95618ec3a5f98bb694ee322a2cf992222e75a24bc620256d63d4e9",
+          "request_indices": [
+            2
+          ],
+          "scenarios": [
+            "OriginalREST"
+          ],
+          "score_count": 3,
+          "head_input_elements": 2304,
+          "native_scores": [
+            0.0005886920844204724,
+            0.9985523819923401,
+            3.730655225808732e-05
+          ],
+          "jittor_scores": [
+            0.0005891414475627244,
+            0.9985532164573669,
+            3.730658863787539e-05
+          ],
+          "actual_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"
+          },
+          "actual_J_row_mapping": {
+            "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"
+          }
+        }
+      },
+      "actual_raw_arrays": [
+        {
+          "kind": "input_ids",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-0-input_ids.npy",
+          "sha256": "af961a4e35f47f8268bdbb28e66851783d51b5cfbad24f3277bf909ad8802432"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-0-positions.npy",
+          "sha256": "0d1ec24c20489dcc2cceaebff7a46dbdc5094b16ba560da2853bfdeb26b4ffdd"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-1-input_ids.npy",
+          "sha256": "5d354dd2a2cfcc1b154b3e1f8f4aef99ff3736422f6d642f3b11a50587767ac7"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-1-positions.npy",
+          "sha256": "029e6a20c81a7d340b7b722ab231d4751e1c50fcfed7403e60516e116255ff48"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-2-input_ids.npy",
+          "sha256": "4ddae3009c4b1da91d39edeb143351361f37ed90c7eec24f39b33f0e9e2563f6"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-2-positions.npy",
+          "sha256": "b739467d669479b439fe9f370dac4c0a4ed446e2c43a64facde84a3044e44dde"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-3-input_ids.npy",
+          "sha256": "1a35a7419d32544e093ac7cce4daf185891ef5640ee36c109c2ca4b010687576"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-3-positions.npy",
+          "sha256": "08a603aaef99b1f5a65bf4c227bbeb09a2969ac8f97385674b232a4463ad206f"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-4-input_ids.npy",
+          "sha256": "1e9dfecf56957696aeb0ddede76eb06e965ec472c74f24b753cbe678aa81467c"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/forward-4-positions.npy",
+          "sha256": "9236353896de9d744253c48fa2e4072dd5e164da39cf8b4e10158ba69184cc08"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-0-input.npy",
+          "sha256": "17c8dfc91303b585d9e8b4b868a287c654f6c4cbf0f22ba000bf42f651517b5d"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-0-raw.npy",
+          "sha256": "67fe336e752feb7703dcee5919a992f896d3a9ba5dcb733991199c20db770619"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-1-input.npy",
+          "sha256": "742123d8a735e20630603f68e2a637df6b9d35b10e49adaaa5174dde15e29fbb"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 1,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-1-raw.npy",
+          "sha256": "00ee86e0decae5bba8e834943c40690fd38b10cd69bf67fc4a391309b42337b1"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-2-input.npy",
+          "sha256": "ab961b8d34ba244af5ea0f2b4e0bd2b1d6a29ca2a5f1521b5d2ddaa84f3f794a"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 2,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-2-raw.npy",
+          "sha256": "58bb0adfdc60f1accc1aee19b132e6df3a33b5be06187587526b31a979e7602a"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-3-input.npy",
+          "sha256": "140f4c9321871b5d68f0641a8e6d345d628c124594690124f367bd93f3a67bdd"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 3,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-3-raw.npy",
+          "sha256": "4cb16ab517b660607edce049184ace60b547573362047cf960d37c54d2ffd60a"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-4-input.npy",
+          "sha256": "9d35fd8047dc22dfffa0b45a0eb0320e5256175da428c053d27b42989f42ba26"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 4,
+          "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/jittor_official01/head-4-raw.npy",
+          "sha256": "116492865ba89bad9ed6c12edbfb13d1fa133df945e791e8491dc01eb8a9159d"
+        }
+      ],
+      "state_payload_scope": "Jittor226 actual runtime contenthashes, no second exported fullstate arrayset",
+      "state_content_mapping": {
+        "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/ACTUAL_CROSS_GROUP_STATE_CONTENT_MAPPING.json",
+        "sha256": "39f57528469deadbe0b51ff6790dee8e287aaaa72f7149737faa3e213ae28fc3"
+      },
+      "limits": [
+        "Shutdown EngineDeadError warnings retained despite actual Core0",
+        "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved",
+        "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits",
+        "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized",
+        "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory",
+        "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim",
+        "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated",
+        "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers",
+        "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.",
+        "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.",
+        "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."
+      ],
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "l2_audit": {
+        "reference_run_id": "b_20261201_r22_native_bge_original_pair",
+        "raw_artifact": "private-evidence:support-bge-pair-independent-b-20261201-r28/RAW_BGE_PAIR_INDEPENDENT_REVIEW.json",
+        "raw_sha256": "4665cfe854f819c3b068680d82b361a1d9a6f7a832053f26fb1295918e1dd09a",
+        "outputs": {
+          "actual_score_head_inputs": {
+            "dtype": "FP32 payloads; descriptive arithmetic FP64",
+            "elements": 6912,
+            "max_abs": 0.0022771358489990234,
+            "mean_abs": 5.729674639204169e-05,
+            "p99_abs": 0.0004423663020133974,
+            "rmse": 0.00011220572147098639,
+            "relative_error": {
+              "max": 0.28750319025458576,
+              "mean": 0.00042948634374876565,
+              "denominator": "max(abs(Native),1e-12)"
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "actual_raw_score_head_outputs": {
+            "dtype": "FP32 payloads; descriptive arithmetic FP64",
+            "elements": 9,
+            "max_abs": 0.001678466796875,
+            "mean_abs": 0.00039466222127278644,
+            "p99_abs": 0.0016052627563476563,
+            "rmse": 0.0006684206117993643,
+            "relative_error": {
+              "max": 0.00023731532721266542,
+              "mean": 5.599347055638956e-05,
+              "denominator": "max(abs(Native),1e-12)"
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "complete_final_scores": {
+            "dtype": "FP32 payloads; descriptive arithmetic FP64",
+            "elements": 9,
+            "max_abs": 1.430511474609375e-06,
+            "mean_abs": 3.4135397678862017e-07,
+            "p99_abs": 1.3828277587890625e-06,
+            "rmse": 5.842868304339759e-07,
+            "relative_error": {
+              "max": 0.0007633245870705669,
+              "mean": 8.575463104811378e-05,
+              "denominator": "max(abs(Native),1e-12)"
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "rankings_equal": true,
+          "rankings": [
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              1,
+              0,
+              2
+            ]
+          ],
+          "actual_input_Token_IDs_and_positions_match": true,
+          "unique_model_inputs": 6,
+          "full_parameter_content_hashes_equal": 153,
+          "actual_nonparameter_state_content_hashes_equal": 73,
+          "source_results": {
+            "examples/pooling/score/cohere_rerank_client.py": {
+              "case_id": "example:examples/pooling/score/cohere_rerank_client.py",
+              "official_source_sha256": "935539ac8bfdb57fb68bc25f36e2799b1368d29edd31e62ad6fdace5b0526e3f",
+              "request_indices": [
+                0,
+                1
+              ],
+              "scenarios": [
+                "CohereClient",
+                "CohereClientV2"
+              ],
+              "score_count": 6,
+              "head_input_elements": 4608,
+              "native_scores": [
+                0.9991531372070312,
+                3.736134385690093e-05,
+                3.740055763046257e-05,
+                0.9991527795791626,
+                3.736127109732479e-05,
+                3.740055763046257e-05
+              ],
+              "jittor_scores": [
+                0.9991534948348999,
+                3.736134385690093e-05,
+                3.740059401025064e-05,
+                0.9991542100906372,
+                3.7361380236689e-05,
+                3.740059401025064e-05
+              ],
+              "actual_row_mapping": {
+                "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json",
+                "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"
+              },
+              "actual_J_row_mapping": {
+                "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json",
+                "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"
+              }
+            },
+            "examples/pooling/score/rerank_api_online.py": {
+              "case_id": "example:examples/pooling/score/rerank_api_online.py",
+              "official_source_sha256": "70e66482ec95618ec3a5f98bb694ee322a2cf992222e75a24bc620256d63d4e9",
+              "request_indices": [
+                2
+              ],
+              "scenarios": [
+                "OriginalREST"
+              ],
+              "score_count": 3,
+              "head_input_elements": 2304,
+              "native_scores": [
+                0.0005886920844204724,
+                0.9985523819923401,
+                3.730655225808732e-05
+              ],
+              "jittor_scores": [
+                0.0005891414475627244,
+                0.9985532164573669,
+                3.730658863787539e-05
+              ],
+              "actual_row_mapping": {
+                "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json",
+                "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"
+              },
+              "actual_J_row_mapping": {
+                "artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json",
+                "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"
+              }
+            }
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "BAAI/bge-reranker-base",
+          "model_revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+          "weight_sha256": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd",
+          "model_manifest": {
+            "artifact": "private-evidence:support-score-bge-official-pair-b2-20261201-r22/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+            "sha256": "5a8b82fd0e967d9fb1e938d468d08b37437d06ead3f92b5b3d3680d8c2afb931"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.2,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_sources": [
+            "examples/pooling/score/cohere_rerank_client.py",
+            "examples/pooling/score/rerank_api_online.py"
+          ],
+          "input": "Unchanged CohereClient v1 andClientV2 original3documents each, plus originalREST3documents;3HTTP requests/9scores;6unique packed inputs",
+          "client": "Common independent Native CPU original clients against both CUDA servers; same BGE model literals and public SDK; deployment private user+netnamespace lo:8000",
+          "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12"
+        },
+        "scope": "Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs and9raw scoreheadscalars; exact source/client/doc/TokenIDs mapping. State153param+73actualTensor hashes match; Native fullarrays only. Descriptive no numerical thresholdPASS."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -119546,6 +120536,10 @@
         "content_sha256": "657d8e86bb72f572386eec909525d698bf8b444523c64902d114aa4cbf31024f"
       },
       "7c6177e3d7442077fb2c4d0fd3ed748d44ca6a6f": {
+        "runtime_tree": "61d9a4ad60b696e6934b3c2ff079d9ed8aeb39f5",
+        "content_sha256": "151608301a212988eb5c2b1d4baac7f209de50e1b1cb998432d64e30ac66e65e"
+      },
+      "35e6e314b244bad99e4ea44577e7624071055484": {
         "runtime_tree": "61d9a4ad60b696e6934b3c2ff079d9ed8aeb39f5",
         "content_sha256": "151608301a212988eb5c2b1d4baac7f209de50e1b1cb998432d64e30ac66e65e"
       }
