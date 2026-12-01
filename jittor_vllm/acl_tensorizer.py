@@ -40,8 +40,8 @@ def original_snapshot():
     from huggingface_hub import constants, snapshot_download
     from .acl_basic import MODEL_ID, MODEL_REVISION
     from .runtime import PrerequisiteError
-    if not constants.HF_HUB_OFFLINE:
-        raise PrerequisiteError("Original OPT snapshot requires offline cache resolution")
+    from .acl_tensorizer_metadata import require_local_lookup_policy
+    require_local_lookup_policy(constants)
     root = Path(snapshot_download(repo_id=MODEL_ID, revision=MODEL_REVISION,
         local_files_only=True, ignore_patterns="*")).resolve(strict=True)
     if root.name != MODEL_REVISION:
@@ -61,8 +61,8 @@ def inspect_checkpoint(model):
     from .runtime import PrerequisiteError
     if not selected():
         raise PrerequisiteError("Tensorizer checkpoint requires the exact ACL Meta profile")
-    if not constants.HF_HUB_OFFLINE:
-        raise PrerequisiteError("Tensorizer checkpoint admission requires real offline HF cache resolution")
+    from .acl_tensorizer_metadata import require_local_lookup_policy
+    require_local_lookup_policy(constants)
     root = Path(model).expanduser().resolve(strict=True)
     if not root.is_dir():
         raise PrerequisiteError("Tensorizer model must be a local serialized checkpoint directory")

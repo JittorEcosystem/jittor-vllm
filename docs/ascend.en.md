@@ -336,3 +336,26 @@ Original private Generator warmup and source/device guards remain. CPU tests
 cover original Runner control flow, public configuration preservation and
 negative guards; ACL numerics, original sampler and Engine acceptance require
 separate device evidence.
+
+
+## Original Tensorizer serialize: metadata-only policy
+
+The original exporter calls HfApi.snapshot_download with a fresh local_dir.
+The reviewed SDK cannot fill that directory in globally offline mode, even when
+all payloads already exist in the authenticated cache. For this source-qualified
+serialize entry only, set JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY=1 and start
+with HF_HUB_OFFLINE=0 before importing Hugging Face. TRANSFORMERS_OFFLINE stays1;
+every source/model lookup retains the exact revision and local_files_only=True.
+
+The public SDK client request/response hooks admit only the fixed OPT model's
+metadata GETs and HEADs, verify the resolved commit, and refuse every artifact
+body GET. Existing caller factory/proxy/auth/transport and hooks are preserved.
+This is not an unrestricted online mode, SDK monkey patch or new download path.
+Missing payloads still fail. HF cached constants are never mutated.
+
+Use the unchanged original example/options through jittor-vllm-acl example.
+Unset the metadata flag for original deserialize and HTTP serve; those remain
+offline. No Framework/C++ source changes or new Core requirement are introduced;
+reuse only B's independently certified, source-current3b97 Core. Host acceptance
+of the public entry and original SDK cache copy is not whole Support68 or NPU
+acceptance.

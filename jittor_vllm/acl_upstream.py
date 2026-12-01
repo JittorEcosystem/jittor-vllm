@@ -80,14 +80,20 @@ def main(argv=None):
     is_example = bool(args and args[0] == "example")
     try:
         runtime._require_fresh_process()
-        values = acl_serve.launch_environment()
+        original_serialize = False
+        if is_example:
+            _, original_args = example_arguments(args)
+            modes = [value for value in original_args if value in ("serialize", "deserialize")]
+            original_serialize = modes == ["serialize"]
+        values = acl_serve.launch_environment(original_serialize=original_serialize)
         from .serve import _environ, _child_pythonpath
         from .worker import GUARD_NAME
         values[acl_async.FLAG] = "0" if is_example else "1"
         values.update(JITTOR_VLLM_SERVE="0" if is_example else "1",
                       VLLM_ENABLE_V1_MULTIPROCESSING="0" if is_example else "1",
                       VLLM_PLUGINS=GUARD_NAME+",jittor_vllm_acl")
-        with _environ(values):
+        from .acl_tensorizer_metadata import metadata_requests
+        with _environ(values), metadata_requests(original_serialize=original_serialize):
             report = preflight(args)
             if check_only:
                 print(json.dumps(report, indent=2), flush=True)
