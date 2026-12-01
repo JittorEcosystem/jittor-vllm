@@ -39,8 +39,9 @@ def test_initial_metadata_context_and_original_real_two_token_loader(tmp_path):
     init_distributed_environment(world_size=1, rank=0,
         distributed_init_method='file://'+str(tmp_path/'dist'), local_rank=0,
         backend='nccl')
-    initialize_model_parallel(tensor_model_parallel_size=1, pipeline_model_parallel_size=1)
     try:
+        with set_current_vllm_config(cfg):
+            initialize_model_parallel(tensor_model_parallel_size=1, pipeline_model_parallel_size=1)
         with set_current_vllm_config(cfg), torch.device('cuda'), torch.no_grad():
             owner = Qwen3ForCausalLM.__new__(Qwen3ForCausalLM)
             torch.nn.Module.__init__(owner)
