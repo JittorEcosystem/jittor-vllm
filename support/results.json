@@ -120125,6 +120125,736 @@
       },
       "revalidation_unique_increment": 0,
       "run_type": "Actual typed subset of configured local API maintenance process; no official node/fullmodel increment"
+    },
+    "b_20261201_r34_native_qwen_reranker_online_original": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "4c1e11cd68cb7cbe4fcea749a907bf7cc5f0ae5c",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/score/qwen3_reranker_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/score/qwen3_reranker_online.py": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One original workflow;one HTTP request/two scores,not two official nodes",
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-Reranker-0.6B",
+        "model_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "weight_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+          "sha256": "4cd94ca56483c614eb3019a7733b093283e6cd54db95e5dd0246591e0f103efa"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.2,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "official_sources": [
+          "examples/pooling/score/qwen3_reranker_online.py"
+        ],
+        "hf_overrides": {
+          "architectures": [
+            "Qwen3ForSequenceClassification"
+          ],
+          "classifier_from_token": [
+            "no",
+            "yes"
+          ],
+          "is_original_qwen3_reranker": true
+        },
+        "input": "Unchanged two independent query/document pairs, one original HTTP /score request,two scores;not a shared-query ranking",
+        "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+        "original_chat_template": {
+          "path": "examples/pooling/score/template/qwen3_reranker.jinja",
+          "sha256": "e1ee98e69aab7b2da366edf1c50efcef37e34b4a0c50fb816336213e68d9047a"
+        },
+        "tokenizer_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473"
+      },
+      "raw_artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/client/client_result.json",
+      "raw_sha256": "9b41f8b599be02991c1210674b2d07da3653c987a7900d59d6335712c2f8a635",
+      "receipt": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/receipt.json",
+        "sha256": "a988d12afad31237669f839827fe4cddb51b48742af7ed418237e15b6abdd236"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/client/client.log",
+        "sha256": "ebcbd66d26ef504d2888d17478a2a07ccece1d2f174ff8c7739f53fc92e1cebc"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/server.log",
+        "sha256": "7fabbde3afdd301bd0b860bafff5e7a1df0f8abc4bdb844bf6e6d87e9d03e1c1"
+      },
+      "actual_Manager": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/server_manager.json",
+        "sha256": "4766db46690150ded522c607aa7ff8d3904287eacb767faea9df73b4e33a1ad5"
+      },
+      "actual_outer_wait": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_outer.json",
+        "sha256": "fed4404daf891bd7c109515265937b117a0a19f95c73ec30f9043797aea846f3"
+      },
+      "namespace": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_namespace.json",
+        "sha256": "17981dcb1a9af1c1699df2221e7d2e2a5155b3bf9d08e924e24acb03503c404b"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-score-qwen-independent-b-20261201-r37/INDEPENDENT_ACTUAL_OFFICIAL_PAIR_REVIEW.json",
+        "sha256": "36e60d3ecf56ab90ff2d9668b6e6f8692683030851199c6a3567da5df76eb222"
+      },
+      "lifecycle_audit": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_ACTUAL_BACKEND_AUDIT.json",
+        "sha256": "0dcbb56dc5693a54a7b3b81a6f9e129467ff27c345c3e6415935326416456738"
+      },
+      "command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-authorized-b2-20261201-r34/server.py",
+        "serve",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-authorized-b2-20261201-r34/model",
+        "--served-model-name",
+        "Qwen/Qwen3-Reranker-0.6B",
+        "--revision",
+        "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "--tokenizer-revision",
+        "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "--hf-overrides",
+        "{\"architectures\": [\"Qwen3ForSequenceClassification\"], \"classifier_from_token\": [\"no\", \"yes\"], \"is_original_qwen3_reranker\": true}",
+        "--chat-template",
+        "/home/chk/jittor-lab/worktrees/support-qwen-online-b2-20261201-r34/upstream/vllm/examples/pooling/score/template/qwen3_reranker.jinja",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.20",
+        "--seed",
+        "7",
+        "--shutdown-timeout",
+        "30",
+        "--worker-extension-cls",
+        "bge_extension.BGEEvidence"
+      ],
+      "client_command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-authorized-b2-20261201-r34/client.py",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-authorized-b2-20261201-r34/native_official01/client",
+        "/home/chk/jittor-lab/worktrees/support-qwen-online-b2-20261201-r34"
+      ],
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "outer_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 227,
+      "actual_state_tensor_count": 169,
+      "canonical_parameters_and_state_count": 396,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "registered_buffer_count": 113,
+      "additional_private_Tensor_attr_count": 56,
+      "score_count": 2,
+      "input_Token_IDs_and_Positions_equal": true,
+      "full_score_values": [
+        0.9995911717414856,
+        0.99937903881073
+      ],
+      "actual_raw_arrays": [
+        {
+          "kind": "input_ids",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/forward-0-input_ids.npy",
+          "sha256": "995843f1577e201898314ee20d5da968270f0cd94a23c691d040f0541d2a8d05"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/forward-0-positions.npy",
+          "sha256": "5b1ed183a058cc8c6382f3bddca40c73ca955cb5fbca61a42812b8827a47e2e2"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/head-0-input.npy",
+          "sha256": "1ce7850449b8df019d6e64580b66eae4f2645c0c4026bf7aeafdae5867dfaaef"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01/head-0-raw.npy",
+          "sha256": "602daa5c7c6d884b11b511ecc514e7af8fa376fbac818c58a45445284d83ddca"
+        }
+      ],
+      "state_payload_scope": "Native full actual arrays,J contenthash only;original registered/private categories preserved",
+      "state_content_mapping": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/ACTUAL_QWEN_ONLINE_NATIVE_JITTOR_DESCRIPTIVE_COMPARISON.json",
+        "sha256": "6f1dd813a9ee891023f768759805b41ebd897f990260df90a4d37c60b812035e"
+      },
+      "limits": [
+        "Only declared FP32 TP1 V1 eager TRITON Qwen original online config; wholeScore PARTIAL33/69.",
+        "No required_conditions added;coverage_complete remainsfalse under unchanged source-case validator.",
+        "Native actual4c1e11cd and J actual4df81021 remain distinct; future current-version review needs independent product-impact proof.",
+        "Native physical batch[2,1024], J two[1,1024]; logical request/TokenID/position matching does not claim same physical batch.",
+        "Native113registered+56private versusJ1registered+168private retained;396canonical parameters/state content matches do not fix Framework buffer registry.",
+        "Native full arrays once;J actual complete contenthash only.",
+        "Pooling raw score-head captured; no generation Raw/Processed logits, output-token sampling or modelwide hidden/KV capture.",
+        "D2H observer synchronization precludes observer-free performance claims; no new numerical tolerance.",
+        "Both shutdown EngineDeadError warnings retained; actual independent Core exit0.",
+        "Original J zero-request meta initialization failure preserved; fixed local initial discard context does not implement Framework meta.",
+        "Other dedicated models/media and hardcoded offline .92 budget remain separate gaps."
+      ],
+      "source_results": {
+        "examples/pooling/score/qwen3_reranker_online.py": {
+          "case_id": "example:examples/pooling/score/qwen3_reranker_online.py",
+          "official_source_sha256": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f",
+          "request_indices": [
+            0
+          ],
+          "scenarios": [
+            "OriginalTwoQueryDocumentPairs"
+          ],
+          "score_count": 2,
+          "head_input_elements": 2048,
+          "native_scores": [
+            0.9995911717414856,
+            0.99937903881073
+          ],
+          "jittor_scores": [
+            0.9995929598808289,
+            0.9993777275085449
+          ],
+          "actual_row_mapping": {
+            "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "0dcbb56dc5693a54a7b3b81a6f9e129467ff27c345c3e6415935326416456738"
+          },
+          "actual_J_row_mapping": {
+            "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "b82c96edb5850756278af2f539028853cd2cee141f7a3c36954b7bdc84330e10"
+          }
+        }
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/FROZEN_NATIVE_SUCCESS_JITTOR_FIRST_ERROR_MANIFEST.json",
+        "sha256": "6ffcdc2de375ffce882f3becd07c9f0bc4c3660302e0ecd088c9b1e0ea4cb1d8"
+      },
+      "actual_physical_head_batches": {
+        "input": [
+          [
+            2,
+            1024
+          ]
+        ],
+        "raw": [
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    "b_20261201_r38_jittor_qwen_reranker_online_original02": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "4df81021bc73040be0a6d6811b245ef72671ace5",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "official_examples": [
+        "examples/pooling/score/qwen3_reranker_online.py"
+      ],
+      "official_source_sha256": {
+        "examples/pooling/score/qwen3_reranker_online.py": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f"
+      },
+      "collected": [],
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passed_count_scope": "One original workflow;one HTTP request/two scores,not two official nodes",
+      "exit_code": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-Reranker-0.6B",
+        "model_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "weight_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+        "model_manifest": {
+          "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+          "sha256": "4cd94ca56483c614eb3019a7733b093283e6cd54db95e5dd0246591e0f103efa"
+        },
+        "dtype": "float32",
+        "tp": 1,
+        "seed": 7,
+        "enforce_eager": true,
+        "attention_backend": "TRITON_ATTN",
+        "runner": "pooling",
+        "use_v2_model_runner": false,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.2,
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+        "official_sources": [
+          "examples/pooling/score/qwen3_reranker_online.py"
+        ],
+        "hf_overrides": {
+          "architectures": [
+            "Qwen3ForSequenceClassification"
+          ],
+          "classifier_from_token": [
+            "no",
+            "yes"
+          ],
+          "is_original_qwen3_reranker": true
+        },
+        "input": "Unchanged two independent query/document pairs, one original HTTP /score request,two scores;not a shared-query ranking",
+        "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+        "original_chat_template": {
+          "path": "examples/pooling/score/template/qwen3_reranker.jinja",
+          "sha256": "e1ee98e69aab7b2da366edf1c50efcef37e34b4a0c50fb816336213e68d9047a"
+        },
+        "tokenizer_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473"
+      },
+      "raw_artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/client/client_result.json",
+      "raw_sha256": "538b354ea18542f69bc23d576823c019abec3d479928be985e1b61dac04e8fc5",
+      "receipt": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/receipt.json",
+        "sha256": "691ddd9b800dcead2f795c94ad3a0fa9947d99982e66a50c100f1fc2af61ae61"
+      },
+      "stdout": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/client/client.log",
+        "sha256": "cd81516b298f78a581c81f9d7288eebad09f7f3576ba09b7d21a85d8810f5ca8"
+      },
+      "server_stdout": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/server.log",
+        "sha256": "b2aa72986c99c2b8187678ac33340e86cd182a34c8c1354ab917d428919ae713"
+      },
+      "actual_Manager": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/server_manager.json",
+        "sha256": "7c10e2e5a14564ee8861176d0fcb6df17c5d4cdd04c27b44bb5d63977ae4bd74"
+      },
+      "actual_outer_wait": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_outer.json",
+        "sha256": "9f702a6ac9f9bd0aa994d206db05b673ddf07a88f2119b51cc6dca243ecab313"
+      },
+      "namespace": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_namespace.json",
+        "sha256": "4821cd0b669c258bbda14037186bace949c60f35d6419b791a96a2de26f280fa"
+      },
+      "complete_audit": {
+        "artifact": "private-evidence:support-score-qwen-independent-b-20261201-r37/INDEPENDENT_ACTUAL_OFFICIAL_PAIR_REVIEW.json",
+        "sha256": "36e60d3ecf56ab90ff2d9668b6e6f8692683030851199c6a3567da5df76eb222"
+      },
+      "lifecycle_audit": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_ACTUAL_BACKEND_AUDIT.json",
+        "sha256": "b82c96edb5850756278af2f539028853cd2cee141f7a3c36954b7bdc84330e10"
+      },
+      "command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/jittor_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-candidate-b2-20261201-r38/server.py",
+        "serve",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-candidate-b2-20261201-r38/model",
+        "--served-model-name",
+        "Qwen/Qwen3-Reranker-0.6B",
+        "--revision",
+        "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "--tokenizer-revision",
+        "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+        "--hf-overrides",
+        "{\"architectures\": [\"Qwen3ForSequenceClassification\"], \"classifier_from_token\": [\"no\", \"yes\"], \"is_original_qwen3_reranker\": true}",
+        "--chat-template",
+        "/home/chk/jittor-lab/worktrees/support-qwen-reranker-fix-b2-20261201-r35/upstream/vllm/examples/pooling/score/template/qwen3_reranker.jinja",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--runner",
+        "pooling",
+        "--dtype",
+        "float32",
+        "--tensor-parallel-size",
+        "1",
+        "--enforce-eager",
+        "--attention-config",
+        "{\"backend\":\"TRITON_ATTN\"}",
+        "--max-model-len",
+        "512",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "512",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--gpu-memory-utilization",
+        "0.20",
+        "--seed",
+        "7",
+        "--shutdown-timeout",
+        "30",
+        "--worker-extension-cls",
+        "bge_extension.BGEEvidence"
+      ],
+      "client_command": [
+        "/home/chk/jittor-lab/_state/support-current-ray-wheel-mode-correct-private-execution-views-b1-r2520/native_venv/bin/python",
+        "-B",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-candidate-b2-20261201-r38/client.py",
+        "/home/chk/jittor-lab/_state/support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/client",
+        "/home/chk/jittor-lab/worktrees/support-qwen-reranker-fix-b2-20261201-r35"
+      ],
+      "client_exit_code": 0,
+      "owner_exit_code": 0,
+      "outer_exit_code": 0,
+      "Core_exit_codes": [
+        0
+      ],
+      "all_owned_Core_gone": true,
+      "parameter_count": 227,
+      "actual_state_tensor_count": 169,
+      "canonical_parameters_and_state_count": 396,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "parameter_dtypes": [
+        "torch.float32"
+      ],
+      "registered_buffer_count": 1,
+      "additional_private_Tensor_attr_count": 168,
+      "score_count": 2,
+      "input_Token_IDs_and_Positions_equal": true,
+      "full_score_values": [
+        0.9995929598808289,
+        0.9993777275085449
+      ],
+      "actual_raw_arrays": [
+        {
+          "kind": "input_ids",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/forward-0-input_ids.npy",
+          "sha256": "4d6e72da245f5bfc730a17c5cbc2ed8b6ee8bc7f7388e30ff146d52f5ab66e7f"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/forward-0-positions.npy",
+          "sha256": "4e6a33fc86a46c703a3fdcf461018c2305a3578d9aabe7f9ef7747c5cf8cbf1e"
+        },
+        {
+          "kind": "input_ids",
+          "forward_index": 1,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/forward-1-input_ids.npy",
+          "sha256": "5623b04fa9559e3e6d85c8df549dec4398eafdadf3341c90f2e981276679e2e4"
+        },
+        {
+          "kind": "positions",
+          "forward_index": 1,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/forward-1-positions.npy",
+          "sha256": "2567027550821b0205b34da0a47eea2256bb5037c08684604a19c30728535fa7"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/head-0-input.npy",
+          "sha256": "3d108f389ce423495839a7609f1f7d857de419974830d85f7cb0cf30e88d85b6"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 0,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/head-0-raw.npy",
+          "sha256": "dd830eae8f1898511e3abd46f94338497e3323f8e2692e4f5555b28009b50c54"
+        },
+        {
+          "kind": "head_input",
+          "head_index": 1,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/head-1-input.npy",
+          "sha256": "0c4eede9febb2f0b16187dc401d594a8e9258634b93bd2f2df5a703037767ab3"
+        },
+        {
+          "kind": "head_raw_output",
+          "head_index": 1,
+          "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02/head-1-raw.npy",
+          "sha256": "1b4b4fc13365826f62f3eb1c2575089aa6c5c4b6cd5456ba6550f4e39fd796d4"
+        }
+      ],
+      "state_payload_scope": "Native full actual arrays,J contenthash only;original registered/private categories preserved",
+      "state_content_mapping": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/ACTUAL_QWEN_ONLINE_NATIVE_JITTOR_DESCRIPTIVE_COMPARISON.json",
+        "sha256": "6f1dd813a9ee891023f768759805b41ebd897f990260df90a4d37c60b812035e"
+      },
+      "limits": [
+        "Only declared FP32 TP1 V1 eager TRITON Qwen original online config; wholeScore PARTIAL33/69.",
+        "No required_conditions added;coverage_complete remainsfalse under unchanged source-case validator.",
+        "Native actual4c1e11cd and J actual4df81021 remain distinct; future current-version review needs independent product-impact proof.",
+        "Native physical batch[2,1024], J two[1,1024]; logical request/TokenID/position matching does not claim same physical batch.",
+        "Native113registered+56private versusJ1registered+168private retained;396canonical parameters/state content matches do not fix Framework buffer registry.",
+        "Native full arrays once;J actual complete contenthash only.",
+        "Pooling raw score-head captured; no generation Raw/Processed logits, output-token sampling or modelwide hidden/KV capture.",
+        "D2H observer synchronization precludes observer-free performance claims; no new numerical tolerance.",
+        "Both shutdown EngineDeadError warnings retained; actual independent Core exit0.",
+        "Original J zero-request meta initialization failure preserved; fixed local initial discard context does not implement Framework meta.",
+        "Other dedicated models/media and hardcoded offline .92 budget remain separate gaps."
+      ],
+      "source_results": {
+        "examples/pooling/score/qwen3_reranker_online.py": {
+          "case_id": "example:examples/pooling/score/qwen3_reranker_online.py",
+          "official_source_sha256": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f",
+          "request_indices": [
+            0
+          ],
+          "scenarios": [
+            "OriginalTwoQueryDocumentPairs"
+          ],
+          "score_count": 2,
+          "head_input_elements": 2048,
+          "native_scores": [
+            0.9995911717414856,
+            0.99937903881073
+          ],
+          "jittor_scores": [
+            0.9995929598808289,
+            0.9993777275085449
+          ],
+          "actual_row_mapping": {
+            "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "0dcbb56dc5693a54a7b3b81a6f9e129467ff27c345c3e6415935326416456738"
+          },
+          "actual_J_row_mapping": {
+            "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_ACTUAL_BACKEND_AUDIT.json",
+            "sha256": "b82c96edb5850756278af2f539028853cd2cee141f7a3c36954b7bdc84330e10"
+          }
+        }
+      },
+      "frozen_manifest": {
+        "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/FINAL_SOURCE_CANDIDATE_FILE_MANIFEST.json",
+        "sha256": "a9e69a35b29afc63a244c0383e7f24b004a106eb1551452284e47264e04dd688"
+      },
+      "actual_physical_head_batches": {
+        "input": [
+          [
+            1,
+            1024
+          ],
+          [
+            1,
+            1024
+          ]
+        ],
+        "raw": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+      "all_parameters_jittor_vars": true,
+      "namespace_owner_active_verified": true,
+      "l2_audit": {
+        "reference_run_id": "b_20261201_r34_native_qwen_reranker_online_original",
+        "raw_artifact": "private-evidence:support-score-qwen-independent-b-20261201-r37/INDEPENDENT_ACTUAL_OFFICIAL_PAIR_REVIEW.json",
+        "raw_sha256": "36e60d3ecf56ab90ff2d9668b6e6f8692683030851199c6a3567da5df76eb222",
+        "outputs": {
+          "actual_score_head_inputs": {
+            "dtype": "FP32 payloads;descriptive arithmetic FP64",
+            "elements": 2048,
+            "max_abs": 0.01453399658203125,
+            "mean_abs": 0.0011353224870154222,
+            "p99_abs": 0.004366722106933592,
+            "rmse": 0.0015458669066711532,
+            "relative_error": {
+              "max": 31.098039452858348,
+              "mean": 0.023284773693983643,
+              "denominator": "max(abs(Native),1e-12)"
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "actual_raw_score_head_outputs": {
+            "dtype": "FP32 payloads;descriptive arithmetic FP64",
+            "elements": 2,
+            "max_abs": 0.0043315887451171875,
+            "mean_abs": 0.003182649612426758,
+            "p99_abs": 0.004308609962463379,
+            "rmse": 0.0033836843360614518,
+            "relative_error": {
+              "max": 0.0005552108407667044,
+              "mean": 0.00041532250319132637,
+              "denominator": "max(abs(Native),1e-12)"
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "complete_final_scores": {
+            "dtype": "FP32 payloads;descriptive arithmetic FP64",
+            "elements": 2,
+            "max_abs": 1.7881393432617188e-06,
+            "mean_abs": 1.5497207641601562e-06,
+            "p99_abs": 1.7833709716796876e-06,
+            "rmse": 1.5679534003693945e-06,
+            "relative_error": {
+              "max": 1.7888706841482266e-06,
+              "mean": 1.5504938214569986e-06,
+              "denominator": "max(abs(Native),1e-12)"
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "actual_input_Token_IDs_and_positions_match": true,
+          "unique_model_inputs": 2,
+          "complete_input_Token_lengths": [
+            85,
+            104
+          ],
+          "full_parameter_content_hashes_equal": 227,
+          "actual_nonparameter_state_content_hashes_equal": 169,
+          "physical_batches_equal": false,
+          "source_results": {
+            "examples/pooling/score/qwen3_reranker_online.py": {
+              "case_id": "example:examples/pooling/score/qwen3_reranker_online.py",
+              "official_source_sha256": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f",
+              "request_indices": [
+                0
+              ],
+              "scenarios": [
+                "OriginalTwoQueryDocumentPairs"
+              ],
+              "score_count": 2,
+              "head_input_elements": 2048,
+              "native_scores": [
+                0.9995911717414856,
+                0.99937903881073
+              ],
+              "jittor_scores": [
+                0.9995929598808289,
+                0.9993777275085449
+              ],
+              "actual_row_mapping": {
+                "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_ACTUAL_BACKEND_AUDIT.json",
+                "sha256": "0dcbb56dc5693a54a7b3b81a6f9e129467ff27c345c3e6415935326416456738"
+              },
+              "actual_J_row_mapping": {
+                "artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_ACTUAL_BACKEND_AUDIT.json",
+                "sha256": "b82c96edb5850756278af2f539028853cd2cee141f7a3c36954b7bdc84330e10"
+              }
+            }
+          }
+        },
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-Reranker-0.6B",
+          "model_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+          "weight_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+          "model_manifest": {
+            "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+            "sha256": "4cd94ca56483c614eb3019a7733b093283e6cd54db95e5dd0246591e0f103efa"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.2,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_sources": [
+            "examples/pooling/score/qwen3_reranker_online.py"
+          ],
+          "hf_overrides": {
+            "architectures": [
+              "Qwen3ForSequenceClassification"
+            ],
+            "classifier_from_token": [
+              "no",
+              "yes"
+            ],
+            "is_original_qwen3_reranker": true
+          },
+          "input": "Unchanged two independent query/document pairs, one original HTTP /score request,two scores;not a shared-query ranking",
+          "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+          "original_chat_template": {
+            "path": "examples/pooling/score/template/qwen3_reranker.jinja",
+            "sha256": "e1ee98e69aab7b2da366edf1c50efcef37e34b4a0c50fb816336213e68d9047a"
+          },
+          "tokenizer_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473"
+        },
+        "scope": "One complete unchanged official Qwen online workflow/two independent query-document pairs. Exact input tokens/positions,2048 logical head-input elements,two raw score-head scalars/two final scores;descriptive no new numerical threshold. Physical Nativebatch2/Jbatch1+1 preserved."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
