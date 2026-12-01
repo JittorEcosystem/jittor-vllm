@@ -14122,28 +14122,167 @@
       "catalog_refs": [
         "example:examples/pooling/score/qwen3_reranker_online.py"
       ],
-      "status": "unverified",
+      "status": "partial",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "4df81021bc73040be0a6d6811b245ef72671ace5",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "backend": "cuda",
+        "physical_device": "GPU5",
+        "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+        "vllm": "0.29.0"
+      },
+      "models": [
+        "Qwen/Qwen3-Reranker-0.6B"
+      ],
+      "parameters": {
+        "dtype": "float32",
+        "input": [
+          "OriginalTwoQueryDocumentPairs"
+        ],
+        "score_count": 2,
+        "tp": 1,
+        "selected_source": "examples/pooling/score/qwen3_reranker_online.py",
+        "config_identity": {
+          "model": "Qwen/Qwen3-Reranker-0.6B",
+          "model_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+          "weight_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+          "model_manifest": {
+            "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/MODEL_IDENTITY_AND_TOKENIZER_READY.json",
+            "sha256": "4cd94ca56483c614eb3019a7733b093283e6cd54db95e5dd0246591e0f103efa"
+          },
+          "dtype": "float32",
+          "tp": 1,
+          "seed": 7,
+          "enforce_eager": true,
+          "attention_backend": "TRITON_ATTN",
+          "runner": "pooling",
+          "use_v2_model_runner": false,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "gpu_memory_utilization": 0.2,
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+          "official_sources": [
+            "examples/pooling/score/qwen3_reranker_online.py"
+          ],
+          "hf_overrides": {
+            "architectures": [
+              "Qwen3ForSequenceClassification"
+            ],
+            "classifier_from_token": [
+              "no",
+              "yes"
+            ],
+            "is_original_qwen3_reranker": true
+          },
+          "input": "Unchanged two independent query/document pairs, one original HTTP /score request,two scores;not a shared-query ranking",
+          "GPU_UUID": "GPU-277865ed-11fb-09e3-ecba-4d9228a1dd12",
+          "original_chat_template": {
+            "path": "examples/pooling/score/template/qwen3_reranker.jinja",
+            "sha256": "e1ee98e69aab7b2da366edf1c50efcef37e34b4a0c50fb816336213e68d9047a"
+          },
+          "tokenizer_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473"
+        },
+        "actual_physical_head_batches": {
+          "Native": {
+            "input": [
+              [
+                2,
+                1024
+              ]
+            ],
+            "raw": [
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          "Jittor": {
+            "input": [
+              [
+                1,
+                1024
+              ],
+              [
+                1,
+                1024
+              ]
+            ],
+            "raw": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          "logical_aggregate_only": {
+            "input": [
+              2,
+              1024
+            ],
+            "raw": [
+              2,
+              1
+            ]
+          }
+        }
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/score/qwen3_reranker_online.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": "Independent Native CUDA original checkpoint/tokens/publicconfig and actual no/yes row-difference classifier",
+      "tolerances": {
+        "mode": "descriptive",
+        "criterion": "All existing descriptive metrics retained;no added numerical threshold"
+      },
+      "device_execution": {
+        "parameter_count": 227,
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "parameter_dtypes": [
+          "torch.float32"
+        ],
+        "all_parameters_jittor_vars": true,
+        "fallback_count": 0,
+        "owner_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [
-        "CUDA NOT_RUN prerequisite: trueQwen3-Reranker/seqclscheckpoint andtemplate; absent; sharedzeroKV. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
-        "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+      "evidence": [
+        {
+          "run_id": "b_20261201_r38_jittor_qwen_reranker_online_original02",
+          "reference_run_id": "b_20261201_r34_native_qwen_reranker_online_original",
+          "source_request_indices": [
+            0
+          ],
+          "artifact": "private-evidence:support-score-qwen-independent-b-20261201-r37/INDEPENDENT_ACTUAL_OFFICIAL_PAIR_REVIEW.json",
+          "sha256": "36e60d3ecf56ab90ff2d9668b6e6f8692683030851199c6a3567da5df76eb222"
+        }
       ],
-      "owner": null,
-      "reviewed_at": null,
+      "limitations": [
+        "Only declared FP32 TP1 V1 eager TRITON Qwen original online config; wholeScore PARTIAL33/69.",
+        "No required_conditions added;coverage_complete remainsfalse under unchanged source-case validator.",
+        "Native actual4c1e11cd and J actual4df81021 remain distinct; future current-version review needs independent product-impact proof.",
+        "Native physical batch[2,1024], J two[1,1024]; logical request/TokenID/position matching does not claim same physical batch.",
+        "Native113registered+56private versusJ1registered+168private retained;396canonical parameters/state content matches do not fix Framework buffer registry.",
+        "Native full arrays once;J actual complete contenthash only.",
+        "Pooling raw score-head captured; no generation Raw/Processed logits, output-token sampling or modelwide hidden/KV capture.",
+        "D2H observer synchronization precludes observer-free performance claims; no new numerical tolerance.",
+        "Both shutdown EngineDeadError warnings retained; actual independent Core exit0.",
+        "Original J zero-request meta initialization failure preserved; fixed local initial discard context does not implement Framework meta.",
+        "Other dedicated models/media and hardcoded offline .92 budget remain separate gaps."
+      ],
+      "owner": "Agent B",
+      "reviewed_at": "2026-12-01",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -14152,13 +14291,57 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "partial",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b_20261201_r38_jittor_qwen_reranker_online_original02",
+          "coverage_complete": false,
+          "l1_status": "PASS_COMPLETE_ORIGINAL_QWEN_RERANKER_DECLARED_FP32_CONFIGURATION",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "Two scores,two raw head outputs,2048 actual head inputs,logical request/TokenID/position mapping;physical batching retained separately"
+          },
+          "selection": {
+            "reason": "Authorized dedicated checkpoint and independently reviewed initial-head-only fix permit complete original request",
+            "target_level": "L2",
+            "command": "Unchanged qwen3_reranker_online.py complete main against FP32 TP1 V1 eager TRITON public server with original template/no-yes conversion",
+            "reference_command": "Same unchanged source/checkpoint/tokenizer/inputs/publicconfig Native CUDA actual4c"
+          }
         },
         "rocm": {
           "status": "unverified"
         },
         "ascend": {
           "status": "unverified"
+        }
+      },
+      "historical_evidence": [],
+      "historical_limitations": {
+        "status": "HISTORICAL_RESOLVED_BY_THIS_PAIR",
+        "original_limitations": [
+          "CUDA NOT_RUN prerequisite: trueQwen3-Reranker/seqclscheckpoint andtemplate; absent; sharedzeroKV. E5 does not replace the specialized workflow; no repeated model/Core/meta failure experiment.",
+          "Per-source prerequisite evidence: private-evidence:support-score-resume-readonly-b2-r180/SCORE_RECOVERY_16_SOURCE_INDEX.json"
+        ],
+        "original_case_snapshot": {
+          "artifact": "private-evidence:support-score-qwen-source-registration-prep-b2-20261201-r39/ORIGINAL_QWEN_ONLINE_CASE_SNAPSHOT.json",
+          "sha256": "f462d15abd90ae796b64453c7b9f40706cafa89d454a58ea92804d51aede4690"
+        },
+        "reason": "Model prerequisite and discarded initial head scope resolved by authorized assets and independently reviewed code;original failure immutable",
+        "prior_Jittor_initialization_attempt": {
+          "actual_adapter_SHA": "4c1e11cd68cb7cbe4fcea749a907bf7cc5f0ae5c",
+          "receipt": {
+            "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/jittor_official01/receipt.json",
+            "sha256": "f1bbab0dfc602976c72d9231a8f1df39cf8c5db9a623c4725a8ce1ad5d2527a3"
+          },
+          "server_log": {
+            "artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/jittor_official01/server.log",
+            "sha256": "86a8a433ada7dce5ccf1c8bad3406625e74e54df4a28b7e81d3416b75838bfd0"
+          },
+          "completed_requests": 0,
+          "L1": "NOT_RUN_INITIALIZATION_FAILURE",
+          "L2": "NOT_COLLECTED",
+          "reason": "Original vLLM discarded-head .to(meta) unsupported by Framework;local initial-head guard repair inPR235,not global Framework fix"
         }
       }
     },
