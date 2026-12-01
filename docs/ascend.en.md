@@ -395,3 +395,32 @@ clients decode the bytes through the original decoder. General Framework
 Tensor.to(FP8) remains explicitly unsupported: wire encoding is not FP8 compute
 support. Real model serving, Matryoshka and every complete Support contract
 still require independent evidence.
+
+
+### Experimental V2 trace components
+
+An explicit `JITTOR_VLLM_TRACE_REPLAY_COMPONENT=1` profile enables pinned
+vLLM 0.29 request-state, sampling-metadata, greedy sampling, trace-token override,
+selected-token logprob/rank and sampled/rejected-count adapters on an activated
+CPU or explicit ACL frontend. Module/distribution pairing, original source SHA,
+loaded callable identity, actual frontend ownership and current Core are checked.
+ACL operands must also pass the existing SDK-backed Tensor residency guard.
+Default and CUDA paths are unchanged.
+
+Host metadata owns a real writable DataView allocation. Publication produces a
+distinct synchronized backend snapshot; it does not advertise UVA or zero-copy
+CPU/device aliasing. Pending row writes preserve other device-updated rows.
+The original RequestState and Sampler methods retain request mapping,
+chunked-prefill counts and trace application before selected-token logprobs.
+
+Real CPU regression records a small model's decode tokens through the original
+Msgpack encoder, reads the saved trace and forces those tokens in the original
+V2 Sampler. A separate prescribed trace changes subsequent real model inputs;
+logits, logprobs and ranks are checked against Native Torch. This is a component
+regression, not the original OPT model or full V2 Engine acceptance.
+
+Nonzero temperature still fails explicitly: stateless Philox Gumbel and draft
+cache sampling are not implemented by this profile. Formal warmup is not
+skipped. Existing V2 Engine admission remains closed; the original Support58
+example must not be submitted as ready for complete acceptance yet. No
+Generator, asynchronous UVA, graph or NPU capability is implied.

@@ -315,3 +315,27 @@ CPU FP16/BF16/FP32 Tensor。算法与固定 Native Torch 2.13.0+cpu 的舍入、
 实际 Native Torch 客户端使用原始解码器读取 FP8 字节。框架通用
 Tensor.to(FP8) 仍明确不支持；服务端线格式编码不代表 FP8 计算能力。
 真实模型服务、Matryoshka 和相应完整 Support 合同仍须分别取得证据。
+
+
+### 实验性 V2 trace 组件
+
+显式设置 `JITTOR_VLLM_TRACE_REPLAY_COMPONENT=1` 后，在已激活的 CPU 或明确
+选择 ACL 的前端接入固定 vLLM 0.29 的请求状态、采样元数据、greedy 采样、
+trace token 覆盖、选中 token 的 logprob/rank 及采样/拒绝计数。检查发行与
+模块版本、原件 SHA、已加载调用对象、前端所有权及当前 Core。ACL 操作数还
+必须通过已有 SDK 认证的 Tensor 驻留检查。默认及 CUDA 路径不变。
+
+Host 元数据持有真实可写 DataView allocation；发布后是明确同步的独立后端
+快照，不宣称 UVA 或 CPU/设备零拷贝别名。分行暂存写入保留其他设备已更新的行。
+原始 RequestState 与 Sampler 方法保留请求映射、分块 prefill 计数及先覆盖
+trace token、再计算其真实 logprob 的顺序。
+
+真实 CPU 回归将小模型实际生成的 token 经原始 Msgpack 编码器保存并读回，
+在原 V2 Sampler 中强制重放；另一条指定 trace 会改变后续真实模型输入。
+logits、logprob 和 rank 对照 Native Torch。这是组件回归，不能代替原 OPT
+模型、完整 V2 Engine 或第58组官方验收。
+
+非零 temperature 仍明确失败：本配置尚未实现无状态 Philox Gumbel 或 draft
+cache 采样，不跳过正式 warmup。现有 V2 Engine 准入继续关闭，原第58组示例
+尚不能交付为完整可验收工作流。不因此宣称 Generator、异步 UVA、图或 NPU
+能力已通过。

@@ -209,6 +209,73 @@
           "torch/include/torch/headeronly/util/Float8_e5m2.h": "602101d6f81fe6b478daa61073a5685f3e3ac1e701b657c697945b5d246b05e3"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/trace_replay.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_TRACE_REPLAY_COMPONENT",
+        "METRIC_MODULE": "vllm.v1.worker.gpu.metrics.logits",
+        "METRIC_SOURCE_SHA256": "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89",
+        "SOURCES": {
+          "vllm.v1.worker.gpu.input_batch": "3929c92e42ae90e4410bb4537dcbdcd171a662e44afc1189a9a3e19037a84410",
+          "vllm.v1.worker.gpu.sample.gumbel": "3ec1df510bdad13e8b0a457b5b67c98affdf6e57369e56cb471246cc8f40dd34",
+          "vllm.v1.worker.gpu.states": "99418f5df43ca612ded72609fee011620b065b2cab2f249ccb387096bf4ae71a",
+          "vllm.v1.worker.gpu.sample.trace_replay": "d2a7d3b3b55379efabe4740a4b7f14030126dc11be36f6ea974164ce42316a50",
+          "vllm.v1.worker.gpu.sample.logprob": "f47479a818192acb6b297c79fa67a3b2f9820e3492a394d5adda777e9b7c832e"
+        },
+        "BACKING_SPECS": {
+          "vllm.v1.worker.gpu.sample.bad_words": {
+            "BadWordsState": [
+              1,
+              2,
+              1
+            ]
+          },
+          "vllm.v1.worker.gpu.sample.logit_bias": {
+            "LogitBiasState": [
+              5,
+              4,
+              5
+            ]
+          },
+          "vllm.v1.worker.gpu.sample.logprob": {
+            "LogprobTokenIdsState": [
+              1,
+              1,
+              1
+            ]
+          },
+          "vllm.v1.worker.gpu.sample.penalties": {
+            "PenaltiesState": [
+              3,
+              0,
+              4
+            ]
+          },
+          "vllm.v1.worker.gpu.sample.states": {
+            "SamplingStates": [
+              5,
+              0,
+              7
+            ]
+          },
+          "vllm.v1.worker.gpu.sample.thinking_budget": {
+            "ThinkingBudgetState": [
+              1,
+              0,
+              2
+            ]
+          }
+        },
+        "BACKING_SOURCES": {
+          "vllm.v1.worker.gpu.sample.bad_words": "8d3cbd5613398260314d94739d8ee0e1ac0c22abf2f960f541d3c0d4e39d360b",
+          "vllm.v1.worker.gpu.sample.logit_bias": "9e80a3fe6f3c7474723408cfff52183f4585fdeedd9c2312843ee98d0b12724c",
+          "vllm.v1.worker.gpu.sample.logprob": "f47479a818192acb6b297c79fa67a3b2f9820e3492a394d5adda777e9b7c832e",
+          "vllm.v1.worker.gpu.sample.penalties": "46c29434caf5f415129ef4a9bb2b8d4f62d2765596e3e07f73ad2b198c7def1b",
+          "vllm.v1.worker.gpu.sample.states": "4e3671f93695ba5a48fad7d2d13beb231ac8741034904ed5a15d9f7b9b86662e",
+          "vllm.v1.worker.gpu.sample.thinking_budget": "020513e1d3406f367de6ad995a95055008fd0c28f2873647e8283c9870e22404"
+        }
+      }
     }
   ],
   "framework_prerequisites": {
@@ -313,6 +380,16 @@
     "activation_launcher": "jittor-vllm-acl",
     "loader_replaced": false,
     "checkpoint_identity": "config/tokenizer equal to pinned real offline OPT HF snapshot; original Tensorizer reads real model.tensors",
+    "NPU_validated": false
+  },
+  "experimental_v2_trace_components": {
+    "opt_in": "JITTOR_VLLM_TRACE_REPLAY_COMPONENT=1",
+    "framework_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+    "scope": "original V2 RequestState, Sampler, trace-token override, logprobs and explicit metadata publication; real backend operations",
+    "storage": "real shared CPU DataView and distinct explicitly synchronized device snapshot; not UVA",
+    "sampling": "greedy only; nonzero temperature/stateless Philox/draft cache explicitly unsupported",
+    "V2_Engine_admitted": false,
+    "Support58_acceptance": false,
     "NPU_validated": false
   }
 }
