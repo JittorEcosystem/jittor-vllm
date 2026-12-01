@@ -2,7 +2,9 @@
 
 No model, pooler, warmup, request, response encoder or Torch namespace is
 replaced. The matched Framework supplies genuine meta storage for vLLM's
-unchanged no_init_weights path; the legacy retirement hook is not needed.
+source-qualified no_init_weights path. The two value-discarding transfers
+use the real public Module.to_empty(meta) protocol; legacy reference-only
+retirement is not used.
 """
 import os
 

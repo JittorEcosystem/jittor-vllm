@@ -18,6 +18,7 @@ HOST_FILES = frozenset((
     'tests/test_acl_jina_contract.py',
     'tests/test_msgpack_tensor_contract.py',
     'tests/test_acl_tensorizer_metadata.py',
+    'tests/test_acl_pooling_meta.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
     'tests/test_serve.py',
@@ -74,6 +75,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_layers.py',
     'tests/test_logprob_boundary.py',
     'tests/test_multigpu_metadata.py',
+    'tests/test_acl_pooling_meta_runtime.py',
     'tests/test_acl_jina_runtime.py',
     'tests/test_msgpack_tensor_runtime.py',
     'tests/test_repetition_penalties.py',
@@ -89,7 +91,8 @@ RUNTIME_FILES = frozenset((
 
 
 def inventory():
-    files = {path.relative_to(ROOT).as_posix()
+    files = {
+path.relative_to(ROOT).as_posix()
              for base in (ROOT / "tests", ROOT / "jittor_vllm")
              for path in base.rglob("test_*.py")}
     known = HOST_FILES | RUNTIME_FILES

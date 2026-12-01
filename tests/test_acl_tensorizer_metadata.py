@@ -117,3 +117,27 @@ def test_rejected_method_host_path_are_visible_without_credentials_or_query():
     with pytest.raises(runtime.PrerequisiteError)as error:policy.request(request)
     assert "GET huggingface.co/facebook/opt-125m/resolve/main/model.safetensors"in str(error.value)
     assert "never-log-this"not in str(error.value)and "secret"not in str(error.value)
+
+
+def test_optional_tokenizer_tree_is_immutable_and_sdk_404_is_preserved():
+    from huggingface_hub.errors import RemoteEntryNotFoundError
+    from huggingface_hub.utils import hf_raise_for_status
+    policy=api.MetadataPolicy()
+    request=httpx2.Request('GET','https://huggingface.co/api/models/facebook/opt-125m/tree/main/additional_chat_templates?recursive=false&expand=false')
+    policy.request(request)
+    assert request.url.path=='/api/models/facebook/opt-125m/tree/'+MODEL_REVISION+'/additional_chat_templates'
+    assert request.url.query==b'recursive=false&expand=false'
+    response=httpx2.Response(404,request=request,headers={'X-Error-Code':'EntryNotFound'},json={'error':'Entry not found'})
+    policy.response(response)
+    assert policy.responses[-1]['status']==404
+    with pytest.raises(RemoteEntryNotFoundError):hf_raise_for_status(response)
+
+
+@pytest.mark.parametrize('path',[
+    '/api/models/facebook/opt-125m/tree/main/additional_chat_templates/file.jinja',
+    '/api/models/facebook/opt-125m/tree/main/foreign_directory',
+    '/api/models/facebook/opt-125m/tree/foreign/additional_chat_templates',
+    '/facebook/opt-125m/resolve/main/additional_chat_templates/file.jinja',
+])
+def test_optional_directory_does_not_admit_file_bodies_or_other_paths(path):
+    with pytest.raises(runtime.PrerequisiteError):api.MetadataPolicy().request(httpx2.Request('GET','https://huggingface.co'+path))

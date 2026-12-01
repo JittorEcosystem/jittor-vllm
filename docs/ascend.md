@@ -389,3 +389,9 @@ Jina公开serve入口同时接纳原始repo ID与本地snapshot。repo解析固�
 Tensorizer元数据策略将原SDK针对固定OPT模型的`tree/main`目录GET显式绑定至冻结revision，保留query、认证和原transport；不开放main浮动目录或文件body GET。拒绝消息记录脱敏method/host/path，避免首错丢失实际拒绝位置。
 
 HTTP general plugin区分两种原生进程角色：源码、实际命令、原`_run`调用栈和内核父身份均经过验证的registry检查进程可以执行元数据检查，但不会获取模型scope或EngineCore回执。真正EngineCore仍要求原spawn、前端所有权、SDK及Tensor/Core合同；普通exec子进程不能借用registry例外。
+
+### 匹配 Meta 退役及 Tokenizer 元数据目录
+
+显式 ACL Pooling 服务固定原始 no_init_weights 源码及两处明确丢弃权重数据的调用。Framework 3b97 尚不支持通用 Module.to("meta")；这两处改用真实公开 Module.to_empty(device="meta")。原注册 hook、占位转发、异常和递归保留；真实参数、buffer、梯度成为无存储的 Meta Tensor，共享输入 embedding 保持原存储。这不宣称通用 Module.to 支持，也不使用仅释放引用的旧退役实现；公开 provider 的源码及归属受检查。
+
+原 Tensorizer 序列化还查询可选 additional_chat_templates 目录。仅允许该精确元数据目录和仓库根目录；main 请求绑定冻结模型 revision。真实目录 404 交原 SDK 正常转换错误，不伪造空目录或 chat template。模型正文 GET、其他目录、外部 revision/host 和不安全协议仍拒绝。

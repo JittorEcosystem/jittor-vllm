@@ -486,3 +486,9 @@ The Jina public serve entry accepts the original repository ID as well as a loca
 The Tensorizer metadata policy explicitly binds the original SDK OPT `tree/main` directory GET to the immutable model revision, preserving query, authentication and transport. It does not admit a moving directory alias or artifact-body GET. Refusals expose only sanitized method/host/path so the first rejected request remains observable.
 
 The HTTP general plugin distinguishes authenticated upstream process roles. The registry inspector must match the original source, actual exec command, active `_run` frame and kernel parent identity; it receives no model scope or EngineCore receipt. Real EngineCore children still require spawn, frontend ownership and SDK/Tensor/Core contracts. Ordinary exec children cannot claim the registry role.
+
+### Matched Meta retirement and tokenizer metadata discovery
+
+The explicit ACL pooling service qualifies the exact upstream no_init_weights source and its two discarded-weight transfers. On Framework 3b97, generic Module.to("meta") is still unsupported. These two calls use the real public Module.to_empty(device="meta") instead: original registration hooks, placeholder forwarding, exceptions and recursion remain. Actual parameters, buffers and gradients become storage-free Meta tensors; tied input embeddings retain their original storage. This is not general Module.to support or reference-only retirement. The matched public provider source and owner are checked.
+
+Original Tensorizer serialization also queries the optional additional_chat_templates directory. Only that exact metadata directory and the repository root are admitted; moving main requests bind to the frozen model revision. A real optional-directory 404 is left to the SDK's normal error mapping. Model-body GET, other directories, foreign revisions/hosts and unsafe schemes remain refused. No empty listing or chat template is synthesized.

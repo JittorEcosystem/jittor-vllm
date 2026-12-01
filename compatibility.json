@@ -282,6 +282,12 @@
           "vllm/v1/executor/uniproc_executor.py": "3cb039b80fe9b03dc1122f93c1f8a4098ef1355104b317ff6df25358f4349494"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/acl_pooling_meta.py",
+      "constants": {
+        "FRAMEWORK_SHA256": "c72911f3859e0d5c04555044b314fd94e1ed47191e0683c80dccd8abfdfe4dec"
+      }
     }
   ],
   "framework_prerequisites": {

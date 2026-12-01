@@ -73,8 +73,11 @@ class MetadataPolicy:
         # Preserve query, client, authentication and transport; never reroute
         # an artifact-body, foreign-host, non-HTTPS or non-GET request.
         if (request.method == "GET" and request.url.scheme == "https"
-                and request.url.host == "huggingface.co" and requested_path == tree_main):
-            request.url = request.url.copy_with(path="/api/models/" + MODEL_ID + "/tree/" + MODEL_REVISION)
+                and request.url.host == "huggingface.co"
+                and requested_path in (tree_main, tree_main + "/additional_chat_templates")):
+            request.url = request.url.copy_with(
+                path="/api/models/" + MODEL_ID + "/tree/" + MODEL_REVISION
+                + requested_path[len(tree_main):])
         path = request.url.path
         revisions = {"/api/models/" + MODEL_ID + "/revision/" + revision
                      for revision in ("main", MODEL_REVISION)}
@@ -82,7 +85,7 @@ class MetadataPolicy:
         resolve = ("/" + MODEL_ID + "/resolve/" + MODEL_REVISION + "/",
                    "/" + MODEL_ID + "/resolve/main/")
         metadata_get = (request.method == "GET" and request.url.host == "huggingface.co"
-                        and (path in revisions or path == tree))
+                        and (path in revisions or path in (tree, tree + "/additional_chat_templates")))
         metadata_head = (request.method == "HEAD" and
                          ((request.url.host == "huggingface.co" and path.startswith(resolve))
                           or str(request.url) in self._head_redirects))
@@ -112,6 +115,18 @@ class MetadataPolicy:
                 response.raise_for_status()
             self.responses.append({"path":response.request.url.path,"method":"HEAD","bytes":0})
             return
+        # Optional tokenizer-directory discovery owns its real SDK 404 handling.
+        # Do not turn its HTTPStatusError into an early event-hook exception,
+        # synthesize an empty listing, or allow artifact-body GET requests.
+        from .acl_basic import MODEL_ID
+        optional_tree = "/api/models/" + MODEL_ID + "/tree/" + MODEL_REVISION + "/additional_chat_templates"
+        if response.status_code == 404 and response.request.url.path == optional_tree:
+            body = response.read()
+            if len(body) > 4 * 1024 * 1024:
+                raise PrerequisiteError("HF metadata response exceeds the reviewed bound")
+            self.responses.append({"path":optional_tree,"status":404,"bytes":len(body),
+                                   "sha256":hashlib.sha256(body).hexdigest()})
+            return  # The original SDK raises its real RemoteEntryNotFoundError.
         response.raise_for_status()
         body = response.read()
         if len(body) > 4 * 1024 * 1024:
