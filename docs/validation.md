@@ -1813,7 +1813,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`cddc282`](https://github.com/JittorEcosystem/jittor-vllm/commit/cddc2823641b007bb29e64a3f0a2a8b352e668b8)
+- vLLM 集成: [`4df8102`](https://github.com/JittorEcosystem/jittor-vllm/commit/4df81021bc73040be0a6d6811b245ef72671ace5)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -19568,6 +19568,84 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 <a id="execution-grouped-topk-e16-b-20261201-jittor-bfloat16"></a>
 
 ### Jittor：grouped topk e16 b 20261201 jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-qwen-initial-head-b-20261201-native-float32"></a>
+
+### PyTorch：qwen initial head b 20261201 native float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-qwen-initial-head-b-20261201-native-float16"></a>
+
+### PyTorch：qwen initial head b 20261201 native float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-qwen-initial-head-b-20261201-native-bfloat16"></a>
+
+### PyTorch：qwen initial head b 20261201 native bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-qwen-initial-head-b-20261201-jittor-float32"></a>
+
+### Jittor：qwen initial head b 20261201 jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-qwen-initial-head-b-20261201-jittor-float16"></a>
+
+### Jittor：qwen initial head b 20261201 jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-qwen-initial-head-b-20261201-jittor-bfloat16"></a>
+
+### Jittor：qwen initial head b 20261201 jittor bfloat16
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|

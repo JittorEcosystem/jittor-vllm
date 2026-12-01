@@ -1813,7 +1813,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`cddc282`](https://github.com/JittorEcosystem/jittor-vllm/commit/cddc2823641b007bb29e64a3f0a2a8b352e668b8)
+- vLLM integration: [`4df8102`](https://github.com/JittorEcosystem/jittor-vllm/commit/4df81021bc73040be0a6d6811b245ef72671ace5)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -19568,6 +19568,84 @@ Recorded versions: vLLM Not recorded, torch API Not recorded.
 <a id="execution-grouped-topk-e16-b-20261201-jittor-bfloat16"></a>
 
 ### Jittor — grouped topk e16 b 20261201 jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-qwen-initial-head-b-20261201-native-float32"></a>
+
+### PyTorch — qwen initial head b 20261201 native float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-qwen-initial-head-b-20261201-native-float16"></a>
+
+### PyTorch — qwen initial head b 20261201 native float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-qwen-initial-head-b-20261201-native-bfloat16"></a>
+
+### PyTorch — qwen initial head b 20261201 native bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-qwen-initial-head-b-20261201-jittor-float32"></a>
+
+### Jittor — qwen initial head b 20261201 jittor float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-qwen-initial-head-b-20261201-jittor-float16"></a>
+
+### Jittor — qwen initial head b 20261201 jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-qwen-initial-head-b-20261201-jittor-bfloat16"></a>
+
+### Jittor — qwen initial head b 20261201 jittor bfloat16
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
