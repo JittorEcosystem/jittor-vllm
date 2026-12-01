@@ -265,3 +265,45 @@ canonical checkout 的 compat 链接及独立 src 目录必须同时匹配源码
 不代表 Engine 验收通过；不跳过原始私有 Generator warmup 或源码/设备守卫。
 CPU 测试覆盖原 Runner 方法的状态控制、公共配置保留及负向守卫；ACL 数值、
 原采样器及 Engine 验收仍需独立设备证据。
+
+## 独立 Pooling HTTP 候选
+
+`JITTOR_VLLM_ACL_POOLING_ENGINE=1` 将原始单卡 V1 AsyncMP 服务接入
+BF16 Qwen3 的 `runner=pooling, convert=embed` 路径。它与 OPT basic、
+Tensorizer 和私有 Generator 配置互斥。该候选继续固定 Framework/compat
+`3b97c9c653a21d3382e9a88d6749883bd74cb792`，使用原始 Worker、模型加载、
+pooler warmup、调度器和服务端响应；不替换为生成模型或伪造向量。
+
+在同一源码匹配的 ACL Core 可用后，B 可在独立接收环境使用：
+
+```bash
+env JT_BACKEND=acl JITTOR_VLLM_PLATFORM=acl \
+  JITTOR_VLLM_ACL_HTTP=1 JITTOR_VLLM_ACL_POOLING_ENGINE=1 \
+  JITTOR_VLLM_ACL_BASIC_ENGINE=0 JITTOR_VLLM_ACL_GREEDY_ENGINE=1 \
+  JITTOR_VLLM_EXPERIMENTAL_ENGINE=1 VLLM_USE_V2_MODEL_RUNNER=0 \
+  VLLM_ENABLE_V1_MULTIPROCESSING=1 VLLM_WORKER_MULTIPROC_METHOD=spawn \
+  jittor-vllm-acl --host-check-only serve /path/to/Qwen3-0.6B \
+  --runner pooling --convert embed --dtype bfloat16 --enforce-eager \
+  --max-model-len 128 --gpu-memory-utilization 0.25
+```
+
+实际服务沿用相同参数，移除 `--host-check-only`。运行前仍须实时设备准入、
+明确的物理设备分配、匹配 Core、零 fallback 和原始 worker 身份握手。
+不得复用不匹配的 fb556 Core。新的 Adapter Python 修改不另需重建 3b97 Core。
+保留当前第68组已接收候选；本候选不要求中断或替换其待执行任务。
+
+新接入通过真正的 meta 存储运行原始 `no_init_weights`，不会安装旧的
+输出头退休 hook。Matryoshka、dimensions、模型及 tokenizer 能力检查保持
+原始语义；普通 Qwen3 不因此支持 `dimensions=32`。
+
+Pooling bytes 响应在已激活的 CPU 或显式 ACL Pooling 配置下，将真实 Tensor
+形状容器转换为可 JSON 序列化的整数元组。原始编码器生成的全部字节保持不变，
+同时检查 shape、字节数、index、dtype、endianness 及偏移。模块、源码 SHA、
+已加载函数代码与 Jittor Tensor 所有者均受检查；CUDA 与外来 Torch 不处理。
+
+真实 CPU 组件回归覆盖已知小型 Embedding、原始 LastPool/EmbeddingPoolerHead、
+独立 spawn worker、OpenAI SDK、base64/bytes/bytes_only 的 FP32/FP16/BF16
+及三种字节序、错误传播、后续请求恢复与自然退出。它不是完整 vLLM AsyncMP
+Engine 或 NPU 验收。当前框架的 FP8 仅有元数据 dtype，真实编码仍明确失败；
+不会删除官方客户端的 FP8 分支来声称第11组完整通过。真实模型服务、FP8、
+Matryoshka 及相应完整 Support 合同仍须分别取得证据。

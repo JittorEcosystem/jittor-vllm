@@ -36,7 +36,11 @@ _MARKER = "_jittor_acl_retired_pooling_stage"
 
 
 def _selected():
-    return acl_variant_selected() and os.environ.get(FLAG) == "1"
+    from . import acl_pooling_engine
+    # The explicit matched-Meta HTTP profile uses upstream's original
+    # no_init_weights and real Module.to("meta"), not legacy retirement.
+    return (acl_variant_selected() and os.environ.get(FLAG) == "1"
+            and not acl_pooling_engine.selected())
 
 
 def _source(module, expected):

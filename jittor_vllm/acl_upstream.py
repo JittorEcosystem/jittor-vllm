@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 import runpy
 import sys
-from . import acl_async, acl_serve, acl_tensorizer, runtime
+from . import acl_async, acl_pooling_engine, acl_serve, acl_tensorizer, runtime
 
 EXAMPLE_SHA256 = "cd55dc20deeda625602cfbc97cf0cac47dd116bd5117d1af0ffb1921164b3b3d"
 
@@ -34,9 +34,18 @@ def example_arguments(argv):
 def preflight(argv):
     from .serve import _require_guard_installation
     from importlib.metadata import distribution
-    if not acl_tensorizer.selected():
-        raise runtime.PrerequisiteError("Select the exact ACL Tensorizer Meta profile")
-    if argv and argv[0] == "example":
+    pooling = acl_pooling_engine.selected()
+    if pooling:
+        acl_async.require_environment()
+        root = acl_pooling_engine.serve_arguments(argv)
+        model = runtime._model_info(root)
+        source_root = distribution("vllm").locate_file("")
+        acl_async.verify_sources(source_root)
+        acl_pooling_engine.verify_sources(source_root)
+        original_argv = ["vllm"] + list(argv)
+    elif not acl_tensorizer.selected():
+        raise runtime.PrerequisiteError("Select the exact ACL Tensorizer Meta or pooling profile")
+    elif argv and argv[0] == "example":
         from .acl_greedy import require_environment, verify_sources
         require_environment()
         verify_sources(distribution("vllm").locate_file(""))
@@ -62,7 +71,9 @@ def preflight(argv):
     from .acl_installation import verify as verify_installation
     checks["source_identity"] = verify_installation()
     checks["model"] = model
-    checks["tensorizer_dependencies"] = acl_tensorizer.dependency_preflight()
+    if not pooling:
+        checks["tensorizer_dependencies"] = acl_tensorizer.dependency_preflight()
+    checks["model_profile"] = "pooling" if pooling else "tensorizer"
     return dict(phase="host_source_asset_preflight", preflight=checks,
                 original_argv=original_argv, Core_loaded=False, NPU_probed=False,
                 full_inference_accepted=False)
@@ -71,7 +82,7 @@ def preflight(argv):
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args == ["--help"]:
-        print("Usage: jittor-vllm-acl [--host-check-only] serve <checkpoint> --load-format tensorizer [original vllm options]")
+        print("Usage: jittor-vllm-acl [--host-check-only] serve <local model> [original vllm options]")
         print("   or: jittor-vllm-acl [--host-check-only] example <original tensorize_vllm_model.py> -- <original options>")
         return 0 if args else 2
     check_only = bool(args and args[0] == "--host-check-only")

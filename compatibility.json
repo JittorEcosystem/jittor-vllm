@@ -190,6 +190,13 @@
       "constants": {
         "RUNNER_SHA256": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
       }
+    },
+    {
+      "module": "jittor_vllm/pooling_serialization.py",
+      "constants": {
+        "TARGET_MODULE": "vllm.entrypoints.pooling.utils",
+        "SOURCE_SHA256": "2f4b8a8600b7d0f3aee28a7a5f76fa63f6f6938630b7d49f7b69682df0b276b3"
+      }
     }
   ],
   "framework_prerequisites": {
@@ -275,6 +282,15 @@
       "sampling": "existing basic RNG warmup; separate private Generator profile explicitly refused",
       "Host_only_not_NPU_acceptance": true,
       "workflow_or_group_PASS": false
+    },
+    "experimental_acl_http_pooling": {
+      "opt_in": "JITTOR_VLLM_ACL_POOLING_ENGINE=1",
+      "framework_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+      "scope": "single-device BF16 Qwen3ForCausalLM runner=pooling convert=embed; original AsyncMP/uni worker and pooler warmup",
+      "legacy_retirement": "not installed in this matched-Meta profile; original no_init_weights uses real meta storage",
+      "sampling": "no sampler or private Generator implementation",
+      "matryoshka": "unchanged original capability/dimensions checks; no overrides",
+      "NPU_validated": false
     }
   },
   "experimental_acl_tensorizer": {
