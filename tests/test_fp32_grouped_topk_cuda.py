@@ -9,7 +9,11 @@ from vllm import _custom_ops
 
 
 # (experts, selected groups, K, scoring, renormalize, scale)
-CASES = [(32,4,2,2,0,True,1.), (32,4,1,1,1,True,-1.25),
+CASES = [(16,8,2,2,0,True,1.), (16,8,2,2,1,True,1.),
+ (16,8,1,1,0,False,0.), (16,8,1,2,1,True,-1.25),
+ (16,8,3,6,0,True,1.1), (16,8,3,5,1,False,2.5),
+ (16,8,4,8,0,False,2.5), (16,8,4,8,1,True,1.1),
+ (32,4,2,2,0,True,1.), (32,4,1,1,1,True,-1.25),
  (32,4,4,8,0,False,0.), (32,4,2,6,1,False,1.1),
  (64,8,4,4,0,True,1.1), (64,8,4,4,1,True,1.1),
  (64,8,1,1,0,False,2.5), (64,8,1,8,1,False,-1.25),
@@ -105,33 +109,36 @@ def test_frozen_grouped(experts, groups, tg, k, sf, renorm, scale):
         np.testing.assert_array_equal(array(consumer), actual_w + 1.)
 
 
+@pytest.mark.parametrize('experts', [16,64])
 @pytest.mark.parametrize('renorm', [False, True])
 @pytest.mark.parametrize('scale', [0., 2.5, -1.25])
-def test_signed_zero_ties_and_unbiased_weights(renorm, scale):
-    data = np.full((3,64), -0., np.float32)
-    data[0,2:4]=0.; data[1]=np.arange(64)/128.
-    biases=np.full(64,-0.,np.float32)
+def test_signed_zero_ties_and_unbiased_weights(experts, renorm, scale):
+    data = np.full((3,experts), -0., np.float32)
+    data[0,2:4]=0.; data[1]=np.arange(experts)/128.
+    biases=np.full(experts,-0.,np.float32)
     x=torch.tensor(data,device='cuda'); b=torch.tensor(biases,device='cuda')
     w,ids=_custom_ops.grouped_topk(x,8,2,4,renorm,scale,b,0)
     ew,ei=reference(data,biases,8,2,4,0,renorm,scale)
     np.testing.assert_array_equal(ids.cpu().numpy(),ei)
     np.testing.assert_array_equal(array(w).view(np.uint32),ew.view(np.uint32))
-    save(f'zero_{renorm}_{scale}',weights=array(w),ids=ids.cpu().numpy(),input=array(x),bias=array(b))
+    save(f'zero_{experts}_{renorm}_{scale}',weights=array(w),ids=ids.cpu().numpy(),input=array(x),bias=array(b))
 
 
-def test_empty_batch_preserves_typed_shapes():
+@pytest.mark.parametrize('experts', [16,64])
+def test_empty_batch_preserves_typed_shapes(experts):
     # Adapter can safely return an empty allocation without a zero-grid launch.
     if not hasattr(torch.zeros(1,device='cuda'),'assign'):
         pytest.skip('Native zero-grid behavior is not safe to launch; Adapter boundary only')
-    x=torch.empty((0,64),device='cuda');b=torch.zeros(64,device='cuda')
+    x=torch.empty((0,experts),device='cuda');b=torch.zeros(experts,device='cuda')
     w,ids=_custom_ops.grouped_topk(x,8,4,4,True,1.,b,0)
     assert tuple(w.shape)==tuple(ids.shape)==(0,4)
     assert w.dtype==torch.float32 and ids.dtype==torch.int32
 
 
+@pytest.mark.parametrize('experts', [16,64])
 @pytest.mark.parametrize('case',['nan_score','inf_score','nan_bias','inf_bias','large_bias','negative_probability','probability_above_one','scale_inf','fp16','bf16','noncontiguous'])
-def test_adapter_rejects_without_touching_inputs(case):
-    x=torch.full((2,64),.1,device='cuda');b=torch.zeros(64,device='cuda')
+def test_adapter_rejects_without_touching_inputs(experts, case):
+    x=torch.full((2,experts),.1,device='cuda');b=torch.zeros(experts,device='cuda')
     if not hasattr(x,'assign'):pytest.skip('Explicit Adapter admission domain, not Native rejection claim')
     scale=1.
     if case=='nan_score':x[0,0]=float('nan')
@@ -144,7 +151,7 @@ def test_adapter_rejects_without_touching_inputs(case):
     if case=='scale_inf':scale=float('inf')
     if case=='fp16':x=x.half()
     if case=='bf16':x=x.bfloat16()
-    if case=='noncontiguous':x=torch.zeros((64,2),device='cuda').t()
+    if case=='noncontiguous':x=torch.zeros((experts,2),device='cuda').t()
     before=[array(t)for t in (x,b)];ptrs=[t.data_ptr()for t in (x,b)];old=[t.clone()for t in (x,b)]
     with pytest.raises((TypeError,ValueError,NotImplementedError)):
         _custom_ops.grouped_topk(x,8,4,4,True,scale,b,0)
@@ -154,15 +161,16 @@ def test_adapter_rejects_without_touching_inputs(case):
     assert [t.data_ptr()for t in (x,b)]==ptrs
 
 
+@pytest.mark.parametrize('experts', [16,64])
 @pytest.mark.parametrize('case',['groups_zero','topg_zero','topg_over_groups','k_zero','k_over_capacity','scoring_invalid'])
-def test_native_common_invalid_metadata_does_not_touch_inputs(case):
-    x=torch.full((2,64),.1,device='cuda');b=torch.zeros(64,device='cuda')
+def test_native_common_invalid_metadata_does_not_touch_inputs(experts, case):
+    x=torch.full((2,experts),.1,device='cuda');b=torch.zeros(experts,device='cuda')
     args=[x,8,4,4,True,1.,b,0]
     if case=='groups_zero':args[1]=0
     if case=='topg_zero':args[2]=0
     if case=='topg_over_groups':args[2]=9
     if case=='k_zero':args[3]=0
-    if case=='k_over_capacity':args[2]=1;args[3]=9
+    if case=='k_over_capacity':args[2]=1;args[3]=3 if experts==16 else 9
     if case=='scoring_invalid':args[7]=2
     before=[array(t)for t in (x,b)];ptrs=[t.data_ptr()for t in (x,b)]
     with pytest.raises((TypeError,ValueError,RuntimeError,NotImplementedError)):

@@ -302,7 +302,7 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 
 ## FP32小型分组MoE路由
 
-私有`_moe_C.grouped_topk`为连续CUDA FP32分数及FP32 bias提供受控binding，仅覆盖`(组数,Expert数)=(4,32)/(8,64)`、最多4个选中组和8个TopK。SF0读取调用方已计算的概率，SF1在Kernel内按Native计算Sigmoid；bias仅影响Top2组选择及Expert排序，权重来自未加bias的分数。输出为新分配的FP32权重与int32索引，保留输入存储、偏移和别名；不修改通用Tensor或Framework。输入与bias须有限，概率限定[0,1]；检查带来Host同步，未做吞吐验收。低精度、其他布局和大组配置明确拒绝；旧BF16 compiled/eager参考链FAIL保持独立，不据本项声明完整MoE支持。
+私有`_moe_C.grouped_topk`为连续CUDA FP32分数及FP32 bias提供受控binding，仅覆盖`(组数,Expert数)=(8,16)/(4,32)/(8,64)`、最多4个选中组和8个TopK。SF0读取调用方已计算的概率，SF1在Kernel内按Native计算Sigmoid；bias仅影响Top2组选择及Expert排序，权重来自未加bias的分数。输出为新分配的FP32权重与int32索引，保留输入存储、偏移和别名；不修改通用Tensor或Framework。输入与bias须有限，概率限定[0,1]；检查带来Host同步，未做吞吐验收。低精度、其他布局和大组配置明确拒绝；旧BF16 compiled/eager参考链FAIL保持独立，不据本项声明完整MoE支持。
 
 
 SwiGLU-OAI 的外部 CUDA 写入在所有参数校验通过后，使用公开 `jt.sync_all(True)` 完成调用方输出的旧读取者；合法空输出仍不发射 Kernel。原 Kernel、舍入、输出指针及别名不变。该进程范围同步可能增加延迟，未声明模型性能、Graph 或训练等效。

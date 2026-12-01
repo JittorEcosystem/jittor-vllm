@@ -1813,7 +1813,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`7c6177e`](https://github.com/JittorEcosystem/jittor-vllm/commit/7c6177e3d7442077fb2c4d0fd3ed748d44ca6a6f)
+- vLLM integration: [`cddc282`](https://github.com/JittorEcosystem/jittor-vllm/commit/cddc2823641b007bb29e64a3f0a2a8b352e668b8)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -19498,6 +19498,84 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 
 Discrete: {"actual_input_Token_IDs_and_positions_match": true, "actual_nonparameter_state_content_hashes_equal": 73, "full_parameter_content_hashes_equal": 153, "rankings": [[0, 2, 1], [0, 2, 1], [1, 0, 2]], "rankings_equal": true, "source_results": {"examples/pooling/score/cohere_rerank_client.py": {"actual_J_row_mapping": {"artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json", "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"}, "actual_row_mapping": {"artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json", "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"}, "case_id": "example:examples/pooling/score/cohere_rerank_client.py", "head_input_elements": 4608, "jittor_scores": [0.9991534948348999, 3.736134385690093e-05, 3.740059401025064e-05, 0.9991542100906372, 3.7361380236689e-05, 3.740059401025064e-05], "native_scores": [0.9991531372070312, 3.736134385690093e-05, 3.740055763046257e-05, 0.9991527795791626, 3.736127109732479e-05, 3.740055763046257e-05], "official_source_sha256": "935539ac8bfdb57fb68bc25f36e2799b1368d29edd31e62ad6fdace5b0526e3f", "request_indices": [0, 1], "scenarios": ["CohereClient", "CohereClientV2"], "score_count": 6}, "examples/pooling/score/rerank_api_online.py": {"actual_J_row_mapping": {"artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/jittor_official01_ACTUAL_BACKEND_AUDIT.json", "sha256": "195ce049111c9f1982a10cb33a04007e702183aad7c9e84cbe4435ec74be4f4c"}, "actual_row_mapping": {"artifact": "private-evidence:support-bge-new-resource-window-b2-20261201-r27/native_official03_ACTUAL_BACKEND_AUDIT.json", "sha256": "6b7004ac71b3d0857951bf11bd64358e93860e7b92c617d32d1c7a14208837ac"}, "case_id": "example:examples/pooling/score/rerank_api_online.py", "head_input_elements": 2304, "jittor_scores": [0.0005891414475627244, 0.9985532164573669, 3.730658863787539e-05], "native_scores": [0.0005886920844204724, 0.9985523819923401, 3.730655225808732e-05], "official_source_sha256": "70e66482ec95618ec3a5f98bb694ee322a2cf992222e75a24bc620256d63d4e9", "request_indices": [2], "scenarios": ["OriginalREST"], "score_count": 3}}, "unique_model_inputs": 6}
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-grouped-topk-e16-b-20261201-native-float32"></a>
+
+### PyTorch — grouped topk e16 b 20261201 native float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-grouped-topk-e16-b-20261201-native-float16"></a>
+
+### PyTorch — grouped topk e16 b 20261201 native float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-grouped-topk-e16-b-20261201-native-bfloat16"></a>
+
+### PyTorch — grouped topk e16 b 20261201 native bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-grouped-topk-e16-b-20261201-jittor-float32"></a>
+
+### Jittor — grouped topk e16 b 20261201 jittor float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-grouped-topk-e16-b-20261201-jittor-float16"></a>
+
+### Jittor — grouped topk e16 b 20261201 jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-grouped-topk-e16-b-20261201-jittor-bfloat16"></a>
+
+### Jittor — grouped topk e16 b 20261201 jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
