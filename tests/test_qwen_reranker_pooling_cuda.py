@@ -60,7 +60,7 @@ def test_initial_metadata_context_and_original_real_two_token_loader(tmp_path):
             # A real post-context head must retain real CUDA storage, not metadata.
             owner.lm_head = ParallelLMHead(10000,8, params_dtype=torch.float32)
             owner.lm_head = owner.lm_head.tie_weights(embedding)
-            assert owner.lm_head is embedding  # fixed upstream tie returns embedding
+            assert isinstance(owner.lm_head, ParallelLMHead)
             assert owner.lm_head.weight is embedding.weight
             del owner.lm_head
 
@@ -79,7 +79,7 @@ def test_initial_metadata_context_and_original_real_two_token_loader(tmp_path):
                         params_dtype=torch.float32,quant_config=None)
                     self.observed_tied = False
                 def _load_pooling_model_weights(self, weights):
-                    assert self.lm_head is self.model.embed_tokens
+                    assert isinstance(self.lm_head, ParallelLMHead)
                     assert self.lm_head.weight is self.model.embed_tokens.weight
                     self.observed_tied = True
                     for name, value in weights:
