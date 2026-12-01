@@ -21,6 +21,7 @@ HOST_FILES = frozenset((
     'tests/test_acl_async.py',
     'tests/test_acl_pooling_engine.py',
     'tests/test_pooling_serialization.py',
+    'tests/test_pooling_fp8_wire.py',
     'tests/test_acl_tensorizer.py',
     'tests/test_optional_imports.py',
     'tests/test_transformers_imports.py',

@@ -304,6 +304,14 @@ Pooling bytes 响应在已激活的 CPU 或显式 ACL Pooling 配置下，将真
 真实 CPU 组件回归覆盖已知小型 Embedding、原始 LastPool/EmbeddingPoolerHead、
 独立 spawn worker、OpenAI SDK、base64/bytes/bytes_only 的 FP32/FP16/BF16
 及三种字节序、错误传播、后续请求恢复与自然退出。它不是完整 vLLM AsyncMP
-Engine 或 NPU 验收。当前框架的 FP8 仅有元数据 dtype，真实编码仍明确失败；
-不会删除官方客户端的 FP8 分支来声称第11组完整通过。真实模型服务、FP8、
-Matryoshka 及相应完整 Support 合同仍须分别取得证据。
+Engine 或 NPU 验收。
+
+原始 Pooling HTTP 客户端要求 FP8 线格式，并不要求服务器创建 FP8 Tensor。
+在相同的已激活 CPU 或显式 ACL Pooling 配置下，专用编码器将原始服务路径
+已暂存到 CPU 的真实推理输出编码成 E4M3fn/E5M2 字节；不执行模型计算、不隐式
+迁移设备、不创建 FP8 Tensor，也不改变其他编码格式。输入仅接受无梯度的真实
+CPU FP16/BF16/FP32 Tensor。算法与固定 Native Torch 2.13.0+cpu 的舍入、
+饱和、NaN 和符号语义一致，参考头文件 SHA 及其 wheel RECORD 均受检查。
+实际 Native Torch 客户端使用原始解码器读取 FP8 字节。框架通用
+Tensor.to(FP8) 仍明确不支持；服务端线格式编码不代表 FP8 计算能力。
+真实模型服务、Matryoshka 和相应完整 Support 合同仍须分别取得证据。

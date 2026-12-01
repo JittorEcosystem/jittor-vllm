@@ -381,7 +381,17 @@ Real CPU component validation covers a known small Embedding, original
 LastPool/EmbeddingPoolerHead, a spawned worker, OpenAI SDK, FP32/FP16/BF16
 base64/bytes/bytes_only responses with three byte orders, error propagation,
 subsequent request recovery and natural exit. This is not full vLLM AsyncMP
-Engine or NPU acceptance. Current Framework FP8 dtypes are metadata-only and
-real encoding still fails explicitly. Official FP8 client branches are not
-removed to manufacture a complete Support11 PASS. Real model serving, FP8,
-Matryoshka and each complete Support contract require independent evidence.
+Engine or NPU acceptance.
+
+The original pooling HTTP clients require an FP8 wire format, not a server-side
+FP8 Tensor. In the same active CPU or explicit ACL pooling profile, a dedicated
+encoder converts actual inference outputs already staged on CPU by the original
+serving path to E4M3fn/E5M2 bytes. It performs no model computation, implicit
+device transfer or FP8 Tensor construction, and leaves other encodings intact.
+Inputs must be genuine inference CPU FP16/BF16/FP32 Tensors without gradients.
+Rounding, saturation, NaNs and signs match pinned Native Torch 2.13.0+cpu;
+reference header SHAs and their wheel RECORD are checked. Actual Native Torch
+clients decode the bytes through the original decoder. General Framework
+Tensor.to(FP8) remains explicitly unsupported: wire encoding is not FP8 compute
+support. Real model serving, Matryoshka and every complete Support contract
+still require independent evidence.
