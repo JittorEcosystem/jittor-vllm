@@ -61,3 +61,5 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 V2提示词bitmask的32个固定整数权重直接在输入设备分配，不依赖ACL未注册的LeftShift。请求相关的频数、bitpacking及严格设备归属检查保持；这不增加通用移位算子支持。
 
 V2槽位映射用已验证的整数商计算块内偏移 pos - block_index * kernel_size，避免缺失的ACL Mod，保持非负位置、正块大小及全部边界检查，不经过浮点除法。
+
+正式V2 warmup的位图成员检查通过精确bitmask与运算实现；Philox固定移位通过整数除法和乘法等价表达，保留全部counter/key位与原始随机序列，不使用全局RNG或浮点近似。

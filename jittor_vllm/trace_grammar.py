@@ -33,7 +33,8 @@ def apply_mask(owner,logits,input_batch,grammar_req_ids,grammar_bitmask,build_ma
         target=begin+position
         if target in seen:raise ValueError('V2 grammar mask aliases an active logit row')
         seen.add(target)
-        allowed=((bitmask[i].gather(0,ids//32).to(torch.int64)>>(ids%32))&1)!=0
+        from .trace_warmup import _prompt_membership
+        allowed=_prompt_membership(bitmask[i],ids,torch)
         values=logits[target].masked_fill(~allowed,float('-inf'));values.sync()
         plans.append((target,values))
     owner.grammar_bitmask[:masks].copy_(bitmask)

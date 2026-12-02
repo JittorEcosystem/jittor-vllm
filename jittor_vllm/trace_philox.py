@@ -11,9 +11,11 @@ _SCALE = 4.6566127342e-10
 def _multiply_word(value, constant):
     # 16-bit partial products keep intermediates below 2**49. Avoid signed
     # int64 overflow while computing both halves of unsigned 32x32 multiply.
+    # Exact integer division/multiplication expresses the fixed shifts without
+    # requiring missing ACL shift launchers; signed high seed words use floor.
     lower = (value & 65535) * constant
-    upper = (value >> 16) * constant + (lower >> 16)
-    return upper >> 16, ((upper & 65535) << 16) | (lower & 65535)
+    upper = (value // 65536) * constant + (lower // 65536)
+    return upper // 65536, ((upper & 65535) * 65536) | (lower & 65535)
 
 
 def counter_words(c0, c1, c2, c3, k0, k1):
@@ -39,8 +41,8 @@ def randint4x(seed, offset):
     if seed.dtype != torch.int64 or offset.dtype != torch.int64:
         raise ValueError("Philox seed/offset tensors require int64")
     zero = torch.zeros_like(seed + offset)
-    return counter_words(offset & _MASK, (offset >> 32) & _MASK, zero, zero,
-                         seed & _MASK, (seed >> 32) & _MASK)
+    return counter_words(offset & _MASK, (offset // 4294967296) & _MASK, zero, zero,
+                         seed & _MASK, (seed // 4294967296) & _MASK)
 
 
 def uniform32(seed, offset):

@@ -78,3 +78,15 @@ def test_original_int32_positions_have_the_same_valid_counter_semantics():
     args=[t(case["logits"][:1],torch.float32),t(case["mapping"][:1],torch.int32),
           t(case["temperature"],torch.float32),t(case["seed"]),t(case["pos"][:1],torch.int32),False,False]
     assert gumbel_sample(*args).tolist()==case["expected"][:1]
+
+
+def test_philox_fixed_shifts_use_exact_integer_operations():
+    import ast,inspect
+    for fn in (api._multiply_word,api.randint4x):
+        tree=ast.parse(inspect.getsource(fn))
+        assert not any(isinstance(n,(ast.LShift,ast.RShift,ast.Div,ast.Mod)) for n in ast.walk(tree))
+    seed=t([-2**63,-1,0,2**63-1]);offset=t([0,1,2**32-1,2**63-1])
+    zero=torch.zeros_like(seed)
+    expected=api.counter_words(offset&0xffffffff,(offset>>32)&0xffffffff,zero,zero,seed&0xffffffff,(seed>>32)&0xffffffff)
+    actual=api.randint4x(seed,offset)
+    assert [x.tolist() for x in actual]==[x.tolist() for x in expected]

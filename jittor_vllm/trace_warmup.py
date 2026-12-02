@@ -18,6 +18,17 @@ def _histogram(ids, vocab, torch):
     return result
 
 
+def _prompt_membership(words, ids, torch):
+    # Signed int32 words retain their low32 bits after int64 conversion.
+    # Mask the selected bit directly rather than shifting by a device tensor.
+    word_index = ids // 32
+    bit_index = ids - word_index * 32
+    powers = torch.tensor(tuple(1 << bit for bit in range(32)),
+                          dtype=torch.int64, device=ids.device)
+    selected = words.gather(0, word_index).to(torch.int64)
+    return (selected & powers.gather(0, bit_index)) != 0
+
+
 def bincount(expanded_idx_mapping,all_token_ids,prompt_len,prefill_len,
              prompt_bin_mask,output_bin_counts,max_prefill_len):
     torch=_materialize(expanded_idx_mapping,all_token_ids,prompt_len,prefill_len,prompt_bin_mask,output_bin_counts)
@@ -80,7 +91,7 @@ def apply_penalties(logits,expanded_idx_mapping,token_ids,expanded_local_pos,
             if not 0<=token<vocab:raise IndexError('V2 draft penalty token exceeds vocabulary')
             counts=counts+(vocab_ids==token).to(counts.dtype)
         used=counts>0
-        prompt=((prompt_bin_mask[row].gather(0,vocab_ids//32).to(torch.int64)>>(vocab_ids%32))&1).bool()
+        prompt=_prompt_membership(prompt_bin_mask[row],vocab_ids,torch)
         values=logits[i].to(torch.float32)
         if rep!=1.:
             scale=torch.where(prompt|used,rep,1.)

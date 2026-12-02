@@ -83,3 +83,5 @@ The explicit V2 provider allocates integer counts on its validated input Tensor 
 V2 prompt bitmasks allocate the 32 exact constant integer weights on the input device, without an unregistered ACL LeftShift. Request-dependent histograms, bitpacking and strict device identity checks remain; this does not add general shift operator support.
 
 V2 slot mapping derives block offsets from the validated integer quotient as pos - block_index * kernel_size, avoiding the missing ACL Mod. Nonnegative positions, positive block sizes and all bounds checks remain; no floating division is used.
+
+Formal V2 warmup tests bit membership through exact masks; Philox fixed shifts use equivalent integer division/multiplication, preserving counter/key bits and the original random sequence without global RNG or floating approximations.

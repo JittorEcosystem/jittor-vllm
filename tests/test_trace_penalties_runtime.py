@@ -102,3 +102,11 @@ def test_prompt_bit_weights_are_constants_not_backend_shift_operations():
     assert weights==tuple(2**bit for bit in range(32))
     assert weights[-1]==2147483648
     assert {k.arg:ast.unparse(k.value) for k in powers.keywords}=={'dtype':'torch.int64','device':'ids.device'}
+
+
+def test_prompt_membership_signed_words_and_partial_last_word():
+    from jittor_vllm.trace_warmup import _prompt_membership
+    words=t([-2147483647,-1,1]);ids=t(list(range(65)),torch.int64)
+    got=_prompt_membership(words,ids,torch)
+    assert got.tolist()==[i in ([0,31]+list(range(32,65))) for i in range(65)]
+    assert str(got.device)=='cpu' and got.dtype==torch.bool
