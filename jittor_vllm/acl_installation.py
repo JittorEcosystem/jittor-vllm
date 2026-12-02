@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "642a230a046892571cfc65fc2825a5f310447439"
+COMMIT = "9b22b8556471f0181f6f373db7df839c6e86341c"
 ARCHIVE = "https://github.com/Jittor/jittor/archive/" + COMMIT + ".tar.gz"
 LOCAL_SOURCE_ARCHIVE_SHA = "1da22b60306b8e22795e7e376bac89375c6cd3f932bd0883c910c78eebef60c1"
 LOCAL_WHEELS = {
@@ -19,7 +19,7 @@ META_SOURCE_SHA256 = {'jittor/_core/module.py': 'dad008a7c56ca8d0faee3f83960de8e
  'jittor/compat/torch/installers/data.py': '3eab44ee6ccd3e8327a85ef5c976e03e8860bee6e3bf6b7e8777bd66996b9eb3',
  'jittor/compat/torch/installers/factories.py': 'c2ce30f753d1782feb489c2558ffd88dc6a019e98874984e21e8628a0cae7e45',
  'jittor/compat/torch/installers/nn/extra_api.py': 'da9ccc0a5b2a70cb76fe1e7c2a017a4b81031052ed6690fdfff8f02a8b17d957',
- 'jittor/compat/torch/installers/nn/module_methods.py': 'c72911f3859e0d5c04555044b314fd94e1ed47191e0683c80dccd8abfdfe4dec',
+ 'jittor/compat/torch/installers/nn/module_methods.py': 'd3d5b2f8fc6739fca7bf86e2293ba51b6d779ca3cbdccb7308b2f9d23c5d193a',
  'jittor/compat/torch/installers/numerical/elementwise.py': '9862537deb0bc25c01b3e1c59a86dfd8af2b7bda6e414d6ef425603f8da49195',
  'jittor/compat/torch/installers/tensor/__init__.py': 'de8d90caab5c2686c0ffa7cff9886b0b4a5a9f472b9122948d33b00384d8b676',
  'jittor/compat/torch/installers/tensor/method_api.py': '75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80',

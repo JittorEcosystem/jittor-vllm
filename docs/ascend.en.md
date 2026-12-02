@@ -343,7 +343,7 @@ separate device evidence.
 AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
 mutually exclusive with the OPT basic, Tensorizer and private Generator
 profiles. Framework/compat remain pinned to
-`642a230a046892571cfc65fc2825a5f310447439`. The original Worker, model loader,
+`9b22b8556471f0181f6f373db7df839c6e86341c`. The original Worker, model loader,
 pooler warmup, scheduler and response implementations run unchanged; no
 generation model or fabricated vector substitutes for pooling.
 
@@ -502,10 +502,12 @@ while hidden references written directly to `__dict__` are excluded from travers
 The original vLLM `StageMissingLayer` may retain a retired meta layer without
 post-load traversal trying to read nonexistent data. Registered parameters remain
 visible and loaded; copying data from meta to CPU still fails.
-Formal dependencies pin `642a230a046892571cfc65fc2825a5f310447439`; installation checks
+Formal dependencies pin `9b22b8556471f0181f6f373db7df839c6e86341c`; installation checks
 verify both original Meta sources and `_core/module.py`. This increment is Python
 only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
 requires actual installation-path, ABI and source-current validation; stamps are
 never edited. Host validation is not NPU service acceptance.
 
 Meta Tensor copy and pickle rebuild genuine storage-free metadata, preserving dtype, shape, dense strides, leaf status and Python state. Unsupported non-dense layouts fail explicitly; meta values remain unreadable.
+
+The new Framework dependency implements genuine `Module.to("meta")`: `_apply` converts registered parameters, gradients and buffers into storage-free metadata. Copying values out of meta still fails; materialization requires `to_empty` followed by real weight loading. This serves the original construction/loading protocol and never presents unloaded weights as real values. Historical `642a230a`/`316e322c` evidence is preserved; new Host validation and actual NPU acceptance are recorded separately.

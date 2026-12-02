@@ -199,7 +199,7 @@ def test_forged_function_filename_is_not_source_provenance():
 
 
 @pytest.mark.parametrize("origin", [None, {"url": "https://github.com/Jittor/jittor/archive/main.tar.gz"},
-                                     {"url": "https://github.com/Jittor/jittor/archive/642a230a046892571cfc65fc2825a5f310447439.tar.gz", "subdirectory": "compat"}])
+                                     {"url": "https://github.com/Jittor/jittor/archive/9b22b8556471f0181f6f373db7df839c6e86341c.tar.gz", "subdirectory": "compat"}])
 def test_framework_installation_origin_refuses_unbound_sources(origin):
     from jittor_vllm import acl_installation
     dist = N(read_text=lambda filename: None if origin is None else json.dumps(origin))

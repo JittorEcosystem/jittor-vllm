@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/Jittor/jittor/archive/642a230a046892571cfc65fc2825a5f310447439.tar.gz",
-      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/642a230a046892571cfc65fc2825a5f310447439.tar.gz#subdirectory=compat",
+      "jittor": " @ https://github.com/Jittor/jittor/archive/9b22b8556471f0181f6f373db7df839c6e86341c.tar.gz",
+      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/9b22b8556471f0181f6f373db7df839c6e86341c.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0",
@@ -123,7 +123,7 @@
     {
       "module": "jittor_vllm/acl_scope.py",
       "constants": {
-        "FRAMEWORK_COMMIT": "642a230a046892571cfc65fc2825a5f310447439"
+        "FRAMEWORK_COMMIT": "9b22b8556471f0181f6f373db7df839c6e86341c"
       }
     },
     {
@@ -166,7 +166,7 @@
       "constants": {
         "DEVICE_GETTER_MODULE": "jittor.compat.torch.installers.tensor.method_api",
         "DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80",
-        "PRIVATE_FRAMEWORK_COMMIT": "642a230a046892571cfc65fc2825a5f310447439",
+        "PRIVATE_FRAMEWORK_COMMIT": "9b22b8556471f0181f6f373db7df839c6e86341c",
         "PRIVATE_DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
       }
     },
@@ -286,23 +286,23 @@
     {
       "module": "jittor_vllm/acl_pooling_meta.py",
       "constants": {
-        "FRAMEWORK_SHA256": "c72911f3859e0d5c04555044b314fd94e1ed47191e0683c80dccd8abfdfe4dec"
+        "FRAMEWORK_SHA256": "d3d5b2f8fc6739fca7bf86e2293ba51b6d779ca3cbdccb7308b2f9d23c5d193a"
       }
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "642a230a046892571cfc65fc2825a5f310447439",
+    "source_commit": "9b22b8556471f0181f6f373db7df839c6e86341c",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": false
   },
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "642a230a046892571cfc65fc2825a5f310447439",
+    "commit": "9b22b8556471f0181f6f373db7df839c6e86341c",
     "version": "2.0.2",
-    "integration_branch": "2.0-refactor",
+    "integration_branch": "fix/module-meta-to-r100",
     "upstream_merged": false,
-    "review": "https://github.com/Jittor/jittor/pull/18333"
+    "review": "https://github.com/Jittor/jittor/compare/3b97c9c6...9b22b855"
   },
   "acl_candidate": {
     "status": "SINGLE_REPOSITORY_CPU_CANDIDATE_DEVICE_NOT_RUN",
@@ -311,13 +311,13 @@
     "distributed_backend": "hccl (not initialized or tested by this scope)",
     "framework_profile": {
       "kind": "pinned_meta_backport",
-      "commit": "642a230a046892571cfc65fc2825a5f310447439",
+      "commit": "9b22b8556471f0181f6f373db7df839c6e86341c",
       "core_version": "2.0.2",
       "compat_version": "2.0.2",
       "source_override_allowed": false,
       "companion_required": false,
       "reuses_historical_Core": false,
-      "review": "https://github.com/Jittor/jittor/pull/18333"
+      "review": "https://github.com/Jittor/jittor/compare/3b97c9c6...9b22b855"
     },
     "executable_candidates": [
       "official_batched_count_greater_than_correctness",
@@ -376,7 +376,7 @@
     },
     "experimental_acl_http_pooling": {
       "opt_in": "JITTOR_VLLM_ACL_POOLING_ENGINE=1",
-      "framework_commit": "642a230a046892571cfc65fc2825a5f310447439",
+      "framework_commit": "9b22b8556471f0181f6f373db7df839c6e86341c",
       "scope": "single-device BF16 Qwen3ForCausalLM runner=pooling convert=embed; original AsyncMP/uni worker and pooler warmup",
       "legacy_retirement": "not installed in this matched-Meta profile; original no_init_weights uses real meta storage",
       "sampling": "no sampler or private Generator implementation",
@@ -386,7 +386,7 @@
     }
   },
   "experimental_acl_tensorizer": {
-    "framework_commit": "642a230a046892571cfc65fc2825a5f310447439",
+    "framework_commit": "9b22b8556471f0181f6f373db7df839c6e86341c",
     "flag": "JITTOR_VLLM_ACL_TENSORIZER",
     "original_entry": "vllm serve <serialized checkpoint> --load-format tensorizer",
     "activation_launcher": "jittor-vllm-acl",
@@ -406,14 +406,14 @@
   },
   "experimental_acl_jina_v3": {
     "opt_in": "JITTOR_VLLM_ACL_JINA_V3=1 with ACL_POOLING_ENGINE=1",
-    "Framework": "642a230a046892571cfc65fc2825a5f310447439",
+    "Framework": "9b22b8556471f0181f6f373db7df839c6e86341c",
     "original_model": "jinaai/jina-embeddings-v3",
     "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
     "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
     "implementation": "original RobertaEmbeddingModel/JinaRobertaModel, original checkpoint LoRA merge and MEAN/Matryoshka/normalization; actual bidirectional encoder backend without KV cache",
     "scope": "one-rank unquantized BF16 V1/uni eager; original offline example or original HTTP/AsyncMP service",
     "weights": "exact original safetensors SHA required before admission; no weight substitute",
-    "Host_validation": "small two-layer structure with deterministic fixture weights; original full config metadata verified separately",
+    "Host_validation": "Formal full Jina checkpoint, original Pooler and45full-forward original HTTP client cases accepted on prior642a/316e; current dependency revalidation is tracked separately, not NPU acceptance",
     "CPU_development": "real unpacked GEMM only; no AMX/oneDNN/packed-kernel availability advertised",
     "NPU_acceptance": false,
     "Support11_PASS": false

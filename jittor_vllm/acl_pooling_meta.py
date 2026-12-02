@@ -12,7 +12,7 @@ from . import acl_pooling_engine
 from .acl_pooling import TARGET_MODULE, SOURCE_SHA256
 
 _MARKER = "_jittor_pooling_meta_transfer"
-FRAMEWORK_SHA256 = "c72911f3859e0d5c04555044b314fd94e1ed47191e0683c80dccd8abfdfe4dec"
+FRAMEWORK_SHA256 = "d3d5b2f8fc6739fca7bf86e2293ba51b6d779ca3cbdccb7308b2f9d23c5d193a"
 
 
 def transfer_code(source, filename):
