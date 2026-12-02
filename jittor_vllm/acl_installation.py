@@ -8,10 +8,10 @@ from urllib.parse import unquote, urlsplit
 
 COMMIT = "9b22b8556471f0181f6f373db7df839c6e86341c"
 ARCHIVE = "https://github.com/Jittor/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = "1da22b60306b8e22795e7e376bac89375c6cd3f932bd0883c910c78eebef60c1"
+LOCAL_SOURCE_ARCHIVE_SHA = "b1781a4f9f72b8ce797cb23ca16d4ef872638e50a1bf2c1988df3be231150cb2"
 LOCAL_WHEELS = {
-    "jittor": "22f01278803308efa0829e9912558d43f96ef88fcc81f84beb21de5d46c376f0",
-    "jittor-compat": "0c59231a18d535820fc68f4444180d64e8800523d09ce6203790c2d119d7b3f0",
+    "jittor": "d01b0cb080d1c28dc6328a50ba374ca1f04ecd3748a08ff33f0ff6ea19331fe2",
+    "jittor-compat": "ca4fc845ea988a3e87130c5eb126b49584adac6f4116519df4a27c51c5f340a9",
 }
 META_SOURCE_SHA256 = {'jittor/_core/module.py': 'dad008a7c56ca8d0faee3f83960de8e9ebf930410def426e9918324ed81a4546',
  'jittor/compat/torch/cpu_capabilities.py': '3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0',
