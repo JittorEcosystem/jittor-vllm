@@ -79,3 +79,26 @@ def test_formal_warmup_prompt_only_and_generated_suffix(prompt):
     bincount(t([0]),ids,t([prompt]),t([3]),mask,counts,3)
     assert mask.tolist()==[[0 if prompt==0 else 10]]
     assert counts.tolist()==[[0,2,0,1,0,0,0,0]if prompt==0 else [0]*8]
+
+
+def test_prompt_mask_preserves_every_bit_and_partial_word():
+    # Bit31 must be accumulated as int64 and then interpreted as signed int32.
+    ids=t([list(range(33))])
+    mask=t([[77,88]])
+    counts=torch.full((1,33),55,dtype=torch.int32,device='cpu')
+    bincount(t([0]),ids,t([33]),t([33]),mask,counts,33)
+    assert mask.tolist()==[[-1,1]]
+    assert counts.tolist()==[[0]*33]
+
+
+def test_prompt_bit_weights_are_constants_not_backend_shift_operations():
+    import ast, inspect
+    from jittor_vllm import trace_warmup
+    fn=ast.parse(inspect.getsource(trace_warmup.bincount))
+    powers=next(n.value for n in ast.walk(fn) if isinstance(n,ast.Assign)
+                and any(isinstance(t,ast.Name) and t.id=='powers' for t in n.targets))
+    assert isinstance(powers,ast.Call) and ast.unparse(powers.func)=='torch.tensor'
+    weights=eval(compile(ast.Expression(powers.args[0]),'<constant-weights>','eval'),{})
+    assert weights==tuple(2**bit for bit in range(32))
+    assert weights[-1]==2147483648
+    assert {k.arg:ast.unparse(k.value) for k in powers.keywords}=={'dtype':'torch.int64','device':'ids.device'}

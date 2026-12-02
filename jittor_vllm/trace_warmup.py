@@ -37,7 +37,9 @@ def bincount(expanded_idx_mapping,all_token_ids,prompt_len,prefill_len,
         seen=_histogram(ids[:prompt],vocab,torch)>0
         padded=torch.zeros(words*32,dtype=torch.int64,device=ids.device)
         padded[:vocab]=seen.to(torch.int64)
-        powers=1<<torch.arange(32,dtype=torch.int64,device=ids.device)
+        # Exact request-independent bit weights, not a device LeftShift kernel.
+        powers=torch.tensor(tuple(1 << bit for bit in range(32)),
+                            dtype=torch.int64,device=ids.device)
         packed=(padded.reshape(words,32)*powers[None,:]).sum(1).to(prompt_bin_mask.dtype)
         counts=_histogram(ids[prompt:],vocab,torch).to(output_bin_counts.dtype)
         # Adopt native reduction results without relocation. Both histogram
