@@ -1,6 +1,6 @@
 # ACL Tensorizer entry points
 
-This opt-in candidate binds Framework and compat to `3eecf4f989044b335852dc1b2e1daf679804a319`, vLLM to 0.29, and Tensorizer to 2.10.1. Install the formal `tensorizer` extra normally. The original example and `vllm serve` CLI retain model loading, warmup, sampling and output.
+This opt-in candidate binds Framework and compat to `79781f2bec39a87d3a133c9166ef98d79a829870`, vLLM to 0.29, and Tensorizer to 2.10.1. Install the formal `tensorizer` extra normally. The original example and `vllm serve` CLI retain model loading, warmup, sampling and output.
 
 Finish installation and Host preflight before building the matching private ACL Core at that installation path. Moving or reinstalling Framework after the build invalidates its source/path provenance. The HTTP changes are Python-only; the Framework Meta implementation requires its matching native Core. A CPU Core cannot substitute for ACL. API and model processes each load the same ACL binary.
 

@@ -343,7 +343,7 @@ separate device evidence.
 AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
 mutually exclusive with the OPT basic, Tensorizer and private Generator
 profiles. Framework/compat remain pinned to
-`3eecf4f989044b335852dc1b2e1daf679804a319`. The original Worker, model loader,
+`79781f2bec39a87d3a133c9166ef98d79a829870`. The original Worker, model loader,
 pooler warmup, scheduler and response implementations run unchanged; no
 generation model or fabricated vector substitutes for pooling.
 
@@ -502,8 +502,10 @@ while hidden references written directly to `__dict__` are excluded from travers
 The original vLLM `StageMissingLayer` may retain a retired meta layer without
 post-load traversal trying to read nonexistent data. Registered parameters remain
 visible and loaded; copying data from meta to CPU still fails.
-Formal dependencies pin `3eecf4f989044b335852dc1b2e1daf679804a319`; installation checks
+Formal dependencies pin `79781f2bec39a87d3a133c9166ef98d79a829870`; installation checks
 verify both original Meta sources and `_core/module.py`. This increment is Python
 only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
 requires actual installation-path, ABI and source-current validation; stamps are
 never edited. Host validation is not NPU service acceptance.
+
+Meta Tensor copy and pickle rebuild genuine storage-free metadata, preserving dtype, shape, dense strides, leaf status and Python state. Unsupported non-dense layouts fail explicitly; meta values remain unreadable.
