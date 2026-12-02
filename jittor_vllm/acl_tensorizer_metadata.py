@@ -112,8 +112,28 @@ class MetadataPolicy:
                     raise PrerequisiteError("HF metadata redirect must retain HTTPS")
                 self._head_redirects.add(destination)
             elif not response.is_redirect:
-                response.raise_for_status()
-            self.responses.append({"path":response.request.url.path,"method":"HEAD","bytes":0})
+                # These files are optional for the pinned original GPT2Tokenizer.
+                # Preserve the genuine SDK's EntryNotFound conversion and its
+                # caller's missing-entry policy; an event-hook HTTPStatusError
+                # bypasses both. Required files and other failures stay strict.
+                from .acl_basic import MODEL_ID
+                optional_paths = {
+                    "/" + MODEL_ID + "/resolve/" + revision + "/" + name
+                    for revision in ("main", MODEL_REVISION)
+                    for name in ("added_tokens.json", "tokenizer.json", "chat_template.jinja")
+                }
+                optional_missing = (
+                    response.status_code == 404
+                    and response.request.url.scheme == "https"
+                    and response.request.url.host == "huggingface.co"
+                    and response.request.url.path in optional_paths
+                    and commit == MODEL_REVISION
+                    and response.headers.get("X-Error-Code") == "EntryNotFound"
+                )
+                if not optional_missing:
+                    response.raise_for_status()
+            self.responses.append({"path":response.request.url.path,"method":"HEAD",
+                                   "status":response.status_code,"bytes":0})
             return
         # Optional tokenizer-directory discovery owns its real SDK 404 handling.
         # Do not turn its HTTPStatusError into an early event-hook exception,

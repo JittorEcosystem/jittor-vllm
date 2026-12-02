@@ -141,3 +141,63 @@ def test_optional_tokenizer_tree_is_immutable_and_sdk_404_is_preserved():
 ])
 def test_optional_directory_does_not_admit_file_bodies_or_other_paths(path):
     with pytest.raises(runtime.PrerequisiteError):api.MetadataPolicy().request(httpx2.Request('GET','https://huggingface.co'+path))
+
+
+@pytest.mark.parametrize("name",["added_tokens.json","tokenizer.json","chat_template.jinja"])
+@pytest.mark.parametrize("revision",["main",MODEL_REVISION])
+def test_optional_tokenizer_head_404_retains_real_sdk_exception(name,revision):
+    from huggingface_hub.errors import RemoteEntryNotFoundError
+    from huggingface_hub.utils import hf_raise_for_status
+    policy=api.MetadataPolicy()
+    request=httpx2.Request("HEAD","https://huggingface.co/facebook/opt-125m/resolve/"+revision+"/"+name)
+    policy.request(request)
+    response=httpx2.Response(404,request=request,headers={"X-Repo-Commit":MODEL_REVISION,"X-Error-Code":"EntryNotFound"})
+    policy.response(response)
+    assert policy.responses[-1]=={"path":request.url.path,"method":"HEAD","status":404,"bytes":0}
+    assert response.status_code==404 and response.request is request
+    with pytest.raises(RemoteEntryNotFoundError):hf_raise_for_status(response)
+
+
+@pytest.mark.parametrize("name",["vocab.json","merges.txt","config.json","tokenizer_config.json","special_tokens_map.json","pytorch_model.bin","foreign.json","nested/added_tokens.json"])
+def test_required_and_unreviewed_head_404_stays_strict(name):
+    request=httpx2.Request("HEAD","https://huggingface.co/facebook/opt-125m/resolve/"+MODEL_REVISION+"/"+name)
+    response=httpx2.Response(404,request=request,headers={"X-Repo-Commit":MODEL_REVISION,"X-Error-Code":"EntryNotFound"})
+    with pytest.raises(httpx2.HTTPStatusError):api.MetadataPolicy().response(response)
+
+
+@pytest.mark.parametrize("status",[400,401,403,429,500,503])
+def test_optional_file_other_errors_stay_strict(status):
+    request=httpx2.Request("HEAD","https://huggingface.co/facebook/opt-125m/resolve/"+MODEL_REVISION+"/added_tokens.json")
+    response=httpx2.Response(status,request=request,headers={"X-Repo-Commit":MODEL_REVISION,"X-Error-Code":"EntryNotFound"})
+    with pytest.raises(httpx2.HTTPStatusError):api.MetadataPolicy().response(response)
+
+
+@pytest.mark.parametrize("headers",[{}, {"X-Error-Code":"EntryNotFound"}, {"X-Repo-Commit":MODEL_REVISION}, {"X-Repo-Commit":MODEL_REVISION,"X-Error-Code":"RepoNotFound"}])
+def test_optional_head_missing_requires_frozen_repo_and_entry_not_found(headers):
+    request=httpx2.Request("HEAD","https://huggingface.co/facebook/opt-125m/resolve/main/added_tokens.json")
+    response=httpx2.Response(404,request=request,headers=headers)
+    with pytest.raises(httpx2.HTTPStatusError):api.MetadataPolicy().response(response)
+
+
+@pytest.mark.parametrize("url",[
+    "https://huggingface.co/facebook/opt-125m/resolve/foreign/added_tokens.json",
+    "https://foreign.example/facebook/opt-125m/resolve/main/added_tokens.json",
+    "http://huggingface.co/facebook/opt-125m/resolve/main/added_tokens.json",
+])
+def test_optional_head_404_does_not_relax_source_boundaries(url):
+    policy=api.MetadataPolicy();request=httpx2.Request("HEAD",url)
+    with pytest.raises(runtime.PrerequisiteError):policy.request(request)
+    response=httpx2.Response(404,request=request,headers={"X-Repo-Commit":MODEL_REVISION,"X-Error-Code":"EntryNotFound"})
+    with pytest.raises(httpx2.HTTPStatusError):policy.response(response)
+
+
+def test_optional_head_wrong_commit_and_foreign_redirect_404_are_refused():
+    policy=api.MetadataPolicy()
+    request=httpx2.Request("HEAD","https://huggingface.co/facebook/opt-125m/resolve/main/added_tokens.json")
+    response=httpx2.Response(404,request=request,headers={"X-Repo-Commit":"0"*40,"X-Error-Code":"EntryNotFound"})
+    with pytest.raises(runtime.PrerequisiteError,match="frozen revision"):policy.response(response)
+    redirect=httpx2.Response(302,request=request,headers={"Location":"https://cdn.example/added_tokens.json","X-Repo-Commit":MODEL_REVISION})
+    policy.response(redirect)
+    destination=httpx2.Request("HEAD","https://cdn.example/added_tokens.json");policy.request(destination)
+    with pytest.raises(httpx2.HTTPStatusError):
+        policy.response(httpx2.Response(404,request=destination,headers={"X-Repo-Commit":MODEL_REVISION,"X-Error-Code":"EntryNotFound"}))
