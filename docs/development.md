@@ -53,3 +53,7 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
 
 [Ascend ACL 单仓库候选](ascend.md) 给出官方框架 pin 下的算子范围与模型阻塞边界。
+
+## ACL 的 RoPE 显式 head 布局
+
+在显式 ACL（且实际后端为 ACL）或显式 CPU 开发配置中，形如 `[positions各维, heads, head_size]` 的输入先按真实逻辑元素合并最后两维，再交给公开 `jt.nn.rotary_embedding`，结果恢复原形状。query/key 的 head 数可以不同，非连续切片及未旋转尾部保留原语义；已有 packed 输入保持原路径。默认、CUDA、ROCm 及后端标志不一致的配置不使用该规范化。此修复不改变原有功能式输出合同、数学实现或数值容差，CPU 结果不能代替 ACL 验收。

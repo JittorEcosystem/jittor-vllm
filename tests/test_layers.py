@@ -3,6 +3,7 @@
 import os
 import types
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -75,6 +76,111 @@ class TestRotaryEmbeddingPatch(unittest.TestCase):
         self.assertLess(
             np.abs(rotated_query.numpy() - query.numpy()).max(), 1e-6)
         self.assertLess(np.abs(rotated_key.numpy() - key.numpy()).max(), 1e-6)
+
+    @unittest.skipUnless(jt.compiler.build_config.backend == "cpu", "CPU profile")
+    @mock.patch.dict(os.environ, {"JT_BACKEND": "cpu", "JITTOR_VLLM_PLATFORM": "cpu"})
+    def _assert_separated_heads(self, neox, padded, packed=False):
+        module = _rotary_module(returns_cache=True)
+        layers.patch_rotary_embedding(module)
+        layer = module.RotaryEmbedding(8, 4, 16, neox)
+        positions_np = np.arange(6, dtype="int64").reshape(2, 3)
+        query_backing = jt.array(np.arange(
+            2 * 3 * 3 * (16 if padded else 8), dtype="float32").reshape(
+                2, 3, 3, 16 if padded else 8) / 16)
+        key_backing = jt.array(np.arange(
+            2 * 3 * 2 * (16 if padded else 8), dtype="float32").reshape(
+                2, 3, 2, 16 if padded else 8) / 32)
+        query, key = query_backing[..., :8], key_backing[..., :8]
+        if packed:
+            query, key = query.reshape(2, 3, 24), key.reshape(2, 3, 16)
+        before_query, before_key = query.numpy().copy(), key.numpy().copy()
+        before_q_backing = query_backing.numpy().copy()
+        before_k_backing = key_backing.numpy().copy()
+        cache = layer.cos_sin_cache.numpy()[positions_np]
+
+        def reference(value, heads):
+            value = value.reshape(2, 3, heads, 8)
+            span = value[..., :4]
+            first, second = ((span[..., :2], span[..., 2:]) if neox
+                             else (span[..., ::2], span[..., 1::2]))
+            cos, sin = cache[..., None, :2], cache[..., None, 2:]
+            left, right = first * cos - second * sin, second * cos + first * sin
+            rotated = (np.concatenate((left, right), axis=-1) if neox
+                       else np.stack((left, right), axis=-1).reshape(span.shape))
+            return np.concatenate((rotated, value[..., 4:]), axis=-1)
+
+        expected_q, expected_k = reference(before_query, 3), reference(before_key, 2)
+        for method in (layer.forward_native, layer.forward_cuda):
+            out_q, out_k = method(jt.array(positions_np), query, key)
+            self.assertEqual(tuple(out_q.shape), tuple(query.shape))
+            self.assertEqual(tuple(out_k.shape), tuple(key.shape))
+            self.assertEqual(out_q.dtype, query.dtype)
+            np.testing.assert_allclose(out_q.numpy(), expected_q.reshape(query.shape),
+                                       atol=1e-5, rtol=1.3e-6)
+            np.testing.assert_allclose(out_k.numpy(), expected_k.reshape(key.shape),
+                                       atol=1e-5, rtol=1.3e-6)
+            np.testing.assert_array_equal(out_q.numpy().reshape(2, 3, 3, 8)[..., 4:],
+                                          before_query.reshape(2, 3, 3, 8)[..., 4:])
+            np.testing.assert_array_equal(out_k.numpy().reshape(2, 3, 2, 8)[..., 4:],
+                                          before_key.reshape(2, 3, 2, 8)[..., 4:])
+            # Both patched entry points retain their existing functional
+            # contract; a reshape must not write through the original slice.
+            np.testing.assert_array_equal(query.numpy(), before_query)
+            np.testing.assert_array_equal(key.numpy(), before_key)
+            np.testing.assert_array_equal(query_backing.numpy(), before_q_backing)
+            np.testing.assert_array_equal(key_backing.numpy(), before_k_backing)
+
+    def test_separated_heads_gptj_partial_rotary(self):
+        self._assert_separated_heads(neox=False, padded=False)
+
+    def test_sliced_separated_heads_gptj_partial_rotary(self):
+        self._assert_separated_heads(neox=False, padded=True)
+
+    def test_sliced_separated_heads_neox_partial_rotary(self):
+        self._assert_separated_heads(neox=True, padded=True)
+
+    def test_existing_packed_gqa_layout(self):
+        self._assert_separated_heads(neox=False, padded=False, packed=True)
+
+    @unittest.skipUnless(jt.compiler.build_config.backend == "cpu", "CPU profile")
+    def test_non_target_profiles_keep_original_helper_layout(self):
+        module = _rotary_module(returns_cache=True)
+        layers.patch_rotary_embedding(module)
+        layer = module.RotaryEmbedding(8, 4, 16, False)
+        positions = jt.zeros((2, 3), dtype="int64")
+        query, key = jt.ones((2, 3, 3, 8)), jt.ones((2, 3, 2, 8))
+        profiles = ({}, {"JITTOR_VLLM_PLATFORM": "cuda", "JT_BACKEND": "cuda"},
+                    {"JITTOR_VLLM_PLATFORM": "rocm", "JT_BACKEND": "rocm"},
+                    {"JITTOR_VLLM_PLATFORM": "cpu", "JT_BACKEND": "acl"},
+                    {"JITTOR_VLLM_PLATFORM": "acl", "JT_BACKEND": "cpu"},
+                    # Flags alone cannot label this actual CPU Core as ACL.
+                    {"JITTOR_VLLM_PLATFORM": "acl", "JT_BACKEND": "acl"})
+        for profile in profiles:
+            with self.subTest(profile=profile), mock.patch.dict(os.environ):
+                os.environ.pop("JITTOR_VLLM_PLATFORM", None)
+                os.environ.pop("JT_BACKEND", None)
+                os.environ.update(profile)
+                with self.assertRaisesRegex(jt.JittorError, "Shape not match"):
+                    layer.forward_native(positions, query, key)
+
+    def test_no_key_keeps_original_forward(self):
+        module = _rotary_module(returns_cache=True)
+        calls = []
+
+        def original(self, positions, query, key=None):
+            calls.append((positions, query, key))
+            return query, None
+
+        module.RotaryEmbedding.forward_native = original
+        layers.patch_rotary_embedding(module)
+        layer = module.RotaryEmbedding(8, 4, 16, False)
+        positions, query = jt.zeros((2, 3), dtype="int64"), jt.ones((2, 3, 2, 8))
+        result, key = layer.forward_cuda(positions, query)
+        self.assertIs(result, query)
+        self.assertIsNone(key)
+        self.assertEqual(len(calls), 1)
+        self.assertIs(calls[0][0], positions)
+        self.assertIs(calls[0][1], query)
 
     def test_patching_twice_changes_nothing(self):
         module = _rotary_module(returns_cache=True)
