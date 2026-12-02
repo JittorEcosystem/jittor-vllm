@@ -7,6 +7,17 @@ PENALTIES='vllm.v1.worker.gpu.sample.penalties'
 _MARKER='_jittor_trace_penalty_math'
 
 
+def _histogram(ids, vocab, torch):
+    # The generic compat bincount allocates through native jt.zeros/ones,
+    # which has no input-device argument. This V2 provider owns the exact
+    # unweighted integer histogram contract: allocate on the validated input
+    # device before scatter-add, including an empty generated-token suffix.
+    result = torch.zeros(vocab, dtype=torch.int64, device=ids.device)
+    if ids.numel():
+        result.scatter_add_(0, ids, torch.ones_like(ids, dtype=torch.int64))
+    return result
+
+
 def bincount(expanded_idx_mapping,all_token_ids,prompt_len,prefill_len,
              prompt_bin_mask,output_bin_counts,max_prefill_len):
     torch=_materialize(expanded_idx_mapping,all_token_ids,prompt_len,prefill_len,prompt_bin_mask,output_bin_counts)
@@ -23,15 +34,14 @@ def bincount(expanded_idx_mapping,all_token_ids,prompt_len,prefill_len,
         if not 0<=prompt<=prefill<=max_prefill_len:raise IndexError('V2 prompt histogram length exceeds storage')
         ids=all_token_ids[row,:prefill].to(torch.int64)
         if bool(((ids<0)|(ids>=vocab)).any()):raise IndexError('V2 prompt histogram token exceeds vocabulary')
-        seen=torch.bincount(ids[:prompt],minlength=vocab)>0
+        seen=_histogram(ids[:prompt],vocab,torch)>0
         padded=torch.zeros(words*32,dtype=torch.int64,device=ids.device)
         padded[:vocab]=seen.to(torch.int64)
         powers=1<<torch.arange(32,dtype=torch.int64,device=ids.device)
         packed=(padded.reshape(words,32)*powers[None,:]).sum(1).to(prompt_bin_mask.dtype)
-        counts=torch.bincount(ids[prompt:],minlength=vocab).to(output_bin_counts.dtype)
-        # The pinned public bincount returns a native jt.Var, not the
-        # frontend subclass. Adopt through the public as_tensor API without
-        # a device argument; this cannot relocate a wrong-backend result.
+        counts=_histogram(ids[prompt:],vocab,torch).to(output_bin_counts.dtype)
+        # Adopt native reduction results without relocation. Both histogram
+        # allocations were explicitly placed before any arithmetic above.
         packed=torch.as_tensor(packed);counts=torch.as_tensor(counts)
         _materialize(packed,counts);plans.append((row,packed,counts))
     for row,packed,counts in plans:

@@ -53,3 +53,7 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
 
 [Ascend ACL 单仓库候选](ascend.md) 给出官方框架 pin 下的算子范围与模型阻塞边界。
+
+## V2 提示词直方图的设备分配
+
+显式 V2 provider 的整数直方图在已验证输入 Tensor 的设备上创建计数缓冲区，并通过真实公开 scatter-add 计算频数；空的生成 Token 后缀也保留明确分配设备。它不依赖通用 bincount 的全局原生分配，也不在计算后迁移错误设备结果。严格前端、同设备、ACL SDK 和真实 Tensor 归属检查保持；设备拒绝同时记录 dtype、shape、backend、ordinal 和驻留信息。Host 数值验证不等于 ACL warmup 或完整 trace 工作流通过。

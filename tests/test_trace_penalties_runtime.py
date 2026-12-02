@@ -53,3 +53,29 @@ def test_original_state_methods_bind_new_math_before_class_globals_snapshot():
     import numpy as np
     owner.apply_penalties(logits,t([0]),np.array([0],dtype=np.intp),t([8]),t([0]))
     assert float(logits[0,1])==.5 and float(logits[0,8])==-1.25 and float(logits[0,2])==1.
+
+
+@pytest.mark.parametrize('values,vocab', [([],8),([1],8),([1,1,3,0],8),([31,32,63,63],64),([],50272)])
+def test_histogram_uses_actual_input_allocation_even_for_empty_suffix(values,vocab):
+    from jittor_vllm.trace_warmup import _histogram
+    import jittor as jt
+    ids=t(values,torch.int64)
+    result=_histogram(ids,vocab,torch)
+    assert type(result) is torch.Tensor
+    assert str(result.device)==str(ids.device)=='cpu'
+    assert result.placement_backend==ids.placement_backend==0
+    assert result.device_id==ids.device_id
+    expected=[0]*vocab
+    for value in values:expected[value]+=1
+    assert result.tolist()==expected
+    assert int(jt.core.backend_fallback_count())==0
+
+
+@pytest.mark.parametrize('prompt', [0,3])
+def test_formal_warmup_prompt_only_and_generated_suffix(prompt):
+    ids=t([[1,1,3]])
+    mask=t([[77]])
+    counts=torch.full((1,8),55,dtype=torch.int32,device='cpu')
+    bincount(t([0]),ids,t([prompt]),t([3]),mask,counts,3)
+    assert mask.tolist()==[[0 if prompt==0 else 10]]
+    assert counts.tolist()==[[0,2,0,1,0,0,0,0]if prompt==0 else [0]*8]

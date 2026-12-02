@@ -97,7 +97,13 @@ def _tensors(*values):
            for value in values):
         raise TypeError("Trace operands must be genuine active frontend Tensors")
     if len({str(value.device) for value in values}) > 1:
-        raise ValueError("Trace operands must occupy the same logical device")
+        details = [{"device": str(value.device),
+                    "backend": int(value.placement_backend),
+                    "ordinal": int(value.device_id),
+                    "location": value.location(),
+                    "shape": tuple(value.shape), "dtype": str(value.dtype)}
+                   for value in values]
+        raise ValueError("Trace operands must occupy the same logical device: " + repr(details))
     if acl_variant_selected():
         from .acl_platform import tensor_identity
         for value in values:
