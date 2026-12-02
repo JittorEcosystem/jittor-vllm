@@ -53,3 +53,9 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
 
 [Ascend ACL 单仓库候选](ascend.md) 给出官方框架 pin 下的算子范围与模型阻塞边界。
+
+## 显式 CPU 稠密矩阵乘法
+
+在真实 CPU profile（`JT_BACKEND=cpu`、`JITTOR_VLLM_PLATFORM=cpu`）下，`JITTOR_VLLM_CPU_UNQUANTIZED_GEMM=1` 让固定版本 vLLM 的非量化权重后处理选择公共 `torch.nn.functional.linear`。原 Jina CPU profile 复用同一实现。该路径保留真实 Parameter，不宣称 AMX、oneDNN 或打包权重能力；后续替换 Parameter 时使用新权重。退休层的 meta 参数沿用上游仅登记算子的分支，不读取或物化无存储权重。实际稠密参数只接受 CPU FP32/FP16/BF16 矩阵。
+
+这是权重后处理与 CPU GEMM 接入，不代表原 CPUWorker、AsyncMP 服务或任何加速器完整验收。原 CPUWorker 的占位流/事件 shim 不属于此接入。

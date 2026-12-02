@@ -75,3 +75,9 @@ Wheels contain runtime implementation only; sdists retain tests, documentation a
 The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
 
 [Ascend ACL single-repository candidate](ascend.en.md) describes stock-framework operator scope and model blockers.
+
+## Explicit CPU dense GEMM
+
+With the real CPU profile (`JT_BACKEND=cpu`, `JITTOR_VLLM_PLATFORM=cpu`), `JITTOR_VLLM_CPU_UNQUANTIZED_GEMM=1` selects public `torch.nn.functional.linear` for the pinned vLLM unquantized weight postprocessor. The existing Jina CPU profile uses the same implementation. This path preserves actual Parameters and does not advertise AMX, oneDNN, or packed weights; subsequent Parameter replacement remains visible to execution. Retired meta parameters retain upstream's metadata-only operator registration without reading or materializing storage. Actual dense parameters must be CPU FP32/FP16/BF16 matrices.
+
+This is a weight-postprocessing and CPU GEMM integration, not acceptance of the original CPUWorker, an AsyncMP service, or an accelerator. The original CPUWorker placeholder stream/event shim is outside this integration.

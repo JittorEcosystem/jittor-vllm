@@ -249,37 +249,11 @@ def require_model(config):
 
 
 def patch_cpu_linear(module):
-    """Choose the real unpacked frontend GEMM, not unavailable AMX/oneDNN."""
-    if not selected() or not cpu_variant_selected() or getattr(module, "_jittor_jina_cpu_linear", False):
+    """Compatibility entry for the shared, genuine CPU dense provider."""
+    if not selected() or not cpu_variant_selected():
         return False
-    frontend()
-    verify_sources()
-    from .acl_single_rank import _verify_function
-    path = Path(inspect.getfile(module)).resolve(strict=True)
-    _verify_function(module,"dispatch_cpu_unquantized_gemm",path.read_bytes(),path)
-    original = module.dispatch_cpu_unquantized_gemm
-
-    @wraps(original)
-    def dispatch(layer, remove_weight):
-        if not selected() or not cpu_variant_selected():
-            return original(layer,remove_weight=remove_weight)
-        jt, torch = frontend()
-        if (not isinstance(layer.weight, torch.nn.Parameter) or not isinstance(layer.weight, jt.Var)
-                or str(layer.weight.device) != "cpu"):
-            raise TypeError("Jina CPU GEMM requires a genuine frontend-owned CPU Parameter")
-        if layer.weight.ndim != 2:
-            raise ValueError("Jina CPU GEMM requires a matrix weight")
-        # This is upstream's documented unpacked GEMM fallback. No weight
-        # packing means the genuine parameter remains owned by the layer.
-        # Do not advertise AMX, oneDNN or a successful packed-weight kernel.
-        layer.cpu_linear = torch.nn.functional.linear
-    from jittor.compat.transaction import set_attr
-    set_attr(module,"dispatch_cpu_unquantized_gemm",dispatch)
-    set_attr(module,"_jittor_jina_cpu_linear",True)
-    return True
-
-
-PATCHES["vllm.model_executor.layers.utils"] = patch_cpu_linear
+    from .cpu_linear import patch
+    return patch(module)
 
 
 def example_arguments(argv):

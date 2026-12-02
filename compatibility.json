@@ -288,6 +288,14 @@
       "constants": {
         "FRAMEWORK_SHA256": "d3d5b2f8fc6739fca7bf86e2293ba51b6d779ca3cbdccb7308b2f9d23c5d193a"
       }
+    },
+    {
+      "module": "jittor_vllm/cpu_linear.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_CPU_UNQUANTIZED_GEMM",
+        "TARGET": "vllm.model_executor.layers.utils",
+        "SOURCE_SHA256": "bc4f5701aad407bdd5a7f02872dfb1e14b75d247199619e218482555451502fe"
+      }
     }
   ],
   "framework_prerequisites": {
