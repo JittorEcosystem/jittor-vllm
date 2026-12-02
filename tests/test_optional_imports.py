@@ -468,3 +468,110 @@ def test_failed_import_removes_module_without_creating_framework_shims(
                                           if name.startswith(("torch._inductor", "torch.fx._graph_pickler"))}
     monkeypatch.delenv(optional.OPT_IN)
     assert optional.find_spec(optional.LOGITS_MODULE, [str(tmp_path)]) is None
+
+
+_CPU_V1_ENV = {
+    optional.OPT_IN: "1", "JITTOR_VLLM_PLATFORM": "cpu", "JT_BACKEND": "cpu",
+    "VLLM_USE_V2_MODEL_RUNNER": "0",
+}
+_CPU_V1_SOURCES = [
+    (optional.GPU_WORKER_MODULE, WORKER_FIXTURE, "GPU_WORKER_SOURCE_SHA256"),
+    (optional.SPARSE_WARMUP_MODULE, SPARSE_FIXTURE, "SPARSE_WARMUP_SOURCE_SHA256"),
+]
+
+
+def _cpu_v1_spec(tmp_path, monkeypatch, module, source, digest):
+    for key, value in _CPU_V1_ENV.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_GREEDY_ENGINE", raising=False)
+    monkeypatch.setattr(optional, digest, hashlib.sha256(source).hexdigest())
+    (tmp_path / (module.rsplit(".", 1)[1] + ".py")).write_bytes(source)
+    upstream = types.ModuleType("vllm")
+    upstream.__version__ = "0.29.0"
+    monkeypatch.setitem(sys.modules, "vllm", upstream)
+    monkeypatch.setattr(optional.metadata, "version", lambda name: "0.29.0+cpu")
+    return optional.find_spec(module, [str(tmp_path)])
+
+
+@pytest.mark.parametrize("module,source,digest", _CPU_V1_SOURCES, ids=["worker", "sparse"])
+def test_cpu_v1_guarded_loader_defers_only_original_v2_consumers(
+        tmp_path, monkeypatch, module, source, digest):
+    spec = _cpu_v1_spec(tmp_path, monkeypatch, module, source, digest)
+    assert spec is not None
+    assert spec.loader.get_source(module).encode() == source
+    original_import = builtins.__import__
+    imports = []
+
+    def unavailable(name, *args, **kwargs):
+        if name in ("gpu.warmup", "vllm.v1.worker.gpu.warmup"):
+            imports.append(name)
+            raise ModuleNotFoundError("original V2 dependency unavailable", name=name)
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", unavailable)
+    loaded = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(loaded)
+    if module == optional.GPU_WORKER_MODULE:
+        worker = loaded.Worker()
+        worker.use_v2_model_runner, worker.is_last_rank = False, True
+        warmups = []
+        worker.original_v1_warmup = lambda: warmups.append("original V1")
+        worker.compile_or_warm_up_model()
+        assert warmups == ["original V1"] and imports == []
+        worker.use_v2_model_runner = True
+        with pytest.raises(ModuleNotFoundError, match="original V2 dependency"):
+            worker.compile_or_warm_up_model()
+        assert imports == ["gpu.warmup"] and warmups == ["original V1"]
+    else:
+        runner = types.SimpleNamespace(v2=False, max_num_reqs=2)
+        assert loaded.autotune(runner, True) == "original-old-leader"
+        assert loaded.autotune(runner, False) == "original-old-follower"
+        assert loaded.deepseek(runner) == "original-old-deepseek"
+        assert imports == []
+        runner.v2 = True
+        for consumer, args in [(loaded.autotune, (True,)),
+                               (loaded.autotune, (False,)), (loaded.deepseek, ())]:
+            with pytest.raises(ModuleNotFoundError, match="original V2 dependency"):
+                consumer(runner, *args)
+        assert imports == ["vllm.v1.worker.gpu.warmup"] * 3
+
+
+@pytest.mark.parametrize("module", [item[0] for item in _CPU_V1_SOURCES])
+@pytest.mark.parametrize("key,value", [
+    (optional.OPT_IN, None), (optional.OPT_IN, "0"), (optional.OPT_IN, "true"),
+    ("VLLM_USE_V2_MODEL_RUNNER", None), ("VLLM_USE_V2_MODEL_RUNNER", "1"),
+    ("VLLM_USE_V2_MODEL_RUNNER", "false"),
+    ("JT_BACKEND", None), ("JT_BACKEND", "cuda"), ("JT_BACKEND", "acl"),
+    ("JITTOR_VLLM_PLATFORM", None), ("JITTOR_VLLM_PLATFORM", "cuda"),
+    ("JITTOR_VLLM_PLATFORM", "acl"),
+])
+def test_cpu_v1_requires_every_explicit_profile_flag(monkeypatch, module, key, value):
+    for name, selected in _CPU_V1_ENV.items():
+        monkeypatch.setenv(name, selected)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_GREEDY_ENGINE", raising=False)
+    if value is None:
+        monkeypatch.delenv(key, raising=False)
+    else:
+        monkeypatch.setenv(key, value)
+
+    def forbidden(*args):
+        raise AssertionError("non-target CPU profile consulted source loader")
+
+    monkeypatch.setattr(optional.importlib.machinery.PathFinder, "find_spec", forbidden)
+    assert optional.find_spec(module, []) is None
+
+
+@pytest.mark.parametrize("module,source,digest", _CPU_V1_SOURCES, ids=["worker", "sparse"])
+@pytest.mark.parametrize("changed", ["source", "module", "distribution"])
+def test_cpu_v1_loader_retains_exact_source_and_version_guards(
+        tmp_path, monkeypatch, module, source, digest, changed):
+    spec = _cpu_v1_spec(tmp_path, monkeypatch, module, source, digest)
+    assert spec is not None
+    if changed == "source":
+        (tmp_path / (module.rsplit(".", 1)[1] + ".py")).write_bytes(source + b"\n# changed\n")
+    elif changed == "module":
+        monkeypatch.setattr(sys.modules["vllm"], "__version__", "0.29.1")
+    else:
+        monkeypatch.setattr(optional.metadata, "version", lambda name: "0.29.1+cpu")
+    with pytest.raises(optional.UnsupportedOptionalImport, match="SHA256|module/distribution"):
+        spec.loader.exec_module(importlib.util.module_from_spec(spec))
