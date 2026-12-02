@@ -271,7 +271,7 @@ CPU 测试覆盖原 Runner 方法的状态控制、公共配置保留及负向�
 `JITTOR_VLLM_ACL_POOLING_ENGINE=1` 将原始单卡 V1 AsyncMP 服务接入
 BF16 Qwen3 的 `runner=pooling, convert=embed` 路径。它与 OPT basic、
 Tensorizer 和私有 Generator 配置互斥。该候选继续固定 Framework/compat
-`9b22b8556471f0181f6f373db7df839c6e86341c`，使用原始 Worker、模型加载、
+`242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，使用原始 Worker、模型加载、
 pooler warmup、调度器和服务端响应；不替换为生成模型或伪造向量。
 
 在同一源码匹配的 ACL Core 可用后，B 可在独立接收环境使用：
@@ -403,7 +403,7 @@ HTTP general plugin区分两种原生进程角色：源码、实际命令、原`
 `_modules` 写入注册子模块，直接存入 `__dict__` 的隐藏引用不参与子模块遍历。
 这保留 vLLM `StageMissingLayer` 隐藏的已退休 meta 层，避免原权重后处理读取
 不存在的数据；真实注册参数仍正常遍历和加载，meta 到 CPU 的数据读取仍拒绝。
-正式依赖固定到 `9b22b8556471f0181f6f373db7df839c6e86341c`，安装检查同时核验
+正式依赖固定到 `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，安装检查同时核验
 原 Meta 源码及 `_core/module.py`。该增量仅涉及 Python；相对父提交 3b97c9c6
 没有 C++/生成器输入变更。是否可复用现有 Core 仍以实际安装路径、ABI 及
 source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU 服务通过。
@@ -411,3 +411,7 @@ source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU �
 真实 meta Tensor 的复制及pickle仅重建无存储元数据；保留dtype、形状、稠密步幅、leaf及Python状态。尚不能保持的非稠密布局明确拒绝，meta数据仍不可读。
 
 新的 Framework 依赖补齐真实 `Module.to("meta")`：通过 `_apply` 转换注册参数、梯度及 buffer，释放目标存储并保留元数据；从 meta 复制数值仍拒绝，需使用 `to_empty` 后加载真实权重。该修复用于原始模型构造/加载，不在前向中伪造已加载权重。冻结的 `642a230a`/`316e322c` 历史证据保留；新候选的 Host 验证和真实 NPU 验收分别记录。
+
+### Tensorizer 请求的 Eager 维度标记
+
+当前正式依赖包含官方 `9d17df5a` 的不改写回迁 `242b11e8`。原始 Sampler.gather_logprobs 的 `mark_unbacked` 调用保留，由 Framework 自有的 `torch._dynamo.decorators` 记录 Tensor 维度元数据。安装门禁核验该实现的完整源码 SHA；不会在 Adapter 注入 Dynamo 模块。高级约束显式报错，不宣称支持 Dynamo 编译、重编译计数或动态 AOT。该增量仅修改 Python，不改变 Core 源码；既有 Core 仍须独立通过实际 source-current、ABI 及 stamp 核验。Host Sampler 验证不等于 NPU 完整工作流通过。

@@ -343,7 +343,7 @@ separate device evidence.
 AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
 mutually exclusive with the OPT basic, Tensorizer and private Generator
 profiles. Framework/compat remain pinned to
-`9b22b8556471f0181f6f373db7df839c6e86341c`. The original Worker, model loader,
+`242b11e8b4f5e4ad56ccf9387ca50534044b72d4`. The original Worker, model loader,
 pooler warmup, scheduler and response implementations run unchanged; no
 generation model or fabricated vector substitutes for pooling.
 
@@ -502,7 +502,7 @@ while hidden references written directly to `__dict__` are excluded from travers
 The original vLLM `StageMissingLayer` may retain a retired meta layer without
 post-load traversal trying to read nonexistent data. Registered parameters remain
 visible and loaded; copying data from meta to CPU still fails.
-Formal dependencies pin `9b22b8556471f0181f6f373db7df839c6e86341c`; installation checks
+Formal dependencies pin `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`; installation checks
 verify both original Meta sources and `_core/module.py`. This increment is Python
 only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
 requires actual installation-path, ABI and source-current validation; stamps are
@@ -511,3 +511,7 @@ never edited. Host validation is not NPU service acceptance.
 Meta Tensor copy and pickle rebuild genuine storage-free metadata, preserving dtype, shape, dense strides, leaf status and Python state. Unsupported non-dense layouts fail explicitly; meta values remain unreadable.
 
 The new Framework dependency implements genuine `Module.to("meta")`: `_apply` converts registered parameters, gradients and buffers into storage-free metadata. Copying values out of meta still fails; materialization requires `to_empty` followed by real weight loading. This serves the original construction/loading protocol and never presents unloaded weights as real values. Historical `642a230a`/`316e322c` evidence is preserved; new Host validation and actual NPU acceptance are recorded separately.
+
+### Eager dimension annotations for Tensorizer requests
+
+The formal dependency includes the unchanged `242b11e8` backport of upstream `9d17df5a`. Original Sampler.gather_logprobs calls remain; the Framework-owned `torch._dynamo.decorators` records Tensor dimension metadata. Installation verifies the implementation full-source SHA; the Adapter injects no Dynamo module. Advanced constraints fail explicitly. This does not claim Dynamo compilation, recompilation counts or dynamic AOT. The increment changes Python only, without changing Core sources; an existing Core must independently pass actual source-current, ABI and stamp checks. Host Sampler validation is separate from NPU workflow acceptance.

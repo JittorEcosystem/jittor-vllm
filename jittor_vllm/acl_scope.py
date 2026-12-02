@@ -1,6 +1,6 @@
 """Single-repository ACL scope; import and planning remain host-only."""
 
-FRAMEWORK_COMMIT = "9b22b8556471f0181f6f373db7df839c6e86341c"
+FRAMEWORK_COMMIT = "242b11e8b4f5e4ad56ccf9387ca50534044b72d4"
 MODEL_BLOCKERS = (
     "ACL_PRIVATE_GENERATOR_UNAVAILABLE: stock Core has no ACL private seed/offset stream; normal sampler warmup creates one",
     "ACL_WRITABLE_HOST_VIEW_NATIVE_UNVERIFIED: public native Var.data bridge is prepared; exact-source native Tensor validation remains required",
@@ -22,5 +22,5 @@ def require_single_rank_environment(environment):
 def meta_profile_selected():
     """Select only this immutable native Meta source profile, never an RNG mode."""
     from .version_contract import acl_variant_selected
-    return (FRAMEWORK_COMMIT == "9b22b8556471f0181f6f373db7df839c6e86341c"
+    return (FRAMEWORK_COMMIT == "242b11e8b4f5e4ad56ccf9387ca50534044b72d4"
             and acl_variant_selected())
