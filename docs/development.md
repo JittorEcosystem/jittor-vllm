@@ -59,3 +59,9 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 在真实 CPU profile（`JT_BACKEND=cpu`、`JITTOR_VLLM_PLATFORM=cpu`）下，`JITTOR_VLLM_CPU_UNQUANTIZED_GEMM=1` 让固定版本 vLLM 的非量化权重后处理选择公共 `torch.nn.functional.linear`。原 Jina CPU profile 复用同一实现。该路径保留真实 Parameter，不宣称 AMX、oneDNN 或打包权重能力；后续替换 Parameter 时使用新权重。退休层的 meta 参数沿用上游仅登记算子的分支，不读取或物化无存储权重。实际稠密参数只接受 CPU FP32/FP16/BF16 矩阵。
 
 这是权重后处理与 CPU GEMM 接入，不代表原 CPUWorker、AsyncMP 服务或任何加速器完整验收。原 CPUWorker 的占位流/事件 shim 不属于此接入。
+
+## 显式 CPU Pooling Worker
+
+`JITTOR_VLLM_CPU_POOLING_ENGINE=1` 配合 Jina profile 和公开 `worker_cls=jittor_vllm.cpu_pooling_worker.CPUPoolingWorker`，接入原始 V1 GPUModelRunner 的模型加载、完整 profile/warmup、请求调度及 pooling；Worker 使用真实 CPU 同步与单 rank MPI 生命周期。只接受固定正式 Jina 权重、同步 eager、uni executor、完整非因果请求，拒绝缓存前缀、分块、量化、分布式和 speculative 配置。CPU FP32、FP16、BF16 的准入与相应精度的实际模型验收分开。
+
+CPU metadata provider 保留真实序列边界，并将 ndarray 缓冲区绑定到公开 native DataView 的真实可写存储租约。没有导入原 CPUWorker 的占位流/事件 shim，也不改动 ACL/CUDA 分支。必须保留原模型 revision、dtype、维度和 normalize 合同；开发 FP32 运行不能替代原默认 auto 入口验收。原 HTTP/AsyncMP 与设备验收需各自实际证据。
