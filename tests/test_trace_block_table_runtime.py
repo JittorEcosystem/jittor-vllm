@@ -114,3 +114,78 @@ def test_foreign_metadata_cannot_pass_with_forged_attributes():
         device='cpu'
         def sync(self):raise AssertionError('Must reject before calling a foreign object')
     with pytest.raises(TypeError,match='actual frontend'):api.gather(table(),Foreign(),1)
+
+
+def test_original_pointer_factory_requires_cast_but_typed_upload_does_not(monkeypatch):
+    import ast
+    from collections.abc import Iterable
+    from importlib import metadata
+    from pathlib import Path
+    from jittor_vllm import trace_block_table as api
+    source = Path(metadata.distribution('vllm').locate_file(api.TARGET.replace('.', '/') + '.py'))
+    cls = next(node for node in ast.parse(source.read_bytes()).body
+               if isinstance(node, ast.ClassDef) and node.name == 'BlockTables')
+    function = next(node for node in cls.body
+                    if isinstance(node, ast.FunctionDef) and node.name == '_make_ptr_tensor')
+    namespace = dict(torch=torch, Iterable=Iterable)
+    exec(compile(ast.Module(body=[function], type_ignores=[]), str(source), 'exec'), namespace)
+    blocks = table()
+    original_cast = torch.Tensor.cast
+    casts = []
+    def record(value, dtype):
+        casts.append((str(value.dtype), str(dtype)))
+        return original_cast(value, dtype)
+    monkeypatch.setattr(torch.Tensor, 'cast', record)
+    original = namespace['_make_ptr_tensor'](blocks, blocks.input_block_tables)
+    original.sync()
+    assert any('int64' in source and 'uint64' in target for source, target in casts)
+    casts.clear()
+    actual = blocks._make_ptr_tensor(iter(blocks.input_block_tables))
+    assert actual.dtype == torch.uint64 and tuple(actual.shape) == (1,)
+    np.testing.assert_array_equal(actual.numpy(), original.numpy())
+    assert casts == []
+
+
+def test_pointer_metadata_full_unsigned_domain_and_owned_lifetime():
+    import gc
+    from jittor_vllm import trace_block_table as api
+    values = [0, 1, 2**32 + 1, 2**63 - 1, 2**63, 2**64 - 1]
+    actual = api._pointer_metadata(iter(values), torch.device('cpu'))
+    expected = np.asarray(values, dtype=np.uint64)
+    values[:] = [3]
+    gc.collect()
+    assert actual.dtype == torch.uint64 and tuple(actual.shape) == (6,)
+    np.testing.assert_array_equal(actual.numpy(), expected)
+    empty = api._pointer_metadata([], torch.device('cpu'))
+    assert empty.dtype == torch.uint64 and tuple(empty.shape) == (0,)
+
+
+@pytest.mark.parametrize('value', [-1, 2**64, True, 1.5, '1'])
+def test_pointer_metadata_invalid_addresses_are_refused(value):
+    from jittor_vllm import trace_block_table as api
+    with pytest.raises(ValueError, match='unsigned 64-bit'):
+        api._pointer_metadata([value], torch.device('cpu'))
+
+
+def test_layout_pointer_snapshots_track_reinitialization_and_staged_writes():
+    blocks = table()
+    held = blocks.input_block_table_ptrs
+    old_values = held.numpy().copy()
+    assert int(blocks.block_table_ptrs.numpy()[0]) == blocks.block_tables[0].gpu.data_ptr()
+    assert int(held.numpy()[0]) == blocks.input_block_tables[0].data_ptr()
+    blocks.append_block_ids(0, ([9],), True)
+    blocks.apply_staged_writes()
+    assert int(blocks.block_table_ptrs.numpy()[0]) == blocks.block_tables[0].gpu.data_ptr()
+    blocks.input_block_tables = [torch.zeros_like(blocks.input_block_tables[0])]
+    blocks.init_block_table_layout_tensors()
+    assert int(blocks.input_block_table_ptrs.numpy()[0]) == blocks.input_block_tables[0].data_ptr()
+    np.testing.assert_array_equal(held.numpy(), old_values)
+
+
+def test_pointer_factory_rejects_foreign_operands_before_data_ptr():
+    blocks = table()
+    class Foreign:
+        def data_ptr(self):
+            pytest.fail('must validate the real tensor before reading its address')
+    with pytest.raises(TypeError, match='actual frontend'):
+        blocks._make_ptr_tensor([Foreign()])

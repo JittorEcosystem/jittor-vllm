@@ -1,7 +1,8 @@
 """Explicit synchronous V2 KV metadata, without advertising mapped UVA.
 
 This component retains upstream BlockTables ownership, append and dummy-run
-methods. Only storage publication and the two Triton launches are adapted.
+methods. Storage publication, typed pointer metadata construction and the two
+Triton launches are adapted.
 Full V2 Engine admission and CUDA graph support remain separate contracts.
 """
 import ast
@@ -53,6 +54,36 @@ def _materialize(*values):
     for value in values:
         value.sync()
     return api._tensors(*values)
+
+
+def _pointer_metadata(addresses, device):
+    """Upload already typed host addresses, without an accelerator dtype cast."""
+    import numpy as np
+    jt, torch = api._frontend()
+    addresses = tuple(addresses)
+    if any(type(address) is not int or not 0 <= address < 2 ** 64 for address in addresses):
+        raise ValueError('Block pointers must be unsigned 64-bit Python addresses')
+    # from_numpy retains the actual uint64 CPU allocation through DLPack.
+    # tensor(list, dtype=uint64) on the pinned frontend first creates int64,
+    # then asks ACL Cast for an unsupported uint64 output. These are Python
+    # pointer metadata, so create their exact bytes before the public upload.
+    host = torch.from_numpy(np.asarray(addresses, dtype=np.uint64))
+    host.sync()
+    if (type(host) is not torch.Tensor or not isinstance(host, jt.Var)
+            or host.dtype != torch.uint64 or tuple(host.shape) != (len(addresses),)
+            or str(host.device) != 'cpu'):
+        raise RuntimeError('Block pointer host metadata changed dtype/shape/placement')
+    result = host.to(device)
+    _materialize(result)
+    if result.dtype != torch.uint64 or tuple(result.shape) != (len(addresses),):
+        raise RuntimeError('Block pointer upload changed dtype or shape')
+    return result
+
+
+def make_ptr_tensor(self, x):
+    values = tuple(x)
+    _materialize(*values)
+    return _pointer_metadata((value.data_ptr() for value in values), self.device)
 
 
 def _mapping(owner, mapping):
@@ -178,6 +209,7 @@ def patch(module):
         initialize(self, *args, **kwargs)
     from jittor.compat.transaction import set_attr
     adapted.__init__ = init
+    adapted._make_ptr_tensor = make_ptr_tensor
     adapted.gather_block_tables = gather
     adapted.compute_slot_mappings = slots
     set_attr(module, 'BlockTables', adapted)
