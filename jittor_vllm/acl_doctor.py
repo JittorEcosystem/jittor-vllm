@@ -120,14 +120,89 @@ def _private_getter_source(jt, distribution):
     return source
 
 
-def _require_device_getter(jt, torch, tensor):
+def _require_parameter_type(jt, torch, tensor):
+    """Accept only this installation's Parameter, with original constructor code."""
+    from jittor.compat.torch.nn_frontend import NNFrontendOwner
+    from jittor.compat.torch.context import get_install_context
+    from .acl_installation import META_SOURCE_SHA256
+    module_type = torch.nn.Module
+    owner = inspect.getattr_static(module_type, "_nn_frontend_owner", None)
+    parameter_type = type(tensor)
+    context = get_install_context(torch)
+    if (context.native_backend is not jt or context.target_namespace is not torch
+            or context.state.get("Parameter") is not parameter_type
+            or context.state.get("Module") is not module_type
+            or context.state.get("Var") is not torch.Tensor
+            or type(owner) is not NNFrontendOwner or owner.backend is not jt
+            or owner.tensor_type is not torch.Tensor or owner.Module is not module_type
+            or owner.Parameter is not parameter_type or torch.nn.Parameter is not parameter_type
+            or torch.nn.parameter.Parameter is not parameter_type
+            or parameter_type.__bases__ != (torch.Tensor,)
+            or vars(parameter_type).get("_parameter_backend") is not jt
+            or vars(parameter_type).get("_frontend_result_type") is not torch.Tensor):
+        raise RuntimeError("NPU model evidence requires the installed owner Parameter type")
+    # Exact types alone do not rule out instance shadows or mutated class slots.
+    guarded = ("device", "location", "placement_backend", "device_id", "sync",
+               "__getattribute__")
+    if any(name in vars(tensor) or inspect.getattr_static(parameter_type, name, None)
+           is not inspect.getattr_static(torch.Tensor, name, None) for name in guarded):
+        raise RuntimeError("NPU model Parameter placement accessors were replaced")
+    relative = "jittor/compat/torch/frontend.py"
+    source = _private_provider_source(jt, relative.removeprefix("jittor/"),
+                                      META_SOURCE_SHA256[relative])
+    module_name = "jittor.compat.torch.frontend"
+    module = sys.modules.get(module_name)
+    namespace = vars(module) if module is not None else {}
+    if not namespace.get("__file__") or Path(namespace["__file__"]).resolve(strict=True) != source:
+        raise RuntimeError("NPU model Parameter source differs from installed compat")
+    compiled = compile(source.read_bytes(), str(source), "exec", dont_inherit=True)
+    originals = {code.co_name: code for code in compiled.co_consts
+                 if isinstance(code, types.CodeType)}
+    for slot, name in (("__new__", "parameter_new"), ("__init__", "parameter_init")):
+        function = inspect.getattr_static(parameter_type, slot)
+        if isinstance(function, staticmethod):
+            function = function.__func__
+        if (not isinstance(function, types.FunctionType)
+                or function is not namespace.get(name) or function.__module__ != module_name
+                or function.__qualname__ != name or function.__globals__ is not namespace
+                or function.__closure__ is not None
+                or Path(function.__code__.co_filename).resolve(strict=True) != source
+                or function.__code__ != originals.get(name)
+                or function.__defaults__ != ((None, True) if slot == "__new__" else None)
+                or function.__kwdefaults__ is not None):
+            raise RuntimeError("NPU model Parameter constructor differs from installed compat")
+
+
+def parameter_diagnostic(parameter):
+    """Best-effort rejected-object metadata, never a placement/authenticity claim."""
+    cls = type(parameter)
+    result = {"type": cls.__module__ + "." + cls.__qualname__}
+    constructor = inspect.getattr_static(cls, "__new__", None)
+    if isinstance(constructor, staticmethod):
+        constructor = constructor.__func__
+    code = getattr(constructor, "__code__", None)
+    result["constructor_source"] = code.co_filename if code is not None else None
+    for name in ("shape", "dtype"):
+        try:
+            value = getattr(parameter, name)
+            result[name] = [int(dimension) for dimension in value] if name == "shape" else str(value)
+        except Exception as error:
+            result[name + "_error"] = type(error).__name__
+    return result
+
+
+def _require_device_getter(jt, torch, tensor, *, allow_parameter=False):
     from jittor.compat.torch import namespace_owner
     if namespace_owner(torch) is not jt:
         raise RuntimeError("NPU doctor requires the Jittor-owned Torch namespace")
     # Doctor factories/results must be the actual frontend Tensor, not an
     # arbitrary Var subclass overriding placement or device properties.
-    if type(tensor) is not torch.Tensor or not isinstance(tensor, jt.Var):
+    if not isinstance(tensor, jt.Var):
         raise RuntimeError("NPU doctor requires the exact frontend Tensor type")
+    if type(tensor) is not torch.Tensor:
+        if not allow_parameter:
+            raise RuntimeError("NPU doctor requires the exact frontend Tensor type")
+        _require_parameter_type(jt, torch, tensor)
     descriptor = inspect.getattr_static(type(tensor), "device", None)
     module = sys.modules.get(DEVICE_GETTER_MODULE)
     namespace = vars(module) if module is not None else {}
@@ -167,11 +242,11 @@ def _require_device_getter(jt, torch, tensor):
     return digest
 
 
-def checked_tensor(jt, torch, tensor, *, user_device):
+def checked_tensor(jt, torch, tensor, *, user_device, allow_parameter=False):
     """Authenticate label provenance and actual ACL/user/physical placement."""
     if type(user_device) is not int or user_device < 0:
         raise ValueError("NPU doctor requires a nonnegative user ordinal")
-    digest = _require_device_getter(jt, torch, tensor)
+    digest = _require_device_getter(jt, torch, tensor, allow_parameter=allow_parameter)
     from .acl_platform import tensor_identity
     # This synchronizes and validates the actual current SDK mapping, admitted
     # physical allocation, device residency, ACL backend2 and user ordinal.

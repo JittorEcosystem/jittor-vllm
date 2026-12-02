@@ -4,6 +4,7 @@ The original vLLM AsyncMP transport, scheduler, Worker, model and warmup run.
 This module owns only launch identity and the real child runtime handshake.
 """
 import hashlib
+import json
 import multiprocessing
 import os
 from pathlib import Path
@@ -254,13 +255,21 @@ def bootstrap():
 def model_evidence(model, jt, torch, state):
     """Verify real resident parameters; a string or context alone is insufficient."""
     from . import runtime
-    from .acl_doctor import checked_tensor
+    from .acl_doctor import checked_tensor, parameter_diagnostic
     runtime._assert_frontend(jt, torch)
     jt.sync_all(True)
     parameters, devices = 0, set()
     identities = []
-    for parameter in model.parameters():
-        identity = checked_tensor(jt, torch, parameter, user_device=state["acl_mapping"]["user_device"])
+    for index, parameter in enumerate(model.parameters()):
+        try:
+            identity = checked_tensor(jt, torch, parameter,
+                                      user_device=state["acl_mapping"]["user_device"],
+                                      allow_parameter=True)
+        except Exception as error:
+            diagnostic = dict(parameter_diagnostic(parameter), parameter_index=index)
+            raise runtime.PrerequisiteError(
+                "ACL model parameter rejected: %s; parameter=%s" %
+                (error, json.dumps(diagnostic, sort_keys=True))) from error
         if identity["physical_device"] != state["acl_mapping"]["physical_device"]:
             raise runtime.PrerequisiteError("ACL model parameter physical device changed")
         parameters += int(parameter.numel())
