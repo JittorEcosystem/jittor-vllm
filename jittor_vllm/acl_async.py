@@ -286,54 +286,130 @@ def model_evidence(model, jt, torch, state):
                 parameter_acl_identity=identities[0])
 
 
-def validate_reports(reports, session, parent_pid):
-    from .acl_worker import admitted_devices, worker_device
+def _receipt_json_value(value, ancestors=()):
+    """Keep JSON receipts intact; describe malformed values without calling repr."""
+    if value is None or type(value) in (str, bool, int):
+        return value
+    if type(value) is float:
+        import math
+        return value if math.isfinite(value) else {"unserializable_float": str(value)}
+    if isinstance(value, (dict, list, tuple)):
+        if id(value) in ancestors:
+            return {"unserializable": "cycle"}
+        if len(ancestors) >= 40:
+            return {"unserializable": "depth"}
+        ancestors = (*ancestors, id(value))
+        if isinstance(value, dict):
+            return {key if isinstance(key, str) else "<key:%s>" % type(key).__name__:
+                    _receipt_json_value(item, ancestors) for key, item in value.items()}
+        return [_receipt_json_value(item, ancestors) for item in value]
+    return {"unserializable_type": type(value).__module__ + "." + type(value).__name__}
+
+
+def _reject_reports(message, reports, checks, errors, parent_versions, cause=None):
     from .runtime import PrerequisiteError
+    # Carry the complete diagnostic through the existing exception/log channel.
+    # A new output path or its permissions must never become an admission gate.
+    payload = dict(reports=reports, checks=checks, errors=errors,
+                   parent_versions=parent_versions)
+    encoded = json.dumps(_receipt_json_value(payload), sort_keys=True, allow_nan=False)
+    error = PrerequisiteError(message + "; receipt=" + encoded)
+    error.receipt_json = encoded
+    raise error from cause
+
+
+def validate_reports(reports, session, parent_pid):
+    from importlib import metadata
+    import sys
+    from .acl_worker import admitted_devices, worker_device
+    from .version_contract import acl_variant_selected, supported_version_pair
+    checks, errors, parent_versions = {}, {}, {}
     if not isinstance(reports, list) or len(reports) != 1 or not isinstance(reports[0], dict):
-        raise PrerequisiteError("ACL serving requires exactly one model child receipt")
+        _reject_reports("ACL serving requires exactly one model child receipt", reports,
+                        {"single_child_receipt": False}, errors, parent_versions)
     report = reports[0]
-    try:
-        live = process_identity(report["pid"])
-        mapping = report["acl_mapping"]
-        core = report["core_identity"]
-        core_good = (core["source_current"] is True and core["backend"] == "acl"
-                     and hashlib.sha256(Path(core["path"]).read_bytes()).hexdigest() == core["sha256"]
-                     and hashlib.sha256(Path(core["stamp_path"]).read_bytes()).hexdigest() == core["stamp_sha256"])
-        user, physical = worker_device(0), admitted_devices()[0]
-        expected_checks = {"device_execution", "accelerator_memory_info", "int32_cumsum",
-                           "noncontiguous_dtype_view", "backend_fallback"}
-        checks = report["runtime_checks"]
-        good = (
-            core_good and type(report["pid"]) is int and report["pid"] != parent_pid
-            and live["uid"] == os.getuid() and live["start_ticks"] == report["start_ticks"]
-            and report["uid"] == live["uid"] and report["guard_pid"] == report["pid"]
-            and report["parent_pid"] == parent_pid
-            and process_identity(parent_pid)["start_ticks"] == report["parent_start_ticks"]
-            and report["session"] == session and report["start_method"] == "spawn"
-            and report["physical_backend"] == "acl" and report["frontend"] == "jittor"
-            and report["device"] == "npu:%d" % user
-            and report["api_target"] == "cuda:%d" % user
-            and report["parameter_devices"] == [report["device"]]
-            and type(report["parameter_count"]) is int and report["parameter_count"] > 0
-            and report["parameters_are_jittor_vars"] is True
-            and isinstance(report["model_class"], str) and bool(report["model_class"])
-            and mapping["backend"] == "acl" and mapping["api_device_type"] == "cuda"
-            and mapping["user_device"] == user and mapping["physical_device"] == physical
-            and report["parameter_acl_identity"]["physical_device"] == physical
-            and report["parameter_acl_identity"]["user_device"] == user
-            and report["parameter_acl_identity"]["backend"] == "acl"
-            and report["parameter_acl_identity"]["location"] == "device"
-            and report["parameter_acl_identity"]["placement_backend"] == 2
-            and report["parameter_acl_identity"]["tensor_device_id"] == user
-            and type(report["fallback_baseline"]) is int and type(report["fallback_count"]) is int
-            and report["fallback_baseline"] == report["fallback_count"] == 0
-            and len(checks) == len(expected_checks)
-            and {c["name"] for c in checks} == expected_checks
-            and all(c["status"] == "passed" for c in checks)
-            and report["versions"]["vllm"] == "0.29.0"
-        )
-    except (KeyError, TypeError, OSError, ValueError) as exc:
-        raise PrerequisiteError("ACL Worker receipt is incomplete or no longer live") from exc
-    if not good:
-        raise PrerequisiteError("ACL Worker identity/runtime/physical parameter receipt failed")
+    observations, causes = {}, []
+
+    def check(name, probe):
+        try:
+            checks[name] = bool(probe())
+        except (KeyError, TypeError, OSError, ValueError, IndexError, AttributeError,
+                RuntimeError, metadata.PackageNotFoundError) as exc:
+            checks[name] = None  # Unknown is never admitted as a passed condition.
+            errors[name] = type(exc).__name__ + ": " + str(exc)
+            causes.append(exc)
+
+    def observe(name, probe):
+        observations[name] = probe()
+        return True
+
+    def installed_parent():
+        distribution = metadata.distribution("vllm")
+        module = sys.modules["vllm"]  # Authenticate the already-loaded API parent.
+        root = Path(distribution.locate_file("")).resolve(strict=True)
+        parent_versions.update(distribution=distribution.version, module=module.__version__,
+                               source_root=str(root))
+        observations.update(parent_root=root)
+        return True
+
+    check("parent_installation", installed_parent)
+    check("parent_version_pair", lambda: supported_version_pair(
+        parent_versions["distribution"], parent_versions["module"],
+        acl_mode=acl_variant_selected()))
+    check("parent_sources", lambda: verify_sources(observations["parent_root"]) is None)
+    check("child_version_pair", lambda: supported_version_pair(
+        report["versions"]["vllm"], parent_versions["module"],
+        acl_mode=acl_variant_selected()))
+    check("child_distribution_matches_parent", lambda:
+          report["versions"]["vllm"] == parent_versions["distribution"])
+    check("live_child", lambda: observe("live", lambda: process_identity(report["pid"])))
+    check("live_parent", lambda: observe("parent", lambda: process_identity(parent_pid)))
+    check("allocation", lambda: observe("allocation", lambda:
+          (worker_device(0), admitted_devices()[0])))
+    probes = {
+        "core_source_current": lambda: report["core_identity"]["source_current"] is True,
+        "core_backend": lambda: report["core_identity"]["backend"] == "acl",
+        "core_sha256": lambda: hashlib.sha256(Path(report["core_identity"]["path"]).read_bytes()).hexdigest() == report["core_identity"]["sha256"],
+        "stamp_sha256": lambda: hashlib.sha256(Path(report["core_identity"]["stamp_path"]).read_bytes()).hexdigest() == report["core_identity"]["stamp_sha256"],
+        "child_pid_type": lambda: type(report["pid"]) is int,
+        "child_is_not_parent": lambda: report["pid"] != parent_pid,
+        "live_uid": lambda: observations["live"]["uid"] == os.getuid(),
+        "child_start_ticks": lambda: observations["live"]["start_ticks"] == report["start_ticks"],
+        "reported_uid": lambda: report["uid"] == observations["live"]["uid"],
+        "guard_pid": lambda: report["guard_pid"] == report["pid"],
+        "parent_pid": lambda: report["parent_pid"] == parent_pid,
+        "parent_start_ticks": lambda: observations["parent"]["start_ticks"] == report["parent_start_ticks"],
+        "session": lambda: report["session"] == session,
+        "start_method": lambda: report["start_method"] == "spawn",
+        "physical_backend": lambda: report["physical_backend"] == "acl",
+        "frontend": lambda: report["frontend"] == "jittor",
+        "device": lambda: report["device"] == "npu:%d" % observations["allocation"][0],
+        "api_target": lambda: report["api_target"] == "cuda:%d" % observations["allocation"][0],
+        "parameter_devices": lambda: report["parameter_devices"] == [report["device"]],
+        "parameter_count": lambda: type(report["parameter_count"]) is int and report["parameter_count"] > 0,
+        "parameters_are_jittor_vars": lambda: report["parameters_are_jittor_vars"] is True,
+        "model_class": lambda: isinstance(report["model_class"], str) and bool(report["model_class"]),
+        "mapping_backend": lambda: report["acl_mapping"]["backend"] == "acl",
+        "mapping_api_device": lambda: report["acl_mapping"]["api_device_type"] == "cuda",
+        "mapping_user_device": lambda: report["acl_mapping"]["user_device"] == observations["allocation"][0],
+        "mapping_physical_device": lambda: report["acl_mapping"]["physical_device"] == observations["allocation"][1],
+        "parameter_physical_device": lambda: report["parameter_acl_identity"]["physical_device"] == observations["allocation"][1],
+        "parameter_user_device": lambda: report["parameter_acl_identity"]["user_device"] == observations["allocation"][0],
+        "parameter_backend": lambda: report["parameter_acl_identity"]["backend"] == "acl",
+        "parameter_location": lambda: report["parameter_acl_identity"]["location"] == "device",
+        "parameter_placement": lambda: report["parameter_acl_identity"]["placement_backend"] == 2,
+        "parameter_tensor_device": lambda: report["parameter_acl_identity"]["tensor_device_id"] == observations["allocation"][0],
+        "fallback_types": lambda: type(report["fallback_baseline"]) is int and type(report["fallback_count"]) is int,
+        "zero_fallback": lambda: report["fallback_baseline"] == report["fallback_count"] == 0,
+        "runtime_check_count": lambda: len(report["runtime_checks"]) == 5,
+        "runtime_check_names": lambda: {c["name"] for c in report["runtime_checks"]} == {
+            "device_execution", "accelerator_memory_info", "int32_cumsum",
+            "noncontiguous_dtype_view", "backend_fallback"},
+        "runtime_check_statuses": lambda: all(c["status"] == "passed" for c in report["runtime_checks"]),
+    }
+    for name, probe in probes.items():
+        check(name, probe)
+    if not all(value is True for value in checks.values()):
+        _reject_reports("ACL Worker identity/runtime/physical parameter receipt failed",
+                        reports, checks, errors, parent_versions, causes[0] if causes else None)
     return reports
