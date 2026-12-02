@@ -81,3 +81,5 @@ The support table groups unit tests and example tasks. Configuration details and
 The explicit V2 provider allocates integer counts on its validated input Tensor device and computes frequencies through real public scatter-add. An empty generated-token suffix also retains explicit placement. It does not rely on the generic bincount native global allocation or migrate a wrong-device result after calculation. Strict frontend, same-device, ACL SDK and actual Tensor identity checks remain; device rejection records dtype, shape, backend, ordinal and residency. Host numerical validation is separate from ACL warmup or full trace workflow acceptance.
 
 V2 prompt bitmasks allocate the 32 exact constant integer weights on the input device, without an unregistered ACL LeftShift. Request-dependent histograms, bitpacking and strict device identity checks remain; this does not add general shift operator support.
+
+V2 slot mapping derives block offsets from the validated integer quotient as pos - block_index * kernel_size, avoiding the missing ACL Mod. Nonnegative positions, positive block sizes and all bounds checks remain; no floating division is used.

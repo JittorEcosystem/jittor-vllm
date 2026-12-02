@@ -189,3 +189,33 @@ def test_pointer_factory_rejects_foreign_operands_before_data_ptr():
             pytest.fail('must validate the real tensor before reading its address')
     with pytest.raises(TypeError, match='actual frontend'):
         blocks._make_ptr_tensor([Foreign()])
+
+
+@pytest.mark.parametrize('kernel',[2,3,32,64])
+def test_slot_offsets_at_every_block_boundary_keep_exact_layout(kernel):
+    blocks=BlockTables([kernel],1,8,[3],torch.device('cpu'),[kernel])
+    physical=[3,1,7]
+    blocks.append_block_ids(0,(physical,),True);blocks.apply_staged_writes()
+    pos=[0,kernel-1,kernel,kernel+1,2*kernel-1,2*kernel,3*kernel-1]
+    got=blocks.compute_slot_mappings(tensor([0]),tensor([0,len(pos)],torch.int32),tensor(pos),8)
+    expected=[physical[p//kernel]*kernel+p%kernel for p in pos]+[-1]
+    assert got.tolist()==[expected]
+    assert blocks.slot_mappings.tolist()==[expected]
+    assert str(got.device)=='cpu' and got.dtype==torch.int64
+
+
+def test_slot_remainder_uses_validated_integer_quotient_without_mod():
+    import ast,inspect
+    from jittor_vllm.trace_block_table import slots
+    tree=ast.parse(inspect.getsource(slots))
+    assert not any(isinstance(n,ast.Mod) for n in ast.walk(tree))
+    offset=next(n.value for n in ast.walk(tree) if isinstance(n,ast.Assign)
+                and any(isinstance(x,ast.Name) and x.id=='offset' for x in n.targets))
+    assert ast.unparse(offset)=='pos - block_index * kernel_size'
+    # Include values beyond floating point's exact integer range.
+    pos=tensor([0,31,32,33,2**53+1,2**63-1])
+    for kernel_size in [3,32,63]:
+        block_index=pos//kernel_size
+        got=eval(compile(ast.Expression(offset),'<slot-offset>','eval'),
+                 dict(pos=pos,block_index=block_index,kernel_size=kernel_size))
+        assert got.tolist()==[int(p)%kernel_size for p in pos.tolist()]

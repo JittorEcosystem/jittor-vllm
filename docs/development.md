@@ -59,3 +59,5 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 显式 V2 provider 的整数直方图在已验证输入 Tensor 的设备上创建计数缓冲区，并通过真实公开 scatter-add 计算频数；空的生成 Token 后缀也保留明确分配设备。它不依赖通用 bincount 的全局原生分配，也不在计算后迁移错误设备结果。严格前端、同设备、ACL SDK 和真实 Tensor 归属检查保持；设备拒绝同时记录 dtype、shape、backend、ordinal 和驻留信息。Host 数值验证不等于 ACL warmup 或完整 trace 工作流通过。
 
 V2提示词bitmask的32个固定整数权重直接在输入设备分配，不依赖ACL未注册的LeftShift。请求相关的频数、bitpacking及严格设备归属检查保持；这不增加通用移位算子支持。
+
+V2槽位映射用已验证的整数商计算块内偏移 pos - block_index * kernel_size，避免缺失的ACL Mod，保持非负位置、正块大小及全部边界检查，不经过浮点除法。

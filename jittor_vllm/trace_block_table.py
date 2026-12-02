@@ -166,7 +166,10 @@ def slots(self, idx_mapping, query_start_loc, positions, num_tokens_padded, out=
             ids = row.gather(0, block_index.to(torch.int64)).to(torch.int64)
             if bool((ids < 0).any()):
                 raise IndexError('Negative physical cache block')
-            plans.append((begin, end, ids * kernel_size + pos % kernel_size))
+            # Positive kernel_size and nonnegative positions were validated above.
+            # Reuse the exact integer quotient; no unsupported ACL Mod launcher.
+            offset = pos - block_index * kernel_size
+            plans.append((begin, end, ids * kernel_size + offset))
     # Match the original last program: clear all unused capacity, not only
     # the returned padded prefix, so a subsequent chunk sees no stale slots.
     target.fill_(-1)
