@@ -271,7 +271,7 @@ CPU 测试覆盖原 Runner 方法的状态控制、公共配置保留及负向�
 `JITTOR_VLLM_ACL_POOLING_ENGINE=1` 将原始单卡 V1 AsyncMP 服务接入
 BF16 Qwen3 的 `runner=pooling, convert=embed` 路径。它与 OPT basic、
 Tensorizer 和私有 Generator 配置互斥。该候选继续固定 Framework/compat
-`79781f2bec39a87d3a133c9166ef98d79a829870`，使用原始 Worker、模型加载、
+`642a230a046892571cfc65fc2825a5f310447439`，使用原始 Worker、模型加载、
 pooler warmup、调度器和服务端响应；不替换为生成模型或伪造向量。
 
 在同一源码匹配的 ACL Core 可用后，B 可在独立接收环境使用：
@@ -403,7 +403,7 @@ HTTP general plugin区分两种原生进程角色：源码、实际命令、原`
 `_modules` 写入注册子模块，直接存入 `__dict__` 的隐藏引用不参与子模块遍历。
 这保留 vLLM `StageMissingLayer` 隐藏的已退休 meta 层，避免原权重后处理读取
 不存在的数据；真实注册参数仍正常遍历和加载，meta 到 CPU 的数据读取仍拒绝。
-正式依赖固定到 `79781f2bec39a87d3a133c9166ef98d79a829870`，安装检查同时核验
+正式依赖固定到 `642a230a046892571cfc65fc2825a5f310447439`，安装检查同时核验
 原 Meta 源码及 `_core/module.py`。该增量仅涉及 Python；相对父提交 3b97c9c6
 没有 C++/生成器输入变更。是否可复用现有 Core 仍以实际安装路径、ABI 及
 source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU 服务通过。

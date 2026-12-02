@@ -343,7 +343,7 @@ separate device evidence.
 AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
 mutually exclusive with the OPT basic, Tensorizer and private Generator
 profiles. Framework/compat remain pinned to
-`79781f2bec39a87d3a133c9166ef98d79a829870`. The original Worker, model loader,
+`642a230a046892571cfc65fc2825a5f310447439`. The original Worker, model loader,
 pooler warmup, scheduler and response implementations run unchanged; no
 generation model or fabricated vector substitutes for pooling.
 
@@ -502,7 +502,7 @@ while hidden references written directly to `__dict__` are excluded from travers
 The original vLLM `StageMissingLayer` may retain a retired meta layer without
 post-load traversal trying to read nonexistent data. Registered parameters remain
 visible and loaded; copying data from meta to CPU still fails.
-Formal dependencies pin `79781f2bec39a87d3a133c9166ef98d79a829870`; installation checks
+Formal dependencies pin `642a230a046892571cfc65fc2825a5f310447439`; installation checks
 verify both original Meta sources and `_core/module.py`. This increment is Python
 only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
 requires actual installation-path, ABI and source-current validation; stamps are
