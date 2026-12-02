@@ -841,7 +841,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b realtime minimum 20261129 jittor two clients](#execution-b-realtime-minimum-20261129-jittor-two-clients) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：realtime26 jittor02 20261202 two official clients 7de2](#execution-realtime26-jittor02-20261202-two-official-clients-7de2) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -849,13 +849,13 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `example:examples/speech_to_text/realtime/openai_realtime_client.py` | {"models": ["mistralai/Voxtral-Mini-4B-Realtime-2602@2769294da9567371363522aac9bbcfdd19447add"], "parameters": {"attention_backend": "TRITON_ATTN", "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks", "config_format": "mistral", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution.", "load_format": "mistral", "max_model_len": 1024, "max_num_seqs": 1, "model": "mistralai/Voxtral-Mini-4B-Realtime-2602", "model_revision": "2769294da9567371363522aac9bbcfdd19447add", "request_max_tokens": 1, "request_seed": null, "request_temperature": 0.0, "server_seed": 0, "tokenizer_mode": "mistral", "tp": 1, "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d"}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Same original clients/model/audio/config; actual IDs and independent Core exits measured. Equal decoded text is not complete ID or numeric equality.", "run_id": "b_realtime_minimum_20261129_native_two_clients"}; {"l2": "No approvedatol/rtol; Raw thresholdUNDETERMINED. Historical first4BF16 Max0.25 is descriptive data, not numericPASS. No tolerances changed."} | 98dff2a / 2e46cfc / 6323b0f | ["Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.", "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.", "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.", "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.", "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.", "No default131072context, training, graph or performance claim."] |
-| `example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py` | {"models": ["mistralai/Voxtral-Mini-4B-Realtime-2602@2769294da9567371363522aac9bbcfdd19447add"], "parameters": {"attention_backend": "TRITON_ATTN", "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks", "config_format": "mistral", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution.", "load_format": "mistral", "max_model_len": 1024, "max_num_seqs": 1, "model": "mistralai/Voxtral-Mini-4B-Realtime-2602", "model_revision": "2769294da9567371363522aac9bbcfdd19447add", "request_max_tokens": 1, "request_seed": null, "request_temperature": 0.0, "server_seed": 0, "tokenizer_mode": "mistral", "tp": 1, "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d"}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Same original clients/model/audio/config; actual IDs and independent Core exits measured. Equal decoded text is not complete ID or numeric equality.", "run_id": "b_realtime_minimum_20261129_native_two_clients"}; {"l2": "No approvedatol/rtol; Raw thresholdUNDETERMINED. Historical first4BF16 Max0.25 is descriptive data, not numericPASS. No tolerances changed."} | 98dff2a / 2e46cfc / 6323b0f | ["Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.", "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.", "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.", "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.", "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.", "No default131072context, training, graph or performance claim."] |
+| `example:examples/speech_to_text/realtime/openai_realtime_client.py` | {"models": ["mistralai/Voxtral-Mini-4B-Realtime-2602@2769294da9567371363522aac9bbcfdd19447add"], "parameters": {"attention_backend": "TRITON_ATTN", "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks", "config_format": "mistral", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution.", "load_format": "mistral", "max_model_len": 1024, "max_num_seqs": 1, "model": "mistralai/Voxtral-Mini-4B-Realtime-2602", "model_revision": "2769294da9567371363522aac9bbcfdd19447add", "request_max_tokens": 1, "request_seed": null, "request_temperature": 0.0, "server_seed": 0, "shutdown_timeout": 5, "tokenizer_mode": "mistral", "tp": 1, "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d"}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Same exact original two clients/checkpoint/realGPU/audio/config; full actualTokens compared with all6differences and protocol snapshots preserved. DescriptiveL2, no new numericthreshold.", "run_id": "realtime26_native02_20261202_two_official_clients_7de2"}; {"l2": "Descriptiveaudit only; no approvedatol/rtol and no numericthresholdPASS. Max0.25 and first167difference remainreal. Exactinput/shape/dtype/fallback/lifecycleassertions unchanged."} | 98dff2a / 2e46cfc / 7de2d2f | ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."] |
+| `example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py` | {"models": ["mistralai/Voxtral-Mini-4B-Realtime-2602@2769294da9567371363522aac9bbcfdd19447add"], "parameters": {"attention_backend": "TRITON_ATTN", "audio": "Unmodified full Mary audio,510336 processed PCM bytes; file125chunks/UI3chunks", "config_format": "mistral", "dtype": "bfloat16", "enforce_eager": true, "gpu_memory_utilization": 0.5, "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution.", "load_format": "mistral", "max_model_len": 1024, "max_num_seqs": 1, "model": "mistralai/Voxtral-Mini-4B-Realtime-2602", "model_revision": "2769294da9567371363522aac9bbcfdd19447add", "request_max_tokens": 1, "request_seed": null, "request_temperature": 0.0, "server_seed": 0, "shutdown_timeout": 5, "tokenizer_mode": "mistral", "tp": 1, "weight_sha256": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d"}} | {"backend": "Independent NativePyTorch-vLLM", "comparison": "Same exact original two clients/checkpoint/realGPU/audio/config; full actualTokens compared with all6differences and protocol snapshots preserved. DescriptiveL2, no new numericthreshold.", "run_id": "realtime26_native02_20261202_two_official_clients_7de2"}; {"l2": "Descriptiveaudit only; no approvedatol/rtol and no numericthresholdPASS. Max0.25 and first167difference remainreal. Exactinput/shape/dtype/fallback/lifecycleassertions unchanged."} | 98dff2a / 2e46cfc / 7de2d2f | ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/speech_to_text/realtime/openai_realtime_client.py` / cuda | reason: Minimal missing observations on two real original workflows; mandatory independent normalCore shutdown unresolved, no whole-taskPASS.; target_level: L2; command: python3 &lt;private-evidence>/run_minimum_guarded.py jittor; exact commands/environment in actual receipt; reference_command: Same private runner native, same official clients/checkpoint/full audio/config/observer; one model load per role | 部分验证; ["Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.", "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.", "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.", "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.", "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.", "No default131072context, training, graph or performance claim."]; DeclaredBF16 TP1 eager realtime file and actual Gradio workflows; Core lifecyclePARTIAL and numeric thresholdUNDETERMINED. |
-| `example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py` / cuda | reason: Minimal missing observations on two real original workflows; mandatory independent normalCore shutdown unresolved, no whole-taskPASS.; target_level: L2; command: python3 &lt;private-evidence>/run_minimum_guarded.py jittor; exact commands/environment in actual receipt; reference_command: Same private runner native, same official clients/checkpoint/full audio/config/observer; one model load per role | 部分验证; ["Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.", "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.", "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.", "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.", "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.", "No default131072context, training, graph or performance claim."]; DeclaredBF16 TP1 eager realtime file and actual Gradio workflows; Core lifecyclePARTIAL and numeric thresholdUNDETERMINED. |
+| `example:examples/speech_to_text/realtime/openai_realtime_client.py` / cuda | reason: Both unchanged original workflows and allseven requiredconditions observed in actual Native02/J02; missingthreshold/fullTokenidentity/finalStopdrain are not newlyimposed generalrequirements.; target_level: L2; command: Previously executed: python &lt;r72>/whole_function_pair_collector_r3/run_jittor_resource_recovery_guarded.py jittor; exactactualargv/env inreceipt; reference_command: Previously executed Native02 same model/publicshutdown5/twooriginals; exactactualargv/env inreceipt | 通过; ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."]; Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS. |
+| `example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py` / cuda | reason: Both unchanged original workflows and allseven requiredconditions observed in actual Native02/J02; missingthreshold/fullTokenidentity/finalStopdrain are not newlyimposed generalrequirements.; target_level: L2; command: Previously executed: python &lt;r72>/whole_function_pair_collector_r3/run_jittor_resource_recovery_guarded.py jittor; exactactualargv/env inreceipt; reference_command: Previously executed Native02 same model/publicshutdown5/twooriginals; exactactualargv/env inreceipt | 通过; ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."]; Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1815,7 +1815,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`4df8102`](https://github.com/JittorEcosystem/jittor-vllm/commit/4df81021bc73040be0a6d6811b245ef72671ace5)
+- vLLM 集成: [`7de2d2f`](https://github.com/JittorEcosystem/jittor-vllm/commit/7de2d2f9163cf783941593590c79c3b2e9c60cdc)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -19695,6 +19695,132 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 
 离散输出：{"actual_input_Token_IDs_and_positions_match": true, "actual_nonparameter_state_content_hashes_equal": 169, "complete_input_Token_lengths": [85, 104], "full_parameter_content_hashes_equal": 227, "physical_batches_equal": false, "source_results": {"examples/pooling/score/qwen3_reranker_online.py": {"actual_J_row_mapping": {"artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_ACTUAL_BACKEND_AUDIT.json", "sha256": "b82c96edb5850756278af2f539028853cd2cee141f7a3c36954b7bdc84330e10"}, "actual_row_mapping": {"artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_ACTUAL_BACKEND_AUDIT.json", "sha256": "0dcbb56dc5693a54a7b3b81a6f9e129467ff27c345c3e6415935326416456738"}, "case_id": "example:examples/pooling/score/qwen3_reranker_online.py", "head_input_elements": 2048, "jittor_scores": [0.9995929598808289, 0.9993777275085449], "native_scores": [0.9995911717414856, 0.99937903881073], "official_source_sha256": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f", "request_indices": [0], "scenarios": ["OriginalTwoQueryDocumentPairs"], "score_count": 2}}, "unique_model_inputs": 2}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-time-embedding-b2-20261202-configured-native-float32"></a>
+
+### PyTorch：time embedding b2 20261202 configured native float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-time-embedding-b2-20261202-configured-native-float16"></a>
+
+### PyTorch：time embedding b2 20261202 configured native float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-time-embedding-b2-20261202-configured-native-bfloat16"></a>
+
+### PyTorch：time embedding b2 20261202 configured native bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-time-embedding-b2-20261202-configured-jittor-float32"></a>
+
+### Jittor：time embedding b2 20261202 configured jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-time-embedding-b2-20261202-configured-jittor-float16"></a>
+
+### Jittor：time embedding b2 20261202 configured jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-time-embedding-b2-20261202-configured-jittor-bfloat16"></a>
+
+### Jittor：time embedding b2 20261202 configured jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-realtime26-native02-20261202-two-official-clients-7de2"></a>
+
+### PyTorch：realtime26 native02 20261202 two official clients 7de2
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-realtime26-jittor02-20261202-two-official-clients-7de2"></a>
+
+### Jittor：realtime26 jittor02 20261202 two official clients 7de2
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| 0_0_Raw (torch.bfloat16) | 0.25 | 0.060067374259233475 | 0.25 | 0.11822308684399414 | 未记录 |
+| 0_0_Processed (torch.bfloat16) | 0.25 | 0.060067374259233475 | 0.25 | 0.11822308684399414 | 未记录 |
+| 0_166_Raw (torch.bfloat16) | 0.25 | 0.050786057487130165 | 0.25 | 0.10707118364598696 | 未记录 |
+| 0_166_Processed (torch.bfloat16) | 0.25 | 0.050786057487130165 | 0.25 | 0.10707118364598696 | 未记录 |
+| 0_167_Raw (torch.bfloat16) | 0.125 | 0.04270225763320923 | 0.0625 | 0.051893420977447036 | 未记录 |
+| 0_167_Processed (torch.bfloat16) | 0.125 | 0.04270225763320923 | 0.0625 | 0.051893420977447036 | 未记录 |
+| 1_0_Raw (torch.bfloat16) | 0.25 | 0.060067374259233475 | 0.25 | 0.11822308684399414 | 未记录 |
+| 1_0_Processed (torch.bfloat16) | 0.25 | 0.060067374259233475 | 0.25 | 0.11822308684399414 | 未记录 |
+| 1_166_Raw (torch.bfloat16) | 0.25 | 0.050786057487130165 | 0.25 | 0.10707118364598696 | 未记录 |
+| 1_166_Processed (torch.bfloat16) | 0.25 | 0.050786057487130165 | 0.25 | 0.10707118364598696 | 未记录 |
+| 1_167_Raw (torch.bfloat16) | 0.125 | 0.04270225763320923 | 0.0625 | 0.051893420977447036 | 未记录 |
+| 1_167_Processed (torch.bfloat16) | 0.125 | 0.04270225763320923 | 0.0625 | 0.051893420977447036 | 未记录 |
+
+离散输出：{"GradioStop_snapshots_equal": false, "Gradio_full_server_delta_text_equal": true, "filefinaltext_equal": true, "first_divergence_zero_based": 167, "full_generated_IDs": {"Jittor_actual_tokens": 403, "Native_actual_tokens": 403, "matching_actual_positions": 397, "mismatched_positions": 6}, "no_substitution": true, "request_comparisons": [{"Jittor_actual_request_id": "rt-ws-40c66f78-8642-4000-9b2e-4a3c82ce4429-886309e7-e21c-47a0-a132-827b18e5af95-a5ae44c4", "Jittor_count": 210, "Native_actual_request_id": "rt-ws-38e6b8a8-f665-4a2f-ac55-401dfe98bda4-14a7c6c8-b598-4588-b83d-bdae55081ecd-9d5eb115", "Native_count": 210, "PAD32_removed_sequences_equal": true, "all_IDs_equal": false, "client": "file", "exact_ID_agreement_fraction": 0.9857142857142858, "first_divergence": 167, "initial_prompt_ids_equal": true, "mismatches": [{"Jittor": 33, "Native": 32, "index": 167}, {"Jittor": 10350, "Native": 33, "index": 168}, {"Jittor": 32, "Native": 10350, "index": 169}], "ordinal": 0, "raw_full_sequences_preserved_in": ["private-evidence:support-realtime-time-embedding-native-rounding-b2-20261202-r72/actual_whole_function_pair_analysis/native_actual_full_request_and_lifecycle.json", "private-evidence:support-realtime-time-embedding-native-rounding-b2-20261202-r72/actual_whole_function_pair_analysis/jittor_actual_full_request_and_lifecycle.json"], "same_IDs": 207, "sampling_params_equal": true, "text_ids_excluding_32_33_equal": true}, {"Jittor_actual_request_id": "rt-ws-a009c246-6f03-4979-8bbd-9e619c5beff1-9a1d7b08-52d5-44c2-9a99-9ddcd0001cae-87f72ab0", "Jittor_count": 193, "Native_actual_request_id": "rt-ws-26b91a3d-0511-40f9-9f6f-c7bf1d69a7eb-42935b9f-9c86-4032-a506-21a658bf3751-826a15b8", "Native_count": 193, "PAD32_removed_sequences_equal": true, "all_IDs_equal": false, "client": "Gradio", "exact_ID_agreement_fraction": 0.9844559585492227, "first_divergence": 167, "initial_prompt_ids_equal": true, "mismatches": [{"Jittor": 33, "Native": 32, "index": 167}, {"Jittor": 10350, "Native": 33, "index": 168}, {"Jittor": 32, "Native": 10350, "index": 169}], "ordinal": 1, "raw_full_sequences_preserved_in": ["private-evidence:support-realtime-time-embedding-native-rounding-b2-20261202-r72/actual_whole_function_pair_analysis/native_actual_full_request_and_lifecycle.json", "private-evidence:support-realtime-time-embedding-native-rounding-b2-20261202-r72/actual_whole_function_pair_analysis/jittor_actual_full_request_and_lifecycle.json"], "same_IDs": 190, "sampling_params_equal": true, "text_ids_excluding_32_33_equal": true}]}
+非有限值：{"0_0_Processed": {"jittor": 0, "mask_equal": true, "native": 0}, "0_0_Raw": {"jittor": 0, "mask_equal": true, "native": 0}, "0_166_Processed": {"jittor": 0, "mask_equal": true, "native": 0}, "0_166_Raw": {"jittor": 0, "mask_equal": true, "native": 0}, "0_167_Processed": {"jittor": 0, "mask_equal": true, "native": 0}, "0_167_Raw": {"jittor": 0, "mask_equal": true, "native": 0}, "1_0_Processed": {"jittor": 0, "mask_equal": true, "native": 0}, "1_0_Raw": {"jittor": 0, "mask_equal": true, "native": 0}, "1_166_Processed": {"jittor": 0, "mask_equal": true, "native": 0}, "1_166_Raw": {"jittor": 0, "mask_equal": true, "native": 0}, "1_167_Processed": {"jittor": 0, "mask_equal": true, "native": 0}, "1_167_Raw": {"jittor": 0, "mask_equal": true, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

@@ -18012,9 +18012,9 @@
       "catalog_refs": [
         "example:examples/speech_to_text/realtime/openai_realtime_client.py"
       ],
-      "status": "partial",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "6323b0f1a971118186f281e602b7a504f9e5c998",
+      "adapter_commit": "7de2d2f9163cf783941593590c79c3b2e9c60cdc",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -18046,7 +18046,8 @@
         "tokenizer_mode": "mistral",
         "config_format": "mistral",
         "load_format": "mistral",
-        "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution."
+        "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution.",
+        "shutdown_timeout": 5
       },
       "test_nodes": [],
       "official_examples": [
@@ -18054,18 +18055,19 @@
       ],
       "oracle": {
         "backend": "Independent NativePyTorch-vLLM",
-        "run_id": "b_realtime_minimum_20261129_native_two_clients",
-        "comparison": "Same original clients/model/audio/config; actual IDs and independent Core exits measured. Equal decoded text is not complete ID or numeric equality."
+        "run_id": "realtime26_native02_20261202_two_official_clients_7de2",
+        "comparison": "Same exact original two clients/checkpoint/realGPU/audio/config; full actualTokens compared with all6differences and protocol snapshots preserved. DescriptiveL2, no new numericthreshold."
       },
       "tolerances": {
-        "l2": "No approvedatol/rtol; Raw thresholdUNDETERMINED. Historical first4BF16 Max0.25 is descriptive data, not numericPASS. No tolerances changed."
+        "l2": "Descriptiveaudit only; no approvedatol/rtol and no numericthresholdPASS. Max0.25 and first167difference remainreal. Exactinput/shape/dtype/fallback/lifecycleassertions unchanged."
       },
       "device_execution": {
         "hardware_backend": "cuda",
         "device": "cuda:0",
+        "physical_GPU_UUID": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
         "worker_fallback_before": 0,
         "worker_fallback_after": 0,
-        "Core_exit_code": -9,
+        "Core_exit_code": 0,
         "all_owned_resources_released": true
       },
       "performance": {},
@@ -18073,18 +18075,21 @@
         "b_realtime_minimum_20261129_native_two_clients",
         "b_realtime_minimum_20261129_jittor_two_clients",
         "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/FINAL_MINIMUM_REALTIME_SUPPLEMENT_HANDOFF.json",
-        "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json"
+        "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json",
+        "realtime26_native02_20261202_two_official_clients_7de2",
+        "realtime26_jittor02_20261202_two_official_clients_7de2",
+        "private-evidence:support-realtime26-contract-closure-b2-20261202-r73/FULL_REALTIME26_DECLARED_CONTRACT_PASS_CANDIDATE.json"
       ],
       "limitations": [
-        "Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.",
-        "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.",
-        "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.",
-        "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.",
-        "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.",
-        "No default131072context, training, graph or performance claim."
+        "RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.",
+        "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.",
+        "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.",
+        "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.",
+        "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.",
+        "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."
       ],
-      "owner": "Agent B independent review",
-      "reviewed_at": "2026-11-29",
+      "owner": "Agent B2 local registration proposal pending independent B review and user approval",
+      "reviewed_at": "2026-12-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -18093,33 +18098,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "partial",
+          "status": "supported",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "b_realtime_minimum_20261129_jittor_two_clients",
-          "coverage_complete": false,
-          "l1_status": "TWO_ORIGINAL_CLIENTS_COMPLETE_CORE_LIFECYCLE_PARTIAL",
+          "run_id": "realtime26_jittor02_20261202_two_official_clients_7de2",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_SEVEN_DECLARED_ORIGINAL_CONDITIONS",
           "l2_audit": {
-            "status": "not_evaluated",
-            "reason": "Whole-task numeric acceptanceUNDETERMINED without approved threshold; first4declared historical descriptive metrics and full current discrete difference audit retained separately, not relabeled numericPASS.",
-            "scope": "First4BF16 Raw/hidden/input/positions audit remains completed in historical packet; current CPU actual-ID supplement adds full discrete sequence comparison only."
+            "status": "descriptive_complete",
+            "scope": "Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS."
           },
           "selection": {
-            "reason": "Minimal missing observations on two real original workflows; mandatory independent normalCore shutdown unresolved, no whole-taskPASS.",
+            "reason": "Both unchanged original workflows and allseven requiredconditions observed in actual Native02/J02; missingthreshold/fullTokenidentity/finalStopdrain are not newlyimposed generalrequirements.",
             "target_level": "L2",
-            "command": "python3 <private-evidence>/run_minimum_guarded.py jittor; exact commands/environment in actual receipt",
-            "reference_command": "Same private runner native, same official clients/checkpoint/full audio/config/observer; one model load per role"
+            "command": "Previously executed: python <r72>/whole_function_pair_collector_r3/run_jittor_resource_recovery_guarded.py jittor; exactactualargv/env inreceipt",
+            "reference_command": "Previously executed Native02 same model/publicshutdown5/twooriginals; exactactualargv/env inreceipt"
           },
-          "scope": "DeclaredBF16 TP1 eager realtime file and actual Gradio workflows; Core lifecyclePARTIAL and numeric thresholdUNDETERMINED.",
-          "version_review": {
-            "current_adapter_commit": "4df81021bc73040be0a6d6811b245ef72671ace5",
-            "kind": "cuda-recorded-dtype",
-            "actual_original_run_unchanged": true,
-            "regression_run_ids": [
-              "qwen_initial_head_b_20261201_jittor_bfloat16"
-            ]
-          }
+          "scope": "Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS."
         },
         "rocm": {
           "status": "unverified"
@@ -18136,7 +18132,12 @@
         "independent_Core_exit_code_observed",
         "owned_resources_released",
         "contract_compliant_independent_engine_core_shutdown"
-      ]
+      ],
+      "prior_current_framework_case_snapshot": {
+        "artifact": "private-evidence:support-realtime-time-embedding-native-rounding-b2-20261202-r72/source_certificate_proposal/scope.original.json",
+        "sha256": "b0ee1e64f718cc84b12a2df0a293c4320697b9ee8f159daaf9e30f8774400ca3",
+        "note": "Exactpreviouscaseandrunidentities preserved, not rewritten into newexecution."
+      }
     },
     {
       "id": "example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py",
@@ -18144,9 +18145,9 @@
       "catalog_refs": [
         "example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py"
       ],
-      "status": "partial",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "6323b0f1a971118186f281e602b7a504f9e5c998",
+      "adapter_commit": "7de2d2f9163cf783941593590c79c3b2e9c60cdc",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -18178,7 +18179,8 @@
         "tokenizer_mode": "mistral",
         "config_format": "mistral",
         "load_format": "mistral",
-        "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution."
+        "input": "Unmodified canonical full Mary audio; file125PCM chunks and original Gradio3real audio chunks. One request per original client/backend; no truncation/substitution.",
+        "shutdown_timeout": 5
       },
       "test_nodes": [],
       "official_examples": [
@@ -18186,18 +18188,19 @@
       ],
       "oracle": {
         "backend": "Independent NativePyTorch-vLLM",
-        "run_id": "b_realtime_minimum_20261129_native_two_clients",
-        "comparison": "Same original clients/model/audio/config; actual IDs and independent Core exits measured. Equal decoded text is not complete ID or numeric equality."
+        "run_id": "realtime26_native02_20261202_two_official_clients_7de2",
+        "comparison": "Same exact original two clients/checkpoint/realGPU/audio/config; full actualTokens compared with all6differences and protocol snapshots preserved. DescriptiveL2, no new numericthreshold."
       },
       "tolerances": {
-        "l2": "No approvedatol/rtol; Raw thresholdUNDETERMINED. Historical first4BF16 Max0.25 is descriptive data, not numericPASS. No tolerances changed."
+        "l2": "Descriptiveaudit only; no approvedatol/rtol and no numericthresholdPASS. Max0.25 and first167difference remainreal. Exactinput/shape/dtype/fallback/lifecycleassertions unchanged."
       },
       "device_execution": {
         "hardware_backend": "cuda",
         "device": "cuda:0",
+        "physical_GPU_UUID": "GPU-805124e2-b39f-c1b6-d340-69c202eddde3",
         "worker_fallback_before": 0,
         "worker_fallback_after": 0,
-        "Core_exit_code": -9,
+        "Core_exit_code": 0,
         "all_owned_resources_released": true
       },
       "performance": {},
@@ -18205,18 +18208,21 @@
         "b_realtime_minimum_20261129_native_two_clients",
         "b_realtime_minimum_20261129_jittor_two_clients",
         "private-evidence:support-realtime-token-core-supplement-b2-20261129-r2/FINAL_MINIMUM_REALTIME_SUPPLEMENT_HANDOFF.json",
-        "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json"
+        "private-evidence:support-realtime-final-independent-b-20261129-r3/INDEPENDENT_MINIMUM_SUPPLEMENT_REVIEW.json",
+        "realtime26_native02_20261202_two_official_clients_7de2",
+        "realtime26_jittor02_20261202_two_official_clients_7de2",
+        "private-evidence:support-realtime26-contract-closure-b2-20261202-r73/FULL_REALTIME26_DECLARED_CONTRACT_PASS_CANDIDATE.json"
       ],
       "limitations": [
-        "Both official workflows execute, file210/UI193actualIDs per role;3position differences at zero-based167–169 Native32,33,10350 vsJ33,10350,32. PAD-removed/text sequences match; causeUNKNOWN.",
-        "Core actual-9 on both backends after requests in unchanged timeout0 shutdown; API/client0 and resource release do not prove normalCore0.",
-        "First4RawBF16 Max0.25 is from frozen8b6 pair; no Raw/Processed at divergence167, full KV or new Gradio numeric audit. Numeric thresholdUNDETERMINED without approved criterion.",
-        "Loaded state505params/236buffers audited in prior evidence;235buffers match and inv_freqMax5.96046448e-8; cross-run boundaries preserved.",
-        "Original Gradio Stop returns current snapshot, no final-drain promise; actual shortenedJStop not replaced with server final text.",
-        "No default131072context, training, graph or performance claim."
+        "RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.",
+        "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.",
+        "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.",
+        "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.",
+        "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.",
+        "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."
       ],
-      "owner": "Agent B independent review",
-      "reviewed_at": "2026-11-29",
+      "owner": "Agent B2 local registration proposal pending independent B review and user approval",
+      "reviewed_at": "2026-12-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -18225,33 +18231,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "partial",
+          "status": "supported",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "b_realtime_minimum_20261129_jittor_two_clients",
-          "coverage_complete": false,
-          "l1_status": "TWO_ORIGINAL_CLIENTS_COMPLETE_CORE_LIFECYCLE_PARTIAL",
+          "run_id": "realtime26_jittor02_20261202_two_official_clients_7de2",
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_SEVEN_DECLARED_ORIGINAL_CONDITIONS",
           "l2_audit": {
-            "status": "not_evaluated",
-            "reason": "Whole-task numeric acceptanceUNDETERMINED without approved threshold; first4declared historical descriptive metrics and full current discrete difference audit retained separately, not relabeled numericPASS.",
-            "scope": "First4BF16 Raw/hidden/input/positions audit remains completed in historical packet; current CPU actual-ID supplement adds full discrete sequence comparison only."
+            "status": "descriptive_complete",
+            "scope": "Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS."
           },
           "selection": {
-            "reason": "Minimal missing observations on two real original workflows; mandatory independent normalCore shutdown unresolved, no whole-taskPASS.",
+            "reason": "Both unchanged original workflows and allseven requiredconditions observed in actual Native02/J02; missingthreshold/fullTokenidentity/finalStopdrain are not newlyimposed generalrequirements.",
             "target_level": "L2",
-            "command": "python3 <private-evidence>/run_minimum_guarded.py jittor; exact commands/environment in actual receipt",
-            "reference_command": "Same private runner native, same official clients/checkpoint/full audio/config/observer; one model load per role"
+            "command": "Previously executed: python <r72>/whole_function_pair_collector_r3/run_jittor_resource_recovery_guarded.py jittor; exactactualargv/env inreceipt",
+            "reference_command": "Previously executed Native02 same model/publicshutdown5/twooriginals; exactactualargv/env inreceipt"
           },
-          "scope": "DeclaredBF16 TP1 eager realtime file and actual Gradio workflows; Core lifecyclePARTIAL and numeric thresholdUNDETERMINED.",
-          "version_review": {
-            "current_adapter_commit": "4df81021bc73040be0a6d6811b245ef72671ace5",
-            "kind": "cuda-recorded-dtype",
-            "actual_original_run_unchanged": true,
-            "regression_run_ids": [
-              "qwen_initial_head_b_20261201_jittor_bfloat16"
-            ]
-          }
+          "scope": "Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS."
         },
         "rocm": {
           "status": "unverified"
@@ -18268,7 +18265,12 @@
         "independent_Core_exit_code_observed",
         "owned_resources_released",
         "contract_compliant_independent_engine_core_shutdown"
-      ]
+      ],
+      "prior_current_framework_case_snapshot": {
+        "artifact": "private-evidence:support-realtime-time-embedding-native-rounding-b2-20261202-r72/source_certificate_proposal/scope.original.json",
+        "sha256": "b0ee1e64f718cc84b12a2df0a293c4320697b9ee8f159daaf9e30f8774400ca3",
+        "note": "Exactpreviouscaseandrunidentities preserved, not rewritten into newexecution."
+      }
     },
     {
       "id": "example:examples/tool_calling/chat_with_tools_offline.py",
