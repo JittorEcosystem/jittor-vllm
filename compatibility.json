@@ -62,16 +62,6 @@
         "ENGINE_API_VERSION": "0.29.0",
         "FRAMEWORK_VERSION": "2.0.2"
       }
-    },
-    {
-      "module": "jittor_vllm/time_embedding.py",
-      "constants": {
-        "UPSTREAM_VERSION": "0.29.0",
-        "UPSTREAM_COMMIT": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-        "MODULE_SOURCE_SHA256": "a08ec308870c2f96710dc41115373db73d0375f9b1a0de49d11540e6904175b4",
-        "INIT_SOURCE_SHA256": "9cf7a08f1286d88d86ada585693f50bf8e25520885646d78171f2456c7b359cf",
-        "FORWARD_SOURCE_SHA256": "eb026636f90643b5eb6a2fc21c5ffc0fa1852b287afb2950cac1aec9b39d39c5"
-      }
     }
   ],
   "framework_prerequisites": {
