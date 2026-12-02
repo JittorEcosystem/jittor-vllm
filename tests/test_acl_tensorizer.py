@@ -199,7 +199,7 @@ def test_forged_function_filename_is_not_source_provenance():
 
 
 @pytest.mark.parametrize("origin", [None, {"url": "https://github.com/Jittor/jittor/archive/main.tar.gz"},
-                                     {"url": "https://github.com/Jittor/jittor/archive/3b97c9c653a21d3382e9a88d6749883bd74cb792.tar.gz", "subdirectory": "compat"}])
+                                     {"url": "https://github.com/Jittor/jittor/archive/3eecf4f989044b335852dc1b2e1daf679804a319.tar.gz", "subdirectory": "compat"}])
 def test_framework_installation_origin_refuses_unbound_sources(origin):
     from jittor_vllm import acl_installation
     dist = N(read_text=lambda filename: None if origin is None else json.dumps(origin))
@@ -210,7 +210,7 @@ def test_framework_installation_origin_refuses_unbound_sources(origin):
 def test_actual_installed_framework_sources_and_shadow_refusal(monkeypatch):
     from jittor_vllm import acl_installation
     report = acl_installation.verify()
-    assert report["critical_source_files_checked"] == 27
+    assert report["critical_source_files_checked"] == 28
     assert report["Core_imported"] is False
     monkeypatch.setattr(acl_installation.machinery.PathFinder, "find_spec",
                         lambda *args: N(origin=__file__))

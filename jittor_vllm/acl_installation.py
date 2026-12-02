@@ -6,14 +6,15 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "3b97c9c653a21d3382e9a88d6749883bd74cb792"
+COMMIT = "3eecf4f989044b335852dc1b2e1daf679804a319"
 ARCHIVE = "https://github.com/Jittor/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = "1ac9af8137131cd2ffa4bc018e561ce43fa72df45e43c9e44cc13084b46fe692"
+LOCAL_SOURCE_ARCHIVE_SHA = "5b8c36d5d67fb2d8d09b21613b7dfb79a5b39437dc6aa53de8503f5082c5b0a8"
 LOCAL_WHEELS = {
-    "jittor": "e1d4c7630c2c2e27542a375d3c578ca3014b5ed5420f7d621d4eeb498d357d11",
-    "jittor-compat": "8d20199bebfad2619f3339f16589167c9de3d9cc1ba3d137dc3f357604a4bc75",
+    "jittor": "83b34be69d25ec97027bad3e2928afc05a9e8c409ccf0cb76d4a5cb9da34faf1",
+    "jittor-compat": "c7ef5c01a337af70be3215566f7dcdb2a99dbee63d1fa4d911a9173c953e2388",
 }
-META_SOURCE_SHA256 = {'jittor/compat/torch/cpu_capabilities.py': '3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0',
+META_SOURCE_SHA256 = {'jittor/_core/module.py': 'dad008a7c56ca8d0faee3f83960de8e9ebf930410def426e9918324ed81a4546',
+ 'jittor/compat/torch/cpu_capabilities.py': '3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0',
  'jittor/compat/torch/frontend.py': '663a38f3f30caa5a2790d91646c9204b772ba5d9215ba7b25b1bace2ae66f92e',
  'jittor/compat/torch/installers/data.py': '3eab44ee6ccd3e8327a85ef5c976e03e8860bee6e3bf6b7e8777bd66996b9eb3',
  'jittor/compat/torch/installers/factories.py': 'c2ce30f753d1782feb489c2558ffd88dc6a019e98874984e21e8628a0cae7e45',

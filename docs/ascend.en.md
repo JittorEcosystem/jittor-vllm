@@ -343,7 +343,7 @@ separate device evidence.
 AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
 mutually exclusive with the OPT basic, Tensorizer and private Generator
 profiles. Framework/compat remain pinned to
-`3b97c9c653a21d3382e9a88d6749883bd74cb792`. The original Worker, model loader,
+`3eecf4f989044b335852dc1b2e1daf679804a319`. The original Worker, model loader,
 pooler warmup, scheduler and response implementations run unchanged; no
 generation model or fabricated vector substitutes for pooling.
 
@@ -492,3 +492,18 @@ The HTTP general plugin distinguishes authenticated upstream process roles. The 
 The explicit ACL pooling service qualifies the exact upstream no_init_weights source and its two discarded-weight transfers. On Framework 3b97, generic Module.to("meta") is still unsupported. These two calls use the real public Module.to_empty(device="meta") instead: original registration hooks, placeholder forwarding, exceptions and recursion remain. Actual parameters, buffers and gradients become storage-free Meta tensors; tied input embeddings retain their original storage. This is not general Module.to support or reference-only retirement. The matched public provider source and owner are checked.
 
 Original Tensorizer serialization also queries the optional additional_chat_templates directory. Only that exact metadata directory and the repository root are admitted; moving main requests bind to the frozen model revision. A real optional-directory 404 is left to the SDK's normal error mapping. Model-body GET, other directories, foreign revisions/hosts and unsafe schemes remain refused. No empty listing or chat template is synthesized.
+
+
+### Registered children and hidden references
+
+This candidate adds genuine child-registration semantics above the original
+Meta/dispatch Framework: normal attribute and `_modules` writes register children,
+while hidden references written directly to `__dict__` are excluded from traversal.
+The original vLLM `StageMissingLayer` may retain a retired meta layer without
+post-load traversal trying to read nonexistent data. Registered parameters remain
+visible and loaded; copying data from meta to CPU still fails.
+Formal dependencies pin `3eecf4f989044b335852dc1b2e1daf679804a319`; installation checks
+verify both original Meta sources and `_core/module.py`. This increment is Python
+only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
+requires actual installation-path, ABI and source-current validation; stamps are
+never edited. Host validation is not NPU service acceptance.

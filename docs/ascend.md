@@ -271,7 +271,7 @@ CPU 测试覆盖原 Runner 方法的状态控制、公共配置保留及负向�
 `JITTOR_VLLM_ACL_POOLING_ENGINE=1` 将原始单卡 V1 AsyncMP 服务接入
 BF16 Qwen3 的 `runner=pooling, convert=embed` 路径。它与 OPT basic、
 Tensorizer 和私有 Generator 配置互斥。该候选继续固定 Framework/compat
-`3b97c9c653a21d3382e9a88d6749883bd74cb792`，使用原始 Worker、模型加载、
+`3eecf4f989044b335852dc1b2e1daf679804a319`，使用原始 Worker、模型加载、
 pooler warmup、调度器和服务端响应；不替换为生成模型或伪造向量。
 
 在同一源码匹配的 ACL Core 可用后，B 可在独立接收环境使用：
@@ -395,3 +395,15 @@ HTTP general plugin区分两种原生进程角色：源码、实际命令、原`
 显式 ACL Pooling 服务固定原始 no_init_weights 源码及两处明确丢弃权重数据的调用。Framework 3b97 尚不支持通用 Module.to("meta")；这两处改用真实公开 Module.to_empty(device="meta")。原注册 hook、占位转发、异常和递归保留；真实参数、buffer、梯度成为无存储的 Meta Tensor，共享输入 embedding 保持原存储。这不宣称通用 Module.to 支持，也不使用仅释放引用的旧退役实现；公开 provider 的源码及归属受检查。
 
 原 Tensorizer 序列化还查询可选 additional_chat_templates 目录。仅允许该精确元数据目录和仓库根目录；main 请求绑定冻结模型 revision。真实目录 404 交原 SDK 正常转换错误，不伪造空目录或 chat template。模型正文 GET、其他目录、外部 revision/host 和不安全协议仍拒绝。
+
+
+### 已注册子模块与隐藏引用
+
+当前候选在原 Meta/dispatch 框架上增加真实的子模块注册表语义：正常属性赋值及
+`_modules` 写入注册子模块，直接存入 `__dict__` 的隐藏引用不参与子模块遍历。
+这保留 vLLM `StageMissingLayer` 隐藏的已退休 meta 层，避免原权重后处理读取
+不存在的数据；真实注册参数仍正常遍历和加载，meta 到 CPU 的数据读取仍拒绝。
+正式依赖固定到 `3eecf4f989044b335852dc1b2e1daf679804a319`，安装检查同时核验
+原 Meta 源码及 `_core/module.py`。该增量仅涉及 Python；相对父提交 3b97c9c6
+没有 C++/生成器输入变更。是否可复用现有 Core 仍以实际安装路径、ABI 及
+source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU 服务通过。

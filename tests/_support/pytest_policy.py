@@ -50,6 +50,7 @@ HOST_FILES = frozenset((
     'tests/test_acl_single_rank.py',
     'tests/test_version_contract.py',
     'tests/test_meta_profile_sources.py',
+    'tests/test_module_registration_profile.py',
     'tests/test_arming_ownership.py',
     'tests/test_async_fetch_output.py',
     'tests/test_aux_sampling_snapshots.py',

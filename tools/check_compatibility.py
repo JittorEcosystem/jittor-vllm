@@ -142,7 +142,7 @@ def validate(root=ROOT):
     acl = matrix.get("acl_candidate", {})
     profile = acl.get("framework_profile", {})
     if (acl.get("api_device_type") != "cuda" or acl.get("physical_backend") != "acl"
-            or profile.get("kind") != ("pinned_meta_backport" if matrix["framework_source"]["commit"] == "3b97c9c653a21d3382e9a88d6749883bd74cb792" else "unmodified_official_pin")
+            or profile.get("kind") != ("pinned_meta_backport" if matrix["framework_source"]["commit"] == "3eecf4f989044b335852dc1b2e1daf679804a319" else "unmodified_official_pin")
             or profile.get("commit") != matrix["framework_source"]["commit"]
             or profile.get("source_override_allowed") is not False
             or profile.get("companion_required") is not False
