@@ -67,6 +67,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_acl_doctor_parameter_cpu.py',
     'tests/test_generation_integration.py',
     'tests/test_server_integration.py',
     'tests/test_flash_attn.py',
