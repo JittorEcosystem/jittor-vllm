@@ -17,6 +17,7 @@ from .paths import ROOT, compat_source
 HOST_FILES = frozenset((
     'tests/test_fp32_grouped_topk_contract.py',
     'tests/test_dsv4_topk_launch_contract.py',
+    'tests/test_causal_conv1d_update_launch_contract.py',
     'tests/test_moe_permute_contract.py',
     'tests/test_indexer_gather_contract.py',
     'tests/test_indexer_cache_contract.py',
@@ -98,6 +99,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_qwen_reranker_pooling_cuda.py',
     'tests/test_fp32_grouped_topk_cuda.py',
     'tests/test_dsv4_topk_launch_cuda.py',
+    'tests/test_causal_conv1d_update_launch_cuda.py',
     'tests/test_moe_permute_cuda.py',
     'tests/test_indexer_gather_cuda.py',
     'tests/test_indexer_cache_cuda.py',
