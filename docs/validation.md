@@ -1815,7 +1815,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`4df8102`](https://github.com/JittorEcosystem/jittor-vllm/commit/4df81021bc73040be0a6d6811b245ef72671ace5)
+- vLLM 集成: [`1d3b2a5`](https://github.com/JittorEcosystem/jittor-vllm/commit/1d3b2a56bc8ff4bfeb20f5f6ebf2831cc826c0ba)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -19695,6 +19695,84 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 
 离散输出：{"actual_input_Token_IDs_and_positions_match": true, "actual_nonparameter_state_content_hashes_equal": 169, "complete_input_Token_lengths": [85, 104], "full_parameter_content_hashes_equal": 227, "physical_batches_equal": false, "source_results": {"examples/pooling/score/qwen3_reranker_online.py": {"actual_J_row_mapping": {"artifact": "private-evidence:support-score-qwen-online-candidate-b2-20261201-r38/jittor_official02_ACTUAL_BACKEND_AUDIT.json", "sha256": "b82c96edb5850756278af2f539028853cd2cee141f7a3c36954b7bdc84330e10"}, "actual_row_mapping": {"artifact": "private-evidence:support-score-qwen-online-authorized-b2-20261201-r34/native_official01_ACTUAL_BACKEND_AUDIT.json", "sha256": "0dcbb56dc5693a54a7b3b81a6f9e129467ff27c345c3e6415935326416456738"}, "case_id": "example:examples/pooling/score/qwen3_reranker_online.py", "head_input_elements": 2048, "jittor_scores": [0.9995929598808289, 0.9993777275085449], "native_scores": [0.9995911717414856, 0.99937903881073], "official_source_sha256": "99c9d7bc1fbf2af04a11950da4cd1457e2a3d83d937683ece9bf3fe78288ee7f", "request_indices": [0], "scenarios": ["OriginalTwoQueryDocumentPairs"], "score_count": 2}}, "unique_model_inputs": 2}
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-nemotron-discarded-head-b-20261202-native-float32"></a>
+
+### PyTorch：nemotron discarded head b 20261202 native float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-nemotron-discarded-head-b-20261202-native-float16"></a>
+
+### PyTorch：nemotron discarded head b 20261202 native float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-nemotron-discarded-head-b-20261202-native-bfloat16"></a>
+
+### PyTorch：nemotron discarded head b 20261202 native bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-nemotron-discarded-head-b-20261202-jittor-float32"></a>
+
+### Jittor：nemotron discarded head b 20261202 jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-nemotron-discarded-head-b-20261202-jittor-float16"></a>
+
+### Jittor：nemotron discarded head b 20261202 jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-nemotron-discarded-head-b-20261202-jittor-bfloat16"></a>
+
+### Jittor：nemotron discarded head b 20261202 jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

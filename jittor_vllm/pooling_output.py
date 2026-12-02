@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from functools import wraps
 import hashlib
 import inspect
+from pathlib import Path
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
@@ -26,6 +27,93 @@ _QWEN_RERANKER_SOURCES = {
 }
 _QWEN_INIT_SOURCE = '0f64c8f839513b87a8482ca63335c8ab9f6440ed47d1990bdc1f00bb5bd7603c'
 _MARKER = '_jittor_qwen_pooling_output_metadata'
+
+_NEMOTRON_CONFIG_SHA256 = '34d45f095f896f950db008c19e2bb4c935fc2866f71212c0cd26022eb1167d7b'
+_NEMOTRON_REVISION = '828765652b05bd439c9789d2a6d093db1caa1443'
+_NEMOTRON_MODEL = 'nvidia/llama-nemotron-rerank-1b-v2'
+_NEMOTRON_FILES = {
+    'llama': '4382826f4fa9eee0a8270feae4ceef78d39e625c79fe83872bc16ed9d4d208a1',
+    'adapters': 'cac8e153a149ca962a856f8c937ef6845b5dc276cf741cd9333f72317919dbd9',
+    'vocab': '9801f63a41b499b4e462ebca6ac8e48566d55b7dbe3f24f90fe144c22a6c6200',
+}
+_NEMOTRON_METHODS = {
+    ('llama', 'LlamaForCausalLM.__init__'): (
+        ('self', 'vllm_config', 'prefix', 'layer_type'),
+        'defbaf7cd714f3475762d6b89236d6f42c68551790b363e5268a4b180d339df4'),
+    ('llama', 'LlamaForCausalLM.load_weights'): (
+        ('self', 'weights'),
+        'd4d42b84a9a5efaf7dd4ece19912c68e194f5f56349e2fde781adc77173c9e74'),
+    ('adapters', '_create_pooling_model_cls'): _QWEN_RERANKER_SOURCES['_create_pooling_model_cls'],
+    ('adapters', 'as_seq_cls_model'): (
+        ('cls',), 'e2dc7497a81157ae98a1bd5fd756da5041593de661b44b960d60f53a6959cb17'),
+    ('vocab', 'UnquantizedEmbeddingMethod.tie_weights'): (
+        ('self', 'layer', 'embed_tokens'),
+        '2fe281cf2315a2484e9f88a753d51de72799f672c20f0a4d9cd536793d085884'),
+    ('vocab', 'ParallelLMHead.tie_weights'): (
+        ('self', 'embed_tokens'),
+        '3a7c25a489026c744819eda3ce461f32ab87891f7849bae3d528a084180313bb'),
+}
+
+
+def _nemotron_model_identity(model_config):
+    model = str(getattr(model_config, 'model', ''))
+    if model == _NEMOTRON_MODEL:
+        return getattr(model_config, 'revision', None) == _NEMOTRON_REVISION
+    config_file = Path(model) / 'config.json'
+    return (config_file.is_file() and config_file.stat().st_size <= 65536
+            and hashlib.sha256(config_file.read_bytes()).hexdigest()
+            == _NEMOTRON_CONFIG_SHA256)
+
+
+def _nemotron_scope(module, config):
+    """Only the reviewed original tied Nemotron classifier, never a causal LM."""
+    mc = config.model_config
+    hf = mc.hf_config
+    parallel = getattr(config, 'parallel_config', None)
+    if not (
+        getattr(hf, 'architectures', None) == ['LlamaBidirectionalForSequenceClassification']
+        and getattr(hf, 'model_type', None) == 'llama_bidirec'
+        and mc.convert_type == 'none'
+        and str(mc.dtype) == 'torch.float32'
+        and (getattr(mc, 'head_dtype', None) is None
+             or str(mc.head_dtype) == 'torch.float32')
+        and getattr(mc, 'quantization', None) is None
+        and getattr(hf, 'quantization_config', None) is None
+        and getattr(parallel, 'tensor_parallel_size', None) == 1
+        and getattr(parallel, 'pipeline_parallel_size', None) == 1
+        and getattr(hf, 'hidden_size', None) == 2048
+        and getattr(hf, 'num_hidden_layers', None) == 16
+        and getattr(hf, 'num_attention_heads', None) == 32
+        and getattr(hf, 'num_key_value_heads', None) == 8
+        and getattr(hf, 'head_dim', None) == 64
+        and getattr(hf, 'intermediate_size', None) == 8192
+        and getattr(hf, 'vocab_size', None) == 128256
+        and getattr(hf, 'num_labels', None) == 1
+        and getattr(hf, 'tie_word_embeddings', None) is True
+        and getattr(hf, 'pooling', None) == 'avg'
+        and getattr(hf, 'classifier_from_token', None) is None
+        and getattr(hf, 'method', None) is None
+        and _nemotron_model_identity(mc)
+    ):
+        return False
+    from vllm.model_executor.models import llama, adapters
+    from vllm.model_executor.layers import vocab_parallel_embedding as vocab
+    if type(module) is not llama.LlamaBidirectionalForSequenceClassification:
+        return False
+    sources = {'llama': llama, 'adapters': adapters, 'vocab': vocab}
+    for name, expected in _NEMOTRON_FILES.items():
+        if hashlib.sha256(Path(inspect.getfile(sources[name])).read_bytes()).hexdigest() != expected:
+            raise RuntimeError('vLLM Nemotron initializer/loader source changed')
+    for (name, path), (parameters, expected) in _NEMOTRON_METHODS.items():
+        original = sources[name]
+        for part in path.split('.'):
+            original = getattr(original, part)
+        if (tuple(inspect.signature(original).parameters) != parameters
+                or hashlib.sha256(inspect.getsource(original).encode()).hexdigest() != expected):
+            raise RuntimeError('vLLM Nemotron initializer/loader source/signature changed')
+    return True
+
+
 
 
 def _qwen_reranker_scope(module, config, qwen_cls):
@@ -110,7 +198,8 @@ def _scope(module, targets):
               and getattr(hf, 'classifier_from_token', None) is None
               and getattr(hf, 'method', None) is None)
     reranker = _qwen_reranker_scope(module, config, Qwen3ForCausalLM)
-    if not (vision or reward or reranker):
+    nemotron = _nemotron_scope(module, config)
+    if not (vision or reward or reranker or nemotron):
         # This built-in token reward architecture discards the same causal-LM
         # head while retaining its real token embedding and scalar v_head.
         if (getattr(hf, 'model_type', None) != 'internlm2'

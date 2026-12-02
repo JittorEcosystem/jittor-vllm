@@ -355,3 +355,9 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 位置须为连续CUDA int64 `[tokens]`，cos/sin为连续CUDA FP32 `[positions,64]`；保留Native实际`position*64`寻址与FP32旋转后一次目标dtype转换。原对齐行stride准入继续适用，输出不能与任何输入或其他输出重叠。写前校验紧凑位置/slot范围及活跃slot唯一性，并以公开同步完成旧输出读取者。元数据Host复制与进程同步的性能开销未测；局部数值与存储验证不构成完整Kimi模型、PDL、训练或图捕获支持。
 
 RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多65535个program，由int64轮次恢复Token/Head。Python整数计算任务数，写前拒绝超过int64寻址域的不可表示元数据；轮次计数避免末次task递增溢出。空Token不启动Kernel，零Head仍保留Cache任务。此几何修复不改变旋转公式、存储布局或原无RoPE路径；高任务数下的性能未测。
+
+### 固定Nemotron Reranker的废弃输出头
+
+仅对已审核的`nvidia/llama-nemotron-rerank-1b-v2`原始配置，在CUDA、FP32、TP1/PP1、非量化及内置`convert=none`的Pooling初始化中复用既有废弃Head元数据机制。模型revision或本地原始config字节、架构维度、初始化/加载/共享权重源码及签名均受保护。两次LM Head注册（含共享Embedding后的重注册）仅分离被丢弃Head的参数引用；真实Embedding、独立score头及原检查点加载路径不变。不提供通用Meta Tensor能力。
+
+废弃Head的CPU参数数值未定义且不可执行，每份FP32元数据参数约占0.98 GiB Host地址空间；初始化异常沿既有上下文回滚并清理注册Hook。局部Host结构验证和模型初始化不代表官方在线三文档评分、完整Score或Support通过。
