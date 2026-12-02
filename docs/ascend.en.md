@@ -460,4 +460,42 @@ Dynamic KV metadata in forward context cannot be captured by Jittor automatic gr
 
 An actual public `LLM` Host run with local original OPT-125m weights, FP32, context 32, maximum concurrency 2 and a 64 MiB KV budget completed the full original warmup, eight generated tokens, real Msgpack trace write/read and eight-token replay through the original example functions. Tokens, logprobs and ranks matched, original EngineCore shutdown returned, and the process exited naturally with zero status and zero fallback using the matching existing CPU Core. This bounded CPU configuration is separate from full original NPU Support58 acceptance.
 
-Two old tight comparisons against Native FP32 log_softmax remain recorded as failures. On identical actual logits, Native FP32 reduction differs from its FP64 result by about 6.7e-5; Adapter output matches the stable FP64 reference, with sixteen per-token checks passing. No algorithm or original assertion was weakened to match that rounding difference. The ACL V2 Worker/full model path remains unintegrated and unvalidated; this is not NPU trace-replay or complete Support58 PASS.
+Two old tight comparisons against Native FP32 log_softmax remain recorded as failures. On identical actual logits, Native FP32 reduction differs from its FP64 result by about 6.7e-5; Adapter output matches the stable FP64 reference, with sixteen per-token checks passing. No algorithm or original assertion was weakened to match that rounding difference. The ACL V2 implementation is described separately below and remains unvalidated on hardware; this is not NPU trace-replay or complete Support58 PASS.
+
+
+### ACL V2 Engine candidate
+
+Select `JITTOR_VLLM_TRACE_ACL_ENGINE=1` in addition to the trace component.
+`jittor_vllm.trace_acl_worker.TraceACLWorker` uses the original V2 Runner,
+Scheduler, RequestState, Sampler and complete original warmup. Initial scope
+is single-card/rank uni eager FP32 original OPT-125m. CP, speculation, LoRA,
+quantization, async scheduling, graphs and prefix caching remain unsupported.
+The fixed Framework 3b97c9c6 lacks the separate BF16 scalar-promotion fix;
+auto dtype therefore selects FP32 in this profile, without casting hidden
+states to hide a defect. CUDA and default ACL V1 paths retain their behavior.
+
+Device initialization authenticates SDK user/logical/physical inverse maps
+against the explicit allocation. Actual driver free/total, SFRL counters and
+original profiling determine the KV budget. CUSTOM attention calls public
+Jittor paged attention and the existing ACL slot-write/compact referenced-block
+bridge, retaining original head-major cache storage. Host attention is never
+substituted. Automatic graph replay must remain disabled. Outputs use real
+synchronization and explicit D2H snapshots while retaining original V2
+get_output/count/logprob/rank/error behavior; no independent physical streams
+or asynchronous Event capability is advertised.
+
+`python -m jittor_vllm.trace_acl_entry` takes the original trace_replay_offline.py
+and its CLI arguments. Unchanged build_llm, normal eight-token generation and
+replay functions run; actual generated tokens are encoded with original
+Msgpack, written, read back and replayed, followed by original shutdown.
+`--host-check-only` validates installed source identities, original SHA/CLI
+and existing fixed model assets without loading a Core or querying devices.
+The handoff provides the complete command and environment.
+
+Host integration/refusal tests do not qualify ACL profiling/warmup, real
+Tensor/KV computation, token/logprob/trace behavior or natural exit. Those
+remain for B2's hardware acceptance. Python-only changes do not require a
+new same-source ACL Core; B must authenticate its existing source-current
+Core. Preserve the two old tight Native FP32 comparison failures and record
+same-logit FP32/FP64 references separately. Do not alter algorithms or original
+tolerances to match reference rounding. Support58 is not PASS.

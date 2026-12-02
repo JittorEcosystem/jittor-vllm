@@ -299,6 +299,13 @@
         "TARGET": "vllm.config.vllm",
         "SOURCE_SHA256": "788430b9211a5b0ccda0be565ad2a0f27e9069370f35d2b1f6a333a6ca135186"
       }
+    },
+    {
+      "module": "jittor_vllm/trace_acl_engine.py",
+      "constants": {
+        "TARGET": "vllm.config.vllm",
+        "SOURCE_SHA256": "788430b9211a5b0ccda0be565ad2a0f27e9069370f35d2b1f6a333a6ca135186"
+      }
     }
   ],
   "framework_prerequisites": {
@@ -417,7 +424,7 @@
     "counter_contract": "Triton3.5.0 randint4x seed/offset words, signed-fold uniform mapping, pinned vLLM request-seed/position derivation and draft salt1<<30; no global RNG reservation or private Generator",
     "input_update": "source-bound prefill/lookahead, positions/sequence padding, sampled/draft composition, request expansion, post-sampling token/count/bin updates; full V2 Engine remains unqualified",
     "cpu_host_providers": "original OPT weight loading, real unquantized GEMM, causal strided-KV attention via public registry, synchronous immutable outputs with upstream get_output; no ATen ISA/Triton/accelerator stream capability fabricated",
-    "formal_engine_admission": "Explicit genuine CPU Worker/provider alternative only; original HAS_TRITON stays unchanged and original unsupported-feature validation remains. ACL V2 Engine admission is not qualified.",
+    "formal_engine_admission": "Separate source-qualified CPU and ACL Worker/provider policies; HAS_TRITON and original unsupported-feature validation remain unchanged. ACL implementation is Host-checked, not NPU accepted.",
     "cpu_engine_profile": {
       "opt_in": "JITTOR_VLLM_TRACE_CPU_ENGINE=1",
       "worker_cls": "jittor_vllm.trace_cpu_worker.TraceCPUWorker",
@@ -436,6 +443,21 @@
       "NPU_acceptance": "NOT_RUN",
       "admission_when_qualified": true
     },
-    "V2_Engine_admitted_interpretation": "Component flag alone does not admit an Engine; the separate explicitly qualified CPU profile below provides genuine Host admission, while ACL remains unqualified."
+    "V2_Engine_admitted_interpretation": "Component flag alone does not admit an Engine; explicit Worker/provider selection is required. Host admission is distinct from complete NPU workflow acceptance.",
+    "acl_engine_profile": {
+      "opt_in": "JITTOR_VLLM_TRACE_ACL_ENGINE=1",
+      "worker_cls": "jittor_vllm.trace_acl_worker.TraceACLWorker",
+      "scope": "single-card/rank uni eager FP32 original OPT-125m, raw_logprobs, original V2 Runner/Scheduler/warmup",
+      "attention": "CUSTOM provider -> public jt.nn.paged_attention and existing source-preserving ACL packed KV bridge",
+      "device_identity": "admitted user ordinal plus actual bidirectional SDK physical mapping; real Tensor residency/backend2; zero fallback",
+      "publication": "synchronous actual D2H snapshots and genuine synchronization fence; no synthetic asynchronous streams/events",
+      "KV_metadata": "JT_AUTO_GRAPH_REPLAY=0 is mandatory before any cache write; no stale forward-context metadata replay",
+      "entry": "python -m jittor_vllm.trace_acl_entry [--host-check-only] --trace-file <fresh.msgpack> <original trace_replay_offline.py> -- <original CLI args>",
+      "Core": "same unchanged Framework 3b97c9c6; source-current matching ACL Core may be reused by B, no new Core justified by these Python-only changes",
+      "bf16": "not admitted; fixed Framework still has the separate known ACL scalar promotion defect",
+      "Host_status": "provider policy, actual CPU transport, lifecycle contracts and original CLI/source/assets preflight verified; not ACL computation",
+      "NPU_acceptance": "NOT_RUN",
+      "Support58_acceptance": false
+    }
   }
 }

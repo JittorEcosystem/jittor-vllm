@@ -712,14 +712,22 @@ PATCHES['vllm.v1.worker.gpu.sample.prompt_logprob'] = patch_prompt_logprobs
 
 
 def patch_cpu_outputs(module):
-    from .trace_cpu_output import patch
+    from .trace_acl_engine import selected as acl_engine_selected
+    if acl_engine_selected():
+        from .trace_acl_output import patch
+    else:
+        from .trace_cpu_output import patch
     return patch(module)
 
 PATCHES['vllm.v1.worker.gpu.model_runner'] = patch_cpu_outputs
 
 
 def patch_cpu_engine_config(module):
-    from .trace_cpu_engine import patch_config
+    from .trace_acl_engine import selected as acl_engine_selected
+    if acl_engine_selected():
+        from .trace_acl_engine import patch_config
+    else:
+        from .trace_cpu_engine import patch_config
     return patch_config(module)
 
 PATCHES['vllm.config.vllm'] = patch_cpu_engine_config

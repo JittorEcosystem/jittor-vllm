@@ -16,6 +16,7 @@ from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
     'tests/test_trace_replay_contract.py',
+    'tests/test_trace_acl_worker_contract.py',
     'tests/test_trace_philox_contract.py',
     'tests/test_trace_block_table_contract.py',
     'tests/test_trace_input_contract.py',
@@ -72,6 +73,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_trace_input_runtime.py',
     'tests/test_trace_cpu_output_runtime.py',
     'tests/test_trace_cpu_engine_runtime.py',
+    'tests/test_trace_acl_provider_runtime.py',
     'tests/test_trace_filters_runtime.py',
     'tests/test_trace_grammar_runtime.py',
     'tests/test_trace_penalties_runtime.py',

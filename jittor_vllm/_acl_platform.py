@@ -31,6 +31,9 @@ class AclPlatform(Platform):
 
     @property
     def supported_dtypes(self):
+        from .trace_acl_engine import selected
+        if selected():
+            return [torch.float32]
         return [torch.bfloat16, torch.float32]
 
     @classmethod
@@ -127,13 +130,22 @@ class AclPlatform(Platform):
     @classmethod
     def get_attn_backend_cls(cls, selected_backend, attn_selector_config,
                              num_heads=None):
+        from . import trace_acl_engine
+        if trace_acl_engine.selected():
+            if getattr(selected_backend, "name", None) != "CUSTOM":
+                raise ValueError("ACL V2 requires its registered CUSTOM attention provider")
+            trace_acl_engine.install_attention()
+            return trace_acl_engine.ATTENTION
         if getattr(selected_backend, "name", None) != "FLASH_ATTN":
             raise ValueError("ACL product requires explicit FLASH_ATTN adapter")
         return "vllm.v1.attention.backends.flash_attn.FlashAttentionBackend"
 
     @classmethod
     def apply_config_platform_defaults(cls, config):
-        from . import acl_basic, acl_pooling_engine
+        from . import acl_basic, acl_pooling_engine, trace_acl_engine
+        if trace_acl_engine.selected():
+            trace_acl_engine.apply_defaults(config)
+            return
         if acl_pooling_engine.selected():
             acl_pooling_engine.apply_defaults(config)
             return
@@ -147,6 +159,10 @@ class AclPlatform(Platform):
         import os
         from .acl_greedy import FLAG, require_config, verify_sources
         from . import acl_basic, acl_pooling_engine
+        from . import trace_acl_engine
+        if trace_acl_engine.selected():
+            trace_acl_engine.require_config(config)
+            return
         if acl_pooling_engine.selected():
             from importlib import metadata
             acl_pooling_engine.require_config(config)

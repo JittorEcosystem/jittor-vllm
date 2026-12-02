@@ -370,4 +370,33 @@ forward context 中的动态 KV 元数据不能进入 Jittor 自动图重放；�
 
 实际公开 `LLM` Host 检查使用本地原 OPT-125m 权重、FP32、context 32、并发上限 2、64 MiB KV 预算，完成原完整 warmup、8 Token 正常生成、真实 Msgpack trace 写入/读取及原示例函数的 8 Token replay。两次输出 Token、logprob、rank 一致，原 EngineCore shutdown 返回，进程自然退出 0、fallback 0，复用匹配 CPU Core。该有界 CPU 配置与原始完整 NPU Support58 验收分开记录。
 
-原先严格对照 Native FP32 log_softmax 的两个失败保留。对同一真实 logits，Native FP32 归约与其 FP64 结果存在约 6.7e-5 差异；Adapter 输出匹配稳定 FP64 对照，16 项逐 Token 检查通过。没有为匹配该舍入差异修改算法或放宽原断言。ACL V2 Worker/完整模型路径仍未接入及验收，不能据此宣布 NPU trace replay 或完整 Support58 PASS。
+原先严格对照 Native FP32 log_softmax 的两个失败保留。对同一真实 logits，Native FP32 归约与其 FP64 结果存在约 6.7e-5 差异；Adapter 输出匹配稳定 FP64 对照，16 项逐 Token 检查通过。没有为匹配该舍入差异修改算法或放宽原断言。ACL V2 Worker/完整模型路径的新增候选见下节，真机尚未验收，不能据此宣布 NPU trace replay 或完整 Support58 PASS。
+
+
+### ACL V2 Engine 候选
+
+在 trace 组件之外显式选择 `JITTOR_VLLM_TRACE_ACL_ENGINE=1`，由
+`jittor_vllm.trace_acl_worker.TraceACLWorker` 接入原始 V2 Runner、Scheduler、
+RequestState、Sampler 和完整原 warmup。初始范围为单卡、单 rank、uni、Eager、
+FP32 原始 OPT-125m；拒绝 CP、speculation、LoRA、量化、异步调度、图及 prefix caching。
+固定 Framework `3b97c9c6` 尚不含独立的 BF16 标量升型修复，本配置的自动 dtype
+明确选择 FP32，不隐式转换模型中间结果。CUDA 与 ACL V1 默认路径不变。
+
+设备初始化验证真实 SDK user/logical/physical 双向映射和显式分配；内存预算由
+实际 ACL driver free/total、SFRL 及原始 profiling 结果计算。CUSTOM attention
+直接调用公开 Jittor paged attention，并复用原始 head-major KV 分配及现有 ACL
+逐槽写入、引用块紧凑读取；不执行 Host attention。自动图重放必须关闭。
+输出在真实同步后显式复制到 CPU，保留原始 V2 get_output 的计数、logprob/rank
+和错误处理；不宣称独立物理流或异步 Event 能力。
+
+`python -m jittor_vllm.trace_acl_entry` 接收原始 `trace_replay_offline.py` 及其
+CLI 参数，调用未修改的 build_llm、正常八 Token 生成和 replay 函数；将真实
+生成序列用原始 Msgpack 编码器写文件、读回后重放，最后显式调用原始 shutdown。
+`--host-check-only` 检查正式依赖来源、原文件 SHA、原参数及已有固定模型资产，
+不加载 Core、不查询设备。完整命令及必要环境由交接文件提供。
+
+本轮仅完成 Host 接入与拒绝合同，ACL profiling/warmup、Tensor/KV 真实计算、
+Token/logprob、trace 往返及自然退出仍须 B2 真机验收。Python-only 修改不要求
+重建相同 Framework 的 ACL Core；B 必须独立核验现有 Core source-current。
+历史两项 Native FP32 严格对照 FAIL 保留；相同 logits 的 FP32/FP64 参考及误差
+须分别记录，不能为了参考舍入修改算法或放宽原始阈值。Support58 尚未 PASS。
