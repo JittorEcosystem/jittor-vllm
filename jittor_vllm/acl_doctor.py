@@ -3,6 +3,7 @@
 Read the public Tensor property through its pinned implementation; never
 replace a getter, infer physical IDs, or install a Torch namespace attribute.
 """
+import ast
 import base64
 import hashlib
 from importlib import metadata
@@ -15,6 +16,7 @@ import types
 DEVICE_GETTER_MODULE = "jittor.compat.torch.installers.tensor.method_api"
 DEVICE_GETTER_SHA256 = "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
 PRIVATE_FRAMEWORK_COMMIT = "242b11e8b4f5e4ad56ccf9387ca50534044b72d4"
+VLLM_PARAMETER_SOURCE_SHA256 = "ff6054fbd19ec932c548d562c6f4cc4506383b71cbe411fcfd554c8b1d87b510"
 PRIVATE_DEVICE_GETTER_SHA256 = "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
 
 
@@ -120,14 +122,110 @@ def _private_getter_source(jt, distribution):
     return source
 
 
+def _require_vllm_parameter_type(torch, tensor):
+    """Authenticate the original unquantized vLLM weight subclass, without IO on tensors.
+
+    The owner Parameter and actual runtime/placement are checked separately by
+    the caller. This source-only part also works with genuine Native CPU objects.
+    """
+    module_name = "vllm.model_executor.parameter"
+    module = sys.modules.get(module_name)
+    namespace = vars(module) if type(module) is types.ModuleType else {}
+    parameter = torch.nn.Parameter
+    names = {"BasevLLMParameter": (parameter,),
+             "_ColumnvLLMParameter": (namespace.get("BasevLLMParameter"),),
+             "RowvLLMParameter": (namespace.get("BasevLLMParameter"),),
+             "ModelWeightParameter": (namespace.get("_ColumnvLLMParameter"),
+                                      namespace.get("RowvLLMParameter"))}
+    if (type(tensor) is not namespace.get("ModelWeightParameter")
+            or not isinstance(tensor, parameter) or namespace.get("Parameter") is not parameter
+            or namespace.get("torch") is not torch):
+        raise RuntimeError("NPU model evidence requires the installed owner Parameter or original vLLM weight type")
+    roots = {Path(sysconfig.get_path(name)).resolve(strict=True)
+             for name in ("purelib", "platlib")}
+    distributions = [dist for dist in metadata.distributions(path=sorted(map(str, roots)))
+                     if dist.metadata.get("Name", "").lower().replace("_", "-") == "vllm"]
+    if len(distributions) != 1 or distributions[0].version not in ("0.29.0", "0.29.0+cpu"):
+        raise RuntimeError("NPU model vLLM Parameter distribution changed")
+    distribution = distributions[0]
+    relative = "vllm/model_executor/parameter.py"
+    entries = [entry for entry in distribution.files or () if str(entry) == relative]
+    digest = VLLM_PARAMETER_SOURCE_SHA256
+    encoded = base64.urlsafe_b64encode(bytes.fromhex(digest)).decode().rstrip("=")
+    if (not distribution.read_text("WHEEL") or len(entries) != 1
+            or entries[0].hash is None or entries[0].hash.mode != "sha256"
+            or entries[0].hash.value != encoded):
+        raise RuntimeError("NPU model vLLM Parameter wheel RECORD changed")
+    source = Path(distribution.locate_file(entries[0])).resolve(strict=True)
+    if (source not in {root / relative for root in roots} or not namespace.get("__file__")
+            or Path(namespace["__file__"]).resolve(strict=True) != source):
+        raise RuntimeError("NPU model vLLM Parameter source ownership changed")
+    raw = source.read_bytes()
+    if len(raw) != entries[0].size or hashlib.sha256(raw).hexdigest() != digest:
+        raise RuntimeError("NPU model vLLM Parameter source SHA256 changed")
+    compiled = compile(raw, str(source), "exec", dont_inherit=True)
+    codes = {}
+    def collect(code):
+        for child in code.co_consts:
+            if isinstance(child, types.CodeType):
+                codes[(child.co_name, child.co_firstlineno)] = child
+                collect(child)
+    collect(compiled)
+    definitions = {node.name: node for node in ast.parse(raw).body if isinstance(node, ast.ClassDef)}
+    for name, bases in names.items():
+        cls = namespace.get(name)
+        node = definitions[name]
+        methods = [item for item in node.body if isinstance(item, ast.FunctionDef)]
+        expected_slots = {item.name for item in methods} | {"__module__", "__doc__"}
+        if (not isinstance(cls, type) or cls.__module__ != module_name
+                or cls.__name__ != name or cls.__qualname__ != name or cls.__bases__ != bases
+                or set(vars(cls)) != expected_slots):
+            raise RuntimeError("NPU model vLLM Parameter class identity/bases/slots changed")
+        for method_name in expected_slots - {"__module__", "__doc__"}:
+            descriptor = vars(cls)[method_name]
+            if isinstance(descriptor, property):
+                original_parts = {"fget" if not item.decorator_list or isinstance(item.decorator_list[0], ast.Name)
+                                  else {"setter": "fset", "deleter": "fdel"}[item.decorator_list[0].attr]
+                                  for item in methods if item.name == method_name}
+                if {part for part in ("fget", "fset", "fdel")
+                        if getattr(descriptor, part) is not None} != original_parts:
+                    raise RuntimeError("NPU model vLLM Parameter property slots changed")
+        for method in methods:
+            descriptor = vars(cls)[method.name]
+            decorators = method.decorator_list
+            if decorators and isinstance(decorators[0], ast.Attribute):
+                slot = {"setter": "fset", "deleter": "fdel"}.get(decorators[0].attr)
+                function = getattr(descriptor, slot, None) if isinstance(descriptor, property) and slot else None
+            elif decorators and isinstance(decorators[0], ast.Name) and decorators[0].id == "property":
+                function = descriptor.fget if isinstance(descriptor, property) else None
+            elif decorators and isinstance(decorators[0], ast.Name) and decorators[0].id == "classmethod":
+                function = descriptor.__func__ if isinstance(descriptor, classmethod) else None
+            elif not decorators:
+                function = descriptor.__func__ if method.name == "__new__" and isinstance(descriptor, staticmethod) else descriptor
+            else:
+                function = None
+            defaults = tuple(ast.literal_eval(value) for value in method.args.defaults) or None
+            closure = getattr(function, "__closure__", None)
+            if (not isinstance(function, types.FunctionType)
+                    or function.__module__ != module_name or function.__globals__ is not namespace
+                    or function.__qualname__ != name + "." + method.name
+                    or function.__code__ != codes.get((method.name,
+                        decorators[0].lineno if decorators else method.lineno))
+                    or function.__defaults__ != defaults or function.__kwdefaults__ is not None
+                    or (function.__code__.co_freevars == ("__class__",)
+                        and (closure is None or len(closure) != 1 or closure[0].cell_contents is not cls))
+                    or (function.__code__.co_freevars != ("__class__",) and closure is not None)):
+                raise RuntimeError("NPU model vLLM Parameter live method differs from pinned source")
+
+
 def _require_parameter_type(jt, torch, tensor):
-    """Accept only this installation's Parameter, with original constructor code."""
+    """Accept the owned Parameter or source-qualified original vLLM weight subclass."""
     from jittor.compat.torch.nn_frontend import NNFrontendOwner
     from jittor.compat.torch.context import get_install_context
     from .acl_installation import META_SOURCE_SHA256
     module_type = torch.nn.Module
     owner = inspect.getattr_static(module_type, "_nn_frontend_owner", None)
-    parameter_type = type(tensor)
+    parameter_type = torch.nn.Parameter
     context = get_install_context(torch)
     if (context.native_backend is not jt or context.target_namespace is not torch
             or context.state.get("Parameter") is not parameter_type
@@ -141,10 +239,12 @@ def _require_parameter_type(jt, torch, tensor):
             or vars(parameter_type).get("_parameter_backend") is not jt
             or vars(parameter_type).get("_frontend_result_type") is not torch.Tensor):
         raise RuntimeError("NPU model evidence requires the installed owner Parameter type")
+    if type(tensor) is not parameter_type:
+        _require_vllm_parameter_type(torch, tensor)
     # Exact types alone do not rule out instance shadows or mutated class slots.
     guarded = ("device", "location", "placement_backend", "device_id", "sync",
                "__getattribute__")
-    if any(name in vars(tensor) or inspect.getattr_static(parameter_type, name, None)
+    if any(name in vars(tensor) or inspect.getattr_static(type(tensor), name, None)
            is not inspect.getattr_static(torch.Tensor, name, None) for name in guarded):
         raise RuntimeError("NPU model Parameter placement accessors were replaced")
     relative = "jittor/compat/torch/frontend.py"
