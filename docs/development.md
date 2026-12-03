@@ -65,3 +65,9 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 `JITTOR_VLLM_CPU_POOLING_ENGINE=1` 配合 Jina profile 和公开 `worker_cls=jittor_vllm.cpu_pooling_worker.CPUPoolingWorker`，接入原始 V1 GPUModelRunner 的模型加载、完整 profile/warmup、请求调度及 pooling；Worker 使用真实 CPU 同步与单 rank MPI 生命周期。只接受固定正式 Jina 权重、同步 eager、uni executor、完整非因果请求，拒绝缓存前缀、分块、量化、分布式和 speculative 配置。CPU FP32、FP16、BF16 的准入与相应精度的实际模型验收分开。
 
 CPU metadata provider 保留真实序列边界，并将 ndarray 缓冲区绑定到公开 native DataView 的真实可写存储租约。没有导入原 CPUWorker 的占位流/事件 shim，也不改动 ACL/CUDA 分支。必须保留原模型 revision、dtype、维度和 normalize 合同；开发 FP32 运行不能替代原默认 auto 入口验收。原 HTTP/AsyncMP 与设备验收需各自实际证据。
+
+## ACL 完整词表权重加载
+
+ACL 单卡未量化词表加载会先按原始 loader 的分片范围组合有效行与零补齐，再通过公开 `Parameter.copy_` 一次写入完整父权重。它保留 tied embedding/LM head 的同一 Parameter 身份，避免向 ACL 物化切片的 `.data` 副本写入。量化、packed、多卡和非匹配类型仍走原始 loader；通用 Framework 视图语义未修改。Host 数值回归不代表 ACL 或完整工作流验收。
+
+此修复用于从原始 checkpoint 加载权重，不能恢复已经序列化为全零的旧词表。旧 Tensorizer 归档必须保留其原始结果，并通过原公开序列化入口重新生成、核对有效行及零补齐后，才能用于完整模型验收。
