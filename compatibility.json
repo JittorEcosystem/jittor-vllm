@@ -312,6 +312,17 @@
         "WORKER_PATH": "jittor_vllm.cpu_pooling_worker.CPUPoolingWorker",
         "RUNNER_SOURCE_SHA256": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
       }
+    },
+    {
+      "module": "jittor_vllm/async_shutdown.py",
+      "constants": {
+        "TARGET_MODULE": "vllm.v1.engine.async_llm",
+        "SOURCE_SHA256": "46b1df9cb7466552e9ebd52f896eecc7e9e81bbf966077171f320366b7fcbbad",
+        "CORE_CLIENT_SHA256": "969832582303057621f5c3ced4561a6bcc2ecc73d4d79b4dd97da0e84cb43e6c",
+        "ASYNC_UTILS_SHA256": "7288d88a8d065453f1251008bfe03bf3c0997cca7f670c099bca0962db3a7588",
+        "PROMETHEUS_SHA256": "a835583311820f2e374a9e42ae229de1195081b288abc40ccc08eb368d6dc228",
+        "OUTPUT_PROCESSOR_SHA256": "80a01067f4b3b351239506a3a1754dafdfc83cd162352d95545ba8ebed44c447"
+      }
     }
   ],
   "framework_prerequisites": {

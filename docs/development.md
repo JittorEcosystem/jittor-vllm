@@ -82,3 +82,18 @@ ACL 单卡未量化词表加载会先按原始 loader 的分片范围组合有�
 此修复用于从原始 checkpoint 加载权重，不能恢复已经序列化为全零的旧词表。旧 Tensorizer 归档必须保留其原始结果，并通过原公开序列化入口重新生成、核对有效行及零补齐后，才能用于完整模型验收。
 
 原公开 Tensorizer 序列化的附属文件阶段可显式选择 `JITTOR_VLLM_CPU_TENSORIZER_METADATA_ONLY=1`。它仅在上述 CPU 因果 profile 下复用固定模型 revision 的现有 metadata-only HTTP 策略；须在导入 HF SDK 前调用 `acl_tensorizer_metadata.launch_environment(original_serialize=True)`，并用 `metadata_requests(original_serialize=True)` 包围原始序列化入口。只允许已审查元数据 GET/HEAD，模型和附属文件正文仍须来自真实本地缓存，外部正文下载被拒绝。
+
+## 显式 HTTP 输出任务收尾
+
+显式 ACL HTTP 或上述 CPU Jina/因果开发 profile（`spawn`）在公开 after-import 事务中安装固定版本 `AsyncLLM.shutdown` 的受限包装。它保留完整原始 shutdown：manager 完成原 timeout/drain 后，在 BackgroundResources 关闭 transport 前，通过原 loop 调度函数检查真实 OutputProcessor 的未完成请求数。仅在消费 loop 上确认零 pending 时才调用原线程安全取消函数；若最后响应仍排队，则保留原处理和原错误。跨线程仅提交回调，不同步等待事件循环；同 loop 直接执行。普通 CUDA/default 不安装。
+
+安装和调用均校验原发行版本、五个源文件及 wheel RECORD、加载函数和原 cleanup AST；公开事务回滚恢复两个原方法并移除所有权记录；尚未执行的回调在所有权退出后不再取消任务。取消错误在原清理成功时传播，原清理错误优先并保留异常 context；非 shutdown 的 EngineDeadError 不被过滤。原始上游 asyncio/真实 ZMQ 生命周期回归与实际模型/HTTP、设备验收分开，不能将历史服务错误日志改写为无异常 PASS。
+
+原方法回放需要独立的 PyZMQ Host 环境及已存在的发行文件。它从完整原文件的编译结果读取 CodeType，不执行 vLLM 包初始化、构造模型或加载 Core：
+
+```bash
+python -I tools/check_async_shutdown_lifecycle.py \
+  --vllm-site /path/to/existing/site-packages \
+  --compat-source /path/to/installed/jittor/compat \
+  --output /path/to/private/evidence
+```

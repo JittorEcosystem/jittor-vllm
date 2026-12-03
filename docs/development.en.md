@@ -104,3 +104,18 @@ For single-rank unquantized ACL vocabularies, loading assembles the original loa
 This repairs loading from the original checkpoint; it cannot recover an old vocabulary already serialized as zeros. Preserve the old Tensorizer archive and its results. Regenerate through the original public serialization entry, then verify valid vocabulary rows and zero padding before full-model acceptance.
 
 The original Tensorizer auxiliary-artifact stage can explicitly select `JITTOR_VLLM_CPU_TENSORIZER_METADATA_ONLY=1`. This requires the CPU causal profile above and reuses the existing metadata-only HTTP policy for the fixed model revision. Call `acl_tensorizer_metadata.launch_environment(original_serialize=True)` before importing the HF SDK, and wrap the original serialization entry in `metadata_requests(original_serialize=True)`. Only reviewed metadata GET/HEAD requests are admitted; model and auxiliary bodies must come from the genuine local cache, and external body downloads remain refused.
+
+## Explicit HTTP output-task teardown
+
+Explicit ACL HTTP or the CPU Jina/causal development profiles above (`spawn`) install a source-bound `AsyncLLM.shutdown` wrapper through the public after-import transaction. It preserves the complete original shutdown. After the manager finishes its original timeout/drain, but before BackgroundResources closes the transport, an original loop helper checks the real OutputProcessor pending count. The original cancellation helper runs only after the consuming loop observes zero pending requests. A queued final response retains upstream processing and errors. Cross-thread callbacks are submitted without waiting for the event loop; on-loop callbacks run directly. Ordinary CUDA/default profiles do not install it.
+
+Installation and invocation check the exact distribution version, five source files and wheel RECORD, loaded functions and original cleanup AST. Public rollback restores both methods and removes the ownership record; queued callbacks stop cancelling tasks after ownership is released. Cancellation errors propagate when original cleanup succeeds; original cleanup errors take precedence and retain exception context. EngineDeadError outside shutdown is not filtered. Original-method asyncio/real ZMQ lifecycle regression is separate from model/HTTP and device acceptance; historical service error logs remain unchanged.
+
+The original-method replay needs an independent PyZMQ Host environment and existing distribution files. It takes CodeTypes from complete original-file compilation without executing vLLM package initialization, constructing a model or loading a Core:
+
+```bash
+python -I tools/check_async_shutdown_lifecycle.py \
+  --vllm-site /path/to/existing/site-packages \
+  --compat-source /path/to/installed/jittor/compat \
+  --output /path/to/private/evidence
+```

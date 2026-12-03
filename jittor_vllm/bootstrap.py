@@ -177,7 +177,7 @@ def arm(transaction=None, *, register_callback=None):
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, acl_model_memory, acl_single_rank,
-                   acl_pooling, acl_pooling_meta, acl_vocab_load, acl_async, acl_service_entry, pooling_serialization, pooling_fp8_wire, acl_jina, msgpack_tensor, cpu_linear, cpu_pooling_metadata)
+                   acl_pooling, acl_pooling_meta, acl_vocab_load, acl_async, acl_service_entry, pooling_serialization, pooling_fp8_wire, acl_jina, msgpack_tensor, cpu_linear, cpu_pooling_metadata, async_shutdown)
     registrar = register_module_patch if register_callback is None else register_callback
     cuda_attention = {} if acl_variant_selected() else triton_attn.PATCHES
     acl_memory = acl_model_memory.PATCHES if acl_variant_selected() else {}
@@ -191,6 +191,7 @@ def arm(transaction=None, *, register_callback=None):
     tensor_wire = msgpack_tensor.PATCHES if msgpack_tensor.selected() else {}
     cpu_gemm = cpu_linear.PATCHES if cpu_linear.selected() else {}
     cpu_pooling = cpu_pooling_metadata.PATCHES if cpu_pooling_metadata.selected() else {}
+    http_shutdown = async_shutdown.PATCHES if async_shutdown.selected() else {}
 
     if not any(isinstance(finder, _ArmOnFirstImport) for finder in sys.meta_path):
         finder = _ArmOnFirstImport()
@@ -213,7 +214,7 @@ def arm(transaction=None, *, register_callback=None):
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, cuda_attention,
                     model_loader.PATCHES, buffers.PATCHES, acl_memory, acl_singleton,
-                    acl_pooler, acl_meta, acl_vocab_load.PATCHES, acl_service, pooling_formats, pooling_fp8, jina_encoder, tensor_wire, cpu_gemm, cpu_pooling):
+                    acl_pooler, acl_meta, acl_vocab_load.PATCHES, acl_service, pooling_formats, pooling_fp8, jina_encoder, tensor_wire, cpu_gemm, cpu_pooling, http_shutdown):
         for path, patch in patches.items():
             registrar(path, patch)
     return True
