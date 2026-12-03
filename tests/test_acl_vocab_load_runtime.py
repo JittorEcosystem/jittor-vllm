@@ -20,7 +20,7 @@ def embedding(rows=65, width=8):
     return vocab.VocabParallelEmbedding(rows, width, params_dtype=torch.float32, disable_tp=True)
 
 
-def test_actual_checkpoint_full_vocabulary_and_tied_identity():
+def test_actual_checkpoint_full_vocabulary_and_tied_identity(trace_environment):
     checkpoint = Path(os.environ['JITTOR_TRACE_OPT_MODEL']) / 'pytorch_model.bin'
     assert hashlib.sha256(checkpoint.read_bytes()).hexdigest() == '2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9'
     with torch.no_grad():
@@ -35,16 +35,32 @@ def test_actual_checkpoint_full_vocabulary_and_tied_identity():
         parameter = layer.weight
         assert head.weight is parameter
         assert tuple(parameter.shape) == (50304, 768)
-        loader.verify_original(vocab, vocab.VocabParallelEmbedding.weight_loader)
+        original_loader = vocab.VocabParallelEmbedding.weight_loader
+        loader.verify_original(vocab, original_loader)
         assert loader.eligible(vocab, layer, parameter)
         # The genuine original loader remains the independent CPU oracle.
         layer.weight_loader(parameter, source)
         original = parameter.numpy().copy()
         np.testing.assert_array_equal(original[:50272], expected)
         np.testing.assert_array_equal(original[50272:], 0)
-        parameter.fill_(-3)
-        loader.copy_complete_weight(layer, parameter, source)
-        actual = parameter.numpy().copy()
+        # Install under the actual Trace gate (GREEDY_ENGINE=0), then build
+        # fresh real layers so the Parameter captures the installed callback.
+        from jittor.compat.transaction import runtime_hook
+        with runtime_hook('vllm.trace.vocab.checkpoint.cpu') as transaction:
+            try:
+                assert loader.selected()
+                assert loader.patch_vocab_weight_loader(vocab)
+                layer = embedding(50272, 768)
+                head = vocab.ParallelLMHead(50272, 768, params_dtype=torch.float32, disable_tp=True)
+                head.tie_weights(layer)
+                parameter = layer.weight
+                assert parameter.weight_loader.__func__ is vocab.VocabParallelEmbedding.weight_loader
+                assert parameter.weight_loader.__func__.__wrapped__ is original_loader
+                parameter.fill_(-3)
+                parameter.weight_loader(parameter, source)
+                actual = parameter.numpy().copy()
+            finally:
+                transaction.rollback()
         np.testing.assert_array_equal(actual, original)
         np.testing.assert_array_equal(actual[:50272], expected)
         np.testing.assert_array_equal(actual[50272:], np.zeros((32, 768), dtype=np.float32))
@@ -52,7 +68,9 @@ def test_actual_checkpoint_full_vocabulary_and_tied_identity():
         receipt = os.environ.get('JITTOR_VLLM_VOCAB_RECEIPT')
         if receipt:
             Path(receipt).write_text(json.dumps({
-                'status': 'PASS_REAL_CPU_ORIGINAL_AND_COMPLETE_PARENT_VOCAB_LOAD',
+                'status': 'PASS_REAL_TRACE_ENV_INSTALLED_PARAMETER_LOADER_FULL_CPU_CHECKPOINT',
+                'Trace_environment_gate': True, 'GREEDY_ENGINE': os.environ['JITTOR_VLLM_ACL_GREEDY_ENGINE'],
+                'actual_parameter_callback_is_installed_wrapper': True,
                 'source_shape': list(source.shape), 'parameter_shape': list(parameter.shape),
                 'source_fp32_sha256': hashlib.sha256(expected.tobytes()).hexdigest(),
                 'valid_fp32_sha256': hashlib.sha256(actual[:50272].tobytes()).hexdigest(),
@@ -101,12 +119,35 @@ def test_nonmatching_source_and_callable_are_rejected(tmp_path, monkeypatch):
         loader.verify_original(vocab, original)
 
 
-def test_real_loader_registration_dispatch_and_rollback(monkeypatch):
+@pytest.fixture
+def trace_environment(monkeypatch):
+    # Exact Trace profile metadata, using the real environment gate. No SDK,
+    # device query, module substitute or Tensor method patch is involved.
+    from jittor_vllm import trace_acl_engine as engine
+    values = {'JT_BACKEND': 'acl', 'JITTOR_VLLM_PLATFORM': 'acl',
+              engine.FLAG: '1', 'JITTOR_VLLM_TRACE_REPLAY_COMPONENT': '1',
+              'VLLM_USE_V2_MODEL_RUNNER': '1', 'VLLM_ENABLE_V1_MULTIPROCESSING': '0',
+              'JT_AUTO_GRAPH_REPLAY': '0', 'JITTOR_VLLM_ACL_PHYSICAL_DEVICES': '4',
+              'ASCEND_RT_VISIBLE_DEVICES': '4', 'JT_HCCL_LOCAL_RANK': '0'}
+    for name in ('JITTOR_VLLM_TRACE_CPU_ENGINE', 'JITTOR_VLLM_ACL_BASIC_ENGINE',
+                 'JITTOR_VLLM_ACL_GREEDY_ENGINE', 'JITTOR_VLLM_ACL_POOLING_ENGINE',
+                 'JITTOR_VLLM_ACL_PRIVATE_GENERATOR', 'JITTOR_VLLM_ACL_HTTP'):
+        values[name] = '0'
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+    for name in ('JT_HCCL_WORLD_SIZE', 'JT_HCCL_RANK', 'JT_NCCL_WORLD_SIZE', 'JT_NCCL_RANK'):
+        monkeypatch.delenv(name, raising=False)
+    assert engine.require_environment()
+    return engine
+
+
+def test_real_trace_loader_registration_dispatch_and_rollback(trace_environment):
     from jittor.compat.transaction import runtime_hook
     original = vocab.VocabParallelEmbedding.weight_loader
-    # Exercise registration on genuine CPU modules/Tensors. Only the explicit
-    # platform-selection predicate is selected here; this grants no ACL claim.
-    monkeypatch.setattr(loader, 'selected', lambda: True)
+    # The real Trace environment requires GREEDY_ENGINE=0. Actual tensors
+    # remain CPU; this validates host selection/installation, not ACL compute.
+    assert os.environ['JITTOR_VLLM_ACL_GREEDY_ENGINE'] == '0'
+    assert loader.selected()
     with runtime_hook('vllm.vocab.cpu.regression') as transaction:
         try:
             assert loader.patch_vocab_weight_loader(vocab)

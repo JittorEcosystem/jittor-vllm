@@ -24,7 +24,15 @@ _MARKER = '_jittor_acl_complete_vocab_weight_loader'
 
 
 def selected():
-    return acl_variant_selected() and os.environ.get(FLAG) == '1'
+    if not acl_variant_selected():
+        return False
+    from . import trace_acl_engine
+    if os.environ.get(trace_acl_engine.FLAG) == '1':
+        # Trace requires GREEDY_ENGINE=0. Reuse its complete host admission,
+        # including mutual exclusions, rather than enabling the V1 profile.
+        trace_acl_engine.require_environment()
+        return True
+    return os.environ.get(FLAG) == '1'
 
 
 def verify_original(module, original):
