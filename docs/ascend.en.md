@@ -395,3 +395,107 @@ clients decode the bytes through the original decoder. General Framework
 Tensor.to(FP8) remains explicitly unsupported: wire encoding is not FP8 compute
 support. Real model serving, Matryoshka and every complete Support contract
 still require independent evidence.
+
+
+### Experimental V2 trace components
+
+An explicit `JITTOR_VLLM_TRACE_REPLAY_COMPONENT=1` profile enables pinned
+vLLM 0.29 request-state, sampling-metadata, greedy sampling, trace-token override,
+selected-token logprob/rank and sampled/rejected-count adapters on an activated
+CPU or explicit ACL frontend. Module/distribution pairing, original source SHA,
+loaded callable identity, actual frontend ownership and current Core are checked.
+ACL operands must also pass the existing SDK-backed Tensor residency guard.
+Default and CUDA paths are unchanged.
+
+Host metadata owns a real writable DataView allocation. Publication produces a
+distinct synchronized backend snapshot; it does not advertise UVA or zero-copy
+CPU/device aliasing. Pending row writes preserve other device-updated rows.
+The original RequestState and Sampler methods retain request mapping,
+chunked-prefill counts and trace application before selected-token logprobs.
+
+Real CPU regression records a small model's decode tokens through the original
+Msgpack encoder, reads the saved trace and forces those tokens in the original
+V2 Sampler. A separate prescribed trace changes subsequent real model inputs;
+logits, logprobs and ranks are checked against Native Torch. This is a component
+regression, not the original OPT model or full V2 Engine acceptance.
+
+The component now implements nonzero-temperature FP32 Gumbel sampling using
+real backend Philox-4x32-10 integer math. Seed/position selects the request's
+stateless stream; vocabulary IDs select the draws. Ten rounds, unsigned-word
+multiplication, signed-fold uniform conversion and the draft position salt
+follow [Triton3.5.0 random.py](https://github.com/triton-lang/triton/blob/v3.5.0/python/triton/language/random.py)
+and the pinned original vLLM Gumbel source. It does not implement a private
+Generator, use global RNG reservations or invent offset/discard semantics.
+
+Unsigned products use bounded16-bit partial products in actual int64 tensors,
+avoiding signed overflow. The published Random123 known-answer vectors and an
+independent Native Torch FP32 oracle cover the counter, conversion, temperature,
+request mapping and draft salt. FP64 noise and draft/logits-cache semantics
+remain explicit unsupported errors. Formal warmup is not skipped. The sampling component alone
+does not admit a V2 Engine; full model-runner and
+warmup integration is not qualified by this sampling component. The original
+Support58 example is not yet ready for complete NPU acceptance. No asynchronous
+UVA, graph or NPU capability is implied.
+
+### Explicit V2 BlockTable publication component
+
+The opt-in trace component now constructs and publishes upstream BlockTables for one KV group without context parallelism. Original append, kernel-block expansion and dummy/warmup helpers remain. Real backend Tensor operations implement gather and slot mapping, preserving real-row tails, padding, explicit outputs and source/metadata refusals. Host DataView storage and published device snapshots are distinct; this does not advertise UVA, asynchronous lifetime or graph capture. Multiple groups and CP remain explicitly unsupported. The component alone does not admit a V2 Engine; ACL and complete Support58 acceptance remain independent.
+
+### V2 input and request update components
+
+The same opt-in trace profile retains original InputBatch/RequestState ownership and call order. Source-bound replacements implement prefill/lookahead, positions/sequence padding, sampled/draft input composition, expanded-logit mapping and post-update commits. Actual backend tensors store tokens, counters and repeated-token bin counts; request identity, capacity and boundaries are validated before writes. Negative request rows retain the original post-update skip semantics. CPU regressions cover chunked prefill to decode, slot reuse and the original dummy-context helper. Synchronous scalar routing and explicit publication do not provide UVA, asynchronous lifetimes or graphs. Component acceptance does not qualify formal OPT warmup or the complete V2 Engine; existing admission gates remain.
+
+
+The profile also implements the operations actually consumed by original formal warmup: prompt/output histograms, repetition/frequency/presence penalties, grammar bitmasks, allowed-token/bias/min-token restoration, committed/draft bad-word suffix matching, temperature/min-p and shifted prompt-logprob targets. Original Sampler, top-k/top-p, logprobs, request updates and warmup parameters remain. Adapted original classes snapshot globals only after real math providers are bound.
+
+CPU Host integration uses the public vLLM attention registry for genuine tensor causal attention with a consistently read/written `[blocks, heads, tokens, K||V]` layout and strided allocation. Synchronous outputs retain independent real Tensor snapshots and upstream get_output conversion. CPU does not impersonate ATen AMX/oneDNN or CUDA streams; ACL/CUDA stream paths remain intact. Unquantized decoder execution without CP/spec/EP is the supported component scope. No asynchronous or graph-capture guarantee is offered.
+
+The original OPT V2 Runner class, weight loading, KV initialization and unchanged warmup function can be checked independently against a matching CPU Core. This component carrier uses a base VllmConfig and is not the public LLM/V2 Engine or the original Support58 workflow. The component alone does not change original Triton admission, and complete real ACL execution remains unqualified. The CPU profile below separately integrates a genuine Worker/provider.
+
+### Explicit CPU V2 Engine Host validation
+
+`JITTOR_VLLM_TRACE_CPU_ENGINE=1` adds a genuine `WorkerBase` implementation within the trace profile. Explicitly select `worker_cls="jittor_vllm.trace_cpu_worker.TraceCPUWorker"`, CPU, FP32 OPT, singleton uni execution, synchronous eager mode, disabled prefix caching, and `JT_AUTO_GRAPH_REPLAY=0`. This does not import the original CPU Worker's placeholder shim, mutate Torch namespaces or change `HAS_TRITON`. The source-qualified real CPU provider supplies a separate admission condition; original unsupported-feature validation remains. Model execution stays in the original V2 Runner, preserving its profile, complete warmup, scheduler, request-state updates and shutdown.
+
+Dynamic KV metadata in forward context cannot be captured by Jittor automatic graph replay. The provider refuses cache writes unless replay is explicitly disabled. Referenced KV blocks form an independent snapshot: pinned compat returns its input from singleton cat, so this branch explicitly clones rather than retaining a writable cache alias. The entire multi-layer cache is never copied.
+
+An actual public `LLM` Host run with local original OPT-125m weights, FP32, context 32, maximum concurrency 2 and a 64 MiB KV budget completed the full original warmup, eight generated tokens, real Msgpack trace write/read and eight-token replay through the original example functions. Tokens, logprobs and ranks matched, original EngineCore shutdown returned, and the process exited naturally with zero status and zero fallback using the matching existing CPU Core. This bounded CPU configuration is separate from full original NPU Support58 acceptance.
+
+Two old tight comparisons against Native FP32 log_softmax remain recorded as failures. On identical actual logits, Native FP32 reduction differs from its FP64 result by about 6.7e-5; Adapter output matches the stable FP64 reference, with sixteen per-token checks passing. No algorithm or original assertion was weakened to match that rounding difference. The ACL V2 implementation is described separately below and remains unvalidated on hardware; this is not NPU trace-replay or complete Support58 PASS.
+
+
+### ACL V2 Engine candidate
+
+Select `JITTOR_VLLM_TRACE_ACL_ENGINE=1` in addition to the trace component.
+`jittor_vllm.trace_acl_worker.TraceACLWorker` uses the original V2 Runner,
+Scheduler, RequestState, Sampler and complete original warmup. Initial scope
+is single-card/rank uni eager FP32 original OPT-125m. CP, speculation, LoRA,
+quantization, async scheduling, graphs and prefix caching remain unsupported.
+The fixed Framework 3b97c9c6 lacks the separate BF16 scalar-promotion fix;
+auto dtype therefore selects FP32 in this profile, without casting hidden
+states to hide a defect. CUDA and default ACL V1 paths retain their behavior.
+
+Device initialization authenticates SDK user/logical/physical inverse maps
+against the explicit allocation. Actual driver free/total, SFRL counters and
+original profiling determine the KV budget. CUSTOM attention calls public
+Jittor paged attention and the existing ACL slot-write/compact referenced-block
+bridge, retaining original head-major cache storage. Host attention is never
+substituted. Automatic graph replay must remain disabled. Outputs use real
+synchronization and explicit D2H snapshots while retaining original V2
+get_output/count/logprob/rank/error behavior; no independent physical streams
+or asynchronous Event capability is advertised.
+
+`python -m jittor_vllm.trace_acl_entry` takes the original trace_replay_offline.py
+and its CLI arguments. Unchanged build_llm, normal eight-token generation and
+replay functions run; actual generated tokens are encoded with original
+Msgpack, written, read back and replayed, followed by original shutdown.
+`--host-check-only` validates installed source identities, original SHA/CLI
+and existing fixed model assets without loading a Core or querying devices.
+The handoff provides the complete command and environment.
+
+Host integration/refusal tests do not qualify ACL profiling/warmup, real
+Tensor/KV computation, token/logprob/trace behavior or natural exit. Those
+remain for B2's hardware acceptance. Python-only changes do not require a
+new same-source ACL Core; B must authenticate its existing source-current
+Core. Preserve the two old tight Native FP32 comparison failures and record
+same-logit FP32/FP64 references separately. Do not alter algorithms or original
+tolerances to match reference rounding. Support58 is not PASS.

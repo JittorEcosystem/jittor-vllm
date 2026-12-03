@@ -53,3 +53,17 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
 
 [Ascend ACL 单仓库候选](ascend.md) 给出官方框架 pin 下的算子范围与模型阻塞边界。
+
+## V2 提示词直方图的设备分配
+
+显式 V2 provider 的整数直方图在已验证输入 Tensor 的设备上创建计数缓冲区，并通过真实公开 scatter-add 计算频数；空的生成 Token 后缀也保留明确分配设备。它不依赖通用 bincount 的全局原生分配，也不在计算后迁移错误设备结果。严格前端、同设备、ACL SDK 和真实 Tensor 归属检查保持；设备拒绝同时记录 dtype、shape、backend、ordinal 和驻留信息。Host 数值验证不等于 ACL warmup 或完整 trace 工作流通过。
+
+V2提示词bitmask的32个固定整数权重直接在输入设备分配，不依赖ACL未注册的LeftShift。请求相关的频数、bitpacking及严格设备归属检查保持；这不增加通用移位算子支持。
+
+V2槽位映射用已验证的整数商计算块内偏移 pos - block_index * kernel_size，避免缺失的ACL Mod，保持非负位置、正块大小及全部边界检查，不经过浮点除法。
+
+正式V2 warmup的位图成员检查通过精确bitmask与运算实现；Philox固定移位通过整数除法和乘法等价表达，保留全部counter/key位与原始随机序列，不使用全局RNG或浮点近似。
+
+ACL 单卡未量化词表加载会先按原始 loader 的分片范围组合有效行与零补齐，再通过公开 `Parameter.copy_` 一次写入完整父权重。它保留 tied embedding/LM head 的同一 Parameter 身份，避免向 ACL 物化切片的 `.data` 副本写入。量化、packed、多卡和非匹配类型仍走原始 loader；通用 Framework 视图语义未修改。Host 数值回归不代表 ACL 或完整工作流验收。
+
+词表完整父权重 loader 的正式 Trace 分支使用原 `trace_acl_engine.require_environment()` 门禁启用；Trace 要求 `JITTOR_VLLM_ACL_GREEDY_ENGINE=0`。V1 greedy 选择仍独立保留，混合模式继续被原门禁拒绝。真实 CPU 安装测试覆盖实际 Trace 环境、Parameter 绑定的回调与完整 checkpoint，不以替换选择谓词代替集成验证。
