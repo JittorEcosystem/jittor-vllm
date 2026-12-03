@@ -216,6 +216,40 @@ def inspect_assets(root, *, require_weights=False):
     return result
 
 
+def verify_configuration_class(config):
+    """Authenticate the original class even after remote-code by-value spawn.
+
+    vLLM cloudpickles transformers_modules classes by value. The receiving
+    process need not have their module in sys.modules, so inspect.getfile on
+    the class is invalid there. Its own Python initializer retains the real
+    source filename; bind that file's fixed hash to the live initializer code.
+    """
+    from types import CodeType, FunctionType
+    cls = type(config)
+    module = ("transformers_modules.jinaai."
+              "xlm_hyphen_roberta_hyphen_flash_hyphen_implementation."
+              + CODE_REVISION + ".configuration_xlm_roberta")
+    initializer = vars(cls).get("__init__")
+    if (cls.__module__ != module or cls.__name__ != "XLMRobertaFlashConfig"
+            or cls.__qualname__ != "XLMRobertaFlashConfig"
+            or type(initializer) is not FunctionType
+            or initializer.__module__ != module
+            or initializer.__qualname__ != "XLMRobertaFlashConfig.__init__"):
+        raise RuntimeError("Jina original configuration class identity changed")
+    source = Path(inspect.getfile(initializer)).resolve(strict=True)
+    payload = source.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != CONFIG_CLASS_SHA256:
+        raise RuntimeError("Jina original configuration class source changed")
+    top = compile(payload, str(source), "exec", dont_inherit=True,
+                  optimize=sys.flags.optimize)
+    original = next(x for x in top.co_consts
+                    if isinstance(x, CodeType) and x.co_name == "XLMRobertaFlashConfig")
+    expected = next(x for x in original.co_consts
+                    if isinstance(x, CodeType) and x.co_name == "__init__")
+    if initializer.__code__ != expected:
+        raise RuntimeError("Jina original configuration initializer code/source changed")
+
+
 def require_model(config):
     """Admit the source-qualified real encoder, not arbitrary XLM-R models."""
     if not production_selected():
@@ -238,9 +272,7 @@ def require_model(config):
             or model.revision != MODEL_REVISION or model.code_revision != CODE_REVISION):
         raise RuntimeError("ACL Jina requires the pinned original BF16 unquantized single-rank encoder")
     inspect_assets(model.model)
-    source = Path(inspect.getfile(type(model.hf_config))).resolve(strict=True)
-    if hashlib.sha256(source.read_bytes()).hexdigest() != CONFIG_CLASS_SHA256:
-        raise RuntimeError("Jina original configuration class source changed")
+    verify_configuration_class(model.hf_config)
     if (model.pooler_config.seq_pooling_type != "MEAN" or model.pooler_config.use_activation is not True
             or not model.is_matryoshka or list(model.matryoshka_dimensions) != [32,64,128,256,512,768,1024]):
         raise RuntimeError("Jina must retain original MEAN pooling, MRL dimensions and normalization")
