@@ -75,3 +75,8 @@ CPU metadata provider 保留真实序列边界，并将 ndarray 缓冲区绑定�
 默认值在原 EngineArgs 解析可选值之前设置：仅未指定的请求数/批量预算使用 CPU 默认；显式不支持功能被拒绝，显式模型长度、dtype、采样参数和 KV 预算不被改写。CPU 默认 eager、两条并行序列及 256 MiB KV 预算，分配前执行原 profile 并检查实际 Host 可用内存。原公开示例、真实 HTTP/AsyncMP 与数值验收仍须分别记录完整运行证据，不能以组件测试替代。
 
 原 V1 slot-mapping registry 保留登记和键展开；CPU warmup 实际执行请求使用的同一精确 Host 元数据 provider，包含拆分 KV block。启动失败仅清理 Worker 自有通信组，并保留原始异常。
+## ACL 完整词表权重加载
+
+ACL 单卡未量化词表加载会先按原始 loader 的分片范围组合有效行与零补齐，再通过公开 `Parameter.copy_` 一次写入完整父权重。它保留 tied embedding/LM head 的同一 Parameter 身份，避免向 ACL 物化切片的 `.data` 副本写入。量化、packed、多卡和非匹配类型仍走原始 loader；通用 Framework 视图语义未修改。Host 数值回归不代表 ACL 或完整工作流验收。
+
+此修复用于从原始 checkpoint 加载权重，不能恢复已经序列化为全零的旧词表。旧 Tensorizer 归档必须保留其原始结果，并通过原公开序列化入口重新生成、核对有效行及零补齐后，才能用于完整模型验收。
