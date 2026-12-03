@@ -46,3 +46,28 @@ def _write(LATENT,PE,CACHE,SLOTS,NOPE,OUT,ls0,ps0,cs0,cs1,page,heads,ns0,ns1,os0
             tl.store(row+d,bits.to(tl.uint8))
             tl.store((row+512).to(tl.pointer_type(tl.float32))+tl.arange(0,4),scale)
             tl.store((row+528).to(tl.pointer_type(tl.uint16))+rope,tl.load(p+token*ps0+rope))
+
+
+def launch_decode(qn,qp,latent,pe,out,cache,slots,tokens):
+    # Reuse the existing byte encoder exactly; query concatenation adds one
+    # direct copy launch, with no whole-cache or query temporary allocation.
+    heads = int(qn.shape[1])
+    if heads:
+        _decode_query[(tokens,heads)](
+            qn,qp,out,int(qn.stride(0)),int(qn.stride(1)),
+            int(qp.stride(0)),int(qp.stride(1)),int(out.stride(0)),int(out.stride(1)))
+    launch(latent,pe,cache,slots,tokens)
+
+
+@triton.jit
+def _decode_query(QN,QP,OUT,qn0,qn1,qp0,qp1,out0,out1):
+    token=tl.program_id(0).to(tl.int64)
+    head=tl.program_id(1).to(tl.int64)
+    d=tl.arange(0,512)
+    rope=tl.arange(0,64)
+    qn=QN.to(tl.pointer_type(tl.uint16))
+    qp=QP.to(tl.pointer_type(tl.uint16))
+    out=OUT.to(tl.pointer_type(tl.uint16))
+    off=token*out0+head*out1
+    tl.store(out+off+d,tl.load(qn+token*qn0+head*qn1+d))
+    tl.store(out+off+512+rope,tl.load(qp+token*qp0+head*qp1+rope))

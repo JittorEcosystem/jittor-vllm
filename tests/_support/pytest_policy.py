@@ -49,6 +49,7 @@ HOST_FILES = frozenset((
     'tests/test_flash_attn_paged_contract.py',
     'tests/test_concat_mla_q_contract.py',
     'tests/test_kimi_decode_contract.py',
+    'tests/test_ds_mla_decode_contract.py',
     'tests/test_dsa_decode_topk_contract.py',
     'tests/test_dsa_prefill_topk_contract.py',
     'tests/test_persistent_topk_contract.py',
@@ -95,6 +96,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_ds_mla_decode_cuda.py',
     'tests/test_qwen_reranker_pooling_cuda.py',
     'tests/test_fp32_grouped_topk_cuda.py',
     'tests/test_dsv4_topk_launch_cuda.py',
