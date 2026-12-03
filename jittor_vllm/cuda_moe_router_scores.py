@@ -19,8 +19,9 @@ def _scores(LOGITS, SCORES, count, BLOCK: tl.constexpr):
     x = tl.load(LOGITS + i, mask=i < count, other=0).to(tl.float32)
     # Match Native's explicit __expf / __logf intrinsics and sqrtf. Public
     # exp/log composites can round a near tie to a different FP32 level.
+    # Native sqrtf uses the rounded result, rather than sqrt.approx.ftz.
     softplus = tl.where(x > 20., x,
                        libdevice.fast_logf(1. + libdevice.fast_expf(x)))
-    value = libdevice.sqrt(softplus)
+    value = libdevice.sqrt_rn(softplus)
     value = tl.where(value == value, value, 0.)
     tl.store(SCORES + i, value, mask=i < count)
