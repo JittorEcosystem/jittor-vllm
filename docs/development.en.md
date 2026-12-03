@@ -85,3 +85,5 @@ V2 prompt bitmasks allocate the 32 exact constant integer weights on the input d
 V2 slot mapping derives block offsets from the validated integer quotient as pos - block_index * kernel_size, avoiding the missing ACL Mod. Nonnegative positions, positive block sizes and all bounds checks remain; no floating division is used.
 
 Formal V2 warmup tests bit membership through exact masks; Philox fixed shifts use equivalent integer division/multiplication, preserving counter/key bits and the original random sequence without global RNG or floating approximations.
+
+For single-rank unquantized ACL vocabularies, loading assembles the original loader’s valid shard rows and zero padding, then writes the complete owning weight once through public `Parameter.copy_`. The tied embedding/LM head keeps the same Parameter identity, avoiding writes to detached `.data` copies of materialized ACL slices. Quantized, packed, multi-rank and other layer types retain the original loader. General Framework view semantics are unchanged. Host numerical regression is separate from ACL and full workflow acceptance.

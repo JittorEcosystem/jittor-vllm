@@ -181,7 +181,7 @@ def arm(transaction=None, *, register_callback=None):
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, acl_model_memory, acl_single_rank,
-                   acl_pooling, acl_async, acl_service_entry, pooling_serialization, pooling_fp8_wire, trace_replay)
+                   acl_pooling, acl_vocab_load, acl_async, acl_service_entry, pooling_serialization, pooling_fp8_wire, trace_replay)
     registrar = register_module_patch if register_callback is None else register_callback
     cuda_attention = {} if acl_variant_selected() else triton_attn.PATCHES
     acl_memory = acl_model_memory.PATCHES if acl_variant_selected() else {}
@@ -214,7 +214,7 @@ def arm(transaction=None, *, register_callback=None):
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, cuda_attention,
                     model_loader.PATCHES, buffer_patches, acl_memory, acl_singleton,
-                    acl_pooler, acl_service, pooling_formats, pooling_fp8, trace_components):
+                    acl_pooler, acl_vocab_load.PATCHES, acl_service, pooling_formats, pooling_fp8, trace_components):
         for path, patch in patches.items():
             registrar(path, patch)
     return True

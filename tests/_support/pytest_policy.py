@@ -15,6 +15,7 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_acl_vocab_load.py',
     'tests/test_trace_replay_contract.py',
     'tests/test_trace_acl_worker_contract.py',
     'tests/test_trace_philox_contract.py',
@@ -67,6 +68,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_acl_vocab_load_runtime.py',
     'tests/test_trace_replay_runtime.py',
     'tests/test_trace_philox_runtime.py',
     'tests/test_trace_block_table_runtime.py',

@@ -63,3 +63,5 @@ V2提示词bitmask的32个固定整数权重直接在输入设备分配，不依
 V2槽位映射用已验证的整数商计算块内偏移 pos - block_index * kernel_size，避免缺失的ACL Mod，保持非负位置、正块大小及全部边界检查，不经过浮点除法。
 
 正式V2 warmup的位图成员检查通过精确bitmask与运算实现；Philox固定移位通过整数除法和乘法等价表达，保留全部counter/key位与原始随机序列，不使用全局RNG或浮点近似。
+
+ACL 单卡未量化词表加载会先按原始 loader 的分片范围组合有效行与零补齐，再通过公开 `Parameter.copy_` 一次写入完整父权重。它保留 tied embedding/LM head 的同一 Parameter 身份，避免向 ACL 物化切片的 `.data` 副本写入。量化、packed、多卡和非匹配类型仍走原始 loader；通用 Framework 视图语义未修改。Host 数值回归不代表 ACL 或完整工作流验收。
