@@ -98,3 +98,35 @@ def test_original_public_revision_arguments_are_accepted_without_rewriting():
     before=list(args)
     assert api.require_source_arguments(args)is None
     assert args==before
+
+
+@pytest.mark.integration
+def test_real_cached_configuration_survives_by_value_spawn(tmp_path):
+    import json
+    import os
+    import subprocess
+    import sys
+    model = os.environ.get("JITTOR_VLLM_TEST_JINA_MODEL_ROOT")
+    cache = os.environ.get("JITTOR_VLLM_TEST_JINA_HUB_CACHE")
+    if not model or not cache:
+        pytest.skip("Requires original locally cached Jina configuration assets")
+    root = Path(__file__).resolve().parents[1]
+    output = tmp_path / "spawn.json"
+    env = dict(os.environ, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+               TORCH_DEVICE_BACKEND_AUTOLOAD="0", HF_HUB_CACHE=cache,
+               JITTOR_NO_BUILD="1",
+               HF_MODULES_CACHE=str(tmp_path / "hf-modules"))
+    subprocess.run([sys.executable, "-I", "-B",
+        str(root / "tests/_support/jina_configuration_spawn.py"),
+        "--adapter-root", str(root), "--model-root", model,
+        "--cache-root", cache, "--output", str(output)],
+        env=env, check=True, timeout=240)
+    result = json.loads(output.read_text())
+    assert result["verification"] == "PASS"
+    assert result["child_exitcode"] == 0 and not result["module_present"]
+    assert "built-in class" in result["old_inspect_error"]
+    assert result["source_sha256"] == api.CONFIG_CLASS_SHA256
+    assert set(result["negatives"]) == {
+        "changed_live_code", "changed_source", "changed_class_identity",
+        "inherited_initializer", "changed_module_identity"}
+    assert result["forbidden_imports"] == []
