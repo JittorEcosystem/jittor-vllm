@@ -73,3 +73,5 @@ CPU metadata provider 保留真实序列边界，并将 ndarray 缓冲区绑定�
 原始模型加载、profiling、完整 warmup、调度和 sampler 保留；Worker 提供真实 CPU 同步、单 rank MPI 生命周期及独立可写 KV 缓存。CPU 注意力使用 `[blocks, heads, tokens, K||V]`，读取当前元数据和独立块快照。只接受真实 `auto` / `tensorizer` 权重加载，拒绝 dummy、量化、多 rank、异步调度、分块、前缀缓存及 graph capture。Tensorizer 原加载器不恢复 CPU callable，Worker 对原始非量化 Linear/Embedding 方法执行正式后处理，仅登记已验证的 `F.linear`，保留已加载 Parameter。
 
 默认值在原 EngineArgs 解析可选值之前设置：仅未指定的请求数/批量预算使用 CPU 默认；显式不支持功能被拒绝，显式模型长度、dtype、采样参数和 KV 预算不被改写。CPU 默认 eager、两条并行序列及 256 MiB KV 预算，分配前执行原 profile 并检查实际 Host 可用内存。原公开示例、真实 HTTP/AsyncMP 与数值验收仍须分别记录完整运行证据，不能以组件测试替代。
+
+原 V1 slot-mapping registry 保留登记和键展开；CPU warmup 实际执行请求使用的同一精确 Host 元数据 provider，包含拆分 KV block。启动失败仅清理 Worker 自有通信组，并保留原始异常。

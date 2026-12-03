@@ -191,3 +191,41 @@ def test_cleanup_error_keeps_original_startup_exception(config,tmp_path,monkeypa
     assert any("injected runner cleanup failure" in note for note in failure.__notes__)
     assert not native.is_initialized() and not torch.distributed.is_initialized()
     assert all(getattr(state,n,None) is None for n in api._GROUP_NAMES)
+
+
+@pytest.mark.parametrize("block_size,kernel_size",[(128,128),(128,64)])
+def test_original_block_table_and_registry_use_same_cpu_slots(config,block_size,kernel_size):
+    from vllm.v1.worker.block_table import BlockTable
+    from vllm.model_executor.warmup.jit_warmup import JitWarmupRegistry
+    registry=JitWarmupRegistry(config)
+    with registry.activate():
+        table=BlockTable(block_size,2,3,8,False,torch.device("cpu"),kernel_size,1)
+    assert len(registry)==1
+    registry.warmup()
+    table.add_row([2,5],0)
+    table.add_row([7],1)
+    table.commit_block_table(2)
+    starts=torch.tensor([0,3,4],dtype=torch.int32)
+    positions=torch.tensor([0,127,128,4],dtype=torch.int64)
+    table.compute_slot_mapping(2,starts,positions)
+    np.testing.assert_array_equal(table.slot_mapping.gpu.numpy(),[256,383,640,900,-1,-1,-1,-1])
+    table.move_row(1,0)
+    table.compute_slot_mapping(1,torch.tensor([0,1],dtype=torch.int32),torch.tensor([127],dtype=torch.int64))
+    np.testing.assert_array_equal(table.slot_mapping.gpu.numpy(),[1023,-1,-1,-1,-1,-1,-1,-1])
+
+
+def test_slot_provider_refuses_invalid_counts_and_context_parallelism(config,monkeypatch):
+    from vllm.v1.worker import block_table as module
+    from jittor_vllm import cpu_causal_slots as slots
+    table=module.BlockTable(128,1,1,4,False,torch.device("cpu"),128,1)
+    table.add_row([2],0)
+    starts=torch.tensor([0,1],dtype=torch.int32);positions=torch.tensor([0],dtype=torch.int64)
+    monkeypatch.setattr(table,"dcp_world_size",2)
+    with pytest.raises(NotImplementedError,match="singleton"):table.compute_slot_mapping(1,starts,positions)
+    monkeypatch.setattr(table,"dcp_world_size",1)
+    table.num_blocks_per_row[0]=2
+    with pytest.raises(ValueError,match="counts"):table.compute_slot_mapping(1,starts,positions)
+    key=module.ComputeSlotMappingKernel.CompileKey(128,1,2,0,1,16,16)
+    with pytest.raises(NotImplementedError,match="singleton"):slots.warmup_slots(key,-1)
+    monkeypatch.setattr(module.ComputeSlotMappingKernel,"compile",lambda *args:None)
+    with pytest.raises(RuntimeError,match="ownership changed"):slots.patch(module)

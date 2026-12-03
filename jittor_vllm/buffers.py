@@ -1011,6 +1011,10 @@ def _acl_compute_v1_slot_mapping(table, counts, starts, positions,
 
 def patch_v1_block_table_metadata(module):
     """Replace only the unavailable Triton slot kernel on Jittor ACL."""
+    from .cpu_generation import selected
+    if selected():
+        from .cpu_causal_slots import patch
+        return patch(module)
     cls = module.BlockTable
     marker = '_jittor_acl_slot_mapping'
     if getattr(cls, marker, False):
