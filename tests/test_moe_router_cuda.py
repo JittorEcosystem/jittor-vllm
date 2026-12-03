@@ -70,3 +70,32 @@ def test_int64_ids_and_nonfinite_bias_guard():
    _custom_ops.topk_hash_softplus_sqrt(w,ids,src,logits,True,1.,torch.tensor(bad,device='cuda'))
   for t,expected in zip((w,ids,src),actual):np.testing.assert_array_equal(t.cpu().numpy(),expected)
   assert ptrs==[t.data_ptr()for t in(w,ids,src)]
+
+
+@pytest.mark.parametrize('k,renormalize', [(8, True), (12, False)])
+def test_frozen_native_near_tie_scores_and_expert_members(k, renormalize):
+    # Original independent failing2x128 fixture, exact FP32 bits, no epsilon.
+    values = np.zeros((2,128), np.float32)
+    values[:,116:] = np.arange(1065353216,1065353228,dtype=np.uint32).view(np.float32)
+    bias = torch.zeros(128,device='cuda',dtype=torch.float32)
+    logits = torch.tensor(values,device='cuda',dtype=torch.float32)
+    w = torch.empty((2,k),device='cuda',dtype=torch.float32)
+    ids = torch.empty((2,k),device='cuda',dtype=torch.int32)
+    src = torch.empty_like(ids)
+    score_bits = np.repeat(np.arange(1066577754,1066577758,dtype=np.uint32),3)
+    for step in range(2):
+        if step:
+            logits.copy_(torch.tensor(np.roll(values,3,axis=1).copy(),device='cuda'))
+        assert _custom_ops.topk_hash_softplus_sqrt(w,ids,src,logits,
+            renormalize,1.,bias) is None
+        # Reorder ties after the exact roll: Native prefers smaller IDs.
+        scores = {int((116+i+3*step)%128):int(v) for i,v in enumerate(score_bits)}
+        expected_ids = sorted(scores,key=lambda expert:(-scores[expert],expert))[:k]
+        np.testing.assert_array_equal(ids.cpu().numpy(),np.tile(expected_ids,(2,1)))
+        if not renormalize:
+            expected_bits = np.array([scores[expert] for expert in expected_ids],np.uint32)
+            np.testing.assert_array_equal(w.cpu().numpy().view(np.uint32),
+                                          np.tile(expected_bits,(2,1)))
+        for label,t in [('weights',w),('ids',ids),('source',src)]:
+            np.save(Path(os.environ['B1_OUT'])/f'near_tie_k{k}_r{renormalize}_s{step}_{label}.npy',
+                    t.cpu().numpy(),allow_pickle=False)

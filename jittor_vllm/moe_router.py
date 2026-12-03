@@ -1,4 +1,4 @@
-"""Generic non-hash vLLM sqrt-softplus MoE routing, using public CUDA ops.
+"""Generic non-hash vLLM sqrt-softplus MoE routing on CUDA.
 
 Native semantic reference: topk_softplus_sqrt_kernels.cu at
 98dff2a81d747d1dba01a47f939f48c3526d4206, SHA256
@@ -73,10 +73,10 @@ def _calculate(weights_out, ids_out, source_out, logits, renorm, factor, bias, p
         raise NotImplementedError('generic MoE router requires finite correction bias')
     rows, experts = logits.shape
     k = weights_out.shape[1]
-    x = logits.float()
-    # Native uses log(1+exp(x)), not log1p(exp(x)); preserve its FP32 cutoff.
-    raw = torch.sqrt(torch.where(x > 20., x, torch.log(1. + torch.exp(torch.clamp(x,max=20.)))))
-    raw = torch.where(torch.isnan(raw), 0., raw)
+    # Native explicitly uses CUDA __expf/__logf. Their FP32 tie levels differ
+    # from a generic exp/log composite; preserve them before public selection.
+    raw = torch.empty_like(logits, dtype=torch.float32)
+    import_module('jittor_vllm.cuda_moe_router_scores').launch(logits, raw)
     choose = raw if bias is None else raw + bias.reshape(1,experts)
     if padding is not None:choose = torch.where(padding.reshape(rows,1),0.,choose)
     columns = torch.arange(experts,device=logits.device,dtype=torch.int64).reshape(1,experts)

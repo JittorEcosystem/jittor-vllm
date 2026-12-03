@@ -358,4 +358,6 @@ RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多6
 
 ## 通用MoE sqrt-softplus路由binding
 
-私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支复用公开CUDA Tensor算子，保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；hash、uint32 ID及非有限bias明确拒绝。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。
+私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支以局部Triton评分Kernel调用CUDA libdevice的`fast_expf/fast_logf/sqrt`，匹配Native显式`__expf/__logf/sqrtf`的FP32分数和并列层级；后续仍复用公开CUDA Tensor选择与写入算子。保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；hash、uint32 ID及非有限bias明确拒绝。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。
+
+评分Kernel只写新分配的FP32分数缓冲，不改变选择规则或加入tie epsilon。固定2×128相邻FP32输入同时验证k8专家成员与k12未归一化分数位；原成员FAIL和旧候选身份保留。新增局部评分启动的性能尚未评测，不改变Framework通用数学。
