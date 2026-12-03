@@ -355,3 +355,7 @@ V2块元数据适配器仅在配对Gather已实际进入单组融合路径时读
 位置须为连续CUDA int64 `[tokens]`，cos/sin为连续CUDA FP32 `[positions,64]`；保留Native实际`position*64`寻址与FP32旋转后一次目标dtype转换。原对齐行stride准入继续适用，输出不能与任何输入或其他输出重叠。写前校验紧凑位置/slot范围及活跃slot唯一性，并以公开同步完成旧输出读取者。元数据Host复制与进程同步的性能开销未测；局部数值与存储验证不构成完整Kimi模型、PDL、训练或图捕获支持。
 
 RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多65535个program，由int64轮次恢复Token/Head。Python整数计算任务数，写前拒绝超过int64寻址域的不可表示元数据；轮次计数避免末次task递增溢出。空Token不启动Kernel，零Head仍保留Cache任务。此几何修复不改变旋转公式、存储布局或原无RoPE路径；高任务数下的性能未测。
+
+## DS-MLA Decode字节缓存ABI
+
+无RoPE的私有`_C.fused_kimi_k3_mla_decode_q_concat_ds_mla_insert`接受BF16的512维潜在Query与64维位置分量，按原始16位拼接到调用方576维输出，并复用既有DS-MLA编码器写入uint8的656字节Cache行。负slot仍输出Query，仅跳过Cache；不创建Framework FP8 Tensor。输入布局、Native对齐、独立输出、有限潜变量、slot容量及唯一性在任何写入前验证，随后公开同步完成旧读取者。Query拼接与原字节编码为两次CUDA启动，不分配整份Query/Cache临时副本；不声明Native单次启动或性能等价。RoPE、其他精度、训练、Graph及完整模型不在本项范围。

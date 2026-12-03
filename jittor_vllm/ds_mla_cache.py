@@ -10,6 +10,11 @@ FUSED_SCHEMA = (FUSED_NAME + '(Tensor! q, Tensor k_nope, Tensor k_pe, Tensor kv_
                 'Tensor! k_out, Tensor! k_cache, Tensor slot_mapping, int cache_block_size, '
                 'Tensor? position_ids=None, Tensor? cos_sin_cache=None) -> ()')
 
+DECODE_NAME = 'fused_kimi_k3_mla_decode_q_concat_ds_mla_insert'
+DECODE_SCHEMA = (DECODE_NAME + '(Tensor ql_nope, Tensor q_pe, Tensor kv_c_normed, '
+                 'Tensor k_pe, Tensor! mqa_q, Tensor! k_cache, Tensor slot_mapping, '
+                 'int cache_block_size, Tensor? position_ids=None, Tensor? cos_sin_cache=None) -> ()')
+
 
 def _dtype(t):
     return str(t.dtype).removeprefix('torch.')
@@ -123,4 +128,47 @@ def fused_insert(q, nope, pe, latent, out, cache, slots, cache_block_size,
     if tokens:
         jt.sync_all(True)
         import_module('jittor_vllm.cuda_ds_mla_cache').launch(latent,pe,cache,slots,tokens,nope,out)
+    return None
+
+
+def decode_insert(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
+                  slot_mapping, cache_block_size, position_ids=None, cos_sin_cache=None):
+    """Bounded no-RoPE BF16 query concat and original DS byte cache writer."""
+    if (position_ids is None) != (cos_sin_cache is None):
+        raise ValueError('DS-MLA position and cosine/sine inputs must be paired')
+    if position_ids is not None:
+        raise NotImplementedError('DS-MLA decode currently supports no-RoPE only')
+    tensors = (ql_nope,q_pe,kv_c_normed,k_pe,mqa_q,k_cache,slot_mapping)
+    _cuda(tensors)
+    tokens = _metadata(kv_c_normed,k_pe,k_cache,slot_mapping)
+    if type(cache_block_size) is not int or cache_block_size != int(k_cache.shape[1]):
+        raise ValueError('DS-MLA cache_block_size must match cache page size')
+    if len(ql_nope.shape) != 3 or int(ql_nope.shape[0]) != tokens or int(ql_nope.shape[2]) != 512:
+        raise ValueError('DS-MLA decode query must have [tokens,heads,512] shape')
+    heads = int(ql_nope.shape[1])
+    if (any(_dtype(t) != 'bfloat16' for t in (ql_nope,q_pe,mqa_q))
+            or tuple(q_pe.shape) != (tokens,heads,64)
+            or tuple(mqa_q.shape) != (tokens,heads,576)
+            or tuple(kv_c_normed.shape) != (tokens,512) or tuple(k_pe.shape) != (tokens,64)
+            or not mqa_q.is_contiguous()):
+        raise ValueError('DS-MLA decode requires matching BF16 query/output and exact latent shapes')
+    if tokens > (1 << 31)-1 or heads > 65535:
+        raise NotImplementedError('DS-MLA decode query grid exceeds CUDA launch limits')
+    for t in (ql_nope,q_pe):
+        b,h,d = map(int,t.shape)
+        s0,s1,s2 = map(int,t.stride())
+        if s2 != 1 or (b and h and not ((s1 >= d and s0 >= h*s1) or (s0 >= d and s1 >= b*s0))):
+            raise NotImplementedError('DS-MLA decode query rows must not overlap')
+    if any(int(s)<0 for t in tensors for s in t.stride()):
+        raise NotImplementedError('DS-MLA decode does not accept negative strides')
+    for t in (ql_nope,q_pe,mqa_q):
+        if t.numel() and (t.data_ptr()%16 or any(int(s)%8 for s in t.stride()[:-1])):
+            raise NotImplementedError('DS-MLA decode query rows require Native 16-byte alignment')
+    _disjoint((mqa_q,k_cache),(ql_nope,q_pe,kv_c_normed,k_pe,slot_mapping))
+    _values(kv_c_normed,slot_mapping,k_cache,tokens)
+    if tokens:
+        # Finish pending snapshots/expressions before either external write.
+        jt.sync_all(True)
+        import_module('jittor_vllm.cuda_ds_mla_cache').launch_decode(
+            ql_nope,q_pe,kv_c_normed,k_pe,mqa_q,k_cache,slot_mapping,tokens)
     return None
