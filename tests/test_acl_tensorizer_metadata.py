@@ -201,3 +201,51 @@ def test_optional_head_wrong_commit_and_foreign_redirect_404_are_refused():
     destination=httpx2.Request("HEAD","https://cdn.example/added_tokens.json");policy.request(destination)
     with pytest.raises(httpx2.HTTPStatusError):
         policy.response(httpx2.Response(404,request=destination,headers={"X-Repo-Commit":MODEL_REVISION,"X-Error-Code":"EntryNotFound"}))
+
+
+@pytest.fixture
+def cpu_selected(monkeypatch):
+    monkeypatch.delenv(api.FLAG, raising=False)
+    monkeypatch.setenv(api.CPU_FLAG, "1")
+    monkeypatch.setenv("JT_BACKEND", "cpu")
+    monkeypatch.setenv("JITTOR_VLLM_PLATFORM", "cpu")
+    monkeypatch.setenv("JITTOR_VLLM_CPU_CAUSAL_ENGINE", "1")
+
+
+def test_explicit_cpu_original_metadata_reuses_strict_policy(cpu_selected, monkeypatch):
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", False)
+    assert api.selected()
+    assert api.launch_environment(original_serialize=True) == {
+        "HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "1"}
+    with api.metadata_requests(original_serialize=True) as policy:
+        assert type(policy) is api.MetadataPolicy
+        with pytest.raises(runtime.PrerequisiteError):
+            policy.request(httpx2.Request("GET", "https://huggingface.co/facebook/opt-125m/resolve/main/config.json"))
+
+
+@pytest.mark.parametrize("key,value", [
+    ("JT_BACKEND", "acl"), ("JITTOR_VLLM_PLATFORM", "acl"),
+    ("JITTOR_VLLM_CPU_CAUSAL_ENGINE", "0"),
+])
+def test_cpu_metadata_refuses_non_target_profile(cpu_selected, monkeypatch, key, value):
+    monkeypatch.setenv(key, value)
+    with pytest.raises(runtime.PrerequisiteError):
+        api.launch_environment(original_serialize=True)
+
+
+def test_cpu_metadata_refuses_non_original_and_cached_offline(cpu_selected, monkeypatch):
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", False)
+    with pytest.raises(runtime.PrerequisiteError):
+        api.launch_environment()
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
+    with pytest.raises(runtime.PrerequisiteError, match="before importing"):
+        api.launch_environment(original_serialize=True)
+    assert constants.HF_HUB_OFFLINE is True
+
+
+def test_cpu_metadata_requires_its_own_explicit_flag(cpu_selected, monkeypatch):
+    monkeypatch.delenv(api.CPU_FLAG)
+    monkeypatch.setenv(api.FLAG, "1")
+    assert not api.selected()
+    with pytest.raises(runtime.PrerequisiteError):
+        api.launch_environment(original_serialize=True)

@@ -13,21 +13,25 @@ from pathlib import Path
 import sys
 
 FLAG = "JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY"
+CPU_FLAG = "JITTOR_VLLM_CPU_TENSORIZER_METADATA_ONLY"
 HUB_VERSION = "2.4.0"
 SNAPSHOT_SOURCE_SHA256 = "33aea763186df2d6600e2008e91ebb862cfc12907638caeab97e9865cf052d97"
 
 
 def selected():
     from .acl_tensorizer import selected as tensorizer_selected
-    return os.environ.get(FLAG) == "1" and tensorizer_selected()
+    from .cpu_generation import selected as cpu_selected
+    acl = os.environ.get(FLAG) == "1" and tensorizer_selected()
+    cpu = os.environ.get(CPU_FLAG) == "1" and cpu_selected()
+    return acl or cpu
 
 
 def launch_environment(*, original_serialize=False):
     from . import runtime
-    if os.environ.get(FLAG) != "1":
+    if not any(os.environ.get(flag) == "1" for flag in (FLAG, CPU_FLAG)):
         return None
     if not original_serialize or not selected():
-        raise runtime.PrerequisiteError("Metadata-only HF policy requires the exact original ACL Tensorizer serialize workflow")
+        raise runtime.PrerequisiteError("Metadata-only HF policy requires the exact original Tensorizer serialize workflow")
     constants = sys.modules.get("huggingface_hub.constants")
     if constants is not None and constants.HF_HUB_OFFLINE:
         raise runtime.PrerequisiteError("Metadata-only serialize needs HF_HUB_OFFLINE=0 before importing huggingface_hub; cached constants are never changed")

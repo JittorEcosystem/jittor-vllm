@@ -80,3 +80,5 @@ CPU metadata provider 保留真实序列边界，并将 ndarray 缓冲区绑定�
 ACL 单卡未量化词表加载会先按原始 loader 的分片范围组合有效行与零补齐，再通过公开 `Parameter.copy_` 一次写入完整父权重。它保留 tied embedding/LM head 的同一 Parameter 身份，避免向 ACL 物化切片的 `.data` 副本写入。量化、packed、多卡和非匹配类型仍走原始 loader；通用 Framework 视图语义未修改。Host 数值回归不代表 ACL 或完整工作流验收。
 
 此修复用于从原始 checkpoint 加载权重，不能恢复已经序列化为全零的旧词表。旧 Tensorizer 归档必须保留其原始结果，并通过原公开序列化入口重新生成、核对有效行及零补齐后，才能用于完整模型验收。
+
+原公开 Tensorizer 序列化的附属文件阶段可显式选择 `JITTOR_VLLM_CPU_TENSORIZER_METADATA_ONLY=1`。它仅在上述 CPU 因果 profile 下复用固定模型 revision 的现有 metadata-only HTTP 策略；须在导入 HF SDK 前调用 `acl_tensorizer_metadata.launch_environment(original_serialize=True)`，并用 `metadata_requests(original_serialize=True)` 包围原始序列化入口。只允许已审查元数据 GET/HEAD，模型和附属文件正文仍须来自真实本地缓存，外部正文下载被拒绝。
