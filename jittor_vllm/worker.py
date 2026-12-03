@@ -87,7 +87,13 @@ def _bootstrap_upstream():
     if jt is None or torch is None:
         raise runtime.PrerequisiteError("Install the Jittor Torch shim before launching vLLM")
     runtime._assert_frontend(jt, torch)
+    from .cpu_generation import selected as causal_selected
+    cpu_causal = causal_selected()
     cpu_pooling = os.environ.get("JITTOR_VLLM_CPU_POOLING_ENGINE") == "1"
+    cpu_profile = cpu_pooling or cpu_causal
+    if cpu_causal:
+        from .cpu_generation import frontend
+        frontend()
     if cpu_pooling:
         from . import cpu_pooling_metadata, cpu_linear
         if not cpu_pooling_metadata.selected():
@@ -96,15 +102,15 @@ def _bootstrap_upstream():
         if jt.flags.auto_graph_replay:
             raise runtime.PrerequisiteError("CPU pooling requires eager execution without graph replay")
     if _STATE is not None:
-        if cpu_pooling and _STATE["target"] != "cpu":
-            raise runtime.PrerequisiteError("CPU pooling cannot reuse another device's guard")
+        if cpu_profile and _STATE["target"] != "cpu":
+            raise runtime.PrerequisiteError("CPU worker cannot reuse another device's guard")
         if _STATE["pid"] != os.getpid():
             raise runtime.PrerequisiteError("Inherited Jittor runtime state; use spawn workers")
         return
     if os.environ.get("VLLM_WORKER_MULTIPROC_METHOD") != "spawn":
         raise runtime.PrerequisiteError("Set VLLM_WORKER_MULTIPROC_METHOD=spawn")
     from .version_contract import acl_variant_selected
-    requested = "cpu" if cpu_pooling else ("npu" if acl_variant_selected() else "cuda")
+    requested = "cpu" if cpu_profile else ("npu" if acl_variant_selected() else "cuda")
     if os.environ.get("JITTOR_VLLM_PLATFORM") == "acl" and requested != "npu":
         raise runtime.PrerequisiteError("ACL platform requires JT_BACKEND=acl")
     checks = runtime.doctor(device=requested)
@@ -114,15 +120,15 @@ def _bootstrap_upstream():
     scope = ExitStack()
     try:
         index = int(jt.core.current_device()) if requested == "npu" else 0
-        if cpu_pooling:
+        if cpu_profile:
             scope.enter_context(jt.runtime.scope(use_cuda=0, backend_fallback="error"))
         else:
             scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=index, backend_fallback="error"))
         baseline = int(jt.core.backend_fallback_count())
         if requested == "npu" and baseline != 0:
             raise runtime.PrerequisiteError("ACL initialization already observed backend fallback")
-        if cpu_pooling and baseline != 0:
-            raise runtime.PrerequisiteError("CPU pooling initialization observed backend fallback")
+        if cpu_profile and baseline != 0:
+            raise runtime.PrerequisiteError("CPU worker initialization observed backend fallback")
         contracts = runtime._runtime_contracts(jt, torch, requested, index)
         if not contracts["ok"]:
             raise runtime.PrerequisiteError("Runtime contracts failed: %r" % contracts["checks"])

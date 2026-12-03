@@ -1,13 +1,13 @@
-"""Real writable CPU ndarray leases for the explicit pooling runner."""
+"""Real writable CPU ndarray leases for the explicit CPU workers."""
 import inspect
 from types import GetSetDescriptorType
 
-from . import cpu_pooling_metadata
+from . import cpu_pooling_metadata, cpu_generation
 
 
 def host_array(tensor):
-    if not cpu_pooling_metadata.selected():
-        raise RuntimeError("CPU host views require the explicit pooling profile")
+    if not (cpu_pooling_metadata.selected() or cpu_generation.selected()):
+        raise RuntimeError("CPU host views require the explicit CPU worker profile")
     from .cpu_linear import frontend
     from .acl_doctor import _private_provider_source
     from .acl_host_storage import META_SOURCE_GUARDS, _require_host

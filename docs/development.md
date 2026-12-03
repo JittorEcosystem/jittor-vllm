@@ -65,3 +65,11 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 `JITTOR_VLLM_CPU_POOLING_ENGINE=1` 配合 Jina profile 和公开 `worker_cls=jittor_vllm.cpu_pooling_worker.CPUPoolingWorker`，接入原始 V1 GPUModelRunner 的模型加载、完整 profile/warmup、请求调度及 pooling；Worker 使用真实 CPU 同步与单 rank MPI 生命周期。只接受固定正式 Jina 权重、同步 eager、uni executor、完整非因果请求，拒绝缓存前缀、分块、量化、分布式和 speculative 配置。CPU FP32、FP16、BF16 的准入与相应精度的实际模型验收分开。
 
 CPU metadata provider 保留真实序列边界，并将 ndarray 缓冲区绑定到公开 native DataView 的真实可写存储租约。没有导入原 CPUWorker 的占位流/事件 shim，也不改动 ACL/CUDA 分支。必须保留原模型 revision、dtype、维度和 normalize 合同；开发 FP32 运行不能替代原默认 auto 入口验收。原 HTTP/AsyncMP 与设备验收需各自实际证据。
+
+## 显式 CPU 因果模型 Worker
+
+`JITTOR_VLLM_CPU_CAUSAL_ENGINE=1`、`JITTOR_VLLM_CPU_UNQUANTIZED_GEMM=1` 与两个 CPU 后端标志选择公开 `CPUCausalPlatform` / `CPUCausalWorker`，仅接入未量化 OPT-125m 的真实 V1 Runner。平台插件需包含在 `VLLM_PLUGINS=jittor_vllm_runtime_guard,jittor_vllm_acl` 中；不要同时使用绕过插件选择的 `VLLM_TARGET_DEVICE=cpu`。实际 CPU Core 必须来源匹配，`JT_AUTO_GRAPH_REPLAY=0`。这不是 ACL 或 V2 支持声明。
+
+原始模型加载、profiling、完整 warmup、调度和 sampler 保留；Worker 提供真实 CPU 同步、单 rank MPI 生命周期及独立可写 KV 缓存。CPU 注意力使用 `[blocks, heads, tokens, K||V]`，读取当前元数据和独立块快照。只接受真实 `auto` / `tensorizer` 权重加载，拒绝 dummy、量化、多 rank、异步调度、分块、前缀缓存及 graph capture。Tensorizer 原加载器不恢复 CPU callable，Worker 对原始非量化 Linear/Embedding 方法执行正式后处理，仅登记已验证的 `F.linear`，保留已加载 Parameter。
+
+默认值在原 EngineArgs 解析可选值之前设置：仅未指定的请求数/批量预算使用 CPU 默认；显式不支持功能被拒绝，显式模型长度、dtype、采样参数和 KV 预算不被改写。CPU 默认 eager、两条并行序列及 256 MiB KV 预算，分配前执行原 profile 并检查实际 Host 可用内存。原公开示例、真实 HTTP/AsyncMP 与数值验收仍须分别记录完整运行证据，不能以组件测试替代。

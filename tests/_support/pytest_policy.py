@@ -17,6 +17,7 @@ from .paths import ROOT, compat_source
 HOST_FILES = frozenset((
     'tests/test_acl_jina_contract.py',
     'tests/test_cpu_linear_contract.py',
+    'tests/test_cpu_causal_contract.py',
     'tests/test_msgpack_tensor_contract.py',
     'tests/test_acl_tensorizer_metadata.py',
     'tests/test_acl_pooling_meta.py',
@@ -85,6 +86,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_cpu_pooling_metadata_runtime.py',
     'tests/test_cpu_host_storage_runtime.py',
     'tests/test_cpu_pooling_worker_runtime.py',
+    'tests/test_cpu_causal_worker_runtime.py',
     'tests/test_msgpack_tensor_runtime.py',
     'tests/test_repetition_penalties.py',
     'tests/test_rms_norm_precision.py',

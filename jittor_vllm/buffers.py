@@ -1652,7 +1652,8 @@ def _host_storage_array(tensor):
         from .acl_host_storage import host_array
         return host_array(tensor)
     from .cpu_pooling_metadata import selected
-    if selected():
+    from .cpu_generation import selected as causal_selected
+    if selected() or causal_selected():
         from .cpu_host_storage import host_array
         return host_array(tensor)
     return tensor.data
