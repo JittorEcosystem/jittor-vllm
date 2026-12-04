@@ -329,10 +329,10 @@
       "module": "jittor_vllm/acl_installation.py",
       "constants": {
         "COMMIT": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
-        "LOCAL_SOURCE_ARCHIVE_SHA": "7a1968c237345a405da7e5f7bc0e67949feb8f11623d71ef27c864875de5a230",
+        "LOCAL_SOURCE_ARCHIVE_SHA": "cf83f167de4c10f73bb3dd26aa6ab93a99751d031c0f40a9a1b2af4a5c1611dc",
         "LOCAL_WHEELS": {
-          "jittor": "6c633b90476fc12334ca3b90ed8e959c9fcafe13c4c35df64c654b9830848e50",
-          "jittor-compat": "e2b3e38a44bb2b0b7aca2eef34839185bb9d3c7cbfc718c689511aa3736ee584"
+          "jittor": "4e099ce4d4885145532e6970378ba3513eb95fe8e999cfbf8da06224d96b5921",
+          "jittor-compat": "b656eb692e70114150b98e25bbb054581baf31076f9bf2da6ffeb2c7c82b210d"
         },
         "META_SOURCE_SHA256": {
           "jittor/compat/torch/installers/compiler.py": "0540ffbcab9a4f86b8b9dbaec8406f2d17f300e456d85216caeee93f766b9373",
@@ -364,7 +364,7 @@
           "jittor/src/ops/composite/array_op.cc": "7371b60ca438f5a0e7a626c1c1d954fadc32fe9eb7ba9d0aa408e00fdf047a51",
           "jittor/src/ops/composite/device_copy_op.cc": "5d389ad36ffa042b93c7b91f2f73699d80b9c05ed5ae3e240deda980104fb941",
           "jittor/src/ops/composite/fetch_op.cc": "36f9fb38e8bdae38780aadf0ae528b1f3f671572ff6732c34e11b02e18d810ae",
-          "jittor/compat/torch/auto_functionalize.py": "505548357eb02d4b8bc370b83994ad2634509a94171302bdee4131bf957907a2",
+          "jittor/compat/torch/auto_functionalize.py": "1d9beb131caa0ede1347b0965c01e8737c9385b53662413b9f9df97794e58bae",
           "jittor/compat/torch/functionalization.py": "811af5672245e58d15c9067796a3948c660003e499eae35e3a85340fab204ae3",
           "jittor/compat/torch/aot_inference.py": "4549974fa76b8097cc0cca8e3496faf07954ab38de2855a2435f4b8e348e2ca4",
           "jittor/compat/torch/aot_opcheck.py": "1bb2c79001bbea0d226c512f7f48b4daf7d70546f2dfdf58c6027d8950fe6d2c",
