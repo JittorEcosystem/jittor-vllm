@@ -108,6 +108,14 @@ all-to-all仅在两个专家调度函数入口导入；HF DCP读写类在原可�
 `graph` 接口。缺少实际接口时继续明确报错，类型提示解析也不会伪装存在缺失类型。
 这只解决导入期注解求值，不代表连续批处理、异步流或图捕获已受支持。
 
+## 无模型算子配置
+
+原始 vLLM `default_vllm_config` fixture 使用 `VllmConfig()` 建立算子上下文。
+平台仅在 `model_config` 字段明确存在且为 `None` 时直接返回，不修改配置，
+也不进入任何模型 profile。缺少该字段或任何非 `None` 值仍走原有模型门禁；
+设备、Core、SDK 映射、Tensor 归属及零回退检查保持原样。此 Python 准入修复
+不改变 Framework 依赖或 Core 源码，不代表原始算子或设备验收通过。
+
 ## 模型仍然 BLOCKED
 
 `--case qwen3` 返回 BLOCKED；即使加 `--execute` 也在导入框架前拒绝。

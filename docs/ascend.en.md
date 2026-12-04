@@ -134,6 +134,16 @@ type-hint resolution does not pretend missing types exist. This import-only
 change does not establish continuous-batching, asynchronous-stream or graph
 capture support.
 
+## Model-free operator configuration
+
+The original vLLM `default_vllm_config` fixture uses `VllmConfig()` to create
+an operator context. The platform returns only when `model_config` is explicitly
+present and `None`, without mutating the config or entering a model profile.
+Missing fields and every non-`None` value retain the existing model guards.
+Device, Core, SDK mapping, Tensor ownership and zero-fallback checks are unchanged.
+This Python admission fix changes neither the Framework dependency nor Core
+sources and does not establish operator or device acceptance.
+
 ## Model remains BLOCKED
 
 --case qwen3 reports BLOCKED. Even --execute rejects before framework import, as does the
