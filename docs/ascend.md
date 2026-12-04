@@ -3,7 +3,7 @@
 [English](ascend.en.md) · [开发约定](development.md)
 
 本独立开发组合将 Jittor 与 compat 固定至
-`31edf1d92ecf90ef70a4f2b483c847116190e15e`（2.0.2），依赖尚未合入的原生
+`bc6d828f36bee3179d493149825b00077a4d4a4a`（2.0.2），依赖尚未合入的原生
 Meta/dispatch 及 Python FakeTensor、functionalization、推理 AOT 修改。
 受限 RMSNorm 的 CPU 验证不等于 ACL 执行通过；仍须匹配的 ACL Core 及独立真机验收。
 现有生产候选及 Support 记录不变。下文保留历史候选及其原始限制，旧 pin 和旧设备结果
@@ -421,6 +421,6 @@ source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU �
 
 ### 独立有界 RMS inference 组合
 
-此独立开发组合固定到经审查的 `chk0410/jittor` fork Framework `31edf1d92ecf90ef70a4f2b483c847116190e15e`，Adapter 父提交为 `4691bea`。其 045 lineage 与生产 242b、AA9D 分开。真实发行来源、完整 wheel/source payload 及 46 个 native/Meta/Fake/HOP/AOT/FX 文件绑定该组合；不使用依赖 override、runtime 别名或版本替换。
+此独立开发组合固定到经审查的 `chk0410/jittor` fork Framework `bc6d828f36bee3179d493149825b00077a4d4a4a`，Adapter 父提交为 `4691bea`。此候选已整合官方 `1c4d4e1c` 的原生 scope；与冻结 `31edf1d9`、生产 242b 及 AA9D 分开。新原生 ABI 与 mean 内部计数常量修复要求独立构建精确匹配的 ACL Core，不能复用这些历史 Core。真实发行来源、完整 wheel/source payload 及 48 个 native/Meta/Fake/HOP/AOT/FX 文件绑定该组合；不使用依赖 override、runtime 别名或版本替换。
 
 范围仅为原 RMSNorm standalone 消费者与有界无梯度 inference 检查。真实 Meta 逻辑 `npu:N` 元数据与 CPU 执行不证明实际 ACL；B 仍须独立匹配 source-current ACL Core 并取得真实设备证据。此候选不包含或声明 AA9D 特殊自有 SDK 返回捕获保证。原 Engine/provider 来源拒绝门及模型失败保留，不能继承其他 Framework pin 的模型或服务验收。

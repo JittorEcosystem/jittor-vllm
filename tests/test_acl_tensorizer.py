@@ -210,7 +210,7 @@ def test_framework_installation_origin_refuses_unbound_sources(origin):
 def test_actual_installed_framework_sources_and_shadow_refusal(monkeypatch):
     from jittor_vllm import acl_installation
     report = acl_installation.verify()
-    assert report["critical_source_files_checked"] == 46
+    assert report["critical_source_files_checked"] == 48
     assert report["Core_imported"] is False
     monkeypatch.setattr(acl_installation.machinery.PathFinder, "find_spec",
                         lambda *args: N(origin=__file__))

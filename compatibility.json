@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/chk0410/jittor/archive/31edf1d92ecf90ef70a4f2b483c847116190e15e.tar.gz",
-      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/31edf1d92ecf90ef70a4f2b483c847116190e15e.tar.gz#subdirectory=compat",
+      "jittor": " @ https://github.com/chk0410/jittor/archive/bc6d828f36bee3179d493149825b00077a4d4a4a.tar.gz",
+      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/bc6d828f36bee3179d493149825b00077a4d4a4a.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0",
@@ -123,7 +123,7 @@
     {
       "module": "jittor_vllm/acl_scope.py",
       "constants": {
-        "FRAMEWORK_COMMIT": "31edf1d92ecf90ef70a4f2b483c847116190e15e"
+        "FRAMEWORK_COMMIT": "bc6d828f36bee3179d493149825b00077a4d4a4a"
       }
     },
     {
@@ -166,8 +166,8 @@
       "constants": {
         "DEVICE_GETTER_MODULE": "jittor.compat.torch.installers.tensor.method_api",
         "DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80",
-        "PRIVATE_FRAMEWORK_COMMIT": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
-        "PRIVATE_DEVICE_GETTER_SHA256": "ffe0459cb9aeee9b6f107f8b0e6c058ca93daaef364a7a0841b04e70cae56cff",
+        "PRIVATE_FRAMEWORK_COMMIT": "bc6d828f36bee3179d493149825b00077a4d4a4a",
+        "PRIVATE_DEVICE_GETTER_SHA256": "5a20d671ff70d1e4b7e03a2fd04852fc001875424c26000711461c17164331c2",
         "VLLM_PARAMETER_SOURCE_SHA256": "ff6054fbd19ec932c548d562c6f4cc4506383b71cbe411fcfd554c8b1d87b510"
       }
     },
@@ -328,47 +328,47 @@
     {
       "module": "jittor_vllm/acl_installation.py",
       "constants": {
-        "COMMIT": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
-        "LOCAL_SOURCE_ARCHIVE_SHA": "cf83f167de4c10f73bb3dd26aa6ab93a99751d031c0f40a9a1b2af4a5c1611dc",
+        "COMMIT": "bc6d828f36bee3179d493149825b00077a4d4a4a",
+        "LOCAL_SOURCE_ARCHIVE_SHA": "3c6f14bf6a0330d2ed677a38ead370b0be2d031797faab73765c5adbdaea9aa9",
         "LOCAL_WHEELS": {
-          "jittor": "4e099ce4d4885145532e6970378ba3513eb95fe8e999cfbf8da06224d96b5921",
-          "jittor-compat": "b656eb692e70114150b98e25bbb054581baf31076f9bf2da6ffeb2c7c82b210d"
+          "jittor": "721a378d4fcc2157a79bd43bda7bb6aab59926470568ef34d77d787884e86efb",
+          "jittor-compat": "69d0503fda96280ac3575794d268bf530a45271ed6dec864220e253d2a1272c6"
         },
         "META_SOURCE_SHA256": {
-          "jittor/compat/torch/installers/compiler.py": "0540ffbcab9a4f86b8b9dbaec8406f2d17f300e456d85216caeee93f766b9373",
-          "jittor/_core/module.py": "a67d07ef513c0d0b928cbbd392eab7446db5ec73b9459c3b3bf16351bac1c79a",
+          "jittor/compat/torch/installers/compiler.py": "43f48d4db20eca62916c3d1e6b0e3637dcdec70e658785ce6ed4242515961cfa",
+          "jittor/_core/module.py": "5929fc1871b8f15c6632fee76ab99f1f5573385ffd53c135677e660c9acd75c3",
           "jittor/compat/torch/cpu_capabilities.py": "3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0",
-          "jittor/compat/torch/frontend.py": "4c5a9769c584c3c204f587c308ce8331b0f94a95d493bfb2aba946e3d30a7b90",
-          "jittor/compat/torch/installers/data.py": "e5800bbc374fa25eb031a727d174ce2b5c854dba79307ce13830e5024732dcc7",
-          "jittor/compat/torch/installers/factories.py": "e9fcb55bd126cead10ac80b309fef33dd7f41b8dc39985b9374413c18e4a14da",
-          "jittor/compat/torch/installers/nn/extra_api.py": "4945cd90fe7d8ce8beec09934c7dd28f842056a5d929367ce5a71873d9e70747",
-          "jittor/compat/torch/installers/nn/module_methods.py": "cc5dbefebf878a2175fd4bca904efb5549c0c9d7d63d08fb2898fac4c52412a4",
-          "jittor/compat/torch/installers/numerical/elementwise.py": "4321194853968f99cc94c8434991bb60e569c4e707bcc5e3ebf9a3d86e0b98bd",
-          "jittor/compat/torch/installers/tensor/__init__.py": "f0eb1a80d199c57dd6b4b0c055687e6e4257229f5cbf07e01d585b9515dbeb3d",
-          "jittor/compat/torch/installers/tensor/method_api.py": "ffe0459cb9aeee9b6f107f8b0e6c058ca93daaef364a7a0841b04e70cae56cff",
-          "jittor/compat/torch/installers/utilities.py": "7cdd2ae07b0f60eafedad02ddd3fa84e18c8b7813e6659d064cc6d886c404e37",
-          "jittor/compat/torch/library.py": "d818968edbda7c30adc66fd34f38c61520052277fd9428c7dc601ece1837148d",
-          "jittor/compat/torch/native_api.py": "3a7eb1e154ec24677522ce13ade9803c12bfd4d55835857e5bdf7df20ed47694",
+          "jittor/compat/torch/frontend.py": "4ca003f26063c5febc1cc21cbaf0926dabe9488d97ab7c46c1c0eee7fa88af4a",
+          "jittor/compat/torch/installers/data.py": "75a309c40ce9195ecd10c713701b6fa088071d293d27f314ef75108d42dde749",
+          "jittor/compat/torch/installers/factories.py": "43fc26cba8f41a6b7e66b996cfabf8c4fc51354fbfe2bb7a957e855afcfc93bc",
+          "jittor/compat/torch/installers/nn/extra_api.py": "505074ead68188cc54ef0a2a7843fc01a65a253fd3fc9dbbef1df5b875ec6ad7",
+          "jittor/compat/torch/installers/nn/module_methods.py": "ce0164059329cdc82cb9241b84052a8e6e9c442a21ab678002d21fa5d99734d9",
+          "jittor/compat/torch/installers/numerical/elementwise.py": "35f833cffead50e81e21acb0634547cc4587354bb579d003cc40bafaca833221",
+          "jittor/compat/torch/installers/tensor/__init__.py": "b2f899dd815c1c6359677d7772288cd5b1cc489f74b7115524077843931258fe",
+          "jittor/compat/torch/installers/tensor/method_api.py": "5a20d671ff70d1e4b7e03a2fd04852fc001875424c26000711461c17164331c2",
+          "jittor/compat/torch/installers/utilities.py": "d4cd68ebed96694f77c9e172c7ee6ec4b09e275d027a23850497a835d91c6c4b",
+          "jittor/compat/torch/library.py": "1d854219b938301a2f674fc0bb0eb8f566d5b552417792d9cf67321877bee11e",
+          "jittor/compat/torch/native_api.py": "e5f56d36e5214e8c858d10835bcb6b05103c2a9cdcf74cc0d015eff88c17009a",
           "jittor/compat/torch/python_dispatch.py": "c15589d4ae071f519ed0b58113a4ae9a1e98cd8fbcf563e608835a7dae870375",
-          "jittor/compat/torch/types.py": "999fd49709b501eff1b83bcaa2776e1207fdd959e5206f412721152d5ef89d2c",
-          "jittor/src/bindings/pyjt/py_array_op.cc": "7f6b631818216ca7b21ac4aa8a3dd4e05519855d610b19238631a3bcbf1acbdd",
-          "jittor/src/core/exec_plan.cc": "89e6521bda15f94d3447b3c76c3aefd390bbe8f10404e083c4dbc9b6efe06b4e",
-          "jittor/src/core/executor.cc": "b0a204ba93a7f6c983563ce53ee463bc76901a0e517f09d927dd417c23bc97aa",
-          "jittor/src/core/op.cc": "e47b8fbfa44dca8d9bfe21ae3a3e795d25eb1efc672214a86f6296535f42e10d",
-          "jittor/src/core/op.h": "1633b917e802be1c05c22c9fde0f6f69157a5babcdd743fa82d3c5853818a4c6",
-          "jittor/src/core/var.cc": "2cdaef4ef06a3c1cbd9d84830f5c44643d1c4472c9aecfccfac1fc26b40283a4",
-          "jittor/src/core/var.h": "fed3b853bafb8f95c9be21e98fc04aba1d8a4c1da550a8d44c6e2ba5da0ec7ae",
-          "jittor/src/core/var_holder.cc": "6c3d82ec29a157e26fa17cc65f525f0a0e9c303748ca96a719bcaa6a723f179e",
-          "jittor/src/core/var_holder.h": "1135098631215627263c5e4cab253b57511a299f7c6eb41a5b037087c88cf9df",
-          "jittor/src/mem/allocator.cc": "0d35268783434860a985a5421adab52b140e07f7fea5d3fdfb43ffb337edfe24",
-          "jittor/src/ops/composite/array_op.cc": "7371b60ca438f5a0e7a626c1c1d954fadc32fe9eb7ba9d0aa408e00fdf047a51",
-          "jittor/src/ops/composite/device_copy_op.cc": "5d389ad36ffa042b93c7b91f2f73699d80b9c05ed5ae3e240deda980104fb941",
+          "jittor/compat/torch/types.py": "05052ce38a7de91e9c6a848e6a6938765283eceb4e1fc138430ed59a7f5693b1",
+          "jittor/src/bindings/pyjt/py_array_op.cc": "2beb384892325f1ed96cfc3a29105fae71f7c50f343e115eaddf83ac5770696c",
+          "jittor/src/core/exec_plan.cc": "144ade0489c8eb13ae7f50f2f5bc6435d2f7f39761f1c067d2134edaa3a281ce",
+          "jittor/src/core/executor.cc": "cef7181f7245230b5bc73764cb09a5dd70a491a87d3d3b9cc530d019a71fa89d",
+          "jittor/src/core/op.cc": "33da131aad0ab15d368f0d9b5b17e04ce9f70618e3268fd2aa7449ba8a1bef17",
+          "jittor/src/core/op.h": "b7c6f195d8ff8e4174a45022763732f741b0831936d6e638159172a2d5b23d14",
+          "jittor/src/core/var.cc": "501ec3bcb39e053d2fa6dd254fa34cfdb14093a06b4de213f5e9780912c5af1c",
+          "jittor/src/core/var.h": "699f20f0b3939185962bcfd6298f90aa7fdbe4f1c101640818f44bdeee7f262a",
+          "jittor/src/core/var_holder.cc": "c559ec7a152fc45377b53c323ab1efa4bdba9697f7c7c03e47c1783913b999d4",
+          "jittor/src/core/var_holder.h": "c8124e21c01bddfc08f34a5b70f3a7d6e5c610819b5f60e5a27d94df0ba4f919",
+          "jittor/src/mem/allocator.cc": "464abd4d09f3a832ffb61fb0264e0c656c29a581ce38bc84a2f513dc10404c36",
+          "jittor/src/ops/composite/array_op.cc": "905c6ac76a13d84f08bb1bc3bd1a555e1e49a183062cd07ce56904fb76677dbd",
+          "jittor/src/ops/composite/device_copy_op.cc": "18713f247f09a44350a39cb2f2216b6a9006e9a283714216ae68f70ad712de9d",
           "jittor/src/ops/composite/fetch_op.cc": "36f9fb38e8bdae38780aadf0ae528b1f3f671572ff6732c34e11b02e18d810ae",
           "jittor/compat/torch/auto_functionalize.py": "1d9beb131caa0ede1347b0965c01e8737c9385b53662413b9f9df97794e58bae",
           "jittor/compat/torch/functionalization.py": "811af5672245e58d15c9067796a3948c660003e499eae35e3a85340fab204ae3",
           "jittor/compat/torch/aot_inference.py": "4549974fa76b8097cc0cca8e3496faf07954ab38de2855a2435f4b8e348e2ca4",
           "jittor/compat/torch/aot_opcheck.py": "1bb2c79001bbea0d226c512f7f48b4daf7d70546f2dfdf58c6027d8950fe6d2c",
-          "jittor/compat/torch/opcheck.py": "c32909034c00f70e04eee6f2845a4134bcf2c580a5cfdf9ac8ca5f669a7defba",
+          "jittor/compat/torch/opcheck.py": "ac2698cbd7e2d37c53dd0ab948c021e2a454c3cc3487f221ef5a7d203b14d767",
           "jittor/compat/torch/library_schema.py": "7fbd41ebe52e29f8b8f4f456b0e72c344b8a9ed64c175bb322b3f2b4c9d7d99d",
           "jittor/compat/torch/fake_tensor.py": "d05e704dc57d8f8d40edfab599db4765c93511f868870f22340d5ae62f277385",
           "jittor/compat/torch/tensor_placement.py": "d3778822d8bcf01a626c5884ed52a69e12c52d693992a0906ae27c93216b64c1",
@@ -378,26 +378,28 @@
           "jittor/compat/torch/fx/node.py": "9c1da8f73846d717959075f2608adaee4a90267f3ba40576391b2d0b88d382bb",
           "jittor/compat/torch/fx/proxy.py": "7ee9bac14f62348aa3974393a76b07c766c0d9369f79a1462004dbaf00c293d0",
           "jittor/compat/torch/fx/interpreter.py": "51517687d53a3b7b6de313a696da82ba35aca702357c64bb7811fbff0de523e6",
-          "jittor/compat/torch/installers/core.py": "196e18df64accd4989eef99b9d4747e4b6a63d6633b318dd4f5d2a822c614a77",
-          "jittor/compat/torch/installers/tensor/methods.py": "e1d3b8129563effd7d070e9150922ea47499fedad9a63e2e746411d6e8205c8f",
-          "jittor/compat/torch/strided_allocation.py": "3254bd7b8365f341af1d2f922b79c4d554e892cad21a1ca6eb8e5745a1d45a47"
+          "jittor/compat/torch/installers/core.py": "007200a6d6177ac42a24589021982dc98c97f601fb72f8ca990afd12087010ef",
+          "jittor/compat/torch/installers/tensor/methods.py": "dfa1b10d87c77b8397cfc2c35a1ba982c299b9b4506d38ee818386800ba625a6",
+          "jittor/compat/torch/strided_allocation.py": "3254bd7b8365f341af1d2f922b79c4d554e892cad21a1ca6eb8e5745a1d45a47",
+          "jittor/compat/torch/library_autograd.py": "3ac0a875a1133365ae4b4919d8ba465d77ec28108ae1f647bfbe89f12c28cf15",
+          "jittor/src/ops/reduce_op.cc": "6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e"
         }
       }
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
+    "source_commit": "bc6d828f36bee3179d493149825b00077a4d4a4a",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": false
   },
   "framework_source": {
     "repository": "https://github.com/chk0410/jittor",
-    "commit": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
+    "commit": "bc6d828f36bee3179d493149825b00077a4d4a4a",
     "version": "2.0.2",
     "integration_branch": "feat/mutable-op-functionalization-20261203-astra",
     "upstream_merged": false,
-    "review": "https://github.com/chk0410/jittor/compare/045a42ac...31edf1d9",
+    "review": "https://github.com/Jittor/jittor/pull/18483",
     "upstream_repository": "https://github.com/Jittor/jittor"
   },
   "acl_candidate": {
@@ -407,13 +409,13 @@
     "distributed_backend": "hccl (not initialized or tested by this scope)",
     "framework_profile": {
       "kind": "pinned_inference_functionalization",
-      "commit": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
+      "commit": "bc6d828f36bee3179d493149825b00077a4d4a4a",
       "core_version": "2.0.2",
       "compat_version": "2.0.2",
       "source_override_allowed": false,
       "companion_required": false,
       "reuses_historical_Core": false,
-      "review": "https://github.com/chk0410/jittor/compare/045a42ac...31edf1d9"
+      "review": "https://github.com/Jittor/jittor/pull/18483"
     },
     "executable_candidates": [
       "official_batched_count_greater_than_correctness",
@@ -472,7 +474,7 @@
     },
     "experimental_acl_http_pooling": {
       "opt_in": "JITTOR_VLLM_ACL_POOLING_ENGINE=1",
-      "framework_commit": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
+      "framework_commit": "bc6d828f36bee3179d493149825b00077a4d4a4a",
       "scope": "single-device BF16 Qwen3ForCausalLM runner=pooling convert=embed; original AsyncMP/uni worker and pooler warmup",
       "legacy_retirement": "not installed in this matched-Meta profile; original no_init_weights uses real meta storage",
       "sampling": "no sampler or private Generator implementation",
@@ -482,7 +484,7 @@
     }
   },
   "experimental_acl_tensorizer": {
-    "framework_commit": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
+    "framework_commit": "bc6d828f36bee3179d493149825b00077a4d4a4a",
     "flag": "JITTOR_VLLM_ACL_TENSORIZER",
     "original_entry": "vllm serve <serialized checkpoint> --load-format tensorizer",
     "activation_launcher": "jittor-vllm-acl",
@@ -510,7 +512,7 @@
   },
   "experimental_acl_jina_v3": {
     "opt_in": "JITTOR_VLLM_ACL_JINA_V3=1 with ACL_POOLING_ENGINE=1",
-    "Framework": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
+    "Framework": "bc6d828f36bee3179d493149825b00077a4d4a4a",
     "original_model": "jinaai/jina-embeddings-v3",
     "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
     "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
@@ -523,14 +525,16 @@
     "Support11_PASS": false
   },
   "standalone_rms_cohort": {
-    "framework_commit": "31edf1d92ecf90ef70a4f2b483c847116190e15e",
-    "framework_lineage": "045a42ac7f7c894858db23a60c616394aa3c08c3; not production242b or AA9D composition",
+    "framework_commit": "bc6d828f36bee3179d493149825b00077a4d4a4a",
+    "framework_lineage": "PR18483 integrates upstream1c4d4e1c native scopes; not production242b, frozen31edf, or AA9D composition",
     "adapter_parent": "4691beaeb435587a2ed17f50818b4014a48e955b",
     "scope": "original RMSNorm standalone interfaces; bounded no-grad inference Fake/HOP/FX/AOT contracts",
-    "source_guard_files": 46,
+    "source_guard_files": 48,
     "actual_ACL": "NOT_RUN; requires independently matched ACL Core and real B validation",
     "SDK_return_capture": "AA9D specialized owned SDK return capture not included or claimed",
     "models_Engine": "NOT_ACCEPTED_BY_THIS_COHORT; existing Engine/provider guards and failures remain",
-    "production_replacement": false
+    "production_replacement": false,
+    "host_qualification": "source-mode23CPU/92opcheck and24collection PASS; formal installed candidate validation required separately",
+    "ACL_Core_requirement": "New independently built exact-bc6d native Core required; upstream native scopes and mean cardinality stop_grad changed native inputs; no reuse of31edf/1d/242b/AA9D Core"
   }
 }
