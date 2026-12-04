@@ -3,7 +3,7 @@
 [中文](ascend.md) · [Development](development.en.md)
 
 This independent development composition pins Jittor and compat to
-`bc6d828f36bee3179d493149825b00077a4d4a4a` (2.0.2). It depends on unmerged native
+`af2f8d1643ae94184d3a16dd69eec885d41cf5bd` (2.0.2). It depends on unmerged native
 Meta/dispatch and Python FakeTensor/functionalization/inference-AOT changes.
 Its bounded RMSNorm CPU checks do not establish ACL execution: a matching ACL Core
 and independent device validation remain necessary. Existing production candidates
@@ -521,6 +521,6 @@ The historical production dependency includes the unchanged `242b11e8` backport 
 
 ### Independent bounded RMS inference cohort
 
-This separate development composition pins Framework `bc6d828f36bee3179d493149825b00077a4d4a4a` from the reviewed `chk0410/jittor` fork and retains Adapter parent `4691bea`. It integrates the native scopes from upstream `1c4d4e1c` and is separate from frozen `31edf1d9`, production 242b and AA9D. The native ABI and internal mean-cardinality constant fix require an independently built, exactly matched ACL Core; those historical Cores cannot be reused. Exact distribution origins, complete wheel/source payloads and 48 native/Meta/Fake/HOP/AOT/FX files bind this composition. No dependency override, runtime alias or version substitution is used.
+This separate development composition pins Framework `af2f8d1643ae94184d3a16dd69eec885d41cf5bd` from the `chk0410/jittor` fork and continues frozen Adapter `37b3a93` with official `32c79bbf`. The frozen `bc6d/37` evidence for23CPU nodes,92opchecks and24collection remains separate and is not installed qualification for the new composition. Four realCPU integration controls pass; affected gates and unified normal-install checks are recorded separately. Native C++/backend inputs are byte-identical to `bc6d`. A legitimate Core may be reused only when actual source, ABI, configuration and original stamp prove the exact match; otherwise B builds independently. Cores and stamps are never copied or edited. Exact distribution origins, complete wheel/source payloads and48native/Meta/Fake/HOP/AOT/FX files continue to bind the composition, without dependency overrides, runtime aliases or version substitution.
 
 The scope is the original RMSNorm standalone consumer with bounded no-grad inference checks. Genuine Meta logical `npu:N` metadata and CPU execution do not establish actual ACL execution. B requires an independently matched source-current ACL Core and real device evidence. The AA9D specialized owned SDK return-capture guarantee is not part of this candidate. Existing Engine/provider source gates and model failures remain; model or service acceptance cannot be inherited from another Framework pin.

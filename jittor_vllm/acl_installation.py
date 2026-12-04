@@ -6,26 +6,26 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "bc6d828f36bee3179d493149825b00077a4d4a4a"
+COMMIT = "af2f8d1643ae94184d3a16dd69eec885d41cf5bd"
 ARCHIVE = "https://github.com/chk0410/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = '3c6f14bf6a0330d2ed677a38ead370b0be2d031797faab73765c5adbdaea9aa9'
-LOCAL_WHEELS = {'jittor': '721a378d4fcc2157a79bd43bda7bb6aab59926470568ef34d77d787884e86efb',
- 'jittor-compat': '69d0503fda96280ac3575794d268bf530a45271ed6dec864220e253d2a1272c6'}
+LOCAL_SOURCE_ARCHIVE_SHA = '25f8085fa747523cb078356d362add69bc0a33f35e0b2c7dd54c1ed23f0dc8f1'
+LOCAL_WHEELS = {'jittor': '49ac4c83001790d6cab9a636c7669bb10f432457d7b5edf853bd1eb6a65169b0',
+ 'jittor-compat': '6b1e50abc1c18f331f50c8b460732a8e860bc2255df8cf3515be5fa39bb11c67'}
 # Native/Meta source contract plus the bounded RMS Fake/HOP/AOT/FX consumer.
-META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '43f48d4db20eca62916c3d1e6b0e3637dcdec70e658785ce6ed4242515961cfa',
- 'jittor/_core/module.py': '5929fc1871b8f15c6632fee76ab99f1f5573385ffd53c135677e660c9acd75c3',
+META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b',
+ 'jittor/_core/module.py': '61bda63f3a01921456685a26c714859df79a74611492467d8c850969c9d8eafd',
  'jittor/compat/torch/cpu_capabilities.py': '3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0',
- 'jittor/compat/torch/frontend.py': '4ca003f26063c5febc1cc21cbaf0926dabe9488d97ab7c46c1c0eee7fa88af4a',
- 'jittor/compat/torch/installers/data.py': '75a309c40ce9195ecd10c713701b6fa088071d293d27f314ef75108d42dde749',
- 'jittor/compat/torch/installers/factories.py': '43fc26cba8f41a6b7e66b996cfabf8c4fc51354fbfe2bb7a957e855afcfc93bc',
- 'jittor/compat/torch/installers/nn/extra_api.py': '505074ead68188cc54ef0a2a7843fc01a65a253fd3fc9dbbef1df5b875ec6ad7',
- 'jittor/compat/torch/installers/nn/module_methods.py': 'ce0164059329cdc82cb9241b84052a8e6e9c442a21ab678002d21fa5d99734d9',
- 'jittor/compat/torch/installers/numerical/elementwise.py': '35f833cffead50e81e21acb0634547cc4587354bb579d003cc40bafaca833221',
- 'jittor/compat/torch/installers/tensor/__init__.py': 'b2f899dd815c1c6359677d7772288cd5b1cc489f74b7115524077843931258fe',
- 'jittor/compat/torch/installers/tensor/method_api.py': '5a20d671ff70d1e4b7e03a2fd04852fc001875424c26000711461c17164331c2',
- 'jittor/compat/torch/installers/utilities.py': 'd4cd68ebed96694f77c9e172c7ee6ec4b09e275d027a23850497a835d91c6c4b',
- 'jittor/compat/torch/library.py': '1d854219b938301a2f674fc0bb0eb8f566d5b552417792d9cf67321877bee11e',
- 'jittor/compat/torch/native_api.py': 'e5f56d36e5214e8c858d10835bcb6b05103c2a9cdcf74cc0d015eff88c17009a',
+ 'jittor/compat/torch/frontend.py': '8131b5e7311cc1b7af0b04a1b4771c508bde6a67ecf0a1e3b78c179239b6f463',
+ 'jittor/compat/torch/installers/data.py': '926b6f367a59e1a23f90724846de2d467abf3cac7ec9a15af0523204d040b2c2',
+ 'jittor/compat/torch/installers/factories.py': '10b27ea11216c86d590d3b921623fbfed68acdf9f788da09b6163f2502e1f905',
+ 'jittor/compat/torch/installers/nn/extra_api.py': 'bd228411700f10b97a2481dbe51ccb1bcf3b405d9c91917a3a3d20e9859b26fe',
+ 'jittor/compat/torch/installers/nn/module_methods.py': '544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23',
+ 'jittor/compat/torch/installers/numerical/elementwise.py': '4fef8b5203fa83ebccaa065eaa79d73e9a008d361138f545d1b61f7bfe5111c5',
+ 'jittor/compat/torch/installers/tensor/__init__.py': '1fb1e530a0d84abb2baada8f360d059b412f4f29e10873a6e04ade39017a6970',
+ 'jittor/compat/torch/installers/tensor/method_api.py': '3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc',
+ 'jittor/compat/torch/installers/utilities.py': '5388f460628bde782659d68899e7ac91359a61e300b3009223f9c7b1924ca6ac',
+ 'jittor/compat/torch/library.py': '97825ba6d01a774422762bf8779600794d6670971f22f867c7d297f4eac3e187',
+ 'jittor/compat/torch/native_api.py': '2bda680cb8db673e66d5faf97550770d21061e9416cb46791156193865754575',
  'jittor/compat/torch/python_dispatch.py': 'c15589d4ae071f519ed0b58113a4ae9a1e98cd8fbcf563e608835a7dae870375',
  'jittor/compat/torch/types.py': '05052ce38a7de91e9c6a848e6a6938765283eceb4e1fc138430ed59a7f5693b1',
  'jittor/src/bindings/pyjt/py_array_op.cc': '2beb384892325f1ed96cfc3a29105fae71f7c50f343e115eaddf83ac5770696c',
@@ -47,16 +47,16 @@ META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '43f48d4db20
  'jittor/compat/torch/aot_opcheck.py': '1bb2c79001bbea0d226c512f7f48b4daf7d70546f2dfdf58c6027d8950fe6d2c',
  'jittor/compat/torch/opcheck.py': 'ac2698cbd7e2d37c53dd0ab948c021e2a454c3cc3487f221ef5a7d203b14d767',
  'jittor/compat/torch/library_schema.py': '7fbd41ebe52e29f8b8f4f456b0e72c344b8a9ed64c175bb322b3f2b4c9d7d99d',
- 'jittor/compat/torch/fake_tensor.py': 'd05e704dc57d8f8d40edfab599db4765c93511f868870f22340d5ae62f277385',
+ 'jittor/compat/torch/fake_tensor.py': '826cc8f2c2a8a459f95eea0b7c61aeba1fe71d71f690d5f680af16bf3e50e540',
  'jittor/compat/torch/tensor_placement.py': 'd3778822d8bcf01a626c5884ed52a69e12c52d693992a0906ae27c93216b64c1',
- 'jittor/compat/torch/library_metadata.py': '0bad9ef0e66c2285ba36347e55218114272370a3210c334a093f4261c15d3828',
- 'jittor/compat/torch/fx/__init__.py': '5c471a1b95991c181789e9d5f63bed3cc0f66400f5f1d619eb7dc6dd4e898c6f',
- 'jittor/compat/torch/fx/graph.py': '1ee15e657528d02a3e7da14ddbcdb5f6ce1e50437cecbddc879593359e2cbeab',
- 'jittor/compat/torch/fx/node.py': '9c1da8f73846d717959075f2608adaee4a90267f3ba40576391b2d0b88d382bb',
- 'jittor/compat/torch/fx/proxy.py': '7ee9bac14f62348aa3974393a76b07c766c0d9369f79a1462004dbaf00c293d0',
+ 'jittor/compat/torch/library_metadata.py': '11dec87208e73060ca1b33c9e3aee34e7c28eeae53e99345e7d9dcd063658ccd',
+ 'jittor/compat/torch/fx/__init__.py': 'e7afd8660851a9331b9b66f50297533ef81df6d460988643e8f9d09bd0126c24',
+ 'jittor/compat/torch/fx/graph.py': 'd61fd0ce4f3fd05338b3813c1053d1aa4f507d42d2214b265a4a18bf34052bb6',
+ 'jittor/compat/torch/fx/node.py': 'ed91fb78af1d6d22b0b31e13d686d5806e62046945e09119e1304378063a9088',
+ 'jittor/compat/torch/fx/proxy.py': 'd6a383f2613273bfde335ae121f6c8ff8f309bad454d50a214b1310a5493d2c8',
  'jittor/compat/torch/fx/interpreter.py': '51517687d53a3b7b6de313a696da82ba35aca702357c64bb7811fbff0de523e6',
- 'jittor/compat/torch/installers/core.py': '007200a6d6177ac42a24589021982dc98c97f601fb72f8ca990afd12087010ef',
- 'jittor/compat/torch/installers/tensor/methods.py': 'dfa1b10d87c77b8397cfc2c35a1ba982c299b9b4506d38ee818386800ba625a6',
+ 'jittor/compat/torch/installers/core.py': '71fdabd0b0704b000939630ea28b58e2434f301ef7efa09e9d9a4498a4d61507',
+ 'jittor/compat/torch/installers/tensor/methods.py': 'e4317fe34995ad372031d23173778a1b6f8af9eb4125851953da5b55ffc6e21d',
  'jittor/compat/torch/strided_allocation.py': '3254bd7b8365f341af1d2f922b79c4d554e892cad21a1ca6eb8e5745a1d45a47',
  'jittor/compat/torch/library_autograd.py': '3ac0a875a1133365ae4b4919d8ba465d77ec28108ae1f647bfbe89f12c28cf15',
  'jittor/src/ops/reduce_op.cc': '6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e'}
