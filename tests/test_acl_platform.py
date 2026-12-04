@@ -393,6 +393,49 @@ def test_model_config_fails_without_mutating_input_or_importing_helpers(platform
     assert vars(config)==before
 
 
+@pytest.mark.parametrize("profile", ["none", "basic", "pooling", "greedy"])
+def test_modelless_operator_config_returns_without_model_initialization(
+        platform, monkeypatch, profile):
+    from jittor_vllm import acl_basic, acl_greedy, acl_pooling_engine, acl_scope
+
+    flags = {"basic": acl_basic.FLAG, "pooling": acl_pooling_engine.FLAG,
+             "greedy": acl_greedy.FLAG}
+    for name, flag in flags.items():
+        monkeypatch.delenv(flag, raising=False)
+        if name == profile:
+            monkeypatch.setenv(flag, "1")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("An explicit model-free operator config must not initialize a model")
+
+    monkeypatch.setattr(acl_basic, "require_config", unexpected)
+    monkeypatch.setattr(acl_pooling_engine, "require_config", unexpected)
+    monkeypatch.setattr(acl_greedy, "require_config", unexpected)
+    monkeypatch.setattr(acl_scope, "reject_model_benchmark", unexpected)
+    config = NS(model_config=None, operator_option=object())
+    before = dict(vars(config))
+    assert platform.AclPlatform.check_and_update_config(config) is None
+    assert vars(config) == before
+
+
+@pytest.mark.parametrize("model", [object(), False, 0, "", {}])
+def test_non_none_model_config_never_becomes_operator_admission(platform, monkeypatch, model):
+    from jittor_vllm import acl_basic, acl_greedy, acl_pooling_engine
+    for flag in (acl_basic.FLAG, acl_greedy.FLAG, acl_pooling_engine.FLAG):
+        monkeypatch.delenv(flag, raising=False)
+    with pytest.raises(RuntimeError, match="ACL_MODEL_BLOCKED_IN_STOCK_FRAMEWORK"):
+        platform.AclPlatform.check_and_update_config(NS(model_config=model))
+
+
+@pytest.mark.parametrize("config", [None, object(), NS()])
+def test_missing_model_field_is_not_the_explicit_modelless_contract(platform, monkeypatch, config):
+    from jittor_vllm import acl_basic, acl_greedy, acl_pooling_engine
+    for flag in (acl_basic.FLAG, acl_greedy.FLAG, acl_pooling_engine.FLAG):
+        monkeypatch.delenv(flag, raising=False)
+    with pytest.raises(RuntimeError, match="ACL_MODEL_BLOCKED_IN_STOCK_FRAMEWORK"):
+        platform.AclPlatform.check_and_update_config(config)
+
+
 @pytest.mark.parametrize("name",["JT_HCCL_WORLD_SIZE","JT_HCCL_RANK","JT_NCCL_WORLD_SIZE","JT_NCCL_RANK"])
 def test_single_rank_scope_rejects_distributed_initialization(name):
     from jittor_vllm.acl_scope import require_single_rank_environment
