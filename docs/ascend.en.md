@@ -1,11 +1,14 @@
-# Ascend ACL single-repository candidate
+# Ascend ACL and bounded RMSNorm candidate
 
 [中文](ascend.md) · [Development](development.en.md)
 
-Only jittor-vllm is modified. Both Jittor and compat use the unmodified official commit
-`fb556055ecaf740752f9a3c841d438ac54ff73cc`(2.0.2), without framework patches, source
-overrides or an unmerged companion. CPU/source checks are not device acceptance;
-Support records are unchanged.
+This independent development composition pins Jittor and compat to
+`31edf1d92ecf90ef70a4f2b483c847116190e15e` (2.0.2). It depends on unmerged native
+Meta/dispatch and Python FakeTensor/functionalization/inference-AOT changes.
+Its bounded RMSNorm CPU checks do not establish ACL execution: a matching ACL Core
+and independent device validation remain necessary. Existing production candidates
+and Support records are unchanged. The notes below retain earlier candidates and
+their original limits; their old pins or device results do not qualify this composition.
 
 ## Candidates for independent device validation
 

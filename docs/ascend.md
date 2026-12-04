@@ -1,10 +1,13 @@
-# Ascend ACL 单仓库候选
+# Ascend ACL 与受限 RMSNorm 候选
 
 [English](ascend.en.md) · [开发约定](development.md)
 
-本候选仅修改 jittor-vllm。Jittor 与 compat 均正常安装自固定官方提交
-`fb556055ecaf740752f9a3c841d438ac54ff73cc`（2.0.2），不应用框架补丁、来源覆盖或
-未合并 companion。源码/CPU 合同通过不等于真机通过，Support 状态不变。
+本独立开发组合将 Jittor 与 compat 固定至
+`31edf1d92ecf90ef70a4f2b483c847116190e15e`（2.0.2），依赖尚未合入的原生
+Meta/dispatch 及 Python FakeTensor、functionalization、推理 AOT 修改。
+受限 RMSNorm 的 CPU 验证不等于 ACL 执行通过；仍须匹配的 ACL Core 及独立真机验收。
+现有生产候选及 Support 记录不变。下文保留历史候选及其原始限制，旧 pin 和旧设备结果
+不能用来认证本组合。
 
 ## 本轮可交独立验收的范围
 
