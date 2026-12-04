@@ -3,7 +3,7 @@
 [中文](ascend.md) · [Development](development.en.md)
 
 This independent development composition pins Jittor and compat to
-`af2f8d1643ae94184d3a16dd69eec885d41cf5bd` (2.0.2). It depends on unmerged native
+`f2b5739f149f80c13d696f45f6c282bcee115296` (2.0.2). It depends on unmerged native
 Meta/dispatch and Python FakeTensor/functionalization/inference-AOT changes.
 Its bounded RMSNorm CPU checks do not establish ACL execution: a matching ACL Core
 and independent device validation remain necessary. Existing production candidates
@@ -534,3 +534,6 @@ The historical production dependency includes the unchanged `242b11e8` backport 
 This separate development composition pins Framework `af2f8d1643ae94184d3a16dd69eec885d41cf5bd` from the `chk0410/jittor` fork and continues frozen Adapter `37b3a93` with official `32c79bbf`. The frozen `bc6d/37` evidence for23CPU nodes,92opchecks and24collection remains separate and is not installed qualification for the new composition. Four realCPU integration controls pass; affected gates and unified normal-install checks are recorded separately. Native C++/backend inputs are byte-identical to `bc6d`. A legitimate Core may be reused only when actual source, ABI, configuration and original stamp prove the exact match; otherwise B builds independently. Cores and stamps are never copied or edited. Exact distribution origins, complete wheel/source payloads and48native/Meta/Fake/HOP/AOT/FX files continue to bind the composition, without dependency overrides, runtime aliases or version substitution.
 
 The scope is the original RMSNorm standalone consumer with bounded no-grad inference checks. Genuine Meta logical `npu:N` metadata and CPU execution do not establish actual ACL execution. B requires an independently matched source-current ACL Core and real device evidence. The AA9D specialized owned SDK return-capture guarantee is not part of this candidate. Existing Engine/provider source gates and model failures remain; model or service acceptance cannot be inherited from another Framework pin.
+
+
+The successor pins Framework f2b5739f149f80c13d696f45f6c282bcee115296 (existing Draft PR #18483) and restores genuine Module initialization before Linear parameter allocation and reset hooks. Existing writable parameter, buffer and child views are retained without fabricated dictionaries or changes to Meta/dtype allocation. Prior AF/d708 evidence for23CPU cases,92opchecks and24collection belongs to that older composition. The successor requires separate qualification and implies no NPU acceptance. Core reuse still requires actual source, ABI, configuration and original-stamp proof, without copying or editing stamps.

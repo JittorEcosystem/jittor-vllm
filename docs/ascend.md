@@ -3,7 +3,7 @@
 [English](ascend.en.md) · [开发约定](development.md)
 
 本独立开发组合将 Jittor 与 compat 固定至
-`af2f8d1643ae94184d3a16dd69eec885d41cf5bd`（2.0.2），依赖尚未合入的原生
+`f2b5739f149f80c13d696f45f6c282bcee115296`（2.0.2），依赖尚未合入的原生
 Meta/dispatch 及 Python FakeTensor、functionalization、推理 AOT 修改。
 受限 RMSNorm 的 CPU 验证不等于 ACL 执行通过；仍须匹配的 ACL Core 及独立真机验收。
 现有生产候选及 Support 记录不变。下文保留历史候选及其原始限制，旧 pin 和旧设备结果
@@ -432,3 +432,6 @@ source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU �
 此独立开发组合固定到 `chk0410/jittor` fork Framework `af2f8d1643ae94184d3a16dd69eec885d41cf5bd`，在冻结 Adapter `37b3a93` 上继续整合官方 `32c79bbf`。冻结 `bc6d/37` 的23个CPU节点、92项opcheck与24项收集证据保留，不能直接视为新组合的已安装验收。新组合的真实CPU四项整合回归已通过；完整受影响检查及统一安装验证另行记录。原生C++/后端输入相对 `bc6d` 逐字节相同；仅在实际来源、ABI、配置及原stamp证明精确匹配时才能复用合法Core，否则由B独立构建，不复制或编辑stamp。完整发行来源、wheel/source payload及48个native/Meta/Fake/HOP/AOT/FX文件继续绑定，不使用依赖override、runtime别名或版本替换。
 
 范围仅为原 RMSNorm standalone 消费者与有界无梯度 inference 检查。真实 Meta 逻辑 `npu:N` 元数据与 CPU 执行不证明实际 ACL；B 仍须独立匹配 source-current ACL Core 并取得真实设备证据。此候选不包含或声明 AA9D 特殊自有 SDK 返回捕获保证。原 Engine/provider 来源拒绝门及模型失败保留，不能继承其他 Framework pin 的模型或服务验收。
+
+
+当前后续候选固定到 Framework f2b5739f149f80c13d696f45f6c282bcee115296（仍为 Draft PR #18483），恢复 Linear 参数分配及 reset hook 前的真实 Module 初始化。沿用现有可写参数、buffer及子模块视图，不伪造字典，不改变 Meta/dtype 分配。先前 AF/d708 的23项CPU、92项opcheck及24项收集记录仍归属旧组合；新组合必须独立复验，不能继承为NPU通过。匹配Core要求不变：核验实际来源、ABI、配置与原stamp，不复制或编辑stamp。

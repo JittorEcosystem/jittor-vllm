@@ -6,11 +6,11 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "af2f8d1643ae94184d3a16dd69eec885d41cf5bd"
+COMMIT = "f2b5739f149f80c13d696f45f6c282bcee115296"
 ARCHIVE = "https://github.com/chk0410/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = '25f8085fa747523cb078356d362add69bc0a33f35e0b2c7dd54c1ed23f0dc8f1'
-LOCAL_WHEELS = {'jittor': '49ac4c83001790d6cab9a636c7669bb10f432457d7b5edf853bd1eb6a65169b0',
- 'jittor-compat': '6b1e50abc1c18f331f50c8b460732a8e860bc2255df8cf3515be5fa39bb11c67'}
+LOCAL_SOURCE_ARCHIVE_SHA = '616a187599d89779441156ef5551af5a68be018ea9724c5a3210054fc4061ada'
+LOCAL_WHEELS = {'jittor': '77bb03f665eb46b7c93e421253c2aee0c125c9a3d62f86de442963151a228927',
+ 'jittor-compat': '6b4a55f3bb450b25cfe4d03e7762f5575ec625b48ed1afb1843be662fb3b6b71'}
 # Native/Meta source contract plus the bounded RMS Fake/HOP/AOT/FX consumer.
 META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b',
  'jittor/_core/module.py': '61bda63f3a01921456685a26c714859df79a74611492467d8c850969c9d8eafd',
@@ -18,7 +18,7 @@ META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e35
  'jittor/compat/torch/frontend.py': '8131b5e7311cc1b7af0b04a1b4771c508bde6a67ecf0a1e3b78c179239b6f463',
  'jittor/compat/torch/installers/data.py': '926b6f367a59e1a23f90724846de2d467abf3cac7ec9a15af0523204d040b2c2',
  'jittor/compat/torch/installers/factories.py': '10b27ea11216c86d590d3b921623fbfed68acdf9f788da09b6163f2502e1f905',
- 'jittor/compat/torch/installers/nn/extra_api.py': 'bd228411700f10b97a2481dbe51ccb1bcf3b405d9c91917a3a3d20e9859b26fe',
+ 'jittor/compat/torch/installers/nn/extra_api.py': 'da02907450fe6ec08b553399e347ba32a2a4d60ffdab8314ec5575e4b64f6cb7',
  'jittor/compat/torch/installers/nn/module_methods.py': '544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23',
  'jittor/compat/torch/installers/numerical/elementwise.py': '4fef8b5203fa83ebccaa065eaa79d73e9a008d361138f545d1b61f7bfe5111c5',
  'jittor/compat/torch/installers/tensor/__init__.py': '1fb1e530a0d84abb2baada8f360d059b412f4f29e10873a6e04ade39017a6970',
