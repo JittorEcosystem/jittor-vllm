@@ -502,7 +502,7 @@ while hidden references written directly to `__dict__` are excluded from travers
 The original vLLM `StageMissingLayer` may retain a retired meta layer without
 post-load traversal trying to read nonexistent data. Registered parameters remain
 visible and loaded; copying data from meta to CPU still fails.
-Formal dependencies pin `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`; installation checks
+The historical production composition pins `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`; its installation checks
 verify both original Meta sources and `_core/module.py`. This increment is Python
 only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
 requires actual installation-path, ABI and source-current validation; stamps are
@@ -514,4 +514,10 @@ The new Framework dependency implements genuine `Module.to("meta")`: `_apply` co
 
 ### Eager dimension annotations for Tensorizer requests
 
-The formal dependency includes the unchanged `242b11e8` backport of upstream `9d17df5a`. Original Sampler.gather_logprobs calls remain; the Framework-owned `torch._dynamo.decorators` records Tensor dimension metadata. Installation verifies the implementation full-source SHA; the Adapter injects no Dynamo module. Advanced constraints fail explicitly. This does not claim Dynamo compilation, recompilation counts or dynamic AOT. The increment changes Python only, without changing Core sources; an existing Core must independently pass actual source-current, ABI and stamp checks. Host Sampler validation is separate from NPU workflow acceptance.
+The historical production dependency includes the unchanged `242b11e8` backport of upstream `9d17df5a`. Original Sampler.gather_logprobs calls remain; the Framework-owned `torch._dynamo.decorators` records Tensor dimension metadata. Installation verifies the implementation full-source SHA; the Adapter injects no Dynamo module. Advanced constraints fail explicitly. This does not claim Dynamo compilation, recompilation counts or dynamic AOT. The increment changes Python only, without changing Core sources; an existing Core must independently pass actual source-current, ABI and stamp checks. Host Sampler validation is separate from NPU workflow acceptance.
+
+### Independent bounded RMS inference cohort
+
+This separate development composition pins Framework `31edf1d92ecf90ef70a4f2b483c847116190e15e` from the reviewed `chk0410/jittor` fork and retains Adapter parent `4691bea`. Its 045 lineage is separate from production 242b and AA9D. Exact distribution origins, complete wheel/source payloads and 46 native/Meta/Fake/HOP/AOT/FX files bind this composition. No dependency override, runtime alias or version substitution is used.
+
+The scope is the original RMSNorm standalone consumer with bounded no-grad inference checks. Genuine Meta logical `npu:N` metadata and CPU execution do not establish actual ACL execution. B requires an independently matched source-current ACL Core and real device evidence. The AA9D specialized owned SDK return-capture guarantee is not part of this candidate. Existing Engine/provider source gates and model failures remain; model or service acceptance cannot be inherited from another Framework pin.

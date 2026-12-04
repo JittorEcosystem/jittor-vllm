@@ -31,3 +31,11 @@ def test_changed_local_package_is_refused(role, tmp_path):
     dist = SimpleNamespace(read_text=lambda name: json.dumps(origin))
     with pytest.raises(runtime.PrerequisiteError, match='exact approved'):
         api._origin(dist, role)
+
+
+@pytest.mark.parametrize("relative", ['jittor/compat/torch/auto_functionalize.py', 'jittor/compat/torch/functionalization.py', 'jittor/compat/torch/aot_inference.py', 'jittor/compat/torch/aot_opcheck.py', 'jittor/compat/torch/opcheck.py', 'jittor/compat/torch/library_schema.py', 'jittor/compat/torch/fake_tensor.py', 'jittor/compat/torch/tensor_placement.py', 'jittor/compat/torch/library_metadata.py', 'jittor/compat/torch/fx/__init__.py', 'jittor/compat/torch/fx/graph.py', 'jittor/compat/torch/fx/node.py', 'jittor/compat/torch/fx/proxy.py', 'jittor/compat/torch/fx/interpreter.py', 'jittor/compat/torch/installers/core.py', 'jittor/compat/torch/installers/tensor/methods.py', 'jittor/compat/torch/strided_allocation.py'])
+def test_rms_inference_consumer_is_bound_to_actual_installed_source(relative):
+    from importlib.metadata import distribution
+    source = Path(distribution("jittor-compat").locate_file(relative))
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == api.META_SOURCE_SHA256[relative]
+    assert len(api.META_SOURCE_SHA256) == 46

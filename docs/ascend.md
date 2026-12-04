@@ -403,7 +403,7 @@ HTTP general plugin区分两种原生进程角色：源码、实际命令、原`
 `_modules` 写入注册子模块，直接存入 `__dict__` 的隐藏引用不参与子模块遍历。
 这保留 vLLM `StageMissingLayer` 隐藏的已退休 meta 层，避免原权重后处理读取
 不存在的数据；真实注册参数仍正常遍历和加载，meta 到 CPU 的数据读取仍拒绝。
-正式依赖固定到 `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，安装检查同时核验
+历史生产组合固定到 `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，其安装检查同时核验
 原 Meta 源码及 `_core/module.py`。该增量仅涉及 Python；相对父提交 3b97c9c6
 没有 C++/生成器输入变更。是否可复用现有 Core 仍以实际安装路径、ABI 及
 source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU 服务通过。
@@ -414,4 +414,10 @@ source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU �
 
 ### Tensorizer 请求的 Eager 维度标记
 
-当前正式依赖包含官方 `9d17df5a` 的不改写回迁 `242b11e8`。原始 Sampler.gather_logprobs 的 `mark_unbacked` 调用保留，由 Framework 自有的 `torch._dynamo.decorators` 记录 Tensor 维度元数据。安装门禁核验该实现的完整源码 SHA；不会在 Adapter 注入 Dynamo 模块。高级约束显式报错，不宣称支持 Dynamo 编译、重编译计数或动态 AOT。该增量仅修改 Python，不改变 Core 源码；既有 Core 仍须独立通过实际 source-current、ABI 及 stamp 核验。Host Sampler 验证不等于 NPU 完整工作流通过。
+历史生产依赖包含官方 `9d17df5a` 的不改写回迁 `242b11e8`。原始 Sampler.gather_logprobs 的 `mark_unbacked` 调用保留，由 Framework 自有的 `torch._dynamo.decorators` 记录 Tensor 维度元数据。安装门禁核验该实现的完整源码 SHA；不会在 Adapter 注入 Dynamo 模块。高级约束显式报错，不宣称支持 Dynamo 编译、重编译计数或动态 AOT。该增量仅修改 Python，不改变 Core 源码；既有 Core 仍须独立通过实际 source-current、ABI 及 stamp 核验。Host Sampler 验证不等于 NPU 完整工作流通过。
+
+### 独立有界 RMS inference 组合
+
+此独立开发组合固定到经审查的 `chk0410/jittor` fork Framework `31edf1d92ecf90ef70a4f2b483c847116190e15e`，Adapter 父提交为 `4691bea`。其 045 lineage 与生产 242b、AA9D 分开。真实发行来源、完整 wheel/source payload 及 46 个 native/Meta/Fake/HOP/AOT/FX 文件绑定该组合；不使用依赖 override、runtime 别名或版本替换。
+
+范围仅为原 RMSNorm standalone 消费者与有界无梯度 inference 检查。真实 Meta 逻辑 `npu:N` 元数据与 CPU 执行不证明实际 ACL；B 仍须独立匹配 source-current ACL Core 并取得真实设备证据。此候选不包含或声明 AA9D 特殊自有 SDK 返回捕获保证。原 Engine/provider 来源拒绝门及模型失败保留，不能继承其他 Framework pin 的模型或服务验收。

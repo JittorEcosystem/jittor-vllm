@@ -198,3 +198,35 @@ def test_artifact_dependencies_reject_missing_or_changed_runtime_requirements(fr
         metadata.append("unreviewed-package==1.0")
     with pytest.raises(ValueError, match="runtime dependencies differ"):
         checker.validate_runtime_dependencies(declared, metadata)
+
+
+def _rms_fork_pin():
+    import json
+    import tomllib
+    root, checker = _compatibility_checker()
+    matrix = json.loads((root / 'compatibility.json').read_text())
+    project = tomllib.loads((root / 'pyproject.toml').read_text())['project']
+    return checker, matrix, project
+
+
+def test_reviewed_rms_fork_uses_one_exact_public_archive():
+    checker, matrix, project = _rms_fork_pin()
+    checker.validate_framework_source(matrix, project)
+    assert matrix['framework_source']['upstream_merged'] is False
+    assert matrix['acl_candidate']['framework_profile']['source_override_allowed'] is False
+    assert matrix['standalone_rms_cohort']['production_replacement'] is False
+
+
+@pytest.mark.parametrize('field,value', [
+    ('repository', 'https://github.com/unreviewed/jittor'),
+    ('commit', 'aa9d4c42625d0186d1e4a1197219721b94703f35'),
+    ('upstream_repository', 'https://github.com/unreviewed/jittor'),
+    ('upstream_repository', None),
+    ('upstream_merged', True),
+    ('upstream_merged', None),
+])
+def test_rms_fork_does_not_admit_other_source_identities(field, value):
+    checker, matrix, project = _rms_fork_pin()
+    matrix['framework_source'][field] = value
+    with pytest.raises(ValueError, match='framework source'):
+        checker.validate_framework_source(matrix, project)
