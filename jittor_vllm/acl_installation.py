@@ -6,13 +6,14 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "242b11e8b4f5e4ad56ccf9387ca50534044b72d4"
-ARCHIVE = "https://github.com/Jittor/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = "8e817422167c300af9242b58f2b801cb907c4d86e6733c18bd3d1fb63bf64e97"
+COMMIT = "aa9d4c42625d0186d1e4a1197219721b94703f35"
+ARCHIVE = "https://github.com/chk0410/jittor/archive/" + COMMIT + ".tar.gz"
+LOCAL_SOURCE_ARCHIVE_SHA = "c9351f3cb6fb2c345ca116b02df69adaac03b32658592061f7718882527c6dc3"
 LOCAL_WHEELS = {
-    "jittor": "d0e0971e78688f3d75d3810162a56327171d761079bacd9e578ee9219cb9de24",
-    "jittor-compat": "5d81863474672fdc3c8ef89b3da45a6c6962a2a3ecb8311c278bf60b1020665a",
+    "jittor": "949e4aa1db8b1e31b7b44a563492400ddb4d9e486c6b680baf24e23113c6e9b4",
+    "jittor-compat": "28381c679b963f6288f1f330223535288c94aac1ad64a5008a5b067e2a27861f",
 }
+# Meta materialization plus all AA9D launch-capture runtime source changes.
 META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '0ead8ce5effbd4a5a7b7354fc36dcf57c97f8e797a2056a96380d84e6ee6fb71',
  'jittor/_core/module.py': 'dad008a7c56ca8d0faee3f83960de8e9ebf930410def426e9918324ed81a4546',
  'jittor/compat/torch/cpu_capabilities.py': '3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0',
@@ -41,7 +42,16 @@ META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '0ead8ce5eff
  'jittor/src/mem/allocator.cc': '0d35268783434860a985a5421adab52b140e07f7fea5d3fdfb43ffb337edfe24',
  'jittor/src/ops/composite/array_op.cc': 'f606a472fc33be745fef7aef5e796d67d995aabada0dd0b7c11a87ca4d5b34cb',
  'jittor/src/ops/composite/device_copy_op.cc': '5d389ad36ffa042b93c7b91f2f73699d80b9c05ed5ae3e240deda980104fb941',
- 'jittor/src/ops/composite/fetch_op.cc': 'bda2e4a6a402e858a2f2018e4af32ee5e9d3f17881f592eae9038524cad668ca'}
+ 'jittor/src/ops/composite/fetch_op.cc': 'bda2e4a6a402e858a2f2018e4af32ee5e9d3f17881f592eae9038524cad668ca',
+ 'jittor/backends/acl/include/acl_runtime.h': '4d77d9c71e507a203f493bf3d7274b0ee80246719e3348628a078f5766968c51',
+ 'jittor/backends/acl/include/ascendc_launch_capture_source.h': '6ab2e7ff74f273f6233c3c173369f75a6808e239e9e1d4252dcb4733eaec024c',
+ 'jittor/backends/acl/kernels/native/base_op_acl.cc': '6dc92e6ef29964dc27beb71064cf5930148e1433cb2928b6e8870c366b7bd8e6',
+ 'jittor/backends/acl/src/acl_fused_ascendc.cc': 'e85566b27b706bbd3158eb7f118c432fe4f38ecbc567ccaa06d5181b28ea6cd7',
+ 'jittor/backends/acl/src/backend.cc': '14089318757603d00f89aeb9ad73b0b8c7331564c038a94c4621ade96ec89a07',
+ 'jittor/_runtime/introspection.py': 'b2dd58b394225a1950763e0becde0228b30e31c63556ac11ded968aa67c9a079',
+ 'jittor/src/core/exec_runner.cc': 'a394d96534271c956c183d84106c55ef4d176c8b684fe0b93a692f249472343a',
+ 'jittor/src/runtime/launch_diagnostics.cc': '32850725e5d43c6c8cdcbb9c5c97029c17b890db9ca33c5651ccfe4e9d24e1fd',
+ 'jittor/src/runtime/launch_diagnostics.h': '0eb903711b5fc5f67405afb624abc90ff2badbb2be8e2f687cd52bc10d002d19'}
 
 
 def _origin(dist, role):

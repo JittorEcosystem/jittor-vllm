@@ -271,7 +271,7 @@ CPU 测试覆盖原 Runner 方法的状态控制、公共配置保留及负向�
 `JITTOR_VLLM_ACL_POOLING_ENGINE=1` 将原始单卡 V1 AsyncMP 服务接入
 BF16 Qwen3 的 `runner=pooling, convert=embed` 路径。它与 OPT basic、
 Tensorizer 和私有 Generator 配置互斥。该候选继续固定 Framework/compat
-`242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，使用原始 Worker、模型加载、
+`aa9d4c42625d0186d1e4a1197219721b94703f35`，使用原始 Worker、模型加载、
 pooler warmup、调度器和服务端响应；不替换为生成模型或伪造向量。
 
 在同一源码匹配的 ACL Core 可用后，B 可在独立接收环境使用：
@@ -289,7 +289,7 @@ env JT_BACKEND=acl JITTOR_VLLM_PLATFORM=acl \
 
 实际服务沿用相同参数，移除 `--host-check-only`。运行前仍须实时设备准入、
 明确的物理设备分配、匹配 Core、零 fallback 和原始 worker 身份握手。
-不得复用不匹配的 fb556 Core。新的 Adapter Python 修改不另需重建 3b97 Core。
+AA9D 改变 native Core 源码，不能复用 fb556、3b97 或 242b Core；需要独立来源匹配构建。
 保留当前第68组已接收候选；本候选不要求中断或替换其待执行任务。
 
 新接入通过真正的 meta 存储运行原始 `no_init_weights`，不会安装旧的
@@ -331,9 +331,9 @@ GET、HEAD及其认证重定向，检查解析出的提交身份，并拒绝全�
 缓存常量或原始导出参数。缺少真实缓存文件时明确失败，不是开放下载模式。
 
 继续通过 jittor-vllm-acl example 执行未修改的原始示例。进入 deserialize 或
-HTTP serve 前清除元数据策略标志，原有离线合同保持。修复仅涉及 Adapter Python，
-不改变 Framework/C++ 或增加 Core 要求；仅复用 B 独立认证为 source-current 的
-3b97 Core。Host公共入口及真实 SDK 缓存复制通过，不等于第68组或NPU完整通过。
+HTTP serve 前清除元数据策略标志，原有离线合同保持。元数据修复本身仅涉及 Adapter Python；
+当前 AA9D 整体组合另有 native Core 变更，必须使用独立来源匹配构建。
+Host公共入口及真实 SDK 缓存复制通过，不等于第68组或NPU完整通过。
 
 
 ### 固定来源的 Jina V3 Matryoshka 候选
@@ -357,8 +357,8 @@ Pooler、32维输出及响应编码；不能代替预训练 Jina 质量或 NPU �
 开发配置选择真实的未打包前端 GEMM，避免探测未提供的 AMX/oneDNN，不宣称
 这些 kernel 可用。
 
-B 独立取得并核验原模型/Tokenizer 资产后，可接收本 Adapter 并复用来源匹配的
-3b97 ACL Core。Python Adapter 更新不要求新 Core；保留实际 Framework 安装
+B 独立取得并核验原模型/Tokenizer 资产后，可接收本 Adapter；当前 AA9D 组合要求
+独立来源匹配的 ACL Core，不能继承旧 3b97 构建。保留实际 Framework 安装
 路径、Core/stamp 及资源、SDK、fallback、Worker 全部门禁。本候选不包含完整权重。
 
 原服务入口除既有显式 V1/spawn/uni 策略外，选择 ACL_HTTP=1、
@@ -403,10 +403,10 @@ HTTP general plugin区分两种原生进程角色：源码、实际命令、原`
 `_modules` 写入注册子模块，直接存入 `__dict__` 的隐藏引用不参与子模块遍历。
 这保留 vLLM `StageMissingLayer` 隐藏的已退休 meta 层，避免原权重后处理读取
 不存在的数据；真实注册参数仍正常遍历和加载，meta 到 CPU 的数据读取仍拒绝。
-正式依赖固定到 `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，安装检查同时核验
-原 Meta 源码及 `_core/module.py`。该增量仅涉及 Python；相对父提交 3b97c9c6
-没有 C++/生成器输入变更。是否可复用现有 Core 仍以实际安装路径、ABI 及
-source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU 服务通过。
+正式依赖固定到 `aa9d4c42625d0186d1e4a1197219721b94703f35`，安装检查同时核验
+原 Meta 源码及 `_core/module.py`。继承的模块注册修复仅涉及 Python；当前 AA9D
+整体组合的 capture 修改涉及 native Core，不能据旧修复范围复用历史 Core。
+实际安装路径、ABI 及 source-current 门禁保留，不修改 stamp。Host 验证不代表真实 NPU 服务通过。
 
 真实 meta Tensor 的复制及pickle仅重建无存储元数据；保留dtype、形状、稠密步幅、leaf及Python状态。尚不能保持的非稠密布局明确拒绝，meta数据仍不可读。
 
@@ -415,3 +415,11 @@ source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU �
 ### Tensorizer 请求的 Eager 维度标记
 
 当前正式依赖包含官方 `9d17df5a` 的不改写回迁 `242b11e8`。原始 Sampler.gather_logprobs 的 `mark_unbacked` 调用保留，由 Framework 自有的 `torch._dynamo.decorators` 记录 Tensor 维度元数据。安装门禁核验该实现的完整源码 SHA；不会在 Adapter 注入 Dynamo 模块。高级约束显式报错，不宣称支持 Dynamo 编译、重编译计数或动态 AOT。该增量仅修改 Python，不改变 Core 源码；既有 Core 仍须独立通过实际 source-current、ABI 及 stamp 核验。Host Sampler 验证不等于 NPU 完整工作流通过。
+
+### 精确 launch-capture 源码组合
+
+AA9D 候选继承 Meta、模块登记和 Sampler 回迁，并加入 Framework 自有的有界 launch capture，包括自有 AscendC 发射的真实 SDK 返回捕获。安装门禁同时核验两个真实发行来源与 38 个完整 Python/native 文件哈希，覆盖所有改动的捕获运行时文件。获准本地源码归档或 wheel 仅按完整工件哈希接受；版本相同或旧父候选均不够。
+
+此候选改变 native Core 源码。历史 Core 不能验证该组合，必须独立构建来源匹配的 Core 并取得单独设备证据。Python 包安装和 Host 来源核验不证明 SDK 发射、模型工作流或 NPU 数值通过。Engine/model 准入与既有阻塞保持原样。
+
+未合并的 AA9D 源码发布于已审查的 `chk0410/jittor` fork，上游仍为 `Jittor/jittor`。两个正式依赖均使用不可变归档 `https://github.com/chk0410/jittor/archive/aa9d4c42625d0186d1e4a1197219721b94703f35.tar.gz`（compat 增加 `#subdirectory=compat`）。这是精确源码固定，不是 source override，也不宣称上游已合并。仓库门禁仅对该提交及明确的未合并、上游身份接受此 fork。

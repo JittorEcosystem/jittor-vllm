@@ -343,7 +343,7 @@ separate device evidence.
 AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
 mutually exclusive with the OPT basic, Tensorizer and private Generator
 profiles. Framework/compat remain pinned to
-`242b11e8b4f5e4ad56ccf9387ca50534044b72d4`. The original Worker, model loader,
+`aa9d4c42625d0186d1e4a1197219721b94703f35`. The original Worker, model loader,
 pooler warmup, scheduler and response implementations run unchanged; no
 generation model or fabricated vector substitutes for pooling.
 
@@ -362,9 +362,9 @@ env JT_BACKEND=acl JITTOR_VLLM_PLATFORM=acl \
 
 Remove `--host-check-only` for the actual service. Live device admission,
 explicit physical allocation, a matching Core, zero fallback and the original
-worker identity handshake remain required. An old fb556 Core is insufficient;
-these new Adapter Python changes require no further rebuild of a matched
-3b97 Core. Preserve the already received Support68 candidate and pending run.
+worker identity handshake remain required. AA9D changes native Core sources;
+fb556, 3b97 and 242b Core binaries cannot be reused. An independent source-matched
+build is required. Preserve the already received Support68 candidate and pending run.
 
 The original `no_init_weights` uses real meta storage; this profile does not
 install the legacy retired-output hook. Original model/tokenizer, Matryoshka
@@ -414,8 +414,8 @@ Missing payloads still fail. HF cached constants are never mutated.
 
 Use the unchanged original example/options through jittor-vllm-acl example.
 Unset the metadata flag for original deserialize and HTTP serve; those remain
-offline. No Framework/C++ source changes or new Core requirement are introduced;
-reuse only B's independently certified, source-current3b97 Core. Host acceptance
+offline. The metadata fix itself changes only Adapter Python; the current AA9D
+composition also changes native Core sources and requires an independent source-matched build. Host acceptance
 of the public entry and original SDK cache copy is not whole Support68 or NPU
 acceptance.
 
@@ -446,8 +446,8 @@ CPU-only development profile selects real unpacked frontend GEMM instead of
 probing unavailable AMX/oneDNN; it does not claim those kernels exist.
 
 After independently acquiring and authenticating the original model/tokenizer
-assets, B can receive this Adapter with the existing source-matched 3b97 ACL
-Core. A Python-only Adapter update does not require a new Core. Preserve the
+assets, B can receive this Adapter. The current AA9D composition requires an
+independent source-matched ACL Core; an old 3b97 build cannot be reused. Preserve the
 actual Framework installation path, Core/stamp identity and all resource/SDK/
 fallback/worker guards. No complete weights are included in this candidate.
 
@@ -502,11 +502,12 @@ while hidden references written directly to `__dict__` are excluded from travers
 The original vLLM `StageMissingLayer` may retain a retired meta layer without
 post-load traversal trying to read nonexistent data. Registered parameters remain
 visible and loaded; copying data from meta to CPU still fails.
-Formal dependencies pin `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`; installation checks
-verify both original Meta sources and `_core/module.py`. This increment is Python
-only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
-requires actual installation-path, ABI and source-current validation; stamps are
-never edited. Host validation is not NPU service acceptance.
+Formal dependencies pin `aa9d4c42625d0186d1e4a1197219721b94703f35`; installation checks
+verify both original Meta sources and `_core/module.py`. The inherited registration
+fix changes Python only; the current AA9D capture composition changes native Core
+sources and cannot reuse historical binaries based on that earlier scope. Actual
+installation-path, ABI and source-current guards remain; stamps are never edited.
+Host validation is not NPU service acceptance.
 
 Meta Tensor copy and pickle rebuild genuine storage-free metadata, preserving dtype, shape, dense strides, leaf status and Python state. Unsupported non-dense layouts fail explicitly; meta values remain unreadable.
 
@@ -515,3 +516,11 @@ The new Framework dependency implements genuine `Module.to("meta")`: `_apply` co
 ### Eager dimension annotations for Tensorizer requests
 
 The formal dependency includes the unchanged `242b11e8` backport of upstream `9d17df5a`. Original Sampler.gather_logprobs calls remain; the Framework-owned `torch._dynamo.decorators` records Tensor dimension metadata. Installation verifies the implementation full-source SHA; the Adapter injects no Dynamo module. Advanced constraints fail explicitly. This does not claim Dynamo compilation, recompilation counts or dynamic AOT. The increment changes Python only, without changing Core sources; an existing Core must independently pass actual source-current, ABI and stamp checks. Host Sampler validation is separate from NPU workflow acceptance.
+
+### Exact launch-capture source composition
+
+The AA9D candidate retains the Meta/module-registration/Sampler backports and adds Framework-owned bounded launch capture, including real owned AscendC SDK return capture. The installation gate checks both actual distribution origins and 38 complete Python/native source hashes, including every changed capture runtime file. An exact approved local source archive or wheel is accepted only by its full artifact hash; a version match or an older parent artifact is insufficient.
+
+This changes native Core sources. Historical Core binaries cannot validate this composition: an independently built source-current Core and separate device evidence are required. Python package installation and Host source checks do not prove SDK submission, model workflow or NPU numerical acceptance. Engine/model admission and its existing blockers are unchanged.
+
+The unmerged AA9D source is published in the reviewed `chk0410/jittor` fork, with `Jittor/jittor` retained as upstream. Both formal dependencies use the immutable archive `https://github.com/chk0410/jittor/archive/aa9d4c42625d0186d1e4a1197219721b94703f35.tar.gz` (compat adds `#subdirectory=compat`). This is an exact source pin, not a source override or an upstream-merge claim. The repository check accepts this fork only for this exact commit and explicit unmerged/upstream identity.
