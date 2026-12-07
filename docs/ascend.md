@@ -383,6 +383,14 @@ code-revision 均为原公开参数，六个 prompt 和 dimensions32 不改。�
 具有原权重，因此配置级 Host fixture 不能制造准入成功。完整第11组仍待 B 的
 真实预训练离线和 HTTP 验收；不据此推断第55/69组不同任务及插件支持。
 
+该公开离线入口分别核验 `embed_jina_embeddings_v3_offline.py` 与
+`embed_matryoshka_fy_offline.py` 的精确文件名及完整源码 SHA。前者保留原
+`llm.embed(prompts)` 默认 1024 维输出，后者保留原
+`PoolingParams(dimensions=32)`；不会重写参数或替换示例。两者均须通过相同的
+完整权重、Tokenizer 及模型/代码 revision 门禁。legacy pooling 退役路径的两处
+公开注册 API 源码绑定与正式 bcaf Framework 对齐，原所有权与源码拒错检查保留。
+Host 来源准入不代表这两个完整设备工作流或数值验收通过。
+
 ### 原始EngineCore Tensor传输兼容
 
 在实际owned CPU/ACL配置中，仅将Msgpack Tensor的shape元数据转换为标准tuple，

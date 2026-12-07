@@ -188,7 +188,11 @@
       "module": "jittor_vllm/acl_pooling.py",
       "constants": {
         "TARGET_MODULE": "vllm.model_executor.models.utils",
-        "SOURCE_SHA256": "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954"
+        "SOURCE_SHA256": "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954",
+        "FRAMEWORK_SOURCES": {
+          "compat/torch/nn_modules.py": "40c8ba7b45efc674bfd770852f50a6ee53eb117a0760b39cc1848414b9d92657",
+          "compat/torch/installers/nn/module_methods.py": "544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23"
+        }
       }
     },
     {
@@ -263,6 +267,11 @@
             "git_blob",
             "b1879d702821e753ffe4245048eee415d54a9385"
           ]
+        },
+        "JINA_EXAMPLE_SHA256": "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b",
+        "EXAMPLE_SOURCES": {
+          "embed_matryoshka_fy_offline.py": "a29be46a53c6a3999b75bb930b53bc277c1b25740e587201b2bf176a1de841a9",
+          "embed_jina_embeddings_v3_offline.py": "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b"
         }
       }
     },

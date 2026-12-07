@@ -16,6 +16,11 @@ CONFIG_SHA256 = "556941599709401b3dc94acf775526f1c4670abe5e123cb53cca8eb5250b0cb
 CONFIG_CLASS_SHA256 = "c9f89c2fca97b2495c2cc0f348c6b4133b0d164760291ac4549a0eeb7b650e4d"
 WEIGHT_SHA256 = "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23"
 EXAMPLE_SHA256 = "a29be46a53c6a3999b75bb930b53bc277c1b25740e587201b2bf176a1de841a9"
+JINA_EXAMPLE_SHA256 = "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b"
+EXAMPLE_SOURCES = {
+    "embed_matryoshka_fy_offline.py": "a29be46a53c6a3999b75bb930b53bc277c1b25740e587201b2bf176a1de841a9",
+    "embed_jina_embeddings_v3_offline.py": "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b",
+}
 TARGET = "vllm.model_executor.layers.attention.encoder_only_attention"
 SOURCES = {'vllm/model_executor/layers/utils.py': 'bc4f5701aad407bdd5a7f02872dfb1e14b75d247199619e218482555451502fe', 'vllm/model_executor/layers/attention/encoder_only_attention.py': '5da31520a03c08633b039ab810cf3bf31fa53d8d471b3f2c67aa0643ce16bb09', 'vllm/model_executor/layers/attention/attention.py': '64a1b218f04a7178d9d41c12fc6ae08f6cff648031bf118216019a48d15572c7', 'vllm/model_executor/models/roberta.py': '7c8031e79bbdf9c05a6b093df35010fd4306ce45e7cc6e432961e6110fa4f880', 'vllm/model_executor/models/bert.py': 'f2ac9bb84e443a977fced95752d3048a675f4accde69d124ec291afa0a3734d4', 'vllm/model_executor/models/bert_with_rope.py': '59349581cd9d424a77361d90b7bca4545f53af003ab840de561fc33d572e2eb7', 'vllm/model_executor/layers/pooler/seqwise/heads.py': '6c9f51997f6bb7d6fb94cf2f159f5710a80a2e5d7ea1e1dee9eb100220188cb4'}
 ASSET_CONFIGS = {'config.json': '556941599709401b3dc94acf775526f1c4670abe5e123cb53cca8eb5250b0cb5', 'modules.json': '5195606c12cbe65635173069d503c1eeb503b6358d6453936f66ca0e38390c29', '1_Pooling/config.json': '2dcd38f327d6becc231516951049ddc841d0e0dee9bb4ec5514fb413341b6401', 'config_sentence_transformers.json': '151f37c3e01b7ec0a97f5301ff559496c6a178b7ffb2a2bbb13348a3344072c6'}
@@ -291,10 +296,11 @@ def patch_cpu_linear(module):
 def example_arguments(argv):
     import argparse
     if not production_selected() or len(argv)<2 or argv[0]!="example":
-        raise ValueError("Use the original Matryoshka offline example under the explicit Jina profile")
+        raise ValueError("Use an original Jina or Matryoshka offline example under the explicit Jina profile")
     source=Path(argv[1]).resolve(strict=True)
-    if hashlib.sha256(source.read_bytes()).hexdigest()!=EXAMPLE_SHA256:
-        raise RuntimeError("Original Matryoshka offline example changed")
+    expected=EXAMPLE_SOURCES.get(source.name)
+    if expected is None or hashlib.sha256(source.read_bytes()).hexdigest()!=expected:
+        raise RuntimeError("Original Jina/Matryoshka offline example identity changed")
     args=list(argv[2:])
     if args[:1]==["--"]:args.pop(0)
     parser=argparse.ArgumentParser(add_help=False,allow_abbrev=False)

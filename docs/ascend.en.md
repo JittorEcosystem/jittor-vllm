@@ -479,6 +479,16 @@ configuration-only Host fixture. Complete Support11 still requires B's real
 pretrained offline and HTTP workflow acceptance. Pooling success does not
 qualify the different token/reranker/Prithvi tasks in groups55/69.
 
+The public offline route authenticates the exact basename and full source SHA of
+`embed_jina_embeddings_v3_offline.py` and `embed_matryoshka_fy_offline.py`
+separately. The former retains the original `llm.embed(prompts)` default
+1024-dimensional output; the latter retains `PoolingParams(dimensions=32)`.
+Arguments and examples are not rewritten. Both retain the complete weights,
+tokenizer and model/code revision guards. The legacy pooling retirement route's
+two public registration API source pins match the declared bcaf Framework;
+original ownership and source refusals remain. Host source admission is separate
+from full device workflow and numerical acceptance for either entry.
+
 ### Original EngineCore Tensor wire compatibility
 
 The owned CPU/ACL profile normalizes only Msgpack Tensor shape metadata to a

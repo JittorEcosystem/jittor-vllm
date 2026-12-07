@@ -130,3 +130,81 @@ def test_real_cached_configuration_survives_by_value_spawn(tmp_path):
         "changed_live_code", "changed_source", "changed_class_identity",
         "inherited_initializer", "changed_module_identity"}
     assert result["forbidden_imports"] == []
+
+
+@pytest.mark.parametrize("name,pin", [
+    ("embed_matryoshka_fy_offline.py", api.EXAMPLE_SHA256),
+    ("embed_jina_embeddings_v3_offline.py", api.JINA_EXAMPLE_SHA256),
+])
+def test_each_original_example_has_its_own_source_identity(name, pin):
+    root = Path(__file__).resolve().parents[1]
+    source = root / "upstream/vllm/examples/pooling/embed" / name
+    assert api.EXAMPLE_SOURCES[name] == pin
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == pin
+
+
+@pytest.mark.parametrize("name", sorted(api.EXAMPLE_SOURCES))
+@pytest.mark.parametrize("revisions", [[], ["--revision", "wrong"],
+    ["--revision", api.MODEL_REVISION, "--code-revision", "wrong"]])
+def test_each_original_example_retains_revision_refusal(monkeypatch, name, revisions):
+    for key, value in {api.FLAG: "1", "JT_BACKEND": "acl",
+            "JITTOR_VLLM_PLATFORM": "acl", "JITTOR_VLLM_ACL_POOLING_ENGINE": "1"}.items():
+        monkeypatch.setenv(key, value)
+    source = Path(__file__).resolve().parents[1] / "upstream/vllm/examples/pooling/embed" / name
+    with pytest.raises(ValueError, match="Pin original Jina"):
+        api.example_arguments(["example", str(source), "--", *revisions])
+
+
+@pytest.mark.parametrize("change", ["unknown_basename", "wrong_source_for_name", "changed_source"])
+def test_original_example_name_and_content_are_both_required(monkeypatch, tmp_path, change):
+    for key, value in {api.FLAG: "1", "JT_BACKEND": "acl",
+            "JITTOR_VLLM_PLATFORM": "acl", "JITTOR_VLLM_ACL_POOLING_ENGINE": "1"}.items():
+        monkeypatch.setenv(key, value)
+    root = Path(__file__).resolve().parents[1] / "upstream/vllm/examples/pooling/embed"
+    name = "embed_jina_embeddings_v3_offline.py"
+    payload = (root / name).read_bytes()
+    if change == "unknown_basename":
+        name = "other_example.py"
+    elif change == "wrong_source_for_name":
+        payload = (root / "embed_matryoshka_fy_offline.py").read_bytes()
+    else:
+        payload += b"\n# changed\n"
+    source = tmp_path / name
+    source.write_bytes(payload)
+    with pytest.raises(RuntimeError, match="offline example identity changed"):
+        api.example_arguments(["example", str(source), "--", "--revision", api.MODEL_REVISION,
+                               "--code-revision", api.CODE_REVISION])
+
+
+def test_original_embedding_calls_keep_distinct_dimension_semantics():
+    import ast
+    root = Path(__file__).resolve().parents[1] / "upstream/vllm/examples/pooling/embed"
+    calls = {}
+    for name in api.EXAMPLE_SOURCES:
+        tree = ast.parse((root / name).read_text())
+        calls[name] = next(n for n in ast.walk(tree) if isinstance(n, ast.Call)
+                           and isinstance(n.func, ast.Attribute) and n.func.attr == "embed")
+    jina = calls["embed_jina_embeddings_v3_offline.py"]
+    matry = calls["embed_matryoshka_fy_offline.py"]
+    assert len(jina.args) == 1 and not jina.keywords
+    assert len(matry.args) == 1 and len(matry.keywords) == 1
+    keyword = matry.keywords[0]
+    assert keyword.arg == "pooling_params"
+    assert ast.dump(keyword.value) == ast.dump(ast.parse("PoolingParams(dimensions=32)", mode="eval").body)
+
+
+def test_legacy_pooling_framework_pins_match_declared_bcaf_binding():
+    import ast
+    import json
+    root = Path(__file__).resolve().parents[1]
+    tree = ast.parse((root / "jittor_vllm/acl_pooling.py").read_text())
+    pins = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "FRAMEWORK_SOURCES" for t in n.targets))
+    matrix = json.loads((root / "compatibility.json").read_text())
+    assert matrix["framework_source"]["commit"] == "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
+    declared = next(x["constants"]["FRAMEWORK_SOURCES"] for x in matrix["source_contracts"]
+                    if x["module"] == "jittor_vllm/acl_pooling.py")
+    assert pins == declared == {
+        "compat/torch/nn_modules.py": "40c8ba7b45efc674bfd770852f50a6ee53eb117a0760b39cc1848414b9d92657",
+        "compat/torch/installers/nn/module_methods.py": "544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23",
+    }

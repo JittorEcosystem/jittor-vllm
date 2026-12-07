@@ -29,8 +29,8 @@ SOURCES = {
     "vllm.model_executor.model_loader.weight_tying": "8b950c56edb5f7586b522d13a045c415d391ce715e4590b16dbdf073e38a7af4",
 }
 FRAMEWORK_SOURCES = {
-    "compat/torch/nn_modules.py": "42026fb463ae26e79274ebf542fd21a04d12445c427c3f1e56669bfa2c873dcb",
-    "compat/torch/installers/nn/module_methods.py": "ab69fc4255718cc3591fa7f00a2dc80cabdb3ca4024794c007ae40ce09d723c3",
+    "compat/torch/nn_modules.py": "40c8ba7b45efc674bfd770852f50a6ee53eb117a0760b39cc1848414b9d92657",
+    "compat/torch/installers/nn/module_methods.py": "544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23",
 }
 _MARKER = "_jittor_acl_retired_pooling_stage"
 
