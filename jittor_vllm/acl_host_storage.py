@@ -24,9 +24,9 @@ PRIVATE_SOURCE_GUARDS = {
 }
 
 
-META_SOURCE_GUARDS = {'src/core/var_holder.cc': '1c4d8f87f5e47503c2d7a496d1164b4e55360d5cdcf5b03e35776a2a4ca5fd2d',
- 'src/core/var_holder.h': '7e132305324e894aa8458fd4cddbb4f68cc20a4622d07bb8dc00df631eec71fa',
- 'src/bindings/pyjt/py_converter.h': 'ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1'}
+META_SOURCE_GUARDS = {'src/core/var_holder.cc': 'c559ec7a152fc45377b53c323ab1efa4bdba9697f7c7c03e47c1783913b999d4',
+ 'src/core/var_holder.h': 'c8124e21c01bddfc08f34a5b70f3a7d6e5c610819b5f60e5a27d94df0ba4f919',
+ 'src/bindings/pyjt/py_converter.h': '33cbb45d65c56843120031d7fb1fb5b31c723d7988daf32fc46232551bf43193'}
 
 
 def _verify_core_sources(jt):

@@ -6,11 +6,11 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "f2b5739f149f80c13d696f45f6c282bcee115296"
+COMMIT = "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
 ARCHIVE = "https://github.com/chk0410/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = '616a187599d89779441156ef5551af5a68be018ea9724c5a3210054fc4061ada'
-LOCAL_WHEELS = {'jittor': '77bb03f665eb46b7c93e421253c2aee0c125c9a3d62f86de442963151a228927',
- 'jittor-compat': '6b4a55f3bb450b25cfe4d03e7762f5575ec625b48ed1afb1843be662fb3b6b71'}
+LOCAL_SOURCE_ARCHIVE_SHA = '30185f87ef6069b40a6c05f68cd59786b9d9e5ae34a1e0180055b9fd50227c0b'
+LOCAL_WHEELS = {'jittor': 'e80507d2d0bccadd5ae51d7aca3c400c83995890acf54d2321a3bb1759ff1582',
+ 'jittor-compat': '1ce3832d865cd070d10a844cd54adbc45a5dec992ce0ff31c9acd5165d73609c'}
 # Native/Meta source contract plus the bounded RMS Fake/HOP/AOT/FX consumer.
 META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b',
  'jittor/_core/module.py': '61bda63f3a01921456685a26c714859df79a74611492467d8c850969c9d8eafd',
@@ -45,7 +45,7 @@ META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e35
  'jittor/compat/torch/functionalization.py': '811af5672245e58d15c9067796a3948c660003e499eae35e3a85340fab204ae3',
  'jittor/compat/torch/aot_inference.py': '4549974fa76b8097cc0cca8e3496faf07954ab38de2855a2435f4b8e348e2ca4',
  'jittor/compat/torch/aot_opcheck.py': '1bb2c79001bbea0d226c512f7f48b4daf7d70546f2dfdf58c6027d8950fe6d2c',
- 'jittor/compat/torch/opcheck.py': 'ac2698cbd7e2d37c53dd0ab948c021e2a454c3cc3487f221ef5a7d203b14d767',
+ 'jittor/compat/torch/opcheck.py': '3f692988fe1b8fc9562b9670cfb01cf51790318c72a3895ae1313f2fdccfdacb',
  'jittor/compat/torch/library_schema.py': '7fbd41ebe52e29f8b8f4f456b0e72c344b8a9ed64c175bb322b3f2b4c9d7d99d',
  'jittor/compat/torch/fake_tensor.py': '826cc8f2c2a8a459f95eea0b7c61aeba1fe71d71f690d5f680af16bf3e50e540',
  'jittor/compat/torch/tensor_placement.py': 'd3778822d8bcf01a626c5884ed52a69e12c52d693992a0906ae27c93216b64c1',
@@ -59,7 +59,10 @@ META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e35
  'jittor/compat/torch/installers/tensor/methods.py': 'e4317fe34995ad372031d23173778a1b6f8af9eb4125851953da5b55ffc6e21d',
  'jittor/compat/torch/strided_allocation.py': '3254bd7b8365f341af1d2f922b79c4d554e892cad21a1ca6eb8e5745a1d45a47',
  'jittor/compat/torch/library_autograd.py': '3ac0a875a1133365ae4b4919d8ba465d77ec28108ae1f647bfbe89f12c28cf15',
- 'jittor/src/ops/reduce_op.cc': '6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e'}
+ 'jittor/src/ops/reduce_op.cc': '6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e',
+ 'jittor/backends/acl/kernels/install.py': '77c18d39eac6ef12bf203885fda50c71588857e12c1c40517bba791b47d4b644',
+ 'jittor/backends/acl/kernels/neural.py': 'd905c2547c5a8b8bbe04a1d858645201ccec1a8e064138228a6602364cd82e4f',
+ 'jittor/backends/acl/kernels/ops/matmul_op.py': 'a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82'}
 
 
 def _origin(dist, role):

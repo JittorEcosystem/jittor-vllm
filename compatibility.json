@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/chk0410/jittor/archive/f2b5739f149f80c13d696f45f6c282bcee115296.tar.gz",
-      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/f2b5739f149f80c13d696f45f6c282bcee115296.tar.gz#subdirectory=compat",
+      "jittor": " @ https://github.com/chk0410/jittor/archive/bcafc8c508d2608ac03a1d7519400bbbc07f387d.tar.gz",
+      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/bcafc8c508d2608ac03a1d7519400bbbc07f387d.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0",
@@ -123,7 +123,7 @@
     {
       "module": "jittor_vllm/acl_scope.py",
       "constants": {
-        "FRAMEWORK_COMMIT": "f2b5739f149f80c13d696f45f6c282bcee115296"
+        "FRAMEWORK_COMMIT": "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
       }
     },
     {
@@ -145,6 +145,11 @@
           "src/core/var_holder.cc": "db401db60de0f9b0313468c9a24c3074a12053078b706df8a56c8f36fd489360",
           "src/core/var_holder.h": "dc5821c61a18e183b86a6fc6384e3ec126d4fb71f001f064f7ff9c0f3b4a32ac",
           "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1"
+        },
+        "META_SOURCE_GUARDS": {
+          "src/core/var_holder.cc": "c559ec7a152fc45377b53c323ab1efa4bdba9697f7c7c03e47c1783913b999d4",
+          "src/core/var_holder.h": "c8124e21c01bddfc08f34a5b70f3a7d6e5c610819b5f60e5a27d94df0ba4f919",
+          "src/bindings/pyjt/py_converter.h": "33cbb45d65c56843120031d7fb1fb5b31c723d7988daf32fc46232551bf43193"
         }
       }
     },
@@ -166,7 +171,7 @@
       "constants": {
         "DEVICE_GETTER_MODULE": "jittor.compat.torch.installers.tensor.method_api",
         "DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80",
-        "PRIVATE_FRAMEWORK_COMMIT": "f2b5739f149f80c13d696f45f6c282bcee115296",
+        "PRIVATE_FRAMEWORK_COMMIT": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
         "PRIVATE_DEVICE_GETTER_SHA256": "3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc",
         "VLLM_PARAMETER_SOURCE_SHA256": "ff6054fbd19ec932c548d562c6f4cc4506383b71cbe411fcfd554c8b1d87b510"
       }
@@ -328,11 +333,11 @@
     {
       "module": "jittor_vllm/acl_installation.py",
       "constants": {
-        "COMMIT": "f2b5739f149f80c13d696f45f6c282bcee115296",
-        "LOCAL_SOURCE_ARCHIVE_SHA": "616a187599d89779441156ef5551af5a68be018ea9724c5a3210054fc4061ada",
+        "COMMIT": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+        "LOCAL_SOURCE_ARCHIVE_SHA": "30185f87ef6069b40a6c05f68cd59786b9d9e5ae34a1e0180055b9fd50227c0b",
         "LOCAL_WHEELS": {
-          "jittor": "77bb03f665eb46b7c93e421253c2aee0c125c9a3d62f86de442963151a228927",
-          "jittor-compat": "6b4a55f3bb450b25cfe4d03e7762f5575ec625b48ed1afb1843be662fb3b6b71"
+          "jittor": "e80507d2d0bccadd5ae51d7aca3c400c83995890acf54d2321a3bb1759ff1582",
+          "jittor-compat": "1ce3832d865cd070d10a844cd54adbc45a5dec992ce0ff31c9acd5165d73609c"
         },
         "META_SOURCE_SHA256": {
           "jittor/compat/torch/installers/compiler.py": "80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b",
@@ -368,7 +373,7 @@
           "jittor/compat/torch/functionalization.py": "811af5672245e58d15c9067796a3948c660003e499eae35e3a85340fab204ae3",
           "jittor/compat/torch/aot_inference.py": "4549974fa76b8097cc0cca8e3496faf07954ab38de2855a2435f4b8e348e2ca4",
           "jittor/compat/torch/aot_opcheck.py": "1bb2c79001bbea0d226c512f7f48b4daf7d70546f2dfdf58c6027d8950fe6d2c",
-          "jittor/compat/torch/opcheck.py": "ac2698cbd7e2d37c53dd0ab948c021e2a454c3cc3487f221ef5a7d203b14d767",
+          "jittor/compat/torch/opcheck.py": "3f692988fe1b8fc9562b9670cfb01cf51790318c72a3895ae1313f2fdccfdacb",
           "jittor/compat/torch/library_schema.py": "7fbd41ebe52e29f8b8f4f456b0e72c344b8a9ed64c175bb322b3f2b4c9d7d99d",
           "jittor/compat/torch/fake_tensor.py": "826cc8f2c2a8a459f95eea0b7c61aeba1fe71d71f690d5f680af16bf3e50e540",
           "jittor/compat/torch/tensor_placement.py": "d3778822d8bcf01a626c5884ed52a69e12c52d693992a0906ae27c93216b64c1",
@@ -382,34 +387,37 @@
           "jittor/compat/torch/installers/tensor/methods.py": "e4317fe34995ad372031d23173778a1b6f8af9eb4125851953da5b55ffc6e21d",
           "jittor/compat/torch/strided_allocation.py": "3254bd7b8365f341af1d2f922b79c4d554e892cad21a1ca6eb8e5745a1d45a47",
           "jittor/compat/torch/library_autograd.py": "3ac0a875a1133365ae4b4919d8ba465d77ec28108ae1f647bfbe89f12c28cf15",
-          "jittor/src/ops/reduce_op.cc": "6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e"
+          "jittor/src/ops/reduce_op.cc": "6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e",
+          "jittor/backends/acl/kernels/install.py": "77c18d39eac6ef12bf203885fda50c71588857e12c1c40517bba791b47d4b644",
+          "jittor/backends/acl/kernels/neural.py": "d905c2547c5a8b8bbe04a1d858645201ccec1a8e064138228a6602364cd82e4f",
+          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82"
         }
       }
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "f2b5739f149f80c13d696f45f6c282bcee115296",
+    "source_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": false
   },
   "framework_source": {
     "repository": "https://github.com/chk0410/jittor",
-    "commit": "f2b5739f149f80c13d696f45f6c282bcee115296",
+    "commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
     "version": "2.0.2",
-    "integration_branch": "feat/mutable-op-functionalization-20261203-astra",
+    "integration_branch": "agent-a/qkv-rms-integration-20261207",
     "upstream_merged": false,
     "review": "https://github.com/Jittor/jittor/pull/18483",
     "upstream_repository": "https://github.com/Jittor/jittor"
   },
   "acl_candidate": {
-    "status": "STANDALONE_RMS_HOST_COHORT_DEVICE_NOT_RUN",
+    "status": "QKV_RMS_SOURCE_COHORT_DEVICE_NOT_RUN",
     "api_device_type": "cuda",
     "physical_backend": "acl",
     "distributed_backend": "hccl (not initialized or tested by this scope)",
     "framework_profile": {
       "kind": "pinned_inference_functionalization",
-      "commit": "f2b5739f149f80c13d696f45f6c282bcee115296",
+      "commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
       "core_version": "2.0.2",
       "compat_version": "2.0.2",
       "source_override_allowed": false,
@@ -474,7 +482,7 @@
     },
     "experimental_acl_http_pooling": {
       "opt_in": "JITTOR_VLLM_ACL_POOLING_ENGINE=1",
-      "framework_commit": "f2b5739f149f80c13d696f45f6c282bcee115296",
+      "framework_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
       "scope": "single-device BF16 Qwen3ForCausalLM runner=pooling convert=embed; original AsyncMP/uni worker and pooler warmup",
       "legacy_retirement": "not installed in this matched-Meta profile; original no_init_weights uses real meta storage",
       "sampling": "no sampler or private Generator implementation",
@@ -484,7 +492,7 @@
     }
   },
   "experimental_acl_tensorizer": {
-    "framework_commit": "f2b5739f149f80c13d696f45f6c282bcee115296",
+    "framework_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
     "flag": "JITTOR_VLLM_ACL_TENSORIZER",
     "original_entry": "vllm serve <serialized checkpoint> --load-format tensorizer",
     "activation_launcher": "jittor-vllm-acl",
@@ -512,7 +520,7 @@
   },
   "experimental_acl_jina_v3": {
     "opt_in": "JITTOR_VLLM_ACL_JINA_V3=1 with ACL_POOLING_ENGINE=1",
-    "Framework": "f2b5739f149f80c13d696f45f6c282bcee115296",
+    "Framework": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
     "original_model": "jinaai/jina-embeddings-v3",
     "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
     "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
@@ -525,16 +533,16 @@
     "Support11_PASS": false
   },
   "standalone_rms_cohort": {
-    "framework_commit": "f2b5739f149f80c13d696f45f6c282bcee115296",
-    "framework_lineage": "PR18483 development integration includes official32c79bbf; preserves frozenbc/37 CPU evidence separately",
+    "framework_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+    "framework_lineage": "PR18483 f2b plus the unique 6ad ACL BF16 Linear bias accumulator and P1 schema snapshot equality repair; frozen parent evidence remains separate",
     "adapter_parent": "4691beaeb435587a2ed17f50818b4014a48e955b",
-    "scope": "original RMSNorm standalone interfaces; bounded no-grad inference Fake/HOP/FX/AOT contracts",
-    "source_guard_files": 48,
-    "actual_ACL": "NOT_RUN; requires independently matched ACL Core and real B validation",
+    "scope": "original QKV/Linear and standalone RMSNorm interfaces; bounded no-grad inference Fake/HOP/FX/AOT contracts",
+    "source_guard_files": 51,
+    "actual_ACL": "NOT_RUN; requires independent source/configuration-matched ACL Core qualification and real B validation",
     "SDK_return_capture": "AA9D specialized owned SDK return capture not included or claimed",
     "models_Engine": "NOT_ACCEPTED_BY_THIS_COHORT; existing Engine/provider guards and failures remain",
     "production_replacement": false,
-    "host_qualification": "Prior exact AF/d70823CPU92opcheck24collect evidence retained. Current f2b5 fixes genuine Linear live Module registries before reset; normal-install CPU/Meta and RMS requalification pending, not inherited acceptance.",
-    "ACL_Core_requirement": "An actual source-current ABI/configuration-matched private ACL Core is required. Native C++ inputs are byte-identical to bc6d; legitimate matched artifact reuse requires actual source/stamp proof. No copying or editing stamps."
+    "host_qualification": "Current combined-source normal-install CPU and opcheck requalification pending; previous f2b and component evidence is not inherited acceptance.",
+    "ACL_Core_requirement": "Independently qualify a source-current ABI/configuration-matched ACL Core for this combined cohort. The standalone P1 schema patch is compat-only and does not itself require rebuilding Core. No copying or editing stamps."
   }
 }

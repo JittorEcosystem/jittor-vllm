@@ -31,7 +31,9 @@ def test_exact_meta_provider_source_hashes_match_declared_framework():
         assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==digest
     getter=values("acl_doctor.py")
     actual=hashlib.sha256((root/"compat/torch/installers/tensor/method_api.py").read_bytes()).hexdigest()
-    assert getter["DEVICE_GETTER_SHA256"]==getter["PRIVATE_DEVICE_GETTER_SHA256"]==actual
+    assert getter["PRIVATE_DEVICE_GETTER_SHA256"] == actual
+    # The public historical getter is a separate, unchanged source contract.
+    assert getter["DEVICE_GETTER_SHA256"] == "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
 
 def test_meta_profile_keeps_native_and_wheel_protection():
     root=Path(__file__).resolve().parents[1]/"jittor_vllm"
@@ -42,3 +44,21 @@ def test_meta_profile_keeps_native_and_wheel_protection():
     assert "_private_getter_source(jt, distribution)" in doctor
     assert "getter.__code__ != originals[0]" in doctor
     assert "tensor_identity(tensor)" in doctor
+
+
+def test_actual_installed_host_storage_source_guards_without_core(monkeypatch):
+    from importlib.metadata import distribution
+    from types import ModuleType
+    from jittor_vllm import acl_host_storage
+    package = Path(distribution("jittor").locate_file("jittor/__init__.py"))
+    monkeypatch.setenv("JT_BACKEND", "acl")
+    monkeypatch.setenv("JITTOR_VLLM_PLATFORM", "acl")
+    monkeypatch.delenv("JITTOR_VLLM_ACL_PRIVATE_GENERATOR", raising=False)
+    native_source = ModuleType("jittor_source_witness")
+    native_source.__file__ = str(package)
+    from jittor_vllm.acl_doctor import _private_provider_source
+    # Exercise the real source admission only. Full provider admission also
+    # requires an actual source-current ACL Core, outside this Host suite.
+    for relative, expected in acl_host_storage.META_SOURCE_GUARDS.items():
+        checked = _private_provider_source(native_source, relative, expected)
+        assert checked == (package.parent / relative).resolve(strict=True)

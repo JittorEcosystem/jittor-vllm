@@ -6,6 +6,8 @@ and arithmetic stage results are explicit test inputs; no NPU is initialized.
 import hashlib
 import base64
 from importlib import metadata
+import os
+from pathlib import Path
 import sys
 import types
 from types import SimpleNamespace as NS
@@ -18,11 +20,22 @@ from test_acl_platform import platform, acl_env, fake_runtime  # noqa: F401
 
 
 @pytest.fixture
-def tensors(platform, acl_env, monkeypatch, provider_wheel):
+def tensors(platform, acl_env, monkeypatch, provider_wheel, request):
     torch = sys.modules["torch"]
     source = compat_source() / "torch/installers/tensor/method_api.py"
+    # Public historical and current private/Meta getters have distinct source
+    # contracts. Compile the actual bytes for the branch this fixture tests.
+    private_profile = "private_tensors" in request.fixturenames
+    if not private_profile:
+        from jittor_vllm import acl_scope
+        monkeypatch.setattr(acl_scope, "meta_profile_selected", lambda: False)
+        selected = os.environ.get("JITTOR_VLLM_TEST_PUBLIC_GETTER_SOURCE")
+        if selected:
+            source = Path(selected)
     raw = source.read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == acl_doctor.DEVICE_GETTER_SHA256
+    expected = (acl_doctor.PRIVATE_DEVICE_GETTER_SHA256 if private_profile else
+                acl_doctor.DEVICE_GETTER_SHA256)
+    assert hashlib.sha256(raw).hexdigest() == expected
     # Real distribution metadata, RECORD and pinned getter bytes are the
     # provenance witness. Tensor placement and SDK outputs remain opaque inputs.
     relative = acl_doctor.DEVICE_GETTER_MODULE.replace(".", "/") + ".py"
