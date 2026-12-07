@@ -97,3 +97,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
   --compat-source /path/to/installed/jittor/compat \
   --output /path/to/private/evidence
 ```
+
+## ACL 来源元数据解析
+
+私有来源检查仍在每次调用完整发现发行包、读取 METADATA/RECORD 并核对版本、WHEEL、目标 RECORD 条目、源码 SHA/size、路径所有权及实时对象。仅复用完整新读文本相同的 Name/RECORD 解析结果；未知发行类型回原公开解析器，RECORD 解析器或 CSV 配置变化使解析缓存失效。Name 缓存只保留当前成功枚举的输入，RECORD 只保留最近一个输入；不缓存来源验收结果，也不省略 Core 当前性检查。

@@ -119,3 +119,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
   --compat-source /path/to/installed/jittor/compat \
   --output /path/to/private/evidence
 ```
+
+## ACL source metadata parsing
+
+Private source checks still discover distributions, read complete METADATA/RECORD contents and validate versions, WHEEL, target RECORD entries, source SHA/size, path ownership and live objects on every call. Only Name/RECORD parsing is reused for identical freshly read text. Unknown distribution types use the original public parser; RECORD parser or CSV configuration changes invalidate its parse. The Name cache retains only the latest successful inventory and RECORD retains one latest input. Source acceptance and Core currentness are never cached.
