@@ -324,6 +324,21 @@
         "PROMETHEUS_SHA256": "a835583311820f2e374a9e42ae229de1195081b288abc40ccc08eb368d6dc228",
         "OUTPUT_PROCESSOR_SHA256": "80a01067f4b3b351239506a3a1754dafdfc83cd162352d95545ba8ebed44c447"
       }
+    },
+    {
+      "module": "jittor_vllm/acl_api_server.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_ACL_ORIGINAL_API_SERVER",
+        "SOURCE": "JITTOR_VLLM_ACL_ORIGINAL_API_SERVER_SOURCE",
+        "SERVER_SHA256": "14d832488615331b04fc9404987e539fbe8fd966d704a491157058c4eef95483",
+        "CLIENT_SHA256": "8128d47fc248351177f92eaa052e589190c251506ec0599bcf0e1838d77a308d",
+        "SOURCES": {
+          "vllm/entrypoints/launchers/launcher.py": "393c213ea68e12936e2ed018d4b6bc9368049bf0c26ab135790ac4fee15772ed",
+          "vllm/engine/async_llm_engine.py": "3f751c61135ff53e463bb8fe363d342d5b3639829bce5d22bdabc620b412db5b",
+          "vllm/v1/engine/async_llm.py": "46b1df9cb7466552e9ebd52f896eecc7e9e81bbf966077171f320366b7fcbbad"
+        },
+        "TARGET_MODULE": "vllm.entrypoints.launchers.launcher"
+      }
     }
   ],
   "framework_prerequisites": {
@@ -461,5 +476,13 @@
     "CPU_development": "real unpacked GEMM only; no AMX/oneDNN/packed-kernel availability advertised",
     "NPU_acceptance": false,
     "Support11_PASS": false
+  },
+  "experimental_acl_original_api_server": {
+    "entry": "untouched examples/applications/api_server/server.py with original client.py",
+    "admission": "exact source-qualified BF16 OPT Tensorizer; V1 AsyncMP/spawn/uni, original /generate handlers and HTTP launcher",
+    "worker_handshake": "existing independent collective_rpc + strict validate_reports before original HTTP bind",
+    "shutdown": "original serve_http configured signal timeout/drain plus exception-safe original client cleanup",
+    "NPU_validated": false,
+    "Support18_PASS": false
   }
 }
